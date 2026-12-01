@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/native.dart';
+import 'package:luroka/database/app_database.dart';
+import 'package:luroka/services/plex_api_cache.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -46,6 +50,9 @@ import 'package:luroka/widgets/seerr_request_sheet.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/library_lookup.dart';
+import '../test_helpers/backend_client_fixtures.dart';
+import 'package:luroka/media/media_server_client.dart';
+import 'package:luroka/widgets/cast_member_strip.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/multi_server_fixtures.dart';
 import '../test_helpers/prefs.dart';
@@ -246,7 +253,9 @@ SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request, Stri
       createdAt: 0,
     ),
     onSessionInvalidated: () {},
-    httpClient: MockClient((request) async => http.Response(details, 200, headers: {'content-type': 'application/json'})),
+    httpClient: MockClient(
+      (request) async => http.Response(details, 200, headers: {'content-type': 'application/json'}),
+    ),
   );
   final source = SeerrCatalogSource(client);
   addTearDown(() {
@@ -359,11 +368,13 @@ Future<void> _pumpDetail(
   bool settle = true,
   HiddenLibrariesProvider? sourceSelection,
   bool showOtherSources = false,
+  MediaServerClient? portraitClient,
   List<CatalogSource> extraSources = const [],
 }) async {
   final sources = _FakeCatalogSourcesProvider(source, seerr: seerr, extraSources: extraSources);
   if (account != null) sources.followAccount(account);
   final serverManager = MultiServerManager();
+  if (portraitClient != null) serverManager.debugRegisterClientForTesting(portraitClient);
   final multiServer = testMultiServerProvider(serverManager);
   final matcher = matcherBuilder?.call(multiServer) ?? _FakeCatalogLibraryMatcher(multiServer, matches);
   addTearDown(sources.dispose);
@@ -473,6 +484,93 @@ void main() {
 
   tearDown(() {
     TvDetectionService.debugSetAppleTVOverride(null);
+  });
+
+  testWidgets('unavailable TMDb title can be added and removed from local favorites', (tester) async {
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    await tester.runAsync(() => storage.setActiveProfileId('alex'));
+    const item = CatalogItem(
+      source: CatalogSourceId.tmdb,
+      kind: MediaKind.movie,
+      title: 'Unavailable',
+      ids: CatalogItemIds(tmdb: 999),
+    );
+    await _pumpDetail(tester, _FakeCatalogSource(), item: item);
+    double? heartFill(String tooltip) => tester.widget<Icon>(
+      find.descendant(of: find.byTooltip(tooltip), matching: find.byType(Icon)),
+    ).fill;
+    expect(heartFill(t.rateSheet.addFavorite), 0);
+    await tester.tap(find.byTooltip(t.rateSheet.addFavorite));
+    await tester.pumpAndSettle();
+    expect(heartFill(t.rateSheet.removeFavorite), 1);
+    expect(storage.getCatalogFavorites('alex').single.title, 'Unavailable');
+    await tester.tap(find.byTooltip(t.rateSheet.removeFavorite));
+    await tester.pumpAndSettle();
+    expect(storage.getCatalogFavorites('alex'), isEmpty);
+  });
+
+  testWidgets('unavailable Cinemeta movie gets only unambiguous library actor portraits', (tester) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    PlexApiCache.initialize(db);
+    addTearDown(db.close);
+    final client = testPlexClient(
+      handler: (request) async {
+        final query = request.url.queryParameters['query'];
+        return http.Response(
+          jsonEncode({
+            'MediaContainer': {
+              'SearchResult': [
+                for (final id in [1, if (query == 'Same Name') 2])
+                  {
+                    'Directory': {'type': 'tag', 'tagType': 6, 'id': id, 'tag': query, 'thumb': '/portrait/$id'},
+                  },
+              ],
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      },
+    );
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      portraitClient: client,
+      item: const CatalogItem(
+        source: CatalogSourceId.cinemeta,
+        kind: MediaKind.movie,
+        title: 'Unavailable',
+        ids: CatalogItemIds(imdb: 'tt1234567'),
+        cast: [
+          CatalogCastMember(name: 'Lead Actor'),
+          CatalogCastMember(name: 'Same Name'),
+        ],
+      ),
+    );
+    final members = tester.widget<CastMemberStrip>(find.byType(CastMemberStrip)).members;
+    expect(members.first.name, 'Lead Actor');
+    expect(members.first.imagePath, isNotEmpty);
+    expect(members.last.imagePath, isNull);
+  });
+
+  testWidgets('unavailable Cinemeta title has the TV hero and favorite action', (tester) async {
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    await tester.runAsync(() => storage.setActiveProfileId('alex'));
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: const CatalogItem(
+        source: CatalogSourceId.cinemeta,
+        kind: MediaKind.movie,
+        title: 'Unavailable',
+        ids: CatalogItemIds(imdb: 'tt1234567'),
+      ),
+    );
+    expect(find.byKey(const ValueKey('seerr_tv_title_hero')), findsOneWidget);
+    await tester.tap(find.byTooltip(t.rateSheet.addFavorite));
+    await tester.pumpAndSettle();
+    expect(storage.getCatalogFavorites('alex').single.ids.imdb, 'tt1234567');
+    expect(find.byTooltip(t.rateSheet.removeFavorite), findsOneWidget);
   });
 
   for (final kind in [MediaKind.movie, MediaKind.show]) {
@@ -654,14 +752,17 @@ void main() {
 
   group('Seerr request action', () {
     testWidgets('verified local copy hides request even with permission', (tester) async {
-      await _pumpDetail(tester, _FakeCatalogSource(), seerr: _seerrSource(),
-          matches: [_libraryCopy(id: 'local', libraryTitle: 'Movies')]);
+      await _pumpDetail(
+        tester,
+        _FakeCatalogSource(),
+        seerr: _seerrSource(),
+        matches: [_libraryCopy(id: 'local', libraryTitle: 'Movies')],
+      );
       expect(find.byTooltip(t.seerr.request), findsNothing);
     });
 
     testWidgets('available Seerr movie offers library recheck instead of request', (tester) async {
-      await _pumpDetail(tester, _FakeCatalogSource(),
-          seerr: _seerrSource(details: '{"mediaInfo":{"status":5}}'));
+      await _pumpDetail(tester, _FakeCatalogSource(), seerr: _seerrSource(details: '{"mediaInfo":{"status":5}}'));
       expect(find.byTooltip('${t.seerr.statusAvailable} · ${t.common.refresh}'), findsOneWidget);
       expect(find.byTooltip(t.seerr.request), findsNothing);
     });

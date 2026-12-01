@@ -1,5 +1,6 @@
 import '../utils/external_ids.dart';
 import 'media_item.dart';
+import 'catalog_item_ref.dart';
 import 'title_copies.dart';
 
 /// One poster per title, retaining the real library items for navigation.
@@ -62,7 +63,8 @@ class _Identity {
       guid = item.guid?.startsWith('plex://') == true ? item.guid : null,
       ids = ExternalIds.fromJellyfinProviderIds(Map<String, Object?>.from(item.raw?['ProviderIds'] as Map? ?? const {}))
           .fillFrom(ExternalIds.fromGuids(item.raw?['Guid'] as List? ?? const []))
-          .fillFrom(ExternalIds.fromLegacyPlexGuid(item.guid));
+          .fillFrom(ExternalIds.fromLegacyPlexGuid(item.guid))
+          .fillFrom(item.catalogItem?.ids.toExternalIds() ?? const ExternalIds());
 
   final String kind;
   final String title;

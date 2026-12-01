@@ -998,6 +998,9 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       // MediaBrowser item-add APIs are different and not wired here yet.
       if (menu.isPlex && mediaItem.isVideoContent)
         _MenuAction(value: 'add_to', icon: Symbols.add_rounded, label: t.common.addTo),
+      if (!widget.isOffline && menu.itemServerOnline && mediaItem.backend.usesMediaBrowserApi &&
+          (mediaKind == MediaKind.movie || mediaKind == MediaKind.episode || mediaKind == MediaKind.track))
+        _MenuAction(value: 'add_to_playlist', icon: Symbols.playlist_add_rounded, label: '${t.common.addTo} ${t.playlists.playlist}'),
       // Delete media item (for episodes, movies, shows, and seasons). Routed
       // through `MediaServerClient.deleteMediaItem`, which every backend
       // implements (DELETE /library/metadata/{id} for Plex and
@@ -1194,6 +1197,9 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         break;
       case 'add_to':
         await _showAddToSubmenu(context);
+        break;
+      case 'add_to_playlist':
+        await _showAddToPlaylistDialog(context);
         break;
       case 'delete_media':
         if (!menu.canDeleteFromServer || !identical(widget.item, mediaItem)) return;
@@ -1685,7 +1691,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
 
       final result = await showScopedDialog<String>(
         context: context,
-        builder: (context) => PlaylistSelectionDialog(client: client),
+        builder: (context) => PlaylistSelectionDialog(client: client, audio: item.kind.isMusic),
       );
 
       if (result == null || !context.mounted) return;
@@ -1700,7 +1706,14 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         create: (name) => client.createPlaylist(title: name, items: [item]),
         createdLog: (playlist) => 'Successfully created playlist: ${playlist.title}',
         eagerSyncId: (_) => null,
-        add: () => client.addToPlaylist(playlistId: result, items: [item]),
+        add: () async {
+          if (item.backend == MediaBackend.emby) {
+            final first = await client.fetchPlaylistPage(result, start: 0, size: 1);
+            final existing = first.items.firstOrNull;
+            if (existing != null && existing.kind.isMusic != item.kind.isMusic) return false;
+          }
+          return client.addToPlaylist(playlistId: result, items: [item]);
+        },
         messages: (
           created: t.playlists.created,
           createError: t.playlists.errorCreating,
@@ -1930,7 +1943,18 @@ class MediaContextMenuState extends State<MediaContextMenu> {
   /// in-memory queue locally.
   Future<void> _launchCollectionOrPlaylist(BuildContext context, {required bool shuffle}) async {
     final playlist = _playlist;
-    if (playlist != null && playlist.playlistType == 'audio') {
+    var audio = playlist?.playlistType == 'audio';
+    if (playlist?.playlistType == 'unknown') {
+      try {
+        final first = await _getMediaClientForItem().fetchPlaylistPage(playlist!.id, start: 0, size: 1);
+        audio = playlist.playsAsAudio(first.items);
+      } catch (error) {
+        if (context.mounted) await showErrorDialog(context, t.messages.errorLoading(error: localizedErrorReason(error)));
+        return;
+      }
+      if (!context.mounted) return;
+    }
+    if (playlist != null && audio) {
       await playAudioPlaylist(
         context,
         client: _getMediaClientForItem(),

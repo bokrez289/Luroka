@@ -97,7 +97,7 @@ class _CloudBackupCreationState extends State<_CloudBackupCreation> {
         context,
         title: 'Include ${profile.displayName}?',
         message: 'Enter this person’s Plex PIN to include their profile in the backup.',
-        confirmText: 'Continue',
+        confirmText: t.profiles.continueButton,
       );
       if (!mounted || !approved) return false;
       final account = widget.active.connectionsById[profile.parentConnectionId];
@@ -231,7 +231,7 @@ class _CloudBackupCreationState extends State<_CloudBackupCreation> {
             'Your encrypted backup is available until $expiry. Keep your recovery code safe; you need it to restore or delete this backup.',
           ),
           actions: [
-            DialogActionButton(label: 'Done', isPrimary: true, autofocus: true, onPressed: () => Navigator.pop(dialog)),
+            DialogActionButton(label: t.family.finished, isPrimary: true, autofocus: true, onPressed: () => Navigator.pop(dialog)),
           ],
         ),
       );
@@ -241,11 +241,11 @@ class _CloudBackupCreationState extends State<_CloudBackupCreation> {
         await showScopedDialog<void>(
           context: context,
           builder: (dialog) => AlertDialog(
-            title: Text(_uploadAttempted ? 'Upload status unknown' : 'Backup not uploaded'),
+            title: Text(_uploadAttempted ? t.auth.cloudUploadUncertainTitle : t.auth.cloudUploadFailedTitle),
             content: Text(
               _uploadAttempted
-                  ? 'We could not confirm the upload. It may have completed. Keep your recovery code and retry from this screen to check the same backup.'
-                  : 'The backup was not uploaded. Check the selection and try again.',
+                  ? t.auth.cloudUploadUncertain
+                  : t.auth.cloudUploadFailed,
             ),
             actions: [
               DialogActionButton(label: t.common.ok, isPrimary: true, autofocus: true, onPressed: () => Navigator.pop(dialog)),
@@ -284,7 +284,7 @@ class _CloudBackupCreationState extends State<_CloudBackupCreation> {
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
-        title: Text(_progress == null ? 'Step 1 of 3: Choose profiles' : 'Preparing your cloud backup'),
+        title: Text(_progress == null ? t.auth.cloudStepChoose : t.auth.createEncryptedBackup),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
@@ -317,7 +317,7 @@ class _CloudBackupCreationState extends State<_CloudBackupCreation> {
                         FocusableListTile(
                           key: ValueKey('cloud-backup-profile-${profile.id}'),
                           title: Text(profile.displayName),
-                          subtitle: _kids.isKids(profile.id) ? const Text('Kids profile') : null,
+                          subtitle: _kids.isKids(profile.id) ? Text(t.kids.profiles) : null,
                           selected: _selected.contains(profile.id),
                           trailing: Icon(
                             _selected.contains(profile.id) ? Icons.check_box : Icons.check_box_outline_blank,
@@ -347,7 +347,7 @@ class _CloudBackupCreationState extends State<_CloudBackupCreation> {
         actions: [
           DialogActionButton(label: t.common.cancel, onPressed: _busy ? null : () => Navigator.pop(context)),
           DialogActionButton(
-            label: _uploadAttempted ? 'Retry upload' : 'Continue',
+            label: _uploadAttempted ? t.common.retry : t.profiles.continueButton,
             isPrimary: true,
             autofocus: true,
             onPressed: _busy || _selected.isEmpty || (requiresPlexConnection && !_includeCredentials) ? null : _create,
@@ -362,7 +362,7 @@ Future<bool> _offerLocalCopy(BuildContext context, String envelope) async {
   final choice = await showScopedDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
-      title: const Text('Step 3 of 3: Upload backup'),
+      title: Text(t.auth.cloudStepUpload),
       content: Text(
         PlatformDetector.isTV() && Theme.of(dialog).platform == TargetPlatform.android
             ? 'Choose whether to save a local copy before uploading. On Android TV, the local copy is saved in Luroka’s app storage and may be difficult to access with a remote. The recovery code is needed for both copies.'
@@ -404,11 +404,11 @@ Future<bool> _offerLocalCopy(BuildContext context, String envelope) async {
     await showScopedDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Local backup saved'),
+        title: Text(t.auth.backupSaved),
         content: SelectableText(path!),
         actions: [
           DialogActionButton(
-            label: 'Continue to upload',
+            label: t.profiles.continueButton,
             isPrimary: true,
             autofocus: true,
             onPressed: () => Navigator.pop(dialog),
@@ -612,10 +612,8 @@ Future<bool> showCloudBackupRestore(
       await showScopedDialog<void>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: const Text('Restore on an empty installation'),
-          content: const Text(
-            'Cloud backups cannot be merged with profiles or connections already on this device. On an empty installation, choose “Restore cloud backup” on the welcome screen and enter your recovery code.',
-          ),
+          title: Text(t.auth.cloudEmptyTitle),
+          content: Text(t.auth.cloudEmptyBody),
           actions: [
             DialogActionButton(label: t.common.ok, isPrimary: true, autofocus: true, onPressed: () => Navigator.pop(dialog)),
           ],
@@ -629,11 +627,12 @@ Future<bool> showCloudBackupRestore(
     context: context,
     builder: (_) => PlatformDetector.isTV()
         ? _TvRecoveryCodeDialog(relay: pairingClient)
-        : const _RecoveryCodeDialog(title: 'Restore cloud backup', action: 'Review'),
+        : _RecoveryCodeDialog(title: t.auth.restoreCloudBackup, action: t.profiles.continueButton),
   );
   if (code == null || !context.mounted) return false;
   final service = client ?? CloudBackupClient();
   var applying = false;
+  var codeAccepted = false;
   ScopedLoadingDialogController? progress;
   Future<void> showProgress(String message) async {
     progress = ScopedLoadingDialogController()
@@ -658,7 +657,8 @@ Future<bool> showCloudBackupRestore(
 
   try {
     final parsed = CloudBackupRecoveryCode.parse(code);
-    await showProgress('Finding and opening your encrypted backup…');
+    codeAccepted = true;
+    await showProgress(t.auth.loadingRestoredData);
     if (!context.mounted) return false;
     final prepared = await service.prepareRestore(parsed);
     await progress?.dismiss();
@@ -666,16 +666,16 @@ Future<bool> showCloudBackupRestore(
     if (!context.mounted) return false;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Review backup',
+      title: t.auth.cloudReview,
       message:
-          'Profiles: ${prepared.profileNames.join(', ')}\n'
-          '${prepared.includesConnections ? 'Includes saved connections.' : 'Connections must be added again.'}\n'
-          'Restore requires an empty installation.',
-      confirmText: 'Restore',
+          '${t.profiles.sectionTitle}: ${prepared.profileNames.join(', ')}\n'
+          '${prepared.includesConnections ? t.auth.cloudIncludesConnections : t.auth.cloudBackupNoLogins}\n'
+          '${t.auth.backupRestoreInstructions}',
+      confirmText: t.auth.restoreBackupAction,
     );
     if (!confirmed || !context.mounted) return false;
     applying = true;
-    await showProgress('Restoring your profiles and settings…');
+    await showProgress(t.auth.loadingRestoredData);
     if (!context.mounted) return false;
     await prepared.apply(db);
     await progress?.dismiss();
@@ -703,14 +703,18 @@ Future<bool> showCloudBackupRestore(
         message = t.auth.cloudRestoreApplyFailed;
       } else if (error is CloudBackupNotFoundException) {
         message = t.auth.cloudBackupNotFound;
+      } else if (error is CloudBackupClockException) {
+        message = t.auth.cloudClockError;
+      } else if (error is CloudBackupException) {
+        message = t.auth.cloudServiceResponseError;
       } else if (error is CloudBackupHttpException) {
-        message = error.statusCode == 429
-            ? 'The backup service is busy. Please wait a moment and try again.'
-            : 'The backup service could not complete the request. Please try again later.';
+        message = error.statusCode == 429 ? t.auth.cloudServiceBusy : t.auth.cloudServiceResponseError;
       } else if (error is SocketException || error is TimeoutException || error is HttpException) {
         message = t.auth.cloudBackupConnectionFailed;
       } else if (error is FormatException) {
-        message = t.auth.cloudBackupInvalidFormat;
+        message = codeAccepted
+            ? t.auth.cloudContentsInvalid
+            : t.auth.cloudCodeInvalid;
       } else {
         message = t.auth.cloudBackupOpenFailed;
       }
@@ -736,6 +740,7 @@ class _TvRecoveryCodeDialogState extends State<_TvRecoveryCodeDialog> {
   Timer? _timer;
   bool _polling = false;
   bool _enteringManually = false;
+  bool _receiving = false;
   String? _error;
 
   @override
@@ -755,7 +760,7 @@ class _TvRecoveryCodeDialogState extends State<_TvRecoveryCodeDialog> {
       _timer = Timer.periodic(const Duration(seconds: 2), (_) => unawaited(_poll()));
       await _poll();
     } catch (_) {
-      if (mounted) setState(() => _error = 'Phone transfer unavailable. Enter your code manually.');
+      if (mounted) setState(() => _error = t.auth.pairingExpired);
     }
   }
 
@@ -770,24 +775,27 @@ class _TvRecoveryCodeDialogState extends State<_TvRecoveryCodeDialog> {
       if (attempt.hasPayload) {
         final code = attempt.checkCode;
         if (code == null || !attempt.confirm(code)) throw StateError('Transfer expired');
+        _receiving = true;
         final recovery = await attempt.takeRecoveryCode();
         if (mounted) Navigator.pop(context, recovery);
       } else {
         setState(() {});
       }
     } catch (_) {
+      _receiving = false;
       _timer?.cancel();
-      if (mounted) setState(() => _error = 'Transfer expired or was interrupted. Enter your code manually.');
+      if (mounted) setState(() => _error = t.auth.pairingExpired);
     } finally {
       _polling = false;
     }
   }
 
   Future<void> _manual() async {
+    if (_enteringManually || _receiving) return;
     _enteringManually = true;
     final result = await showScopedDialog<String>(
       context: context,
-      builder: (_) => const _RecoveryCodeDialog(title: 'Restore cloud backup', action: 'Review'),
+      builder: (_) => _RecoveryCodeDialog(title: t.auth.restoreCloudBackup, action: t.profiles.continueButton),
     );
     _enteringManually = false;
     if (mounted && result != null) {
@@ -826,7 +834,7 @@ class _TvRecoveryCodeDialogState extends State<_TvRecoveryCodeDialog> {
             recovery: true,
           );
     return AlertDialog(
-      title: const Text('Restore with your phone'),
+      title: Text(t.auth.setUpWithPhone),
       content: SizedBox(
         width: 650,
         child: _error != null
@@ -847,12 +855,13 @@ class _TvRecoveryCodeDialogState extends State<_TvRecoveryCodeDialog> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Scan with your phone, then scan or paste your saved recovery code there.'),
+                         Text('${t.auth.pairingScanInvitation} ${t.auth.pairingRecoveryInstructions}'),
                         const SizedBox(height: 16),
                         if (code == null)
                   Text(t.auth.pairingWaitForPhone)
                         else ...[
                   Text(t.auth.pairingComparePhone),
+                          Text(t.auth.pairingConfirmOnPhone),
                           Text(
                             code,
                             key: const ValueKey('tv-restore-check-code'),
@@ -867,7 +876,7 @@ class _TvRecoveryCodeDialogState extends State<_TvRecoveryCodeDialog> {
       ),
       actions: [
         DialogActionButton(label: t.common.cancel, onPressed: () => Navigator.pop(context)),
-        DialogActionButton(label: 'Enter manually', onPressed: _manual),
+        DialogActionButton(label: t.auth.recoveryCodeLabel, onPressed: _manual),
       ],
     );
   }
@@ -890,7 +899,7 @@ Future<void> showCloudBackupDeletion(BuildContext context, {CloudBackupClient? c
   }
   final code = await showScopedDialog<String>(
     context: context,
-    builder: (_) => const _RecoveryCodeDialog(title: 'Delete cloud backup', action: 'Continue'),
+    builder: (_) => _RecoveryCodeDialog(title: t.common.delete, action: t.profiles.continueButton),
   );
   if (code == null ||
       !context.mounted ||
@@ -904,7 +913,7 @@ Future<void> showCloudBackupDeletion(BuildContext context, {CloudBackupClient? c
     context,
     title: 'Delete this backup?',
     message: 'The encrypted backup will be removed from the service.',
-    confirmText: 'Delete',
+    confirmText: t.common.delete,
     isDestructive: true,
   );
   if (!confirmed ||
@@ -923,12 +932,12 @@ Future<void> showCloudBackupDeletion(BuildContext context, {CloudBackupClient? c
         context: context,
         builder: (dialog) => AlertDialog(
           title: const Text('Backup deleted'),
-          actions: [DialogActionButton(label: 'Done', isPrimary: true, onPressed: () => Navigator.pop(dialog))],
+          actions: [DialogActionButton(label: t.family.finished, isPrimary: true, onPressed: () => Navigator.pop(dialog))],
         ),
       );
     }
   } catch (_) {
-    if (context.mounted) await showErrorDialog(context, 'Backup unavailable or recovery code incorrect.');
+    if (context.mounted) await showErrorDialog(context, t.auth.cloudBackupOpenFailed);
   } finally {
     if (client == null) service.close();
   }
@@ -944,6 +953,7 @@ class _RecoveryCodeDialog extends StatefulWidget {
 
 class _RecoveryCodeDialogState extends State<_RecoveryCodeDialog> {
   final controller = TextEditingController();
+  bool _showCode = false;
   @override
   void dispose() {
     controller.dispose();
@@ -959,14 +969,21 @@ class _RecoveryCodeDialogState extends State<_RecoveryCodeDialog> {
         children: [
           const Icon(Icons.settings_backup_restore_rounded, size: 40),
           const SizedBox(height: 12),
-          const Text(
-            'Use the private recovery code saved when you created your backup. A TV setup invitation will not restore a backup.',
-          ),
+          Text(t.auth.recoveryCodeWarning),
           const SizedBox(height: 20),
           FocusableTextField(
             controller: controller,
-            obscureText: true,
-            decoration: InputDecoration(labelText: t.auth.recoveryCodeLabel),
+            obscureText: !_showCode,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: t.auth.recoveryCodeLabel,
+              suffixIcon: IconButton(
+              tooltip: '${_showCode ? t.metadataEdit.hide : t.metadataEdit.show} ${t.auth.recoveryCodeLabel}',
+                onPressed: () => setState(() => _showCode = !_showCode),
+                icon: Icon(_showCode ? Icons.visibility_off : Icons.visibility),
+              ),
+            ),
           ),
           if (PlatformDetector.isMobile(context))
             TextButton.icon(

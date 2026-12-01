@@ -289,6 +289,12 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                         selectedQualityPreset: _selectedQualityPreset,
                         serverSupportsTranscoding: _serverSupportsTranscoding,
                         isTranscoding: _isTranscoding,
+                        playbackMethodLabel: widget.isLive || _isOfflinePlayback ? null : switch (_playbackPlayMethod) {
+                          'DirectPlay' => t.fileInfo.directPlay,
+                          'DirectStream' => t.fileInfo.directStream,
+                          'Transcode' => t.fileInfo.transcoding,
+                          _ => null,
+                        },
                         isOfflinePlayback: _isOfflinePlayback,
                         sourceAudioTracks: sourceAudioTracks,
                         selectedAudioStreamId: _selectedAudioStreamId,

@@ -534,6 +534,25 @@ void main() {
     });
   }
 
+  testWidgets('Android tablet library applies poster details preference immediately', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final harness = _PlexBrowseHarness();
+    addTearDown(harness.dispose);
+    await pumpLibraryTab(
+      tester,
+      provider: harness.provider,
+      size: const Size(1024, 768),
+      tab: LibraryBrowseTab(library: harness.library, canGroupByFolders: true, isActive: true),
+    );
+    await _pumpUntil(tester, () => harness.pageRequestCount >= 1);
+    await pumpRequestFrames(tester);
+    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isTrue);
+    await SettingsService.instance.write(SettingsService.posterDetails, true);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isFalse);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('phone browse defaults to posters and toggles to list independently of global mode', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await SettingsService.instance.write(SettingsService.viewMode, ViewMode.list);

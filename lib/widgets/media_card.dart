@@ -255,8 +255,10 @@ class MediaCard extends StatefulWidget {
   final String? libraryName;
   final EpisodePosterMode? episodePosterModeOverride;
   final bool fullBleedImage;
+  final Widget? gridArtwork;
   final bool cinemaArtwork;
   final bool showPosterDetails;
+  final bool tvHomeDetails;
   final double artworkTextScale;
 
   /// The card sits inside its own show, as in the TV detail rail. The show
@@ -295,8 +297,10 @@ class MediaCard extends StatefulWidget {
     this.libraryName,
     this.episodePosterModeOverride,
     this.fullBleedImage = false,
+    this.gridArtwork,
     this.cinemaArtwork = false,
     this.showPosterDetails = false,
+    this.tvHomeDetails = false,
     this.artworkTextScale = 1,
     this.showTitleImplied = false,
     this.artworkDim,
@@ -580,6 +584,15 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     String? localPosterPath, {
     required bool preserveDetailSemantics,
   }) {
+    if (widget.gridArtwork case final artwork?) {
+      return Padding(
+        padding: const EdgeInsets.all(3),
+        child: _buildTapRegion(context, item, child: CardFocusBorder(
+          borderRadius: 9,
+          child: ClipRRect(borderRadius: BorderRadius.circular(9), child: artwork),
+        )),
+      );
+    }
     final catalogItem = _catalogItem;
     final now = catalogItem?.nextEpisode == null ? null : DateTime.now();
     final badgeLabels = _buildCatalogBadgeLabels(catalogItem, now);
@@ -837,10 +850,12 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
             backgroundColor: Colors.white24,
           ),
         ),
-      if (!tvContinue && item is MediaItem && _showsWatchedIndicator(item)) WatchedIndicator(item: item),
+      if (!tvContinue && item is MediaItem && _showsWatchedIndicator(item))
+        WatchedIndicator(item: item),
       if ((!tvContinue && (badgeLabels.isNotEmpty || (item is MediaItem && item.raw?['lurokaAvailable'] == true))) ||
           _cardCopyCount(item) != null ||
-          (widget.usesContinueWatchingAction &&
+          (!(PlatformDetector.isTV() && !widget.cinemaArtwork && widget.isInContinueWatching) &&
+              widget.usesContinueWatchingAction &&
               item is MediaItem &&
               item.isEpisode &&
               SettingsService.instance.read(SettingsService.showRemainingEpisodes)))
@@ -877,6 +892,7 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     final posterWidth = widget.width != null ? widget.width! - 6 : null;
     final posterHeight = widget.height;
     final progressEpisodeLabel = _progressEpisodeLabel(item);
+    final tvProgressDetails = PlatformDetector.isTV() && widget.isInContinueWatching && item is MediaItem;
 
     // The focus border hugs the poster (captions stay outside it), matching
     // the full-bleed card treatment.
@@ -913,7 +929,9 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                 height: posterHeight != null ? 2 : context.settingsRead(SettingsService.gridSpacing).posterTitleGap,
               ),
               if (widget.onTap == null &&
-                  progressEpisodeLabel == null &&
+                    progressEpisodeLabel == null &&
+                    !tvProgressDetails &&
+                  !widget.tvHomeDetails &&
                   item is MediaItem &&
                   !_impliesShowTitle(item) &&
                   _hasClickableTitle(item))
@@ -929,14 +947,16 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
               else
                 ExcludeSemantics(
                   child: Text(
-                    progressEpisodeLabel ??
+                    (tvProgressDetails
+                        ? (item.isEpisode ? item.grandparentTitle ?? item.displayTitle : item.displayTitle)
+                        : progressEpisodeLabel) ??
                         switch (item) {
                           MediaPlaylist(:final title) => title,
                           final MediaItem episode when _impliesShowTitle(episode) =>
                             episode.title ?? episode.displayTitle,
                           _ => (item as MediaItem).displayTitle,
                         },
-                    maxLines: item is MediaPlaylist || (item is MediaItem && item.kind == MediaKind.collection) ? 2 : 1,
+                    maxLines: widget.tvHomeDetails || item is MediaPlaylist || (item is MediaItem && item.kind == MediaKind.collection) ? 2 : 1,
                     overflow: .ellipsis,
                     style: TextStyle(
                       fontWeight: PlatformDetector.isMobile(context) ? .w700 : .w600,
@@ -945,7 +965,9 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                     ),
                   ),
                 ),
-              if (item is MediaPlaylist)
+              if (tvProgressDetails) ...[
+                _TvContinueDetails(item: item, episodeLabel: progressEpisodeLabel),
+              ] else if (item is MediaPlaylist)
                 _MediaCardHelpers.buildPlaylistMeta(context, item)
               else if (item is MediaItem && progressEpisodeLabel != null) ...[
                 if (!(SettingsService.instance.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler) &&
@@ -1413,7 +1435,9 @@ Widget _buildPosterImage(
     final hideSpoilers = SettingsService.instance.read(SettingsService.hideSpoilers);
     final shouldBlur =
         hideSpoilers && item.shouldHideSpoiler && episodePosterMode == EpisodePosterMode.episodeThumbnail;
-    final mediaClient = isOffline ? null : context.tryGetMediaClientWithFallback(serverIdOrNull(item.serverId));
+    final mediaClient = isOffline || catalogItem != null
+        ? null
+        : context.tryGetMediaClientWithFallback(serverIdOrNull(item.serverId));
     final fallbackIcon = _mediaPosterFallbackIcon(item);
     final imageType = switch (cardShapeOverride) {
       CardShape.square => ImageType.square,
@@ -1721,6 +1745,33 @@ List<String> _buildCatalogBadgeLabels(CatalogItem? item, DateTime? now) {
     add(_catalogEpisodeBadge(item));
   }
   return labels;
+}
+
+class _TvContinueDetails extends StatelessWidget {
+  const _TvContinueDetails({required this.item, this.episodeLabel});
+  final MediaItem item;
+  final String? episodeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = item.durationMs;
+    final position = item.viewOffsetMs;
+    final valid = duration != null && duration > 0 && position != null && position >= 0 && position < duration;
+    final minutes = valid ? ((duration - position + 59999) ~/ 60000) : null;
+    final time = minutes == null
+        ? null
+        : minutes < 60
+        ? t.dashboard.timeLeft(minutes: minutes)
+        : t.dashboard.timeLeftHours(hours: minutes ~/ 60, minutes: minutes % 60);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Text([?episodeLabel, ?time].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall),
+      if (valid) ...[
+        const SizedBox(height: 4),
+        LinearProgressIndicator(value: (position / duration).clamp(0.0, 1.0), minHeight: 3),
+      ],
+    ]);
+  }
 }
 
 class _TvContinueArtwork extends StatelessWidget {

@@ -1190,8 +1190,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                     4,
                                               );
                                               final captionExtent =
-                                                  tv &&
-                                                      !_list &&
+                                                  !_list &&
                                                       !SettingsService.instance.read(SettingsService.posterDetails)
                                                   ? 0.0
                                                   : 48 * math.max(1.0, scale);
@@ -1328,7 +1327,6 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                                   raw: {...?item.raw, 'lurokaLibraryCaptions': true},
                                                                 ),
                                                                 fullBleedImage:
-                                                                    tv &&
                                                                     !_list &&
                                                                     !SettingsService.instance.read(
                                                                       SettingsService.posterDetails,

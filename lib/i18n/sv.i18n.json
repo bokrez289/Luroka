@@ -44,6 +44,12 @@
     "previewUnavailable": "Den här förhandsvisningen kunde inte spelas upp. Du kan öppna den i dess ursprungliga app istället.",
     "openExternally": "Öppna originalvideon"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favoriter är nu tillgängliga",
+    "viewFavorites": "Visa favoriter",
+    "available": "Den här favoriten finns nu i dina valda bibliotek.",
+    "newEpisodes": "Nya tillgängliga avsnitt: ${count}"
+  },
   "mobileUi": {
     "readMore": "Läs mer",
     "readLess": "Visa mindre",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Ingen molnsäkerhetskopia hittades för den här koden. Slutför steg 3 på den ursprungliga enheten och vänta på bekräftelsen att kopian har skapats. Kontrollera att du använder koden som sparades för kopian; den kan också ha gått ut eller raderats.",
     "cloudBackupConnectionFailed": "Det gick inte att ansluta till säkerhetskopieringstjänsten. Kontrollera internetanslutningen och försök igen.",
     "cloudBackupInvalidFormat": "Återställningskoden eller säkerhetskopians format kunde inte läsas. Kontrollera hela koden och försök igen.",
+    "cloudClockError": "Utgångstiden stämmer inte med enhetens klocka. Kontrollera automatiskt datum och tid och försök igen.",
+    "cloudServiceResponseError": "Backuptjänsten gav ett ogiltigt svar. Försök igen senare.",
+    "cloudCodeInvalid": "Återställningskoden är ofullständig eller ogiltig. Ange hela koden inklusive lrb1-.",
+    "cloudContentsInvalid": "Backupen hittades, men den här versionen av Luroka kan inte läsa den.",
+    "recoveryQrPhoto": "Välj ett sparat foto av backupens QR-kod",
+    "recoverySent": "Koden har skickats. Granska backupen på tv:n.",
+    "recoveryUseBrowser": "Återställ i webbläsaren",
+    "cloudReview": "Granska backup",
+    "cloudIncludesConnections": "Innehåller sparade anslutningar.",
+    "cloudEmptyTitle": "Återställ på en tom installation",
+    "cloudEmptyBody": "Molnbackup kan inte slås ihop med befintliga profiler eller anslutningar. Välj ”Återställ molnbackup” på välkomstskärmen i en tom installation och ange återställningskoden.",
+    "cloudServiceBusy": "Backuptjänsten är upptagen. Vänta en stund och försök igen.",
+    "cloudStepChoose": "Steg 1 av 3: Välj profiler",
+    "cloudStepUpload": "Steg 3 av 3: Ladda upp backup",
+    "cloudUploadUncertainTitle": "Uppladdningsstatus okänd",
+    "cloudUploadUncertain": "Uppladdningen kunde inte bekräftas men kan ha slutförts. Spara återställningskoden och försök igen från den här skärmen för att kontrollera samma backup.",
+    "cloudUploadFailedTitle": "Backupen laddades inte upp",
+    "cloudUploadFailed": "Backupen laddades inte upp. Kontrollera valet och försök igen.",
     "cloudBackupOpenFailed": "Säkerhetskopian kunde inte öppnas. Kontrollera återställningskoden och försök igen.",
     "cloudBackupSelectProfiles": "Välj vilka profiler som ska ingå. Säkerhetskopian krypteras före uppladdning och är tillgänglig i 90 dagar.",
     "cloudBackupIncludeLogins": "Inkludera sparade server- och integrationsinloggningar",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Spola tillbaka vid återupptagning",
     "secondsUnit": "${seconds} sekunder",
     "defaultSleepTimer": "Förvald insomningstimer",
+    "cinematicPauseScreen": "Filmisk pausskärm",
+    "cinematicPauseScreenDescription": "Visa titelinformation efter paus på tv",
     "minutesUnit": "${minutes} minuter",
     "rememberTrackSelections": "Kom ihåg spårval per serie/film",
     "rememberTrackSelectionsDescription": "Kom ihåg ljud- och undertextval per titel",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Tittat på tidigare",
     "upcomingAll": "Alla program",
     "upcomingBoth": "Favoriter och tidigare visade",
+    "upcomingWatchedFavorites": "Favoriter med tittarhistorik",
     "upcomingHint": "Kommande sändningsdatum kontrolleras endast i bakgrunden när den här raden är aktiverad. Resultaten är begränsade och kanske inte är tillgängliga på din server ännu.",
     "airDate": "Sändningsdatum: ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Inga objekt hittades"
   },
   "logs": {
+    "previousSession": "Föregående session",
+    "currentSession": "Aktuell session",
     "clearLogs": "Rensa loggar",
     "copyLogs": "Kopiera loggar",
     "uploadLogs": "Ladda upp loggar"

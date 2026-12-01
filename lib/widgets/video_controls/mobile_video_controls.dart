@@ -31,6 +31,7 @@ import 'widgets/video_timeline_bar.dart';
 class MobileVideoControls extends StatefulWidget {
   final Player player;
   final MediaItem metadata;
+  final String? playbackMethodLabel;
   final List<MediaChapter> chapters;
   final bool chaptersLoaded;
   final bool showChapterMarkersOnTimeline;
@@ -88,6 +89,7 @@ class MobileVideoControls extends StatefulWidget {
   final bool Function(Offset globalPosition)? isInEdgeAdjustmentZone;
 
   const MobileVideoControls({
+    this.playbackMethodLabel,
     super.key,
     required this.player,
     required this.metadata,
@@ -333,6 +335,10 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
   Widget _buildTopBar(BuildContext context) {
     final title = widget.metadata.displayTitle;
     final subtitle = widget.metadata.displaySubtitle?.trim();
+    final details = [
+      ?widget.playbackMethodLabel,
+      if (subtitle != null && subtitle.isNotEmpty && subtitle.toLowerCase() != title.trim().toLowerCase()) subtitle,
+    ].join(' · ');
     // A portrait phone header is too narrow for the clock beside the back button,
     // title, and track/chapter controls.
     final topBar = _conditionalSafeArea(
@@ -383,9 +389,9 @@ class _MobileVideoControlsState extends State<MobileVideoControls> with SingleTi
                         letterSpacing: -0.3,
                       ),
                     ),
-                    if (subtitle != null && subtitle.isNotEmpty && subtitle.toLowerCase() != title.trim().toLowerCase())
+                    if (details.isNotEmpty)
                       Text(
-                        subtitle,
+                        details,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white70, fontSize: 11),

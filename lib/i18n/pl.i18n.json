@@ -44,6 +44,12 @@
     "previewUnavailable": "Nie można odtworzyć tego podglądu. Zamiast tego możesz otworzyć go w oryginalnej aplikacji.",
     "openExternally": "Otwórz oryginalne wideo"
   },
+  "favoriteAvailability": {
+    "availableCount": "Nowo dostępne ulubione tytuły: ${count}",
+    "viewFavorites": "Zobacz ulubione",
+    "available": "Ten ulubiony tytuł jest już dostępny w wybranych bibliotekach.",
+    "newEpisodes": "Nowe dostępne odcinki: ${count}"
+  },
   "mobileUi": {
     "readMore": "Przeczytaj więcej",
     "readLess": "Pokaż mniej",
@@ -709,6 +715,24 @@
     "cloudBackupNotFound": "Nie znaleziono kopii w chmurze dla tego kodu. Na pierwotnym urządzeniu wykonaj krok 3 i poczekaj na potwierdzenie utworzenia kopii. Sprawdź, czy używasz kodu zapisanego dla tej kopii; mogła też wygasnąć lub zostać usunięta.",
     "cloudBackupConnectionFailed": "Nie udało się połączyć z usługą kopii. Sprawdź połączenie internetowe i spróbuj ponownie.",
     "cloudBackupInvalidFormat": "Nie udało się odczytać kodu odzyskiwania lub formatu kopii. Sprawdź cały kod i spróbuj ponownie.",
+    "cloudClockError": "Data wygaśnięcia nie pasuje do zegara urządzenia. Sprawdź automatyczną datę i godzinę i spróbuj ponownie.",
+    "cloudServiceResponseError": "Usługa kopii zwróciła nieprawidłową odpowiedź. Spróbuj później.",
+    "cloudCodeInvalid": "Kod odzyskiwania jest niepełny lub nieprawidłowy. Wpisz cały kod, łącznie z lrb1-.",
+    "cloudContentsInvalid": "Znaleziono kopię, ale ta wersja Luroka nie może jej odczytać.",
+    "recoveryQrPhoto": "Wybierz zdjęcie kodu QR kopii",
+    "recoverySent": "Kod wysłany. Sprawdź kopię na telewizorze.",
+    "recoveryUseBrowser": "Przywróć w tej przeglądarce",
+    "cloudReview": "Sprawdź kopię",
+    "cloudIncludesConnections": "Zawiera zapisane połączenia.",
+    "cloudEmptyTitle": "Przywróć na pustej instalacji",
+    "cloudEmptyBody": "Nie można połączyć kopii w chmurze z istniejącymi profilami ani połączeniami. Na pustej instalacji wybierz na ekranie powitalnym „Przywróć kopię z chmury” i wpisz kod odzyskiwania.",
+    "cloudServiceBusy": "Usługa kopii jest zajęta. Poczekaj chwilę i spróbuj ponownie.",
+    "cloudStepChoose": "Krok 1 z 3: Wybierz profile",
+    "cloudStepUpload": "Krok 3 z 3: Prześlij kopię",
+    "cloudUploadUncertainTitle": "Nieznany stan przesyłania",
+    "cloudUploadUncertain": "Nie udało się potwierdzić przesyłania. Mogło się ono zakończyć. Zachowaj kod odzyskiwania i ponów próbę na tym ekranie, aby sprawdzić tę samą kopię.",
+    "cloudUploadFailedTitle": "Kopia nie została przesłana",
+    "cloudUploadFailed": "Nie przesłano kopii. Sprawdź wybór i spróbuj ponownie.",
     "cloudBackupOpenFailed": "Nie udało się otworzyć kopii. Sprawdź kod odzyskiwania i spróbuj ponownie.",
     "cloudBackupSelectProfiles": "Wybierz profile do uwzględnienia. Kopia jest szyfrowana przed przesłaniem i dostępna przez 90 dni.",
     "cloudBackupIncludeLogins": "Uwzględnij zapisane loginy do serwerów i integracji",
@@ -998,6 +1022,8 @@
     "rewindOnResume": "Przewiń przy wznowieniu",
     "secondsUnit": "${seconds} sekund",
     "defaultSleepTimer": "Domyślny wyłącznik czasowy",
+    "cinematicPauseScreen": "Filmowy ekran pauzy",
+    "cinematicPauseScreenDescription": "Pokazuj szczegóły tytułu po wstrzymaniu na telewizorze",
     "minutesUnit": "${minutes} minut",
     "rememberTrackSelections": "Zapamiętuj wybór ścieżek dla każdego serialu i filmu",
     "rememberTrackSelectionsDescription": "Zapamiętuj wybór ścieżki dźwiękowej i napisów dla każdego tytułu",
@@ -1505,6 +1531,7 @@
     "upcomingWatched": "Obejrzane wcześniej",
     "upcomingAll": "Wszystkie seriale",
     "upcomingBoth": "Ulubione i obejrzane wcześniej",
+    "upcomingWatchedFavorites": "Ulubione z postępem oglądania",
     "airDate": "Data emisji: ${date}",
     "upcomingOff": "Wyłączone"
   },
@@ -2505,6 +2532,8 @@
     "noItemsFound": "Nie znaleziono elementów"
   },
   "logs": {
+    "previousSession": "Poprzednia sesja",
+    "currentSession": "Bieżąca sesja",
     "clearLogs": "Wyczyść logi",
     "copyLogs": "Kopiuj logi",
     "uploadLogs": "Prześlij logi"

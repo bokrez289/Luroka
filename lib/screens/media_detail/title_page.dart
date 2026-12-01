@@ -454,6 +454,8 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
         final videoDetails = <String>[
           if (video.isNotEmpty) video.join(' · '),
           if (version?.container != null) '${t.fileInfo.file}: ${version!.container!.toUpperCase()}',
+          if (version != null && probed != null)
+            if (buildMediaSizeLabel(probed.item, versionIndex: index) case final size?) '${t.fileInfo.size}: $size',
           if (version?.width != null && version?.height != null)
             '${t.fileInfo.resolution}: ${version!.width} × ${version.height}',
           if (version?.videoCodec != null) '${t.fileInfo.codec}: ${version!.videoCodec!.toUpperCase()}',

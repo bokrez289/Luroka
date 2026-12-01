@@ -44,6 +44,12 @@
     "previewUnavailable": "Esta pré-visualização não pôde ser reproduzida. Você pode abri-lo em seu aplicativo original.",
     "openExternally": "Abra o vídeo original"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favoritos já estão disponíveis",
+    "viewFavorites": "Ver favoritos",
+    "available": "Este favorito está agora disponível nas bibliotecas selecionadas.",
+    "newEpisodes": "Novos episódios disponíveis: ${count}"
+  },
   "mobileUi": {
     "readMore": "Leia mais",
     "readLess": "Mostrar menos",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Nenhum backup na nuvem foi encontrado para este código. No dispositivo original, conclua a etapa 3 e aguarde a confirmação de criação do backup. Verifique se está usando o código salvo para esse backup; ele também pode ter expirado ou sido excluído.",
     "cloudBackupConnectionFailed": "Não foi possível conectar ao serviço de backup. Verifique sua conexão com a Internet e tente novamente.",
     "cloudBackupInvalidFormat": "Não foi possível ler o código de recuperação ou o formato do backup. Verifique o código completo e tente novamente.",
+    "cloudClockError": "A validade não corresponde ao relógio do dispositivo. Verifique a data e hora automáticas e tente novamente.",
+    "cloudServiceResponseError": "O serviço de cópias respondeu de forma inválida. Tente mais tarde.",
+    "cloudCodeInvalid": "O código de recuperação está incompleto ou inválido. Introduza o código completo, incluindo lrb1-.",
+    "cloudContentsInvalid": "A cópia foi encontrada, mas esta versão do Luroka não consegue lê-la.",
+    "recoveryQrPhoto": "Escolher foto do QR da cópia",
+    "recoverySent": "Código enviado. Reveja a cópia na TV.",
+    "recoveryUseBrowser": "Restaurar neste navegador",
+    "cloudReview": "Rever cópia",
+    "cloudIncludesConnections": "Inclui ligações guardadas.",
+    "cloudEmptyTitle": "Restaurar numa instalação vazia",
+    "cloudEmptyBody": "As cópias na nuvem não podem ser combinadas com perfis ou ligações existentes. Numa instalação vazia, escolha «Restaurar cópia na nuvem» no ecrã de boas-vindas e introduza o código de recuperação.",
+    "cloudServiceBusy": "O serviço de cópias está ocupado. Aguarde um pouco e tente novamente.",
+    "cloudStepChoose": "Passo 1 de 3: Escolher perfis",
+    "cloudStepUpload": "Passo 3 de 3: Enviar cópia",
+    "cloudUploadUncertainTitle": "Estado do envio desconhecido",
+    "cloudUploadUncertain": "Não foi possível confirmar o envio, que pode ter sido concluído. Guarde o código de recuperação e tente novamente neste ecrã para verificar a mesma cópia.",
+    "cloudUploadFailedTitle": "Cópia não enviada",
+    "cloudUploadFailed": "A cópia não foi enviada. Verifique a seleção e tente novamente.",
     "cloudBackupOpenFailed": "Não foi possível abrir o backup. Verifique seu código de recuperação e tente novamente.",
     "cloudBackupSelectProfiles": "Selecione os perfis a incluir. O backup é criptografado antes do envio e fica disponível por 90 dias.",
     "cloudBackupIncludeLogins": "Incluir logins salvos de servidores e integrações",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Rebobinar ao retomar",
     "secondsUnit": "${seconds} segundos",
     "defaultSleepTimer": "Temporizador de suspensão padrão",
+    "cinematicPauseScreen": "Ecrã de pausa cinematográfico",
+    "cinematicPauseScreenDescription": "Mostrar detalhes do título após pausar na TV",
     "minutesUnit": "${minutes} minutos",
     "rememberTrackSelections": "Lembrar seleção de faixas por série/filme",
     "rememberTrackSelectionsDescription": "Lembrar escolhas de áudio e legendas por título",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Assistidos anteriormente",
     "upcomingAll": "Todos os programas",
     "upcomingBoth": "Favoritos e assistidos anteriormente",
+    "upcomingWatchedFavorites": "Favoritos com progresso de visualização",
     "upcomingHint": "As próximas datas de exibição são verificadas em segundo plano apenas enquanto esta linha estiver ativada. Os resultados são limitados e podem ainda não estar disponíveis no seu servidor.",
     "airDate": "Data de exibição: ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Nenhum item encontrado"
   },
   "logs": {
+    "previousSession": "Sessão anterior",
+    "currentSession": "Sessão atual",
     "clearLogs": "Limpar Logs",
     "copyLogs": "Copiar Logs",
     "uploadLogs": "Enviar Logs"

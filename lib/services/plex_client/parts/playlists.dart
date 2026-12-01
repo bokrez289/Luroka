@@ -90,8 +90,8 @@ mixin _PlexPlaylistMethods on _PlexClientInternals {
   }
 
   @override
-  Future<MediaPlaylist?> createPlaylist({required String title, required List<MediaItem> items}) async {
-    if (items.isEmpty) return createPlaylistFromUri(title: title);
+  Future<MediaPlaylist?> createPlaylist({required String title, required List<MediaItem> items, bool audio = false}) async {
+    if (items.isEmpty) return createPlaylistFromUri(title: title, type: audio ? 'audio' : 'video');
     final uri = await buildMetadataUri(items.map((item) => item.id).join(','));
     return createPlaylistFromUri(title: title, uri: uri, type: items.first.kind.isMusic ? 'audio' : 'video');
   }

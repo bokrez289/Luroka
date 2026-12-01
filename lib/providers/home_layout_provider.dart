@@ -84,8 +84,17 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
     return current.copyWith(hidden: keys, shown: shown);
   });
 
-  Future<void> setSplitContinueWatching(bool split) =>
-      _mutate((current) => current.copyWith(splitContinueWatching: split));
+  HomeLayout _withSplitProgress(HomeLayout current, bool? split) {
+    if (split != true || current.order.contains(homeNextUpKey)) {
+      return current.copyWith(splitContinueWatching: split);
+    }
+    final order = List<String>.of(current.order);
+    final resumeIndex = order.indexOf(homeContinueWatchingKey);
+    if (resumeIndex >= 0) order.insert(resumeIndex + 1, homeNextUpKey);
+    return current.copyWith(splitContinueWatching: split, order: order);
+  }
+
+  Future<void> setSplitContinueWatching(bool split) => _mutate((current) => _withSplitProgress(current, split));
 
   Future<void> setSpotlightSource(HomeSpotlightSource source) =>
       _mutate((current) => current.copyWith(spotlightSource: source));
@@ -95,8 +104,8 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
 
   Future<void> setGuideChoices({HomeSpotlightSource? spotlight, bool? splitProgress, Iterable<String>? studioOrder,
     Iterable<String>? hiddenStudios}) => _mutate(
-    (current) => current.copyWith(spotlightSource: spotlight, splitContinueWatching: splitProgress,
-      studioOrder: studioOrder, hiddenStudios: hiddenStudios),
+    (current) => _withSplitProgress(current, splitProgress).copyWith(
+      spotlightSource: spotlight, studioOrder: studioOrder, hiddenStudios: hiddenStudios),
   );
 
   Future<void> setStudios({required Iterable<String> order, required Iterable<String> hidden}) =>

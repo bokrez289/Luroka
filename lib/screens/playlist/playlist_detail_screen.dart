@@ -6,7 +6,9 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../focus/focusable_action_bar.dart';
 import '../../media/library_query.dart';
 import '../../media/media_item.dart';
+import '../../media/media_item_types.dart';
 import '../../media/media_playlist.dart';
+import '../../services/jellyfin_sequential_launcher.dart';
 import '../../services/media_list_playback_launcher.dart';
 import '../../services/playlist_items_loader.dart';
 import '../../utils/app_logger.dart';
@@ -71,7 +73,7 @@ class _PlaylistDetailScreenState extends BaseMediaListDetailScreen<PlaylistDetai
 
   /// Audio playlists play through the music session (mini-player /
   /// now-playing) instead of the video play-queue launcher.
-  bool get _isAudioPlaylist => widget.playlist.playlistType == 'audio';
+  bool get _isAudioPlaylist => widget.playlist.playsAsAudio(items);
 
   @override
   Future<void> playItems() => _isAudioPlaylist ? _playAudioPlaylist(shuffle: false) : super.playItems();
@@ -102,7 +104,9 @@ class _PlaylistDetailScreenState extends BaseMediaListDetailScreen<PlaylistDetai
   List<FocusableAction> getAppBarActions() {
     // Video AND audio playlists download (tracks queue through the same list
     // pipeline); photo/mixed playlists keep the affordance hidden.
-    final isDownloadablePlaylist = widget.playlist.playlistType == 'video' || _isAudioPlaylist;
+    final isDownloadablePlaylist = widget.playlist.playlistType == 'video' ||
+        _isAudioPlaylist ||
+        (widget.playlist.playlistType == 'unknown' && items.firstOrNull?.isVideoContent == true);
     final ruleKey = syncRuleKey;
     // Select the specific bool we care about so unrelated DownloadProvider
     // ticks (e.g. active download progress) don't rebuild the app bar.
@@ -448,7 +452,13 @@ class _PlaylistDetailScreenState extends BaseMediaListDetailScreen<PlaylistDetai
       await _playAudioPlaylist(shuffle: false, startTrack: selectedItem);
       return;
     }
-    final launcher = MediaListPlaybackLauncher.forItem(context, widget.playlist);
+    // Plex's server queue selects by media ID, so only a local queue can start
+    // at a later occurrence of the same item.
+    final repeated = selectedItem is PlexMediaItem &&
+        items.take(index).any((item) => item.globalKey == selectedItem.globalKey);
+    final launcher = repeated
+        ? JellyfinSequentialLauncher(context: context)
+        : MediaListPlaybackLauncher.forItem(context, widget.playlist);
     await launcher.launchFromCollectionOrPlaylist(
       item: widget.playlist,
       shuffle: false,

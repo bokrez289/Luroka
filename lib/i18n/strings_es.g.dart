@@ -44,6 +44,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$es subtitleUpload = _Translations$subtitleUpload$es._(_root);
 	@override late final _Translations$personSpotlight$es personSpotlight = _Translations$personSpotlight$es._(_root);
 	@override late final _Translations$detailExtras$es detailExtras = _Translations$detailExtras$es._(_root);
+	@override late final _Translations$favoriteAvailability$es favoriteAvailability = _Translations$favoriteAvailability$es._(_root);
 	@override late final _Translations$mobileUi$es mobileUi = _Translations$mobileUi$es._(_root);
 	@override late final _Translations$family$es family = _Translations$family$es._(_root);
 	@override late final _Translations$posterDetails$es posterDetails = _Translations$posterDetails$es._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$es extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Más dirigido por ${name}';
 	@override String get previewUnavailable => 'No se pudo reproducir esta vista previa. Puedes abrirla en su app original.';
 	@override String get openExternally => 'Abrir vídeo original';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$es extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Ya hay ${count} favoritos disponibles';
+	@override String get viewFavorites => 'Ver favoritos';
+	@override String get available => 'Este favorito ya está disponible en tus bibliotecas seleccionadas.';
+	@override String newEpisodes({required Object count}) => 'Nuevos episodios disponibles: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$es extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'No se encontró ninguna copia en la nube para este código. En el dispositivo original, completa el paso 3 y espera la confirmación de que se creó la copia. Comprueba que usas el código guardado para esa copia; también podría haber caducado o haberse eliminado.';
 	@override String get cloudBackupConnectionFailed => 'No se pudo conectar con el servicio de copias. Comprueba tu conexión a Internet e inténtalo de nuevo.';
 	@override String get cloudBackupInvalidFormat => 'No se pudo leer el código de recuperación o el formato de la copia. Comprueba el código completo e inténtalo de nuevo.';
+	@override String get cloudClockError => 'La caducidad no coincide con el reloj del dispositivo. Comprueba la fecha y hora automáticas e inténtalo de nuevo.';
+	@override String get cloudServiceResponseError => 'El servicio de copias devolvió una respuesta incorrecta. Inténtalo más tarde.';
+	@override String get cloudCodeInvalid => 'El código de recuperación es incompleto o incorrecto. Introduce el código completo, incluido lrb1-.';
+	@override String get cloudContentsInvalid => 'Se encontró la copia, pero esta versión de Luroka no puede leerla.';
+	@override String get recoveryQrPhoto => 'Elegir una foto del QR de la copia';
+	@override String get recoverySent => 'Código enviado. Revisa la copia en el televisor.';
+	@override String get recoveryUseBrowser => 'Restaurar en este navegador';
+	@override String get cloudReview => 'Revisar copia de seguridad';
+	@override String get cloudIncludesConnections => 'Incluye conexiones guardadas.';
+	@override String get cloudEmptyTitle => 'Restaurar en una instalación vacía';
+	@override String get cloudEmptyBody => 'Las copias en la nube no se pueden combinar con perfiles o conexiones existentes. En una instalación vacía, selecciona «Restaurar copia en la nube» en la pantalla de bienvenida e introduce tu código de recuperación.';
+	@override String get cloudServiceBusy => 'El servicio de copias está ocupado. Espera un momento e inténtalo de nuevo.';
+	@override String get cloudStepChoose => 'Paso 1 de 3: Elegir perfiles';
+	@override String get cloudStepUpload => 'Paso 3 de 3: Subir copia de seguridad';
+	@override String get cloudUploadUncertainTitle => 'Estado de subida desconocido';
+	@override String get cloudUploadUncertain => 'No se pudo confirmar la subida. Puede haberse completado. Conserva el código de recuperación y vuelve a intentarlo desde esta pantalla para comprobar la misma copia.';
+	@override String get cloudUploadFailedTitle => 'Copia no subida';
+	@override String get cloudUploadFailed => 'La copia no se ha subido. Comprueba la selección e inténtalo de nuevo.';
 	@override String get cloudBackupOpenFailed => 'No se pudo abrir la copia. Comprueba tu código de recuperación e inténtalo de nuevo.';
 	@override String get cloudBackupSelectProfiles => 'Selecciona los perfiles que quieres incluir. La copia se cifra antes de subirse y está disponible durante 90 días.';
 	@override String get cloudBackupIncludeLogins => 'Incluir credenciales guardadas de servidores e integraciones';
@@ -1330,6 +1362,8 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get rewindOnResume => 'Rebobinar al reanudar';
 	@override String secondsUnit({required Object seconds}) => '${seconds} segundos';
 	@override String get defaultSleepTimer => 'Temporizador de apagado';
+	@override String get cinematicPauseScreen => 'Pantalla de pausa cinematográfica';
+	@override String get cinematicPauseScreenDescription => 'Mostrar detalles del título al pausar en el televisor';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minutos';
 	@override String get rememberTrackSelections => 'Recordar selección de pistas por serie/película';
 	@override String get rememberTrackSelectionsDescription => 'Recordar opciones de audio y subtítulos por título';
@@ -1927,6 +1961,7 @@ class _Translations$homeLayout$es extends Translations$homeLayout$en {
 	@override String get upcomingWatched => 'Vistos anteriormente';
 	@override String get upcomingAll => 'Todos los programas';
 	@override String get upcomingBoth => 'Favoritos y vistos anteriormente';
+	@override String get upcomingWatchedFavorites => 'Favoritos con progreso de reproducción';
 	@override String get upcomingHint => 'Las próximas fechas de emisión se comprueban en segundo plano solo mientras esta fila está habilitada. Los resultados son limitados y es posible que aún no estén disponibles en tu servidor.';
 	@override String airDate({required Object date}) => 'Fecha de emisión: ${date}';
 }
@@ -2951,6 +2986,8 @@ class _Translations$logs$es extends Translations$logs$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Sesión anterior';
+	@override String get currentSession => 'Sesión actual';
 	@override String get clearLogs => 'Borrar registros';
 	@override String get copyLogs => 'Copiar registros';
 	@override String get uploadLogs => 'Subir registros';
@@ -5103,6 +5140,10 @@ extension on TranslationsEs {
 			'detailExtras.directedBy' => ({required Object name}) => 'Más dirigido por ${name}',
 			'detailExtras.previewUnavailable' => 'No se pudo reproducir esta vista previa. Puedes abrirla en su app original.',
 			'detailExtras.openExternally' => 'Abrir vídeo original',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Ya hay ${count} favoritos disponibles',
+			'favoriteAvailability.viewFavorites' => 'Ver favoritos',
+			'favoriteAvailability.available' => 'Este favorito ya está disponible en tus bibliotecas seleccionadas.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Nuevos episodios disponibles: ${count}',
 			'mobileUi.readMore' => 'Leer más',
 			'mobileUi.readLess' => 'Mostrar menos',
 			'mobileUi.playbackTools' => 'Opciones de reproducción',
@@ -5576,12 +5617,12 @@ extension on TranslationsEs {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Búho',
 			'kids.avatarBear' => 'Oso',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Seguir la aventura',
 			'kids.freshStories' => 'Nuevas historias que descubrir',
 			'kids.yourMovies' => 'Favoritos de la noche de cine',
 			'kids.yourShows' => 'Un episodio más',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Las nuevas aventuras aparecerán aquí cuando tu servidor tenga títulos con clasificación de edad permitida.',
 			'kids.title' => 'Luroka Infantil',
 			'kids.addProfile' => 'Añadir perfil infantil',
@@ -5713,6 +5754,24 @@ extension on TranslationsEs {
 			'auth.cloudBackupNotFound' => 'No se encontró ninguna copia en la nube para este código. En el dispositivo original, completa el paso 3 y espera la confirmación de que se creó la copia. Comprueba que usas el código guardado para esa copia; también podría haber caducado o haberse eliminado.',
 			'auth.cloudBackupConnectionFailed' => 'No se pudo conectar con el servicio de copias. Comprueba tu conexión a Internet e inténtalo de nuevo.',
 			'auth.cloudBackupInvalidFormat' => 'No se pudo leer el código de recuperación o el formato de la copia. Comprueba el código completo e inténtalo de nuevo.',
+			'auth.cloudClockError' => 'La caducidad no coincide con el reloj del dispositivo. Comprueba la fecha y hora automáticas e inténtalo de nuevo.',
+			'auth.cloudServiceResponseError' => 'El servicio de copias devolvió una respuesta incorrecta. Inténtalo más tarde.',
+			'auth.cloudCodeInvalid' => 'El código de recuperación es incompleto o incorrecto. Introduce el código completo, incluido lrb1-.',
+			'auth.cloudContentsInvalid' => 'Se encontró la copia, pero esta versión de Luroka no puede leerla.',
+			'auth.recoveryQrPhoto' => 'Elegir una foto del QR de la copia',
+			'auth.recoverySent' => 'Código enviado. Revisa la copia en el televisor.',
+			'auth.recoveryUseBrowser' => 'Restaurar en este navegador',
+			'auth.cloudReview' => 'Revisar copia de seguridad',
+			'auth.cloudIncludesConnections' => 'Incluye conexiones guardadas.',
+			'auth.cloudEmptyTitle' => 'Restaurar en una instalación vacía',
+			'auth.cloudEmptyBody' => 'Las copias en la nube no se pueden combinar con perfiles o conexiones existentes. En una instalación vacía, selecciona «Restaurar copia en la nube» en la pantalla de bienvenida e introduce tu código de recuperación.',
+			'auth.cloudServiceBusy' => 'El servicio de copias está ocupado. Espera un momento e inténtalo de nuevo.',
+			'auth.cloudStepChoose' => 'Paso 1 de 3: Elegir perfiles',
+			'auth.cloudStepUpload' => 'Paso 3 de 3: Subir copia de seguridad',
+			'auth.cloudUploadUncertainTitle' => 'Estado de subida desconocido',
+			'auth.cloudUploadUncertain' => 'No se pudo confirmar la subida. Puede haberse completado. Conserva el código de recuperación y vuelve a intentarlo desde esta pantalla para comprobar la misma copia.',
+			'auth.cloudUploadFailedTitle' => 'Copia no subida',
+			'auth.cloudUploadFailed' => 'La copia no se ha subido. Comprueba la selección e inténtalo de nuevo.',
 			'auth.cloudBackupOpenFailed' => 'No se pudo abrir la copia. Comprueba tu código de recuperación e inténtalo de nuevo.',
 			'auth.cloudBackupSelectProfiles' => 'Selecciona los perfiles que quieres incluir. La copia se cifra antes de subirse y está disponible durante 90 días.',
 			'auth.cloudBackupIncludeLogins' => 'Incluir credenciales guardadas de servidores e integraciones',
@@ -5982,6 +6041,8 @@ extension on TranslationsEs {
 			'settings.rewindOnResume' => 'Rebobinar al reanudar',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} segundos',
 			'settings.defaultSleepTimer' => 'Temporizador de apagado',
+			'settings.cinematicPauseScreen' => 'Pantalla de pausa cinematográfica',
+			'settings.cinematicPauseScreenDescription' => 'Mostrar detalles del título al pausar en el televisor',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minutos',
 			'settings.rememberTrackSelections' => 'Recordar selección de pistas por serie/película',
 			'settings.rememberTrackSelectionsDescription' => 'Recordar opciones de audio y subtítulos por título',
@@ -6070,6 +6131,8 @@ extension on TranslationsEs {
 			'settings.introPatternDescription' => 'Expresión regular para reconocer marcadores de introducción en los títulos de los capítulos',
 			'settings.creditsPattern' => 'Patrón de marcador de créditos',
 			'settings.creditsPatternDescription' => 'Expresión regular para reconocer marcadores de créditos en los títulos de los capítulos',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Expresión regular no válida',
 			'settings.regex' => 'Expresión regular',
 			'settings.downloads' => 'Descargas',
@@ -6094,8 +6157,6 @@ extension on TranslationsEs {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Presencia de Discord',
 			'settings.discordRichPresenceDescription' => 'Mostrar lo que estás viendo en Discord',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Servicios',
 			'settings.servicesDescription' => 'Conecta Trakt, MyAnimeList, Seerr y más',
 			'settings.manageLibrariesDescription' => 'Reordena y oculta bibliotecas',
@@ -6457,6 +6518,7 @@ extension on TranslationsEs {
 			'homeLayout.upcomingWatched' => 'Vistos anteriormente',
 			'homeLayout.upcomingAll' => 'Todos los programas',
 			'homeLayout.upcomingBoth' => 'Favoritos y vistos anteriormente',
+			'homeLayout.upcomingWatchedFavorites' => 'Favoritos con progreso de reproducción',
 			'homeLayout.upcomingHint' => 'Las próximas fechas de emisión se comprueban en segundo plano solo mientras esta fila está habilitada. Los resultados son limitados y es posible que aún no estén disponibles en tu servidor.',
 			'homeLayout.airDate' => ({required Object date}) => 'Fecha de emisión: ${date}',
 			'screenTime.title' => 'Tiempo de pantalla',
@@ -6583,6 +6645,8 @@ extension on TranslationsEs {
 			'fileInfo.lyrics' => 'Letras',
 			'fileInfo.file' => 'Archivo',
 			'fileInfo.attachments' => 'Archivos adjuntos',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Entrega',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Versión ${index} de ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Archivo ${index} de ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsEs {
 			'fileInfo.pixelAspectRatio' => 'Relación de aspecto de píxel',
 			'fileInfo.profile' => 'Perfil',
 			'fileInfo.level' => 'Nivel',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Profundidad de bits',
 			'fileInfo.pixelFormat' => 'Formato de píxel',
 			'fileInfo.colorSpace' => 'Espacio de color',
@@ -7097,6 +7159,8 @@ extension on TranslationsEs {
 			'accountPreferences.subtitleModes.noneDescription' => 'No activar los subtítulos por sí solo.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Seguir las marcas de la pista',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Usar las marcas de predeterminada y forzada guardadas en cada pista de subtítulos.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Siempre activado',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Activar una pista de subtítulos en el idioma preferido siempre que exista.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Solo subtítulos forzados',
@@ -7122,8 +7186,6 @@ extension on TranslationsEs {
 			'accountPreferences.rewatchingInNextUp' => 'Mantener las series revistas en A continuación',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Cuando termines una serie y la vuelvas a empezar, A continuación seguirá tu revisión en lugar de descartarla.',
 			'accountPreferences.watchedIndicator' => 'Indicadores de visto',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Nunca',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Películas y series de TV',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Solo películas',
@@ -7348,6 +7410,8 @@ extension on TranslationsEs {
 			'hubDetail.dateAdded' => 'Añadido el',
 			'hubDetail.rating' => 'Valoración',
 			'hubDetail.noItemsFound' => 'No se encontraron elementos',
+			'logs.previousSession' => 'Sesión anterior',
+			'logs.currentSession' => 'Sesión actual',
 			'logs.clearLogs' => 'Borrar registros',
 			'logs.copyLogs' => 'Copiar registros',
 			'logs.uploadLogs' => 'Subir registros',
@@ -7609,6 +7673,8 @@ extension on TranslationsEs {
 			'liveTv.editRuleAction' => 'Editar',
 			'liveTv.recordingRuleUpdated' => 'Regla de grabación actualizada',
 			'liveTv.guideReloadRequested' => 'Solicitada actualización de la guía',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'No se pudo actualizar la guía',
 			'liveTv.rulesProcessRequested' => 'Solicitada reevaluación de reglas',
 			'liveTv.rulesProcessFailed' => 'No se pudieron reevaluar las reglas de grabación',
@@ -7636,8 +7702,6 @@ extension on TranslationsEs {
 			'collections.deleted' => 'Colección eliminada',
 			'collections.deleteFailed' => 'Error al eliminar la colección',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Error al eliminar la colección: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Seleccionar colección',
 			'collections.collectionName' => 'Nombre de la colección',
 			'collections.enterCollectionName' => 'Introduce el nombre de la colección',
@@ -8123,6 +8187,8 @@ extension on TranslationsEs {
 			'performanceOverlay.displayFps' => 'FPS pantalla',
 			'performanceOverlay.avSync' => 'Sincronía A/V',
 			'performanceOverlay.dropped' => 'Descartados',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPUs',
 			'performanceOverlay.dvRpuAverage' => 'Prom. DV RPU',
 			'performanceOverlay.dvSampleAverage' => 'Prom. muestra DV',
@@ -8150,8 +8216,6 @@ extension on TranslationsEs {
 			'externalPlayer.useExternalPlayer' => 'Usar reproductor externo',
 			'externalPlayer.useExternalPlayerDescription' => 'Abrir videos en otra aplicación',
 			'externalPlayer.selectPlayer' => 'Seleccionar reproductor',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Reproductores personalizados',
 			'externalPlayer.systemDefault' => 'Predeterminado del sistema',
 			'externalPlayer.addCustomPlayer' => 'Añadir reproductor personalizado',

@@ -116,10 +116,18 @@ enum ThemeMode {
   ];
 
   /// A concise, varied first page. Other current themes stay in More themes.
-  static const featuredDark = [lurokaCoral, lurokaObsidian, lurokaElectric, lurokaPatina, lurokaAfterimage, lurokaOcean];
-  static const featuredLight = [lurokaSunrise, lurokaLetterpress, lurokaCoastal];
+  static const featuredDark = [
+    lurokaCoral,
+    dark,
+    lurokaObsidian,
+    lurokaElectric,
+    lurokaPatina,
+    lurokaAfterimage,
+    lurokaOcean,
+  ];
+  static const featuredLight = [light, lurokaSunrise, lurokaLetterpress, lurokaCoastal];
 
-  /// Kept as persisted IDs for existing installations, but retired from the picker.
+  /// Original built-in and preset IDs retained for existing installations.
   bool get isLegacy => const {system, light, dark, oled, ember, glacier, forest, plum, paper}.contains(this);
 
   /// The presets and Custom are Supporter perks; the built-ins are free in
@@ -806,6 +814,7 @@ class SettingsService extends BaseSharedPreferencesService {
   static const groupLibrariesByServer = BoolPref('group_libraries_by_server', defaultValue: true);
   static const compactTvLibraryNavigation = BoolPref('compact_tv_library_navigation', defaultValue: false);
   static const sleepTimerDuration = IntPref('sleep_timer_duration', defaultValue: 30);
+  static const cinematicPauseScreen = BoolPref('cinematic_pause_screen', defaultValue: true);
   static const audioSyncOffset = IntPref('audio_sync_offset');
   static const subtitleSyncOffset = IntPref('subtitle_sync_offset');
   static const subtitleSearchLanguage = NullableStringPref('subtitle_search_language');
@@ -1340,6 +1349,7 @@ class SettingsService extends BaseSharedPreferencesService {
     seekTimeLarge.key,
     rewindOnResume.key,
     sleepTimerDuration.key,
+    cinematicPauseScreen.key,
     subtitleSearchLanguage.key,
     subtitleFontSize.key,
     subtitleTextColor.key,
@@ -1985,6 +1995,7 @@ class SettingsService extends BaseSharedPreferencesService {
     backdropBrightness,
     homePosterSize,
     sleepTimerDuration,
+    cinematicPauseScreen,
     audioSyncOffset,
     subtitleSyncOffset,
     subtitleSearchLanguage,

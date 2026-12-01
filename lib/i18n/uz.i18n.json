@@ -44,6 +44,12 @@
     "previewUnavailable": "Bu oldindan ko‘rishni o‘ynatib bo‘lmadi. Buning o'rniga uni asl ilovasida ochishingiz mumkin.",
     "openExternally": "Asl videoni oching"
   },
+  "favoriteAvailability": {
+    "availableCount": "Endi mavjud sevimlilar soni: ${count}",
+    "viewFavorites": "Sevimlilarni ko‘rish",
+    "available": "Bu sevimli asar tanlangan kutubxonalaringizda mavjud.",
+    "newEpisodes": "Yangi mavjud epizodlar: ${count}"
+  },
   "mobileUi": {
     "readMore": "Batafsil o'qing",
     "readLess": "Kamroq ko'rsating",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Ushbu kod uchun bulut zaxirasi topilmadi. Asl qurilmada 3-qadamni yakunlang va zaxira yaratilgani haqidagi tasdiqni kuting. Shu zaxira uchun saqlangan koddan foydalanayotganingizni tekshiring; zaxiraning muddati tugagan yoki o‘chirilgan bo‘lishi ham mumkin.",
     "cloudBackupConnectionFailed": "Zaxiralash xizmatiga ulanib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.",
     "cloudBackupInvalidFormat": "Tiklash kodi yoki zaxira formati o‘qilmadi. Kodni to‘liq tekshirib, qayta urinib ko‘ring.",
+    "cloudClockError": "Zaxira muddati qurilma soatiga mos kelmaydi. Avtomatik sana va vaqtni tekshirib, qayta urinib ko‘ring.",
+    "cloudServiceResponseError": "Zaxira xizmati noto‘g‘ri javob qaytardi. Keyinroq qayta urinib ko‘ring.",
+    "cloudCodeInvalid": "Tiklash kodi to‘liq emas yoki noto‘g‘ri. lrb1- bilan birga to‘liq kodni kiriting.",
+    "cloudContentsInvalid": "Zaxira topildi, ammo Luroka bu versiyada uni o‘qiy olmaydi.",
+    "recoveryQrPhoto": "Saqlangan zaxira QR rasmini tanlang",
+    "recoverySent": "Kod yuborildi. Zaxirani televizorda tekshiring.",
+    "recoveryUseBrowser": "Ushbu brauzerda tiklash",
+    "cloudReview": "Zaxirani ko‘rib chiqing",
+    "cloudIncludesConnections": "Saqlangan ulanishlarni o‘z ichiga oladi.",
+    "cloudEmptyTitle": "Bo‘sh o‘rnatishda tiklash",
+    "cloudEmptyBody": "Bulut zaxirasini mavjud profillar yoki ulanishlar bilan birlashtirib bo‘lmaydi. Bo‘sh o‘rnatishning boshlang‘ich ekranida bulut zaxirasini tiklashni tanlab, tiklash kodini kiriting.",
+    "cloudServiceBusy": "Zaxira xizmati band. Biroz kutib, qayta urinib ko‘ring.",
+    "cloudStepChoose": "1/3-qadam: Profillarni tanlang",
+    "cloudStepUpload": "3/3-qadam: Zaxirani yuklang",
+    "cloudUploadUncertainTitle": "Yuklash holati noma’lum",
+    "cloudUploadUncertain": "Yuklashni tasdiqlab bo‘lmadi, lekin u tugagan bo‘lishi mumkin. Tiklash kodini saqlang va ayni zaxirani tekshirish uchun shu ekrandan qayta urinib ko‘ring.",
+    "cloudUploadFailedTitle": "Zaxira yuklanmadi",
+    "cloudUploadFailed": "Zaxira yuklanmadi. Tanlovni tekshirib, qayta urinib ko‘ring.",
     "cloudBackupOpenFailed": "Zaxirani ochib bo‘lmadi. Tiklash kodini tekshirib, qayta urinib ko‘ring.",
     "cloudBackupSelectProfiles": "Qo‘shiladigan profillarni tanlang. Zaxira yuklashdan oldin shifrlanadi va 90 kun davomida mavjud bo‘ladi.",
     "cloudBackupIncludeLogins": "Saqlangan server va integratsiya kirishlarini qo‘shish",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Davom ettirganda orqaga qaytarish",
     "secondsUnit": "${seconds} soniya",
     "defaultSleepTimer": "Standart uyqu taymeri",
+    "cinematicPauseScreen": "Kinematik pauza ekrani",
+    "cinematicPauseScreenDescription": "Televizorda pauzadan keyin asar tafsilotlarini ko‘rsatish",
     "minutesUnit": "${minutes} daqiqa",
     "rememberTrackSelections": "Har bir film/serial uchun ovoz/subtitr tanlovini eslab qolish",
     "rememberTrackSelectionsDescription": "Har bir media uchun ovoz va subtitr sozlamalarini saqlash",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "Sevimlilar",
     "upcomingWatched": "Avval ko‘rilganlar",
     "upcomingBoth": "Sevimlilar va avval ko‘rilganlar",
+    "upcomingWatchedFavorites": "Ko‘rish jarayoni mavjud sevimlilar",
     "upcomingAll": "Barcha seriallar",
     "upcomingOff": "O‘chiq",
     "airDate": "Efirdagi sana: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Elementlar topilmadi"
   },
   "logs": {
+    "previousSession": "Oldingi seans",
+    "currentSession": "Joriy seans",
     "clearLogs": "Jurnallarni tozalash",
     "copyLogs": "Jurnallarni nusxalash",
     "uploadLogs": "Jurnallarni yuklash"

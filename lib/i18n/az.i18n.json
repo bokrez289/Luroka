@@ -44,6 +44,12 @@
     "previewUnavailable": "Bu önizləməni oxutmaq mümkün olmadı. Bunun əvəzinə onu orijinal proqramında aça bilərsiniz.",
     "openExternally": "Orijinal videonu açın"
   },
+  "favoriteAvailability": {
+    "availableCount": "Artıq əlçatan olan sevimlilər: ${count}",
+    "viewFavorites": "Sevimlilərə bax",
+    "available": "Bu sevimli seçilmiş kitabxanalarınızda artıq mövcuddur.",
+    "newEpisodes": "Yeni mövcud epizodlar: ${count}"
+  },
   "mobileUi": {
     "readMore": "Daha ətraflı oxuyun",
     "readLess": "Daha az göstər",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Bu kod üçün bulud ehtiyat nüsxəsi tapılmadı. İlkin cihazda 3-cü addımı tamamlayın və nüsxənin yaradılmasını gözləyin. Həmin nüsxə üçün saxlanılan kodu istifadə etdiyinizi yoxlayın; nüsxənin vaxtı bitmiş və ya silinmiş ola bilər.",
     "cloudBackupConnectionFailed": "Ehtiyat nüsxə xidmətinə qoşulmaq mümkün olmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin.",
     "cloudBackupInvalidFormat": "Bərpa kodu və ya ehtiyat nüsxənin formatı oxunmadı. Tam kodu yoxlayıb yenidən cəhd edin.",
+    "cloudClockError": "Ehtiyat nüsxənin müddəti cihazın saatına uyğun gəlmir. Avtomatik tarix və saatı yoxlayıb yenidən cəhd edin.",
+    "cloudServiceResponseError": "Ehtiyat nüsxə xidməti yanlış cavab verdi. Daha sonra cəhd edin.",
+    "cloudCodeInvalid": "Bərpa kodu natamam və ya yanlışdır. lrb1- daxil olmaqla tam kodu daxil edin.",
+    "cloudContentsInvalid": "Nüsxə tapıldı, lakin Luroka-nın bu versiyası onu oxuya bilmir.",
+    "recoveryQrPhoto": "Saxlanmış nüsxənin QR şəklini seçin",
+    "recoverySent": "Kod göndərildi. Nüsxəni TV-də yoxlayın.",
+    "recoveryUseBrowser": "Bu brauzerdə bərpa et",
+    "cloudReview": "Nüsxəni yoxlayın",
+    "cloudIncludesConnections": "Saxlanmış bağlantılar daxildir.",
+    "cloudEmptyTitle": "Boş quraşdırmada bərpa edin",
+    "cloudEmptyBody": "Bulud nüsxələri mövcud profillər və ya bağlantılarla birləşdirilə bilməz. Boş quraşdırmanın başlanğıc ekranında bulud nüsxəsinin bərpasını seçib bərpa kodunu daxil edin.",
+    "cloudServiceBusy": "Ehtiyat nüsxə xidməti məşğuldur. Bir az gözləyib yenidən cəhd edin.",
+    "cloudStepChoose": "Addım 1/3: Profilləri seçin",
+    "cloudStepUpload": "Addım 3/3: Nüsxəni yükləyin",
+    "cloudUploadUncertainTitle": "Yükləmə vəziyyəti məlum deyil",
+    "cloudUploadUncertain": "Yükləmə təsdiqlənmədi, lakin tamamlanmış ola bilər. Bərpa kodunu saxlayın və eyni nüsxəni yoxlamaq üçün bu ekrandan yenidən cəhd edin.",
+    "cloudUploadFailedTitle": "Nüsxə yüklənməyib",
+    "cloudUploadFailed": "Nüsxə yüklənmədi. Seçimi yoxlayıb yenidən cəhd edin.",
     "cloudBackupOpenFailed": "Ehtiyat nüsxə açılmadı. Bərpa kodunuzu yoxlayıb yenidən cəhd edin.",
     "cloudBackupSelectProfiles": "Daxil ediləcək profilləri seçin. Ehtiyat nüsxə yüklənmədən əvvəl şifrələnir və 90 gün əlçatan olur.",
     "cloudBackupIncludeLogins": "Saxlanılan server və inteqrasiya girişlərini daxil et",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Davam edərkən geri sar",
     "secondsUnit": "${seconds} saniyə",
     "defaultSleepTimer": "Defolt yuxu taymeri",
+    "cinematicPauseScreen": "Kinematik fasilə ekranı",
+    "cinematicPauseScreenDescription": "TV-də fasilədən sonra başlıq məlumatlarını göstər",
     "minutesUnit": "${minutes} dəqiqə",
     "rememberTrackSelections": "Hər film/serial üçün səs/altyazı seçimlərini xatırla",
     "rememberTrackSelectionsDescription": "Hər məzmun üçün səs və altyazı seçimlərini yadda saxla",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "Sevimlilər",
     "upcomingWatched": "Əvvəllər izlənənlər",
     "upcomingBoth": "Sevimlilər və əvvəllər izlənənlər",
+    "upcomingWatchedFavorites": "İzləmə irəliləyişi olan sevimlilər",
     "upcomingAll": "Bütün seriallar",
     "upcomingOff": "Söndürülü",
     "airDate": "Yayım tarixi: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Element tapılmadı"
   },
   "logs": {
+    "previousSession": "Əvvəlki sessiya",
+    "currentSession": "Cari sessiya",
     "clearLogs": "Jurnalları təmizlə",
     "copyLogs": "Jurnalları kopyala",
     "uploadLogs": "Jurnalları yüklə"

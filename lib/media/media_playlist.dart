@@ -1,6 +1,8 @@
 import '../utils/global_key_utils.dart';
 import 'ids.dart';
 import 'media_backend.dart';
+import 'media_item.dart';
+import 'media_kind.dart';
 
 /// Backend-neutral playlist record. Holds metadata only — items are fetched
 /// separately via the client.
@@ -17,6 +19,9 @@ class MediaPlaylist {
 
   /// `video`, `audio`, or `photo`. Drives default sort and rendering.
   final String playlistType;
+
+  bool playsAsAudio(Iterable<MediaItem> items) =>
+      playlistType == 'audio' || (playlistType == 'unknown' && items.firstOrNull?.kind == MediaKind.track);
 
   final int? durationMs;
 
@@ -63,4 +68,18 @@ class MediaPlaylist {
   String get displayTitle => title;
 
   String get globalKey => serverId != null ? buildGlobalKey(ServerId(serverId!), id) : id;
+}
+
+/// Playlist entry IDs distinguish repeated copies of the same media item.
+int playlistEntryIndex(List<MediaItem> items, MediaItem selected) {
+  Object? entryId(MediaItem item) => switch (item) {
+    PlexMediaItem(:final playlistItemId) => playlistItemId,
+    JellyfinMediaItem(:final playlistItemId) => playlistItemId,
+  };
+  final id = entryId(selected);
+  if (id != null) {
+    final exact = items.indexWhere((item) => item.globalKey == selected.globalKey && entryId(item) == id);
+    if (exact >= 0) return exact;
+  }
+  return items.indexWhere((item) => item.globalKey == selected.globalKey);
 }

@@ -72,7 +72,7 @@ class ProfileAppearanceService extends ChangeNotifier {
   static const _sourceSelectionPendingPrefix = 'luroka_profile_source_selection_pending_';
   SharedPreferencesWithCache? _prefs;
   Future<void>? _loading;
-  final Map<String, Uint8List?> _images = {};
+  final Map<String, ({String value, Uint8List? bytes})> _images = {};
 
   Future<void> initialize() {
     if (_prefs != null) return Future.value();
@@ -130,14 +130,18 @@ class ProfileAppearanceService extends ChangeNotifier {
 
   Uint8List? imageFor(String id) {
     final key = _key(id);
-    if (_images.containsKey(key)) return _images[key];
     final value = _value(id);
     if (value == null || !value.startsWith('image:')) return null;
+    final cached = _images[key];
+    if (cached?.value == value) return cached?.bytes;
+    Uint8List? bytes;
     try {
-      return _images[key] = base64Decode(value.substring(6));
+      bytes = base64Decode(value.substring(6));
     } on FormatException {
-      return _images[key] = null;
+      // Fall back to the default avatar for an invalid photo.
     }
+    _images[key] = (value: value, bytes: bytes);
+    return bytes;
   }
 
   Future<void> choosePreset(String id, ProfileAvatarPreset preset) async {
@@ -243,8 +247,9 @@ class ProfileAppearanceService extends ChangeNotifier {
   Future<void> setPhoto(String id, Uint8List normalizedPng) async {
     if (normalizedPng.length > 512 * 1024) throw const FormatException('Avatar is too large');
     await initialize();
-    await _prefs!.setString(_key(id), 'image:${base64Encode(normalizedPng)}');
-    _images[_key(id)] = normalizedPng;
+    final value = 'image:${base64Encode(normalizedPng)}';
+    await _prefs!.setString(_key(id), value);
+    _images[_key(id)] = (value: value, bytes: normalizedPng);
     notifyListeners();
   }
 

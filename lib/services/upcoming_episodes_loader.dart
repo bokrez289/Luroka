@@ -136,10 +136,22 @@ List<MediaItem> upcomingShowCandidates({
   required Iterable<MediaItem> favorites,
   required Iterable<MediaItem> watched,
 }) {
+  if (source == UpcomingEpisodesSource.watchedFavorites) {
+    final watchedKeys = upcomingShowCandidates(
+      source: UpcomingEpisodesSource.previouslyWatched, favorites: const [], watched: watched,
+    ).map((item) => item.globalKey).toSet();
+    return upcomingShowCandidates(
+      source: UpcomingEpisodesSource.favorites,
+      favorites: favorites.where((item) => upcomingHasWatchHistory(item) ||
+          (item.serverId != null && watchedKeys.contains(item.globalKey))),
+      watched: const [],
+    );
+  }
   final input = switch (source) {
     UpcomingEpisodesSource.favorites => favorites,
     UpcomingEpisodesSource.previouslyWatched => watched,
     UpcomingEpisodesSource.both => [...favorites, ...watched],
+    UpcomingEpisodesSource.watchedFavorites => throw StateError('Handled above'),
   };
   final result = <String, MediaItem>{};
   for (final item in input) {

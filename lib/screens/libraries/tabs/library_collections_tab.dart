@@ -3,6 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../media/library_query.dart';
 import '../../../media/media_item.dart';
 import '../../../utils/library_refresh_notifier.dart';
+import '../../../utils/layout_constants.dart';
+import '../../../utils/platform_detector.dart';
 import '../../../utils/media_server_http_client.dart';
 import '../../../i18n/strings.g.dart';
 import 'base_library_tab.dart';
@@ -30,6 +32,12 @@ class LibraryCollectionsTab extends BaseLibraryTab<MediaItem> {
 class _LibraryCollectionsTabState extends PaginatedCardGridTabState<MediaItem, LibraryCollectionsTab> {
   @override
   int get pageSize => 36;
+
+  @override
+  bool get collectionGallery =>
+      !widget.library.kind.isMusic &&
+      !usesSquareCards &&
+      (PlatformDetector.isTV() || MediaQuery.sizeOf(context).shortestSide >= ScreenBreakpoints.tablet);
 
   @override
   String get focusNodeDebugLabel => 'collections_first_item';

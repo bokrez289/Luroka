@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
+import '../media/media_rating.dart';
 import '../i18n/strings.g.dart';
+import '../providers/catalog_sources_provider.dart';
 import '../utils/formatters.dart';
+import '../utils/provider_extensions.dart';
+import 'media_rating_badge.dart';
 
 typedef PersonTitleSelection = ({MediaItem item, int copies});
 
@@ -64,12 +69,19 @@ class PersonFilmographyInfo extends SliverPersistentHeaderDelegate {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                Text(
-                  metadata,
-                  key: const ValueKey('person_focused_metadata'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                Row(
+                  children: [
+                    _FilmographyImdbBadge(key: ValueKey(item.globalKey), item: item),
+                    Flexible(
+                      child: Text(
+                        metadata,
+                        key: const ValueKey('person_focused_metadata'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],
@@ -85,4 +97,47 @@ class PersonFilmographyInfo extends SliverPersistentHeaderDelegate {
       oldDelegate.count != count ||
       oldDelegate.inset != inset ||
       oldDelegate.extent != extent;
+}
+
+class _FilmographyImdbBadge extends StatefulWidget {
+  const _FilmographyImdbBadge({super.key, required this.item});
+
+  final MediaItem item;
+
+  @override
+  State<_FilmographyImdbBadge> createState() => _FilmographyImdbBadgeState();
+}
+
+class _FilmographyImdbBadgeState extends State<_FilmographyImdbBadge> {
+  Stream<List<MediaRatingSource>>? _ratings;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_imdb(widget.item.ratings) != null) return;
+    _ratings = context.read<CatalogSourcesProvider?>()?.communityRatingsForLibraryItem(
+      widget.item,
+      client: context.getMediaClientForItemOrNull(widget.item),
+    );
+  }
+
+  MediaRatingSource? _imdb(List<MediaRatingSource>? ratings) =>
+      ratings?.where((rating) => rating.source.toLowerCase() == 'imdb').firstOrNull;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget badge(MediaRatingSource? rating) => rating == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: InlineRatingBadges(ratings: [rating], textStyle: Theme.of(context).textTheme.bodySmall),
+          );
+
+    final local = _imdb(widget.item.ratings);
+    if (local != null || _ratings == null) return badge(local);
+    return StreamBuilder<List<MediaRatingSource>>(
+      stream: _ratings,
+      builder: (context, snapshot) => badge(_imdb(snapshot.data)),
+    );
+  }
 }

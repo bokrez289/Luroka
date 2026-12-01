@@ -1489,7 +1489,7 @@ void main() {
   });
 
   group('MediaBrowser playlist dialect', () {
-    test('Emby omits MediaTypes and labels untyped playlists with the requested type', () async {
+    test('Emby omits MediaTypes and keeps untyped playlists unknown in either library', () async {
       var responseIndex = 0;
       final requests = _RequestCapture((_) {
         responseIndex++;
@@ -1524,8 +1524,8 @@ void main() {
         expect(request.url.queryParameters.containsKey('MediaTypes'), isFalse);
         expect(request.body, isEmpty);
       }
-      expect(video.items.single.playlistType, 'video');
-      expect(audio.items.single.playlistType, 'audio');
+      expect(video.items.single.playlistType, 'unknown');
+      expect(audio.items.single.playlistType, 'unknown');
     });
 
     test('an Emby playlist timestamp comes from DateModified, which must be requested', () async {

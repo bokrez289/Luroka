@@ -44,6 +44,12 @@
     "previewUnavailable": "該預覽無法播放。您可以在其原始應用程式中打開它。",
     "openExternally": "打開原始視頻"
   },
+  "favoriteAvailability": {
+    "availableCount": "有 ${count} 個收藏的項目現已可觀看",
+    "viewFavorites": "查看收藏",
+    "available": "此收藏現已在所選媒體庫中可用。",
+    "newEpisodes": "新上線的集數：${count}"
+  },
   "mobileUi": {
     "readMore": "閱讀更多",
     "readLess": "顯示較少",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "找不到此代碼對應的雲端備份。請在原裝置完成第 3 步，並等待備份建立完成的確認。確認您使用的是為該備份儲存的代碼；備份也可能已過期或遭刪除。",
     "cloudBackupConnectionFailed": "無法連接備份服務。請檢查網際網路連線並重試。",
     "cloudBackupInvalidFormat": "無法讀取復原碼或備份格式。請檢查完整代碼並重試。",
+    "cloudClockError": "備份到期時間與裝置時鐘不符。請檢查自動日期與時間，再試一次。",
+    "cloudServiceResponseError": "備份服務回傳無效回應。請稍後再試。",
+    "cloudCodeInvalid": "還原碼不完整或無效。請輸入完整代碼，包括 lrb1-。",
+    "cloudContentsInvalid": "已找到備份，但此版本的 Luroka 無法讀取。",
+    "recoveryQrPhoto": "選取已儲存的備份 QR 照片",
+    "recoverySent": "代碼已傳送。請在電視上檢查備份。",
+    "recoveryUseBrowser": "在此瀏覽器還原",
+    "cloudReview": "檢查備份",
+    "cloudIncludesConnections": "包含已儲存的連線。",
+    "cloudEmptyTitle": "在空白安裝上還原",
+    "cloudEmptyBody": "雲端備份無法與此裝置現有的設定檔或連線合併。請在空白安裝的歡迎畫面選擇「還原雲端備份」，然後輸入還原碼。",
+    "cloudServiceBusy": "備份服務忙碌中。請稍候再試。",
+    "cloudStepChoose": "步驟 1／3：選擇設定檔",
+    "cloudStepUpload": "步驟 3／3：上傳備份",
+    "cloudUploadUncertainTitle": "上傳狀態未知",
+    "cloudUploadUncertain": "無法確認上傳，可能已完成。請保留還原碼，並從此畫面重試以檢查同一份備份。",
+    "cloudUploadFailedTitle": "備份未上傳",
+    "cloudUploadFailed": "備份未上傳。請檢查所選項目並再試一次。",
     "cloudBackupOpenFailed": "無法開啟備份。請檢查復原碼並重試。",
     "cloudBackupSelectProfiles": "選擇要包含的設定檔。備份會在上傳前加密，並保留 90 天。",
     "cloudBackupIncludeLogins": "包含已儲存的伺服器及整合服務登入資訊",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "繼續播放時稍微倒轉",
     "secondsUnit": "${seconds} 秒",
     "defaultSleepTimer": "預設睡眠計時器",
+    "cinematicPauseScreen": "影院風格暫停畫面",
+    "cinematicPauseScreenDescription": "在電視上暫停後顯示影片詳情",
     "minutesUnit": "${minutes} 分鐘",
     "rememberTrackSelections": "記住每部影集或電影的音訊與字幕選擇",
     "rememberTrackSelectionsDescription": "記住每部影片的音軌與字幕選擇",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "最愛",
     "upcomingWatched": "先前觀看過的作品",
     "upcomingBoth": "最愛與先前觀看過的作品",
+    "upcomingWatchedFavorites": "有觀看進度的最愛",
     "upcomingAll": "所有影集",
     "upcomingOff": "關閉",
     "airDate": "播出日期：${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "找不到項目"
   },
   "logs": {
+    "previousSession": "上次工作階段",
+    "currentSession": "目前工作階段",
     "clearLogs": "清除日誌",
     "copyLogs": "複製日誌",
     "uploadLogs": "上傳日誌"

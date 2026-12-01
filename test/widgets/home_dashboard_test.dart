@@ -230,6 +230,27 @@ void main() {
     );
   });
 
+  testWidgets('TV Home poster details keep artwork size and unwatched count badge', (tester) async {
+    final show = testMediaItem(
+      id: 'show', backend: MediaBackend.plex, kind: MediaKind.show,
+      title: 'A notably long television show title', year: 2020,
+    ).copyWith(leafCount: 187, viewedLeafCount: 0);
+    await mount(tester, showFeature: false, onDeck: [], rows: [shelf('Recently added', [show])]);
+    final before = tester.widget<MediaCard>(find.byType(MediaCard).first);
+    await SettingsService.instance.write(SettingsService.showUnwatchedCount, true);
+    await SettingsService.instance.write(SettingsService.posterDetails, true);
+    await tester.pumpAndSettle();
+    final after = tester.widget<MediaCard>(find.byType(MediaCard).first);
+    expect(after.width, before.width);
+    expect(after.height, before.height);
+    expect(after.tvHomeDetails, isTrue);
+    final title = tester.widget<Text>(find.text('A notably long television show title').last);
+    expect(title.maxLines, 2);
+    expect(find.text('187 unwatched episodes'), findsNothing);
+    expect(find.text('187'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pending trends do not flash a recently added title as the featured recommendation', (tester) async {
     await mount(
       tester,

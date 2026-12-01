@@ -22,6 +22,7 @@ import 'package:luroka/widgets/video_controls/desktop_video_controls.dart';
 import 'package:luroka/widgets/video_controls/mobile_video_controls.dart';
 import 'package:luroka/widgets/video_controls/player_chrome_controller.dart';
 import 'package:luroka/widgets/video_controls/video_controls.dart';
+import 'package:luroka/widgets/video_controls/widgets/cinematic_pause_screen.dart';
 import 'package:luroka/widgets/video_controls/widgets/player_toast_indicator.dart';
 import 'package:luroka/widgets/video_controls/widgets/live_timeline_bar.dart';
 import 'package:luroka/widgets/video_controls/widgets/volume_control.dart';
@@ -185,6 +186,7 @@ void main() {
     });
 
     testWidgets('pausing keeps the OSD up until the viewer dismisses it', (tester) async {
+      await SettingsService.instance.write(SettingsService.cinematicPauseScreen, false);
       await pumpControls(tester);
 
       player.setPlaying(false);
@@ -196,6 +198,24 @@ void main() {
 
       chrome.cancelAutoHide();
       await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('cinematic pause appears after a delay and controls can be restored', (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpControls(tester);
+      player.setPlaying(false);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.byType(CinematicPauseScreen), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(CinematicPauseScreen), findsOneWidget);
+      expect(chrome.controlsVisible, isFalse);
+      await press(tester, LogicalKeyboardKey.select);
+      expect(find.byType(CinematicPauseScreen), findsNothing);
+      expect(player.state.playing, isTrue, reason: 'one remote select resumes playback');
+      await tester.pumpWidget(const SizedBox.shrink());
+      chrome.cancelAutoHide();
     });
 
     testWidgets('a held volume slider keeps desktop controls up and saves the volume on release', (tester) async {
@@ -304,6 +324,9 @@ class _RemotePlayer implements Player {
   }
 
   Future<void> close() => _playingController.close();
+
+  @override
+  Future<void> playOrPause() async => setPlaying(!_playing);
 
   @override
   Future<void> setVolume(double volume) async {}

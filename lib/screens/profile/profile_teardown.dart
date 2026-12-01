@@ -462,23 +462,34 @@ Future<void> _logoutAllProfiles(BuildContext context) async {
   final companionRemote = context.read<CompanionRemoteProvider>();
   final playbackState = context.read<PlaybackStateProvider>();
 
-  final activeOwner = scope.active.activeId;
-  if (activeOwner != null) {
-    await scope.shelf.endProfileSession(activeOwner);
+  Future<void> timed(String stage, Future<void> Function() action) async {
+    final elapsed = Stopwatch()..start();
+    try {
+      await action();
+    } finally {
+      appLogger.i('Device sign-out $stage: ${elapsed.elapsedMilliseconds}ms');
+    }
   }
 
-  await companionRemote.resetForLogout();
+  final activeOwner = scope.active.activeId;
+  if (activeOwner != null) {
+    await timed('system shelf', () => scope.shelf.endProfileSession(activeOwner));
+  }
+  await timed('companion remote', companionRemote.resetForLogout);
   // Remove files while their metadata and credentials still exist, so a failed
   // deletion does not strand files after the account rows have gone.
-  await scope.downloads.deleteAllDownloadsForLogout();
+  await timed('downloads', scope.downloads.deleteAllDownloadsForLogout);
   // Credentials and the signed-out users' server-side preferences go first so
   // nothing below can read them back as the next sign-in's defaults.
-  await scope.storage.clearUserData();
-  await SettingsService.instanceOrNull?.clearProfileSettingsForLogout(scope.active.profiles.map((profile) => profile.id));
+  await timed('credentials and settings', () async {
+    await scope.storage.clearUserData();
+    await SettingsService.instanceOrNull?.clearProfileSettingsForLogout(scope.active.profiles.map((profile) => profile.id));
+  });
   accountPreferences.repository.clear();
   scope.multiServer.clearAllConnections();
   // Drop the profile/connection rows so the next sign-in starts clean and
   // doesn't bind to stale tokens or orphaned profile rows.
+  await timed('profiles and account data', () async {
   await scope.profileConnections.clear();
   await scope.profileRegistry.clear();
   await ProfileAppearanceService.instance.clearForLogout();
@@ -502,6 +513,7 @@ Future<void> _logoutAllProfiles(BuildContext context) async {
   // Downloads are gone, so pinned offline metadata must go too.
   await scope.database.delete(scope.database.apiCache).go();
   await scope.hiddenLibraries?.refresh();
+  });
   playbackState.clearShuffle();
 
   if (scope.navigator.mounted) {

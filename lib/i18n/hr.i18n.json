@@ -44,6 +44,12 @@
     "previewUnavailable": "Nije moguće reproducirati najavu. Možete je otvoriti u izvornoj aplikaciji.",
     "openExternally": "Otvori izvorni video"
   },
+  "favoriteAvailability": {
+    "availableCount": "Broj sada dostupnih favorita: ${count}",
+    "viewFavorites": "Prikaži favorite",
+    "available": "Ovaj favorit sada je dostupan u odabranim bibliotekama.",
+    "newEpisodes": "Nove dostupne epizode: ${count}"
+  },
   "mobileUi": {
     "readMore": "Pročitaj više",
     "readLess": "Prikaži manje",
@@ -707,6 +713,24 @@
     "cloudBackupNotFound": "Za ovaj kôd nije pronađena kopija u oblaku. Na izvornom uređaju dovršite korak 3 i pričekajte potvrdu o izradi kopije. Provjerite koristite li kôd spremljen za tu kopiju; možda je istekla ili je izbrisana.",
     "cloudBackupConnectionFailed": "Nije moguće povezati se s uslugom za kopije. Provjerite internetsku vezu i pokušajte ponovno.",
     "cloudBackupInvalidFormat": "Kôd za oporavak ili format kopije nije moguće pročitati. Provjerite cijeli kôd i pokušajte ponovno.",
+    "cloudClockError": "Istek ne odgovara satu uređaja. Provjerite automatski datum i vrijeme pa pokušajte ponovno.",
+    "cloudServiceResponseError": "Usluga sigurnosne kopije vratila je neispravan odgovor. Pokušajte kasnije.",
+    "cloudCodeInvalid": "Kod za oporavak nepotpun je ili neispravan. Unesite cijeli kod, uključujući lrb1-.",
+    "cloudContentsInvalid": "Kopija je pronađena, ali je ova verzija Luroke ne može pročitati.",
+    "recoveryQrPhoto": "Odaberite spremljenu fotografiju QR koda kopije",
+    "recoverySent": "Kod je poslan. Pregledajte kopiju na televizoru.",
+    "recoveryUseBrowser": "Vrati u ovom pregledniku",
+    "cloudReview": "Pregled sigurnosne kopije",
+    "cloudIncludesConnections": "Uključuje spremljene veze.",
+    "cloudEmptyTitle": "Vrati na praznu instalaciju",
+    "cloudEmptyBody": "Kopije u oblaku ne mogu se spojiti s postojećim profilima ili vezama. Na praznoj instalaciji odaberite vraćanje kopije u oblaku na početnom zaslonu i unesite kod za oporavak.",
+    "cloudServiceBusy": "Usluga sigurnosne kopije zauzeta je. Pričekajte i pokušajte ponovno.",
+    "cloudStepChoose": "1. korak od 3: Odaberite profile",
+    "cloudStepUpload": "3. korak od 3: Prenesite kopiju",
+    "cloudUploadUncertainTitle": "Status prijenosa nepoznat",
+    "cloudUploadUncertain": "Prijenos nije potvrđen, ali možda je dovršen. Sačuvajte kod za oporavak i pokušajte ponovno na ovom zaslonu kako biste provjerili istu kopiju.",
+    "cloudUploadFailedTitle": "Kopija nije prenesena",
+    "cloudUploadFailed": "Kopija nije prenesena. Provjerite odabir i pokušajte ponovno.",
     "cloudBackupOpenFailed": "Kopiju nije moguće otvoriti. Provjerite kôd za oporavak i pokušajte ponovno.",
     "cloudBackupSelectProfiles": "Odaberite profile koje želite uključiti. Kopija se šifrira prije prijenosa i dostupna je 90 dana.",
     "cloudBackupIncludeLogins": "Uključi spremljene prijave za poslužitelje i integracije",
@@ -996,6 +1020,8 @@
     "rewindOnResume": "Premotaj pri nastavku",
     "secondsUnit": "${seconds} sekundi",
     "defaultSleepTimer": "Zadani mjerač vremena za isključivanje",
+    "cinematicPauseScreen": "Filmski zaslon pauze",
+    "cinematicPauseScreenDescription": "Prikaži detalje naslova nakon pauziranja na TV-u",
     "minutesUnit": "${minutes} minuta",
     "rememberTrackSelections": "Zapamti odabrane zapise za svaku seriju ili film",
     "rememberTrackSelectionsDescription": "Zapamti odabrani zvuk i titlove za svaki naslov.",
@@ -1503,6 +1529,7 @@
     "upcomingWatched": "Prethodno gledano",
     "upcomingAll": "Sve emisije",
     "upcomingBoth": "Omiljeno i prethodno gledano",
+    "upcomingWatchedFavorites": "Omiljeni s napretkom gledanja",
     "upcomingHint": "Predstojeći datumi emitiranja provjeravaju se u pozadini samo dok je ovaj redak omogućen. Rezultati su ograničeni i možda još nisu dostupni na vašem poslužitelju.",
     "airDate": "Datum emitiranja: ${date}"
   },
@@ -2497,6 +2524,8 @@
     "noItemsFound": "Nema pronađenih stavki"
   },
   "logs": {
+    "previousSession": "Prethodna sesija",
+    "currentSession": "Trenutna sesija",
     "clearLogs": "Obriši zapisnike",
     "copyLogs": "Kopiraj zapisnike",
     "uploadLogs": "Prijenos zapisa"

@@ -3,6 +3,7 @@ import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/studio_titles.dart';
+import 'package:luroka/models/catalog/catalog_item.dart';
 
 MediaItem movie(
   String id, {
@@ -42,6 +43,15 @@ void main() {
       ]);
     expect(titles.items, hasLength(1));
     expect(titles.copiesFor(titles.items.single), hasLength(2));
+  });
+
+  test('catalog IDs group a translated server title without a year', () {
+    final catalog = const CatalogItem(source: CatalogSourceId.tmdb, kind: MediaKind.movie,
+      title: 'Arrival', ids: CatalogItemIds(tmdb: 329865)).toMediaItem();
+    final server = movie('server', title: 'Premier Contact', year: null, ids: {'Tmdb': '329865'});
+    final titles = StudioTitles()..addAll([catalog, server]);
+    expect(titles.items, hasLength(1));
+    expect(titles.copiesFor(catalog), hasLength(2));
   });
 
   test('slim rows fall back to folded title plus exact year', () {

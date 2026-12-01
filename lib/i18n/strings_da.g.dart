@@ -44,6 +44,7 @@ class TranslationsDa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$da subtitleUpload = _Translations$subtitleUpload$da._(_root);
 	@override late final _Translations$personSpotlight$da personSpotlight = _Translations$personSpotlight$da._(_root);
 	@override late final _Translations$detailExtras$da detailExtras = _Translations$detailExtras$da._(_root);
+	@override late final _Translations$favoriteAvailability$da favoriteAvailability = _Translations$favoriteAvailability$da._(_root);
 	@override late final _Translations$mobileUi$da mobileUi = _Translations$mobileUi$da._(_root);
 	@override late final _Translations$family$da family = _Translations$family$da._(_root);
 	@override late final _Translations$posterDetails$da posterDetails = _Translations$posterDetails$da._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$da extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Mere instrueret af ${name}';
 	@override String get previewUnavailable => 'Denne forhåndsvisning kunne ikke afspilles. Du kan åbne den i dens originale app i stedet.';
 	@override String get openExternally => 'Åbn den originale video';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$da extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$da._(TranslationsDa root) : this._root = root, super.internal(root);
+
+	final TranslationsDa _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '${count} favoritter er nu tilgængelige';
+	@override String get viewFavorites => 'Vis favoritter';
+	@override String get available => 'Denne favorit er nu tilgængelig i dine valgte biblioteker.';
+	@override String newEpisodes({required Object count}) => 'Nye tilgængelige episoder: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$da extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Ingen skysikkerhedskopi blev fundet for denne kode. Fuldfør trin 3 på den oprindelige enhed, og vent på bekræftelsen af, at kopien er oprettet. Kontrollér, at du bruger koden til denne kopi; den kan også være udløbet eller slettet.';
 	@override String get cloudBackupConnectionFailed => 'Kunne ikke oprette forbindelse til sikkerhedskopitjenesten. Kontrollér internetforbindelsen, og prøv igen.';
 	@override String get cloudBackupInvalidFormat => 'Gendannelseskoden eller sikkerhedskopiens format kunne ikke læses. Kontrollér hele koden, og prøv igen.';
+	@override String get cloudClockError => 'Udløbstiden passer ikke med enhedens ur. Kontrollér automatisk dato og tid, og prøv igen.';
+	@override String get cloudServiceResponseError => 'Backuptjenesten gav et ugyldigt svar. Prøv igen senere.';
+	@override String get cloudCodeInvalid => 'Gendannelseskoden er ufuldstændig eller ugyldig. Indtast hele koden inklusive lrb1-.';
+	@override String get cloudContentsInvalid => 'Backup blev fundet, men denne version af Luroka kan ikke læse den.';
+	@override String get recoveryQrPhoto => 'Vælg et gemt backup-QR-foto';
+	@override String get recoverySent => 'Koden er sendt. Gennemgå backup på tv\'et.';
+	@override String get recoveryUseBrowser => 'Gendan i denne browser';
+	@override String get cloudReview => 'Gennemgå backup';
+	@override String get cloudIncludesConnections => 'Omfatter gemte forbindelser.';
+	@override String get cloudEmptyTitle => 'Gendan på en tom installation';
+	@override String get cloudEmptyBody => 'Cloudbackup kan ikke flettes med eksisterende profiler eller forbindelser. Vælg «Gendan cloudbackup» på velkomstskærmen på en tom installation, og indtast gendannelseskoden.';
+	@override String get cloudServiceBusy => 'Backuptjenesten er optaget. Vent lidt, og prøv igen.';
+	@override String get cloudStepChoose => 'Trin 1 af 3: Vælg profiler';
+	@override String get cloudStepUpload => 'Trin 3 af 3: Upload backup';
+	@override String get cloudUploadUncertainTitle => 'Uploadstatus ukendt';
+	@override String get cloudUploadUncertain => 'Uploaden kunne ikke bekræftes og kan være fuldført. Gem din gendannelseskode, og prøv igen fra denne skærm for at kontrollere samme backup.';
+	@override String get cloudUploadFailedTitle => 'Backup ikke uploadet';
+	@override String get cloudUploadFailed => 'Backup blev ikke uploadet. Kontrollér valget, og prøv igen.';
 	@override String get cloudBackupOpenFailed => 'Sikkerhedskopien kunne ikke åbnes. Kontrollér gendannelseskoden, og prøv igen.';
 	@override String get cloudBackupSelectProfiles => 'Vælg de profiler, der skal medtages. Sikkerhedskopien krypteres før upload og er tilgængelig i 90 dage.';
 	@override String get cloudBackupIncludeLogins => 'Medtag gemte server- og integrationslogin';
@@ -1330,6 +1362,8 @@ class _Translations$settings$da extends Translations$settings$en {
 	@override String get rewindOnResume => 'Spol tilbage ved genoptagelse';
 	@override String secondsUnit({required Object seconds}) => '${seconds} sekunder';
 	@override String get defaultSleepTimer => 'Standard-sovetimer';
+	@override String get cinematicPauseScreen => 'Filmisk pauseskærm';
+	@override String get cinematicPauseScreenDescription => 'Vis titeldetaljer efter pause på tv';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minutter';
 	@override String get rememberTrackSelections => 'Husk sporvalg for hver serie/film';
 	@override String get rememberTrackSelectionsDescription => 'Husk valget af lyd og undertekster for hver titel';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$da extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Favoritter';
 	@override String get upcomingWatched => 'Tidligere set';
 	@override String get upcomingBoth => 'Favoritter og tidligere set';
+	@override String get upcomingWatchedFavorites => 'Favoritter med seerhistorik';
 	@override String get upcomingAll => 'Alle serier';
 	@override String get upcomingOff => 'Fra';
 	@override String airDate({required Object date}) => 'Udsendelsesdato: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$da extends Translations$logs$en {
 	final TranslationsDa _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Forrige session';
+	@override String get currentSession => 'Aktuel session';
 	@override String get clearLogs => 'Ryd logfiler';
 	@override String get copyLogs => 'Kopiér logfiler';
 	@override String get uploadLogs => 'Upload logfiler';
@@ -5103,6 +5140,10 @@ extension on TranslationsDa {
 			'detailExtras.directedBy' => ({required Object name}) => 'Mere instrueret af ${name}',
 			'detailExtras.previewUnavailable' => 'Denne forhåndsvisning kunne ikke afspilles. Du kan åbne den i dens originale app i stedet.',
 			'detailExtras.openExternally' => 'Åbn den originale video',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favoritter er nu tilgængelige',
+			'favoriteAvailability.viewFavorites' => 'Vis favoritter',
+			'favoriteAvailability.available' => 'Denne favorit er nu tilgængelig i dine valgte biblioteker.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Nye tilgængelige episoder: ${count}',
 			'mobileUi.readMore' => 'Læs mere',
 			'mobileUi.readLess' => 'Vis mindre',
 			'mobileUi.playbackTools' => 'Afspilningsmuligheder',
@@ -5576,12 +5617,12 @@ extension on TranslationsDa {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Ugle',
 			'kids.avatarBear' => 'Bjørn',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Fortsæt eventyret',
 			'kids.freshStories' => 'Nye historier at opdage',
 			'kids.yourMovies' => 'Favoritter i filmtiden',
 			'kids.yourShows' => 'Endnu en episode',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Nye eventyr vil dukke op her, når din server har titler med en tilladt aldersklassifikation.',
 			'kids.title' => 'Luroka for børn',
 			'kids.addProfile' => 'Tilføj børneprofil',
@@ -5713,6 +5754,24 @@ extension on TranslationsDa {
 			'auth.cloudBackupNotFound' => 'Ingen skysikkerhedskopi blev fundet for denne kode. Fuldfør trin 3 på den oprindelige enhed, og vent på bekræftelsen af, at kopien er oprettet. Kontrollér, at du bruger koden til denne kopi; den kan også være udløbet eller slettet.',
 			'auth.cloudBackupConnectionFailed' => 'Kunne ikke oprette forbindelse til sikkerhedskopitjenesten. Kontrollér internetforbindelsen, og prøv igen.',
 			'auth.cloudBackupInvalidFormat' => 'Gendannelseskoden eller sikkerhedskopiens format kunne ikke læses. Kontrollér hele koden, og prøv igen.',
+			'auth.cloudClockError' => 'Udløbstiden passer ikke med enhedens ur. Kontrollér automatisk dato og tid, og prøv igen.',
+			'auth.cloudServiceResponseError' => 'Backuptjenesten gav et ugyldigt svar. Prøv igen senere.',
+			'auth.cloudCodeInvalid' => 'Gendannelseskoden er ufuldstændig eller ugyldig. Indtast hele koden inklusive lrb1-.',
+			'auth.cloudContentsInvalid' => 'Backup blev fundet, men denne version af Luroka kan ikke læse den.',
+			'auth.recoveryQrPhoto' => 'Vælg et gemt backup-QR-foto',
+			'auth.recoverySent' => 'Koden er sendt. Gennemgå backup på tv\'et.',
+			'auth.recoveryUseBrowser' => 'Gendan i denne browser',
+			'auth.cloudReview' => 'Gennemgå backup',
+			'auth.cloudIncludesConnections' => 'Omfatter gemte forbindelser.',
+			'auth.cloudEmptyTitle' => 'Gendan på en tom installation',
+			'auth.cloudEmptyBody' => 'Cloudbackup kan ikke flettes med eksisterende profiler eller forbindelser. Vælg «Gendan cloudbackup» på velkomstskærmen på en tom installation, og indtast gendannelseskoden.',
+			'auth.cloudServiceBusy' => 'Backuptjenesten er optaget. Vent lidt, og prøv igen.',
+			'auth.cloudStepChoose' => 'Trin 1 af 3: Vælg profiler',
+			'auth.cloudStepUpload' => 'Trin 3 af 3: Upload backup',
+			'auth.cloudUploadUncertainTitle' => 'Uploadstatus ukendt',
+			'auth.cloudUploadUncertain' => 'Uploaden kunne ikke bekræftes og kan være fuldført. Gem din gendannelseskode, og prøv igen fra denne skærm for at kontrollere samme backup.',
+			'auth.cloudUploadFailedTitle' => 'Backup ikke uploadet',
+			'auth.cloudUploadFailed' => 'Backup blev ikke uploadet. Kontrollér valget, og prøv igen.',
 			'auth.cloudBackupOpenFailed' => 'Sikkerhedskopien kunne ikke åbnes. Kontrollér gendannelseskoden, og prøv igen.',
 			'auth.cloudBackupSelectProfiles' => 'Vælg de profiler, der skal medtages. Sikkerhedskopien krypteres før upload og er tilgængelig i 90 dage.',
 			'auth.cloudBackupIncludeLogins' => 'Medtag gemte server- og integrationslogin',
@@ -5982,6 +6041,8 @@ extension on TranslationsDa {
 			'settings.rewindOnResume' => 'Spol tilbage ved genoptagelse',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} sekunder',
 			'settings.defaultSleepTimer' => 'Standard-sovetimer',
+			'settings.cinematicPauseScreen' => 'Filmisk pauseskærm',
+			'settings.cinematicPauseScreenDescription' => 'Vis titeldetaljer efter pause på tv',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minutter',
 			'settings.rememberTrackSelections' => 'Husk sporvalg for hver serie/film',
 			'settings.rememberTrackSelectionsDescription' => 'Husk valget af lyd og undertekster for hver titel',
@@ -6070,6 +6131,8 @@ extension on TranslationsDa {
 			'settings.introPatternDescription' => 'Regulært udtryk til at genkende intromarkører i kapiteltitler',
 			'settings.creditsPattern' => 'Rulletekstmarkørmønster',
 			'settings.creditsPatternDescription' => 'Regulært udtryk til at genkende rulletekstmarkører i kapiteltitler',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Ugyldigt regulært udtryk',
 			'settings.regex' => 'Regulært udtryk',
 			'settings.downloads' => 'Downloads',
@@ -6094,8 +6157,6 @@ extension on TranslationsDa {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discord-aktivitetsstatus',
 			'settings.discordRichPresenceDescription' => 'Vis på Discord, hvad du ser',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Tjenester',
 			'settings.servicesDescription' => 'Forbind Trakt, MyAnimeList, Seerr og mere',
 			'settings.manageLibrariesDescription' => 'Omarranger og skjul biblioteker',
@@ -6455,6 +6516,7 @@ extension on TranslationsDa {
 			'homeLayout.upcomingFavorites' => 'Favoritter',
 			'homeLayout.upcomingWatched' => 'Tidligere set',
 			'homeLayout.upcomingBoth' => 'Favoritter og tidligere set',
+			'homeLayout.upcomingWatchedFavorites' => 'Favoritter med seerhistorik',
 			'homeLayout.upcomingAll' => 'Alle serier',
 			'homeLayout.upcomingOff' => 'Fra',
 			'homeLayout.airDate' => ({required Object date}) => 'Udsendelsesdato: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsDa {
 			'fileInfo.lyrics' => 'Tekster',
 			'fileInfo.file' => 'Fil',
 			'fileInfo.attachments' => 'Vedhæftninger',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Levering',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Version ${index} af ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Fil ${index} af ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsDa {
 			'fileInfo.pixelAspectRatio' => 'Pixel-billedformat',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Niveau',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bitdybde',
 			'fileInfo.pixelFormat' => 'Pixelformat',
 			'fileInfo.colorSpace' => 'Farverum',
@@ -7097,6 +7159,8 @@ extension on TranslationsDa {
 			'accountPreferences.subtitleModes.noneDescription' => 'Slår aldrig undertekster til af sig selv.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Følg sporets flag',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Brug standard- og tvungne flag, der er gemt på hvert undertekstspor.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Altid aktiveret',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Slå et undertekstspor til på det foretrukne sprog, når der findes ét.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Kun tvungne undertekster',
@@ -7122,8 +7186,6 @@ extension on TranslationsDa {
 			'accountPreferences.rewatchingInNextUp' => 'Behold gensete serier i Næste afsnit',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Når du er færdig med en serie og ser den igen, følger Næste afsnit med i gensynet i stedet for at fjerne serien.',
 			'accountPreferences.watchedIndicator' => 'Set-indikatorer',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Aldrig',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Film og TV-serier',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Kun film',
@@ -7348,6 +7410,8 @@ extension on TranslationsDa {
 			'hubDetail.dateAdded' => 'Tilføjelsesdato',
 			'hubDetail.rating' => 'Bedømmelse',
 			'hubDetail.noItemsFound' => 'Ingen elementer fundet',
+			'logs.previousSession' => 'Forrige session',
+			'logs.currentSession' => 'Aktuel session',
 			'logs.clearLogs' => 'Ryd logfiler',
 			'logs.copyLogs' => 'Kopiér logfiler',
 			'logs.uploadLogs' => 'Upload logfiler',
@@ -7609,6 +7673,8 @@ extension on TranslationsDa {
 			'liveTv.editRuleAction' => 'Rediger',
 			'liveTv.recordingRuleUpdated' => 'Optagelsesregel opdateret',
 			'liveTv.guideReloadRequested' => 'Der er anmodet om en opdatering af guiden',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Kunne ikke opdatere guiden',
 			'liveTv.rulesProcessRequested' => 'Der er anmodet om en ny evaluering af reglerne',
 			'liveTv.rulesProcessFailed' => 'Kunne ikke behandle optagelsesreglerne igen',
@@ -7636,8 +7702,6 @@ extension on TranslationsDa {
 			'collections.deleted' => 'Samling slettet',
 			'collections.deleteFailed' => 'Kunne ikke slette samling',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Kunne ikke slette samling: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Vælg samling',
 			'collections.collectionName' => 'Samlingsnavn',
 			'collections.enterCollectionName' => 'Indtast samlingsnavn',
@@ -8123,6 +8187,8 @@ extension on TranslationsDa {
 			'performanceOverlay.displayFps' => 'Skærm-FPS',
 			'performanceOverlay.avSync' => 'A/V-synk.',
 			'performanceOverlay.dropped' => 'Tabte',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU’er',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU gns.',
 			'performanceOverlay.dvSampleAverage' => 'DV-sample gns.',
@@ -8150,8 +8216,6 @@ extension on TranslationsDa {
 			'externalPlayer.useExternalPlayer' => 'Brug ekstern afspiller',
 			'externalPlayer.useExternalPlayerDescription' => 'Åbn videoer i en anden app',
 			'externalPlayer.selectPlayer' => 'Vælg afspiller',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Brugerdefinerede afspillere',
 			'externalPlayer.systemDefault' => 'Systemstandard',
 			'externalPlayer.addCustomPlayer' => 'Tilføj brugerdefineret afspiller',

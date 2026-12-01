@@ -44,6 +44,7 @@ class TranslationsKk extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$kk subtitleUpload = _Translations$subtitleUpload$kk._(_root);
 	@override late final _Translations$personSpotlight$kk personSpotlight = _Translations$personSpotlight$kk._(_root);
 	@override late final _Translations$detailExtras$kk detailExtras = _Translations$detailExtras$kk._(_root);
+	@override late final _Translations$favoriteAvailability$kk favoriteAvailability = _Translations$favoriteAvailability$kk._(_root);
 	@override late final _Translations$mobileUi$kk mobileUi = _Translations$mobileUi$kk._(_root);
 	@override late final _Translations$family$kk family = _Translations$family$kk._(_root);
 	@override late final _Translations$posterDetails$kk posterDetails = _Translations$posterDetails$kk._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$kk extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Толығырақ ${name} режиссері';
 	@override String get previewUnavailable => 'Бұл алдын ала қарауды ойнату мүмкін болмады. Оның орнына оны түпнұсқа қолданбасында ашуға болады.';
 	@override String get openExternally => 'Түпнұсқа бейнені ашыңыз';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$kk extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$kk._(TranslationsKk root) : this._root = root, super.internal(root);
+
+	final TranslationsKk _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Қазір қолжетімді таңдаулылар саны: ${count}';
+	@override String get viewFavorites => 'Таңдаулыларды көру';
+	@override String get available => 'Бұл таңдаулы туынды таңдалған кітапханаларыңызда қолжетімді.';
+	@override String newEpisodes({required Object count}) => 'Жаңа қолжетімді эпизодтар: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$kk extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Бұл код үшін бұлттық сақтық көшірме табылмады. Бастапқы құрылғыда 3-қадамды аяқтап, көшірме жасалғаны туралы растауды күтіңіз. Сол көшірме үшін сақталған кодты пайдаланып жатқаныңызды тексеріңіз; көшірменің мерзімі өтуі немесе жойылуы мүмкін.';
 	@override String get cloudBackupConnectionFailed => 'Сақтық көшірме қызметіне қосылу мүмкін болмады. Интернет байланысын тексеріп, қайталап көріңіз.';
 	@override String get cloudBackupInvalidFormat => 'Қалпына келтіру кодын немесе көшірме пішімін оқу мүмкін болмады. Кодты толық тексеріп, қайталап көріңіз.';
+	@override String get cloudClockError => 'Сақтық көшірменің мерзімі құрылғы сағатына сәйкес емес. Автоматты күн мен уақытты тексеріп, қайталаңыз.';
+	@override String get cloudServiceResponseError => 'Сақтық көшірме қызметі жарамсыз жауап берді. Кейін қайталаңыз.';
+	@override String get cloudCodeInvalid => 'Қалпына келтіру коды толық емес немесе жарамсыз. lrb1- қоса, толық кодты енгізіңіз.';
+	@override String get cloudContentsInvalid => 'Көшірме табылды, бірақ Luroka-ның бұл нұсқасы оны оқи алмайды.';
+	@override String get recoveryQrPhoto => 'Сақтық көшірменің QR суретін таңдаңыз';
+	@override String get recoverySent => 'Код жіберілді. Көшірмені теледидарда тексеріңіз.';
+	@override String get recoveryUseBrowser => 'Осы браузерде қалпына келтіру';
+	@override String get cloudReview => 'Көшірмені тексеру';
+	@override String get cloudIncludesConnections => 'Сақталған қосылымдар кіреді.';
+	@override String get cloudEmptyTitle => 'Бос орнатуда қалпына келтіру';
+	@override String get cloudEmptyBody => 'Бұлттық көшірмені бар профильдермен немесе қосылымдармен біріктіру мүмкін емес. Бос орнатудың бастапқы экранында бұлттық көшірмені қалпына келтіруді таңдап, қалпына келтіру кодын енгізіңіз.';
+	@override String get cloudServiceBusy => 'Сақтық көшірме қызметі бос емес. Біраз күтіп, қайталаңыз.';
+	@override String get cloudStepChoose => '1/3-қадам: Профильдерді таңдаңыз';
+	@override String get cloudStepUpload => '3/3-қадам: Көшірмені жүктеңіз';
+	@override String get cloudUploadUncertainTitle => 'Жүктеу күйі белгісіз';
+	@override String get cloudUploadUncertain => 'Жүктеуді растау мүмкін болмады, бірақ ол аяқталған болуы мүмкін. Қалпына келтіру кодын сақтап, сол көшірмені тексеру үшін осы экраннан қайталаңыз.';
+	@override String get cloudUploadFailedTitle => 'Көшірме жүктелмеді';
+	@override String get cloudUploadFailed => 'Көшірме жүктелмеді. Таңдауды тексеріп, қайталаңыз.';
 	@override String get cloudBackupOpenFailed => 'Сақтық көшірмені ашу мүмкін болмады. Қалпына келтіру кодын тексеріп, қайталап көріңіз.';
 	@override String get cloudBackupSelectProfiles => 'Қосылатын профильдерді таңдаңыз. Сақтық көшірме жүктелмес бұрын шифрланады және 90 күн қолжетімді болады.';
 	@override String get cloudBackupIncludeLogins => 'Сақталған сервер және интеграция кіру деректерін қосу';
@@ -1330,6 +1362,8 @@ class _Translations$settings$kk extends Translations$settings$en {
 	@override String get rewindOnResume => 'Жалғастырғанда артқа айналдыру';
 	@override String secondsUnit({required Object seconds}) => '${seconds} секунд';
 	@override String get defaultSleepTimer => 'Әдепкі ұйқы таймері';
+	@override String get cinematicPauseScreen => 'Кинематографиялық кідіріс экраны';
+	@override String get cinematicPauseScreenDescription => 'Теледидарда кідірткеннен кейін туынды мәліметтерін көрсету';
 	@override String minutesUnit({required Object minutes}) => '${minutes} минут';
 	@override String get rememberTrackSelections => 'Әр фильм/сериал үшін дыбыс/субтитр таңдауын есте сақтау';
 	@override String get rememberTrackSelectionsDescription => 'Әр медиа үшін дыбыс пен субтитр таңдауын сақтау';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$kk extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Таңдаулылар';
 	@override String get upcomingWatched => 'Бұрын көрілгендер';
 	@override String get upcomingBoth => 'Таңдаулылар және бұрын көрілгендер';
+	@override String get upcomingWatchedFavorites => 'Көру барысы бар таңдаулылар';
 	@override String get upcomingAll => 'Барлық сериалдар';
 	@override String get upcomingOff => 'Өшірулі';
 	@override String airDate({required Object date}) => 'Көрсету күні: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$kk extends Translations$logs$en {
 	final TranslationsKk _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Алдыңғы сеанс';
+	@override String get currentSession => 'Ағымдағы сеанс';
 	@override String get clearLogs => 'Журналдарды тазалау';
 	@override String get copyLogs => 'Журналдарды көшіру';
 	@override String get uploadLogs => 'Журналдарды жүктеу';
@@ -5103,6 +5140,10 @@ extension on TranslationsKk {
 			'detailExtras.directedBy' => ({required Object name}) => 'Толығырақ ${name} режиссері',
 			'detailExtras.previewUnavailable' => 'Бұл алдын ала қарауды ойнату мүмкін болмады. Оның орнына оны түпнұсқа қолданбасында ашуға болады.',
 			'detailExtras.openExternally' => 'Түпнұсқа бейнені ашыңыз',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Қазір қолжетімді таңдаулылар саны: ${count}',
+			'favoriteAvailability.viewFavorites' => 'Таңдаулыларды көру',
+			'favoriteAvailability.available' => 'Бұл таңдаулы туынды таңдалған кітапханаларыңызда қолжетімді.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Жаңа қолжетімді эпизодтар: ${count}',
 			'mobileUi.readMore' => 'Толығырақ оқыңыз',
 			'mobileUi.readLess' => 'Азырақ көрсету',
 			'mobileUi.playbackTools' => 'Ойнату опциялары',
@@ -5576,12 +5617,12 @@ extension on TranslationsKk {
 			'kids.avatarPanda' => 'Панда',
 			'kids.avatarOwl' => 'Үкі',
 			'kids.avatarBear' => 'Аю',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Шытырман оқиғаны жалғастырыңыз',
 			'kids.freshStories' => 'Ашылатын жаңа әңгімелер',
 			'kids.yourMovies' => 'Фильм уақытының таңдаулылары',
 			'kids.yourShows' => 'Тағы бір эпизод',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Серверде рұқсат етілген жас классификациясы бар атаулар болған кезде жаңа шытырман оқиғалар осында пайда болады.',
 			'kids.title' => 'Luroka Балалар',
 			'kids.addProfile' => 'Балалар профилін қосыңыз',
@@ -5713,6 +5754,24 @@ extension on TranslationsKk {
 			'auth.cloudBackupNotFound' => 'Бұл код үшін бұлттық сақтық көшірме табылмады. Бастапқы құрылғыда 3-қадамды аяқтап, көшірме жасалғаны туралы растауды күтіңіз. Сол көшірме үшін сақталған кодты пайдаланып жатқаныңызды тексеріңіз; көшірменің мерзімі өтуі немесе жойылуы мүмкін.',
 			'auth.cloudBackupConnectionFailed' => 'Сақтық көшірме қызметіне қосылу мүмкін болмады. Интернет байланысын тексеріп, қайталап көріңіз.',
 			'auth.cloudBackupInvalidFormat' => 'Қалпына келтіру кодын немесе көшірме пішімін оқу мүмкін болмады. Кодты толық тексеріп, қайталап көріңіз.',
+			'auth.cloudClockError' => 'Сақтық көшірменің мерзімі құрылғы сағатына сәйкес емес. Автоматты күн мен уақытты тексеріп, қайталаңыз.',
+			'auth.cloudServiceResponseError' => 'Сақтық көшірме қызметі жарамсыз жауап берді. Кейін қайталаңыз.',
+			'auth.cloudCodeInvalid' => 'Қалпына келтіру коды толық емес немесе жарамсыз. lrb1- қоса, толық кодты енгізіңіз.',
+			'auth.cloudContentsInvalid' => 'Көшірме табылды, бірақ Luroka-ның бұл нұсқасы оны оқи алмайды.',
+			'auth.recoveryQrPhoto' => 'Сақтық көшірменің QR суретін таңдаңыз',
+			'auth.recoverySent' => 'Код жіберілді. Көшірмені теледидарда тексеріңіз.',
+			'auth.recoveryUseBrowser' => 'Осы браузерде қалпына келтіру',
+			'auth.cloudReview' => 'Көшірмені тексеру',
+			'auth.cloudIncludesConnections' => 'Сақталған қосылымдар кіреді.',
+			'auth.cloudEmptyTitle' => 'Бос орнатуда қалпына келтіру',
+			'auth.cloudEmptyBody' => 'Бұлттық көшірмені бар профильдермен немесе қосылымдармен біріктіру мүмкін емес. Бос орнатудың бастапқы экранында бұлттық көшірмені қалпына келтіруді таңдап, қалпына келтіру кодын енгізіңіз.',
+			'auth.cloudServiceBusy' => 'Сақтық көшірме қызметі бос емес. Біраз күтіп, қайталаңыз.',
+			'auth.cloudStepChoose' => '1/3-қадам: Профильдерді таңдаңыз',
+			'auth.cloudStepUpload' => '3/3-қадам: Көшірмені жүктеңіз',
+			'auth.cloudUploadUncertainTitle' => 'Жүктеу күйі белгісіз',
+			'auth.cloudUploadUncertain' => 'Жүктеуді растау мүмкін болмады, бірақ ол аяқталған болуы мүмкін. Қалпына келтіру кодын сақтап, сол көшірмені тексеру үшін осы экраннан қайталаңыз.',
+			'auth.cloudUploadFailedTitle' => 'Көшірме жүктелмеді',
+			'auth.cloudUploadFailed' => 'Көшірме жүктелмеді. Таңдауды тексеріп, қайталаңыз.',
 			'auth.cloudBackupOpenFailed' => 'Сақтық көшірмені ашу мүмкін болмады. Қалпына келтіру кодын тексеріп, қайталап көріңіз.',
 			'auth.cloudBackupSelectProfiles' => 'Қосылатын профильдерді таңдаңыз. Сақтық көшірме жүктелмес бұрын шифрланады және 90 күн қолжетімді болады.',
 			'auth.cloudBackupIncludeLogins' => 'Сақталған сервер және интеграция кіру деректерін қосу',
@@ -5982,6 +6041,8 @@ extension on TranslationsKk {
 			'settings.rewindOnResume' => 'Жалғастырғанда артқа айналдыру',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} секунд',
 			'settings.defaultSleepTimer' => 'Әдепкі ұйқы таймері',
+			'settings.cinematicPauseScreen' => 'Кинематографиялық кідіріс экраны',
+			'settings.cinematicPauseScreenDescription' => 'Теледидарда кідірткеннен кейін туынды мәліметтерін көрсету',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} минут',
 			'settings.rememberTrackSelections' => 'Әр фильм/сериал үшін дыбыс/субтитр таңдауын есте сақтау',
 			'settings.rememberTrackSelectionsDescription' => 'Әр медиа үшін дыбыс пен субтитр таңдауын сақтау',
@@ -6070,6 +6131,8 @@ extension on TranslationsKk {
 			'settings.introPatternDescription' => 'Бөлім тақырыптарында интроны табуға арналған Regex үлгісі',
 			'settings.creditsPattern' => 'Титр белгісінің үлгісі',
 			'settings.creditsPatternDescription' => 'Бөлім тақырыптарында титрлерді табуға арналған Regex үлгісі',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Қате тұрақты өрнек (Regex)',
 			'settings.regex' => 'Тұрақты өрнек (Regex)',
 			'settings.downloads' => 'Жүктеулер',
@@ -6094,8 +6157,6 @@ extension on TranslationsKk {
 			'settings.maxVolumePercent' => ({required Object percent}) => '%${percent}',
 			'settings.discordRichPresence' => 'Discord-тағы белсенділік күйі',
 			'settings.discordRichPresenceDescription' => 'Discord-та не көріп жатқаныңызды көрсету',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Қызметтер',
 			'settings.servicesDescription' => 'Trakt, MyAnimeList, Seerr және т.б. қосыңыз',
 			'settings.manageLibrariesDescription' => 'Кітапханаларды қайта реттеу және жасыру',
@@ -6455,6 +6516,7 @@ extension on TranslationsKk {
 			'homeLayout.upcomingFavorites' => 'Таңдаулылар',
 			'homeLayout.upcomingWatched' => 'Бұрын көрілгендер',
 			'homeLayout.upcomingBoth' => 'Таңдаулылар және бұрын көрілгендер',
+			'homeLayout.upcomingWatchedFavorites' => 'Көру барысы бар таңдаулылар',
 			'homeLayout.upcomingAll' => 'Барлық сериалдар',
 			'homeLayout.upcomingOff' => 'Өшірулі',
 			'homeLayout.airDate' => ({required Object date}) => 'Көрсету күні: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsKk {
 			'fileInfo.lyrics' => 'Ән мәтіні',
 			'fileInfo.file' => 'Файл',
 			'fileInfo.attachments' => 'Тіркемелер',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Жеткізу',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Нұсқа ${index} / ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Файл ${index} / ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsKk {
 			'fileInfo.pixelAspectRatio' => 'Пиксель пропорциясы',
 			'fileInfo.profile' => 'Профиль',
 			'fileInfo.level' => 'Деңгей',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Бит тереңдігі',
 			'fileInfo.pixelFormat' => 'Пиксель форматы',
 			'fileInfo.colorSpace' => 'Түс кеңістігі',
@@ -7097,6 +7159,8 @@ extension on TranslationsKk {
 			'accountPreferences.subtitleModes.noneDescription' => 'Субтитрлерді өзінен-өзі ешқашан қоспау.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Трек белгілерін қолдану',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Әр субтитр трегінде сақталған әдепкі және мәжбүрлі белгілерді пайдалану.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Әрдайым қосылған',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Қалаулы тілдегі субтитр трегі бар болса, оны қосу.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Тек мәжбүрлі субтитрлер',
@@ -7122,8 +7186,6 @@ extension on TranslationsKk {
 			'accountPreferences.rewatchingInNextUp' => 'Қайта көрілген сериалдарды «Next Up» айдарында қалдыру',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Сериалды аяқтаған соң оны қайта бастасаңыз, «Next Up» сериалды тастамай, қайта көруді жалғастырады.',
 			'accountPreferences.watchedIndicator' => 'Көрілген белгілері',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Ешқашан',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Фильмдер және сериалдар',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Тек фильмдер',
@@ -7348,6 +7410,8 @@ extension on TranslationsKk {
 			'hubDetail.dateAdded' => 'Қосылған күні',
 			'hubDetail.rating' => 'Рейтинг',
 			'hubDetail.noItemsFound' => 'Элементтер табылмады',
+			'logs.previousSession' => 'Алдыңғы сеанс',
+			'logs.currentSession' => 'Ағымдағы сеанс',
 			'logs.clearLogs' => 'Журналдарды тазалау',
 			'logs.copyLogs' => 'Журналдарды көшіру',
 			'logs.uploadLogs' => 'Журналдарды жүктеу',
@@ -7609,6 +7673,8 @@ extension on TranslationsKk {
 			'liveTv.editRuleAction' => 'Өңдеу',
 			'liveTv.recordingRuleUpdated' => 'Жазу ережесі жаңартылды',
 			'liveTv.guideReloadRequested' => 'Бағдарламаны жаңарту сұралды',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Телебағдарламаны жаңарту мүмкін болмады',
 			'liveTv.rulesProcessRequested' => 'Ережелерді қайта бағалау сұралды',
 			'liveTv.rulesProcessFailed' => 'Жазу ережелерін қайта тексеру мүмкін болмады',
@@ -7636,8 +7702,6 @@ extension on TranslationsKk {
 			'collections.deleted' => 'Топтама өшірілді',
 			'collections.deleteFailed' => 'Топтаманы өшіру мүмкін болмады',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Топтаманы өшіру қатесі: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Топтаманы таңдау',
 			'collections.collectionName' => 'Топтама атауы',
 			'collections.enterCollectionName' => 'Топтама атауын енгізіңіз',
@@ -8123,6 +8187,8 @@ extension on TranslationsKk {
 			'performanceOverlay.displayFps' => 'Дисплей FPS',
 			'performanceOverlay.avSync' => 'A/V синхрондау',
 			'performanceOverlay.dropped' => 'Өткізілген кадрлар',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU-лар',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Орт.',
 			'performanceOverlay.dvSampleAverage' => 'DV Үлгі Орт.',
@@ -8150,8 +8216,6 @@ extension on TranslationsKk {
 			'externalPlayer.useExternalPlayer' => 'Сыртқы ойнатқышты пайдалану',
 			'externalPlayer.useExternalPlayerDescription' => 'Видеоларды басқа қолданбада ашу',
 			'externalPlayer.selectPlayer' => 'Ойнатқышты таңдау',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Арнайы ойнатқыштар',
 			'externalPlayer.systemDefault' => 'Жүйелік әдепкі',
 			'externalPlayer.addCustomPlayer' => 'Арнайы ойнатқыш қосу',

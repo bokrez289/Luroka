@@ -27,6 +27,8 @@ import '../profile/kids_settings_screen.dart';
 import '../profile/family_settings_screen.dart';
 import '../profile/full_backup_actions.dart';
 import '../profile/cloud_backup_actions.dart';
+import 'phone_server_pairing_screen.dart';
+import 'tv_server_pairing_dialog.dart' show serverPairingEnabled;
 import '../../services/download_storage_service.dart';
 import '../../services/file_picker_service.dart';
 import '../../services/saf_storage_service.dart';
@@ -1195,8 +1197,8 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         if (cloudBackupEnabled)
           SettingNavigationTile(
             icon: Symbols.cloud_download_rounded,
-            title: 'Restore cloud backup',
-            subtitle: 'Restore on an empty installation using your recovery code',
+            title: t.auth.restoreCloudBackup,
+            subtitle: t.auth.backupRestoreInstructions,
             onTap: () async {
               await showCloudBackupRestore(context);
             },
@@ -1207,6 +1209,15 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
             title: 'Delete cloud backup',
             subtitle: 'Delete a backup using its recovery code',
             onTap: () => unawaited(showCloudBackupDeletion(context)),
+          ),
+        if (cloudBackupEnabled && serverPairingEnabled && PlatformDetector.isMobile(context))
+          SettingNavigationTile(
+            icon: Symbols.connected_tv_rounded,
+            title: t.auth.restoreCloudBackup,
+            subtitle: t.auth.pairingScanTv,
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const PhoneServerPairingScreen(restoreOnly: true)),
+            ),
           ),
         if (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS())
           SettingNavigationTile(

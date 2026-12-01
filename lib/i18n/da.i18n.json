@@ -44,6 +44,12 @@
     "previewUnavailable": "Denne forhåndsvisning kunne ikke afspilles. Du kan åbne den i dens originale app i stedet.",
     "openExternally": "Åbn den originale video"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favoritter er nu tilgængelige",
+    "viewFavorites": "Vis favoritter",
+    "available": "Denne favorit er nu tilgængelig i dine valgte biblioteker.",
+    "newEpisodes": "Nye tilgængelige episoder: ${count}"
+  },
   "mobileUi": {
     "readMore": "Læs mere",
     "readLess": "Vis mindre",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Ingen skysikkerhedskopi blev fundet for denne kode. Fuldfør trin 3 på den oprindelige enhed, og vent på bekræftelsen af, at kopien er oprettet. Kontrollér, at du bruger koden til denne kopi; den kan også være udløbet eller slettet.",
     "cloudBackupConnectionFailed": "Kunne ikke oprette forbindelse til sikkerhedskopitjenesten. Kontrollér internetforbindelsen, og prøv igen.",
     "cloudBackupInvalidFormat": "Gendannelseskoden eller sikkerhedskopiens format kunne ikke læses. Kontrollér hele koden, og prøv igen.",
+    "cloudClockError": "Udløbstiden passer ikke med enhedens ur. Kontrollér automatisk dato og tid, og prøv igen.",
+    "cloudServiceResponseError": "Backuptjenesten gav et ugyldigt svar. Prøv igen senere.",
+    "cloudCodeInvalid": "Gendannelseskoden er ufuldstændig eller ugyldig. Indtast hele koden inklusive lrb1-.",
+    "cloudContentsInvalid": "Backup blev fundet, men denne version af Luroka kan ikke læse den.",
+    "recoveryQrPhoto": "Vælg et gemt backup-QR-foto",
+    "recoverySent": "Koden er sendt. Gennemgå backup på tv'et.",
+    "recoveryUseBrowser": "Gendan i denne browser",
+    "cloudReview": "Gennemgå backup",
+    "cloudIncludesConnections": "Omfatter gemte forbindelser.",
+    "cloudEmptyTitle": "Gendan på en tom installation",
+    "cloudEmptyBody": "Cloudbackup kan ikke flettes med eksisterende profiler eller forbindelser. Vælg «Gendan cloudbackup» på velkomstskærmen på en tom installation, og indtast gendannelseskoden.",
+    "cloudServiceBusy": "Backuptjenesten er optaget. Vent lidt, og prøv igen.",
+    "cloudStepChoose": "Trin 1 af 3: Vælg profiler",
+    "cloudStepUpload": "Trin 3 af 3: Upload backup",
+    "cloudUploadUncertainTitle": "Uploadstatus ukendt",
+    "cloudUploadUncertain": "Uploaden kunne ikke bekræftes og kan være fuldført. Gem din gendannelseskode, og prøv igen fra denne skærm for at kontrollere samme backup.",
+    "cloudUploadFailedTitle": "Backup ikke uploadet",
+    "cloudUploadFailed": "Backup blev ikke uploadet. Kontrollér valget, og prøv igen.",
     "cloudBackupOpenFailed": "Sikkerhedskopien kunne ikke åbnes. Kontrollér gendannelseskoden, og prøv igen.",
     "cloudBackupSelectProfiles": "Vælg de profiler, der skal medtages. Sikkerhedskopien krypteres før upload og er tilgængelig i 90 dage.",
     "cloudBackupIncludeLogins": "Medtag gemte server- og integrationslogin",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Spol tilbage ved genoptagelse",
     "secondsUnit": "${seconds} sekunder",
     "defaultSleepTimer": "Standard-sovetimer",
+    "cinematicPauseScreen": "Filmisk pauseskærm",
+    "cinematicPauseScreenDescription": "Vis titeldetaljer efter pause på tv",
     "minutesUnit": "${minutes} minutter",
     "rememberTrackSelections": "Husk sporvalg for hver serie/film",
     "rememberTrackSelectionsDescription": "Husk valget af lyd og undertekster for hver titel",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "Favoritter",
     "upcomingWatched": "Tidligere set",
     "upcomingBoth": "Favoritter og tidligere set",
+    "upcomingWatchedFavorites": "Favoritter med seerhistorik",
     "upcomingAll": "Alle serier",
     "upcomingOff": "Fra",
     "airDate": "Udsendelsesdato: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Ingen elementer fundet"
   },
   "logs": {
+    "previousSession": "Forrige session",
+    "currentSession": "Aktuel session",
     "clearLogs": "Ryd logfiler",
     "copyLogs": "Kopiér logfiler",
     "uploadLogs": "Upload logfiler"

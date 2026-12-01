@@ -92,6 +92,19 @@ MockClient _matrixRow() => MockClient(
 );
 
 void main() {
+  test('Seerr cards prefer supplied art and fall back without a poster path', () {
+    String? poster({String? supplied, String? imdb}) {
+      final item = CatalogItem(
+        source: CatalogSourceId.seerr, kind: MediaKind.show, title: 'Series',
+        ids: CatalogItemIds(tmdb: 42, imdb: imdb), posterUrl: supplied, backdropUrl: 'https://seerr.test/backdrop.jpg',
+      );
+      expect(item.toMediaItem().thumbPath, item.posterFor(342));
+      return item.posterFor(342);
+    }
+    expect(poster(supplied: 'https://seerr.test/poster.jpg', imdb: 'tt1234567'), 'https://seerr.test/poster.jpg');
+    expect(poster(imdb: 'tt1234567'), 'https://images.metahub.space/poster/small/tt1234567/img');
+    expect(poster(), 'https://seerr.test/backdrop.jpg');
+  });
   group('SeerrCatalogSource', () {
     test('trending maps row metadata, total results, and the responsive TMDB image ladders', () async {
       final source = _source(

@@ -44,6 +44,7 @@ class TranslationsBg extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$bg subtitleUpload = _Translations$subtitleUpload$bg._(_root);
 	@override late final _Translations$personSpotlight$bg personSpotlight = _Translations$personSpotlight$bg._(_root);
 	@override late final _Translations$detailExtras$bg detailExtras = _Translations$detailExtras$bg._(_root);
+	@override late final _Translations$favoriteAvailability$bg favoriteAvailability = _Translations$favoriteAvailability$bg._(_root);
 	@override late final _Translations$mobileUi$bg mobileUi = _Translations$mobileUi$bg._(_root);
 	@override late final _Translations$family$bg family = _Translations$family$bg._(_root);
 	@override late final _Translations$posterDetails$bg posterDetails = _Translations$posterDetails$bg._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$bg extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Още режисиран от ${name}';
 	@override String get previewUnavailable => 'Тази визуализация не може да бъде възпроизведена. Вместо това можете да го отворите в оригиналното му приложение.';
 	@override String get openExternally => 'Отворете оригиналния видеоклип';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$bg extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$bg._(TranslationsBg root) : this._root = root, super.internal(root);
+
+	final TranslationsBg _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Вече налични любими заглавия: ${count}';
+	@override String get viewFavorites => 'Виж любимите';
+	@override String get available => 'Това любимо заглавие вече е налично в избраните библиотеки.';
+	@override String newEpisodes({required Object count}) => 'Нови налични епизоди: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$bg extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Не е намерено облачно копие за този код. На първоначалното устройство завършете стъпка 3 и изчакайте потвърждение за създаване на копието. Проверете дали използвате запазения за него код; копието може да е изтекло или изтрито.';
 	@override String get cloudBackupConnectionFailed => 'Няма връзка с услугата за копия. Проверете интернет връзката и опитайте отново.';
 	@override String get cloudBackupInvalidFormat => 'Кодът за възстановяване или форматът на копието не може да бъде прочетен. Проверете целия код и опитайте отново.';
+	@override String get cloudClockError => 'Срокът не съответства на часовника на устройството. Проверете автоматичните дата и час и опитайте отново.';
+	@override String get cloudServiceResponseError => 'Услугата за архивиране върна невалиден отговор. Опитайте по-късно.';
+	@override String get cloudCodeInvalid => 'Кодът за възстановяване е непълен или невалиден. Въведете целия код, включително lrb1-.';
+	@override String get cloudContentsInvalid => 'Архивът е намерен, но тази версия на Luroka не може да го прочете.';
+	@override String get recoveryQrPhoto => 'Изберете снимка на QR кода на архива';
+	@override String get recoverySent => 'Кодът е изпратен. Прегледайте архива на телевизора.';
+	@override String get recoveryUseBrowser => 'Възстановяване в този браузър';
+	@override String get cloudReview => 'Преглед на архива';
+	@override String get cloudIncludesConnections => 'Включва запазени връзки.';
+	@override String get cloudEmptyTitle => 'Възстановяване на празна инсталация';
+	@override String get cloudEmptyBody => 'Облачните архиви не могат да се обединят със съществуващи профили или връзки. На празна инсталация изберете възстановяване на облачен архив от началния екран и въведете кода за възстановяване.';
+	@override String get cloudServiceBusy => 'Услугата за архивиране е заета. Изчакайте и опитайте отново.';
+	@override String get cloudStepChoose => 'Стъпка 1 от 3: Изберете профили';
+	@override String get cloudStepUpload => 'Стъпка 3 от 3: Качете архива';
+	@override String get cloudUploadUncertainTitle => 'Неизвестно състояние на качването';
+	@override String get cloudUploadUncertain => 'Качването не можа да бъде потвърдено, но може да е завършило. Запазете кода за възстановяване и опитайте отново от този екран, за да проверите същия архив.';
+	@override String get cloudUploadFailedTitle => 'Архивът не е качен';
+	@override String get cloudUploadFailed => 'Архивът не е качен. Проверете избора и опитайте отново.';
 	@override String get cloudBackupOpenFailed => 'Копието не може да бъде отворено. Проверете кода за възстановяване и опитайте отново.';
 	@override String get cloudBackupSelectProfiles => 'Изберете профилите за включване. Копието се шифрова преди качване и е достъпно 90 дни.';
 	@override String get cloudBackupIncludeLogins => 'Включване на запазените данни за вход в сървъри и интеграции';
@@ -1330,6 +1362,8 @@ class _Translations$settings$bg extends Translations$settings$en {
 	@override String get rewindOnResume => 'Връщане назад при продължаване';
 	@override String secondsUnit({required Object seconds}) => '${seconds} секунди';
 	@override String get defaultSleepTimer => 'Таймер за заспиване по подразбиране';
+	@override String get cinematicPauseScreen => 'Кинематографичен екран при пауза';
+	@override String get cinematicPauseScreenDescription => 'Показване на информация за заглавието след пауза на телевизора';
 	@override String minutesUnit({required Object minutes}) => '${minutes} минути';
 	@override String get rememberTrackSelections => 'Запомняй избора на аудио и субтитри за всеки сериал или филм';
 	@override String get rememberTrackSelectionsDescription => 'Запомняй избора на аудиопътечка и субтитри за всяко заглавие';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$bg extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Любими';
 	@override String get upcomingWatched => 'Гледани преди';
 	@override String get upcomingBoth => 'Любими и гледани преди';
+	@override String get upcomingWatchedFavorites => 'Любими с напредък в гледането';
 	@override String get upcomingAll => 'Всички сериали';
 	@override String get upcomingOff => 'Изключено';
 	@override String airDate({required Object date}) => 'Дата на излъчване: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$bg extends Translations$logs$en {
 	final TranslationsBg _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Предишна сесия';
+	@override String get currentSession => 'Текуща сесия';
 	@override String get clearLogs => 'Изчисти логовете';
 	@override String get copyLogs => 'Копирай логовете';
 	@override String get uploadLogs => 'Качи логовете';
@@ -5103,6 +5140,10 @@ extension on TranslationsBg {
 			'detailExtras.directedBy' => ({required Object name}) => 'Още режисиран от ${name}',
 			'detailExtras.previewUnavailable' => 'Тази визуализация не може да бъде възпроизведена. Вместо това можете да го отворите в оригиналното му приложение.',
 			'detailExtras.openExternally' => 'Отворете оригиналния видеоклип',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Вече налични любими заглавия: ${count}',
+			'favoriteAvailability.viewFavorites' => 'Виж любимите',
+			'favoriteAvailability.available' => 'Това любимо заглавие вече е налично в избраните библиотеки.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Нови налични епизоди: ${count}',
 			'mobileUi.readMore' => 'Прочетете повече',
 			'mobileUi.readLess' => 'Покажи по-малко',
 			'mobileUi.playbackTools' => 'Опции за възпроизвеждане',
@@ -5576,12 +5617,12 @@ extension on TranslationsBg {
 			'kids.avatarPanda' => 'Панда',
 			'kids.avatarOwl' => 'Бухал',
 			'kids.avatarBear' => 'мечка',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Продължете с приключението',
 			'kids.freshStories' => 'Нови истории за откриване',
 			'kids.yourMovies' => 'Любими филми',
 			'kids.yourShows' => 'Още един епизод',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Новите приключения ще се появят тук, когато вашият сървър има заглавия с разрешена възрастова класификация.',
 			'kids.title' => 'Luroka за деца',
 			'kids.addProfile' => 'Добавяне на детски профил',
@@ -5713,6 +5754,24 @@ extension on TranslationsBg {
 			'auth.cloudBackupNotFound' => 'Не е намерено облачно копие за този код. На първоначалното устройство завършете стъпка 3 и изчакайте потвърждение за създаване на копието. Проверете дали използвате запазения за него код; копието може да е изтекло или изтрито.',
 			'auth.cloudBackupConnectionFailed' => 'Няма връзка с услугата за копия. Проверете интернет връзката и опитайте отново.',
 			'auth.cloudBackupInvalidFormat' => 'Кодът за възстановяване или форматът на копието не може да бъде прочетен. Проверете целия код и опитайте отново.',
+			'auth.cloudClockError' => 'Срокът не съответства на часовника на устройството. Проверете автоматичните дата и час и опитайте отново.',
+			'auth.cloudServiceResponseError' => 'Услугата за архивиране върна невалиден отговор. Опитайте по-късно.',
+			'auth.cloudCodeInvalid' => 'Кодът за възстановяване е непълен или невалиден. Въведете целия код, включително lrb1-.',
+			'auth.cloudContentsInvalid' => 'Архивът е намерен, но тази версия на Luroka не може да го прочете.',
+			'auth.recoveryQrPhoto' => 'Изберете снимка на QR кода на архива',
+			'auth.recoverySent' => 'Кодът е изпратен. Прегледайте архива на телевизора.',
+			'auth.recoveryUseBrowser' => 'Възстановяване в този браузър',
+			'auth.cloudReview' => 'Преглед на архива',
+			'auth.cloudIncludesConnections' => 'Включва запазени връзки.',
+			'auth.cloudEmptyTitle' => 'Възстановяване на празна инсталация',
+			'auth.cloudEmptyBody' => 'Облачните архиви не могат да се обединят със съществуващи профили или връзки. На празна инсталация изберете възстановяване на облачен архив от началния екран и въведете кода за възстановяване.',
+			'auth.cloudServiceBusy' => 'Услугата за архивиране е заета. Изчакайте и опитайте отново.',
+			'auth.cloudStepChoose' => 'Стъпка 1 от 3: Изберете профили',
+			'auth.cloudStepUpload' => 'Стъпка 3 от 3: Качете архива',
+			'auth.cloudUploadUncertainTitle' => 'Неизвестно състояние на качването',
+			'auth.cloudUploadUncertain' => 'Качването не можа да бъде потвърдено, но може да е завършило. Запазете кода за възстановяване и опитайте отново от този екран, за да проверите същия архив.',
+			'auth.cloudUploadFailedTitle' => 'Архивът не е качен',
+			'auth.cloudUploadFailed' => 'Архивът не е качен. Проверете избора и опитайте отново.',
 			'auth.cloudBackupOpenFailed' => 'Копието не може да бъде отворено. Проверете кода за възстановяване и опитайте отново.',
 			'auth.cloudBackupSelectProfiles' => 'Изберете профилите за включване. Копието се шифрова преди качване и е достъпно 90 дни.',
 			'auth.cloudBackupIncludeLogins' => 'Включване на запазените данни за вход в сървъри и интеграции',
@@ -5982,6 +6041,8 @@ extension on TranslationsBg {
 			'settings.rewindOnResume' => 'Връщане назад при продължаване',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} секунди',
 			'settings.defaultSleepTimer' => 'Таймер за заспиване по подразбиране',
+			'settings.cinematicPauseScreen' => 'Кинематографичен екран при пауза',
+			'settings.cinematicPauseScreenDescription' => 'Показване на информация за заглавието след пауза на телевизора',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} минути',
 			'settings.rememberTrackSelections' => 'Запомняй избора на аудио и субтитри за всеки сериал или филм',
 			'settings.rememberTrackSelectionsDescription' => 'Запомняй избора на аудиопътечка и субтитри за всяко заглавие',
@@ -6070,6 +6131,8 @@ extension on TranslationsBg {
 			'settings.introPatternDescription' => 'Шаблон с регулярен израз за намиране на интро маркери в заглавия на глави',
 			'settings.creditsPattern' => 'Шаблон за маркер на финални надписи',
 			'settings.creditsPatternDescription' => 'Шаблон с регулярен израз за намиране на маркери за финални надписи в заглавия на глави',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Невалиден регулярен израз',
 			'settings.regex' => 'Регулярен израз',
 			'settings.downloads' => 'Изтегляния',
@@ -6094,8 +6157,6 @@ extension on TranslationsBg {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Активност в Discord',
 			'settings.discordRichPresenceDescription' => 'Показвай какво гледате в Discord',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Услуги',
 			'settings.servicesDescription' => 'Свържи Trakt, MyAnimeList, Seerr и още',
 			'settings.manageLibrariesDescription' => 'Пренареждай и скривай библиотеки',
@@ -6455,6 +6516,7 @@ extension on TranslationsBg {
 			'homeLayout.upcomingFavorites' => 'Любими',
 			'homeLayout.upcomingWatched' => 'Гледани преди',
 			'homeLayout.upcomingBoth' => 'Любими и гледани преди',
+			'homeLayout.upcomingWatchedFavorites' => 'Любими с напредък в гледането',
 			'homeLayout.upcomingAll' => 'Всички сериали',
 			'homeLayout.upcomingOff' => 'Изключено',
 			'homeLayout.airDate' => ({required Object date}) => 'Дата на излъчване: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsBg {
 			'fileInfo.lyrics' => 'Текстове на песни',
 			'fileInfo.file' => 'Файл',
 			'fileInfo.attachments' => 'Прикачени файлове',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Доставка',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Версия ${index} от ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Файл ${index} от ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsBg {
 			'fileInfo.pixelAspectRatio' => 'Съотношение на пиксела',
 			'fileInfo.profile' => 'Профил',
 			'fileInfo.level' => 'Ниво',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Битова дълбочина',
 			'fileInfo.pixelFormat' => 'Формат на пикселите',
 			'fileInfo.colorSpace' => 'Цветово пространство',
@@ -7097,6 +7159,8 @@ extension on TranslationsBg {
 			'accountPreferences.subtitleModes.noneDescription' => 'Никога не включвай субтитри автоматично.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Следвай флаговете на пътечката',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Използвай флаговете по подразбиране и принудителните, съхранени на всяка пътечка със субтитри.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Винаги включени',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Включвай пътечка със субтитри на предпочитания език, когато има такава.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Само принудителни субтитри',
@@ -7122,8 +7186,6 @@ extension on TranslationsBg {
 			'accountPreferences.rewatchingInNextUp' => 'Запазвай повторно гледаните сериали в „Следва“',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Когато завършите сериал и го пуснете отново, „Следва“ проследява повторното гледане, вместо да премахва сериала.',
 			'accountPreferences.watchedIndicator' => 'Индикатори за изгледано',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Никога',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Филми и ТВ сериали',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Само филми',
@@ -7348,6 +7410,8 @@ extension on TranslationsBg {
 			'hubDetail.dateAdded' => 'Дата на добавяне',
 			'hubDetail.rating' => 'Рейтинг',
 			'hubDetail.noItemsFound' => 'Няма намерени елементи',
+			'logs.previousSession' => 'Предишна сесия',
+			'logs.currentSession' => 'Текуща сесия',
 			'logs.clearLogs' => 'Изчисти логовете',
 			'logs.copyLogs' => 'Копирай логовете',
 			'logs.uploadLogs' => 'Качи логовете',
@@ -7609,6 +7673,8 @@ extension on TranslationsBg {
 			'liveTv.editRuleAction' => 'Редактирай',
 			'liveTv.recordingRuleUpdated' => 'Правилото за запис е обновено',
 			'liveTv.guideReloadRequested' => 'Заявено е опресняване на ТВ програмата',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'ТВ програмата не можа да бъде презаредена',
 			'liveTv.rulesProcessRequested' => 'Заявена е преоценка на правилата',
 			'liveTv.rulesProcessFailed' => 'Правилата за записване не можаха да бъдат обработени отново',
@@ -7636,8 +7702,6 @@ extension on TranslationsBg {
 			'collections.deleted' => 'Колекцията е изтрита',
 			'collections.deleteFailed' => 'Неуспешно изтриване на колекция',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Неуспешно изтриване на колекция: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Избери колекция',
 			'collections.collectionName' => 'Име на колекция',
 			'collections.enterCollectionName' => 'Въведете име на колекция',
@@ -8123,6 +8187,8 @@ extension on TranslationsBg {
 			'performanceOverlay.displayFps' => 'FPS на дисплея',
 			'performanceOverlay.avSync' => 'A/V синхр.',
 			'performanceOverlay.dropped' => 'Пропуснати кадри',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU',
 			'performanceOverlay.dvRpuAverage' => 'Средно DV RPU',
 			'performanceOverlay.dvSampleAverage' => 'Средно DV семпл',
@@ -8150,8 +8216,6 @@ extension on TranslationsBg {
 			'externalPlayer.useExternalPlayer' => 'Използвай външен плеър',
 			'externalPlayer.useExternalPlayerDescription' => 'Отваряй видеата в друго приложение',
 			'externalPlayer.selectPlayer' => 'Избери плейър',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Потребителски плейъри',
 			'externalPlayer.systemDefault' => 'Системен по подразбиране',
 			'externalPlayer.addCustomPlayer' => 'Добави потребителски плейър',

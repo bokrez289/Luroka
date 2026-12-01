@@ -44,6 +44,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$hu subtitleUpload = _Translations$subtitleUpload$hu._(_root);
 	@override late final _Translations$personSpotlight$hu personSpotlight = _Translations$personSpotlight$hu._(_root);
 	@override late final _Translations$detailExtras$hu detailExtras = _Translations$detailExtras$hu._(_root);
+	@override late final _Translations$favoriteAvailability$hu favoriteAvailability = _Translations$favoriteAvailability$hu._(_root);
 	@override late final _Translations$mobileUi$hu mobileUi = _Translations$mobileUi$hu._(_root);
 	@override late final _Translations$family$hu family = _Translations$family$hu._(_root);
 	@override late final _Translations$posterDetails$hu posterDetails = _Translations$posterDetails$hu._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$hu extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'További rendező: ${name}';
 	@override String get previewUnavailable => 'Ezt az előnézetet nem lehetett lejátszani. Ehelyett megnyithatja az eredeti alkalmazásban.';
 	@override String get openExternally => 'Nyissa meg az eredeti videót';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$hu extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Már ${count} kedvenc elérhető';
+	@override String get viewFavorites => 'Kedvencek megtekintése';
+	@override String get available => 'Ez a kedvenc már elérhető a kiválasztott könyvtárakban.';
+	@override String newEpisodes({required Object count}) => 'Új elérhető epizódok: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$hu extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Ehhez a kódhoz nem található felhőmentés. Az eredeti eszközön fejezd be a 3. lépést, és várd meg a mentés létrehozásának megerősítését. Ellenőrizd, hogy a mentéshez tartozó kódot használod-e; a mentés lejárhatott vagy törölhették.';
 	@override String get cloudBackupConnectionFailed => 'Nem sikerült kapcsolódni a mentési szolgáltatáshoz. Ellenőrizd az internetkapcsolatot, és próbáld újra.';
 	@override String get cloudBackupInvalidFormat => 'A helyreállítási kód vagy a mentés formátuma nem olvasható. Ellenőrizd a teljes kódot, és próbáld újra.';
+	@override String get cloudClockError => 'A lejárat nem egyezik az eszköz órájával. Ellenőrizd az automatikus dátumot és időt, majd próbáld újra.';
+	@override String get cloudServiceResponseError => 'A mentési szolgáltatás érvénytelen választ adott. Próbáld újra később.';
+	@override String get cloudCodeInvalid => 'A helyreállítási kód hiányos vagy érvénytelen. Add meg a teljes kódot az lrb1- előtaggal.';
+	@override String get cloudContentsInvalid => 'A mentés megvan, de ez a Luroka-verzió nem tudja olvasni.';
+	@override String get recoveryQrPhoto => 'Mentett biztonsági QR-fotó kiválasztása';
+	@override String get recoverySent => 'Kód elküldve. Ellenőrizd a mentést a tévén.';
+	@override String get recoveryUseBrowser => 'Visszaállítás ebben a böngészőben';
+	@override String get cloudReview => 'Mentés ellenőrzése';
+	@override String get cloudIncludesConnections => 'Mentett kapcsolatokat tartalmaz.';
+	@override String get cloudEmptyTitle => 'Visszaállítás üres telepítésre';
+	@override String get cloudEmptyBody => 'A felhőmentés nem egyesíthető meglévő profilokkal vagy kapcsolatokkal. Üres telepítésen válaszd a felhőmentés visszaállítását az üdvözlőképernyőn, és add meg a helyreállítási kódot.';
+	@override String get cloudServiceBusy => 'A mentési szolgáltatás foglalt. Várj egy kicsit, majd próbáld újra.';
+	@override String get cloudStepChoose => '1/3. lépés: Profilok kiválasztása';
+	@override String get cloudStepUpload => '3/3. lépés: Mentés feltöltése';
+	@override String get cloudUploadUncertainTitle => 'A feltöltés állapota ismeretlen';
+	@override String get cloudUploadUncertain => 'A feltöltést nem sikerült megerősíteni, de lehet, hogy befejeződött. Őrizd meg a helyreállítási kódot, és ezen a képernyőn próbáld újra ugyanazon mentés ellenőrzését.';
+	@override String get cloudUploadFailedTitle => 'A mentés nem lett feltöltve';
+	@override String get cloudUploadFailed => 'A mentés nem lett feltöltve. Ellenőrizd a választást, és próbáld újra.';
 	@override String get cloudBackupOpenFailed => 'A mentést nem sikerült megnyitni. Ellenőrizd a helyreállítási kódot, és próbáld újra.';
 	@override String get cloudBackupSelectProfiles => 'Válaszd ki a mentésbe kerülő profilokat. A mentés feltöltés előtt titkosítva lesz, és 90 napig érhető el.';
 	@override String get cloudBackupIncludeLogins => 'Mentett szerver- és integrációs bejelentkezések belefoglalása';
@@ -1330,6 +1362,8 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get rewindOnResume => 'Visszatekerés folytatáskor';
 	@override String secondsUnit({required Object seconds}) => '${seconds} másodperc';
 	@override String get defaultSleepTimer => 'Alapértelmezett elalvási időzítő';
+	@override String get cinematicPauseScreen => 'Mozis szünetképernyő';
+	@override String get cinematicPauseScreenDescription => 'A cím adatainak megjelenítése szünet után a tévén';
 	@override String minutesUnit({required Object minutes}) => '${minutes} perc';
 	@override String get rememberTrackSelections => 'Sávválasztások megjegyzése sorozatonként/filmenként';
 	@override String get rememberTrackSelectionsDescription => 'Hang- és feliratválasztások megjegyzése címenként';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$hu extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Kedvencek';
 	@override String get upcomingWatched => 'Korábban megtekintett';
 	@override String get upcomingBoth => 'Kedvencek és korábban megtekintett';
+	@override String get upcomingWatchedFavorites => 'Kedvencek megtekintési előzménnyel';
 	@override String get upcomingAll => 'Összes sorozat';
 	@override String get upcomingOff => 'Ki';
 	@override String airDate({required Object date}) => 'Vetítés dátuma: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$hu extends Translations$logs$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Előző munkamenet';
+	@override String get currentSession => 'Jelenlegi munkamenet';
 	@override String get clearLogs => 'Naplók törlése';
 	@override String get copyLogs => 'Naplók másolása';
 	@override String get uploadLogs => 'Naplók feltöltése';
@@ -5103,6 +5140,10 @@ extension on TranslationsHu {
 			'detailExtras.directedBy' => ({required Object name}) => 'További rendező: ${name}',
 			'detailExtras.previewUnavailable' => 'Ezt az előnézetet nem lehetett lejátszani. Ehelyett megnyithatja az eredeti alkalmazásban.',
 			'detailExtras.openExternally' => 'Nyissa meg az eredeti videót',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Már ${count} kedvenc elérhető',
+			'favoriteAvailability.viewFavorites' => 'Kedvencek megtekintése',
+			'favoriteAvailability.available' => 'Ez a kedvenc már elérhető a kiválasztott könyvtárakban.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Új elérhető epizódok: ${count}',
 			'mobileUi.readMore' => 'Olvass tovább',
 			'mobileUi.readLess' => 'Mutass kevesebbet',
 			'mobileUi.playbackTools' => 'Lejátszási lehetőségek',
@@ -5576,12 +5617,12 @@ extension on TranslationsHu {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Bagoly',
 			'kids.avatarBear' => 'Medve',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Folytasd a kalandot',
 			'kids.freshStories' => 'Új felfedezésre váró történetek',
 			'kids.yourMovies' => 'Filmes idők kedvencei',
 			'kids.yourShows' => 'Még egy epizód',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Új kalandok jelennek meg itt, ha a szervere engedélyezett korosztályozású címekkel rendelkezik.',
 			'kids.title' => 'Luroka gyerekeknek',
 			'kids.addProfile' => 'Gyermekprofil hozzáadása',
@@ -5713,6 +5754,24 @@ extension on TranslationsHu {
 			'auth.cloudBackupNotFound' => 'Ehhez a kódhoz nem található felhőmentés. Az eredeti eszközön fejezd be a 3. lépést, és várd meg a mentés létrehozásának megerősítését. Ellenőrizd, hogy a mentéshez tartozó kódot használod-e; a mentés lejárhatott vagy törölhették.',
 			'auth.cloudBackupConnectionFailed' => 'Nem sikerült kapcsolódni a mentési szolgáltatáshoz. Ellenőrizd az internetkapcsolatot, és próbáld újra.',
 			'auth.cloudBackupInvalidFormat' => 'A helyreállítási kód vagy a mentés formátuma nem olvasható. Ellenőrizd a teljes kódot, és próbáld újra.',
+			'auth.cloudClockError' => 'A lejárat nem egyezik az eszköz órájával. Ellenőrizd az automatikus dátumot és időt, majd próbáld újra.',
+			'auth.cloudServiceResponseError' => 'A mentési szolgáltatás érvénytelen választ adott. Próbáld újra később.',
+			'auth.cloudCodeInvalid' => 'A helyreállítási kód hiányos vagy érvénytelen. Add meg a teljes kódot az lrb1- előtaggal.',
+			'auth.cloudContentsInvalid' => 'A mentés megvan, de ez a Luroka-verzió nem tudja olvasni.',
+			'auth.recoveryQrPhoto' => 'Mentett biztonsági QR-fotó kiválasztása',
+			'auth.recoverySent' => 'Kód elküldve. Ellenőrizd a mentést a tévén.',
+			'auth.recoveryUseBrowser' => 'Visszaállítás ebben a böngészőben',
+			'auth.cloudReview' => 'Mentés ellenőrzése',
+			'auth.cloudIncludesConnections' => 'Mentett kapcsolatokat tartalmaz.',
+			'auth.cloudEmptyTitle' => 'Visszaállítás üres telepítésre',
+			'auth.cloudEmptyBody' => 'A felhőmentés nem egyesíthető meglévő profilokkal vagy kapcsolatokkal. Üres telepítésen válaszd a felhőmentés visszaállítását az üdvözlőképernyőn, és add meg a helyreállítási kódot.',
+			'auth.cloudServiceBusy' => 'A mentési szolgáltatás foglalt. Várj egy kicsit, majd próbáld újra.',
+			'auth.cloudStepChoose' => '1/3. lépés: Profilok kiválasztása',
+			'auth.cloudStepUpload' => '3/3. lépés: Mentés feltöltése',
+			'auth.cloudUploadUncertainTitle' => 'A feltöltés állapota ismeretlen',
+			'auth.cloudUploadUncertain' => 'A feltöltést nem sikerült megerősíteni, de lehet, hogy befejeződött. Őrizd meg a helyreállítási kódot, és ezen a képernyőn próbáld újra ugyanazon mentés ellenőrzését.',
+			'auth.cloudUploadFailedTitle' => 'A mentés nem lett feltöltve',
+			'auth.cloudUploadFailed' => 'A mentés nem lett feltöltve. Ellenőrizd a választást, és próbáld újra.',
 			'auth.cloudBackupOpenFailed' => 'A mentést nem sikerült megnyitni. Ellenőrizd a helyreállítási kódot, és próbáld újra.',
 			'auth.cloudBackupSelectProfiles' => 'Válaszd ki a mentésbe kerülő profilokat. A mentés feltöltés előtt titkosítva lesz, és 90 napig érhető el.',
 			'auth.cloudBackupIncludeLogins' => 'Mentett szerver- és integrációs bejelentkezések belefoglalása',
@@ -5982,6 +6041,8 @@ extension on TranslationsHu {
 			'settings.rewindOnResume' => 'Visszatekerés folytatáskor',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} másodperc',
 			'settings.defaultSleepTimer' => 'Alapértelmezett elalvási időzítő',
+			'settings.cinematicPauseScreen' => 'Mozis szünetképernyő',
+			'settings.cinematicPauseScreenDescription' => 'A cím adatainak megjelenítése szünet után a tévén',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} perc',
 			'settings.rememberTrackSelections' => 'Sávválasztások megjegyzése sorozatonként/filmenként',
 			'settings.rememberTrackSelectionsDescription' => 'Hang- és feliratválasztások megjegyzése címenként',
@@ -6070,6 +6131,8 @@ extension on TranslationsHu {
 			'settings.introPatternDescription' => 'Reguláris kifejezés az intrójelölők illesztéséhez a fejezetcímekben',
 			'settings.creditsPattern' => 'Stáblistajelölő mintája',
 			'settings.creditsPatternDescription' => 'Reguláris kifejezés a stáblistajelölők illesztéséhez a fejezetcímekben',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Érvénytelen reguláris kifejezés',
 			'settings.regex' => 'Reguláris kifejezés',
 			'settings.downloads' => 'Letöltések',
@@ -6094,8 +6157,6 @@ extension on TranslationsHu {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discord-aktivitás',
 			'settings.discordRichPresenceDescription' => 'Megjeleníti a Discordon, hogy éppen mit nézel',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Szolgáltatások',
 			'settings.servicesDescription' => 'Trakt, MyAnimeList, Seerr és egyéb szolgáltatások csatlakoztatása',
 			'settings.manageLibrariesDescription' => 'Könyvtárak sorrendjének módosítása és elrejtése',
@@ -6455,6 +6516,7 @@ extension on TranslationsHu {
 			'homeLayout.upcomingFavorites' => 'Kedvencek',
 			'homeLayout.upcomingWatched' => 'Korábban megtekintett',
 			'homeLayout.upcomingBoth' => 'Kedvencek és korábban megtekintett',
+			'homeLayout.upcomingWatchedFavorites' => 'Kedvencek megtekintési előzménnyel',
 			'homeLayout.upcomingAll' => 'Összes sorozat',
 			'homeLayout.upcomingOff' => 'Ki',
 			'homeLayout.airDate' => ({required Object date}) => 'Vetítés dátuma: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsHu {
 			'fileInfo.lyrics' => 'Dalszövegek',
 			'fileInfo.file' => 'Fájl',
 			'fileInfo.attachments' => 'Mellékletek',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Kézbesítés',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '${index}. verzió a(z) ${count} közül',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '${index}. fájl a(z) ${count} közül',
@@ -6608,8 +6672,6 @@ extension on TranslationsHu {
 			'fileInfo.pixelAspectRatio' => 'Pixel képarány',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Szint',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bitmélység',
 			'fileInfo.pixelFormat' => 'Pixelformátum',
 			'fileInfo.colorSpace' => 'Színtér',
@@ -7097,6 +7159,8 @@ extension on TranslationsHu {
 			'accountPreferences.subtitleModes.noneDescription' => 'Soha ne kapcsolja be magától a feliratokat.',
 			'accountPreferences.subtitleModes.defaultMode' => 'A sáv jelzőinek követése',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Az egyes feliratsávokon tárolt alapértelmezett és kényszerített jelzők használata.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Mindig engedélyezve',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Feliratsáv bekapcsolása az elsődleges nyelven, ha van ilyen.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Csak kényszerített feliratok',
@@ -7122,8 +7186,6 @@ extension on TranslationsHu {
 			'accountPreferences.rewatchingInNextUp' => 'Újranézett sorozatok megtartása a Következikben',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Ha befejezel egy sorozatot, és újra elkezded, a Következik az újranézést követi, ahelyett hogy eldobná a sorozatot.',
 			'accountPreferences.watchedIndicator' => 'Megtekintett jelzések',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Soha',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Filmek és TV-sorozatok',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Csak filmek',
@@ -7348,6 +7410,8 @@ extension on TranslationsHu {
 			'hubDetail.dateAdded' => 'Hozzáadás dátuma',
 			'hubDetail.rating' => 'Értékelés',
 			'hubDetail.noItemsFound' => 'Nem találhatók elemek',
+			'logs.previousSession' => 'Előző munkamenet',
+			'logs.currentSession' => 'Jelenlegi munkamenet',
 			'logs.clearLogs' => 'Naplók törlése',
 			'logs.copyLogs' => 'Naplók másolása',
 			'logs.uploadLogs' => 'Naplók feltöltése',
@@ -7609,6 +7673,8 @@ extension on TranslationsHu {
 			'liveTv.editRuleAction' => 'Szerkesztés',
 			'liveTv.recordingRuleUpdated' => 'Felvételi szabály frissítve',
 			'liveTv.guideReloadRequested' => 'Műsorújság frissítése kérve',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Nem sikerült frissíteni a műsorújságot',
 			'liveTv.rulesProcessRequested' => 'Szabályok újraértékelése kérve',
 			'liveTv.rulesProcessFailed' => 'Nem sikerült újra kiértékelni a felvételi szabályokat',
@@ -7636,8 +7702,6 @@ extension on TranslationsHu {
 			'collections.deleted' => 'Gyűjtemény törölve',
 			'collections.deleteFailed' => 'Nem sikerült a gyűjtemény törlése',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Nem sikerült a gyűjtemény törlése: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Gyűjtemény kiválasztása',
 			'collections.collectionName' => 'Gyűjtemény neve',
 			'collections.enterCollectionName' => 'Add meg a gyűjtemény nevét',
@@ -8123,6 +8187,8 @@ extension on TranslationsHu {
 			'performanceOverlay.displayFps' => 'Kijelző-FPS',
 			'performanceOverlay.avSync' => 'A/V-szinkron',
 			'performanceOverlay.dropped' => 'Eldobva',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU-k',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU-átlag',
 			'performanceOverlay.dvSampleAverage' => 'DV-mintaátlag',
@@ -8150,8 +8216,6 @@ extension on TranslationsHu {
 			'externalPlayer.useExternalPlayer' => 'Külső lejátszó használata',
 			'externalPlayer.useExternalPlayerDescription' => 'Videók megnyitása egy másik alkalmazásban',
 			'externalPlayer.selectPlayer' => 'Lejátszó kiválasztása',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Egyéni lejátszók',
 			'externalPlayer.systemDefault' => 'Rendszer alapértelmezése',
 			'externalPlayer.addCustomPlayer' => 'Egyéni lejátszó hozzáadása',

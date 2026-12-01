@@ -170,13 +170,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
         if (!availableOnly || _visibleCopies(item).isNotEmpty)
           libraryOnly
               ? _projectLibraryItem(item)
-              : _catalogArtworkFallback(_previews[item.globalKey] ?? item, _visibleCopies(item)).copyWith(
-                  raw: {
-                    ...?(_previews[item.globalKey] ?? item).raw,
-                    if (_visibleCopies(item).isNotEmpty) 'lurokaAvailable': true,
-                    'lurokaCopyCount': _visibleCopies(item).length,
-                  },
-                ),
+              : _projectCatalogItem(item),
     ];
     if (!libraryOnly) return projected;
     final seen = <String>{};
@@ -197,6 +191,27 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     } catch (_) {
       return item;
     }
+  }
+
+  MediaItem _projectCatalogItem(MediaItem item) {
+    final copies = _visibleCopies(item);
+    final preview = _previews[item.globalKey] ?? item;
+    return _catalogArtworkFallback(preview, copies).copyWith(raw: {
+      ...?preview.raw,
+      if (copies.isNotEmpty) 'lurokaAvailable': true,
+      'lurokaCopyCount': copies.length,
+    });
+  }
+
+  Future<List<MediaHub>> matchHomeCatalogRows(List<MediaHub> rows, {required bool Function() current}) async {
+    final items = rows.expand((row) => row.items);
+    // A Home refresh should consult the matcher's scoped cache again, including expired misses.
+    for (final item in items) {
+      _libraryCopies.remove(item.globalKey);
+    }
+    _availabilityServerUnavailable = false;
+    await _checkAvailability(items, current: current);
+    return [for (final row in rows) row.copyWith(items: row.items.map(_projectCatalogItem).toList())];
   }
 
   MediaItem _projectLibraryItem(MediaItem catalogItem) {

@@ -151,28 +151,32 @@ abstract final class AndroidExitDiagnostics {
   /// Native persistence makes this one-shot across launches. Every failure is
   /// intentionally contained because historical diagnostics must not affect
   /// startup.
-  static Future<void> logPreviousExit() async {
+  static String? previousExitSummary;
+
+  static Future<void> logPreviousExit({required bool reportToSentry}) async {
     if (!Platform.isAndroid) return;
     try {
       final raw = await deviceChannel.invokeMapMethod<String, Object?>('getPreviousExit');
       final report = _validate(raw);
       if (report == null) return;
 
-      appLogger.w(
-        'Previous Android application exit: '
-        'reason=${report['reason']} status=${report['status']} '
-        'importance=${report['importance']} timestamp=${report['timestamp']} '
-        'deviceModel=${report['deviceModel']} apiLevel=${report['apiLevel']} '
-        'abi=${report['abi']} lowRam=${report['lowRam']} '
-        'startupPhase=${report['startupPhase'] ?? 'omitted'} '
-        'codecContext=${report['codecContext'] ?? 'omitted'} '
-        'channels=${report['channelCount'] ?? 'omitted'} sampleRate=${report['sampleRate'] ?? 'omitted'} '
-        'decoder=${report['selectedDecoder'] ?? 'omitted'} '
-        'passthrough=${report['passthroughEnabled'] ?? 'omitted'} '
-        'downmix=${report['downmixEnabled'] ?? 'omitted'} '
-        'normalization=${report['normalizationEnabled'] ?? 'omitted'} '
-        'uiState=${report['uiState'] ?? 'omitted'}',
-      );
+      final summary =
+          'Previous Android application exit: '
+          'reason=${report['reason']} status=${report['status']} '
+          'importance=${report['importance']} timestamp=${report['timestamp']} '
+          'deviceModel=${report['deviceModel']} apiLevel=${report['apiLevel']} '
+          'abi=${report['abi']} lowRam=${report['lowRam']} '
+          'startupPhase=${report['startupPhase'] ?? 'omitted'} '
+          'codecContext=${report['codecContext'] ?? 'omitted'} '
+          'channels=${report['channelCount'] ?? 'omitted'} sampleRate=${report['sampleRate'] ?? 'omitted'} '
+          'decoder=${report['selectedDecoder'] ?? 'omitted'} '
+          'passthrough=${report['passthroughEnabled'] ?? 'omitted'} '
+          'downmix=${report['downmixEnabled'] ?? 'omitted'} '
+          'normalization=${report['normalizationEnabled'] ?? 'omitted'} '
+          'uiState=${report['uiState'] ?? 'omitted'}';
+      previousExitSummary = summary;
+      appLogger.w(summary);
+      if (!reportToSentry) return;
       await Sentry.captureMessage(
         'Previous Android application exit',
         level: SentryLevel.warning,

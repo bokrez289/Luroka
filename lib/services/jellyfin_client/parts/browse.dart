@@ -2204,6 +2204,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
           final rows = await _continueWatchingRows(
             count: fetchCount,
             library: library,
+            splitRows: splitRows,
             onResume: (items) {
               if (items.isNotEmpty) onLibrary?.call(library.id, items, false);
             },
@@ -2288,8 +2289,9 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
           resume++;
         }
       }
-      // Older implementations may ignore StartIndex. Keep the valid prefix.
-      if (!advanced) break;
+      // An older server may ignore StartIndex. Don't publish an incomplete
+      // shelf as authoritative or erase rows from the previous successful load.
+      if (!advanced) throw StateError('Emby Home resume section did not advance pagination');
       start += page.length;
       final total = data['TotalRecordCount'];
       if (total is num && total > 0 ? start >= total : page.length < pageSize) break;
@@ -2303,6 +2305,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
   Future<({List<MediaItem> resume, List<MediaItem> nextUp})> _continueWatchingRows({
     int? count,
     MediaLibrary? library,
+    bool splitRows = false,
     void Function(List<MediaItem>)? onResume,
   }) async {
     final parentId = library?.id;
@@ -2322,6 +2325,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
           parentId: parentId,
           count: count,
           includeNextUp: library?.kind != MediaKind.movie,
+          splitRows: splitRows,
           previewFirstPage: library != null,
           retry: _continueWatchingRetry,
         ),
@@ -3001,6 +3005,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     int? count,
     bool includeResume = true,
     bool includeNextUp = true,
+    bool splitRows = false,
     bool previewFirstPage = false,
     _HubRetryPolicy? retry,
     AbortController? abort,
@@ -3051,10 +3056,11 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
       start += page.length;
       final data = response.data;
       final total = data is Map ? data['TotalRecordCount'] : null;
-      if (total is num ? start >= total : page.length < pageSize) break;
+      if (total is num && total > 0 ? start >= total : page.length < pageSize) break;
       if (count != null &&
           (!includeResume || resumeSeries.length >= count) &&
-          (!includeNextUp || nextSeries.difference(resumeSeries).length >= count)) {
+          (!includeNextUp ||
+              (splitRows ? nextSeries.length : nextSeries.difference(resumeSeries).length) >= count)) {
         break;
       }
     }
@@ -3339,14 +3345,15 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
 
     final merged = <MediaItem>[];
     final seenIds = <String>{};
-    final seenSeriesIds = <String>{};
+    final seenSeriesIds = <(String, bool)>{};
 
-    // Resume first: first-wins dedup makes an in-progress episode beat the same
-    // series' Next Up entry.
+    // Resume wins on combined legacy shelves. Keep Emby's two roles in a
+    // split fetch, just as the native Home endpoint can return both.
     for (final item in [...resume, ...nextUp].where(showHomeProgress)) {
       if (!seenIds.add(item.id)) continue;
       final seriesId = item.kind == MediaKind.episode ? item.grandparentId : null;
-      if (seriesId != null && !seenSeriesIds.add(seriesId)) continue;
+      final separateNextUp = !dialect.resumeReturnsOnlyStartedItems && splitRows && isHomeNextUp(item);
+      if (seriesId != null && !seenSeriesIds.add((seriesId, separateNextUp))) continue;
       merged.add(item);
     }
 

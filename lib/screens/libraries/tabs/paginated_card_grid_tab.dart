@@ -16,6 +16,7 @@ import '../../../utils/error_message_utils.dart';
 import '../../../utils/layout_constants.dart';
 import '../../../utils/platform_detector.dart';
 import '../../../widgets/card_inflation_budget.dart';
+import '../../../widgets/container_artwork_fallback.dart';
 import '../../../widgets/focusable_media_card.dart';
 import '../../../widgets/media_card_sliver_layout.dart';
 import '../../../widgets/nested_tab_scrollbar.dart';
@@ -49,7 +50,10 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
   final _searchFocus = FocusNode(debugLabel: 'container_search');
   final _focusedTitle = ValueNotifier<String>('');
   String? get scopeDescription => null;
+
+  VoidCallback? get onNavigateAboveTools => widget.onBack;
   bool get wideContainerCards => false;
+  bool get collectionGallery => false;
   bool get hasCatalogueQuery => _query.isNotEmpty;
   String _titleOf(T item) => item is MediaItem ? item.displayTitle : (item as MediaPlaylist).title;
   Future<LibraryPage<T>> fetchRawPage(int start, int size, AbortController? abort);
@@ -146,7 +150,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
               focusNode: _searchFocus,
               onPressed: _searchCatalogue,
               onNavigateDown: focusFirstItem,
-              onNavigateUp: widget.onBack,
+              onNavigateUp: onNavigateAboveTools,
               child: TextButton.icon(
                 onPressed: _searchCatalogue,
                 icon: const Icon(Icons.search),
@@ -156,7 +160,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
             const SizedBox(width: 10),
             FocusableButton(
               onNavigateDown: focusFirstItem,
-              onNavigateUp: widget.onBack,
+              onNavigateUp: onNavigateAboveTools,
               onPressed: _jumpLetter,
               child: TextButton(onPressed: _jumpLetter, child: const Text('A–Z')),
             ),
@@ -166,7 +170,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
                 loadItems();
               },
               onNavigateDown: focusFirstItem,
-              onNavigateUp: widget.onBack,
+              onNavigateUp: onNavigateAboveTools,
               child: TextButton.icon(
                 onPressed: () {
                   setState(() => _descending = !_descending);
@@ -266,12 +270,13 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
   @override
   Widget buildContent(List<T> items) {
     return SettingsBuilder(
-      prefs: const [SettingsService.viewMode, SettingsService.libraryDensity, SettingsService.tvFullCardLayout],
+      prefs: const [SettingsService.viewMode, SettingsService.libraryDensity],
       builder: (context) {
         final settings = SettingsService.instance;
         final viewMode = settings.read(SettingsService.viewMode);
-        final density = PlatformDetector.isTV() ? 4 : settings.read(SettingsService.libraryDensity);
-        final fullCardLayout = PlatformDetector.isTV() && settings.read(SettingsService.tvFullCardLayout);
+        final density = PlatformDetector.isTV() && !collectionGallery
+            ? 4
+            : settings.read(SettingsService.libraryDensity);
         return NestedTabScrollbar(
           child: CustomScrollView(
             clipBehavior: Clip.none,
@@ -302,7 +307,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
                   ),
                 ),
               if (PlatformDetector.isTV()) SliverToBoxAdapter(child: _tools()),
-              _buildItemsSliver(viewMode, density, fullCardLayout: fullCardLayout),
+              _buildItemsSliver(viewMode, density),
             ],
           ),
         );
@@ -316,13 +321,13 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
     return base.copyWith(top: base.top + _focusDecorationPadding);
   }
 
-  Widget _buildItemsSliver(ViewMode viewMode, int density, {required bool fullCardLayout}) {
+  Widget _buildItemsSliver(ViewMode viewMode, int density) {
     final shape = usesSquareCards
         ? CardShape.square
-        : wideContainerCards
+        : wideContainerCards || (collectionGallery && viewMode == ViewMode.grid)
         ? CardShape.wide
         : null;
-    final useFullCardLayout = fullCardLayout && !PlatformDetector.isTV() && shape != CardShape.square;
+    final useFullCardLayout = collectionGallery && viewMode == ViewMode.grid;
     return MediaCardSliverLayout(
       viewMode: viewMode,
       itemCount: totalSize,
@@ -330,6 +335,9 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
       findChildIndexCallback: (key) => _loadedIndexOfId((key as ValueKey<String>).value),
       padding: _effectivePadding,
       fullBleedImage: useFullCardLayout,
+      // Allow room for both the title and the poster stack. At standard
+      // density a TV fits three covers; denser settings still fit more.
+      crossAxisExtentForColumnCount: useFullCardLayout ? (width) => width * .84 : null,
       shape: shape,
       listEpoch: (ViewMode.list, totalSize, density, shape, widget.onNavigateLibraryMenu != null),
       gridEpochBuilder: (geometry) => (
@@ -404,9 +412,12 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
       focusNode: _cardFocusNode(index),
       disableScale: position.disableScale,
       fullBleedImage: fullBleedImage,
+      gridArtwork: fullBleedImage && item is MediaItem
+          ? ContainerArtworkFallback(key: ObjectKey(item), item: item, collectionCover: true)
+          : null,
       cardShapeOverride: usesSquareCards
           ? CardShape.square
-          : wideContainerCards
+          : wideContainerCards || fullBleedImage
           ? CardShape.wide
           : null,
       onListRefresh: loadItems,

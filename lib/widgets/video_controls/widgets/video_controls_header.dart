@@ -26,6 +26,7 @@ enum VideoHeaderStyle {
 /// Supports both single-line (macOS) and multi-line (other platforms) layouts.
 class VideoControlsHeader extends StatelessWidget {
   final MediaItem metadata;
+  final String? playbackMethodLabel;
   final VideoHeaderStyle style;
 
   /// Optional trailing widget (e.g., track/chapter controls)
@@ -44,6 +45,7 @@ class VideoControlsHeader extends StatelessWidget {
   const VideoControlsHeader({
     super.key,
     required this.metadata,
+    this.playbackMethodLabel,
     this.style = VideoHeaderStyle.multiLine,
     this.trailing,
     this.onBack,
@@ -107,7 +109,7 @@ class VideoControlsHeader extends StatelessWidget {
     final seriesName = metadata.grandparentTitle ?? itemTitle;
     final hasEpisodeInfo = metadata.parentIndex != null && metadata.index != null;
 
-    final List<String> parts = [seriesName];
+    final List<String> parts = [?playbackMethodLabel, seriesName];
 
     if (hasEpisodeInfo) {
       parts.add('S${metadata.parentIndex}E${metadata.index}');
@@ -123,7 +125,7 @@ class VideoControlsHeader extends StatelessWidget {
   }
 
   Widget _buildMultiLineTitle(BuildContext context, String itemTitle) {
-    final List<String> secondLineParts = [];
+    final List<String> secondLineParts = [?playbackMethodLabel];
     final tv = PlatformDetector.isTV();
     final compact = MediaQuery.sizeOf(context).height < 450;
 

@@ -25,12 +25,20 @@ abstract final class LurokaBackupSnapshot {
   static const _kidsKey = 'luroka_kids_profiles_v1';
   static const _activeKey = 'active_app_profile_id';
   static const _journalKey = 'luroka_backup_restore_journal_v1';
+  static const _serverLinkedPreferences = {
+    'custom_home_layout',
+    'hidden_libraries',
+    'selected_source_libraries',
+  };
   // Only explicitly reviewed per-profile slots are portable in a scoped export.
   // In particular, do not export arbitrary `user_<scope>_*` keys or pending
   // write queues, which may contain data belonging to a different profile.
   static const _scopedBackupKeys = <String>{
     ...profileScopedCredentialBaseKeys,
+    ..._serverLinkedPreferences,
     'catalog_active_source',
+    'catalog_favorites_v1',
+    'catalog_availability_v1',
     'luroka_discovery_shelves_v1',
     'watch_together_recent_rooms',
     'metadata_recent_tags',
@@ -421,6 +429,12 @@ abstract final class LurokaBackupSnapshot {
         final matches = availableIds.where((id) => key.startsWith('user_${profileUserScope(id)}_')).toList()
           ..sort((a, b) => profileUserScope(b).length.compareTo(profileUserScope(a).length));
         if (matches.isEmpty || !selectedProfileIds.contains(matches.first)) continue;
+        // These values refer to the original server and library ids. Without
+        // restored connections they could hide newly connected libraries.
+        if (!includeCredentials &&
+            _serverLinkedPreferences.any((suffix) => key == profileScopedPrefsKey(matches.first, suffix))) {
+          continue;
+        }
       }
       // These legacy values can contain another person's cached identity or
       // credential, and cannot be attributed safely to a selected profile.

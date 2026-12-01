@@ -59,6 +59,12 @@
     "previewUnavailable": "This preview could not be played. You can open it in its original app instead.",
     "openExternally": "Open original video"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favorites are now available",
+    "viewFavorites": "View Favorites",
+    "available": "This favorite is now available in your selected libraries.",
+    "newEpisodes": "New episodes available: ${count}"
+  },
   "mobileUi": {
     "readMore": "Read more",
     "readLess": "Show less",
@@ -723,6 +729,24 @@
     "cloudBackupNotFound": "No cloud backup was found for this code. On the original device, finish step 3 and wait for Cloud backup created. Check that you are using the code saved for that backup; it may also have expired or been deleted.",
     "cloudBackupConnectionFailed": "Could not connect to the backup service. Check your internet connection and try again.",
     "cloudBackupInvalidFormat": "The recovery code or backup format could not be read. Check the complete code and try again.",
+    "cloudClockError": "The backup expiry does not match this device’s clock. Check automatic date and time, then try again.",
+    "cloudServiceResponseError": "The backup service returned an invalid response. Please try again later.",
+    "cloudCodeInvalid": "The recovery code is incomplete or invalid. Enter the complete code, including lrb1-.",
+    "cloudContentsInvalid": "The backup was found, but its contents could not be read by this version of Luroka.",
+    "recoveryQrPhoto": "Choose a saved backup QR photo",
+    "recoverySent": "Code sent. Review the backup on your TV.",
+    "recoveryUseBrowser": "Restore using this browser",
+    "cloudReview": "Review backup",
+    "cloudIncludesConnections": "Includes saved connections.",
+    "cloudEmptyTitle": "Restore on an empty installation",
+    "cloudEmptyBody": "Cloud backups cannot be merged with profiles or connections already on this device. On an empty installation, choose “Restore cloud backup” on the welcome screen and enter your recovery code.",
+    "cloudServiceBusy": "The backup service is busy. Please wait a moment and try again.",
+    "cloudStepChoose": "Step 1 of 3: Choose profiles",
+    "cloudStepUpload": "Step 3 of 3: Upload backup",
+    "cloudUploadUncertainTitle": "Upload status unknown",
+    "cloudUploadUncertain": "We could not confirm the upload. It may have completed. Keep your recovery code and retry from this screen to check the same backup.",
+    "cloudUploadFailedTitle": "Backup not uploaded",
+    "cloudUploadFailed": "The backup was not uploaded. Check the selection and try again.",
     "cloudBackupOpenFailed": "The backup could not be opened. Check your recovery code and try again.",
     "cloudBackupSelectProfiles": "Select the profiles to include. Your backup is encrypted before upload and is available for 90 days.",
     "cloudBackupIncludeLogins": "Include saved server and integration logins",
@@ -1011,6 +1035,8 @@
     "rewindOnResume": "Rewind on Resume",
     "secondsUnit": "${seconds} seconds",
     "defaultSleepTimer": "Default Sleep Timer",
+    "cinematicPauseScreen": "Cinematic pause screen",
+    "cinematicPauseScreenDescription": "Show title details after pausing on TV",
     "minutesUnit": "${minutes} minutes",
     "rememberTrackSelections": "Remember track selections per show/movie",
     "rememberTrackSelectionsDescription": "Remember audio and subtitle choices per title",
@@ -1476,6 +1502,7 @@
     "upcomingWatched": "Previously watched",
     "upcomingAll": "All shows",
     "upcomingBoth": "Favorites and previously watched",
+    "upcomingWatchedFavorites": "Favorites with watch progress",
     "upcomingHint": "Upcoming air dates are checked in the background only while this row is enabled. Results are limited and may not be available on your server yet.",
     "airDate": "Air date: ${date}",
     "manageStudios": "Choose and order studios",
@@ -2504,6 +2531,8 @@
     "noItemsFound": "No items found"
   },
   "logs": {
+    "previousSession": "Previous session",
+    "currentSession": "Current session",
     "clearLogs": "Clear Logs",
     "copyLogs": "Copy Logs",
     "uploadLogs": "Upload Logs"

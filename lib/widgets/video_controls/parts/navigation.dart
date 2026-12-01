@@ -11,6 +11,7 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
 
     return _holdChromeWhilePressed(
       child: DesktopVideoControls(
+        playbackMethodLabel: widget.playbackMethodLabel,
         key: _desktopControlsKey,
         player: widget.player,
         volumeController: widget.volumeController,

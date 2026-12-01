@@ -44,6 +44,7 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$hr subtitleUpload = _Translations$subtitleUpload$hr._(_root);
 	@override late final _Translations$personSpotlight$hr personSpotlight = _Translations$personSpotlight$hr._(_root);
 	@override late final _Translations$detailExtras$hr detailExtras = _Translations$detailExtras$hr._(_root);
+	@override late final _Translations$favoriteAvailability$hr favoriteAvailability = _Translations$favoriteAvailability$hr._(_root);
 	@override late final _Translations$mobileUi$hr mobileUi = _Translations$mobileUi$hr._(_root);
 	@override late final _Translations$family$hr family = _Translations$family$hr._(_root);
 	@override late final _Translations$posterDetails$hr posterDetails = _Translations$posterDetails$hr._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$hr extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Još filmova u režiji ${name}';
 	@override String get previewUnavailable => 'Nije moguće reproducirati najavu. Možete je otvoriti u izvornoj aplikaciji.';
 	@override String get openExternally => 'Otvori izvorni video';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$hr extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$hr._(TranslationsHr root) : this._root = root, super.internal(root);
+
+	final TranslationsHr _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Broj sada dostupnih favorita: ${count}';
+	@override String get viewFavorites => 'Prikaži favorite';
+	@override String get available => 'Ovaj favorit sada je dostupan u odabranim bibliotekama.';
+	@override String newEpisodes({required Object count}) => 'Nove dostupne epizode: ${count}';
 }
 
 // Path: mobileUi
@@ -1028,6 +1042,24 @@ class _Translations$auth$hr extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Za ovaj kôd nije pronađena kopija u oblaku. Na izvornom uređaju dovršite korak 3 i pričekajte potvrdu o izradi kopije. Provjerite koristite li kôd spremljen za tu kopiju; možda je istekla ili je izbrisana.';
 	@override String get cloudBackupConnectionFailed => 'Nije moguće povezati se s uslugom za kopije. Provjerite internetsku vezu i pokušajte ponovno.';
 	@override String get cloudBackupInvalidFormat => 'Kôd za oporavak ili format kopije nije moguće pročitati. Provjerite cijeli kôd i pokušajte ponovno.';
+	@override String get cloudClockError => 'Istek ne odgovara satu uređaja. Provjerite automatski datum i vrijeme pa pokušajte ponovno.';
+	@override String get cloudServiceResponseError => 'Usluga sigurnosne kopije vratila je neispravan odgovor. Pokušajte kasnije.';
+	@override String get cloudCodeInvalid => 'Kod za oporavak nepotpun je ili neispravan. Unesite cijeli kod, uključujući lrb1-.';
+	@override String get cloudContentsInvalid => 'Kopija je pronađena, ali je ova verzija Luroke ne može pročitati.';
+	@override String get recoveryQrPhoto => 'Odaberite spremljenu fotografiju QR koda kopije';
+	@override String get recoverySent => 'Kod je poslan. Pregledajte kopiju na televizoru.';
+	@override String get recoveryUseBrowser => 'Vrati u ovom pregledniku';
+	@override String get cloudReview => 'Pregled sigurnosne kopije';
+	@override String get cloudIncludesConnections => 'Uključuje spremljene veze.';
+	@override String get cloudEmptyTitle => 'Vrati na praznu instalaciju';
+	@override String get cloudEmptyBody => 'Kopije u oblaku ne mogu se spojiti s postojećim profilima ili vezama. Na praznoj instalaciji odaberite vraćanje kopije u oblaku na početnom zaslonu i unesite kod za oporavak.';
+	@override String get cloudServiceBusy => 'Usluga sigurnosne kopije zauzeta je. Pričekajte i pokušajte ponovno.';
+	@override String get cloudStepChoose => '1. korak od 3: Odaberite profile';
+	@override String get cloudStepUpload => '3. korak od 3: Prenesite kopiju';
+	@override String get cloudUploadUncertainTitle => 'Status prijenosa nepoznat';
+	@override String get cloudUploadUncertain => 'Prijenos nije potvrđen, ali možda je dovršen. Sačuvajte kod za oporavak i pokušajte ponovno na ovom zaslonu kako biste provjerili istu kopiju.';
+	@override String get cloudUploadFailedTitle => 'Kopija nije prenesena';
+	@override String get cloudUploadFailed => 'Kopija nije prenesena. Provjerite odabir i pokušajte ponovno.';
 	@override String get cloudBackupOpenFailed => 'Kopiju nije moguće otvoriti. Provjerite kôd za oporavak i pokušajte ponovno.';
 	@override String get cloudBackupSelectProfiles => 'Odaberite profile koje želite uključiti. Kopija se šifrira prije prijenosa i dostupna je 90 dana.';
 	@override String get cloudBackupIncludeLogins => 'Uključi spremljene prijave za poslužitelje i integracije';
@@ -1332,6 +1364,8 @@ class _Translations$settings$hr extends Translations$settings$en {
 	@override String get rewindOnResume => 'Premotaj pri nastavku';
 	@override String secondsUnit({required Object seconds}) => '${seconds} sekundi';
 	@override String get defaultSleepTimer => 'Zadani mjerač vremena za isključivanje';
+	@override String get cinematicPauseScreen => 'Filmski zaslon pauze';
+	@override String get cinematicPauseScreenDescription => 'Prikaži detalje naslova nakon pauziranja na TV-u';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minuta';
 	@override String get rememberTrackSelections => 'Zapamti odabrane zapise za svaku seriju ili film';
 	@override String get rememberTrackSelectionsDescription => 'Zapamti odabrani zvuk i titlove za svaki naslov.';
@@ -1929,6 +1963,7 @@ class _Translations$homeLayout$hr extends Translations$homeLayout$en {
 	@override String get upcomingWatched => 'Prethodno gledano';
 	@override String get upcomingAll => 'Sve emisije';
 	@override String get upcomingBoth => 'Omiljeno i prethodno gledano';
+	@override String get upcomingWatchedFavorites => 'Omiljeni s napretkom gledanja';
 	@override String get upcomingHint => 'Predstojeći datumi emitiranja provjeravaju se u pozadini samo dok je ovaj redak omogućen. Rezultati su ograničeni i možda još nisu dostupni na vašem poslužitelju.';
 	@override String airDate({required Object date}) => 'Datum emitiranja: ${date}';
 }
@@ -2959,6 +2994,8 @@ class _Translations$logs$hr extends Translations$logs$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Prethodna sesija';
+	@override String get currentSession => 'Trenutna sesija';
 	@override String get clearLogs => 'Obriši zapisnike';
 	@override String get copyLogs => 'Kopiraj zapisnike';
 	@override String get uploadLogs => 'Prijenos zapisa';
@@ -5118,6 +5155,10 @@ extension on TranslationsHr {
 			'detailExtras.directedBy' => ({required Object name}) => 'Još filmova u režiji ${name}',
 			'detailExtras.previewUnavailable' => 'Nije moguće reproducirati najavu. Možete je otvoriti u izvornoj aplikaciji.',
 			'detailExtras.openExternally' => 'Otvori izvorni video',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Broj sada dostupnih favorita: ${count}',
+			'favoriteAvailability.viewFavorites' => 'Prikaži favorite',
+			'favoriteAvailability.available' => 'Ovaj favorit sada je dostupan u odabranim bibliotekama.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Nove dostupne epizode: ${count}',
 			'mobileUi.readMore' => 'Pročitaj više',
 			'mobileUi.readLess' => 'Prikaži manje',
 			'mobileUi.playbackTools' => 'Opcije reprodukcije',
@@ -5591,12 +5632,12 @@ extension on TranslationsHr {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'sova',
 			'kids.avatarBear' => 'medvjed',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Nastavite s avanturom',
 			'kids.freshStories' => 'Nove priče za otkrivanje',
 			'kids.yourMovies' => 'Omiljeni filmovi',
 			'kids.yourShows' => 'Još jedna epizoda',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Nove avanture pojavit će se ovdje kada vaš poslužitelj bude imao naslove s dopuštenom dobnom klasifikacijom.',
 			'kids.title' => 'Luroka za djecu',
 			'kids.addProfile' => 'Dodajte dječji profil',
@@ -5728,6 +5769,24 @@ extension on TranslationsHr {
 			'auth.cloudBackupNotFound' => 'Za ovaj kôd nije pronađena kopija u oblaku. Na izvornom uređaju dovršite korak 3 i pričekajte potvrdu o izradi kopije. Provjerite koristite li kôd spremljen za tu kopiju; možda je istekla ili je izbrisana.',
 			'auth.cloudBackupConnectionFailed' => 'Nije moguće povezati se s uslugom za kopije. Provjerite internetsku vezu i pokušajte ponovno.',
 			'auth.cloudBackupInvalidFormat' => 'Kôd za oporavak ili format kopije nije moguće pročitati. Provjerite cijeli kôd i pokušajte ponovno.',
+			'auth.cloudClockError' => 'Istek ne odgovara satu uređaja. Provjerite automatski datum i vrijeme pa pokušajte ponovno.',
+			'auth.cloudServiceResponseError' => 'Usluga sigurnosne kopije vratila je neispravan odgovor. Pokušajte kasnije.',
+			'auth.cloudCodeInvalid' => 'Kod za oporavak nepotpun je ili neispravan. Unesite cijeli kod, uključujući lrb1-.',
+			'auth.cloudContentsInvalid' => 'Kopija je pronađena, ali je ova verzija Luroke ne može pročitati.',
+			'auth.recoveryQrPhoto' => 'Odaberite spremljenu fotografiju QR koda kopije',
+			'auth.recoverySent' => 'Kod je poslan. Pregledajte kopiju na televizoru.',
+			'auth.recoveryUseBrowser' => 'Vrati u ovom pregledniku',
+			'auth.cloudReview' => 'Pregled sigurnosne kopije',
+			'auth.cloudIncludesConnections' => 'Uključuje spremljene veze.',
+			'auth.cloudEmptyTitle' => 'Vrati na praznu instalaciju',
+			'auth.cloudEmptyBody' => 'Kopije u oblaku ne mogu se spojiti s postojećim profilima ili vezama. Na praznoj instalaciji odaberite vraćanje kopije u oblaku na početnom zaslonu i unesite kod za oporavak.',
+			'auth.cloudServiceBusy' => 'Usluga sigurnosne kopije zauzeta je. Pričekajte i pokušajte ponovno.',
+			'auth.cloudStepChoose' => '1. korak od 3: Odaberite profile',
+			'auth.cloudStepUpload' => '3. korak od 3: Prenesite kopiju',
+			'auth.cloudUploadUncertainTitle' => 'Status prijenosa nepoznat',
+			'auth.cloudUploadUncertain' => 'Prijenos nije potvrđen, ali možda je dovršen. Sačuvajte kod za oporavak i pokušajte ponovno na ovom zaslonu kako biste provjerili istu kopiju.',
+			'auth.cloudUploadFailedTitle' => 'Kopija nije prenesena',
+			'auth.cloudUploadFailed' => 'Kopija nije prenesena. Provjerite odabir i pokušajte ponovno.',
 			'auth.cloudBackupOpenFailed' => 'Kopiju nije moguće otvoriti. Provjerite kôd za oporavak i pokušajte ponovno.',
 			'auth.cloudBackupSelectProfiles' => 'Odaberite profile koje želite uključiti. Kopija se šifrira prije prijenosa i dostupna je 90 dana.',
 			'auth.cloudBackupIncludeLogins' => 'Uključi spremljene prijave za poslužitelje i integracije',
@@ -5997,6 +6056,8 @@ extension on TranslationsHr {
 			'settings.rewindOnResume' => 'Premotaj pri nastavku',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} sekundi',
 			'settings.defaultSleepTimer' => 'Zadani mjerač vremena za isključivanje',
+			'settings.cinematicPauseScreen' => 'Filmski zaslon pauze',
+			'settings.cinematicPauseScreenDescription' => 'Prikaži detalje naslova nakon pauziranja na TV-u',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minuta',
 			'settings.rememberTrackSelections' => 'Zapamti odabrane zapise za svaku seriju ili film',
 			'settings.rememberTrackSelectionsDescription' => 'Zapamti odabrani zvuk i titlove za svaki naslov.',
@@ -6085,6 +6146,8 @@ extension on TranslationsHr {
 			'settings.introPatternDescription' => 'Regularni izraz za prepoznavanje oznaka uvodne špice u nazivima poglavlja.',
 			'settings.creditsPattern' => 'Uzorak za oznake odjavne špice',
 			'settings.creditsPatternDescription' => 'Regularni izraz za prepoznavanje oznaka odjavne špice u nazivima poglavlja.',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Nevažeći regularni izraz',
 			'settings.regex' => 'Regularni izraz',
 			'settings.downloads' => 'Preuzimanja',
@@ -6109,8 +6172,6 @@ extension on TranslationsHr {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Status aktivnosti na Discordu',
 			'settings.discordRichPresenceDescription' => 'Prikažite što gledate na Discordu',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Integracije',
 			'settings.servicesDescription' => 'Povežite Trakt, MyAnimeList, Seerr i više',
 			'settings.manageLibrariesDescription' => 'Promijeni redoslijed i sakrij biblioteke.',
@@ -6472,6 +6533,7 @@ extension on TranslationsHr {
 			'homeLayout.upcomingWatched' => 'Prethodno gledano',
 			'homeLayout.upcomingAll' => 'Sve emisije',
 			'homeLayout.upcomingBoth' => 'Omiljeno i prethodno gledano',
+			'homeLayout.upcomingWatchedFavorites' => 'Omiljeni s napretkom gledanja',
 			'homeLayout.upcomingHint' => 'Predstojeći datumi emitiranja provjeravaju se u pozadini samo dok je ovaj redak omogućen. Rezultati su ograničeni i možda još nisu dostupni na vašem poslužitelju.',
 			'homeLayout.airDate' => ({required Object date}) => 'Datum emitiranja: ${date}',
 			'screenTime.title' => 'Vrijeme gledanja',
@@ -6598,6 +6660,8 @@ extension on TranslationsHr {
 			'fileInfo.lyrics' => 'Tekst pjesme',
 			'fileInfo.file' => 'Datoteka',
 			'fileInfo.attachments' => 'Prilozi',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Način isporuke',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Verzija ${index} od ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Datoteka ${index} od ${count}',
@@ -6623,8 +6687,6 @@ extension on TranslationsHr {
 			'fileInfo.pixelAspectRatio' => 'Omjer slike piksela',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Razina',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bitna dubina',
 			'fileInfo.pixelFormat' => 'Format piksela',
 			'fileInfo.colorSpace' => 'Prostor boja',
@@ -7112,6 +7174,8 @@ extension on TranslationsHr {
 			'accountPreferences.subtitleModes.noneDescription' => 'Titlovi se nikad ne uključuju automatski.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Koristi oznake zapisa',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Koristi oznake zadanih i prisilnih titlova pohranjene u svakom zapisu.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Uvijek uključi',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Uključi titlove na željenom jeziku kad god su dostupni.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Samo prisilni titlovi',
@@ -7137,8 +7201,6 @@ extension on TranslationsHr {
 			'accountPreferences.rewatchingInNextUp' => 'Zadržite ponovno gledane emisije u Next Up',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Nakon što završite emisiju, pokrenite je ponovno i Next Up slijedi ponovno gledanje umjesto da odustane od emisije.',
 			'accountPreferences.watchedIndicator' => 'Gledani indikatori',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'nikada',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Filmovi i TV emisije',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Samo filmovi',
@@ -7363,6 +7425,8 @@ extension on TranslationsHr {
 			'hubDetail.dateAdded' => 'Datum dodavanja',
 			'hubDetail.rating' => 'Ocjena',
 			'hubDetail.noItemsFound' => 'Nema pronađenih stavki',
+			'logs.previousSession' => 'Prethodna sesija',
+			'logs.currentSession' => 'Trenutna sesija',
 			'logs.clearLogs' => 'Obriši zapisnike',
 			'logs.copyLogs' => 'Kopiraj zapisnike',
 			'logs.uploadLogs' => 'Prijenos zapisa',
@@ -7624,6 +7688,8 @@ extension on TranslationsHr {
 			'liveTv.editRuleAction' => 'Uredi',
 			'liveTv.recordingRuleUpdated' => 'Ažurirano pravilo snimanja',
 			'liveTv.guideReloadRequested' => 'Zatraženo je osvježenje vodiča',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Nije moguće osvježiti vodič',
 			'liveTv.rulesProcessRequested' => 'Zatraženo je ponovno ocjenjivanje pravila',
 			'liveTv.rulesProcessFailed' => 'Nije moguće ponovno procijeniti pravila snimanja',
@@ -7651,8 +7717,6 @@ extension on TranslationsHr {
 			'collections.deleted' => 'Zbirka izbrisana',
 			'collections.deleteFailed' => 'Brisanje zbirke nije uspjelo',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Brisanje zbirke nije uspjelo: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Odaberite zbirku',
 			'collections.collectionName' => 'Naziv zbirke',
 			'collections.enterCollectionName' => 'Unesite naziv zbirke',
@@ -8138,6 +8202,8 @@ extension on TranslationsHr {
 			'performanceOverlay.dvRouteDecoder' => 'Dolby Vision dekoder',
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision dekoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Osnovni sloj',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 osnovni sloj',
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG osnovni sloj',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR osnovni sloj',
@@ -8165,8 +8231,6 @@ extension on TranslationsHr {
 			'performanceOverlay.speed' => 'Brzina',
 			'performanceOverlay.player' => 'Reproduktor',
 			'performanceOverlay.memory' => 'Memorija',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.uiFps' => 'UI FPS',
 			'performanceOverlay.fps' => 'FPS',
 			'performanceOverlay.decoderAndroidHw' => 'Android HW',

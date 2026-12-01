@@ -9,12 +9,13 @@ import '../i18n/strings.g.dart';
 import '../models/catalog/catalog_item.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../services/catalog/library_watchlist_candidates.dart';
+import '../services/storage_service.dart';
 import '../utils/catalog_navigation_helper.dart';
 import '../utils/app_logger.dart';
 import '../utils/error_dialog.dart';
 import 'app_menu.dart';
 
-enum _CatalogMenuActionType { viewDetails, toggleWatchlist, openUrl }
+enum _CatalogMenuActionType { viewDetails, toggleWatchlist, toggleFavorite, openUrl }
 
 class _CatalogMenuAction {
   final _CatalogMenuActionType type;
@@ -24,12 +25,30 @@ class _CatalogMenuAction {
 
   static const viewDetails = _CatalogMenuAction(_CatalogMenuActionType.viewDetails);
   static const toggleWatchlist = _CatalogMenuAction(_CatalogMenuActionType.toggleWatchlist);
+  static const toggleFavorite = _CatalogMenuAction(_CatalogMenuActionType.toggleFavorite);
 }
 
 /// Context menu for catalog stand-in cards (Explore tab). Replaces
 /// [MediaContextMenu], whose entries are all server-backed and would break on
 /// items with no server id.
 Future<void> showCatalogItemMenu(BuildContext context, CatalogItem item, {Offset? position}) async {
+  StorageService? storage;
+  String? profile;
+  bool? favorite;
+  if (StorageService.canFavoriteCatalogItem(item)) {
+    try {
+      storage = await StorageService.getInstance();
+      profile = storage.getActiveProfileId();
+      if (profile != null) {
+        favorite = storage.getCatalogFavorites(profile).any(
+          (entry) => StorageService.sameCatalogFavorite(entry, item),
+        );
+      }
+    } catch (error) {
+      appLogger.w('Could not load catalog favorites', error: error);
+    }
+  }
+  if (!context.mounted) return;
   final source = Provider.of<CatalogSourcesProvider?>(context, listen: false)?.watchlistSourceFor(item);
   final onWatchlist = source?.isOnWatchlist(item.kind, item.ids);
   if (source != null && onWatchlist == null) {
@@ -72,6 +91,12 @@ Future<void> showCatalogItemMenu(BuildContext context, CatalogItem item, {Offset
           label: onWatchlist ? t.explore.removeFromWatchlist : t.explore.addToWatchlist,
           icon: onWatchlist ? Symbols.bookmark_remove_rounded : Symbols.bookmark_add_rounded,
         ),
+      if (favorite != null)
+        AppMenuItem(
+          value: _CatalogMenuAction.toggleFavorite,
+          label: favorite ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
+          icon: favorite ? Icons.favorite : Icons.favorite_border,
+        ),
     ],
   );
   if (action == null || !context.mounted) return;
@@ -88,7 +113,17 @@ Future<void> showCatalogItemMenu(BuildContext context, CatalogItem item, {Offset
         // double-fire while one mutation is still in flight.
         await mutateWatchlistMembership(item.kind, (source: source, ids: item.ids), add: !current);
       } catch (_) {
-        if (context.mounted) showErrorDialog(context, t.explore.watchlistUpdateFailed);
+        if (context.mounted) await showErrorDialog(context, t.explore.watchlistUpdateFailed);
+      }
+    case _CatalogMenuActionType.toggleFavorite:
+      if (storage == null || profile == null || storage.getActiveProfileId() != profile) return;
+      try {
+        final current = storage.getCatalogFavorites(profile).any(
+          (entry) => StorageService.sameCatalogFavorite(entry, item),
+        );
+        await storage.setCatalogFavorite(profile, item, !current);
+      } catch (_) {
+        if (context.mounted) await showErrorDialog(context, t.explore.watchlistUpdateFailed);
       }
     case _CatalogMenuActionType.openUrl:
       final url = action.url;

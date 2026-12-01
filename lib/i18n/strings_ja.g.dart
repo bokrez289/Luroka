@@ -44,6 +44,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$ja subtitleUpload = _Translations$subtitleUpload$ja._(_root);
 	@override late final _Translations$personSpotlight$ja personSpotlight = _Translations$personSpotlight$ja._(_root);
 	@override late final _Translations$detailExtras$ja detailExtras = _Translations$detailExtras$ja._(_root);
+	@override late final _Translations$favoriteAvailability$ja favoriteAvailability = _Translations$favoriteAvailability$ja._(_root);
 	@override late final _Translations$mobileUi$ja mobileUi = _Translations$mobileUi$ja._(_root);
 	@override late final _Translations$family$ja family = _Translations$family$ja._(_root);
 	@override late final _Translations$posterDetails$ja posterDetails = _Translations$posterDetails$ja._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$ja extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => '${name}の他の監督作品';
 	@override String get previewUnavailable => 'このプレビューは再生できませんでした。代わりに元のアプリで開くことができます。';
 	@override String get openExternally => '元のビデオを開く';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$ja extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$ja._(TranslationsJa root) : this._root = root, super.internal(root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'お気に入りの${count}件が視聴可能になりました';
+	@override String get viewFavorites => 'お気に入りを見る';
+	@override String get available => 'このお気に入りが選択したライブラリで利用可能になりました。';
+	@override String newEpisodes({required Object count}) => '新しく利用可能なエピソード: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$ja extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'このコードに対応するクラウドバックアップが見つかりません。元の端末でステップ3を完了し、バックアップの作成完了を確認してください。そのバックアップ用に保存したコードを使用しているか確認してください。バックアップが期限切れか削除された可能性もあります。';
 	@override String get cloudBackupConnectionFailed => 'バックアップサービスに接続できませんでした。インターネット接続を確認して再試行してください。';
 	@override String get cloudBackupInvalidFormat => '復元コードまたはバックアップ形式を読み取れませんでした。コード全体を確認して再試行してください。';
+	@override String get cloudClockError => 'バックアップの期限と端末の時刻が一致しません。日付と時刻の自動設定を確認して再試行してください。';
+	@override String get cloudServiceResponseError => 'バックアップサービスから無効な応答がありました。後でもう一度お試しください。';
+	@override String get cloudCodeInvalid => '復元コードが不完全または無効です。lrb1- を含むコード全体を入力してください。';
+	@override String get cloudContentsInvalid => 'バックアップは見つかりましたが、このバージョンの Luroka では読み取れません。';
+	@override String get recoveryQrPhoto => '保存したバックアップのQR画像を選択';
+	@override String get recoverySent => 'コードを送信しました。テレビでバックアップを確認してください。';
+	@override String get recoveryUseBrowser => 'このブラウザで復元';
+	@override String get cloudReview => 'バックアップを確認';
+	@override String get cloudIncludesConnections => '保存済みの接続を含みます。';
+	@override String get cloudEmptyTitle => '空のインストールに復元';
+	@override String get cloudEmptyBody => 'クラウドバックアップは既存のプロフィールや接続と統合できません。空のインストールの開始画面で「クラウドバックアップを復元」を選び、復元コードを入力してください。';
+	@override String get cloudServiceBusy => 'バックアップサービスが混み合っています。少し待ってから再試行してください。';
+	@override String get cloudStepChoose => 'ステップ1/3：プロフィールを選択';
+	@override String get cloudStepUpload => 'ステップ3/3：バックアップをアップロード';
+	@override String get cloudUploadUncertainTitle => 'アップロード状態は不明です';
+	@override String get cloudUploadUncertain => 'アップロードを確認できませんでした。完了している可能性があります。復元コードを保管し、この画面から再試行して同じバックアップを確認してください。';
+	@override String get cloudUploadFailedTitle => 'バックアップは未アップロードです';
+	@override String get cloudUploadFailed => 'バックアップはアップロードされませんでした。選択内容を確認して再試行してください。';
 	@override String get cloudBackupOpenFailed => 'バックアップを開けませんでした。復元コードを確認して再試行してください。';
 	@override String get cloudBackupSelectProfiles => '含めるプロフィールを選択してください。バックアップはアップロード前に暗号化され、90日間利用できます。';
 	@override String get cloudBackupIncludeLogins => '保存済みのサーバーと連携サービスのログイン情報を含める';
@@ -1330,6 +1362,8 @@ class _Translations$settings$ja extends Translations$settings$en {
 	@override String get rewindOnResume => '再開時に巻き戻し';
 	@override String secondsUnit({required Object seconds}) => '${seconds}秒';
 	@override String get defaultSleepTimer => 'デフォルトスリープタイマー';
+	@override String get cinematicPauseScreen => 'シネマ風の一時停止画面';
+	@override String get cinematicPauseScreenDescription => 'テレビで一時停止後に作品の詳細を表示';
 	@override String minutesUnit({required Object minutes}) => '${minutes}分';
 	@override String get rememberTrackSelections => '番組/映画ごとにトラック選択を記憶';
 	@override String get rememberTrackSelectionsDescription => 'タイトルごとに音声と字幕の選択を記憶します';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$ja extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'お気に入り';
 	@override String get upcomingWatched => '以前に視聴した作品';
 	@override String get upcomingBoth => 'お気に入りと以前に視聴した作品';
+	@override String get upcomingWatchedFavorites => '視聴履歴のあるお気に入り';
 	@override String get upcomingAll => 'すべての番組';
 	@override String get upcomingOff => 'オフ';
 	@override String airDate({required Object date}) => '放送日: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$ja extends Translations$logs$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => '前回のセッション';
+	@override String get currentSession => '現在のセッション';
 	@override String get clearLogs => 'ログをクリア';
 	@override String get copyLogs => 'ログをコピー';
 	@override String get uploadLogs => 'ログをアップロード';
@@ -5103,6 +5140,10 @@ extension on TranslationsJa {
 			'detailExtras.directedBy' => ({required Object name}) => '${name}の他の監督作品',
 			'detailExtras.previewUnavailable' => 'このプレビューは再生できませんでした。代わりに元のアプリで開くことができます。',
 			'detailExtras.openExternally' => '元のビデオを開く',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'お気に入りの${count}件が視聴可能になりました',
+			'favoriteAvailability.viewFavorites' => 'お気に入りを見る',
+			'favoriteAvailability.available' => 'このお気に入りが選択したライブラリで利用可能になりました。',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => '新しく利用可能なエピソード: ${count}',
 			'mobileUi.readMore' => '続きを読む',
 			'mobileUi.readLess' => '表示を減らす',
 			'mobileUi.playbackTools' => '再生オプション',
@@ -5576,12 +5617,12 @@ extension on TranslationsJa {
 			'kids.avatarPanda' => 'パンダ',
 			'kids.avatarOwl' => 'フクロウ',
 			'kids.avatarBear' => 'クマ',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => '冒険を続ける',
 			'kids.freshStories' => '発見待ちの新しい物語',
 			'kids.yourMovies' => '映画タイムのお気に入り',
 			'kids.yourShows' => 'もう1話',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'サーバーに許可された年齢区分のタイトルがあると、新しい冒険がここに表示されます。',
 			'kids.title' => 'Luroka キッズ',
 			'kids.addProfile' => '子供プロフィールを追加',
@@ -5713,6 +5754,24 @@ extension on TranslationsJa {
 			'auth.cloudBackupNotFound' => 'このコードに対応するクラウドバックアップが見つかりません。元の端末でステップ3を完了し、バックアップの作成完了を確認してください。そのバックアップ用に保存したコードを使用しているか確認してください。バックアップが期限切れか削除された可能性もあります。',
 			'auth.cloudBackupConnectionFailed' => 'バックアップサービスに接続できませんでした。インターネット接続を確認して再試行してください。',
 			'auth.cloudBackupInvalidFormat' => '復元コードまたはバックアップ形式を読み取れませんでした。コード全体を確認して再試行してください。',
+			'auth.cloudClockError' => 'バックアップの期限と端末の時刻が一致しません。日付と時刻の自動設定を確認して再試行してください。',
+			'auth.cloudServiceResponseError' => 'バックアップサービスから無効な応答がありました。後でもう一度お試しください。',
+			'auth.cloudCodeInvalid' => '復元コードが不完全または無効です。lrb1- を含むコード全体を入力してください。',
+			'auth.cloudContentsInvalid' => 'バックアップは見つかりましたが、このバージョンの Luroka では読み取れません。',
+			'auth.recoveryQrPhoto' => '保存したバックアップのQR画像を選択',
+			'auth.recoverySent' => 'コードを送信しました。テレビでバックアップを確認してください。',
+			'auth.recoveryUseBrowser' => 'このブラウザで復元',
+			'auth.cloudReview' => 'バックアップを確認',
+			'auth.cloudIncludesConnections' => '保存済みの接続を含みます。',
+			'auth.cloudEmptyTitle' => '空のインストールに復元',
+			'auth.cloudEmptyBody' => 'クラウドバックアップは既存のプロフィールや接続と統合できません。空のインストールの開始画面で「クラウドバックアップを復元」を選び、復元コードを入力してください。',
+			'auth.cloudServiceBusy' => 'バックアップサービスが混み合っています。少し待ってから再試行してください。',
+			'auth.cloudStepChoose' => 'ステップ1/3：プロフィールを選択',
+			'auth.cloudStepUpload' => 'ステップ3/3：バックアップをアップロード',
+			'auth.cloudUploadUncertainTitle' => 'アップロード状態は不明です',
+			'auth.cloudUploadUncertain' => 'アップロードを確認できませんでした。完了している可能性があります。復元コードを保管し、この画面から再試行して同じバックアップを確認してください。',
+			'auth.cloudUploadFailedTitle' => 'バックアップは未アップロードです',
+			'auth.cloudUploadFailed' => 'バックアップはアップロードされませんでした。選択内容を確認して再試行してください。',
 			'auth.cloudBackupOpenFailed' => 'バックアップを開けませんでした。復元コードを確認して再試行してください。',
 			'auth.cloudBackupSelectProfiles' => '含めるプロフィールを選択してください。バックアップはアップロード前に暗号化され、90日間利用できます。',
 			'auth.cloudBackupIncludeLogins' => '保存済みのサーバーと連携サービスのログイン情報を含める',
@@ -5982,6 +6041,8 @@ extension on TranslationsJa {
 			'settings.rewindOnResume' => '再開時に巻き戻し',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds}秒',
 			'settings.defaultSleepTimer' => 'デフォルトスリープタイマー',
+			'settings.cinematicPauseScreen' => 'シネマ風の一時停止画面',
+			'settings.cinematicPauseScreenDescription' => 'テレビで一時停止後に作品の詳細を表示',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes}分',
 			'settings.rememberTrackSelections' => '番組/映画ごとにトラック選択を記憶',
 			'settings.rememberTrackSelectionsDescription' => 'タイトルごとに音声と字幕の選択を記憶します',
@@ -6070,6 +6131,8 @@ extension on TranslationsJa {
 			'settings.introPatternDescription' => 'チャプタータイトルのイントロマーカーに一致する正規表現パターン',
 			'settings.creditsPattern' => 'クレジットマーカーパターン',
 			'settings.creditsPatternDescription' => 'チャプタータイトルのクレジットマーカーに一致する正規表現パターン',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => '無効な正規表現',
 			'settings.regex' => '正規表現',
 			'settings.downloads' => 'ダウンロード',
@@ -6094,8 +6157,6 @@ extension on TranslationsJa {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discordのリッチプレゼンス',
 			'settings.discordRichPresenceDescription' => 'Discordで視聴中の内容を表示',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'サービス',
 			'settings.servicesDescription' => 'Trakt、MyAnimeList、Seerrなどを接続',
 			'settings.manageLibrariesDescription' => 'ライブラリを並べ替えたり非表示にしたりできます',
@@ -6455,6 +6516,7 @@ extension on TranslationsJa {
 			'homeLayout.upcomingFavorites' => 'お気に入り',
 			'homeLayout.upcomingWatched' => '以前に視聴した作品',
 			'homeLayout.upcomingBoth' => 'お気に入りと以前に視聴した作品',
+			'homeLayout.upcomingWatchedFavorites' => '視聴履歴のあるお気に入り',
 			'homeLayout.upcomingAll' => 'すべての番組',
 			'homeLayout.upcomingOff' => 'オフ',
 			'homeLayout.airDate' => ({required Object date}) => '放送日: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsJa {
 			'fileInfo.lyrics' => '歌詞',
 			'fileInfo.file' => 'ファイル',
 			'fileInfo.attachments' => '添付ファイル',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => '配信',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'バージョン ${index} / ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'ファイル ${index} / ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsJa {
 			'fileInfo.pixelAspectRatio' => 'ピクセルアスペクト比',
 			'fileInfo.profile' => 'プロファイル',
 			'fileInfo.level' => 'レベル',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'ビット深度',
 			'fileInfo.pixelFormat' => 'ピクセルフォーマット',
 			'fileInfo.colorSpace' => '色空間',
@@ -7097,6 +7159,8 @@ extension on TranslationsJa {
 			'accountPreferences.subtitleModes.noneDescription' => '自動では字幕をオンにしません。',
 			'accountPreferences.subtitleModes.defaultMode' => 'トラックのフラグに従う',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '各字幕トラックに保存されたデフォルトと強制のフラグを使用します。',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '常に有効',
 			'accountPreferences.subtitleModes.alwaysDescription' => '優先言語の字幕トラックがあれば、常にオンにします。',
 			'accountPreferences.subtitleModes.onlyForced' => '強制字幕のみ',
@@ -7122,8 +7186,6 @@ extension on TranslationsJa {
 			'accountPreferences.rewatchingInNextUp' => '再視聴した番組を「次のエピソード」に残す',
 			'accountPreferences.rewatchingInNextUpDescription' => '番組を見終えた後に再び見始めると、「次のエピソード」は番組を外さずに再視聴に追従します。',
 			'accountPreferences.watchedIndicator' => '視聴済みマーク',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'しない',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => '映画とテレビ番組',
 			'accountPreferences.watchedIndicatorOptions.movies' => '映画のみ',
@@ -7348,6 +7410,8 @@ extension on TranslationsJa {
 			'hubDetail.dateAdded' => '追加日',
 			'hubDetail.rating' => '評価',
 			'hubDetail.noItemsFound' => 'アイテムが見つかりません',
+			'logs.previousSession' => '前回のセッション',
+			'logs.currentSession' => '現在のセッション',
 			'logs.clearLogs' => 'ログをクリア',
 			'logs.copyLogs' => 'ログをコピー',
 			'logs.uploadLogs' => 'ログをアップロード',
@@ -7609,6 +7673,8 @@ extension on TranslationsJa {
 			'liveTv.editRuleAction' => '編集',
 			'liveTv.recordingRuleUpdated' => '録画ルールを更新しました',
 			'liveTv.guideReloadRequested' => '番組表の更新をリクエストしました',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => '番組表を再読み込みできませんでした',
 			'liveTv.rulesProcessRequested' => '録画ルールの再評価をリクエストしました',
 			'liveTv.rulesProcessFailed' => '録画ルールを再適用できませんでした',
@@ -7636,8 +7702,6 @@ extension on TranslationsJa {
 			'collections.deleted' => 'コレクションを削除しました',
 			'collections.deleteFailed' => 'コレクションの削除に失敗しました',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'コレクションの削除に失敗しました: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'コレクションを選択',
 			'collections.collectionName' => 'コレクション名',
 			'collections.enterCollectionName' => 'コレクション名を入力',
@@ -8123,6 +8187,8 @@ extension on TranslationsJa {
 			'performanceOverlay.displayFps' => '表示 FPS',
 			'performanceOverlay.avSync' => 'A/V 同期',
 			'performanceOverlay.dropped' => 'ドロップ',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU 平均',
 			'performanceOverlay.dvSampleAverage' => 'DV サンプル平均',
@@ -8150,8 +8216,6 @@ extension on TranslationsJa {
 			'externalPlayer.useExternalPlayer' => '外部プレーヤーを使用',
 			'externalPlayer.useExternalPlayerDescription' => '動画を別のアプリで開きます',
 			'externalPlayer.selectPlayer' => 'プレーヤーを選択',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'カスタムプレーヤー',
 			'externalPlayer.systemDefault' => 'システム既定',
 			'externalPlayer.addCustomPlayer' => 'カスタムプレーヤーを追加',

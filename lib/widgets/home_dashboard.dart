@@ -1621,7 +1621,14 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                           final continuing = row.isContinueWatchingHub || row.id == homeContinueWatchingId;
                           return Padding(
                             key: ValueKey(_rowIds[index]),
-                            padding: EdgeInsets.only(top: (_browsing ? 2 : 8) * scale, bottom: 26 * scale),
+                            padding: EdgeInsets.only(
+                              top: (_browsing ? 2 : 8) * scale,
+                              bottom: (widget.previewPosterDetails ??
+                                          SettingsService.instance.read(SettingsService.posterDetails)
+                                      ? 12
+                                      : 26) *
+                                  scale,
+                            ),
                             child: HubSection(
                               key: _hubKeys[_rowIds[index]],
                               hub: row,
@@ -1872,15 +1879,13 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                         SizedBox(height: 10 * scale),
                         SizedBox(
                           width: width * 0.52,
-                          child: Text(
+                          child: _WordBoundedSynopsis(
                             hidden
                                 ? t.dashboard.spoilerHidden
                                 : item.summary?.trim().isNotEmpty == true
                                 ? item.summary!
                                 : t.dashboard.synopsisUnavailable,
-                            key: const ValueKey('home_browse_summary'),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
+                            textKey: const ValueKey('home_browse_summary'),
                             style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16 * scale, height: 1.4),
                           ),
                         ),
@@ -2205,19 +2210,18 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                     ),
                     const SizedBox(height: 8),
                   ],
-                  Text(
+                  _WordBoundedSynopsis(
                     hidden
                         ? t.dashboard.spoilerHidden
                         : item.summary?.trim().isNotEmpty == true
                         ? item.summary!
                         : t.dashboard.synopsisUnavailable,
-                    key: const ValueKey('home_preview_summary'),
+                    textKey: const ValueKey('home_preview_summary'),
                     maxLines: tv
                         ? 3
                         : compact
                         ? 3
                         : 5,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: colors.onSurface.withValues(alpha: 0.85),
                       fontSize: tv ? 20 * uiScale : 14,
@@ -2304,6 +2308,36 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       ),
     );
   }
+}
+
+class _WordBoundedSynopsis extends StatelessWidget {
+  const _WordBoundedSynopsis(this.text, {this.style, required this.textKey, this.maxLines = 3});
+  final String text;
+  final TextStyle? style;
+  final Key textKey;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, bounds) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: maxLines,
+      ellipsis: '…',
+    )..layout(maxWidth: bounds.maxWidth);
+    var displayed = text;
+    if (painter.didExceedMaxLines) {
+      final lines = painter.computeLineMetrics();
+      final last = lines.last;
+      final offset = painter.getPositionForOffset(Offset(bounds.maxWidth - 12, last.baseline)).offset.clamp(0, text.length);
+      final prefix = text.substring(0, offset);
+      final boundary = prefix.lastIndexOf(RegExp(r'\s'));
+      if (boundary > 0) displayed = '${prefix.substring(0, boundary).trimRight()}…';
+    }
+    painter.dispose();
+    return Text(displayed, key: textKey, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style);
+  });
 }
 
 /// Only settled artwork fades. The shared image-paint crossfade keeps the old

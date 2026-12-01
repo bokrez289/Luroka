@@ -20,7 +20,8 @@ import '../secure_transfer_qr_scanner.dart';
 /// Experimental phone half of server pairing. The invitation can be pasted
 /// until native QR/deep-link integration is ready.
 class PhoneServerPairingScreen extends StatefulWidget {
-  const PhoneServerPairingScreen({super.key, this.initialInvitation, this.relay, this.serverHttp});
+  const PhoneServerPairingScreen({super.key, this.initialInvitation, this.relay, this.serverHttp, this.restoreOnly = false});
+  final bool restoreOnly;
   final Uri? initialInvitation;
   @visibleForTesting
   final ServerPairingClient? relay;
@@ -38,7 +39,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _recovery = TextEditingController();
-  bool _recoveryTransfer = false;
+  late bool _recoveryTransfer = widget.restoreOnly;
   PhonePairingAttempt? _attempt;
   String _backend = 'jellyfin';
   String _scheme = 'https';
@@ -130,6 +131,9 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
     });
     try {
       final invitation = ServerPairingInvite.parse(Uri.parse(_invite.text.trim()));
+      if (widget.restoreOnly && !invitation.recovery) {
+        throw const FormatException('Scan the invitation from Restore cloud backup on your TV.');
+      }
       final attempt = await _relay.join(invitation);
       if (!_authorized) {
         await attempt.cancel();
@@ -367,7 +371,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
   Widget build(BuildContext context) {
     final attempt = _attempt;
     return Scaffold(
-      appBar: AppBar(title: Text(_recoveryTransfer ? 'Restore on your TV' : 'Connect a TV')),
+      appBar: AppBar(title: Text(_recoveryTransfer ? t.auth.restoreCloudBackup : t.auth.connectTv)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -394,14 +398,14 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
                         const SizedBox(height: 16),
                         Text(
                           _recoveryTransfer
-                              ? 'Your profiles, back on the big screen'
+                               ? t.auth.restoreCloudBackup
                               : 'A little help for your big screen',
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           _recoveryTransfer
-                              ? 'Send your private recovery code to your TV. Review the backup there before restoring.'
+                               ? t.auth.pairingRecoveryInstructions
                               : 'Connect Jellyfin or Emby without typing with a remote. Scan, compare, then sign in.',
                         ),
                       ],
@@ -411,7 +415,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
                   if (_sent)
                     Text(
                       _recoveryTransfer
-                          ? 'Recovery code sent. Continue on your TV.'
+                           ? t.auth.recoverySent
                           : 'Connection sent. Finish setup on your TV.',
                     )
                   else if (attempt == null) ...[

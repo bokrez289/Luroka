@@ -7,6 +7,7 @@ import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/services/base_shared_preferences_service.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
+import 'package:luroka/services/catalog/community_ratings.dart';
 import 'package:luroka/services/catalog/tmdb_catalog_source.dart';
 import 'package:luroka/services/sensitive_prefs.dart';
 import 'package:luroka/utils/app_logger.dart';
@@ -132,5 +133,57 @@ void main() {
     );
     addTearDown(source.dispose);
     expect(await source.fetchCommunityRatings(MediaKind.show, const CatalogItemIds(imdb: 'tt1234')), isEmpty);
+  });
+
+  test('TVDB-only shows resolve to IMDb without guessing the title', () async {
+    final paths = <String>[];
+    final source = TmdbCatalogSource(
+      'test-key',
+      httpClient: MockClient((request) async {
+        paths.add(request.url.path);
+        if (request.url.path == '/3/find/123') {
+          expect(request.url.queryParameters['external_source'], 'tvdb_id');
+          return http.Response('{"tv_results":[{"id":456}]}', 200);
+        }
+        if (request.url.path == '/3/tv/456/external_ids') {
+          return http.Response('{"imdb_id":"tt1234"}', 200);
+        }
+        expect(request.url.path, '/meta/series/tt1234.json');
+        return http.Response('{"meta":{"id":"tt1234","imdbRating":"8.3"}}', 200);
+      }),
+    );
+    addTearDown(source.dispose);
+    final ratings = await source.fetchCommunityRatings(MediaKind.show, const CatalogItemIds(tvdb: 123));
+    expect(ratings.single.value, 8.3);
+    expect(paths.length, 3);
+  });
+
+  test('ambiguous TVDB matches do not produce an IMDb rating', () async {
+    final source = TmdbCatalogSource(
+      'test-key',
+      httpClient: MockClient((_) async => http.Response('{"tv_results":[{"id":1},{"id":2}]}', 200)),
+    );
+    addTearDown(source.dispose);
+    expect(await source.fetchCommunityRatings(MediaKind.show, const CatalogItemIds(tvdb: 123)), isEmpty);
+  });
+
+  test('temporary IMDb HTTP failure is retried by the community loader', () async {
+    var requests = 0;
+    final source = TmdbCatalogSource(
+      'test-key',
+      httpClient: MockClient((_) async {
+        requests++;
+        return requests == 1
+            ? http.Response('', 503)
+            : http.Response('{"meta":{"id":"tt1234","imdbRating":"8.3"}}', 200);
+      }),
+    );
+    addTearDown(source.dispose);
+    final loader = CommunityRatingsLoader();
+    Stream<List<dynamic>> load() =>
+        loader.load(MediaKind.show, [source], (_) async => const CatalogItemIds(imdb: 'tt1234'));
+    expect(await load().toList(), isEmpty);
+    expect((await load().toList()).single.single.value, 8.3);
+    expect(requests, 2);
   });
 }

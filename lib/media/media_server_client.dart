@@ -529,7 +529,7 @@ abstract class MediaServerClient {
   /// response contains no usable created playlist. Request failures throw.
   /// Plex builds a metadata URI from the item ids; Jellyfin posts
   /// `Ids=<comma-joined>`.
-  Future<MediaPlaylist?> createPlaylist({required String title, required List<MediaItem> items});
+  Future<MediaPlaylist?> createPlaylist({required String title, required List<MediaItem> items, bool audio = false});
 
   /// Append [items] to an existing playlist. Returns `true` on success.
   Future<bool> addToPlaylist({required String playlistId, required List<MediaItem> items});

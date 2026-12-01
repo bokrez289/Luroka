@@ -44,6 +44,12 @@
     "previewUnavailable": "Denne forhåndsvisningen kunne ikke spilles av. Du kan åpne den i den originale appen i stedet.",
     "openExternally": "Åpne den originale videoen"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favoritter er nå tilgjengelige",
+    "viewFavorites": "Vis favoritter",
+    "available": "Denne favoritten er nå tilgjengelig i de valgte bibliotekene.",
+    "newEpisodes": "Nye tilgjengelige episoder: ${count}"
+  },
   "mobileUi": {
     "readMore": "Les mer",
     "readLess": "Vis mindre",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Ingen skysikkerhetskopi ble funnet for denne koden. Fullfør trinn 3 på den opprinnelige enheten og vent på bekreftelsen på at kopien er opprettet. Kontroller at du bruker koden som ble lagret for kopien; den kan også ha utløpt eller blitt slettet.",
     "cloudBackupConnectionFailed": "Kunne ikke koble til sikkerhetskopitjenesten. Kontroller internettforbindelsen og prøv igjen.",
     "cloudBackupInvalidFormat": "Gjenopprettingskoden eller sikkerhetskopiens format kunne ikke leses. Kontroller hele koden og prøv igjen.",
+    "cloudClockError": "Utløpstiden stemmer ikke med enhetens klokke. Sjekk automatisk dato og klokkeslett, og prøv igjen.",
+    "cloudServiceResponseError": "Sikkerhetskopitjenesten ga et ugyldig svar. Prøv igjen senere.",
+    "cloudCodeInvalid": "Gjenopprettingskoden er ufullstendig eller ugyldig. Skriv inn hele koden, inkludert lrb1-.",
+    "cloudContentsInvalid": "Sikkerhetskopien ble funnet, men denne versjonen av Luroka kan ikke lese den.",
+    "recoveryQrPhoto": "Velg et lagret bilde av QR-koden",
+    "recoverySent": "Koden er sendt. Se gjennom sikkerhetskopien på TV-en.",
+    "recoveryUseBrowser": "Gjenopprett i nettleseren",
+    "cloudReview": "Se gjennom sikkerhetskopien",
+    "cloudIncludesConnections": "Inneholder lagrede tilkoblinger.",
+    "cloudEmptyTitle": "Gjenopprett på en tom installasjon",
+    "cloudEmptyBody": "Sikkerhetskopier i skyen kan ikke slås sammen med eksisterende profiler eller tilkoblinger. Velg «Gjenopprett skysikkerhetskopi» på velkomstskjermen i en tom installasjon og skriv inn gjenopprettingskoden.",
+    "cloudServiceBusy": "Sikkerhetskopitjenesten er opptatt. Vent litt og prøv igjen.",
+    "cloudStepChoose": "Trinn 1 av 3: Velg profiler",
+    "cloudStepUpload": "Trinn 3 av 3: Last opp sikkerhetskopi",
+    "cloudUploadUncertainTitle": "Opplastingsstatus ukjent",
+    "cloudUploadUncertain": "Opplastingen kunne ikke bekreftes og kan være fullført. Ta vare på gjenopprettingskoden og prøv igjen fra dette skjermbildet for å kontrollere samme sikkerhetskopi.",
+    "cloudUploadFailedTitle": "Sikkerhetskopien ble ikke lastet opp",
+    "cloudUploadFailed": "Sikkerhetskopien ble ikke lastet opp. Kontroller valget og prøv igjen.",
     "cloudBackupOpenFailed": "Sikkerhetskopien kunne ikke åpnes. Kontroller gjenopprettingskoden og prøv igjen.",
     "cloudBackupSelectProfiles": "Velg profilene som skal tas med. Sikkerhetskopien krypteres før opplasting og er tilgjengelig i 90 dager.",
     "cloudBackupIncludeLogins": "Ta med lagrede server- og integrasjonspålogginger",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Spol tilbake ved gjenopptakelse",
     "secondsUnit": "${seconds} sekunder",
     "defaultSleepTimer": "Standard innsovningstimer",
+    "cinematicPauseScreen": "Filmaktig pauseskjerm",
+    "cinematicPauseScreenDescription": "Vis titteldetaljer etter pause på TV",
     "minutesUnit": "${minutes} minutter",
     "rememberTrackSelections": "Husk sporvalg per serie/film",
     "rememberTrackSelectionsDescription": "Husk lyd- og undertekstvalg per tittel",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "Favoritter",
     "upcomingWatched": "Tidligere sett",
     "upcomingBoth": "Favoritter og tidligere sett",
+    "upcomingWatchedFavorites": "Favoritter med seerhistorikk",
     "upcomingAll": "Alle serier",
     "upcomingOff": "Av",
     "airDate": "Sendes: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Ingen elementer funnet"
   },
   "logs": {
+    "previousSession": "Forrige økt",
+    "currentSession": "Gjeldende økt",
     "clearLogs": "Tøm logger",
     "copyLogs": "Kopier logger",
     "uploadLogs": "Last opp logger"

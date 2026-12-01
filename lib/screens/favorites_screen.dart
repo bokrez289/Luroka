@@ -25,10 +25,12 @@ import '../providers/hidden_libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../services/catalog/catalog_source.dart';
+import '../services/storage_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/error_message_utils.dart';
 import '../utils/media_server_http_client.dart';
 import '../widgets/favorites_catalog_view.dart';
+import 'catalog_item_detail_screen.dart';
 import 'main_screen.dart';
 import '../navigation/main_screen_scope.dart' show MobileScrollToTop;
 
@@ -66,6 +68,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   HiddenLibrariesProvider? _sources;
   CatalogSourcesProvider? _catalogSources;
   CatalogSource? _plexWatchlist;
+  StorageService? _storage;
   Timer? _watchlistRefresh;
   String? _librariesSignature;
 
@@ -108,6 +111,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     _sources?.removeListener(_sourcesChanged);
     _catalogSources?.removeListener(_catalogSourcesChanged);
     _plexWatchlist?.watchlistChanges.removeListener(_watchlistChanged);
+    _storage?.catalogFavoritesChanges.removeListener(_catalogFavoritesChanged);
     _watchlistRefresh?.cancel();
     _librariesProvider?.removeListener(_handleLibrariesChanged);
     _abortController?.abort();
@@ -137,6 +141,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   void _sourcesChanged() {
     if (mounted) unawaited(_load(showSpinner: false));
+  }
+
+  void _catalogFavoritesChanged() {
+    if (mounted && _storage?.catalogFavoritesChanges.value?.$1 == _storage?.getActiveProfileId()) {
+      unawaited(_load(showSpinner: false));
+    }
   }
 
   String _librarySignature(List<MediaLibrary> libraries) =>
@@ -215,15 +225,35 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         .toList();
     final multiServer = context.read<MultiServerProvider>();
     final plexWatchlist = _plexWatchlist;
+    _sourceRows.remove('catalog-favorites');
+    Object? catalogFailure;
+    try {
+      final storage = await StorageService.getInstance();
+      if (!mounted || generation != _loadGeneration) return;
+      if (!identical(_storage, storage)) {
+        _storage?.catalogFavoritesChanges.removeListener(_catalogFavoritesChanged);
+        _storage = storage;
+        storage.catalogFavoritesChanges.addListener(_catalogFavoritesChanged);
+      }
+      final profile = storage.getActiveProfileId();
+      _sourceRows['catalog-favorites'] = profile == null
+          ? []
+          : storage.getCatalogFavorites(profile).map((item) => item.toMediaItem()).toList();
+    } catch (error, stackTrace) {
+      appLogger.w('Favorites: local catalog favorites failed', error: error, stackTrace: stackTrace);
+      catalogFailure = error;
+    }
     final allowedKeys = {
       for (final library in libraries) library.globalKey,
       if (plexWatchlist != null) 'plex-watchlist',
+      'catalog-favorites',
     };
     _sourceRows.removeWhere((key, _) => !allowedKeys.contains(key));
     if (_sourceRows.isNotEmpty || _items.isNotEmpty) _publishSources();
 
     try {
       final failures = await _fetchFavorites(libraries, multiServer, abort, plexWatchlist, generation);
+      if (catalogFailure != null) failures.add(catalogFailure);
       if (!mounted || generation != _loadGeneration) return;
       _sourceRows.removeWhere((key, _) => _failedSources.contains(key));
       if (_failedSources.isNotEmpty) _publishSources();
@@ -257,6 +287,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     };
     // Keep the same representative when a later library contributes a copy.
     final ordered = <MediaItem>[
+      ...?_sourceRows['catalog-favorites']?.map((item) => all.remove(item.globalKey)).whereType<MediaItem>(),
       for (final previous in _items)
         if (all.containsKey(previous.globalKey)) all.remove(previous.globalKey)!,
       ...all.values,
@@ -410,6 +441,15 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     _choosingCopy = true;
     try {
       if (item.isCatalogItem) {
+        final catalog = item.catalogItem;
+        if (catalog?.source == CatalogSourceId.tmdb &&
+            (_sourceRows['catalog-favorites']?.any((entry) => entry.globalKey == item.globalKey) ?? false)) {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => CatalogItemDetailScreen(item: catalog!)),
+          );
+          if (mounted) unawaited(_load(showSpinner: false));
+          return;
+        }
         await navigateToMediaItem(context, item, onRefresh: (_) => unawaited(_load(showSpinner: false)));
         return;
       }

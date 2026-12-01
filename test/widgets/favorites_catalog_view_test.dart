@@ -51,8 +51,9 @@ void main() {
     ValueNotifier<List<MediaItem>>? data,
     VoidCallback? onNavigation,
     List<MediaLibrary> libraries = const [],
+    bool? tv,
   }) async {
-    TvDetectionService.debugSetAppleTVOverride(size.width >= 700);
+    TvDetectionService.debugSetAppleTVOverride(tv ?? size.width >= 700);
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -95,6 +96,15 @@ void main() {
       .widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
       .map((card) => card.item as MediaItem)
       .toList();
+
+  testWidgets('poster details preference applies to mobile grid but not list', (tester) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
+    await mount(tester, size: const Size(390, 844));
+    expect(tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard)).first.fullBleedImage, isTrue);
+    await tester.tap(find.byTooltip(t.settings.listView));
+    await tester.pumpAndSettle();
+    expect(tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard)).first.fullBleedImage, isFalse);
+  });
 
   testWidgets('watched filter is saved per profile and restored when returning', (tester) async {
     final storage = await StorageService.getInstance();
@@ -231,6 +241,31 @@ void main() {
     expect(tester.getSize(hero).height, compact);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (size, tv) in [(const Size(960, 540), true), (const Size(1024, 768), false)]) {
+    testWidgets('poster size stays comparable with details on at $size', (tester) async {
+      await SettingsService.instance.write(SettingsService.posterDetails, false);
+      final key = await mount(tester, size: size, tv: tv);
+      final withoutDetails = tester.getSize(find.byType(FocusableMediaCard).first).width;
+      await SettingsService.instance.write(SettingsService.posterDetails, true);
+      await tester.pumpAndSettle();
+      final withDetails = tester.getSize(find.byType(FocusableMediaCard).first).width;
+      expect(withDetails, greaterThanOrEqualTo(withoutDetails * .95));
+      if (tv) {
+        key.currentState!.focusContent();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        final focused = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
+            .firstWhere((card) => card.focusNode!.hasFocus);
+        final card = tester.getRect(find.byWidget(focused));
+        final viewport = tester.getRect(find.byType(CustomScrollView));
+        expect(card.top, greaterThanOrEqualTo(viewport.top));
+        expect(card.bottom, lessThanOrEqualTo(viewport.bottom));
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('right at the end of a TV poster row moves focus to the next row', (tester) async {
     final key = await mount(tester);

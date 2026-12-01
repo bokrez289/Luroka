@@ -44,6 +44,7 @@ class TranslationsAz extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$az subtitleUpload = _Translations$subtitleUpload$az._(_root);
 	@override late final _Translations$personSpotlight$az personSpotlight = _Translations$personSpotlight$az._(_root);
 	@override late final _Translations$detailExtras$az detailExtras = _Translations$detailExtras$az._(_root);
+	@override late final _Translations$favoriteAvailability$az favoriteAvailability = _Translations$favoriteAvailability$az._(_root);
 	@override late final _Translations$mobileUi$az mobileUi = _Translations$mobileUi$az._(_root);
 	@override late final _Translations$family$az family = _Translations$family$az._(_root);
 	@override late final _Translations$posterDetails$az posterDetails = _Translations$posterDetails$az._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$az extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Daha çox rejissor ${name}';
 	@override String get previewUnavailable => 'Bu önizləməni oxutmaq mümkün olmadı. Bunun əvəzinə onu orijinal proqramında aça bilərsiniz.';
 	@override String get openExternally => 'Orijinal videonu açın';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$az extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$az._(TranslationsAz root) : this._root = root, super.internal(root);
+
+	final TranslationsAz _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Artıq əlçatan olan sevimlilər: ${count}';
+	@override String get viewFavorites => 'Sevimlilərə bax';
+	@override String get available => 'Bu sevimli seçilmiş kitabxanalarınızda artıq mövcuddur.';
+	@override String newEpisodes({required Object count}) => 'Yeni mövcud epizodlar: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$az extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Bu kod üçün bulud ehtiyat nüsxəsi tapılmadı. İlkin cihazda 3-cü addımı tamamlayın və nüsxənin yaradılmasını gözləyin. Həmin nüsxə üçün saxlanılan kodu istifadə etdiyinizi yoxlayın; nüsxənin vaxtı bitmiş və ya silinmiş ola bilər.';
 	@override String get cloudBackupConnectionFailed => 'Ehtiyat nüsxə xidmətinə qoşulmaq mümkün olmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin.';
 	@override String get cloudBackupInvalidFormat => 'Bərpa kodu və ya ehtiyat nüsxənin formatı oxunmadı. Tam kodu yoxlayıb yenidən cəhd edin.';
+	@override String get cloudClockError => 'Ehtiyat nüsxənin müddəti cihazın saatına uyğun gəlmir. Avtomatik tarix və saatı yoxlayıb yenidən cəhd edin.';
+	@override String get cloudServiceResponseError => 'Ehtiyat nüsxə xidməti yanlış cavab verdi. Daha sonra cəhd edin.';
+	@override String get cloudCodeInvalid => 'Bərpa kodu natamam və ya yanlışdır. lrb1- daxil olmaqla tam kodu daxil edin.';
+	@override String get cloudContentsInvalid => 'Nüsxə tapıldı, lakin Luroka-nın bu versiyası onu oxuya bilmir.';
+	@override String get recoveryQrPhoto => 'Saxlanmış nüsxənin QR şəklini seçin';
+	@override String get recoverySent => 'Kod göndərildi. Nüsxəni TV-də yoxlayın.';
+	@override String get recoveryUseBrowser => 'Bu brauzerdə bərpa et';
+	@override String get cloudReview => 'Nüsxəni yoxlayın';
+	@override String get cloudIncludesConnections => 'Saxlanmış bağlantılar daxildir.';
+	@override String get cloudEmptyTitle => 'Boş quraşdırmada bərpa edin';
+	@override String get cloudEmptyBody => 'Bulud nüsxələri mövcud profillər və ya bağlantılarla birləşdirilə bilməz. Boş quraşdırmanın başlanğıc ekranında bulud nüsxəsinin bərpasını seçib bərpa kodunu daxil edin.';
+	@override String get cloudServiceBusy => 'Ehtiyat nüsxə xidməti məşğuldur. Bir az gözləyib yenidən cəhd edin.';
+	@override String get cloudStepChoose => 'Addım 1/3: Profilləri seçin';
+	@override String get cloudStepUpload => 'Addım 3/3: Nüsxəni yükləyin';
+	@override String get cloudUploadUncertainTitle => 'Yükləmə vəziyyəti məlum deyil';
+	@override String get cloudUploadUncertain => 'Yükləmə təsdiqlənmədi, lakin tamamlanmış ola bilər. Bərpa kodunu saxlayın və eyni nüsxəni yoxlamaq üçün bu ekrandan yenidən cəhd edin.';
+	@override String get cloudUploadFailedTitle => 'Nüsxə yüklənməyib';
+	@override String get cloudUploadFailed => 'Nüsxə yüklənmədi. Seçimi yoxlayıb yenidən cəhd edin.';
 	@override String get cloudBackupOpenFailed => 'Ehtiyat nüsxə açılmadı. Bərpa kodunuzu yoxlayıb yenidən cəhd edin.';
 	@override String get cloudBackupSelectProfiles => 'Daxil ediləcək profilləri seçin. Ehtiyat nüsxə yüklənmədən əvvəl şifrələnir və 90 gün əlçatan olur.';
 	@override String get cloudBackupIncludeLogins => 'Saxlanılan server və inteqrasiya girişlərini daxil et';
@@ -1330,6 +1362,8 @@ class _Translations$settings$az extends Translations$settings$en {
 	@override String get rewindOnResume => 'Davam edərkən geri sar';
 	@override String secondsUnit({required Object seconds}) => '${seconds} saniyə';
 	@override String get defaultSleepTimer => 'Defolt yuxu taymeri';
+	@override String get cinematicPauseScreen => 'Kinematik fasilə ekranı';
+	@override String get cinematicPauseScreenDescription => 'TV-də fasilədən sonra başlıq məlumatlarını göstər';
 	@override String minutesUnit({required Object minutes}) => '${minutes} dəqiqə';
 	@override String get rememberTrackSelections => 'Hər film/serial üçün səs/altyazı seçimlərini xatırla';
 	@override String get rememberTrackSelectionsDescription => 'Hər məzmun üçün səs və altyazı seçimlərini yadda saxla';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$az extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Sevimlilər';
 	@override String get upcomingWatched => 'Əvvəllər izlənənlər';
 	@override String get upcomingBoth => 'Sevimlilər və əvvəllər izlənənlər';
+	@override String get upcomingWatchedFavorites => 'İzləmə irəliləyişi olan sevimlilər';
 	@override String get upcomingAll => 'Bütün seriallar';
 	@override String get upcomingOff => 'Söndürülü';
 	@override String airDate({required Object date}) => 'Yayım tarixi: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$az extends Translations$logs$en {
 	final TranslationsAz _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Əvvəlki sessiya';
+	@override String get currentSession => 'Cari sessiya';
 	@override String get clearLogs => 'Jurnalları təmizlə';
 	@override String get copyLogs => 'Jurnalları kopyala';
 	@override String get uploadLogs => 'Jurnalları yüklə';
@@ -5103,6 +5140,10 @@ extension on TranslationsAz {
 			'detailExtras.directedBy' => ({required Object name}) => 'Daha çox rejissor ${name}',
 			'detailExtras.previewUnavailable' => 'Bu önizləməni oxutmaq mümkün olmadı. Bunun əvəzinə onu orijinal proqramında aça bilərsiniz.',
 			'detailExtras.openExternally' => 'Orijinal videonu açın',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Artıq əlçatan olan sevimlilər: ${count}',
+			'favoriteAvailability.viewFavorites' => 'Sevimlilərə bax',
+			'favoriteAvailability.available' => 'Bu sevimli seçilmiş kitabxanalarınızda artıq mövcuddur.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Yeni mövcud epizodlar: ${count}',
 			'mobileUi.readMore' => 'Daha ətraflı oxuyun',
 			'mobileUi.readLess' => 'Daha az göstər',
 			'mobileUi.playbackTools' => 'Oxutma seçimləri',
@@ -5576,12 +5617,12 @@ extension on TranslationsAz {
 			'kids.avatarPanda' => 'panda',
 			'kids.avatarOwl' => 'bayquş',
 			'kids.avatarBear' => 'ayı',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Macəranı davam etdirin',
 			'kids.freshStories' => 'Kəşf etmək üçün yeni hekayələr',
 			'kids.yourMovies' => 'Kino vaxtının sevimliləri',
 			'kids.yourShows' => 'Daha bir epizod',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Serverinizdə icazə verilən yaş təsnifatı olan başlıqlar olduqda burada yeni sərgüzəştlər görünəcək.',
 			'kids.title' => 'Uşaqlar üçün Luroka',
 			'kids.addProfile' => 'Uşaq profili əlavə edin',
@@ -5713,6 +5754,24 @@ extension on TranslationsAz {
 			'auth.cloudBackupNotFound' => 'Bu kod üçün bulud ehtiyat nüsxəsi tapılmadı. İlkin cihazda 3-cü addımı tamamlayın və nüsxənin yaradılmasını gözləyin. Həmin nüsxə üçün saxlanılan kodu istifadə etdiyinizi yoxlayın; nüsxənin vaxtı bitmiş və ya silinmiş ola bilər.',
 			'auth.cloudBackupConnectionFailed' => 'Ehtiyat nüsxə xidmətinə qoşulmaq mümkün olmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin.',
 			'auth.cloudBackupInvalidFormat' => 'Bərpa kodu və ya ehtiyat nüsxənin formatı oxunmadı. Tam kodu yoxlayıb yenidən cəhd edin.',
+			'auth.cloudClockError' => 'Ehtiyat nüsxənin müddəti cihazın saatına uyğun gəlmir. Avtomatik tarix və saatı yoxlayıb yenidən cəhd edin.',
+			'auth.cloudServiceResponseError' => 'Ehtiyat nüsxə xidməti yanlış cavab verdi. Daha sonra cəhd edin.',
+			'auth.cloudCodeInvalid' => 'Bərpa kodu natamam və ya yanlışdır. lrb1- daxil olmaqla tam kodu daxil edin.',
+			'auth.cloudContentsInvalid' => 'Nüsxə tapıldı, lakin Luroka-nın bu versiyası onu oxuya bilmir.',
+			'auth.recoveryQrPhoto' => 'Saxlanmış nüsxənin QR şəklini seçin',
+			'auth.recoverySent' => 'Kod göndərildi. Nüsxəni TV-də yoxlayın.',
+			'auth.recoveryUseBrowser' => 'Bu brauzerdə bərpa et',
+			'auth.cloudReview' => 'Nüsxəni yoxlayın',
+			'auth.cloudIncludesConnections' => 'Saxlanmış bağlantılar daxildir.',
+			'auth.cloudEmptyTitle' => 'Boş quraşdırmada bərpa edin',
+			'auth.cloudEmptyBody' => 'Bulud nüsxələri mövcud profillər və ya bağlantılarla birləşdirilə bilməz. Boş quraşdırmanın başlanğıc ekranında bulud nüsxəsinin bərpasını seçib bərpa kodunu daxil edin.',
+			'auth.cloudServiceBusy' => 'Ehtiyat nüsxə xidməti məşğuldur. Bir az gözləyib yenidən cəhd edin.',
+			'auth.cloudStepChoose' => 'Addım 1/3: Profilləri seçin',
+			'auth.cloudStepUpload' => 'Addım 3/3: Nüsxəni yükləyin',
+			'auth.cloudUploadUncertainTitle' => 'Yükləmə vəziyyəti məlum deyil',
+			'auth.cloudUploadUncertain' => 'Yükləmə təsdiqlənmədi, lakin tamamlanmış ola bilər. Bərpa kodunu saxlayın və eyni nüsxəni yoxlamaq üçün bu ekrandan yenidən cəhd edin.',
+			'auth.cloudUploadFailedTitle' => 'Nüsxə yüklənməyib',
+			'auth.cloudUploadFailed' => 'Nüsxə yüklənmədi. Seçimi yoxlayıb yenidən cəhd edin.',
 			'auth.cloudBackupOpenFailed' => 'Ehtiyat nüsxə açılmadı. Bərpa kodunuzu yoxlayıb yenidən cəhd edin.',
 			'auth.cloudBackupSelectProfiles' => 'Daxil ediləcək profilləri seçin. Ehtiyat nüsxə yüklənmədən əvvəl şifrələnir və 90 gün əlçatan olur.',
 			'auth.cloudBackupIncludeLogins' => 'Saxlanılan server və inteqrasiya girişlərini daxil et',
@@ -5982,6 +6041,8 @@ extension on TranslationsAz {
 			'settings.rewindOnResume' => 'Davam edərkən geri sar',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} saniyə',
 			'settings.defaultSleepTimer' => 'Defolt yuxu taymeri',
+			'settings.cinematicPauseScreen' => 'Kinematik fasilə ekranı',
+			'settings.cinematicPauseScreenDescription' => 'TV-də fasilədən sonra başlıq məlumatlarını göstər',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} dəqiqə',
 			'settings.rememberTrackSelections' => 'Hər film/serial üçün səs/altyazı seçimlərini xatırla',
 			'settings.rememberTrackSelectionsDescription' => 'Hər məzmun üçün səs və altyazı seçimlərini yadda saxla',
@@ -6070,6 +6131,8 @@ extension on TranslationsAz {
 			'settings.introPatternDescription' => 'Hissə başlıqlarında giriş işarələrini tapmaq üçün Regex şablonu',
 			'settings.creditsPattern' => 'Titr işarəsi şablonu',
 			'settings.creditsPatternDescription' => 'Hissə başlıqlarında titr işarələrini tapmaq üçün Regex şablonu',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Səhv requlyar ifadə (Regex)',
 			'settings.regex' => 'Requlyar ifadə (Regex)',
 			'settings.downloads' => 'Yükləmələr',
@@ -6094,8 +6157,6 @@ extension on TranslationsAz {
 			'settings.maxVolumePercent' => ({required Object percent}) => '%${percent}',
 			'settings.discordRichPresence' => 'Discord-da fəaliyyət statusu',
 			'settings.discordRichPresenceDescription' => 'Discord-da nəyə baxdığınızı göstərin',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Xidmətlər',
 			'settings.servicesDescription' => 'Trakt, MyAnimeList, Seerr və daha çoxunu qoşun',
 			'settings.manageLibrariesDescription' => 'Kitabxanaları yenidən sıralayın və gizlədin',
@@ -6455,6 +6516,7 @@ extension on TranslationsAz {
 			'homeLayout.upcomingFavorites' => 'Sevimlilər',
 			'homeLayout.upcomingWatched' => 'Əvvəllər izlənənlər',
 			'homeLayout.upcomingBoth' => 'Sevimlilər və əvvəllər izlənənlər',
+			'homeLayout.upcomingWatchedFavorites' => 'İzləmə irəliləyişi olan sevimlilər',
 			'homeLayout.upcomingAll' => 'Bütün seriallar',
 			'homeLayout.upcomingOff' => 'Söndürülü',
 			'homeLayout.airDate' => ({required Object date}) => 'Yayım tarixi: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsAz {
 			'fileInfo.lyrics' => 'Mahnı sözləri',
 			'fileInfo.file' => 'Fayl',
 			'fileInfo.attachments' => 'Əlavələr',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Çatdırılma',
 			'fileInfo.versionCounter' => ({required Object count, required Object index}) => '${count}-dən ${index} versiya',
 			'fileInfo.fileCounter' => ({required Object count, required Object index}) => '${count}-dən ${index} fayl',
@@ -6608,8 +6672,6 @@ extension on TranslationsAz {
 			'fileInfo.pixelAspectRatio' => 'Piksel aspekt nisbəti',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Səviyyə',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bit dərinliyi',
 			'fileInfo.pixelFormat' => 'Piksel formatı',
 			'fileInfo.colorSpace' => 'Rəng sahəsi',
@@ -7097,6 +7159,8 @@ extension on TranslationsAz {
 			'accountPreferences.subtitleModes.noneDescription' => 'Altyazıları heç vaxt özbaşına açma.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Trek bayraqlarına əməl et',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Hər altyazı trekində saxlanılan defolt və məcburi bayraqları istifadə et.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Həmişə aktivdir',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Üstünlük verilən dildə altyazı treki mövcuddursa, onu aç.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Yalnız məcburi altyazılar',
@@ -7122,8 +7186,6 @@ extension on TranslationsAz {
 			'accountPreferences.rewatchingInNextUp' => 'Təkrar baxılan serialları Sırada saxla',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Bir serialı bitirdikdən sonra yenidən başlasanız, Sırada serialı atmaq əvəzinə təkrar baxışı izləyir.',
 			'accountPreferences.watchedIndicator' => 'Baxıldı göstəriciləri',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Heç vaxt',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Kinolar və TV şoular',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Yalnız kinolar',
@@ -7348,6 +7410,8 @@ extension on TranslationsAz {
 			'hubDetail.dateAdded' => 'Əlavə olunma tarixi',
 			'hubDetail.rating' => 'Reytinq',
 			'hubDetail.noItemsFound' => 'Element tapılmadı',
+			'logs.previousSession' => 'Əvvəlki sessiya',
+			'logs.currentSession' => 'Cari sessiya',
 			'logs.clearLogs' => 'Jurnalları təmizlə',
 			'logs.copyLogs' => 'Jurnalları kopyala',
 			'logs.uploadLogs' => 'Jurnalları yüklə',
@@ -7609,6 +7673,8 @@ extension on TranslationsAz {
 			'liveTv.editRuleAction' => 'Düzəliş et',
 			'liveTv.recordingRuleUpdated' => 'Yazma qaydası yeniləndi',
 			'liveTv.guideReloadRequested' => 'Bələdçi yenilənməsi tələb olundu',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Bələdçi yenilənmədi',
 			'liveTv.rulesProcessRequested' => 'Qaydaların yenidən qiymətləndirilməsi tələb olundu',
 			'liveTv.rulesProcessFailed' => 'Yazı qaydaları yenidən qiymətləndirilmədi',
@@ -7636,8 +7702,6 @@ extension on TranslationsAz {
 			'collections.deleted' => 'Kolleksiya silindi',
 			'collections.deleteFailed' => 'Kolleksiya silinə bilmədi',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Kolleksiya silinə bilmədi: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Kolleksiya seç',
 			'collections.collectionName' => 'Kolleksiya adı',
 			'collections.enterCollectionName' => 'Kolleksiya adını daxil edin',
@@ -8123,6 +8187,8 @@ extension on TranslationsAz {
 			'performanceOverlay.displayFps' => 'Ekran FPS-i',
 			'performanceOverlay.avSync' => 'A/V Eyniləşdirilməsi',
 			'performanceOverlay.dropped' => 'İtirilmiş kadrlar',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU-ları',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Ort.',
 			'performanceOverlay.dvSampleAverage' => 'DV Nümunə Ort.',
@@ -8150,8 +8216,6 @@ extension on TranslationsAz {
 			'externalPlayer.useExternalPlayer' => 'Xarici oynadıcı istifadə et',
 			'externalPlayer.useExternalPlayerDescription' => 'Videoları başqa tətbiqdə açın',
 			'externalPlayer.selectPlayer' => 'Oynadıcı seç',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Xüsusi oynadıcılar',
 			'externalPlayer.systemDefault' => 'Sistem defoltu',
 			'externalPlayer.addCustomPlayer' => 'Xüsusi oynadıcı əlavə et',

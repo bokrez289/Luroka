@@ -20,7 +20,13 @@ import 'package:luroka/utils/app_logger.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
 import 'package:luroka/utils/log_redaction_manager.dart';
 import 'package:luroka/utils/platform_detector.dart';
+import 'package:luroka/utils/session_logs.dart';
 import 'package:luroka/widgets/app_bar_back_button.dart';
+
+class _PreviousSessionLogs extends Fake implements SessionLogs {
+  @override
+  Future<List<String>> readPrevious() async => ['previous session seed'];
+}
 
 void main() {
   setUpAll(() {
@@ -154,7 +160,7 @@ void main() {
       TranslationProvider(
         child: InputModeTracker(
           child: MaterialApp(
-            home: LogsScreen(httpClient: client, deviceInfoPlugin: deviceInfo),
+            home: LogsScreen(httpClient: client, deviceInfoPlugin: deviceInfo, sessionLogs: _PreviousSessionLogs()),
           ),
         ),
       ),
@@ -191,6 +197,19 @@ void main() {
     await tester.pump();
     expect(clipboardText, capability);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text(t.common.close));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(t.logs.previousSession));
+    await tester.pumpAndSettle();
+    expect(find.text('previous session seed'), findsOneWidget);
+    await tester.tap(find.byTooltip(t.logs.copyLogs));
+    await tester.pumpAndSettle();
+    expect(clipboardText, contains('previous session seed'));
+    await tester.tap(find.byTooltip(t.logs.uploadLogs));
+    await tester.pumpAndSettle();
+    expect(uploadedBody, contains('previous session seed'));
+    expect(uploadedBody, isNot(contains('widget upload seed')));
   });
 
   group('previous startup failure', () {

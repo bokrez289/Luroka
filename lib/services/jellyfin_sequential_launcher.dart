@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../i18n/strings.g.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
+import '../media/media_playlist.dart';
 import '../media/media_server_client.dart';
 import '../media/play_queue.dart';
 import '../providers/multi_server_provider.dart';
@@ -96,7 +97,7 @@ class JellyfinSequentialLauncher extends MediaListPlaybackLauncher {
       resolveStartIndex: (items) {
         final start = startItem;
         if (shuffle || start == null) return 0;
-        final index = items.indexWhere((it) => it.id == start.id);
+        final index = facts.isPlaylist ? playlistEntryIndex(items, start) : items.indexWhere((it) => it.id == start.id);
         return index < 0 ? 0 : index;
       },
     );

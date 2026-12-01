@@ -183,6 +183,7 @@ Future<void> _pumpFavorites(
   HomeFavoritesSnapshot? homeSnapshot,
 }) async {
   await SettingsService.getInstance();
+  await SettingsService.instance.write(SettingsService.posterDetails, true);
   await StorageService.getInstance();
   final librariesProvider = LibrariesProvider();
   await librariesProvider.updateLibraryOrder(libraries);
@@ -237,6 +238,37 @@ void main() {
     expect(provider.hasUserFavorites, isTrue);
     provider.dispose();
     manager.dispose();
+  });
+
+  testWidgets('local TMDb favorites appear alongside server favorites', (tester) async {
+    final storage = await StorageService.getInstance();
+    await storage.setActiveProfileId('local-profile');
+    await storage.setCatalogFavorite(
+      'local-profile',
+      const CatalogItem(source: CatalogSourceId.tmdb, kind: MediaKind.movie, title: 'Saved discovery',
+        ids: CatalogItemIds(tmdb: 123)),
+      true,
+    );
+    final client = _FavoritesClient({'movies': [_favorite('a', 'Server favorite', 'movies')]});
+    await _pumpFavorites(tester, client: client, libraries: [_library('movies', 'Movies')]);
+    final titles = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
+        .map((card) => (card.item as MediaItem).title);
+    expect(titles, containsAll(['Saved discovery', 'Server favorite']));
+  });
+
+  testWidgets('Favorites updates immediately when a catalog favorite changes', (tester) async {
+    final storage = await StorageService.getInstance();
+    await storage.setActiveProfileId('local-profile');
+    await _pumpFavorites(tester, client: _FavoritesClient({}), libraries: []);
+    const item = CatalogItem(source: CatalogSourceId.tmdb, kind: MediaKind.movie,
+      title: 'New bookmark', ids: CatalogItemIds(tmdb: 7));
+    await storage.setCatalogFavorite('local-profile', item, true);
+    await tester.pumpAndSettle();
+    expect(tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
+        .map((card) => (card.item as MediaItem).title), contains('New bookmark'));
+    await storage.setCatalogFavorite('local-profile', item, false);
+    await tester.pumpAndSettle();
+    expect(find.byType(FocusableMediaCard), findsNothing);
   });
 
   testWidgets('Favorites hands already loaded items to the profile Spotlight without extra requests', (tester) async {

@@ -50,6 +50,7 @@ import '../services/profile_appearance_service.dart';
 import '../utils/app_logger.dart';
 import '../watch_together/providers/watch_together_provider.dart';
 import '../widgets/music/mini_player.dart';
+import '../widgets/favorite_availability_monitor.dart';
 import '../widgets/agent_control_scope.dart';
 import '../widgets/kids_time_limit_gate.dart';
 import 'profile_navigation_scope.dart';
@@ -511,6 +512,7 @@ class _ProfileSessionNavigatorState extends State<_ProfileSessionNavigator> {
                       onGenerateRoute: _onGenerateRoute,
                     ),
                     const Positioned.fill(child: MusicMiniPlayerOverlay()),
+                    FavoriteAvailabilityMonitor(profileId: widget.profileId, navigatorKey: _navigatorKey),
                   ],
                 ),
               ),

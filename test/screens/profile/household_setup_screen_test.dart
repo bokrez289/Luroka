@@ -45,7 +45,7 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     tester.view.physicalSize = const Size(1920, 1080);
-    tester.view.devicePixelRatio = 1;
+    tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await appearance.initialize();
@@ -53,11 +53,15 @@ void main() {
       TranslationProvider(
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
-          home: ProfilePictureScreen(profile: person),
+          home: InputModeTracker(child: ProfilePictureScreen(profile: person)),
         ),
       ),
     );
     await tester.pumpAndSettle();
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(scroll.position.pixels, scroll.position.minScrollExtent);
+    expect(tester.getTopLeft(find.byType(ProfileAvatar)).dy,
+        greaterThan(tester.getBottomLeft(find.text(t.household.changePicture)).dy));
     final gallery = tester.widget<Wrap>(
       find.descendant(of: find.byType(ProfilePictureScreen), matching: find.byType(Wrap)).first,
     );
@@ -87,9 +91,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-preset-waves')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('profile-preset-waves')));
     await tester.pumpAndSettle();
     expect(appearance.presetFor(person.id), ProfileAvatarPreset.waves);
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
     expect(find.byType(ProfileAvatarArtwork), findsNWidgets(ProfileAvatarPreset.values.length + 2));
     final avatarWrap = tester.widget<Wrap>(
       find.descendant(of: find.byType(ProfilePictureScreen), matching: find.byType(Wrap)).first,
@@ -196,6 +204,8 @@ void main() {
     await tester.tap(find.text(t.profiles.continueButton));
     await tester.pumpAndSettle();
     expect(find.byType(ProfilePictureScreen), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-preset-moon')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('profile-preset-moon')));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));

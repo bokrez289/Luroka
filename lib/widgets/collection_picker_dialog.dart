@@ -226,7 +226,9 @@ class _PickerDialogScaffoldState<T> extends State<_PickerDialogScaffold<T>> {
 class PlaylistSelectionDialog extends StatelessWidget {
   final MediaServerClient client;
 
-  const PlaylistSelectionDialog({super.key, required this.client});
+  const PlaylistSelectionDialog({super.key, required this.client, this.audio = false});
+
+  final bool audio;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +237,7 @@ class PlaylistSelectionDialog extends StatelessWidget {
       searchHint: t.playlists.searchPlaylists,
       emptyMessage: t.playlists.noPlaylists,
       loadPage: (start, size, abort) =>
-          client.fetchPlaylistsPage(playlistType: 'video', smart: false, start: start, size: size, abort: abort),
+          client.fetchPlaylistsPage(playlistType: audio ? 'audio' : 'video', smart: false, start: start, size: size, abort: abort),
       itemTitle: (playlist) => playlist.title,
       itemBuilder: (context, playlist) {
         final leafCount = playlist.leafCount;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../../../focus/focusable_button.dart';
 import '../../../media/library_query.dart';
+import '../../../media/media_backend.dart';
 import '../../../media/media_kind.dart';
 import '../../../media/media_playlist.dart';
 import '../../../utils/library_refresh_notifier.dart';
@@ -8,11 +10,9 @@ import '../../../utils/media_server_http_client.dart';
 import '../../../i18n/strings.g.dart';
 import 'base_library_tab.dart';
 import 'paginated_card_grid_tab.dart';
-import '../state_messages.dart';
 import '../../../utils/error_dialog.dart';
 
-/// Playlists tab for library screen
-/// Shows playlists that contain items from the current library
+/// Shows playlists from the selected library's server.
 class LibraryPlaylistsTab extends BaseLibraryTab<MediaPlaylist> {
   const LibraryPlaylistsTab({
     super.key,
@@ -31,19 +31,42 @@ class LibraryPlaylistsTab extends BaseLibraryTab<MediaPlaylist> {
 }
 
 class _LibraryPlaylistsTabState extends PaginatedCardGridTabState<MediaPlaylist, LibraryPlaylistsTab> {
+  final _createFocus = FocusNode(debugLabel: 'create_playlist');
+
+  @override
+  void dispose() {
+    _createFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  VoidCallback get onNavigateAboveTools => _createFocus.requestFocus;
+
+  @override
+  void focusEmptyState() => _createFocus.requestFocus();
+
   @override
   Widget build(BuildContext context) {
-    final body = super.build(context);
-    if (hasLoadedData && !isLoading && totalSize == 0 && !hasCatalogueQuery && !widget.library.kind.isMusic) {
-      return EmptyStateWidget(
-        message: emptyMessage,
-        icon: emptyIcon,
-        actionLabel: t.playlists.create,
-        actionIcon: Symbols.add_rounded,
-        onAction: _createPlaylist,
-      );
-    }
-    return body;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: FocusableButton(
+            focusNode: _createFocus,
+            onPressed: _createPlaylist,
+            onNavigateUp: widget.onBack,
+            onNavigateDown: focusFirstItem,
+            child: TextButton.icon(
+              onPressed: _createPlaylist,
+              icon: const Icon(Symbols.add_rounded),
+              label: Text(t.playlists.create),
+            ),
+          ),
+        ),
+        Expanded(child: super.build(context)),
+      ],
+    );
   }
 
   Future<void> _createPlaylist() async {
@@ -69,15 +92,19 @@ class _LibraryPlaylistsTabState extends PaginatedCardGridTabState<MediaPlaylist,
     controller.dispose();
     if (!mounted || widget.library.globalKey != key || title?.trim().isNotEmpty != true) return;
     try {
-      final result = await getMediaClientForLibrary().createPlaylist(title: title!.trim(), items: const []);
+      final result = await getMediaClientForLibrary().createPlaylist(
+        title: title!.trim(),
+        items: const [],
+        audio: widget.library.kind.isMusic,
+      );
       if (!mounted || widget.library.globalKey != key) return;
       if (result == null) {
-        showErrorDialog(context, t.errors.connectionFailed);
+        await showErrorDialog(context, t.errors.connectionFailed);
         return;
       }
       await loadItems();
     } catch (_) {
-      if (mounted) showErrorDialog(context, t.errors.connectionFailed);
+      if (mounted) await showErrorDialog(context, t.errors.connectionFailed);
     }
   }
 
@@ -117,5 +144,7 @@ class _LibraryPlaylistsTabState extends PaginatedCardGridTabState<MediaPlaylist,
   @override
   bool get wideContainerCards => !widget.library.kind.isMusic;
   @override
-  String? get scopeDescription => widget.library.kind.isMusic ? null : t.libraryPolish.serverPlaylists;
+  String? get scopeDescription => widget.library.kind.isMusic || widget.library.backend == MediaBackend.emby
+      ? null
+      : t.libraryPolish.serverPlaylists;
 }

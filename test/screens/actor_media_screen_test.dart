@@ -6,6 +6,7 @@ import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_person.dart';
+import 'package:luroka/media/media_rating.dart';
 import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/media/library_query.dart';
 import 'package:luroka/media/ids.dart';
@@ -60,6 +61,7 @@ class _PersonClient implements MediaServerClient {
           kind: MediaKind.movie,
           title: 'A film',
           year: 2020,
+          ratings: const [MediaRatingSource(source: 'imdb', value: 8.4)],
           libraryId: 'hd',
           libraryTitle: 'Movies HD',
           serverId: 'server_1',
@@ -140,10 +142,13 @@ void main() {
 
   testWidgets('TV filmography follows poster details live and explains focused copy counts', (tester) async {
     await mount(tester, _PersonClient(duplicateMovie: true));
+    await SettingsService.instance.write(SettingsService.posterDetails, true);
+    await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('person_focused_title')), findsOneWidget);
+    expect(find.bySemanticsLabel('IMDb 8.4'), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(const ValueKey('person_focused_metadata'))).data,
       contains('2 library copies'),
