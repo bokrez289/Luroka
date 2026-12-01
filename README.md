@@ -136,14 +136,14 @@ subscription.
 | :--- | :--- | :--- |
 | Phone &amp; tablet | Android | Closed testing |
 | TV | Android TV | Closed testing |
-| iPhone &amp; iPad | iOS / iPadOS | TestFlight testing |
+| iPhone &amp; iPad | iOS / iPadOS | Available on the App Store |
 | Apple TV | tvOS | Available on the App Store; TestFlight testing also continues |
 
-Luroka is actively being developed. Follow the [website](https://luroka.app) or
+Google Play closed testing is expected to continue for a few more days. A public release date has not been confirmed.
+
+Follow the [website](https://luroka.app) or
 [community](https://discord.gg/YerMrFBM5T) for testing and release updates.
 
-Official store releases are planned as a one-time purchase to help support
-development and running costs.
 
 Compressed Android APK archives (`.tar.gz`) and IPA files are planned for a
 future release; no download links are available here yet. An APK or IPA is an
