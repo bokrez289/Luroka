@@ -602,7 +602,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
             ),
           ),
 
-          if (widget.hub.items.isNotEmpty)
+          if (widget.hub.items.isNotEmpty || widget.hub.more && isKeyboardMode)
             Focus(
               focusNode: _hubFocusNode,
               onKeyEvent: _handleKeyEvent,
@@ -702,6 +702,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                       widget.maxPosterHeight! *
                                               (isTv ? 0.65 + 0.35 * LibraryDensity.factor(density) : 1.0) -
                                           (widget.streamingHome &&
+                                                  !isTv &&
                                                   !useWideLayout &&
                                                   !isSquareHub &&
                                                   (widget.posterDetailsOverride ??
@@ -719,7 +720,10 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                         : isSquareHub
                         ? posterWidth // 1:1 for music artwork
                         : posterWidth * 1.5; // 2:3 for poster layout
-                    final cinemaArtwork = !isSquareHub && !useWideLayout
+                    final details = widget.posterDetailsOverride ?? svc.read<bool>(SettingsService.posterDetails);
+                    final cinemaArtwork = isTv && widget.streamingHome && widget.isInContinueWatching && details
+                        ? false
+                        : !isSquareHub && !useWideLayout
                         ? !(widget.posterDetailsOverride ?? svc.read<bool>(SettingsService.posterDetails))
                         : widget.cinemaArtwork;
 
@@ -741,7 +745,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                             ? 62 + captionExtra
                             : cinemaArtwork
                             ? 8
-                            : (isTv ? 48 : 33) + captionExtra);
+                            : (isTv && widget.streamingHome && details ? 72 : isTv ? 48 : 33) + captionExtra);
                     final focusBorderWidth = FocusTheme.focusBorderWidth;
                     final focusExtra = focusBorderWidth * 2; // border on both sides
                     _itemExtent = cardWidth + focusExtra + cardGap;
@@ -912,6 +916,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                               },
                                         viewModeOverride: ViewMode.grid,
                                         cinemaArtwork: cinemaArtwork,
+                                        tvHomeDetails: isTv && widget.streamingHome && details && !cinemaArtwork,
                                         cardShapeOverride: widget.forceWideCards ? CardShape.wide : null,
                                         isInContinueWatching: widget.isInContinueWatching,
                                         usesContinueWatchingAction: widget.usesContinueWatchingAction,

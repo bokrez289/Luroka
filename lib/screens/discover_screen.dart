@@ -19,6 +19,7 @@ import '../media/media_hub.dart';
 import '../media/media_kind.dart';
 import '../media/media_backend.dart';
 import '../media/home_layout.dart';
+import '../media/home_catalog_rows.dart';
 import '../media/home_progress.dart';
 import '../media/library_query.dart';
 import '../media/media_filter.dart';
@@ -30,6 +31,7 @@ import '../models/catalog/catalog_item.dart' show CatalogSourceId;
 import '../utils/media_image_helper.dart';
 import '../widgets/system_clock.dart';
 import '../providers/discover_provider.dart';
+import '../providers/explore_provider.dart';
 import '../providers/trending_spotlight_provider.dart';
 import '../providers/home_layout_provider.dart';
 import '../providers/home_favorites_snapshot.dart';
@@ -107,6 +109,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   Future<void>? _waitingForHomeBeforeUpcoming;
   UpcomingEpisodesSource? _lastUpcomingChoice;
   Object? _upcomingScope;
+  Object? _homeCatalogScope;
+  int _homeCatalogGeneration = 0;
+  List<MediaHub> _homeCatalogRows = const [];
   Future<void>? _waitingForHomeBeforePersonalSpotlight;
   bool _appForeground = true;
   Object? _filteredFavoritesKey;
@@ -191,6 +196,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       _studios?.failed,
       t.studios.title,
       _upcoming,
+      _homeCatalogRows,
     );
     if (_rowsCache != null && key == _rowsCacheKey) return _rowsCache!;
     _rowsCacheKey = key;
@@ -201,7 +207,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               .toList();
     final arranged = layout.arrange(
       buildHomeRows(
-        hubs: _hubs,
+        hubs: [..._hubs, ..._homeCatalogRows],
         onDeck: _discover.onDeck.where((item) => !layout.isProgressHidden(item)).toList(),
         pins: pins,
         continueWatchingTitle: t.discover.continueWatching,
@@ -328,6 +334,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _hiddenLibraries?.addListener(_onHomeLayoutChanged);
     _multiServer.addOnlineServersListener(_onHomeServersChanged);
     _discover = context.read<DiscoverProvider>();
+    _discover.setHiddenHomeProgress(_homeLayout?.layout.hiddenProgress ?? const {});
     _discover.setSplitHomeProgress(_homeLayout?.layout.splitContinueWatching ?? false);
     _seenLoadGeneration = _discover.loadGeneration;
     _discover.addListener(_onDiscoverChanged);
@@ -344,6 +351,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _trending?.ensureFresh();
     unawaited(_discover.load());
     _scheduleUpcoming();
+    _scheduleHomeCatalog();
   }
 
   Future<void>? _waitingForHomeBeforeStudios;
@@ -515,12 +523,15 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     if (!mounted) return;
     _schedulePersonalSpotlight();
     _scheduleUpcoming();
+    _scheduleHomeCatalog();
   }
 
   void _onHomeLayoutChanged() {
     if (!mounted) return;
+    _discover.setHiddenHomeProgress(_homeLayout?.layout.hiddenProgress ?? const {});
     _discover.setSplitHomeProgress(_homeLayout?.layout.splitContinueWatching ?? false);
     _scheduleUpcoming();
+    _scheduleHomeCatalog();
     if (_homeLayout?.layout.spotlightSource == HomeSpotlightSource.forYou &&
         _lastTasteWatchRevision != _watchState?.observationWatermark) {
       _lastTasteWatchRevision = _watchState?.observationWatermark;
@@ -530,6 +541,41 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _startStudiosWhenHomeReady();
     _schedulePersonalSpotlight();
     _applyPendingTvBrowseRailFocus();
+  }
+
+  void _scheduleHomeCatalog() {
+    final source = _catalogSources?.discoverySource;
+    final layout = _homeLayout?.layout;
+    final active = _activeProfile;
+    final allowed = source != null && layout != null && _homeLayout?.profileId != null &&
+        active?.activeId == _homeLayout?.profileId && active?.isBinding != true &&
+        !KidsProfileService.instance.isActiveKids;
+    final identityGeneration = active?.identityMutationGeneration;
+    final scope = (active?.activeId, _homeLayout?.profileId, identityGeneration,
+        allowed ? source : null, allowed ? Object.hashAllUnordered(layout.shown) : 0,
+        allowed ? Object.hashAllUnordered(layout.hidden) : 0,
+        Object.hashAllUnordered(_multiServer.onlineServerIds),
+        Object.hashAllUnordered(_hiddenLibraries?.hiddenLibraryKeys ?? const <String>{}),
+        Object.hashAllUnordered(_hiddenLibraries?.selectedSourceLibraries ?? const <String>{}),
+        _hiddenLibraries?.hasSourceSelection);
+    if (_homeCatalogScope == scope) return;
+    _homeCatalogScope = scope;
+    final generation = ++_homeCatalogGeneration;
+    if (_homeCatalogRows.isNotEmpty) {
+      _homeCatalogRows = const [];
+      if (mounted) setState(() {});
+    }
+    if (!allowed) return;
+    bool current() => mounted && generation == _homeCatalogGeneration &&
+        active?.identityMutationGeneration == identityGeneration;
+    unawaited(loadHomeCatalogRows(source, layout, current: current).then((rows) async {
+      if (!mounted || !current()) return;
+      setState(() => _homeCatalogRows = rows);
+      final explore = context.read<ExploreProvider?>();
+      if (rows.isEmpty || explore == null || _multiServer.onlineServerIds.isEmpty) return;
+      final matched = await explore.matchHomeCatalogRows(rows, current: current);
+      if (current()) setState(() => _homeCatalogRows = matched);
+    }));
   }
 
   void _scheduleUpcoming() {
@@ -702,9 +748,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       }
     }
     if (!current()) return;
-    final shows = interleaveUpcomingLibraries([
-      if (includeFavorites) interleaveUpcomingLibraries(favoriteBatches),
-      if (includeWatched) interleaveUpcomingLibraries(watchedBatches),
+    final favorites = interleaveUpcomingLibraries(favoriteBatches);
+    final watched = interleaveUpcomingLibraries(watchedBatches);
+    final shows = choice == UpcomingEpisodesSource.watchedFavorites
+        ? upcomingShowCandidates(source: choice,
+            favorites: favorites.map((item) => _watchState?.apply(item) ?? item), watched: watched)
+        : interleaveUpcomingLibraries([
+      if (includeFavorites) favorites,
+      if (includeWatched) watched,
     ]);
     final source = _upcomingSource ??= CinemetaCatalogSource();
     final loader = _upcomingLoader ??= UpcomingEpisodesLoader(fetchSchedule: (show) async {
@@ -890,6 +941,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   Future<void> _refreshFromToolbar() async {
     _studios?.refresh();
     _homeTaste?.invalidate();
+    _homeCatalogScope = null;
+    _scheduleHomeCatalog();
     final homeRefresh = _discover.refreshNow();
     await _trending?.refresh(force: true);
     final outcome = await homeRefresh;

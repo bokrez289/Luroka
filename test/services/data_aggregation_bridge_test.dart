@@ -276,6 +276,69 @@ void main() {
     expect(requests, hasLength(2));
   });
 
+  test('Emby retains both progress roles for a series with or without explicit source selection', () async {
+    final client = testEmbyClient(handler: (request) async {
+      if (request.url.path.endsWith('/Views')) {
+        return _json({'Items': [{'Id': 'tv', 'Name': 'TV', 'CollectionType': 'tvshows'}]});
+      }
+      if (request.url.queryParameters['Filters'] == 'IsPlayed') return _json({'Items': []});
+      return _json({
+        'Items': [
+          for (final (id, position) in [('resume', 600000000), ('next', 0)])
+            {
+              'Id': id,
+              'Name': id,
+              'Type': 'Episode',
+              'SeriesId': 'same-series',
+              'SeriesName': 'Same Show',
+              'UserData': {'PlaybackPositionTicks': position},
+            },
+        ],
+      });
+    });
+    manager.debugRegisterClientForTesting(client);
+    for (final selection in [null, {'srv-1:tv'}]) {
+      final result = await service.getOnDeckFromAllServers(limit: 1, splitRows: true, selectedSourceLibraryKeys: selection);
+      expect(result.items.where(isHomeNextUp).single.id, 'next');
+      expect(result.items.where((item) => !isHomeNextUp(item)).single.id, 'resume');
+    }
+  });
+
+  test('Emby native shelf refills after hidden entries consume the first preview', () async {
+    final client = testEmbyClient(handler: (request) async {
+      final limit = int.parse(request.url.queryParameters['Limit']!);
+      final start = int.parse(request.url.queryParameters['StartIndex'] ?? '0');
+      return _json({
+        'Items': [
+          for (var i = start; i < 20 && i < start + limit; i++)
+            {'Id': '$i', 'Name': 'Movie $i', 'Type': 'Movie', 'UserData': {'PlaybackPositionTicks': 600000000}},
+        ],
+        'TotalRecordCount': 20,
+      });
+    });
+    manager.debugRegisterClientForTesting(client);
+    final result = await service.getOnDeckFromAllServers(
+      limit: 3,
+      splitRows: true,
+      includeProgress: (item) => int.parse(item.id) >= 16,
+    );
+    expect(result.items.map((item) => item.id), ['16', '17', '18']);
+  });
+
+  test('Emby native repeated page is marked failed rather than authoritative', () async {
+    final client = testEmbyClient(handler: (_) async => _json({
+      'Items': [
+        for (var i = 0; i < 12; i++)
+          {'Id': '$i', 'Name': 'Movie $i', 'Type': 'Movie', 'UserData': {'PlaybackPositionTicks': 600000000}},
+      ],
+      'TotalRecordCount': 24,
+    }));
+    manager.debugRegisterClientForTesting(client);
+    final result = await service.getOnDeckFromAllServers(limit: 3, splitRows: true);
+    expect(result.succeededServerIds, isEmpty);
+    expect(result.failedServerIds, {'srv-1'});
+  });
+
   test('Emby Home falls back only when the native section is unsupported', () async {
     var sectionRequests = 0;
     final client = testEmbyClient(

@@ -44,6 +44,12 @@
     "previewUnavailable": "このプレビューは再生できませんでした。代わりに元のアプリで開くことができます。",
     "openExternally": "元のビデオを開く"
   },
+  "favoriteAvailability": {
+    "availableCount": "お気に入りの${count}件が視聴可能になりました",
+    "viewFavorites": "お気に入りを見る",
+    "available": "このお気に入りが選択したライブラリで利用可能になりました。",
+    "newEpisodes": "新しく利用可能なエピソード: ${count}"
+  },
   "mobileUi": {
     "readMore": "続きを読む",
     "readLess": "表示を減らす",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "このコードに対応するクラウドバックアップが見つかりません。元の端末でステップ3を完了し、バックアップの作成完了を確認してください。そのバックアップ用に保存したコードを使用しているか確認してください。バックアップが期限切れか削除された可能性もあります。",
     "cloudBackupConnectionFailed": "バックアップサービスに接続できませんでした。インターネット接続を確認して再試行してください。",
     "cloudBackupInvalidFormat": "復元コードまたはバックアップ形式を読み取れませんでした。コード全体を確認して再試行してください。",
+    "cloudClockError": "バックアップの期限と端末の時刻が一致しません。日付と時刻の自動設定を確認して再試行してください。",
+    "cloudServiceResponseError": "バックアップサービスから無効な応答がありました。後でもう一度お試しください。",
+    "cloudCodeInvalid": "復元コードが不完全または無効です。lrb1- を含むコード全体を入力してください。",
+    "cloudContentsInvalid": "バックアップは見つかりましたが、このバージョンの Luroka では読み取れません。",
+    "recoveryQrPhoto": "保存したバックアップのQR画像を選択",
+    "recoverySent": "コードを送信しました。テレビでバックアップを確認してください。",
+    "recoveryUseBrowser": "このブラウザで復元",
+    "cloudReview": "バックアップを確認",
+    "cloudIncludesConnections": "保存済みの接続を含みます。",
+    "cloudEmptyTitle": "空のインストールに復元",
+    "cloudEmptyBody": "クラウドバックアップは既存のプロフィールや接続と統合できません。空のインストールの開始画面で「クラウドバックアップを復元」を選び、復元コードを入力してください。",
+    "cloudServiceBusy": "バックアップサービスが混み合っています。少し待ってから再試行してください。",
+    "cloudStepChoose": "ステップ1/3：プロフィールを選択",
+    "cloudStepUpload": "ステップ3/3：バックアップをアップロード",
+    "cloudUploadUncertainTitle": "アップロード状態は不明です",
+    "cloudUploadUncertain": "アップロードを確認できませんでした。完了している可能性があります。復元コードを保管し、この画面から再試行して同じバックアップを確認してください。",
+    "cloudUploadFailedTitle": "バックアップは未アップロードです",
+    "cloudUploadFailed": "バックアップはアップロードされませんでした。選択内容を確認して再試行してください。",
     "cloudBackupOpenFailed": "バックアップを開けませんでした。復元コードを確認して再試行してください。",
     "cloudBackupSelectProfiles": "含めるプロフィールを選択してください。バックアップはアップロード前に暗号化され、90日間利用できます。",
     "cloudBackupIncludeLogins": "保存済みのサーバーと連携サービスのログイン情報を含める",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "再開時に巻き戻し",
     "secondsUnit": "${seconds}秒",
     "defaultSleepTimer": "デフォルトスリープタイマー",
+    "cinematicPauseScreen": "シネマ風の一時停止画面",
+    "cinematicPauseScreenDescription": "テレビで一時停止後に作品の詳細を表示",
     "minutesUnit": "${minutes}分",
     "rememberTrackSelections": "番組/映画ごとにトラック選択を記憶",
     "rememberTrackSelectionsDescription": "タイトルごとに音声と字幕の選択を記憶します",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "お気に入り",
     "upcomingWatched": "以前に視聴した作品",
     "upcomingBoth": "お気に入りと以前に視聴した作品",
+    "upcomingWatchedFavorites": "視聴履歴のあるお気に入り",
     "upcomingAll": "すべての番組",
     "upcomingOff": "オフ",
     "airDate": "放送日: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "アイテムが見つかりません"
   },
   "logs": {
+    "previousSession": "前回のセッション",
+    "currentSession": "現在のセッション",
     "clearLogs": "ログをクリア",
     "copyLogs": "ログをコピー",
     "uploadLogs": "ログをアップロード"

@@ -77,6 +77,12 @@ void main() {
         UpcomingEpisodesSource.favorites);
     expect(HomeLayout.fromJson({'upcomingEpisodesSource': 'allShows'}).upcomingEpisodesSource,
         UpcomingEpisodesSource.both);
+    await first.setUpcomingEpisodes(source: UpcomingEpisodesSource.watchedFavorites);
+    expect(storage.getHomeLayout('upcoming-a').upcomingEpisodesSource, UpcomingEpisodesSource.watchedFavorites);
+    expect(storage.getHomeLayout('upcoming-b').upcomingEpisodesSource, UpcomingEpisodesSource.favorites);
+    for (final source in UpcomingEpisodesSource.values) {
+      expect(HomeLayout.fromJson(HomeLayout(upcomingEpisodesSource: source).toJson()).upcomingEpisodesSource, source);
+    }
   });
 
   test('default order is stable; custom order hides exact server/library rows and appends new ones', () {
@@ -88,6 +94,25 @@ void main() {
     final layout = HomeLayout(order: [homeRowKey(c), homeRowKey(b)], hidden: [homeRowKey(a)]);
     expect(layout.arrange([a, b, c, newRow]), [c, b, newRow]);
     expect(layout.arrange([a, b, c], includeHidden: true), [c, b, a]);
+  });
+
+  test('splitting inserts Next Up once and keeps its later customized position', () async {
+    final storage = await StorageService.getInstance();
+    final provider = HomeLayoutProvider(storage: storage, profileId: 'split-order');
+    addTearDown(provider.dispose);
+    final other = row('other');
+    final rows = buildHomeRows(hubs: [other], onDeck: [], pins: [], continueWatchingTitle: 'Continue',
+      pinnedTitle: 'Pins', splitContinueWatching: true, includeEmpty: true);
+    await provider.moveRow(rows.where((row) => row.id != homeNextUpId).toList(), homeContinueWatchingKey, 1);
+    await provider.setSplitContinueWatching(true);
+    expect(provider.layout.order.indexOf(homeNextUpKey), provider.layout.order.indexOf(homeContinueWatchingKey) + 1);
+    await provider.moveRow(rows, homeNextUpKey, -1);
+    final customized = provider.layout.order;
+    await provider.setSplitContinueWatching(false);
+    await provider.setGuideChoices(splitProgress: true);
+    expect(provider.layout.order, customized);
+    expect(storage.getHomeLayout('split-order').order, customized);
+    expect(storage.getHomeLayout('other-profile').order, isEmpty);
   });
 
   test('holiday shelves default hidden and can be enabled and persisted', () async {
@@ -107,6 +132,15 @@ void main() {
     final layout = HomeLayout();
     expect(layout.isHidden(row('Oh, the Horror!')), isTrue);
     expect(layout.isHidden(row('Recently Added in Horror')), isFalse);
+  });
+
+  test('Santa list promotions default to hidden but respect an explicit opt-in', () {
+    for (final title in ['Santa Nice List', "Santa's Nice List", 'Santa’s Naughty List']) {
+      final shelf = row(title);
+      expect(HomeLayout().isHidden(shelf), isTrue);
+      expect(HomeLayout(shown: [homeRowKey(shelf)]).isHidden(shelf), isFalse);
+    }
+    expect(HomeLayout().isHidden(row('Recently Added in Santa Fe')), isFalse);
   });
 
   test('rapid edits serialize without dropping pins, visibility, or row order', () async {

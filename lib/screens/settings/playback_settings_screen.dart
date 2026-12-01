@@ -222,6 +222,13 @@ class PlaybackSettingsScreen extends StatelessWidget {
         labelText: t.settings.minutesLabel,
         suffixText: t.settings.minutesShort,
       ),
+      if (PlatformDetector.isTV())
+        SettingSwitchTile(
+          pref: SettingsService.cinematicPauseScreen,
+          icon: Symbols.pause_circle_rounded,
+          title: t.settings.cinematicPauseScreen,
+          subtitle: t.settings.cinematicPauseScreenDescription,
+        ),
     ],
   );
 

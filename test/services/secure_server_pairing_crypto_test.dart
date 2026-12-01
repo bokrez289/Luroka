@@ -1,9 +1,27 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/services/secure_server_pairing_crypto.dart';
 
 void main() {
+  test('browser recovery agrees with the TV and sends one decryptable envelope', () async {
+    final id = ServerPairingKeyPair.newSessionId();
+    final secret = ServerPairingKeyPair.newSessionId();
+    final tv = await ServerPairingKeyPair.create(sessionId: id, isTv: true);
+    for (final locale in ['en', 'fr', 'zh-TW']) {
+      final run = await Process.run('node', ['server/secure_transfer/restore_browser_test.cjs', id, tv.publicKey, secret, locale]);
+      expect(run.exitCode, 0, reason: run.stderr as String);
+      final sent = jsonDecode(run.stdout as String) as Map;
+      final session = await tv.connect(sent['phone'] as String, invitationSecret: secret);
+      expect(sent['check'], session.checkCode);
+      final envelope = jsonEncode(sent['envelope']);
+      await expectLater(session.decrypt(envelope), throwsStateError);
+      expect(session.confirm(session.checkCode), isTrue);
+      expect(await session.decrypt(envelope), {'type': 'recovery', 'code': 'lrb1-${'A' * 43}'});
+      await expectLater(session.decrypt(envelope), throwsStateError);
+    }
+  });
   test('relay peer without the QR secret cannot create an accepted payload', () async {
     final id = ServerPairingKeyPair.newSessionId();
     final secret = ServerPairingKeyPair.newSessionId();

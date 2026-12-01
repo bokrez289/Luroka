@@ -289,6 +289,7 @@ void main() {
           body: MobileVideoControls(
             player: player,
             metadata: testMediaItem(title: 'A mobile movie'),
+            playbackMethodLabel: t.fileInfo.transcoding,
             chapters: const [],
             chaptersLoaded: true,
             seekTimeSmall: 10,
@@ -305,6 +306,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('mobile_player_pip')));
+    expect(find.textContaining(t.fileInfo.transcoding), findsOneWidget);
     expect(pip, isTrue);
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     expect(

@@ -45,6 +45,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$subtitleUpload$zh_Hant subtitleUpload = _Translations$subtitleUpload$zh_Hant._(_root);
 	@override late final _Translations$personSpotlight$zh_Hant personSpotlight = _Translations$personSpotlight$zh_Hant._(_root);
 	@override late final _Translations$detailExtras$zh_Hant detailExtras = _Translations$detailExtras$zh_Hant._(_root);
+	@override late final _Translations$favoriteAvailability$zh_Hant favoriteAvailability = _Translations$favoriteAvailability$zh_Hant._(_root);
 	@override late final _Translations$mobileUi$zh_Hant mobileUi = _Translations$mobileUi$zh_Hant._(_root);
 	@override late final _Translations$family$zh_Hant family = _Translations$family$zh_Hant._(_root);
 	@override late final _Translations$posterDetails$zh_Hant posterDetails = _Translations$posterDetails$zh_Hant._(_root);
@@ -228,6 +229,19 @@ class _Translations$detailExtras$zh_Hant extends Translations$detailExtras$zh {
 	@override String directedBy({required Object name}) => '更多 ${name} 導演';
 	@override String get previewUnavailable => '該預覽無法播放。您可以在其原始應用程式中打開它。';
 	@override String get openExternally => '打開原始視頻';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$zh_Hant extends Translations$favoriteAvailability$zh {
+	_Translations$favoriteAvailability$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '有 ${count} 個收藏的項目現已可觀看';
+	@override String get viewFavorites => '查看收藏';
+	@override String get available => '此收藏現已在所選媒體庫中可用。';
+	@override String newEpisodes({required Object count}) => '新上線的集數：${count}';
 }
 
 // Path: mobileUi
@@ -1027,6 +1041,24 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get cloudBackupNotFound => '找不到此代碼對應的雲端備份。請在原裝置完成第 3 步，並等待備份建立完成的確認。確認您使用的是為該備份儲存的代碼；備份也可能已過期或遭刪除。';
 	@override String get cloudBackupConnectionFailed => '無法連接備份服務。請檢查網際網路連線並重試。';
 	@override String get cloudBackupInvalidFormat => '無法讀取復原碼或備份格式。請檢查完整代碼並重試。';
+	@override String get cloudClockError => '備份到期時間與裝置時鐘不符。請檢查自動日期與時間，再試一次。';
+	@override String get cloudServiceResponseError => '備份服務回傳無效回應。請稍後再試。';
+	@override String get cloudCodeInvalid => '還原碼不完整或無效。請輸入完整代碼，包括 lrb1-。';
+	@override String get cloudContentsInvalid => '已找到備份，但此版本的 Luroka 無法讀取。';
+	@override String get recoveryQrPhoto => '選取已儲存的備份 QR 照片';
+	@override String get recoverySent => '代碼已傳送。請在電視上檢查備份。';
+	@override String get recoveryUseBrowser => '在此瀏覽器還原';
+	@override String get cloudReview => '檢查備份';
+	@override String get cloudIncludesConnections => '包含已儲存的連線。';
+	@override String get cloudEmptyTitle => '在空白安裝上還原';
+	@override String get cloudEmptyBody => '雲端備份無法與此裝置現有的設定檔或連線合併。請在空白安裝的歡迎畫面選擇「還原雲端備份」，然後輸入還原碼。';
+	@override String get cloudServiceBusy => '備份服務忙碌中。請稍候再試。';
+	@override String get cloudStepChoose => '步驟 1／3：選擇設定檔';
+	@override String get cloudStepUpload => '步驟 3／3：上傳備份';
+	@override String get cloudUploadUncertainTitle => '上傳狀態未知';
+	@override String get cloudUploadUncertain => '無法確認上傳，可能已完成。請保留還原碼，並從此畫面重試以檢查同一份備份。';
+	@override String get cloudUploadFailedTitle => '備份未上傳';
+	@override String get cloudUploadFailed => '備份未上傳。請檢查所選項目並再試一次。';
 	@override String get cloudBackupOpenFailed => '無法開啟備份。請檢查復原碼並重試。';
 	@override String get cloudBackupSelectProfiles => '選擇要包含的設定檔。備份會在上傳前加密，並保留 90 天。';
 	@override String get cloudBackupIncludeLogins => '包含已儲存的伺服器及整合服務登入資訊';
@@ -1331,6 +1363,8 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get rewindOnResume => '繼續播放時稍微倒轉';
 	@override String secondsUnit({required Object seconds}) => '${seconds} 秒';
 	@override String get defaultSleepTimer => '預設睡眠計時器';
+	@override String get cinematicPauseScreen => '影院風格暫停畫面';
+	@override String get cinematicPauseScreenDescription => '在電視上暫停後顯示影片詳情';
 	@override String minutesUnit({required Object minutes}) => '${minutes} 分鐘';
 	@override String get rememberTrackSelections => '記住每部影集或電影的音訊與字幕選擇';
 	@override String get rememberTrackSelectionsDescription => '記住每部影片的音軌與字幕選擇';
@@ -1926,6 +1960,7 @@ class _Translations$homeLayout$zh_Hant extends Translations$homeLayout$zh {
 	@override String get upcomingFavorites => '最愛';
 	@override String get upcomingWatched => '先前觀看過的作品';
 	@override String get upcomingBoth => '最愛與先前觀看過的作品';
+	@override String get upcomingWatchedFavorites => '有觀看進度的最愛';
 	@override String get upcomingAll => '所有影集';
 	@override String get upcomingOff => '關閉';
 	@override String airDate({required Object date}) => '播出日期：${date}';
@@ -2952,6 +2987,8 @@ class _Translations$logs$zh_Hant extends Translations$logs$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => '上次工作階段';
+	@override String get currentSession => '目前工作階段';
 	@override String get clearLogs => '清除日誌';
 	@override String get copyLogs => '複製日誌';
 	@override String get uploadLogs => '上傳日誌';
@@ -5104,6 +5141,10 @@ extension on TranslationsZhHant {
 			'detailExtras.directedBy' => ({required Object name}) => '更多 ${name} 導演',
 			'detailExtras.previewUnavailable' => '該預覽無法播放。您可以在其原始應用程式中打開它。',
 			'detailExtras.openExternally' => '打開原始視頻',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '有 ${count} 個收藏的項目現已可觀看',
+			'favoriteAvailability.viewFavorites' => '查看收藏',
+			'favoriteAvailability.available' => '此收藏現已在所選媒體庫中可用。',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => '新上線的集數：${count}',
 			'mobileUi.readMore' => '閱讀更多',
 			'mobileUi.readLess' => '顯示較少',
 			'mobileUi.playbackTools' => '播放選項',
@@ -5577,12 +5618,12 @@ extension on TranslationsZhHant {
 			'kids.avatarPanda' => '貓熊',
 			'kids.avatarOwl' => '貓頭鷹',
 			'kids.avatarBear' => '熊',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => '繼續冒險',
 			'kids.freshStories' => '新故事等待發現',
 			'kids.yourMovies' => '電影時的最愛',
 			'kids.yourShows' => '還有一集',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => '當您的伺服器具有允許年齡分類的遊戲時，新的冒險將會出現在此。',
 			'kids.title' => 'Luroka 兒童版',
 			'kids.addProfile' => '新增孩子個人資料',
@@ -5714,6 +5755,24 @@ extension on TranslationsZhHant {
 			'auth.cloudBackupNotFound' => '找不到此代碼對應的雲端備份。請在原裝置完成第 3 步，並等待備份建立完成的確認。確認您使用的是為該備份儲存的代碼；備份也可能已過期或遭刪除。',
 			'auth.cloudBackupConnectionFailed' => '無法連接備份服務。請檢查網際網路連線並重試。',
 			'auth.cloudBackupInvalidFormat' => '無法讀取復原碼或備份格式。請檢查完整代碼並重試。',
+			'auth.cloudClockError' => '備份到期時間與裝置時鐘不符。請檢查自動日期與時間，再試一次。',
+			'auth.cloudServiceResponseError' => '備份服務回傳無效回應。請稍後再試。',
+			'auth.cloudCodeInvalid' => '還原碼不完整或無效。請輸入完整代碼，包括 lrb1-。',
+			'auth.cloudContentsInvalid' => '已找到備份，但此版本的 Luroka 無法讀取。',
+			'auth.recoveryQrPhoto' => '選取已儲存的備份 QR 照片',
+			'auth.recoverySent' => '代碼已傳送。請在電視上檢查備份。',
+			'auth.recoveryUseBrowser' => '在此瀏覽器還原',
+			'auth.cloudReview' => '檢查備份',
+			'auth.cloudIncludesConnections' => '包含已儲存的連線。',
+			'auth.cloudEmptyTitle' => '在空白安裝上還原',
+			'auth.cloudEmptyBody' => '雲端備份無法與此裝置現有的設定檔或連線合併。請在空白安裝的歡迎畫面選擇「還原雲端備份」，然後輸入還原碼。',
+			'auth.cloudServiceBusy' => '備份服務忙碌中。請稍候再試。',
+			'auth.cloudStepChoose' => '步驟 1／3：選擇設定檔',
+			'auth.cloudStepUpload' => '步驟 3／3：上傳備份',
+			'auth.cloudUploadUncertainTitle' => '上傳狀態未知',
+			'auth.cloudUploadUncertain' => '無法確認上傳，可能已完成。請保留還原碼，並從此畫面重試以檢查同一份備份。',
+			'auth.cloudUploadFailedTitle' => '備份未上傳',
+			'auth.cloudUploadFailed' => '備份未上傳。請檢查所選項目並再試一次。',
 			'auth.cloudBackupOpenFailed' => '無法開啟備份。請檢查復原碼並重試。',
 			'auth.cloudBackupSelectProfiles' => '選擇要包含的設定檔。備份會在上傳前加密，並保留 90 天。',
 			'auth.cloudBackupIncludeLogins' => '包含已儲存的伺服器及整合服務登入資訊',
@@ -5983,6 +6042,8 @@ extension on TranslationsZhHant {
 			'settings.rewindOnResume' => '繼續播放時稍微倒轉',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} 秒',
 			'settings.defaultSleepTimer' => '預設睡眠計時器',
+			'settings.cinematicPauseScreen' => '影院風格暫停畫面',
+			'settings.cinematicPauseScreenDescription' => '在電視上暫停後顯示影片詳情',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} 分鐘',
 			'settings.rememberTrackSelections' => '記住每部影集或電影的音訊與字幕選擇',
 			'settings.rememberTrackSelectionsDescription' => '記住每部影片的音軌與字幕選擇',
@@ -6071,6 +6132,8 @@ extension on TranslationsZhHant {
 			'settings.introPatternDescription' => '用於比對章節標題中片頭標記的正規表示式',
 			'settings.creditsPattern' => '片尾標記模式',
 			'settings.creditsPatternDescription' => '用於比對章節標題中片尾標記的正規表示式',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => '無效的正規表示式',
 			'settings.regex' => '正規表示式',
 			'settings.downloads' => '下載',
@@ -6095,8 +6158,6 @@ extension on TranslationsZhHant {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discord 狀態整合（Rich Presence）',
 			'settings.discordRichPresenceDescription' => '在 Discord 上顯示您正在觀看的內容',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => '外部服務',
 			'settings.servicesDescription' => '連結 Trakt、MyAnimeList、Seerr 等服務',
 			'settings.manageLibrariesDescription' => '重新排序與隱藏媒體庫',
@@ -6456,6 +6517,7 @@ extension on TranslationsZhHant {
 			'homeLayout.upcomingFavorites' => '最愛',
 			'homeLayout.upcomingWatched' => '先前觀看過的作品',
 			'homeLayout.upcomingBoth' => '最愛與先前觀看過的作品',
+			'homeLayout.upcomingWatchedFavorites' => '有觀看進度的最愛',
 			'homeLayout.upcomingAll' => '所有影集',
 			'homeLayout.upcomingOff' => '關閉',
 			'homeLayout.airDate' => ({required Object date}) => '播出日期：${date}',
@@ -6584,6 +6646,8 @@ extension on TranslationsZhHant {
 			'fileInfo.lyrics' => '歌詞',
 			'fileInfo.file' => '檔案',
 			'fileInfo.attachments' => '附件',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => '傳輸方式',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '第 ${index} 個版本，共 ${count} 個',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '第 ${index} 個檔案，共 ${count} 個',
@@ -6609,8 +6673,6 @@ extension on TranslationsZhHant {
 			'fileInfo.pixelAspectRatio' => '像素寬高比',
 			'fileInfo.profile' => '規格檔（Profile）',
 			'fileInfo.level' => '等級',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => '位元深度',
 			'fileInfo.pixelFormat' => '像素格式',
 			'fileInfo.colorSpace' => '色彩空間',
@@ -7098,6 +7160,8 @@ extension on TranslationsZhHant {
 			'accountPreferences.subtitleModes.noneDescription' => '絕不自行開啟字幕。',
 			'accountPreferences.subtitleModes.defaultMode' => '遵循軌道旗標',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '使用每個字幕軌上儲存的預設與強制旗標。',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '一律啟用',
 			'accountPreferences.subtitleModes.alwaysDescription' => '只要有偏好語言的字幕軌就自動開啟。',
 			'accountPreferences.subtitleModes.onlyForced' => '僅強制字幕',
@@ -7123,8 +7187,6 @@ extension on TranslationsZhHant {
 			'accountPreferences.rewatchingInNextUp' => '在「接下來播放」中保留重看的影集',
 			'accountPreferences.rewatchingInNextUpDescription' => '看完一部影集後再次開始觀看時，「接下來播放」會追蹤重看的進度，而不是將該影集移除。',
 			'accountPreferences.watchedIndicator' => '已觀看指示',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => '從不',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => '電影與影集',
 			'accountPreferences.watchedIndicatorOptions.movies' => '僅電影',
@@ -7349,6 +7411,8 @@ extension on TranslationsZhHant {
 			'hubDetail.dateAdded' => '新增日期',
 			'hubDetail.rating' => '評分',
 			'hubDetail.noItemsFound' => '找不到項目',
+			'logs.previousSession' => '上次工作階段',
+			'logs.currentSession' => '目前工作階段',
 			'logs.clearLogs' => '清除日誌',
 			'logs.copyLogs' => '複製日誌',
 			'logs.uploadLogs' => '上傳日誌',
@@ -7610,6 +7674,8 @@ extension on TranslationsZhHant {
 			'liveTv.editRuleAction' => '編輯',
 			'liveTv.recordingRuleUpdated' => '錄製規則已更新',
 			'liveTv.guideReloadRequested' => '已要求更新節目表指南',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => '無法重新載入節目表指南',
 			'liveTv.rulesProcessRequested' => '已要求重新評估規則',
 			'liveTv.rulesProcessFailed' => '無法重新評估錄影規則',
@@ -7637,8 +7703,6 @@ extension on TranslationsZhHant {
 			'collections.deleted' => '已刪除收藏集',
 			'collections.deleteFailed' => '刪除收藏集失敗',
 			'collections.deleteFailedWithError' => ({required Object error}) => '刪除收藏集失敗：${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => '選擇收藏集',
 			'collections.collectionName' => '收藏集名稱',
 			'collections.enterCollectionName' => '輸入收藏集名稱',
@@ -8124,6 +8188,8 @@ extension on TranslationsZhHant {
 			'performanceOverlay.displayFps' => '螢幕 FPS',
 			'performanceOverlay.avSync' => '影音同步（A/V Sync）',
 			'performanceOverlay.dropped' => '丟格數（Dropped）',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU 數',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU 平均',
 			'performanceOverlay.dvSampleAverage' => 'DV 取樣平均',
@@ -8151,8 +8217,6 @@ extension on TranslationsZhHant {
 			'externalPlayer.useExternalPlayer' => '使用外部播放器',
 			'externalPlayer.useExternalPlayerDescription' => '在其他應用程式中開啟影片',
 			'externalPlayer.selectPlayer' => '選擇播放器',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => '自訂播放器',
 			'externalPlayer.systemDefault' => '系統預設',
 			'externalPlayer.addCustomPlayer' => '新增自訂播放器',

@@ -11,6 +11,7 @@ import '../../i18n/strings.g.dart';
 import '../../media/ids.dart';
 import '../../media/lyrics.dart';
 import '../../media/media_item.dart';
+import '../../media/media_playlist.dart';
 import '../../media/media_server_client.dart';
 import '../../models/companion_remote/remote_command.dart';
 import '../../mpv/models.dart';
@@ -463,7 +464,7 @@ class MusicPlaybackServiceImpl extends MusicPlaybackService with WidgetsBindingO
     // start track the list turns out not to contain.
     int? startIndex;
     if (startTrack != null) {
-      final index = tracks.indexWhere((t) => t.globalKey == startTrack.globalKey);
+      final index = playlistEntryIndex(tracks, startTrack);
       if (index >= 0) startIndex = index;
     }
     _queue.load(tracks, startIndex: startIndex, shuffle: shuffle);

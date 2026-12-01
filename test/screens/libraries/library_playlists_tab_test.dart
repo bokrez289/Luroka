@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:luroka/database/app_database.dart';
+import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/ids.dart';
 import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_kind.dart';
@@ -75,6 +76,7 @@ void main() {
     );
 
     expect(find.byType(SliverGrid), findsOneWidget);
+    expect(find.text(t.playlists.create), findsOneWidget);
     final cards = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard)).toList();
     expect(cards, isNotEmpty);
     expect(cards.length, lessThan(_PlaylistHarness.totalPlaylists));
@@ -122,6 +124,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.requestStarts, contains(200));
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pumpAndSettle();
     final pagedCards = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard)).toList();
     expect(pagedCards.length, lessThan(_PlaylistHarness.totalPlaylists));
     expect(

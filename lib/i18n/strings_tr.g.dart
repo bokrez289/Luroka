@@ -44,6 +44,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$tr subtitleUpload = _Translations$subtitleUpload$tr._(_root);
 	@override late final _Translations$personSpotlight$tr personSpotlight = _Translations$personSpotlight$tr._(_root);
 	@override late final _Translations$detailExtras$tr detailExtras = _Translations$detailExtras$tr._(_root);
+	@override late final _Translations$favoriteAvailability$tr favoriteAvailability = _Translations$favoriteAvailability$tr._(_root);
 	@override late final _Translations$mobileUi$tr mobileUi = _Translations$mobileUi$tr._(_root);
 	@override late final _Translations$family$tr family = _Translations$family$tr._(_root);
 	@override late final _Translations$posterDetails$tr posterDetails = _Translations$posterDetails$tr._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$tr extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Daha fazlası ${name} tarafından yönetildi';
 	@override String get previewUnavailable => 'Bu önizleme oynatılamadı. Bunun yerine orijinal uygulamasında açabilirsiniz.';
 	@override String get openExternally => 'Orijinal videoyu aç';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$tr extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '${count} favori artık kullanılabilir';
+	@override String get viewFavorites => 'Favorileri görüntüle';
+	@override String get available => 'Bu favori artık seçili kütüphanelerinizde mevcut.';
+	@override String newEpisodes({required Object count}) => 'Yeni kullanılabilir bölümler: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$tr extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Bu kod için bulut yedeği bulunamadı. İlk cihazda 3. adımı tamamlayın ve yedeğin oluşturulduğuna dair onayı bekleyin. O yedek için kaydedilen kodu kullandığınızı kontrol edin; yedeğin süresi dolmuş veya silinmiş de olabilir.';
 	@override String get cloudBackupConnectionFailed => 'Yedekleme hizmetine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
 	@override String get cloudBackupInvalidFormat => 'Kurtarma kodu veya yedek biçimi okunamadı. Kodun tamamını kontrol edip tekrar deneyin.';
+	@override String get cloudClockError => 'Yedek süresi cihazın saatiyle uyuşmuyor. Otomatik tarih ve saati kontrol edip tekrar deneyin.';
+	@override String get cloudServiceResponseError => 'Yedekleme hizmeti geçersiz yanıt verdi. Daha sonra tekrar deneyin.';
+	@override String get cloudCodeInvalid => 'Kurtarma kodu eksik veya geçersiz. lrb1- dahil kodun tamamını girin.';
+	@override String get cloudContentsInvalid => 'Yedek bulundu ancak bu Luroka sürümü okuyamıyor.';
+	@override String get recoveryQrPhoto => 'Kaydedilmiş yedek QR fotoğrafını seç';
+	@override String get recoverySent => 'Kod gönderildi. Yedeği TV\'de inceleyin.';
+	@override String get recoveryUseBrowser => 'Bu tarayıcıda geri yükle';
+	@override String get cloudReview => 'Yedeği incele';
+	@override String get cloudIncludesConnections => 'Kaydedilmiş bağlantıları içerir.';
+	@override String get cloudEmptyTitle => 'Boş kuruluma geri yükle';
+	@override String get cloudEmptyBody => 'Bulut yedekleri mevcut profiller veya bağlantılarla birleştirilemez. Boş bir kurulumda karşılama ekranından bulut yedeğini geri yüklemeyi seçin ve kurtarma kodunuzu girin.';
+	@override String get cloudServiceBusy => 'Yedekleme hizmeti meşgul. Biraz bekleyip tekrar deneyin.';
+	@override String get cloudStepChoose => 'Adım 1/3: Profilleri seçin';
+	@override String get cloudStepUpload => 'Adım 3/3: Yedeği yükleyin';
+	@override String get cloudUploadUncertainTitle => 'Yükleme durumu bilinmiyor';
+	@override String get cloudUploadUncertain => 'Yükleme doğrulanamadı; tamamlanmış olabilir. Kurtarma kodunuzu saklayın ve aynı yedeği kontrol etmek için bu ekrandan yeniden deneyin.';
+	@override String get cloudUploadFailedTitle => 'Yedek yüklenmedi';
+	@override String get cloudUploadFailed => 'Yedek yüklenmedi. Seçimi kontrol edip tekrar deneyin.';
 	@override String get cloudBackupOpenFailed => 'Yedek açılamadı. Kurtarma kodunuzu kontrol edip tekrar deneyin.';
 	@override String get cloudBackupSelectProfiles => 'Dahil edilecek profilleri seçin. Yedek yüklenmeden önce şifrelenir ve 90 gün boyunca kullanılabilir.';
 	@override String get cloudBackupIncludeLogins => 'Kayıtlı sunucu ve entegrasyon girişlerini dahil et';
@@ -1330,6 +1362,8 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get rewindOnResume => 'Devam Ederken Geri Sar';
 	@override String secondsUnit({required Object seconds}) => '${seconds} saniye';
 	@override String get defaultSleepTimer => 'Varsayılan Uyku Zamanlayıcısı';
+	@override String get cinematicPauseScreen => 'Sinematik duraklatma ekranı';
+	@override String get cinematicPauseScreenDescription => 'TV’de duraklattıktan sonra başlık ayrıntılarını göster';
 	@override String minutesUnit({required Object minutes}) => '${minutes} dakika';
 	@override String get rememberTrackSelections => 'Dizi/film başına ses/altyazı seçimlerini hatırla';
 	@override String get rememberTrackSelectionsDescription => 'İçerik başına ses ve altyazı tercihlerini hatırla';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$tr extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Favoriler';
 	@override String get upcomingWatched => 'Daha önce izlenenler';
 	@override String get upcomingBoth => 'Favoriler ve daha önce izlenenler';
+	@override String get upcomingWatchedFavorites => 'İzleme ilerlemesi olan favoriler';
 	@override String get upcomingAll => 'Tüm diziler';
 	@override String get upcomingOff => 'Kapalı';
 	@override String airDate({required Object date}) => 'Yayın tarihi: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$tr extends Translations$logs$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Önceki oturum';
+	@override String get currentSession => 'Geçerli oturum';
 	@override String get clearLogs => 'Günlükleri Temizle';
 	@override String get copyLogs => 'Günlükleri Kopyala';
 	@override String get uploadLogs => 'Günlükleri Yükle';
@@ -5103,6 +5140,10 @@ extension on TranslationsTr {
 			'detailExtras.directedBy' => ({required Object name}) => 'Daha fazlası ${name} tarafından yönetildi',
 			'detailExtras.previewUnavailable' => 'Bu önizleme oynatılamadı. Bunun yerine orijinal uygulamasında açabilirsiniz.',
 			'detailExtras.openExternally' => 'Orijinal videoyu aç',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favori artık kullanılabilir',
+			'favoriteAvailability.viewFavorites' => 'Favorileri görüntüle',
+			'favoriteAvailability.available' => 'Bu favori artık seçili kütüphanelerinizde mevcut.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Yeni kullanılabilir bölümler: ${count}',
 			'mobileUi.readMore' => 'Devamını oku',
 			'mobileUi.readLess' => 'Daha az göster',
 			'mobileUi.playbackTools' => 'Oynatma seçenekleri',
@@ -5576,12 +5617,12 @@ extension on TranslationsTr {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Baykuş',
 			'kids.avatarBear' => 'Ayı',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Maceraya devam edin',
 			'kids.freshStories' => 'Keşfedilecek yeni hikayeler',
 			'kids.yourMovies' => 'Film zamanının favorileri',
 			'kids.yourShows' => 'Bir bölüm daha',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Sunucunuzda izin verilen yaş sınıflandırmasına sahip oyunlar bulunduğunda burada yeni maceralar görünecektir.',
 			'kids.title' => 'Çocuklar için Luroka',
 			'kids.addProfile' => 'Çocuk profili ekle',
@@ -5713,6 +5754,24 @@ extension on TranslationsTr {
 			'auth.cloudBackupNotFound' => 'Bu kod için bulut yedeği bulunamadı. İlk cihazda 3. adımı tamamlayın ve yedeğin oluşturulduğuna dair onayı bekleyin. O yedek için kaydedilen kodu kullandığınızı kontrol edin; yedeğin süresi dolmuş veya silinmiş de olabilir.',
 			'auth.cloudBackupConnectionFailed' => 'Yedekleme hizmetine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.',
 			'auth.cloudBackupInvalidFormat' => 'Kurtarma kodu veya yedek biçimi okunamadı. Kodun tamamını kontrol edip tekrar deneyin.',
+			'auth.cloudClockError' => 'Yedek süresi cihazın saatiyle uyuşmuyor. Otomatik tarih ve saati kontrol edip tekrar deneyin.',
+			'auth.cloudServiceResponseError' => 'Yedekleme hizmeti geçersiz yanıt verdi. Daha sonra tekrar deneyin.',
+			'auth.cloudCodeInvalid' => 'Kurtarma kodu eksik veya geçersiz. lrb1- dahil kodun tamamını girin.',
+			'auth.cloudContentsInvalid' => 'Yedek bulundu ancak bu Luroka sürümü okuyamıyor.',
+			'auth.recoveryQrPhoto' => 'Kaydedilmiş yedek QR fotoğrafını seç',
+			'auth.recoverySent' => 'Kod gönderildi. Yedeği TV\'de inceleyin.',
+			'auth.recoveryUseBrowser' => 'Bu tarayıcıda geri yükle',
+			'auth.cloudReview' => 'Yedeği incele',
+			'auth.cloudIncludesConnections' => 'Kaydedilmiş bağlantıları içerir.',
+			'auth.cloudEmptyTitle' => 'Boş kuruluma geri yükle',
+			'auth.cloudEmptyBody' => 'Bulut yedekleri mevcut profiller veya bağlantılarla birleştirilemez. Boş bir kurulumda karşılama ekranından bulut yedeğini geri yüklemeyi seçin ve kurtarma kodunuzu girin.',
+			'auth.cloudServiceBusy' => 'Yedekleme hizmeti meşgul. Biraz bekleyip tekrar deneyin.',
+			'auth.cloudStepChoose' => 'Adım 1/3: Profilleri seçin',
+			'auth.cloudStepUpload' => 'Adım 3/3: Yedeği yükleyin',
+			'auth.cloudUploadUncertainTitle' => 'Yükleme durumu bilinmiyor',
+			'auth.cloudUploadUncertain' => 'Yükleme doğrulanamadı; tamamlanmış olabilir. Kurtarma kodunuzu saklayın ve aynı yedeği kontrol etmek için bu ekrandan yeniden deneyin.',
+			'auth.cloudUploadFailedTitle' => 'Yedek yüklenmedi',
+			'auth.cloudUploadFailed' => 'Yedek yüklenmedi. Seçimi kontrol edip tekrar deneyin.',
 			'auth.cloudBackupOpenFailed' => 'Yedek açılamadı. Kurtarma kodunuzu kontrol edip tekrar deneyin.',
 			'auth.cloudBackupSelectProfiles' => 'Dahil edilecek profilleri seçin. Yedek yüklenmeden önce şifrelenir ve 90 gün boyunca kullanılabilir.',
 			'auth.cloudBackupIncludeLogins' => 'Kayıtlı sunucu ve entegrasyon girişlerini dahil et',
@@ -5982,6 +6041,8 @@ extension on TranslationsTr {
 			'settings.rewindOnResume' => 'Devam Ederken Geri Sar',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} saniye',
 			'settings.defaultSleepTimer' => 'Varsayılan Uyku Zamanlayıcısı',
+			'settings.cinematicPauseScreen' => 'Sinematik duraklatma ekranı',
+			'settings.cinematicPauseScreenDescription' => 'TV’de duraklattıktan sonra başlık ayrıntılarını göster',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} dakika',
 			'settings.rememberTrackSelections' => 'Dizi/film başına ses/altyazı seçimlerini hatırla',
 			'settings.rememberTrackSelectionsDescription' => 'İçerik başına ses ve altyazı tercihlerini hatırla',
@@ -6070,6 +6131,8 @@ extension on TranslationsTr {
 			'settings.introPatternDescription' => 'Kısım başlıklarındaki jenerik işaretçilerini eşleştirmek için Regex kalıbı',
 			'settings.creditsPattern' => 'Emeği Geçenler İşaretçi Kalıbı',
 			'settings.creditsPatternDescription' => 'Kısım başlıklarındaki emeği geçenler işaretçilerini eşleştirmek için Regex kalıbı',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Geçersiz düzenli ifade (Regex)',
 			'settings.regex' => 'Düzenli ifade (Regex)',
 			'settings.downloads' => 'İndirmeler',
@@ -6094,8 +6157,6 @@ extension on TranslationsTr {
 			'settings.maxVolumePercent' => ({required Object percent}) => '%${percent}',
 			'settings.discordRichPresence' => 'Discord zengin durum bilgisi',
 			'settings.discordRichPresenceDescription' => 'Discord\'da ne izlediğinizi gösterin',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Servisler',
 			'settings.servicesDescription' => 'Trakt, MyAnimeList, Seerr ve daha fazlasını bağlayın',
 			'settings.manageLibrariesDescription' => 'Kitaplıkları yeniden sıralayın ve gizleyin',
@@ -6455,6 +6516,7 @@ extension on TranslationsTr {
 			'homeLayout.upcomingFavorites' => 'Favoriler',
 			'homeLayout.upcomingWatched' => 'Daha önce izlenenler',
 			'homeLayout.upcomingBoth' => 'Favoriler ve daha önce izlenenler',
+			'homeLayout.upcomingWatchedFavorites' => 'İzleme ilerlemesi olan favoriler',
 			'homeLayout.upcomingAll' => 'Tüm diziler',
 			'homeLayout.upcomingOff' => 'Kapalı',
 			'homeLayout.airDate' => ({required Object date}) => 'Yayın tarihi: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsTr {
 			'fileInfo.lyrics' => 'Şarkı Sözleri',
 			'fileInfo.file' => 'Dosya',
 			'fileInfo.attachments' => 'Ekler',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Teslimat',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Sürüm ${index} / ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Dosya ${index} / ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsTr {
 			'fileInfo.pixelAspectRatio' => 'Piksel En Boy Oranı',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Seviye',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bit Derinliği',
 			'fileInfo.pixelFormat' => 'Piksel Biçimi',
 			'fileInfo.colorSpace' => 'Renk Alanı',
@@ -7097,6 +7159,8 @@ extension on TranslationsTr {
 			'accountPreferences.subtitleModes.noneDescription' => 'Altyazıları kendiliğinden asla açma.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Parça bayraklarını izle',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Her altyazı parçasında saklanan varsayılan ve zorunlu bayrakları kullan.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Her zaman açık',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Bir altyazı parçası varsa, tercih edilen dilde her zaman aç.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Yalnızca zorunlu altyazılar',
@@ -7122,8 +7186,6 @@ extension on TranslationsTr {
 			'accountPreferences.rewatchingInNextUp' => 'Tekrar izlenen dizileri Sıradaki\'de tut',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Bir diziyi bitirip tekrar başlattığınızda, Sıradaki diziyi bırakmak yerine tekrar izlemeyi takip eder.',
 			'accountPreferences.watchedIndicator' => 'İzlenme göstergeleri',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Asla',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Filmler ve TV dizileri',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Yalnızca filmler',
@@ -7348,6 +7410,8 @@ extension on TranslationsTr {
 			'hubDetail.dateAdded' => 'Ekleme Tarihi',
 			'hubDetail.rating' => 'Puan',
 			'hubDetail.noItemsFound' => 'Öge bulunamadı',
+			'logs.previousSession' => 'Önceki oturum',
+			'logs.currentSession' => 'Geçerli oturum',
 			'logs.clearLogs' => 'Günlükleri Temizle',
 			'logs.copyLogs' => 'Günlükleri Kopyala',
 			'logs.uploadLogs' => 'Günlükleri Yükle',
@@ -7609,6 +7673,8 @@ extension on TranslationsTr {
 			'liveTv.editRuleAction' => 'Düzenle',
 			'liveTv.recordingRuleUpdated' => 'Kayıt kuralı güncellendi',
 			'liveTv.guideReloadRequested' => 'Rehber yenilemesi istendi',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Rehber yenilenemedi',
 			'liveTv.rulesProcessRequested' => 'Kuralın yeniden değerlendirilmesi istendi',
 			'liveTv.rulesProcessFailed' => 'Kayıt kuralları yeniden değerlendirilemedi',
@@ -7636,8 +7702,6 @@ extension on TranslationsTr {
 			'collections.deleted' => 'Koleksiyon silindi',
 			'collections.deleteFailed' => 'Koleksiyon silinemedi',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Koleksiyon silinemedi: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Koleksiyon Seç',
 			'collections.collectionName' => 'Koleksiyon Adı',
 			'collections.enterCollectionName' => 'Koleksiyon adını girin',
@@ -8123,6 +8187,8 @@ extension on TranslationsTr {
 			'performanceOverlay.displayFps' => 'Ekran FPS',
 			'performanceOverlay.avSync' => 'A/V Eşitleme',
 			'performanceOverlay.dropped' => 'Kare Kaybı',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU\'ları',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Ort.',
 			'performanceOverlay.dvSampleAverage' => 'DV Örnek Ort.',
@@ -8150,8 +8216,6 @@ extension on TranslationsTr {
 			'externalPlayer.useExternalPlayer' => 'Harici Oynatıcı Kullan',
 			'externalPlayer.useExternalPlayerDescription' => 'Videoları başka bir uygulamada açın',
 			'externalPlayer.selectPlayer' => 'Oynatıcı Seç',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Özel Oynatıcılar',
 			'externalPlayer.systemDefault' => 'Sistem Varsayılanı',
 			'externalPlayer.addCustomPlayer' => 'Özel Oynatıcı Ekle',

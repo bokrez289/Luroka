@@ -14,6 +14,7 @@ import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_hub.dart';
 import 'package:luroka/media/home_layout.dart';
+import 'package:luroka/media/home_catalog_rows.dart';
 import 'package:luroka/media/home_progress.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
@@ -33,6 +34,7 @@ import 'package:luroka/screens/profile/profile_switch_screen.dart';
 import 'package:luroka/screens/settings/home_layout_screen.dart';
 import 'package:luroka/providers/companion_remote_provider.dart';
 import 'package:luroka/providers/discover_provider.dart';
+import 'package:luroka/providers/catalog_sources_provider.dart';
 import 'package:luroka/providers/hidden_libraries_provider.dart';
 import 'package:luroka/providers/home_layout_provider.dart';
 import 'package:luroka/providers/home_favorites_snapshot.dart';
@@ -46,6 +48,8 @@ import 'package:luroka/screens/settings/screen_time_screen.dart';
 import 'package:luroka/services/multi_server_manager.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/services/storage_service.dart';
+import 'package:luroka/services/catalog/catalog_source.dart';
+import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
@@ -104,6 +108,66 @@ void main() {
     await tester.pump();
     expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows, isEmpty);
     expect(find.byKey(const ValueKey('home_live_details')), findsNothing);
+  });
+
+  testWidgets('catalog loads follow profile identity, visibility, binding and logout', (tester) async {
+    final profile = Profile.local(id: 'custom-profile', displayName: 'A', createdAt: DateTime(2020));
+    final other = Profile.local(id: 'other', displayName: 'B', createdAt: DateTime(2020));
+    final source = _GatedCatalogSource();
+    final sources = _HomeCatalogSources(source);
+    addTearDown(sources.dispose);
+    late ActiveProfileProvider active;
+    final layout = (await _pumpDiscoverShell(tester, isTv: true, customize: true,
+        profiles: [profile, other], activeProfileId: profile.id, catalogSources: sources,
+        onActiveProfile: (value) => active = value))!;
+    final key = homeRowKey(homeCatalogChoices(source).firstWhere((row) => row.id == 'home.catalog:trendingMovies'));
+    await tester.runAsync(() => layout.setHidden(key, false));
+    await tester.pump();
+    expect(source.pending.length, 1);
+
+    // A new identity request invalidates the old response even before listeners
+    // are notified of the committed identity.
+    final request = active.beginIdentityMutationRequest();
+    source.complete(0, 'Stale');
+    await tester.pump();
+    expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows, isEmpty);
+    active.finishIdentityMutationRequest(request);
+    active.notifyListeners();
+    await tester.pump();
+    expect(source.pending.length, 2);
+    source.complete(1, 'Current');
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows.single.items.single.title, 'Current');
+
+    active.markBindingStarted();
+    await tester.pump();
+    expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows, isEmpty);
+    active.markBindingFinished(success: true);
+    await tester.pump();
+    expect(source.pending.length, 3);
+    await tester.runAsync(() => layout.setHidden(key, true));
+    await tester.pump();
+    source.complete(2, 'Hidden stale');
+    await tester.pump();
+    expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows, isEmpty);
+    await tester.runAsync(() => layout.setHidden(key, false));
+    await tester.pump();
+    expect(source.pending.length, 4);
+
+    await tester.runAsync(() => active.activate(other));
+    await tester.pump();
+    source.complete(3, 'Other stale');
+    await tester.pump();
+    expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows, isEmpty);
+    await tester.runAsync(() => active.activate(profile));
+    await tester.pump();
+    expect(source.pending.length, 5);
+    await tester.runAsync(active.clearActiveProfile);
+    await tester.pump();
+    source.complete(4, 'Logout stale');
+    await tester.pump();
+    expect(tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows, isEmpty);
   });
 
   testWidgets('phone Home shows a room shortcut beside the profile while in a session', (tester) async {
@@ -1087,6 +1151,8 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   HomeTasteProvider? homeTaste,
   WatchStateStore? watchState,
   _FakeMediaServerClient? fakeClient,
+  CatalogSourcesProvider? catalogSources,
+  void Function(ActiveProfileProvider)? onActiveProfile,
 }) async {
   TvDetectionService.debugSetAppleTVOverride(isTv);
   await SettingsService.getInstance();
@@ -1133,6 +1199,7 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   );
 
   if (profiles.isNotEmpty) await activeProfileProvider.initialize();
+  onActiveProfile?.call(activeProfileProvider);
 
   addTearDown(() async {
     discoverProvider.dispose();
@@ -1158,6 +1225,7 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
           ChangeNotifierProvider<CompanionRemoteProvider>.value(value: companionRemoteProvider),
           ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfileProvider),
           ChangeNotifierProvider<DiscoverProvider>.value(value: discoverProvider),
+          if (catalogSources != null) ChangeNotifierProvider<CatalogSourcesProvider>.value(value: catalogSources),
           if (layout != null) ChangeNotifierProvider<HomeLayoutProvider>.value(value: layout),
           if (homeSnapshot != null) ChangeNotifierProvider<HomeFavoritesSnapshot>.value(value: homeSnapshot),
           if (homeTaste != null) ChangeNotifierProvider<HomeTasteProvider>.value(value: homeTaste),
@@ -1186,6 +1254,32 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
   return layout;
+}
+
+class _HomeCatalogSources extends CatalogSourcesProvider {
+  _HomeCatalogSources(this.source);
+  final CatalogSource source;
+  @override
+  CatalogSource? get discoverySource => source;
+}
+
+class _GatedCatalogSource implements CatalogSource {
+  final pending = <Completer<CatalogPage>>[];
+  @override
+  CatalogSourceId get id => CatalogSourceId.tmdb;
+  @override
+  List<CatalogRowId> get supportedRows => [CatalogRowId.trendingMovies];
+  @override
+  Future<CatalogPage> fetchRow(CatalogRowId row, {int page = 1, int limit = 25}) {
+    final result = Completer<CatalogPage>();
+    pending.add(result);
+    return result.future;
+  }
+  void complete(int index, String title) => pending[index].complete(CatalogPage(items: [
+    CatalogItem(source: id, kind: MediaKind.movie, title: title, ids: const CatalogItemIds(tmdb: 1)),
+  ]));
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeMediaServerClient implements MediaServerClient {

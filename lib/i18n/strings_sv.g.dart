@@ -44,6 +44,7 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$sv subtitleUpload = _Translations$subtitleUpload$sv._(_root);
 	@override late final _Translations$personSpotlight$sv personSpotlight = _Translations$personSpotlight$sv._(_root);
 	@override late final _Translations$detailExtras$sv detailExtras = _Translations$detailExtras$sv._(_root);
+	@override late final _Translations$favoriteAvailability$sv favoriteAvailability = _Translations$favoriteAvailability$sv._(_root);
 	@override late final _Translations$mobileUi$sv mobileUi = _Translations$mobileUi$sv._(_root);
 	@override late final _Translations$family$sv family = _Translations$family$sv._(_root);
 	@override late final _Translations$posterDetails$sv posterDetails = _Translations$posterDetails$sv._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$sv extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Mer regisserad av ${name}';
 	@override String get previewUnavailable => 'Den här förhandsvisningen kunde inte spelas upp. Du kan öppna den i dess ursprungliga app istället.';
 	@override String get openExternally => 'Öppna originalvideon';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$sv extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$sv._(TranslationsSv root) : this._root = root, super.internal(root);
+
+	final TranslationsSv _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '${count} favoriter är nu tillgängliga';
+	@override String get viewFavorites => 'Visa favoriter';
+	@override String get available => 'Den här favoriten finns nu i dina valda bibliotek.';
+	@override String newEpisodes({required Object count}) => 'Nya tillgängliga avsnitt: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$sv extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Ingen molnsäkerhetskopia hittades för den här koden. Slutför steg 3 på den ursprungliga enheten och vänta på bekräftelsen att kopian har skapats. Kontrollera att du använder koden som sparades för kopian; den kan också ha gått ut eller raderats.';
 	@override String get cloudBackupConnectionFailed => 'Det gick inte att ansluta till säkerhetskopieringstjänsten. Kontrollera internetanslutningen och försök igen.';
 	@override String get cloudBackupInvalidFormat => 'Återställningskoden eller säkerhetskopians format kunde inte läsas. Kontrollera hela koden och försök igen.';
+	@override String get cloudClockError => 'Utgångstiden stämmer inte med enhetens klocka. Kontrollera automatiskt datum och tid och försök igen.';
+	@override String get cloudServiceResponseError => 'Backuptjänsten gav ett ogiltigt svar. Försök igen senare.';
+	@override String get cloudCodeInvalid => 'Återställningskoden är ofullständig eller ogiltig. Ange hela koden inklusive lrb1-.';
+	@override String get cloudContentsInvalid => 'Backupen hittades, men den här versionen av Luroka kan inte läsa den.';
+	@override String get recoveryQrPhoto => 'Välj ett sparat foto av backupens QR-kod';
+	@override String get recoverySent => 'Koden har skickats. Granska backupen på tv:n.';
+	@override String get recoveryUseBrowser => 'Återställ i webbläsaren';
+	@override String get cloudReview => 'Granska backup';
+	@override String get cloudIncludesConnections => 'Innehåller sparade anslutningar.';
+	@override String get cloudEmptyTitle => 'Återställ på en tom installation';
+	@override String get cloudEmptyBody => 'Molnbackup kan inte slås ihop med befintliga profiler eller anslutningar. Välj ”Återställ molnbackup” på välkomstskärmen i en tom installation och ange återställningskoden.';
+	@override String get cloudServiceBusy => 'Backuptjänsten är upptagen. Vänta en stund och försök igen.';
+	@override String get cloudStepChoose => 'Steg 1 av 3: Välj profiler';
+	@override String get cloudStepUpload => 'Steg 3 av 3: Ladda upp backup';
+	@override String get cloudUploadUncertainTitle => 'Uppladdningsstatus okänd';
+	@override String get cloudUploadUncertain => 'Uppladdningen kunde inte bekräftas men kan ha slutförts. Spara återställningskoden och försök igen från den här skärmen för att kontrollera samma backup.';
+	@override String get cloudUploadFailedTitle => 'Backupen laddades inte upp';
+	@override String get cloudUploadFailed => 'Backupen laddades inte upp. Kontrollera valet och försök igen.';
 	@override String get cloudBackupOpenFailed => 'Säkerhetskopian kunde inte öppnas. Kontrollera återställningskoden och försök igen.';
 	@override String get cloudBackupSelectProfiles => 'Välj vilka profiler som ska ingå. Säkerhetskopian krypteras före uppladdning och är tillgänglig i 90 dagar.';
 	@override String get cloudBackupIncludeLogins => 'Inkludera sparade server- och integrationsinloggningar';
@@ -1330,6 +1362,8 @@ class _Translations$settings$sv extends Translations$settings$en {
 	@override String get rewindOnResume => 'Spola tillbaka vid återupptagning';
 	@override String secondsUnit({required Object seconds}) => '${seconds} sekunder';
 	@override String get defaultSleepTimer => 'Förvald insomningstimer';
+	@override String get cinematicPauseScreen => 'Filmisk pausskärm';
+	@override String get cinematicPauseScreenDescription => 'Visa titelinformation efter paus på tv';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minuter';
 	@override String get rememberTrackSelections => 'Kom ihåg spårval per serie/film';
 	@override String get rememberTrackSelectionsDescription => 'Kom ihåg ljud- och undertextval per titel';
@@ -1927,6 +1961,7 @@ class _Translations$homeLayout$sv extends Translations$homeLayout$en {
 	@override String get upcomingWatched => 'Tittat på tidigare';
 	@override String get upcomingAll => 'Alla program';
 	@override String get upcomingBoth => 'Favoriter och tidigare visade';
+	@override String get upcomingWatchedFavorites => 'Favoriter med tittarhistorik';
 	@override String get upcomingHint => 'Kommande sändningsdatum kontrolleras endast i bakgrunden när den här raden är aktiverad. Resultaten är begränsade och kanske inte är tillgängliga på din server ännu.';
 	@override String airDate({required Object date}) => 'Sändningsdatum: ${date}';
 }
@@ -2951,6 +2986,8 @@ class _Translations$logs$sv extends Translations$logs$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Föregående session';
+	@override String get currentSession => 'Aktuell session';
 	@override String get clearLogs => 'Rensa loggar';
 	@override String get copyLogs => 'Kopiera loggar';
 	@override String get uploadLogs => 'Ladda upp loggar';
@@ -5103,6 +5140,10 @@ extension on TranslationsSv {
 			'detailExtras.directedBy' => ({required Object name}) => 'Mer regisserad av ${name}',
 			'detailExtras.previewUnavailable' => 'Den här förhandsvisningen kunde inte spelas upp. Du kan öppna den i dess ursprungliga app istället.',
 			'detailExtras.openExternally' => 'Öppna originalvideon',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favoriter är nu tillgängliga',
+			'favoriteAvailability.viewFavorites' => 'Visa favoriter',
+			'favoriteAvailability.available' => 'Den här favoriten finns nu i dina valda bibliotek.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Nya tillgängliga avsnitt: ${count}',
 			'mobileUi.readMore' => 'Läs mer',
 			'mobileUi.readLess' => 'Visa mindre',
 			'mobileUi.playbackTools' => 'Uppspelningsalternativ',
@@ -5576,12 +5617,12 @@ extension on TranslationsSv {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Uggla',
 			'kids.avatarBear' => 'Björn',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Fortsätt äventyret',
 			'kids.freshStories' => 'Nya berättelser att upptäcka',
 			'kids.yourMovies' => 'Favoriter vid filmtid',
 			'kids.yourShows' => 'Ännu ett avsnitt',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Nya äventyr kommer att dyka upp här när din server har titlar med en tillåten åldersklassificering.',
 			'kids.title' => 'Luroka för barn',
 			'kids.addProfile' => 'Lägg till barnprofil',
@@ -5713,6 +5754,24 @@ extension on TranslationsSv {
 			'auth.cloudBackupNotFound' => 'Ingen molnsäkerhetskopia hittades för den här koden. Slutför steg 3 på den ursprungliga enheten och vänta på bekräftelsen att kopian har skapats. Kontrollera att du använder koden som sparades för kopian; den kan också ha gått ut eller raderats.',
 			'auth.cloudBackupConnectionFailed' => 'Det gick inte att ansluta till säkerhetskopieringstjänsten. Kontrollera internetanslutningen och försök igen.',
 			'auth.cloudBackupInvalidFormat' => 'Återställningskoden eller säkerhetskopians format kunde inte läsas. Kontrollera hela koden och försök igen.',
+			'auth.cloudClockError' => 'Utgångstiden stämmer inte med enhetens klocka. Kontrollera automatiskt datum och tid och försök igen.',
+			'auth.cloudServiceResponseError' => 'Backuptjänsten gav ett ogiltigt svar. Försök igen senare.',
+			'auth.cloudCodeInvalid' => 'Återställningskoden är ofullständig eller ogiltig. Ange hela koden inklusive lrb1-.',
+			'auth.cloudContentsInvalid' => 'Backupen hittades, men den här versionen av Luroka kan inte läsa den.',
+			'auth.recoveryQrPhoto' => 'Välj ett sparat foto av backupens QR-kod',
+			'auth.recoverySent' => 'Koden har skickats. Granska backupen på tv:n.',
+			'auth.recoveryUseBrowser' => 'Återställ i webbläsaren',
+			'auth.cloudReview' => 'Granska backup',
+			'auth.cloudIncludesConnections' => 'Innehåller sparade anslutningar.',
+			'auth.cloudEmptyTitle' => 'Återställ på en tom installation',
+			'auth.cloudEmptyBody' => 'Molnbackup kan inte slås ihop med befintliga profiler eller anslutningar. Välj ”Återställ molnbackup” på välkomstskärmen i en tom installation och ange återställningskoden.',
+			'auth.cloudServiceBusy' => 'Backuptjänsten är upptagen. Vänta en stund och försök igen.',
+			'auth.cloudStepChoose' => 'Steg 1 av 3: Välj profiler',
+			'auth.cloudStepUpload' => 'Steg 3 av 3: Ladda upp backup',
+			'auth.cloudUploadUncertainTitle' => 'Uppladdningsstatus okänd',
+			'auth.cloudUploadUncertain' => 'Uppladdningen kunde inte bekräftas men kan ha slutförts. Spara återställningskoden och försök igen från den här skärmen för att kontrollera samma backup.',
+			'auth.cloudUploadFailedTitle' => 'Backupen laddades inte upp',
+			'auth.cloudUploadFailed' => 'Backupen laddades inte upp. Kontrollera valet och försök igen.',
 			'auth.cloudBackupOpenFailed' => 'Säkerhetskopian kunde inte öppnas. Kontrollera återställningskoden och försök igen.',
 			'auth.cloudBackupSelectProfiles' => 'Välj vilka profiler som ska ingå. Säkerhetskopian krypteras före uppladdning och är tillgänglig i 90 dagar.',
 			'auth.cloudBackupIncludeLogins' => 'Inkludera sparade server- och integrationsinloggningar',
@@ -5982,6 +6041,8 @@ extension on TranslationsSv {
 			'settings.rewindOnResume' => 'Spola tillbaka vid återupptagning',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} sekunder',
 			'settings.defaultSleepTimer' => 'Förvald insomningstimer',
+			'settings.cinematicPauseScreen' => 'Filmisk pausskärm',
+			'settings.cinematicPauseScreenDescription' => 'Visa titelinformation efter paus på tv',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minuter',
 			'settings.rememberTrackSelections' => 'Kom ihåg spårval per serie/film',
 			'settings.rememberTrackSelectionsDescription' => 'Kom ihåg ljud- och undertextval per titel',
@@ -6070,6 +6131,8 @@ extension on TranslationsSv {
 			'settings.introPatternDescription' => 'Reguljärt uttryck för att matcha intromarkörer i kapiteltitlar',
 			'settings.creditsPattern' => 'Eftertextmarkörsmönster',
 			'settings.creditsPatternDescription' => 'Reguljärt uttryck för att matcha eftertextmarkörer i kapiteltitlar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Ogiltigt reguljärt uttryck',
 			'settings.regex' => 'Reguljärt uttryck',
 			'settings.downloads' => 'Nedladdningar',
@@ -6094,8 +6157,6 @@ extension on TranslationsSv {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent} %',
 			'settings.discordRichPresence' => 'Discord-aktivitet',
 			'settings.discordRichPresenceDescription' => 'Visa vad du tittar på i Discord',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Tjänster',
 			'settings.servicesDescription' => 'Anslut Trakt, MyAnimeList, Seerr med mera',
 			'settings.manageLibrariesDescription' => 'Ordna om och dölj bibliotek',
@@ -6457,6 +6518,7 @@ extension on TranslationsSv {
 			'homeLayout.upcomingWatched' => 'Tittat på tidigare',
 			'homeLayout.upcomingAll' => 'Alla program',
 			'homeLayout.upcomingBoth' => 'Favoriter och tidigare visade',
+			'homeLayout.upcomingWatchedFavorites' => 'Favoriter med tittarhistorik',
 			'homeLayout.upcomingHint' => 'Kommande sändningsdatum kontrolleras endast i bakgrunden när den här raden är aktiverad. Resultaten är begränsade och kanske inte är tillgängliga på din server ännu.',
 			'homeLayout.airDate' => ({required Object date}) => 'Sändningsdatum: ${date}',
 			'screenTime.title' => 'Skärmtid',
@@ -6583,6 +6645,8 @@ extension on TranslationsSv {
 			'fileInfo.lyrics' => 'Sångtexter',
 			'fileInfo.file' => 'Fil',
 			'fileInfo.attachments' => 'Bilagor',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Leverans',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Version ${index} av ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Fil ${index} av ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsSv {
 			'fileInfo.pixelAspectRatio' => 'Pixelförhållande',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Nivå',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bitdjup',
 			'fileInfo.pixelFormat' => 'Pixelformat',
 			'fileInfo.colorSpace' => 'Färgrymd',
@@ -7097,6 +7159,8 @@ extension on TranslationsSv {
 			'accountPreferences.subtitleModes.noneDescription' => 'Slår aldrig på undertexter av sig själv.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Följ spårens flaggor',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Använd de standard- och forcerade flaggor som lagras på varje undertextspår.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Alltid aktiverad',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Slå på ett undertextspår på det föredragna språket när ett sådant finns.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Endast forcerade undertexter',
@@ -7122,8 +7186,6 @@ extension on TranslationsSv {
 			'accountPreferences.rewatchingInNextUp' => 'Behåll omtittade serier i Nästa',
 			'accountPreferences.rewatchingInNextUpDescription' => 'När du har sett klart en serie och börjar om följer Nästa med i omtittningen i stället för att släppa serien.',
 			'accountPreferences.watchedIndicator' => 'Seddmarkeringar',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Aldrig',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Filmer och TV-serier',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Endast filmer',
@@ -7348,6 +7410,8 @@ extension on TranslationsSv {
 			'hubDetail.dateAdded' => 'Tilläggsdatum',
 			'hubDetail.rating' => 'Betyg',
 			'hubDetail.noItemsFound' => 'Inga objekt hittades',
+			'logs.previousSession' => 'Föregående session',
+			'logs.currentSession' => 'Aktuell session',
 			'logs.clearLogs' => 'Rensa loggar',
 			'logs.copyLogs' => 'Kopiera loggar',
 			'logs.uploadLogs' => 'Ladda upp loggar',
@@ -7609,6 +7673,8 @@ extension on TranslationsSv {
 			'liveTv.editRuleAction' => 'Redigera',
 			'liveTv.recordingRuleUpdated' => 'Inspelningsregel uppdaterad',
 			'liveTv.guideReloadRequested' => 'Uppdatering av programguiden har begärts',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Programguiden kunde inte uppdateras',
 			'liveTv.rulesProcessRequested' => 'Ny regelutvärdering har begärts',
 			'liveTv.rulesProcessFailed' => 'Inspelningsreglerna kunde inte köras om',
@@ -7636,8 +7702,6 @@ extension on TranslationsSv {
 			'collections.deleted' => 'Samling borttagen',
 			'collections.deleteFailed' => 'Det gick inte att ta bort samlingen',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Det gick inte att ta bort samlingen: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Välj samling',
 			'collections.collectionName' => 'Samlingsnamn',
 			'collections.enterCollectionName' => 'Ange samlingsnamn',
@@ -8123,6 +8187,8 @@ extension on TranslationsSv {
 			'performanceOverlay.displayFps' => 'Skärm-FPS',
 			'performanceOverlay.avSync' => 'A/V-synk',
 			'performanceOverlay.dropped' => 'Tappade bildrutor',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV-RPU:er',
 			'performanceOverlay.dvRpuAverage' => 'DV-RPU, genomsnitt',
 			'performanceOverlay.dvSampleAverage' => 'DV-sampling, genomsnitt',
@@ -8150,8 +8216,6 @@ extension on TranslationsSv {
 			'externalPlayer.useExternalPlayer' => 'Använd extern spelare',
 			'externalPlayer.useExternalPlayerDescription' => 'Öppna videor i en annan app',
 			'externalPlayer.selectPlayer' => 'Välj spelare',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Anpassade spelare',
 			'externalPlayer.systemDefault' => 'Systemstandard',
 			'externalPlayer.addCustomPlayer' => 'Lägg till anpassad spelare',

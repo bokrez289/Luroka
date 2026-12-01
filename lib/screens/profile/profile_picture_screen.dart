@@ -135,9 +135,11 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
                       spacing: gap,
                       runSpacing: gap,
                       children: [
-                        for (final preset in profileAvatarGallery)
+                        for (final (index, preset) in profileAvatarGallery.indexed)
                           FocusableWrapper(
                             key: ValueKey('profile-preset-${preset.name}'),
+                            // Leave room above the first TV row for the current profile picture.
+                            scrollAlignment: tv && index < columns ? 0.8 : 0.5,
                             semanticLabel: profilePresetLabel(preset),
                             checked: _appearance.presetFor(widget.profile.id) == preset,
                             onSelect: _busy ? null : () => _change(preset),

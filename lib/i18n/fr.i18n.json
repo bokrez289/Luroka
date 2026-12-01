@@ -44,6 +44,12 @@
     "previewUnavailable": "Cet aperçu n'a pas pu être lu. Vous pouvez plutôt l'ouvrir dans son application d'origine.",
     "openExternally": "Ouvrir la vidéo originale"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favoris sont maintenant disponibles",
+    "viewFavorites": "Voir les favoris",
+    "available": "Ce favori est maintenant disponible dans vos bibliothèques sélectionnées.",
+    "newEpisodes": "Nouveaux épisodes disponibles : ${count}"
+  },
   "mobileUi": {
     "readMore": "Lire la suite",
     "readLess": "Afficher moins",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Aucune sauvegarde cloud ne correspond à ce code. Sur l’appareil d’origine, terminez l’étape 3 et attendez la confirmation de création de la sauvegarde. Vérifiez que vous utilisez le code enregistré pour cette sauvegarde ; elle a aussi pu expirer ou être supprimée.",
     "cloudBackupConnectionFailed": "Impossible de se connecter au service de sauvegarde. Vérifiez votre connexion Internet et réessayez.",
     "cloudBackupInvalidFormat": "Le code de récupération ou le format de la sauvegarde n’a pas pu être lu. Vérifiez le code complet et réessayez.",
+    "cloudClockError": "L’expiration ne correspond pas à l’heure de cet appareil. Vérifiez la date et l’heure automatiques, puis réessayez.",
+    "cloudServiceResponseError": "Le service de sauvegarde a renvoyé une réponse invalide. Réessayez plus tard.",
+    "cloudCodeInvalid": "Le code de récupération est incomplet ou invalide. Saisissez le code complet, y compris lrb1-.",
+    "cloudContentsInvalid": "La sauvegarde a été trouvée, mais cette version de Luroka ne peut pas la lire.",
+    "recoveryQrPhoto": "Choisir une photo du QR de sauvegarde",
+    "recoverySent": "Code envoyé. Vérifiez la sauvegarde sur le téléviseur.",
+    "recoveryUseBrowser": "Restaurer dans ce navigateur",
+    "cloudReview": "Vérifier la sauvegarde",
+    "cloudIncludesConnections": "Contient les connexions enregistrées.",
+    "cloudEmptyTitle": "Restaurer sur une installation vide",
+    "cloudEmptyBody": "Les sauvegardes cloud ne peuvent pas être fusionnées avec les profils ou connexions existants. Sur une installation vide, choisissez « Restaurer la sauvegarde cloud » à l’accueil et saisissez votre code de récupération.",
+    "cloudServiceBusy": "Le service de sauvegarde est occupé. Patientez un instant et réessayez.",
+    "cloudStepChoose": "Étape 1 sur 3 : Choisir les profils",
+    "cloudStepUpload": "Étape 3 sur 3 : Envoyer la sauvegarde",
+    "cloudUploadUncertainTitle": "État de l’envoi inconnu",
+    "cloudUploadUncertain": "L’envoi n’a pas pu être confirmé. Il est peut-être terminé. Conservez votre code de récupération et réessayez depuis cet écran pour vérifier la même sauvegarde.",
+    "cloudUploadFailedTitle": "Sauvegarde non envoyée",
+    "cloudUploadFailed": "La sauvegarde n’a pas été envoyée. Vérifiez la sélection et réessayez.",
     "cloudBackupOpenFailed": "Impossible d’ouvrir la sauvegarde. Vérifiez votre code de récupération et réessayez.",
     "cloudBackupSelectProfiles": "Sélectionnez les profils à inclure. La sauvegarde est chiffrée avant l’envoi et reste disponible pendant 90 jours.",
     "cloudBackupIncludeLogins": "Inclure les identifiants enregistrés des serveurs et intégrations",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Rembobiner à la reprise",
     "secondsUnit": "${seconds} secondes",
     "defaultSleepTimer": "Minuterie de mise en veille par défaut",
+    "cinematicPauseScreen": "Écran de pause cinématique",
+    "cinematicPauseScreenDescription": "Afficher les détails du titre après une pause sur la télévision",
     "minutesUnit": "${minutes} minutes",
     "rememberTrackSelections": "Mémoriser les pistes choisies pour chaque série ou film",
     "rememberTrackSelectionsDescription": "Mémoriser les choix audio et sous-titres par titre",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Déjà regardés",
     "upcomingAll": "Toutes les émissions",
     "upcomingBoth": "Favoris et déjà regardés",
+    "upcomingWatchedFavorites": "Favoris avec progression de visionnage",
     "upcomingHint": "Les prochaines dates de diffusion ne sont vérifiées en arrière-plan que lorsque cette ligne est activée. Les résultats sont limités et peuvent ne pas encore être disponibles sur votre serveur.",
     "airDate": "Date de diffusion : ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Aucun élément trouvé"
   },
   "logs": {
+    "previousSession": "Session précédente",
+    "currentSession": "Session actuelle",
     "clearLogs": "Effacer les journaux",
     "copyLogs": "Copier les journaux",
     "uploadLogs": "Envoyer les journaux"

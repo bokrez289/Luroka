@@ -17,6 +17,8 @@ import '../focus/key_event_utils.dart';
 import '../focus/locked_hub_controller.dart';
 import '../i18n/app_locale_utils.dart';
 import '../i18n/strings.g.dart';
+import '../media/ids.dart';
+import '../media/media_person.dart';
 import '../media/media_hub.dart';
 import '../media/media_item.dart';
 import '../media/media_item_merge.dart';
@@ -36,10 +38,12 @@ import '../providers/seerr_account_provider.dart';
 import '../services/catalog/catalog_library_matcher.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/kids_profile_service.dart';
+import '../services/storage_service.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/seerr_catalog_source.dart';
 import '../services/data_aggregation_service.dart';
 import '../utils/app_logger.dart';
+import '../utils/media_server_http_client.dart' show AbortController;
 import '../utils/catalog_navigation_helper.dart';
 import '../utils/desktop_window_padding.dart';
 import '../utils/formatters.dart';
@@ -59,6 +63,7 @@ import '../widgets/collapsible_text.dart';
 import '../widgets/focusable_list_tile.dart';
 import '../widgets/hub_section.dart';
 import '../widgets/luroka_mobile_title_header.dart';
+import '../widgets/media_rating_badge.dart';
 import '../widgets/optimized_media_image.dart';
 import '../widgets/overlay_sheet.dart';
 import '../widgets/seerr_request_sheet.dart';
@@ -109,6 +114,10 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   List<FocusNode> _libraryMatchFocusNodes = const [];
   CatalogSource? _watchlistSource;
   bool _mutatingWatchlist = false;
+  StorageService? _favoriteStorage;
+  String? _favoriteProfile;
+  bool _localFavorite = false;
+  bool _mutatingFavorite = false;
 
   CatalogItem? _detailItem;
 
@@ -128,6 +137,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// Cast/characters from the item's own source; null while loading (the
   /// section only renders once loaded non-empty).
   List<CatalogCastMember>? _cast;
+  final _portraitSearch = AbortController();
 
   /// "More like this" from the item's own source; null while loading (the
   /// row only renders once loaded non-empty).
@@ -141,9 +151,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _cast = widget.item.cast;
     _syncDetailCollections(widget.item);
     unawaited(_resolveMatches(widget.item));
     unawaited(_loadDetail());
+    unawaited(_loadLocalFavorite());
     final sources = context.read<CatalogSourcesProvider>();
     _watchlistSource = sources.watchlistSourceFor(widget.item);
     final source = _watchlistSource;
@@ -160,6 +172,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
   @override
   void dispose() {
+    _portraitSearch.abort();
     _otherSourcesFocus.dispose();
     for (final node in _otherCopyFocus.values) {
       node.dispose();
@@ -222,6 +235,96 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         !_checkingOtherSources &&
         _hasSourceFallback) {
       unawaited(_checkOtherSources());
+    }
+  }
+
+  Future<void> _enrichCinemetaDetail() async {
+    final sources = context.read<CatalogSourcesProvider>();
+    for (final source in [sources.tmdbSource, if (_item.ids.tmdb != null) sources.seerrSource].nonNulls) {
+      try {
+        final detail = await source.fetchDetail(_item, relatedLimit: 0);
+        if (!mounted) return;
+        if (detail.item.ids.imdb != _item.ids.imdb) continue;
+        setState(() {
+          _detailItem = _item.enrichedWith(detail.item);
+          if (detail.cast.isNotEmpty) _cast = detail.cast;
+        });
+        if (detail.cast.any((member) => member.imageUrl?.isNotEmpty == true)) break;
+      } catch (error) {
+        appLogger.d('Catalog cast enrichment unavailable', error: error);
+      }
+    }
+    if (mounted) await _loadMissingPortraits();
+  }
+
+  /// Cinemeta's lead credits can be names only. A server may know the actor
+  /// from another movie, even when it doesn't have this particular title.
+  Future<void> _loadMissingPortraits() async {
+    final cast = _cast;
+    if (cast == null || cast.isEmpty) return;
+    final missing = cast.indexed.where((entry) => entry.$2.imageUrl?.isNotEmpty != true).take(3).toList();
+    if (missing.isEmpty) return;
+    final servers = context.read<MultiServerProvider>();
+    final libraries = context.read<HiddenLibrariesProvider?>();
+    await libraries?.ensureInitialized();
+    if (!mounted) return;
+    final selected = libraries?.selectedSourceLibraries;
+    final hidden = libraries?.hiddenLibraryKeys ?? const <String>{};
+    final updated = [...cast];
+    for (final id in servers.onlineServerIds) {
+      if (selected != null && !selected.any((key) => key.startsWith('$id:'))) continue;
+      final client = servers.getClientForServer(ServerId(id));
+      if (client == null) continue;
+      final excluded = {
+        for (final key in hidden)
+          if (key.startsWith('$id:')) key.substring(id.length + 1),
+      };
+      try {
+        if (selected != null) {
+          final available = await client.fetchLibraries();
+          if (!available.any((library) => selected.contains('$id:${library.id}') && !excluded.contains(library.id))) {
+            continue;
+          }
+          for (final library in available) {
+            if (!selected.contains('$id:${library.id}')) excluded.add(library.id);
+          }
+        }
+        for (final (index, member) in missing) {
+          if (!mounted || KidsProfileService.instance.isActiveKids) return;
+          if (updated[index].imageUrl?.isNotEmpty == true) continue;
+          final people = await client.searchPeople(member.name, excludedLibraryIds: excluded, abort: _portraitSearch);
+          final person = people
+              .where(
+                (p) =>
+                    p.serverId == id &&
+                    p.credit != PersonCredit.director &&
+                    p.name.trim().toLowerCase() == member.name.trim().toLowerCase(),
+              )
+              .singleOrNull;
+          if (!mounted ||
+              !identical(servers.getClientForServer(ServerId(id)), client) ||
+              !const SetEquality<String>().equals(selected, libraries?.selectedSourceLibraries) ||
+              !const SetEquality<String>().equals(hidden, libraries?.hiddenLibraryKeys ?? const <String>{})) {
+            return;
+          }
+          if (person?.thumbPath?.isNotEmpty != true) continue;
+          final url = MediaImageHelper.getOptimizedImageUrl(
+            client: client,
+            thumbPath: person!.thumbPath,
+            maxWidth: 120,
+            maxHeight: 120,
+            pixelRatio: 2,
+            imageType: ImageType.square,
+          );
+          if (url.isEmpty) continue;
+          updated[index] = CatalogCastMember(name: member.name, secondary: member.secondary, imageUrl: url);
+          setState(() => _cast = [...updated]);
+        }
+      } catch (error) {
+        if (!mounted) return;
+        appLogger.d('Library cast portrait unavailable', error: error);
+      }
+      if (missing.every((entry) => updated[entry.$1].imageUrl?.isNotEmpty == true)) break;
     }
   }
 
@@ -317,7 +420,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         _replaceRelationFocusNodes(relationEntries.length);
         setState(() {
           _detailItem = detail.item;
-          _cast = detail.cast;
+          _cast = detail.cast.isNotEmpty ? detail.cast : detail.item.cast ?? widget.item.cast;
           _related = detail.related;
           _relationEntries = relationEntries;
         });
@@ -343,6 +446,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       }
     }
     if (!mounted) return;
+    if (_item.source == CatalogSourceId.cinemeta) {
+      unawaited(_enrichCinemetaDetail());
+    } else if (_item.kind == MediaKind.movie &&
+        !{CatalogSourceId.anilist, CatalogSourceId.mal}.contains(_item.source)) {
+      unawaited(_loadMissingPortraits());
+    }
     if (PlatformDetector.isTV() && _item.source == CatalogSourceId.seerr) {
       unawaited(_loadSeerrTitleLogo(_item));
     }
@@ -423,7 +532,52 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// with the detail fetch (issue).
   bool get _canRequest => _requestSource != null && _item.ids.tmdb != null;
 
-  bool get _hasActions => _watchlistSource != null || _canRequest || _hasTrailer;
+  bool get _canFavorite => StorageService.canFavoriteCatalogItem(_item) && _favoriteProfile != null;
+
+  bool get _hasActions => _watchlistSource != null || _canFavorite || _canRequest || _hasTrailer;
+
+  Future<void> _loadLocalFavorite() async {
+    if (!StorageService.canFavoriteCatalogItem(widget.item)) return;
+    try {
+      final storage = await StorageService.getInstance();
+      final profile = storage.getActiveProfileId();
+      if (!mounted || profile == null) return;
+      final favorite = storage
+          .getCatalogFavorites(profile)
+          .any((item) => StorageService.sameCatalogFavorite(item, _item));
+      setState(() {
+        _favoriteStorage = storage;
+        _favoriteProfile = profile;
+        _localFavorite = favorite;
+      });
+    } catch (error) {
+      appLogger.w('Could not load catalog favorites', error: error);
+    }
+  }
+
+  Future<void> _toggleLocalFavorite() async {
+    final storage = _favoriteStorage;
+    final profile = _favoriteProfile;
+    if (storage == null || profile == null || _mutatingFavorite || storage.getActiveProfileId() != profile) return;
+    _mutatingFavorite = true;
+    try {
+      final next = !_localFavorite;
+      await storage.setCatalogFavorite(profile, _item, next);
+      if (mounted && storage.getActiveProfileId() == profile) setState(() => _localFavorite = next);
+    } catch (_) {
+      if (mounted) await showErrorDialog(context, t.explore.watchlistUpdateFailed);
+    } finally {
+      _mutatingFavorite = false;
+    }
+  }
+
+  FocusableAction _favoriteAction() => FocusableAction(
+    debugLabel: 'catalog_favorite',
+    icon: Symbols.favorite_rounded,
+    iconFill: _localFavorite ? 1 : 0,
+    tooltip: _localFavorite ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
+    onPressed: () => unawaited(_toggleLocalFavorite()),
+  );
 
   bool get _hasLibraryMatches => _libraryMatchFocusNodes.isNotEmpty;
   bool get _hasSourceFallback =>
@@ -447,7 +601,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   bool get _hasDetailActions => _hasSpoilerReveal || _linkFocusNodes.isNotEmpty;
 
   bool get _hasOverview => _item.overview?.trim().isNotEmpty ?? false;
-  bool get _hasTvSeerrHero => PlatformDetector.isTV() && _item.source == CatalogSourceId.seerr;
+  bool get _hasTvSeerrHero =>
+      PlatformDetector.isTV() &&
+      const {CatalogSourceId.seerr, CatalogSourceId.tmdb, CatalogSourceId.cinemeta}.contains(_item.source);
 
   bool get _hasBackground => _item.background?.trim().isNotEmpty ?? false;
 
@@ -1429,6 +1585,8 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         const SizedBox(height: 4),
         CastMemberStrip(
           key: _castStripKey,
+          circularPortraits: PlatformDetector.isTV(),
+          cardWidth: PlatformDetector.isTV() ? 94 * (MediaQuery.sizeOf(context).height / 720).clamp(.85, 2.0) : null,
           members: [
             for (final member in cast) (name: member.name, secondary: member.secondary, imagePath: member.imageUrl),
           ],
@@ -1753,18 +1911,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                           style: TextStyle(fontSize: 15 * scale, fontWeight: FontWeight.w600),
                         ),
                       ],
-                      if (item.rating case final rating?) ...[
+                      if (withCommunityRatings(item.ratings ?? const [], _communityRatings) case final ratings
+                          when ratings.isNotEmpty) ...[
                         SizedBox(height: 8 * scale),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AppIcon(Symbols.star_rounded, size: 18 * scale, color: Colors.amber),
-                            SizedBox(width: 5 * scale),
-                            Text(
-                              rating.toStringAsFixed(1),
-                              style: TextStyle(fontSize: 14 * scale, fontWeight: FontWeight.w600),
-                            ),
-                          ],
+                        InlineRatingBadges(
+                          ratings: ratings,
+                          textStyle: TextStyle(fontSize: 14 * scale, fontWeight: FontWeight.w600),
                         ),
                       ],
                       if (item.genres?.isNotEmpty ?? false) ...[
@@ -1844,6 +1996,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                 actions: [
                   if (_requestSource case final SeerrCatalogSource source when item.ids.tmdb != null)
                     _requestAction(hostContext, item, source),
+                  if (_canFavorite) _favoriteAction(),
                   if (_watchlistSource != null)
                     FocusableAction(
                       debugLabel: 'catalog_watchlist',
@@ -1882,6 +2035,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     actions: [
       if (_requestSource case final SeerrCatalogSource seerr when item.ids.tmdb != null)
         _requestAction(hostContext, item, seerr),
+      if (_canFavorite) _favoriteAction(),
       if (_watchlistSource != null)
         FocusableAction(
           debugLabel: 'catalog_watchlist',
@@ -2126,6 +2280,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                   if (_requestSource case final SeerrCatalogSource seerr
                                                       when tmdbId != null)
                                                     _requestAction(hostContext, item, seerr),
+                                                  if (_canFavorite) _favoriteAction(),
                                                   if (_watchlistSource != null)
                                                     FocusableAction(
                                                       // Stable identities so the focused binding survives the

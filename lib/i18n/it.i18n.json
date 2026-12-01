@@ -44,6 +44,12 @@
     "previewUnavailable": "Impossibile riprodurre questa anteprima. Puoi invece aprirlo nella sua app originale.",
     "openExternally": "Apri il video originale"
   },
+  "favoriteAvailability": {
+    "availableCount": "Ora sono disponibili ${count} preferiti",
+    "viewFavorites": "Vedi preferiti",
+    "available": "Questo preferito è ora disponibile nelle librerie selezionate.",
+    "newEpisodes": "Nuovi episodi disponibili: ${count}"
+  },
   "mobileUi": {
     "readMore": "Leggi di più",
     "readLess": "Mostra meno",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Nessun backup cloud trovato per questo codice. Sul dispositivo originale completa il passaggio 3 e attendi la conferma di creazione del backup. Verifica di usare il codice salvato per quel backup; potrebbe anche essere scaduto o eliminato.",
     "cloudBackupConnectionFailed": "Impossibile connettersi al servizio di backup. Controlla la connessione Internet e riprova.",
     "cloudBackupInvalidFormat": "Impossibile leggere il codice di recupero o il formato del backup. Controlla il codice completo e riprova.",
+    "cloudClockError": "La scadenza non corrisponde all’orologio del dispositivo. Controlla data e ora automatiche e riprova.",
+    "cloudServiceResponseError": "Il servizio di backup ha risposto in modo non valido. Riprova più tardi.",
+    "cloudCodeInvalid": "Il codice di recupero è incompleto o non valido. Inserisci tutto il codice, incluso lrb1-.",
+    "cloudContentsInvalid": "Il backup è stato trovato, ma questa versione di Luroka non può leggerlo.",
+    "recoveryQrPhoto": "Scegli una foto del QR del backup",
+    "recoverySent": "Codice inviato. Controlla il backup sulla TV.",
+    "recoveryUseBrowser": "Ripristina in questo browser",
+    "cloudReview": "Controlla il backup",
+    "cloudIncludesConnections": "Include le connessioni salvate.",
+    "cloudEmptyTitle": "Ripristina su un'installazione vuota",
+    "cloudEmptyBody": "I backup cloud non possono essere uniti ai profili o alle connessioni presenti. Su un'installazione vuota, scegli «Ripristina backup cloud» nella schermata iniziale e inserisci il codice di recupero.",
+    "cloudServiceBusy": "Il servizio di backup è occupato. Attendi un momento e riprova.",
+    "cloudStepChoose": "Passaggio 1 di 3: Scegli i profili",
+    "cloudStepUpload": "Passaggio 3 di 3: Carica il backup",
+    "cloudUploadUncertainTitle": "Stato del caricamento sconosciuto",
+    "cloudUploadUncertain": "Non è stato possibile confermare il caricamento, che potrebbe essere completato. Conserva il codice di recupero e riprova da questa schermata per verificare lo stesso backup.",
+    "cloudUploadFailedTitle": "Backup non caricato",
+    "cloudUploadFailed": "Il backup non è stato caricato. Controlla la selezione e riprova.",
     "cloudBackupOpenFailed": "Impossibile aprire il backup. Controlla il codice di recupero e riprova.",
     "cloudBackupSelectProfiles": "Seleziona i profili da includere. Il backup viene crittografato prima del caricamento ed è disponibile per 90 giorni.",
     "cloudBackupIncludeLogins": "Includi gli accessi salvati di server e integrazioni",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Riavvolgimento alla ripresa",
     "secondsUnit": "${seconds} secondi",
     "defaultSleepTimer": "Timer spegnimento predefinito",
+    "cinematicPauseScreen": "Schermata di pausa cinematografica",
+    "cinematicPauseScreenDescription": "Mostra i dettagli del titolo dopo la pausa sulla TV",
     "minutesUnit": "${minutes} minuti",
     "rememberTrackSelections": "Ricorda la selezione delle tracce per ogni serie o film",
     "rememberTrackSelectionsDescription": "Ricorda le scelte di audio e sottotitoli per ogni titolo",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Visti in precedenza",
     "upcomingAll": "Tutti i programmi",
     "upcomingBoth": "Preferiti e già visti",
+    "upcomingWatchedFavorites": "Preferiti con avanzamento di visione",
     "upcomingHint": "Le prossime date di messa in onda vengono controllate in background solo quando questa riga è abilitata. I risultati sono limitati e potrebbero non essere ancora disponibili sul tuo server.",
     "airDate": "Data di trasmissione: ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Nessun elemento trovato"
   },
   "logs": {
+    "previousSession": "Sessione precedente",
+    "currentSession": "Sessione corrente",
     "clearLogs": "Cancella log",
     "copyLogs": "Copia log",
     "uploadLogs": "Carica log"

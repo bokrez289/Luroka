@@ -2495,8 +2495,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     final viewMode = _usesMobileBrowseOptions ? _mobileBrowseView : svc.read(SettingsService.viewMode);
     final libraryDensity = svc.read(SettingsService.libraryDensity);
     final episodePosterMode = svc.read(SettingsService.episodePosterMode);
-    final fullCardLayout =
-        PlatformDetector.isTV() && !SettingsService.instance.read(SettingsService.libraryPosterCaptions);
+    final fullCardLayout = !svc.read(SettingsService.libraryPosterCaptions);
     final itemCount = totalSize;
     final isPhone = _isPhone(context);
     final topPadding = isPhone ? _gridTopPaddingPhone : _gridTopPadding;
@@ -2519,7 +2518,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         : isClipLibrary
         ? CardShape.wide
         : null;
-    // Full-bleed TV cards intentionally hide captions. Music artwork alone
+    // Full-bleed cards intentionally hide captions. Music artwork alone
     // is not a reliable identity, so artist/album/track grids always keep the
     // standard captioned card while preserving their circular/square artwork.
     final useFullCardLayout = fullCardLayout && !isMusicGrouping;
@@ -2685,7 +2684,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
     return FocusableMediaCard(
       key: Key(item.id),
-      item: PlatformDetector.isTV() && SettingsService.instance.read(SettingsService.libraryPosterCaptions)
+      item: SettingsService.instance.read(SettingsService.libraryPosterCaptions)
           ? item.copyWith(raw: {...?item.raw, 'lurokaLibraryCaptions': true})
           : item,
       focusNode: focusNode,

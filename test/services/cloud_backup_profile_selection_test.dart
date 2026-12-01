@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/connection/connection_registry.dart';
 import 'package:luroka/database/app_database.dart';
+import 'package:luroka/media/home_layout.dart';
 import 'package:luroka/profiles/profile.dart';
 import 'package:luroka/profiles/profile_connection.dart';
 import 'package:luroka/profiles/profile_connection_registry.dart';
@@ -13,6 +14,8 @@ import 'package:luroka/services/base_shared_preferences_service.dart';
 import 'package:luroka/services/credential_vault.dart';
 import 'package:luroka/services/luroka_backup_crypto.dart';
 import 'package:luroka/services/luroka_backup_snapshot.dart';
+import 'package:luroka/services/profile_appearance_service.dart';
+import 'package:luroka/services/storage_service.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/prefs.dart';
@@ -57,6 +60,14 @@ void main() {
     await prefs.setString('user_adult-one-extra_mal_session', 'overlapping-other-secret');
     await prefs.setString('mal_session', 'global-legacy-secret');
     await prefs.setString('user_adult-two_mal_session', 'other-tracker-secret');
+    await prefs.setString('user_adult-one_catalog_favorites_v1', '[{"title":"selected-bookmark"}]');
+    await prefs.setString('user_adult-two_catalog_favorites_v1', '[{"title":"other-bookmark"}]');
+    final storage = await StorageService.getInstance();
+    await storage.saveSelectedSourceLibraries({'srv-1:movies'}, profileId: 'adult-one');
+    await storage.saveHiddenLibrariesForProfile('adult-one', {'srv-1:hidden'});
+    await storage.saveHomeLayout('adult-one', HomeLayout(splitContinueWatching: true));
+    await storage.saveSelectedSourceLibraries({'srv-1:other-library'}, profileId: 'adult-two');
+    await prefs.setString('luroka_profile_avatar_adult-one', 'image:AQID');
     await prefs.setString('active_app_profile_id', 'adult-two');
     await prefs.setString(
       'luroka_kids_profiles_v1',
@@ -89,6 +100,9 @@ void main() {
     expect(serialized, isNot(contains('adult-two')));
     expect(serialized, isNot(contains('child-two')));
     expect(serialized, isNot(contains('other-title')));
+    expect(serialized, contains('selected-bookmark'));
+    expect(serialized, isNot(contains('other-bookmark')));
+    expect(serialized, isNot(contains('other-library')));
     expect(payload['screenTimeDaily'], hasLength(2));
     expect((payload['preferences'] as Map).containsKey('active_app_profile_id'), isFalse);
 
@@ -103,6 +117,7 @@ void main() {
     expect(clean['profileConnections'], isEmpty);
     expect(jsonEncode(clean), isNot(contains('first-secret')));
     expect(jsonEncode(clean), isNot(contains('first-tracker-secret')));
+    expect((clean['preferences'] as Map).containsKey('user_adult-one_selected_source_libraries'), isFalse);
     await expectLater(
       LurokaBackupSnapshot.exportSelected(
         db,
@@ -119,8 +134,22 @@ void main() {
     addTearDown(restored.close);
     // Full device logout leaves this empty document rather than removing the
     // preference. Restoring the selected parent and child must still work.
-    await (await BaseSharedPreferencesService.sharedCache()).setString('luroka_kids_profiles_v1', '{}');
+    final restoredPrefs = await BaseSharedPreferencesService.sharedCache();
+    await restoredPrefs.setString('luroka_kids_profiles_v1', '{}');
+    final appearance = ProfileAppearanceService.instance;
+    appearance.resetForTesting();
+    addTearDown(appearance.resetForTesting);
+    await restoredPrefs.setString('luroka_profile_avatar_adult-one', 'image:BAUG');
+    await appearance.initialize();
+    expect(appearance.imageFor('adult-one'), [4, 5, 6]);
     await LurokaBackupSnapshot.restore(restored, encrypted, 'strong test phrase');
+    expect(appearance.imageFor('adult-one'), [1, 2, 3]);
+    final restoredStorage = await StorageService.getInstance();
+    expect(restoredStorage.getSelectedSourceLibraries(profileId: 'adult-one'), {'srv-1:movies'});
+    expect(restoredStorage.getHiddenLibrariesForProfile('adult-one'), {'srv-1:hidden'});
+    expect(restoredStorage.getHomeLayout('adult-one').splitContinueWatching, isTrue);
+    expect((await BaseSharedPreferencesService.sharedCache()).getString('user_adult-one_catalog_favorites_v1'),
+        contains('selected-bookmark'));
     expect((await restored.select(restored.profiles).get()).map((p) => p.id).toSet(), {'adult-one', 'child-one'});
     expect((await restored.select(restored.connections).get()).map((c) => c.id), [first.id]);
     expect((await restored.select(restored.screenTimeDaily).get()), hasLength(2));

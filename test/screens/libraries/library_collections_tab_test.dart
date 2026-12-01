@@ -93,6 +93,14 @@ void main() {
     expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard)).cardShapeOverride, CardShape.square);
   });
 
+  testWidgets('narrow phone Collections keeps poster cards', (tester) async {
+    final harness = _CollectionHarness.plexMovies(collectionCount: 3);
+    addTearDown(harness.dispose);
+    await _pumpTab(tester, harness: harness, library: _movieLibrary, size: const Size(390, 844));
+    expect(tester.widget<MediaCardSliverLayout>(find.byType(MediaCardSliverLayout)).shape, isNull);
+    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).gridArtwork, isNull);
+  });
+
   testWidgets('Jellyfin video collections keep poster geometry when opened from a music library', (tester) async {
     final harness = _CollectionHarness.jellyfin();
     addTearDown(harness.dispose);
@@ -151,6 +159,26 @@ void main() {
 
     // Selection follows the surviving collection, not its former slot.
     expect(_cardFor(tester, 'Collection 1').focusNode!.hasPrimaryFocus, isTrue);
+  });
+
+  testWidgets('TV collection covers follow poster density, retain known years, and switch back to list rows', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final harness = _CollectionHarness.plexMovies(collectionCount: 24);
+    addTearDown(harness.dispose);
+    final settings = SettingsService.instance;
+    await settings.write(SettingsService.libraryDensity, 1);
+    await _pumpTab(tester, harness: harness, library: _movieLibrary);
+    final cards = find.byType(FocusableMediaCard);
+    expect(tester.widget<FocusableMediaCard>(cards.first).cardShapeOverride, CardShape.wide);
+    expect(find.textContaining('1999–2005'), findsOneWidget);
+    final compactWidth = tester.getSize(cards.first).width;
+    await settings.write(SettingsService.libraryDensity, 5);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(cards.first).width, greaterThan(compactWidth));
+    await settings.write(SettingsService.viewMode, ViewMode.list);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(cards.first).gridArtwork, isNull);
+    expect(find.textContaining('1999–2005'), findsNothing);
   });
 
   testWidgets('TV collection search reaches beyond the first page and can clear an empty result', (tester) async {
@@ -246,7 +274,7 @@ void main() {
         );
         expect(_cardFor(tester, 'Collection 1').focusNode, same(originalNode));
         if (hostedMenu) {
-          OverlaySheetController.of(tester.element(find.byType(LibraryCollectionsTab))).close();
+          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
         } else {
           Navigator.of(dialogFocus!.context!).pop();
         }
@@ -263,6 +291,7 @@ void main() {
   group('D-pad grid navigation', () {
     testWidgets('TV right and left wrap between adjacent grid rows', (tester) async {
       TvDetectionService.debugSetAppleTVOverride(true);
+      await SettingsService.instance.write(SettingsService.tvEdgeMenu, false);
       final harness = _CollectionHarness.plexMovies(collectionCount: 60);
       addTearDown(harness.dispose);
       await _pumpTab(tester, harness: harness, library: _movieLibrary);
@@ -366,6 +395,7 @@ Future<void> _pumpTab(
   VoidCallback? focusSidebar,
   bool isActive = false,
   ProfileStack? profileStack,
+  Size size = const Size(800, 600),
 }) async {
   final downloads = NoSyncRulesDownloadProvider();
   addTearDown(downloads.dispose);
@@ -388,7 +418,7 @@ Future<void> _pumpTab(
               ),
             ),
           ),
-    size: const Size(800, 600),
+    size: size,
     focusSidebar: focusSidebar,
   );
   await tester.pumpAndSettle();
@@ -490,7 +520,8 @@ class _CollectionHarness {
                 'size': 2,
                 'totalSize': 2,
                 'Metadata': [
-                  for (var i = 1; i <= 2; i++) {'ratingKey': 'member-$i', 'type': 'movie', 'title': 'Member $i'},
+                  for (var i = 1; i <= 2; i++)
+                    {'ratingKey': 'member-$i', 'type': 'movie', 'title': 'Member $i', 'year': i == 1 ? 1999 : 2005},
                 ],
               },
             }),

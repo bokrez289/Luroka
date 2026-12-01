@@ -107,6 +107,7 @@ class _FakeAggregationService extends DataAggregationService {
   Future<OnDeckAggregationResult> getOnDeckFromAllServers({
     int? limit,
     bool splitRows = false,
+    bool Function(MediaItem)? includeProgress,
     Set<String>? hiddenLibraryKeys,
     Set<String>? selectedSourceLibraryKeys,
     void Function(OnDeckLibraryResult result)? onPartialLibrary,
@@ -126,7 +127,8 @@ class _FakeAggregationService extends DataAggregationService {
     if (gate != null) await gate;
     final items = onDeckResult();
     return (
-      items: limitHomeProgressRows(items, limit, split: splitRows),
+      items: limitHomeProgressRows(includeProgress == null ? items : items.where(includeProgress).toList(), limit,
+          split: splitRows),
       observedItems: [for (final item in items) (item: item, clientScope: null)],
       succeededServerIds: onDeckSucceededServerIds ?? serverIds ?? const {'server_1'},
       cancelledServerIds: onDeckCancelledServerIds,
@@ -297,8 +299,9 @@ void main() {
       for (var i = 0; i < 20; i++) withHomeProgressRole(_item('next-$i'), HomeProgressRole.nextUp),
     ];
     await provider.load();
-    expect(provider.onDeck, hasLength(16));
-    expect(aggregation.lastSplitRows, isFalse);
+    expect(provider.onDeck, hasLength(32));
+    expect(provider.onDeck.where(isHomeNextUp), hasLength(16));
+    expect(aggregation.lastSplitRows, isTrue);
     final hubCalls = aggregation.hubCalls;
     provider.setSplitHomeProgress(true);
     await provider.refreshContinueWatching(coalesce: true);
@@ -308,6 +311,28 @@ void main() {
     expect(provider.onDeck.where((item) => !isHomeNextUp(item)), hasLength(16));
     expect(provider.hasMoreContinueWatching, isTrue);
     expect(provider.hasMoreNextUp, isTrue);
+  });
+
+  test('explicitly selecting all sources reloads unstamped rows even when hidden libraries did not change', () async {
+    aggregation.onDeckResult = () => [_item('native')];
+    await provider.load();
+    expect(provider.onDeck.single.id, 'native');
+    final calls = aggregation.onDeckCalls;
+    aggregation.onDeckResult = () => [_item('scoped').copyWith(libraryId: 'tv')];
+    await hiddenLibraries.setSelectedSourceLibraries({'server_1:tv'});
+    await provider.activeLoad;
+    expect(aggregation.onDeckCalls, calls + 1);
+    expect(provider.onDeck.single.id, 'scoped');
+  });
+
+  test('changing hidden progress refills the preview before applying its limit', () async {
+    final rows = [for (var i = 0; i <= 16; i++) _item('episode-$i')];
+    aggregation.onDeckResult = () => rows;
+    await provider.load();
+    provider.setHiddenHomeProgress(rows.take(16).map((item) => item.globalKey).toSet());
+    await provider.refreshContinueWatching(coalesce: true);
+    expect(provider.onDeck.map((item) => item.id), ['episode-16']);
+    expect(provider.hasMoreContinueWatching, isFalse);
   });
 
   test('single-item refresh retains Next Up provenance and starting playback moves it to resume', () async {

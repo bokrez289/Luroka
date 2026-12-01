@@ -44,6 +44,12 @@
     "previewUnavailable": "Ezt az előnézetet nem lehetett lejátszani. Ehelyett megnyithatja az eredeti alkalmazásban.",
     "openExternally": "Nyissa meg az eredeti videót"
   },
+  "favoriteAvailability": {
+    "availableCount": "Már ${count} kedvenc elérhető",
+    "viewFavorites": "Kedvencek megtekintése",
+    "available": "Ez a kedvenc már elérhető a kiválasztott könyvtárakban.",
+    "newEpisodes": "Új elérhető epizódok: ${count}"
+  },
   "mobileUi": {
     "readMore": "Olvass tovább",
     "readLess": "Mutass kevesebbet",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Ehhez a kódhoz nem található felhőmentés. Az eredeti eszközön fejezd be a 3. lépést, és várd meg a mentés létrehozásának megerősítését. Ellenőrizd, hogy a mentéshez tartozó kódot használod-e; a mentés lejárhatott vagy törölhették.",
     "cloudBackupConnectionFailed": "Nem sikerült kapcsolódni a mentési szolgáltatáshoz. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
     "cloudBackupInvalidFormat": "A helyreállítási kód vagy a mentés formátuma nem olvasható. Ellenőrizd a teljes kódot, és próbáld újra.",
+    "cloudClockError": "A lejárat nem egyezik az eszköz órájával. Ellenőrizd az automatikus dátumot és időt, majd próbáld újra.",
+    "cloudServiceResponseError": "A mentési szolgáltatás érvénytelen választ adott. Próbáld újra később.",
+    "cloudCodeInvalid": "A helyreállítási kód hiányos vagy érvénytelen. Add meg a teljes kódot az lrb1- előtaggal.",
+    "cloudContentsInvalid": "A mentés megvan, de ez a Luroka-verzió nem tudja olvasni.",
+    "recoveryQrPhoto": "Mentett biztonsági QR-fotó kiválasztása",
+    "recoverySent": "Kód elküldve. Ellenőrizd a mentést a tévén.",
+    "recoveryUseBrowser": "Visszaállítás ebben a böngészőben",
+    "cloudReview": "Mentés ellenőrzése",
+    "cloudIncludesConnections": "Mentett kapcsolatokat tartalmaz.",
+    "cloudEmptyTitle": "Visszaállítás üres telepítésre",
+    "cloudEmptyBody": "A felhőmentés nem egyesíthető meglévő profilokkal vagy kapcsolatokkal. Üres telepítésen válaszd a felhőmentés visszaállítását az üdvözlőképernyőn, és add meg a helyreállítási kódot.",
+    "cloudServiceBusy": "A mentési szolgáltatás foglalt. Várj egy kicsit, majd próbáld újra.",
+    "cloudStepChoose": "1/3. lépés: Profilok kiválasztása",
+    "cloudStepUpload": "3/3. lépés: Mentés feltöltése",
+    "cloudUploadUncertainTitle": "A feltöltés állapota ismeretlen",
+    "cloudUploadUncertain": "A feltöltést nem sikerült megerősíteni, de lehet, hogy befejeződött. Őrizd meg a helyreállítási kódot, és ezen a képernyőn próbáld újra ugyanazon mentés ellenőrzését.",
+    "cloudUploadFailedTitle": "A mentés nem lett feltöltve",
+    "cloudUploadFailed": "A mentés nem lett feltöltve. Ellenőrizd a választást, és próbáld újra.",
     "cloudBackupOpenFailed": "A mentést nem sikerült megnyitni. Ellenőrizd a helyreállítási kódot, és próbáld újra.",
     "cloudBackupSelectProfiles": "Válaszd ki a mentésbe kerülő profilokat. A mentés feltöltés előtt titkosítva lesz, és 90 napig érhető el.",
     "cloudBackupIncludeLogins": "Mentett szerver- és integrációs bejelentkezések belefoglalása",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Visszatekerés folytatáskor",
     "secondsUnit": "${seconds} másodperc",
     "defaultSleepTimer": "Alapértelmezett elalvási időzítő",
+    "cinematicPauseScreen": "Mozis szünetképernyő",
+    "cinematicPauseScreenDescription": "A cím adatainak megjelenítése szünet után a tévén",
     "minutesUnit": "${minutes} perc",
     "rememberTrackSelections": "Sávválasztások megjegyzése sorozatonként/filmenként",
     "rememberTrackSelectionsDescription": "Hang- és feliratválasztások megjegyzése címenként",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "Kedvencek",
     "upcomingWatched": "Korábban megtekintett",
     "upcomingBoth": "Kedvencek és korábban megtekintett",
+    "upcomingWatchedFavorites": "Kedvencek megtekintési előzménnyel",
     "upcomingAll": "Összes sorozat",
     "upcomingOff": "Ki",
     "airDate": "Vetítés dátuma: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Nem találhatók elemek"
   },
   "logs": {
+    "previousSession": "Előző munkamenet",
+    "currentSession": "Jelenlegi munkamenet",
     "clearLogs": "Naplók törlése",
     "copyLogs": "Naplók másolása",
     "uploadLogs": "Naplók feltöltése"

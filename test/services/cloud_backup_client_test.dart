@@ -100,6 +100,21 @@ void main() {
     }
   });
 
+  test('expiry and invalid backup contents are distinguished from invalid recovery codes', () async {
+    final code = CloudBackupRecoveryCode.generate();
+    for (final (expiry, expected) in [
+      ('', isA<CloudBackupException>()),
+      (DateTime.now().toUtc().add(const Duration(days: 95)).toIso8601String(), isA<CloudBackupClockException>()),
+      (DateTime.now().toUtc().add(const Duration(days: 30)).toIso8601String(), isA<FormatException>()),
+    ]) {
+      final client = CloudBackupClient.forTesting(
+        client: MockClient((_) async => http.Response('not a backup', 200, headers: {'x-luroka-backup-expires': expiry})),
+        endpoint: Uri.https('backup.invalid', '/v1/backups'),
+      );
+      await expectLater(client.prepareRestore(code), throwsA(expected));
+    }
+  });
+
   test('selected snapshot can be restored into a clean installation', () async {
     resetSharedPreferencesForTest();
     CredentialVault.resetKeyForTesting();

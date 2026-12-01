@@ -234,8 +234,14 @@ class TmdbCatalogSource implements CatalogSource, CatalogHubSource, CatalogCommu
     return _ratingLoads.run('${kind.name}:${ids.canonicalKey}', () async {
       var imdb = ids.imdb;
       final type = kind == MediaKind.movie ? 'movie' : 'tv';
-      if (imdb == null && ids.tmdb != null) {
-        final body = await _get('/$type/${ids.tmdb}/external_ids');
+      var tmdb = ids.tmdb;
+      if (imdb == null && tmdb == null && kind == MediaKind.show && ids.tvdb != null) {
+        final found = await _get('/find/${ids.tvdb}', {'external_source': 'tvdb_id'});
+        final results = found['tv_results'];
+        if (results is List && results.length == 1 && results.first is Map) tmdb = results.first['id'] as int?;
+      }
+      if (imdb == null && tmdb != null) {
+        final body = await _get('/$type/$tmdb/external_ids');
         imdb = body['imdb_id'] as String?;
       }
       if (imdb == null || !RegExp(r'^tt\d+$').hasMatch(imdb)) return const [];
@@ -256,7 +262,7 @@ class TmdbCatalogSource implements CatalogSource, CatalogHubSource, CatalogCommu
       final response = await _http
           .get(Uri.https('v3-cinemeta.strem.io', '/meta/$mediaType/$imdb.json'))
           .timeout(const Duration(seconds: 8));
-      if (response.statusCode != 200) return const [];
+      if (response.statusCode != 200) throw StateError('Cinemeta HTTP ${response.statusCode}');
       final meta = (jsonDecode(response.body) as Map<String, dynamic>)['meta'] as Map?;
       if (meta == null || (meta['imdb_id'] ?? meta['id']) != imdb) return const [];
       final score = double.tryParse('${meta['imdbRating']}');

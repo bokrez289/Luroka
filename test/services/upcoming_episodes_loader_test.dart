@@ -86,6 +86,18 @@ void main() {
     expect(both.map((item) => item.globalKey), [show.globalKey, 'server:series']);
   });
 
+  test('watched favorites require progress on the same server and show', () {
+    final direct = show.copyWith(id: 'direct', viewCount: 1);
+    final episode = MediaItem.plex(id: 'ep', kind: MediaKind.episode, serverId: 'server',
+      grandparentId: 'show');
+    final result = upcomingShowCandidates(source: UpcomingEpisodesSource.watchedFavorites,
+      favorites: [show, direct, show.copyWith(id: 'unwatched'),
+        show.copyWith(id: 'other-server', serverId: 'server')],
+      watched: [episode, episode.copyWith(grandparentId: 'other-server', serverId: 'other'),
+        show.copyWith(id: 'not-favorite')]);
+    expect(result.map((item) => item.globalKey), ['server:show', 'server:direct']);
+  });
+
   test('reuses a cached schedule without requesting it again', () async {
     var calls = 0;
     final loader = UpcomingEpisodesLoader(now: () => DateTime(2026, 1, 1), fetchSchedule: (_) async {

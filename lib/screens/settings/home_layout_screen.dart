@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../media/home_layout.dart';
+import '../../media/home_catalog_rows.dart';
 import '../../media/media_hub.dart';
+import '../../providers/catalog_sources_provider.dart';
 import '../../providers/discover_provider.dart';
 import '../../providers/home_layout_provider.dart';
 import '../../providers/studios_provider.dart';
@@ -133,6 +135,7 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
               UpcomingEpisodesSource.favorites => t.homeLayout.upcomingFavorites,
               UpcomingEpisodesSource.previouslyWatched => t.homeLayout.upcomingWatched,
               UpcomingEpisodesSource.both => t.homeLayout.upcomingBoth,
+              UpcomingEpisodesSource.watchedFavorites => t.homeLayout.upcomingWatchedFavorites,
             }),
       ]);
     if (!mounted || selected == null) return;
@@ -180,8 +183,13 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<HomeLayoutProvider>();
     final discover = context.watch<DiscoverProvider>();
+    final catalogs = context.watch<CatalogSourcesProvider?>();
     final available = buildHomeRows(
-      hubs: discover.hubs,
+      hubs: [
+        ...discover.hubs,
+        if (!KidsProfileService.instance.isActiveKids)
+          ...homeCatalogChoices(catalogs?.discoverySource),
+      ],
       onDeck: discover.onDeck,
       pins: provider.layout.pins,
       continueWatchingTitle: t.discover.continueWatching,
@@ -229,6 +237,7 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
                     UpcomingEpisodesSource.favorites => t.homeLayout.upcomingFavorites,
                     UpcomingEpisodesSource.previouslyWatched => t.homeLayout.upcomingWatched,
                     UpcomingEpisodesSource.both => t.homeLayout.upcomingBoth,
+                    UpcomingEpisodesSource.watchedFavorites => t.homeLayout.upcomingWatchedFavorites,
                   }
                 : t.homeLayout.upcomingOff,
             onTap: _saving ? () {} : _editUpcoming,
@@ -381,6 +390,7 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
                 subtitle: Text(
                   [
                     if (hub.serverName?.isNotEmpty == true) hub.serverName!,
+                    if (hub.id.startsWith('home.catalog:')) t.discover.title,
                     provider.layout.isHidden(hub) ? t.homeLayout.hidden : t.homeLayout.visible,
                   ].join(' • '),
                 ),

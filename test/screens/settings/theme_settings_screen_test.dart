@@ -136,6 +136,17 @@ void main() {
     expect(find.text(t.lurokaThemes.nocturne), findsOneWidget);
   });
 
+  testWidgets('setup Dark and Light remain selectable without a supporter entitlement', (tester) async {
+    final harness = await _mount(tester, SupporterAvailability.hidden);
+    for (final mode in [settings.ThemeMode.dark, settings.ThemeMode.light]) {
+      await _tapVisible(tester, _tile(mode));
+      expect(harness.stored, mode);
+      expect(harness.theme.activePalette, ThemeProvider.paletteFor(mode));
+      expect(_checked(mode), isTrue);
+    }
+    expect(harness.sheetOpened, 0);
+  });
+
   testWidgets('locked theme is marked and a purchase applies it', (tester) async {
     await settings.SettingsService.instance.write(settings.SettingsService.customThemePalette, MonoPalette.plum);
     final harness = await _mount(tester, SupporterAvailability.purchasable, buy: true);

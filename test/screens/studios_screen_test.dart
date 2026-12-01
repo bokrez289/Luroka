@@ -252,6 +252,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('studio_grid')), findsOneWidget);
+      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isTrue);
+      await SettingsService.instance.write(SettingsService.posterDetails, true);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isFalse);
       expect(find.byType(StudioEditorialSpotlight), findsNothing);
       expect(find.text('Netflix').evaluate().length, lessThanOrEqualTo(1));
       expect(tester.getSize(find.byKey(const ValueKey('studio_grid'))).width, greaterThan(size.width * .8));

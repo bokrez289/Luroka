@@ -127,6 +127,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('TV progress details sit below the artwork with the show name', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final item = testMediaItem(
+      kind: MediaKind.episode, title: 'Episode title', grandparentTitle: 'Show title',
+      parentIndex: 2, index: 4, durationMs: 3600000, viewOffsetMs: 300000,
+    );
+    await tester.pumpWidget(_TestApp(child: SizedBox(width: 200, height: 360, child: MediaCard(
+      item: item, width: 200, height: 290, viewModeOverride: ViewMode.grid,
+      isOffline: true, isInContinueWatching: true, usesContinueWatchingAction: true,
+      episodePosterModeOverride: EpisodePosterMode.seriesPoster,
+    ))));
+    expect(find.text('Show title'), findsOneWidget);
+    expect(find.textContaining('S2 E4'), findsOneWidget);
+    expect(find.textContaining('55 min left'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tv_continue_title')), findsNothing);
+    expect(tester.getTopLeft(find.text('Show title')).dy, greaterThanOrEqualTo(290));
+    expect(tester.takeException(), isNull);
+  });
+
   test('full bleed grid delegates use image aspect ratios', () {
     expect(MediaGridDelegate.aspectRatioFor(fullBleedImage: true), GridLayoutConstants.fullCardPosterAspectRatio);
     expect(

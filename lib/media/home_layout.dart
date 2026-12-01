@@ -12,7 +12,7 @@ const homeStudiosId = 'custom_studios';
 const homeUpcomingEpisodesId = 'home.upcoming_episodes';
 
 enum HomeSpotlightSource { forYou, trending, continueWatching }
-enum UpcomingEpisodesSource { favorites, previouslyWatched, both }
+enum UpcomingEpisodesSource { favorites, previouslyWatched, both, watchedFavorites }
 
 /// Includes library identity: split hubs from two libraries may share an identifier.
 String homeRowKey(MediaHub hub) => jsonEncode([hub.serverId, hub.libraryId, hub.identifier ?? hub.id]);
@@ -26,7 +26,7 @@ String get homeNextUpKey => homeRowKey(const MediaHub(id: homeNextUpId, title: '
 bool isSeasonalHomeRow(MediaHub hub) {
   final text = '${hub.title} ${hub.identifier ?? ''}'.replaceAll(RegExp(r'[._/\-]'), ' ');
   return RegExp(
-        r'\b(christmas|xmas|halloween|thanksgiving|holiday|holidays|valentine|easter|new year)\b',
+        r"\b(christmas|xmas|halloween|thanksgiving|holiday|holidays|valentine|easter|new year|santa(?:['’]?s)?\s+(?:nice|naughty)\s+list)\b",
         caseSensitive: false,
       ).hasMatch(text) ||
       RegExp(r'\boh\s*[,!–-]?\s*the\s+horror\b', caseSensitive: false).hasMatch(text);
@@ -52,7 +52,7 @@ List<MediaHub> buildHomeRows({
   final resume = splitContinueWatching ? onDeck.where((item) => !isHomeNextUp(item)).toList() : onDeck;
   final nextUp = splitContinueWatching ? onDeck.where(isHomeNextUp).toList() : const <MediaItem>[];
   return [
-    if (includeEmpty || resume.isNotEmpty)
+    if (includeEmpty || resume.isNotEmpty || hasMoreContinueWatching)
       MediaHub(
         id: homeContinueWatchingId,
         title: continueWatchingTitle,
@@ -61,7 +61,7 @@ List<MediaHub> buildHomeRows({
         size: resume.length + (hasMoreContinueWatching ? 1 : 0),
         more: hasMoreContinueWatching,
       ),
-    if (splitContinueWatching && (includeEmpty || nextUp.isNotEmpty))
+    if (splitContinueWatching && (includeEmpty || nextUp.isNotEmpty || hasMoreNextUp))
       MediaHub(
         id: homeNextUpId,
         title: nextUpTitle,
@@ -141,7 +141,8 @@ class HomeLayout {
   );
 
   bool isHidden(MediaHub hub) =>
-      hidden.contains(homeRowKey(hub)) || (isSeasonalHomeRow(hub) && !shown.contains(homeRowKey(hub)));
+      hidden.contains(homeRowKey(hub)) ||
+      ((hub.id.startsWith('home.catalog:') || isSeasonalHomeRow(hub)) && !shown.contains(homeRowKey(hub)));
 
   bool isProgressHidden(MediaItem item) => hiddenProgress.contains(item.globalKey) ||
       (item.seriesGlobalKey != null && hiddenProgress.contains(item.seriesGlobalKey));

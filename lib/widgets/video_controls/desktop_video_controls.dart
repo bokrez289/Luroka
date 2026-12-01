@@ -39,6 +39,7 @@ class DesktopVideoControls extends StatefulWidget {
   final Player player;
   final VideoVolumeController volumeController;
   final MediaItem metadata;
+  final String? playbackMethodLabel;
   final VoidCallback? onNext;
   final VoidCallback? onPrevious;
   final VoidCallback onPlayPause;
@@ -114,6 +115,7 @@ class DesktopVideoControls extends StatefulWidget {
   final Function(Duration position)? onSeekCompleted;
 
   const DesktopVideoControls({
+    this.playbackMethodLabel,
     super.key,
     required this.player,
     required this.volumeController,
@@ -715,6 +717,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
         children: [
           Expanded(
             child: VideoControlsHeader(
+              playbackMethodLabel: widget.playbackMethodLabel,
               metadata: widget.metadata,
               style: Platform.isMacOS ? VideoHeaderStyle.singleLine : VideoHeaderStyle.multiLine,
               onBack: widget.onBack,

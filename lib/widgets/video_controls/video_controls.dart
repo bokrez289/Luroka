@@ -37,6 +37,8 @@ import '../../focus/transport_keys.dart';
 
 import '../../database/app_database.dart';
 import '../../media/media_item.dart';
+import '../../media/media_item_types.dart';
+import '../../media/media_role.dart';
 import '../../media/online_subtitle_transport.dart';
 import '../../media/stepped_seek.dart';
 import '../../models/livetv_capture_buffer.dart';
@@ -70,6 +72,7 @@ import 'player_chrome_controller.dart';
 import 'playback_extras_loader.dart';
 import 'widgets/player_toast_indicator.dart';
 import 'widgets/transport_feedback_indicator.dart';
+import 'widgets/cinematic_pause_screen.dart';
 import '../../utils/app_logger.dart';
 import '../../i18n/strings.g.dart';
 import '../../focus/input_mode_tracker.dart';
@@ -599,6 +602,7 @@ class PlexVideoControls extends StatefulWidget {
   final TranscodeQualityPreset selectedQualityPreset;
   final bool serverSupportsTranscoding;
   final bool isTranscoding;
+  final String? playbackMethodLabel;
   final bool isOfflinePlayback;
   final List<MediaAudioTrack> sourceAudioTracks;
   final int? selectedAudioStreamId;
@@ -743,6 +747,7 @@ class PlexVideoControls extends StatefulWidget {
     this.selectedQualityPreset = TranscodeQualityPreset.original,
     this.serverSupportsTranscoding = false,
     this.isTranscoding = false,
+    this.playbackMethodLabel,
     this.isOfflinePlayback = false,
     this.sourceAudioTracks = const [],
     this.selectedAudioStreamId,
@@ -901,6 +906,9 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   late bool _markersLoaded = widget.initialMarkers != null;
   // Playback state subscription for auto-hide timer
   StreamSubscription<bool>? _playingSubscription;
+  Timer? _cinematicPauseTimer;
+  bool _cinematicPauseVisible = false;
+  Future<List<MediaRole>?>? _pauseCast;
   // Completed subscription to show controls when video ends
   StreamSubscription<bool>? _completedSubscription;
   // Position subscription for marker tracking
@@ -1010,6 +1018,9 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     // prompt now, not on the next position tick (paused playback never ticks).
     bindEffect(SettingsService.skipIntroMode, (_) => _syncCurrentMarkerForCurrentPosition(), fireImmediately: false);
     bindEffect(SettingsService.skipCreditsMode, (_) => _syncCurrentMarkerForCurrentPosition(), fireImmediately: false);
+    bindEffect(SettingsService.cinematicPauseScreen, (enabled) {
+      if (!enabled) _dismissCinematicPause();
+    }, fireImmediately: false);
     _releaseChromeListener = bindListenable(widget.chromeController, _onChromeChanged);
     _releaseSyncOffsetsListener = bindListenable(PlayerSyncOffsets.of(widget.player), _onSyncOffsetsChanged);
     _configureChromeController();
@@ -1089,6 +1100,13 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   @override
   void didUpdateWidget(PlexVideoControls oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.player != widget.player || oldWidget.metadata.globalKey != widget.metadata.globalKey) {
+      _pauseCast = null;
+    }
+    if (oldWidget.player != widget.player || oldWidget.metadata.globalKey != widget.metadata.globalKey ||
+        widget.playbackPromptOpen || widget.playNextFocusNode != null) {
+      _dismissCinematicPause();
+    }
     if (oldWidget.playNextFocusNode == null && widget.playNextFocusNode != null) {
       // A next-episode prompt replaces the credits skip affordance. Its own
       // countdown must not race an already-running automatic credits skip.
@@ -1140,6 +1158,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   @override
   void dispose() {
     ++_subtitleVisibilityWriteGeneration;
+    _cinematicPauseTimer?.cancel();
     _feedbackTimer?.cancel();
     _feedbackHideTimer?.cancel();
     _accumulatedSkipSeconds.dispose();
@@ -1276,6 +1295,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
             // mouse moves, scroll, and trackpad. Keys are handled the same way in
             // _handleGlobalKeyEvent.
             onPointerDown: (event) {
+              _dismissCinematicPause();
               _cancelAutoSkipFromUserInteraction();
               if (isMobile) _handleTouchPointerDown(event);
             },
@@ -1313,6 +1333,16 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                       ),
                     ),
                   ),
+                  if (_cinematicPauseVisible && !_showControls && !widget.playbackPromptOpen &&
+                      widget.playNextFocusNode == null && !_pipService.isPipActive.value)
+                    Positioned.fill(
+                      child: CinematicPauseScreen(
+                        item: widget.metadata,
+                        castDetails: _pauseCast,
+                        remaining: widget.player.state.duration - widget.player.state.position,
+                        hideSpoilers: _settings.read(SettingsService.hideSpoilers),
+                      ),
+                    ),
                   // Mobile double-tap zones for skip forward/backward
                   if (isMobile)
                     MobileSkipZones(
@@ -1390,6 +1420,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                                                         playbackState.isQueueActive && widget.canNavigateMediaItems;
                                                     final hasStripContent = _chapters.isNotEmpty || canShowQueue;
                                                     return MobileVideoControls(
+                                                      playbackMethodLabel: widget.playbackMethodLabel,
                                                       player: widget.player,
                                                       metadata: widget.metadata,
                                                       chapters: _chapters,

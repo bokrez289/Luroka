@@ -588,7 +588,8 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
             builder: (context, viewport) {
               final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
               _showPreview = viewport.maxWidth >= 700 && viewport.maxHeight >= 400 && textScale <= 1.5;
-              final heroHeight = _collapsed ? 88.0 : (viewport.maxHeight * 0.36).clamp(140.0, 280.0);
+              final compactHeroHeight = tv && SettingsService.instance.read(SettingsService.posterDetails) ? 0.0 : 88.0;
+              final heroHeight = _collapsed ? compactHeroHeight : (viewport.maxHeight * 0.36).clamp(140.0, 280.0);
               return TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: heroHeight),
                 duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 240),
@@ -653,7 +654,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                       SizedBox(
                         key: const ValueKey('favorites_hero'),
                         height: animatedHeroHeight,
-                        child: ValueListenableBuilder<HomePreview?>(
+                         child: animatedHeroHeight < 65 ? null : ValueListenableBuilder<HomePreview?>(
                           valueListenable: _preview,
                           builder: (context, preview, _) {
                             if (preview == null) return const SizedBox.shrink();
@@ -702,14 +703,14 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                               ? 5
                               : (width / 160).floor().clamp(1, 6);
                           final cellWidth = (width - (_columns - 1) * gap) / _columns;
-                          final caption = _list || (tv && !SettingsService.instance.read(SettingsService.posterDetails))
+                          final caption = _list || !SettingsService.instance.read(SettingsService.posterDetails)
                               ? 0.0
                               : 56.0 * textScale;
                           // Size TV posters for the compact hero's viewport even while the
                           // hero is expanded or animating. The expanded viewport can show
                           // only part of a row, rather than shrinking every poster.
                           final sizingHeight = tv && _showPreview && _visible.isNotEmpty
-                              ? bounds.maxHeight + math.max(0.0, animatedHeroHeight - 88.0)
+                              ? bounds.maxHeight + math.max(0.0, animatedHeroHeight - compactHeroHeight)
                               : bounds.maxHeight;
                           final maxHeight = math.max(
                             48.0,
@@ -800,9 +801,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                                                 focusNode: node,
                                                 viewModeOverride: _list ? ViewMode.list : ViewMode.grid,
                                                 fullBleedImage:
-                                                    tv &&
-                                                    !_list &&
-                                                    !SettingsService.instance.read(SettingsService.posterDetails),
+                                                    !_list && !SettingsService.instance.read(SettingsService.posterDetails),
                                                 disableScale: _list,
                                                 autoScroll: false,
                                                 showServerName: _list,

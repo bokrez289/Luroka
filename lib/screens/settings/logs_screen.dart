@@ -25,6 +25,8 @@ import '../../services/log_upload_service.dart';
 import '../../services/startup_diagnostics.dart';
 import '../../services/video_decode_capabilities.dart';
 import '../../utils/app_logger.dart';
+import '../../utils/android_exit_diagnostics.dart';
+import '../../utils/session_logs.dart';
 import '../../utils/formatters.dart';
 import '../../utils/platform_detector.dart';
 import '../../utils/error_dialog.dart';
@@ -98,10 +100,11 @@ class _LogRecordState extends State<_LogRecord> {
 }
 
 class LogsScreen extends StatefulWidget {
-  const LogsScreen({super.key, this.httpClient, this.deviceInfoPlugin});
+  const LogsScreen({super.key, this.httpClient, this.deviceInfoPlugin, this.sessionLogs});
 
   final MediaServerHttpClient? httpClient;
   final DeviceInfoPlugin? deviceInfoPlugin;
+  final SessionLogs? sessionLogs;
 
   @override
   State<LogsScreen> createState() => _LogsScreenState();
@@ -109,6 +112,10 @@ class LogsScreen extends StatefulWidget {
 
 class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
   List<LogEntry> _logs = [];
+  List<String> _previousLogs = [];
+  bool _showPrevious = false;
+  bool _clearing = false;
+  int _loadGeneration = 0;
   String _deviceInfo = '';
   final ScrollController _scrollController = ScrollController();
   // skipTraversal: selection is pointer-driven; the region must not become a
@@ -117,11 +124,13 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
   final _RecordSelectionDelegate _recordSelection = _RecordSelectionDelegate();
 
   MediaServerHttpClient get _httpClient => widget.httpClient ?? httpClient;
+  SessionLogs get _sessionLogs => widget.sessionLogs ?? SessionLogs.instance;
 
   @override
   void initState() {
     super.initState();
     _logs = MemoryLogOutput.getLogs();
+    unawaited(_loadPreviousLogs());
     _loadDeviceInfo();
   }
 
@@ -188,6 +197,17 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
     setState(() {
       _logs = MemoryLogOutput.getLogs();
     });
+    unawaited(_loadPreviousLogs());
+  }
+
+  Future<void> _loadPreviousLogs() async {
+    final generation = ++_loadGeneration;
+    final logs = await _sessionLogs.readPrevious();
+    if (generation != _loadGeneration || _clearing) return;
+    setStateIfMounted(() {
+      _previousLogs = logs.reversed.toList();
+      if (logs.isEmpty) _showPrevious = false;
+    });
   }
 
   String _formatTime(DateTime time) {
@@ -204,18 +224,27 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
   /// that process is gone — but does leave a persisted record. Gating the
   /// actions on the buffer alone would show that record and then refuse to let
   /// the user do anything with it, which is the whole point of.
-  bool get _hasDiagnostics => _logs.isNotEmpty || StartupDiagnosticsStore.pending != null;
+  bool get _hasDiagnostics =>
+      _showPrevious ? _previousLogs.isNotEmpty : _logs.isNotEmpty || StartupDiagnosticsStore.pending != null;
 
   Future<void> _clearLogs() async {
-    // The startup record is part of the same diagnostic payload, so clearing
-    // logs drops it too, or it would silently reappear in the next upload.
-    // Awaited before rebuilding so the banner cannot survive the clear.
-    await StartupDiagnosticsStore.clear();
-    if (!mounted) return;
-    setState(() {
+    if (_clearing) return;
+    _clearing = true;
+    ++_loadGeneration;
+    try {
       MemoryLogOutput.clearLogs();
-      _logs = [];
-    });
+      await Future.wait([StartupDiagnosticsStore.clear(), _sessionLogs.clear()]);
+      AndroidExitDiagnostics.previousExitSummary = null;
+      setStateIfMounted(() {
+        _logs = [];
+        _previousLogs = [];
+        _showPrevious = false;
+      });
+    } on FileSystemException {
+      if (mounted) await showErrorDialog(context, t.common.error);
+    } finally {
+      _clearing = false;
+    }
   }
 
   String _formatAllLogs({int? maxBytes}) {
@@ -224,26 +253,12 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
       // A launch that failed the startup gate leaves no in-memory log at all —
       // the buffer died with that process. This is the only place its record
       // can reach a maintainer.
-      ?StartupDiagnosticsStore.pending?.describe(),
+      if (_showPrevious) ?AndroidExitDiagnostics.previousExitSummary else ?StartupDiagnosticsStore.pending?.describe(),
     ];
     final header = sections.isEmpty ? '' : '${sections.join('\n\n')}\n---\n';
-    final logs = StringBuffer();
-    var isFirst = true;
-    for (final log in _logs.reversed) {
-      if (!isFirst) {
-        logs.write('\n');
-      }
-      isFirst = false;
-
-      logs.write('[${_formatTime(log.timestamp)}] [${log.level.name.toUpperCase()}] ${log.message}');
-      if (log.error != null) {
-        logs.write('\nError: ${log.error}');
-      }
-      if (log.stackTrace != null) {
-        logs.write('\nStack trace:\n${log.stackTrace}');
-      }
-    }
-    final logText = logs.toString();
+    final logText =
+        (_showPrevious ? _previousLogs.reversed : _logs.reversed.map((log) => log.format(_formatTime(log.timestamp))))
+            .join('\n');
     return maxBytes == null
         ? '$header$logText'
         : constrainLogUploadPayload(header: header, logs: logText, maxBytes: maxBytes);
@@ -311,7 +326,7 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
     } catch (_) {
       if (!mounted) return;
       Navigator.of(context).pop(); // dismiss loading
-      showErrorDialog(context, t.messages.logsUploadFailed);
+      await showErrorDialog(context, t.messages.logsUploadFailed);
     }
   }
 
@@ -467,11 +482,22 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
                   slivers: [
                     CustomAppBar(
                       // Chrome is not log content; keep it out of drag-selection.
-                      title: SelectionContainer.disabled(child: Text(t.screens.logs)),
+                      title: SelectionContainer.disabled(
+                        child: Text(_showPrevious ? t.logs.previousSession : t.screens.logs),
+                      ),
                       pinned: true,
                       actions: [
                         FocusableActionBar(
                           actions: [
+                            if (_previousLogs.isNotEmpty)
+                              FocusableAction(
+                                icon: Symbols.history_rounded,
+                                tooltip: _showPrevious ? t.logs.currentSession : t.logs.previousSession,
+                                onPressed: () {
+                                  if (_scrollController.hasClients) _scrollController.jumpTo(0);
+                                  setState(() => _showPrevious = !_showPrevious);
+                                },
+                              ),
                             FocusableAction(
                               icon: Symbols.refresh_rounded,
                               tooltip: t.common.refresh,
@@ -490,7 +516,7 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
                             FocusableAction(
                               icon: Symbols.delete_outline_rounded,
                               tooltip: t.logs.clearLogs,
-                              onPressed: _hasDiagnostics ? _clearLogs : null,
+                              onPressed: _hasDiagnostics || _previousLogs.isNotEmpty ? _clearLogs : null,
                             ),
                           ],
                         ),
@@ -499,8 +525,15 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
                     // A launch that failed the startup gate leaves nothing in the
                     // in-memory buffer — that process is gone. Show its record
                     // here, where the user can actually act on it.
-                    ?_buildPreviousFailureBanner(theme),
-                    if (_logs.isEmpty)
+                    if (!_showPrevious) ?_buildPreviousFailureBanner(theme),
+                    if (AndroidExitDiagnostics.previousExitSummary case final String summary when _showPrevious)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: _LogRecord(child: Text(summary, style: _logTextStyle(theme))),
+                        ),
+                      ),
+                    if (_showPrevious ? _previousLogs.isEmpty : _logs.isEmpty)
                       SliverFillRemaining(child: Center(child: Text(t.messages.noLogsAvailable)))
                     else ...[
                       if (_deviceInfo.isNotEmpty)
@@ -521,11 +554,13 @@ class _LogsScreenState extends State<LogsScreen> with MountedSetStateMixin {
                         // paragraph that was a multi-second frame and hundreds of
                         // MB of glyph data — an OOM kill on phones and TVs.
                         sliver: SliverList.builder(
-                          itemCount: _logs.length,
+                          itemCount: _showPrevious ? _previousLogs.length : _logs.length,
                           itemBuilder: (context, index) => _LogRecord(
-                            child: Text.rich(
-                              TextSpan(style: _logTextStyle(theme), children: _buildEntrySpans(_logs[index])),
-                            ),
+                            child: _showPrevious
+                                ? Text(_previousLogs[index], style: _logTextStyle(theme))
+                                : Text.rich(
+                                    TextSpan(style: _logTextStyle(theme), children: _buildEntrySpans(_logs[index])),
+                                  ),
                           ),
                         ),
                       ),

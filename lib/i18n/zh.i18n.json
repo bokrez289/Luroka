@@ -44,6 +44,12 @@
     "previewUnavailable": "该预览无法播放。您可以在其原始应用程序中打开它。",
     "openExternally": "打开原视频"
   },
+  "favoriteAvailability": {
+    "availableCount": "有 ${count} 个收藏的条目现已可观看",
+    "viewFavorites": "查看收藏",
+    "available": "此收藏现已在所选媒体库中可用。",
+    "newEpisodes": "新上线的剧集：${count}"
+  },
   "mobileUi": {
     "readMore": "了解更多",
     "readLess": "显示较少",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "找不到此代码对应的云备份。请在原设备完成第 3 步，并等待备份创建完成的确认。确认您使用的是为该备份保存的代码；备份也可能已过期或被删除。",
     "cloudBackupConnectionFailed": "无法连接备份服务。请检查互联网连接并重试。",
     "cloudBackupInvalidFormat": "无法读取恢复码或备份格式。请检查完整代码并重试。",
+    "cloudClockError": "备份到期时间与设备时钟不符。请检查自动日期和时间，然后重试。",
+    "cloudServiceResponseError": "备份服务返回了无效响应。请稍后重试。",
+    "cloudCodeInvalid": "恢复代码不完整或无效。请输入完整代码，包括 lrb1-。",
+    "cloudContentsInvalid": "已找到备份，但此版本的 Luroka 无法读取。",
+    "recoveryQrPhoto": "选择已保存的备份二维码照片",
+    "recoverySent": "代码已发送。请在电视上检查备份。",
+    "recoveryUseBrowser": "在此浏览器中恢复",
+    "cloudReview": "检查备份",
+    "cloudIncludesConnections": "包含已保存的连接。",
+    "cloudEmptyTitle": "在空白安装上恢复",
+    "cloudEmptyBody": "云备份无法与此设备现有的个人资料或连接合并。请在空白安装的欢迎界面选择“恢复云备份”，然后输入恢复代码。",
+    "cloudServiceBusy": "备份服务繁忙。请稍等片刻后重试。",
+    "cloudStepChoose": "第 1 步（共 3 步）：选择个人资料",
+    "cloudStepUpload": "第 3 步（共 3 步）：上传备份",
+    "cloudUploadUncertainTitle": "上传状态未知",
+    "cloudUploadUncertain": "无法确认上传。上传可能已完成。请保留恢复代码，并在此界面重试以检查同一份备份。",
+    "cloudUploadFailedTitle": "备份未上传",
+    "cloudUploadFailed": "备份未上传。请检查选择并重试。",
     "cloudBackupOpenFailed": "无法打开备份。请检查恢复码并重试。",
     "cloudBackupSelectProfiles": "选择要包含的档案。备份会在上传前加密，并保留 90 天。",
     "cloudBackupIncludeLogins": "包含已保存的服务器及集成服务登录信息",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "恢复时回退",
     "secondsUnit": "${seconds} 秒",
     "defaultSleepTimer": "默认睡眠定时器",
+    "cinematicPauseScreen": "影院风格暂停画面",
+    "cinematicPauseScreenDescription": "在电视上暂停后显示影片详情",
     "minutesUnit": "${minutes} 分钟",
     "rememberTrackSelections": "记住每部剧集或电影的音轨选择",
     "rememberTrackSelectionsDescription": "分别记住每部内容的音频和字幕选择",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "收藏",
     "upcomingWatched": "之前观看过的作品",
     "upcomingBoth": "收藏和之前观看过的作品",
+    "upcomingWatchedFavorites": "有观看进度的收藏",
     "upcomingAll": "所有剧集",
     "upcomingOff": "关闭",
     "airDate": "播出日期：${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "未找到项目"
   },
   "logs": {
+    "previousSession": "上次会话",
+    "currentSession": "当前会话",
     "clearLogs": "清除日志",
     "copyLogs": "复制日志",
     "uploadLogs": "上传日志"

@@ -44,6 +44,12 @@
     "previewUnavailable": "Dit voorbeeld kon niet worden afgespeeld. Je kunt het in plaats daarvan in de originele app openen.",
     "openExternally": "Originele video openen"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favorieten zijn nu beschikbaar",
+    "viewFavorites": "Favorieten bekijken",
+    "available": "Deze favoriet is nu beschikbaar in je geselecteerde bibliotheken.",
+    "newEpisodes": "Nieuwe beschikbare afleveringen: ${count}"
+  },
   "mobileUi": {
     "readMore": "Lees meer",
     "readLess": "Laat minder zien",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Er is geen cloudback-up gevonden voor deze code. Voltooi stap 3 op het oorspronkelijke apparaat en wacht op de bevestiging dat de back-up is gemaakt. Controleer of je de code voor die back-up gebruikt; de back-up kan ook zijn verlopen of verwijderd.",
     "cloudBackupConnectionFailed": "Er kon geen verbinding met de back-updienst worden gemaakt. Controleer je internetverbinding en probeer het opnieuw.",
     "cloudBackupInvalidFormat": "De herstelcode of het back-upformaat kon niet worden gelezen. Controleer de volledige code en probeer het opnieuw.",
+    "cloudClockError": "De vervaltijd komt niet overeen met de apparaatklok. Controleer de automatische datum en tijd en probeer opnieuw.",
+    "cloudServiceResponseError": "De back-updienst gaf een ongeldig antwoord. Probeer het later opnieuw.",
+    "cloudCodeInvalid": "De herstelcode is onvolledig of ongeldig. Voer de hele code in, inclusief lrb1-.",
+    "cloudContentsInvalid": "De back-up is gevonden, maar deze Luroka-versie kan hem niet lezen.",
+    "recoveryQrPhoto": "Kies een opgeslagen back-up-QR-foto",
+    "recoverySent": "Code verzonden. Controleer de back-up op de tv.",
+    "recoveryUseBrowser": "Herstellen in deze browser",
+    "cloudReview": "Back-up bekijken",
+    "cloudIncludesConnections": "Bevat opgeslagen verbindingen.",
+    "cloudEmptyTitle": "Herstellen op een lege installatie",
+    "cloudEmptyBody": "Cloudback-ups kunnen niet worden samengevoegd met bestaande profielen of verbindingen. Kies op een lege installatie ‘Cloudback-up herstellen’ op het welkomstscherm en voer je herstelcode in.",
+    "cloudServiceBusy": "De back-updienst is druk. Wacht even en probeer het opnieuw.",
+    "cloudStepChoose": "Stap 1 van 3: Profielen kiezen",
+    "cloudStepUpload": "Stap 3 van 3: Back-up uploaden",
+    "cloudUploadUncertainTitle": "Uploadstatus onbekend",
+    "cloudUploadUncertain": "De upload kon niet worden bevestigd en is mogelijk voltooid. Bewaar je herstelcode en probeer het opnieuw vanaf dit scherm om dezelfde back-up te controleren.",
+    "cloudUploadFailedTitle": "Back-up niet geüpload",
+    "cloudUploadFailed": "De back-up is niet geüpload. Controleer de selectie en probeer opnieuw.",
     "cloudBackupOpenFailed": "De back-up kon niet worden geopend. Controleer je herstelcode en probeer het opnieuw.",
     "cloudBackupSelectProfiles": "Selecteer de profielen die je wilt opnemen. De back-up wordt vóór het uploaden versleuteld en is 90 dagen beschikbaar.",
     "cloudBackupIncludeLogins": "Opgeslagen aanmeldingen voor servers en integraties opnemen",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Terugspoelen bij hervatten",
     "secondsUnit": "${seconds} seconden",
     "defaultSleepTimer": "Standaardslaaptimer",
+    "cinematicPauseScreen": "Filmisch pauzescherm",
+    "cinematicPauseScreenDescription": "Toon titeldetails na pauzeren op tv",
     "minutesUnit": "${minutes} minuten",
     "rememberTrackSelections": "Trackselecties per serie of film onthouden",
     "rememberTrackSelectionsDescription": "Onthoud audio- en ondertitelkeuzes per titel",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Eerder bekeken",
     "upcomingAll": "Alle programma's",
     "upcomingBoth": "Favorieten en eerder bekeken",
+    "upcomingWatchedFavorites": "Favorieten met kijkvoortgang",
     "upcomingHint": "Aankomende uitzenddatums worden alleen op de achtergrond gecontroleerd wanneer deze rij is ingeschakeld. De resultaten zijn beperkt en zijn mogelijk nog niet beschikbaar op je server.",
     "airDate": "Uitzenddatum: ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Geen items gevonden"
   },
   "logs": {
+    "previousSession": "Vorige sessie",
+    "currentSession": "Huidige sessie",
     "clearLogs": "Logbestanden wissen",
     "copyLogs": "Logbestanden kopiëren",
     "uploadLogs": "Logbestanden uploaden"

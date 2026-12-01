@@ -469,7 +469,13 @@ class CatalogItem {
 
   /// The narrowest poster at least [targetPx] wide, falling back to the
   /// widest variant and finally to [posterUrl].
-  String? posterFor(int targetPx) => _variantFor(posterUrl, posterVariants, targetPx);
+  String? posterFor(int targetPx) => _variantFor(_poster, posterVariants, targetPx);
+
+  String? get _poster {
+    if (posterUrl != null || (source != CatalogSourceId.cinemeta && source != CatalogSourceId.seerr)) return posterUrl;
+    if (RegExp(r'^tt\d+$').hasMatch(ids.imdb ?? '')) return 'https://images.metahub.space/poster/small/${ids.imdb}/img';
+    return backdropUrl;
+  }
 
   /// The narrowest backdrop at least [targetPx] wide, falling back to the
   /// widest variant and finally to [backdropUrl].
@@ -499,7 +505,7 @@ class CatalogItem {
     rating: rating,
     ratings: ratings,
     genres: genres,
-    thumbPath: posterUrl,
+    thumbPath: _poster,
     artPath: backdropUrl,
     raw: {rawKey: toJson()},
   );

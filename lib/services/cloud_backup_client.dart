@@ -183,8 +183,9 @@ final class CloudBackupClient {
     if (response.status != 200) throw CloudBackupHttpException(response.status);
     final expiresAt = DateTime.tryParse(response.expiry ?? '')?.toUtc();
     final now = DateTime.now().toUtc();
-    if (expiresAt == null || !expiresAt.isAfter(now) || expiresAt.isAfter(now.add(const Duration(days: 91)))) {
-      throw const FormatException('Invalid backup expiry');
+    if (expiresAt == null) throw const CloudBackupException('Missing or invalid expiry in service response');
+    if (!expiresAt.isAfter(now) || expiresAt.isAfter(now.add(const Duration(days: 91)))) {
+      throw const CloudBackupClockException();
     }
     return (body: utf8.decode(response.body), expiresAt: expiresAt);
   }
@@ -266,6 +267,10 @@ final class CloudBackupException implements Exception {
 /// No backup matched this capability, or it has expired or been deleted.
 final class CloudBackupNotFoundException implements Exception {
   const CloudBackupNotFoundException();
+}
+
+final class CloudBackupClockException implements Exception {
+  const CloudBackupClockException();
 }
 
 /// A service or proxy rejected the request. No capability or response body is retained.

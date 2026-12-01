@@ -44,6 +44,12 @@
     "previewUnavailable": "No se pudo reproducir esta vista previa. Puedes abrirla en su app original.",
     "openExternally": "Abrir vídeo original"
   },
+  "favoriteAvailability": {
+    "availableCount": "Ya hay ${count} favoritos disponibles",
+    "viewFavorites": "Ver favoritos",
+    "available": "Este favorito ya está disponible en tus bibliotecas seleccionadas.",
+    "newEpisodes": "Nuevos episodios disponibles: ${count}"
+  },
   "mobileUi": {
     "readMore": "Leer más",
     "readLess": "Mostrar menos",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "No se encontró ninguna copia en la nube para este código. En el dispositivo original, completa el paso 3 y espera la confirmación de que se creó la copia. Comprueba que usas el código guardado para esa copia; también podría haber caducado o haberse eliminado.",
     "cloudBackupConnectionFailed": "No se pudo conectar con el servicio de copias. Comprueba tu conexión a Internet e inténtalo de nuevo.",
     "cloudBackupInvalidFormat": "No se pudo leer el código de recuperación o el formato de la copia. Comprueba el código completo e inténtalo de nuevo.",
+    "cloudClockError": "La caducidad no coincide con el reloj del dispositivo. Comprueba la fecha y hora automáticas e inténtalo de nuevo.",
+    "cloudServiceResponseError": "El servicio de copias devolvió una respuesta incorrecta. Inténtalo más tarde.",
+    "cloudCodeInvalid": "El código de recuperación es incompleto o incorrecto. Introduce el código completo, incluido lrb1-.",
+    "cloudContentsInvalid": "Se encontró la copia, pero esta versión de Luroka no puede leerla.",
+    "recoveryQrPhoto": "Elegir una foto del QR de la copia",
+    "recoverySent": "Código enviado. Revisa la copia en el televisor.",
+    "recoveryUseBrowser": "Restaurar en este navegador",
+    "cloudReview": "Revisar copia de seguridad",
+    "cloudIncludesConnections": "Incluye conexiones guardadas.",
+    "cloudEmptyTitle": "Restaurar en una instalación vacía",
+    "cloudEmptyBody": "Las copias en la nube no se pueden combinar con perfiles o conexiones existentes. En una instalación vacía, selecciona «Restaurar copia en la nube» en la pantalla de bienvenida e introduce tu código de recuperación.",
+    "cloudServiceBusy": "El servicio de copias está ocupado. Espera un momento e inténtalo de nuevo.",
+    "cloudStepChoose": "Paso 1 de 3: Elegir perfiles",
+    "cloudStepUpload": "Paso 3 de 3: Subir copia de seguridad",
+    "cloudUploadUncertainTitle": "Estado de subida desconocido",
+    "cloudUploadUncertain": "No se pudo confirmar la subida. Puede haberse completado. Conserva el código de recuperación y vuelve a intentarlo desde esta pantalla para comprobar la misma copia.",
+    "cloudUploadFailedTitle": "Copia no subida",
+    "cloudUploadFailed": "La copia no se ha subido. Comprueba la selección e inténtalo de nuevo.",
     "cloudBackupOpenFailed": "No se pudo abrir la copia. Comprueba tu código de recuperación e inténtalo de nuevo.",
     "cloudBackupSelectProfiles": "Selecciona los perfiles que quieres incluir. La copia se cifra antes de subirse y está disponible durante 90 días.",
     "cloudBackupIncludeLogins": "Incluir credenciales guardadas de servidores e integraciones",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Rebobinar al reanudar",
     "secondsUnit": "${seconds} segundos",
     "defaultSleepTimer": "Temporizador de apagado",
+    "cinematicPauseScreen": "Pantalla de pausa cinematográfica",
+    "cinematicPauseScreenDescription": "Mostrar detalles del título al pausar en el televisor",
     "minutesUnit": "${minutes} minutos",
     "rememberTrackSelections": "Recordar selección de pistas por serie/película",
     "rememberTrackSelectionsDescription": "Recordar opciones de audio y subtítulos por título",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Vistos anteriormente",
     "upcomingAll": "Todos los programas",
     "upcomingBoth": "Favoritos y vistos anteriormente",
+    "upcomingWatchedFavorites": "Favoritos con progreso de reproducción",
     "upcomingHint": "Las próximas fechas de emisión se comprueban en segundo plano solo mientras esta fila está habilitada. Los resultados son limitados y es posible que aún no estén disponibles en tu servidor.",
     "airDate": "Fecha de emisión: ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "No se encontraron elementos"
   },
   "logs": {
+    "previousSession": "Sesión anterior",
+    "currentSession": "Sesión actual",
     "clearLogs": "Borrar registros",
     "copyLogs": "Copiar registros",
     "uploadLogs": "Subir registros"

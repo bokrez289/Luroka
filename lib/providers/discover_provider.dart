@@ -83,6 +83,19 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   int get _previewLimit =>
       (SettingsService.instanceOrNull?.read(SettingsService.homeShelfItemCount) ?? 16).clamp(16, 48);
   int get _continueWatchingProbeLimit => _previewLimit + 1;
+  Set<String> _hiddenProgress = const {};
+
+  bool Function(MediaItem)? get _progressFilter {
+    final hidden = _hiddenProgress;
+    return hidden.isEmpty ? null : (item) => !hidden.contains(item.globalKey) && !hidden.contains(item.seriesGlobalKey);
+  }
+
+  void setHiddenHomeProgress(Set<String> keys) {
+    if (setEquals(keys, _hiddenProgress)) return;
+    _hiddenProgress = Set.of(keys);
+    _lastContinueWatchingRefresh = null;
+    if (_onDeckState != DiscoverLoadState.initial) unawaited(refreshContinueWatching());
+  }
 
   /// Home hubs refetch when the tab is shown or the app resumes after this
   /// long. New media added server-side is otherwise invisible until a restart,
@@ -254,6 +267,7 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
         : Object.hashAllUnordered(_hiddenLibraries.selectedSourceLibraries!),
     _continueWatchingProbeLimit,
     _splitHomeProgress,
+    _hiddenProgress,
   );
 
   void _markContinueWatchingFresh() {
@@ -264,6 +278,7 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   bool _continueWatchingRefreshQueued = false;
 
   Set<String> _lastSeenHiddenKeys = {};
+  Set<String>? _lastSeenSelectedKeys;
   List<String> _lastSeenLibraryOrderKeys = const [];
 
   /// Online servers whose Continue Watching legs succeeded without a failure
@@ -517,6 +532,7 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       await _hiddenLibraries.ensureInitialized();
       if (isDisposed) return;
       _lastSeenHiddenKeys = Set.of(_hiddenLibraries.hiddenLibraryKeys);
+      _lastSeenSelectedKeys = _hiddenLibraries.selectedSourceLibraries;
 
       final settings = await SettingsService.getInstance();
       if (isDisposed) return;
@@ -537,7 +553,8 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       final partialOnDeckCandidates = <String, MediaItem>{};
       final onDeckFuture = aggregation.getOnDeckFromAllServers(
         limit: _continueWatchingProbeLimit,
-        splitRows: _splitHomeProgress,
+        splitRows: true,
+        includeProgress: _progressFilter,
         hiddenLibraryKeys: _hiddenLibraries.hiddenLibraryKeys,
         selectedSourceLibraryKeys: _hiddenLibraries.selectedSourceLibraries,
         onPartialLibrary: (result) {
@@ -818,7 +835,8 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
           ? Future<OnDeckAggregationResult?>.value()
           : aggregation.getOnDeckFromAllServers(
               limit: _continueWatchingProbeLimit,
-              splitRows: _splitHomeProgress,
+              splitRows: true,
+              includeProgress: _progressFilter,
               hiddenLibraryKeys: _hiddenLibraries.hiddenLibraryKeys,
               selectedSourceLibraryKeys: _hiddenLibraries.selectedSourceLibraries,
               serverIds: onDeckIds,
@@ -865,7 +883,7 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
           _onDeck,
           freshOnDeck.items,
           limit: _continueWatchingProbeLimit,
-          splitRows: _splitHomeProgress,
+          splitRows: true,
         );
         if (isDisposed ||
             isProfileBinding() ||
@@ -1063,7 +1081,8 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       var acceptingPartial = true;
       final fetched = await _multiServer.aggregationService.getOnDeckFromAllServers(
         limit: _continueWatchingProbeLimit,
-        splitRows: _splitHomeProgress,
+        splitRows: true,
+        includeProgress: _progressFilter,
         hiddenLibraryKeys: hiddenKeys,
         selectedSourceLibraryKeys: _hiddenLibraries.selectedSourceLibraries,
         onPartialLibrary: (result) {
@@ -1173,7 +1192,7 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     // the result.
     final fetchedKeys = {for (final item in fetched.items) item.globalKey};
     if (retained.every((item) => fetchedKeys.contains(item.globalKey))) return fetched.items;
-    return aggregation.mergeContinueWatching(fetched.items, retained, limit: limit, splitRows: _splitHomeProgress);
+    return aggregation.mergeContinueWatching(fetched.items, retained, limit: limit, splitRows: true);
   }
 
   /// The full unlimited Continue Watching list for the hub's load-more path.
@@ -1184,6 +1203,8 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     final observation = _beginObservation();
     final completedLibraries = <String>{};
     final fetched = await _multiServer.aggregationService.getOnDeckFromAllServers(
+      splitRows: true,
+      includeProgress: _progressFilter,
       hiddenLibraryKeys: _hiddenLibraries.hiddenLibraryKeys,
       selectedSourceLibraryKeys: _hiddenLibraries.selectedSourceLibraries,
       onPartialLibrary: (result) {
@@ -1258,13 +1279,16 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     if (updatedHubs != null) _replaceHubs(updatedHubs);
   }
 
+  // Keep separate budgets even in combined mode so resume items cannot crowd
+  // every Next Up episode out of the merged shelf.
   void _applyOnDeck(List<MediaItem> fetched) {
-    final resumeCount = _splitHomeProgress ? fetched.where((item) => !isHomeNextUp(item)).length : fetched.length;
-    final nextCount = _splitHomeProgress ? fetched.where(isHomeNextUp).length : 0;
+    if (_progressFilter case final include?) fetched = fetched.where(include).toList();
+    final resumeCount = fetched.where((item) => !isHomeNextUp(item)).length;
+    final nextCount = fetched.where(isHomeNextUp).length;
     _replaceOnDeck(
-      limitHomeProgressRows(fetched, _previewLimit, split: _splitHomeProgress),
-      hasMore: resumeCount > _previewLimit,
-      hasMoreNextUp: nextCount > _previewLimit,
+      limitHomeProgressRows(fetched, _previewLimit, split: true),
+      hasMore: resumeCount > _previewLimit || (!_splitHomeProgress && nextCount > _previewLimit),
+      hasMoreNextUp: _splitHomeProgress && nextCount > _previewLimit,
     );
   }
 
@@ -1380,10 +1404,12 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
 
   void _onHiddenLibrariesChanged() {
     final currentKeys = _hiddenLibraries.hiddenLibraryKeys;
-    if (currentKeys.length == _lastSeenHiddenKeys.length && currentKeys.containsAll(_lastSeenHiddenKeys)) {
+    final selected = _hiddenLibraries.selectedSourceLibraries;
+    if (setEquals(currentKeys, _lastSeenHiddenKeys) && setEquals(selected, _lastSeenSelectedKeys)) {
       return;
     }
     _lastSeenHiddenKeys = Set.of(currentKeys);
+    _lastSeenSelectedKeys = selected;
     unawaited(load());
   }
 

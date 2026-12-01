@@ -88,6 +88,7 @@ import 'database/download_operations.dart';
 import 'database/tvos_database_recovery_store.dart';
 import 'screens/video_player_screen.dart';
 import 'utils/app_logger.dart';
+import 'utils/session_logs.dart';
 import 'utils/certificate_trust.dart';
 import 'utils/managed_http_client.dart';
 import 'utils/media_server_http_client.dart';
@@ -166,6 +167,8 @@ void main() {
   // target in Flutter's tool), so register platform stores manually for
   // the plugins we use.
   _registerTvosPlatformPlugins();
+  SessionLogs.instance.start();
+  MemoryLogOutput.onEntry = SessionLogs.instance.add;
   registerAppLicenses();
   _bootstrapApp();
 }
@@ -1084,9 +1087,7 @@ void _startNonessentialInitialization(SettingsService settings) {
     bestEffort('External player detection', KnownPlayers.getForCurrentPlatform);
   }
 
-  if (settings.read(SettingsService.crashReporting)) {
-    unawaited(AndroidExitDiagnostics.logPreviousExit());
-  }
+  unawaited(AndroidExitDiagnostics.logPreviousExit(reportToSentry: settings.read(SettingsService.crashReporting)));
 
   // The startup-gate application can precede the engine's first metrics
   // report, which reads as a 1.0 display budget; re-derive it now that the
@@ -1431,8 +1432,10 @@ class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
     unawaited(_plexHomeService.hydrate());
 
     _appLifecycleListener = AppLifecycleListener(
+      onPause: () => unawaited(SessionLogs.instance.flush()),
       onExitRequested: () async {
         await _shutdownForExit();
+        await SessionLogs.instance.flush().timeout(const Duration(seconds: 1), onTimeout: () {});
         return AppExitResponse.exit;
       },
     );

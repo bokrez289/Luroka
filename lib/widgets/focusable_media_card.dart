@@ -47,6 +47,7 @@ class FocusableMediaCard extends StatefulWidget {
 
   /// Render grid cards as image-only full-bleed cards.
   final bool fullBleedImage;
+  final Widget? gridArtwork;
   final bool showPosterDetails;
 
   /// Overrides the silhouette inferred from [item]. Used for container types
@@ -112,6 +113,7 @@ class FocusableMediaCard extends StatefulWidget {
     this.mixedHubContext = false,
     this.episodePosterModeOverride,
     this.fullBleedImage = false,
+    this.gridArtwork,
     this.showPosterDetails = false,
     this.cardShapeOverride,
     this.showServerName = false,
@@ -185,6 +187,7 @@ class _FocusableMediaCardState extends State<FocusableMediaCard> {
         mixedHubContext: widget.mixedHubContext,
         episodePosterModeOverride: widget.episodePosterModeOverride,
         fullBleedImage: widget.fullBleedImage,
+        gridArtwork: widget.gridArtwork,
         showPosterDetails: widget.showPosterDetails,
         cardShapeOverride: widget.cardShapeOverride,
         showServerName: widget.showServerName,

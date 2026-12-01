@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/media_kind.dart';
+import 'package:luroka/media/media_hub.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/services/catalog/catalog_library_matcher.dart';
@@ -189,6 +190,27 @@ Future<void> _pumpMicrotasks() async {
 }
 
 void main() {
+  test('Home marks matched titles and keeps unmatched Cinemeta posters under the Discover filter', () async {
+    final sources = _FakeSourcesProvider();
+    final matcher = _Matcher();
+    final explore = ExploreProvider(sources, matcher: matcher)..availableOnly = true;
+    addTearDown(explore.dispose);
+    addTearDown(sources.dispose);
+    Future<MediaItem> homeItem(String imdb) async {
+      final item = CatalogItem(
+        source: CatalogSourceId.cinemeta, kind: MediaKind.movie, title: 'Movie', ids: CatalogItemIds(imdb: imdb),
+      ).toMediaItem();
+      final rows = await explore.matchHomeCatalogRows([
+        MediaHub(id: 'home.catalog:imdb100', title: 'IMDb', type: 'mixed', items: [item]),
+      ], current: () => true);
+      return rows.single.items.single;
+    }
+    expect((await homeItem('tt1234567')).raw?['lurokaAvailable'], true);
+    matcher.noCopies = true;
+    final missing = await homeItem('tt2345678');
+    expect(missing.raw?['lurokaAvailable'], isNull);
+    expect(missing.thumbPath, 'https://images.metahub.space/poster/small/tt2345678/img');
+  });
   test('bulk availability stops when all servers fail rather than querying every title', () async {
     final sources = _FakeSourcesProvider();
     final matcher = _Matcher()..serverUnavailable = true;

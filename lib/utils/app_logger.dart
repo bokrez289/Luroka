@@ -14,6 +14,11 @@ class LogEntry {
 
   const LogEntry({required this.timestamp, required this.level, required this.message, this.error, this.stackTrace});
 
+  String format(String time) =>
+      '[$time] [${level.name.toUpperCase()}] $message'
+      '${error == null ? '' : '\nError: $error'}'
+      '${stackTrace == null ? '' : '\nStack trace:\n$stackTrace'}';
+
   /// Estimate the memory size of this log entry in bytes
   int get estimatedSize {
     int size = 0;
@@ -38,6 +43,7 @@ class MemoryLogOutput {
   static const int maxLogSizeBytes = 5 * 1024 * 1024;
   static final ListQueue<LogEntry> _logs = ListQueue<LogEntry>();
   static int _currentSize = 0;
+  static void Function(LogEntry)? onEntry;
 
   /// Append [entry], evicting the oldest entries once the buffer exceeds
   /// [maxLogSizeBytes] — O(1) with ListQueue.
@@ -47,6 +53,7 @@ class MemoryLogOutput {
     while (_currentSize > maxLogSizeBytes && _logs.isNotEmpty) {
       _currentSize -= _logs.removeFirst().estimatedSize;
     }
+    onEntry?.call(entry);
   }
 
   static List<LogEntry> getLogs() => _logs.toList().reversed.toList();

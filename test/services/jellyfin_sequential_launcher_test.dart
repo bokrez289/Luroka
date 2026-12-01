@@ -284,6 +284,30 @@ void main() {
       expect(playback.loadedItems.map((m) => m.id).toList(), ['a', 'b']);
     });
 
+    testWidgets('starting a playlist at a repeated episode selects the exact entry', (tester) async {
+      final context = await pumpContext(tester);
+      final first = (_ep('a') as JellyfinMediaItem).copyWith(playlistItemId: 'first');
+      final second = first.copyWith(playlistItemId: 'second');
+      final playback = PlaybackStateProvider();
+      final launcher = JellyfinSequentialLauncher(
+        context: context,
+        clientForTesting: _RecordingJellyfinClient(playlistItemsResponse: [first, _ep('b'), second]),
+        playbackStateForTesting: playback,
+        navigateForTesting: (item) async => expect((item as JellyfinMediaItem).playlistItemId, 'second'),
+      );
+      final result = await launcher.launchFromCollectionOrPlaylist(
+        item: const MediaPlaylist(
+          id: 'playlist', backend: MediaBackend.jellyfin, title: 'Playlist',
+          playlistType: 'video', serverId: 'srv-jf',
+        ),
+        shuffle: false,
+        startItem: second,
+        showLoadingIndicator: false,
+      );
+      expect(result, isA<PlayQueueSuccess>());
+      expect(playback.loadedItems.map((item) => item.id), ['a', 'b', 'a']);
+    });
+
     testWidgets('playlist path pages through every item', (tester) async {
       final ctx = await pumpContext(tester);
       // Enough items to span 2 default playlist pages — the loop must keep paging until

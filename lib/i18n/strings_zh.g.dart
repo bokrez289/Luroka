@@ -44,6 +44,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final Translations$subtitleUpload$zh subtitleUpload = Translations$subtitleUpload$zh.internal(_root);
 	@override late final Translations$personSpotlight$zh personSpotlight = Translations$personSpotlight$zh.internal(_root);
 	@override late final Translations$detailExtras$zh detailExtras = Translations$detailExtras$zh.internal(_root);
+	@override late final Translations$favoriteAvailability$zh favoriteAvailability = Translations$favoriteAvailability$zh.internal(_root);
 	@override late final Translations$mobileUi$zh mobileUi = Translations$mobileUi$zh.internal(_root);
 	@override late final Translations$family$zh family = Translations$family$zh.internal(_root);
 	@override late final Translations$posterDetails$zh posterDetails = Translations$posterDetails$zh.internal(_root);
@@ -227,6 +228,19 @@ class Translations$detailExtras$zh extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => '更多 ${name} 导演';
 	@override String get previewUnavailable => '该预览无法播放。您可以在其原始应用程序中打开它。';
 	@override String get openExternally => '打开原视频';
+}
+
+// Path: favoriteAvailability
+class Translations$favoriteAvailability$zh extends Translations$favoriteAvailability$en {
+	Translations$favoriteAvailability$zh.internal(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '有 ${count} 个收藏的条目现已可观看';
+	@override String get viewFavorites => '查看收藏';
+	@override String get available => '此收藏现已在所选媒体库中可用。';
+	@override String newEpisodes({required Object count}) => '新上线的剧集：${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class Translations$auth$zh extends Translations$auth$en {
 	@override String get cloudBackupNotFound => '找不到此代码对应的云备份。请在原设备完成第 3 步，并等待备份创建完成的确认。确认您使用的是为该备份保存的代码；备份也可能已过期或被删除。';
 	@override String get cloudBackupConnectionFailed => '无法连接备份服务。请检查互联网连接并重试。';
 	@override String get cloudBackupInvalidFormat => '无法读取恢复码或备份格式。请检查完整代码并重试。';
+	@override String get cloudClockError => '备份到期时间与设备时钟不符。请检查自动日期和时间，然后重试。';
+	@override String get cloudServiceResponseError => '备份服务返回了无效响应。请稍后重试。';
+	@override String get cloudCodeInvalid => '恢复代码不完整或无效。请输入完整代码，包括 lrb1-。';
+	@override String get cloudContentsInvalid => '已找到备份，但此版本的 Luroka 无法读取。';
+	@override String get recoveryQrPhoto => '选择已保存的备份二维码照片';
+	@override String get recoverySent => '代码已发送。请在电视上检查备份。';
+	@override String get recoveryUseBrowser => '在此浏览器中恢复';
+	@override String get cloudReview => '检查备份';
+	@override String get cloudIncludesConnections => '包含已保存的连接。';
+	@override String get cloudEmptyTitle => '在空白安装上恢复';
+	@override String get cloudEmptyBody => '云备份无法与此设备现有的个人资料或连接合并。请在空白安装的欢迎界面选择“恢复云备份”，然后输入恢复代码。';
+	@override String get cloudServiceBusy => '备份服务繁忙。请稍等片刻后重试。';
+	@override String get cloudStepChoose => '第 1 步（共 3 步）：选择个人资料';
+	@override String get cloudStepUpload => '第 3 步（共 3 步）：上传备份';
+	@override String get cloudUploadUncertainTitle => '上传状态未知';
+	@override String get cloudUploadUncertain => '无法确认上传。上传可能已完成。请保留恢复代码，并在此界面重试以检查同一份备份。';
+	@override String get cloudUploadFailedTitle => '备份未上传';
+	@override String get cloudUploadFailed => '备份未上传。请检查选择并重试。';
 	@override String get cloudBackupOpenFailed => '无法打开备份。请检查恢复码并重试。';
 	@override String get cloudBackupSelectProfiles => '选择要包含的档案。备份会在上传前加密，并保留 90 天。';
 	@override String get cloudBackupIncludeLogins => '包含已保存的服务器及集成服务登录信息';
@@ -1330,6 +1362,8 @@ class Translations$settings$zh extends Translations$settings$en {
 	@override String get rewindOnResume => '恢复时回退';
 	@override String secondsUnit({required Object seconds}) => '${seconds} 秒';
 	@override String get defaultSleepTimer => '默认睡眠定时器';
+	@override String get cinematicPauseScreen => '影院风格暂停画面';
+	@override String get cinematicPauseScreenDescription => '在电视上暂停后显示影片详情';
 	@override String minutesUnit({required Object minutes}) => '${minutes} 分钟';
 	@override String get rememberTrackSelections => '记住每部剧集或电影的音轨选择';
 	@override String get rememberTrackSelectionsDescription => '分别记住每部内容的音频和字幕选择';
@@ -1925,6 +1959,7 @@ class Translations$homeLayout$zh extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => '收藏';
 	@override String get upcomingWatched => '之前观看过的作品';
 	@override String get upcomingBoth => '收藏和之前观看过的作品';
+	@override String get upcomingWatchedFavorites => '有观看进度的收藏';
 	@override String get upcomingAll => '所有剧集';
 	@override String get upcomingOff => '关闭';
 	@override String airDate({required Object date}) => '播出日期：${date}';
@@ -2951,6 +2986,8 @@ class Translations$logs$zh extends Translations$logs$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => '上次会话';
+	@override String get currentSession => '当前会话';
 	@override String get clearLogs => '清除日志';
 	@override String get copyLogs => '复制日志';
 	@override String get uploadLogs => '上传日志';
@@ -5103,6 +5140,10 @@ extension on TranslationsZh {
 			'detailExtras.directedBy' => ({required Object name}) => '更多 ${name} 导演',
 			'detailExtras.previewUnavailable' => '该预览无法播放。您可以在其原始应用程序中打开它。',
 			'detailExtras.openExternally' => '打开原视频',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '有 ${count} 个收藏的条目现已可观看',
+			'favoriteAvailability.viewFavorites' => '查看收藏',
+			'favoriteAvailability.available' => '此收藏现已在所选媒体库中可用。',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => '新上线的剧集：${count}',
 			'mobileUi.readMore' => '了解更多',
 			'mobileUi.readLess' => '显示较少',
 			'mobileUi.playbackTools' => '播放选项',
@@ -5576,12 +5617,12 @@ extension on TranslationsZh {
 			'kids.avatarPanda' => '熊猫',
 			'kids.avatarOwl' => '猫头鹰',
 			'kids.avatarBear' => '熊',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => '继续冒险',
 			'kids.freshStories' => '新故事等待发现',
 			'kids.yourMovies' => '电影时的最爱',
 			'kids.yourShows' => '还有一集',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => '当您的服务器具有允许年龄分类的游戏时，新的冒险将会出现在此处。',
 			'kids.title' => 'Luroka 儿童版',
 			'kids.addProfile' => '添加孩子个人资料',
@@ -5713,6 +5754,24 @@ extension on TranslationsZh {
 			'auth.cloudBackupNotFound' => '找不到此代码对应的云备份。请在原设备完成第 3 步，并等待备份创建完成的确认。确认您使用的是为该备份保存的代码；备份也可能已过期或被删除。',
 			'auth.cloudBackupConnectionFailed' => '无法连接备份服务。请检查互联网连接并重试。',
 			'auth.cloudBackupInvalidFormat' => '无法读取恢复码或备份格式。请检查完整代码并重试。',
+			'auth.cloudClockError' => '备份到期时间与设备时钟不符。请检查自动日期和时间，然后重试。',
+			'auth.cloudServiceResponseError' => '备份服务返回了无效响应。请稍后重试。',
+			'auth.cloudCodeInvalid' => '恢复代码不完整或无效。请输入完整代码，包括 lrb1-。',
+			'auth.cloudContentsInvalid' => '已找到备份，但此版本的 Luroka 无法读取。',
+			'auth.recoveryQrPhoto' => '选择已保存的备份二维码照片',
+			'auth.recoverySent' => '代码已发送。请在电视上检查备份。',
+			'auth.recoveryUseBrowser' => '在此浏览器中恢复',
+			'auth.cloudReview' => '检查备份',
+			'auth.cloudIncludesConnections' => '包含已保存的连接。',
+			'auth.cloudEmptyTitle' => '在空白安装上恢复',
+			'auth.cloudEmptyBody' => '云备份无法与此设备现有的个人资料或连接合并。请在空白安装的欢迎界面选择“恢复云备份”，然后输入恢复代码。',
+			'auth.cloudServiceBusy' => '备份服务繁忙。请稍等片刻后重试。',
+			'auth.cloudStepChoose' => '第 1 步（共 3 步）：选择个人资料',
+			'auth.cloudStepUpload' => '第 3 步（共 3 步）：上传备份',
+			'auth.cloudUploadUncertainTitle' => '上传状态未知',
+			'auth.cloudUploadUncertain' => '无法确认上传。上传可能已完成。请保留恢复代码，并在此界面重试以检查同一份备份。',
+			'auth.cloudUploadFailedTitle' => '备份未上传',
+			'auth.cloudUploadFailed' => '备份未上传。请检查选择并重试。',
 			'auth.cloudBackupOpenFailed' => '无法打开备份。请检查恢复码并重试。',
 			'auth.cloudBackupSelectProfiles' => '选择要包含的档案。备份会在上传前加密，并保留 90 天。',
 			'auth.cloudBackupIncludeLogins' => '包含已保存的服务器及集成服务登录信息',
@@ -5982,6 +6041,8 @@ extension on TranslationsZh {
 			'settings.rewindOnResume' => '恢复时回退',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} 秒',
 			'settings.defaultSleepTimer' => '默认睡眠定时器',
+			'settings.cinematicPauseScreen' => '影院风格暂停画面',
+			'settings.cinematicPauseScreenDescription' => '在电视上暂停后显示影片详情',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} 分钟',
 			'settings.rememberTrackSelections' => '记住每部剧集或电影的音轨选择',
 			'settings.rememberTrackSelectionsDescription' => '分别记住每部内容的音频和字幕选择',
@@ -6070,6 +6131,8 @@ extension on TranslationsZh {
 			'settings.introPatternDescription' => '用于匹配章节标题中片头标记的正则表达式',
 			'settings.creditsPattern' => '片尾标记模式',
 			'settings.creditsPatternDescription' => '用于匹配章节标题中片尾标记的正则表达式',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => '无效的正则表达式',
 			'settings.regex' => '正则表达式',
 			'settings.downloads' => '下载',
@@ -6094,8 +6157,6 @@ extension on TranslationsZh {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discord 动态状态',
 			'settings.discordRichPresenceDescription' => '在 Discord 上显示您正在观看的内容',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => '服务',
 			'settings.servicesDescription' => '连接 Trakt、MyAnimeList、Seerr 等',
 			'settings.manageLibrariesDescription' => '重新排序和隐藏媒体库',
@@ -6455,6 +6516,7 @@ extension on TranslationsZh {
 			'homeLayout.upcomingFavorites' => '收藏',
 			'homeLayout.upcomingWatched' => '之前观看过的作品',
 			'homeLayout.upcomingBoth' => '收藏和之前观看过的作品',
+			'homeLayout.upcomingWatchedFavorites' => '有观看进度的收藏',
 			'homeLayout.upcomingAll' => '所有剧集',
 			'homeLayout.upcomingOff' => '关闭',
 			'homeLayout.airDate' => ({required Object date}) => '播出日期：${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsZh {
 			'fileInfo.lyrics' => '歌词',
 			'fileInfo.file' => '文件',
 			'fileInfo.attachments' => '附件',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => '传输方式',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '第 ${index} 个版本，共 ${count} 个',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '第 ${index} 个文件，共 ${count} 个',
@@ -6608,8 +6672,6 @@ extension on TranslationsZh {
 			'fileInfo.pixelAspectRatio' => '像素宽高比',
 			'fileInfo.profile' => '编码配置',
 			'fileInfo.level' => '级别',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => '位深度',
 			'fileInfo.pixelFormat' => '像素格式',
 			'fileInfo.colorSpace' => '色彩空间',
@@ -7097,6 +7159,8 @@ extension on TranslationsZh {
 			'accountPreferences.subtitleModes.noneDescription' => '从不自动打开字幕。',
 			'accountPreferences.subtitleModes.defaultMode' => '遵循轨道标记',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '使用存储在各字幕轨道上的默认和强制标记。',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '始终启用',
 			'accountPreferences.subtitleModes.alwaysDescription' => '只要有首选语言的字幕轨道就将其打开。',
 			'accountPreferences.subtitleModes.onlyForced' => '仅强制字幕',
@@ -7122,8 +7186,6 @@ extension on TranslationsZh {
 			'accountPreferences.rewatchingInNextUp' => '在“接下来”中保留重看的剧集',
 			'accountPreferences.rewatchingInNextUpDescription' => '看完一部剧集后再次开始观看时，“接下来”会跟随重看进度，而不是将剧集移除。',
 			'accountPreferences.watchedIndicator' => '已观看标记',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => '从不',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => '电影和电视剧',
 			'accountPreferences.watchedIndicatorOptions.movies' => '仅电影',
@@ -7348,6 +7410,8 @@ extension on TranslationsZh {
 			'hubDetail.dateAdded' => '添加日期',
 			'hubDetail.rating' => '评分',
 			'hubDetail.noItemsFound' => '未找到项目',
+			'logs.previousSession' => '上次会话',
+			'logs.currentSession' => '当前会话',
 			'logs.clearLogs' => '清除日志',
 			'logs.copyLogs' => '复制日志',
 			'logs.uploadLogs' => '上传日志',
@@ -7609,6 +7673,8 @@ extension on TranslationsZh {
 			'liveTv.editRuleAction' => '编辑',
 			'liveTv.recordingRuleUpdated' => '录制规则已更新',
 			'liveTv.guideReloadRequested' => '已请求更新节目指南',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => '无法刷新节目指南',
 			'liveTv.rulesProcessRequested' => '已请求重新评估规则',
 			'liveTv.rulesProcessFailed' => '无法重新评估录制规则',
@@ -7636,8 +7702,6 @@ extension on TranslationsZh {
 			'collections.deleted' => '已删除合集',
 			'collections.deleteFailed' => '删除合集失败',
 			'collections.deleteFailedWithError' => ({required Object error}) => '删除合集失败：${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => '选择合集',
 			'collections.collectionName' => '合集名称',
 			'collections.enterCollectionName' => '输入合集名称',
@@ -8123,6 +8187,8 @@ extension on TranslationsZh {
 			'performanceOverlay.displayFps' => '显示 FPS',
 			'performanceOverlay.avSync' => 'A/V 同步',
 			'performanceOverlay.dropped' => '丢帧',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU 平均',
 			'performanceOverlay.dvSampleAverage' => 'DV 采样平均',
@@ -8150,8 +8216,6 @@ extension on TranslationsZh {
 			'externalPlayer.useExternalPlayer' => '使用外部播放器',
 			'externalPlayer.useExternalPlayerDescription' => '在其他应用中打开视频',
 			'externalPlayer.selectPlayer' => '选择播放器',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => '自定义播放器',
 			'externalPlayer.systemDefault' => '系统默认',
 			'externalPlayer.addCustomPlayer' => '添加自定义播放器',

@@ -44,6 +44,7 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$uz subtitleUpload = _Translations$subtitleUpload$uz._(_root);
 	@override late final _Translations$personSpotlight$uz personSpotlight = _Translations$personSpotlight$uz._(_root);
 	@override late final _Translations$detailExtras$uz detailExtras = _Translations$detailExtras$uz._(_root);
+	@override late final _Translations$favoriteAvailability$uz favoriteAvailability = _Translations$favoriteAvailability$uz._(_root);
 	@override late final _Translations$mobileUi$uz mobileUi = _Translations$mobileUi$uz._(_root);
 	@override late final _Translations$family$uz family = _Translations$family$uz._(_root);
 	@override late final _Translations$posterDetails$uz posterDetails = _Translations$posterDetails$uz._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$uz extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Batafsil rejissyor ${name}';
 	@override String get previewUnavailable => 'Bu oldindan ko‘rishni o‘ynatib bo‘lmadi. Buning o\'rniga uni asl ilovasida ochishingiz mumkin.';
 	@override String get openExternally => 'Asl videoni oching';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$uz extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$uz._(TranslationsUz root) : this._root = root, super.internal(root);
+
+	final TranslationsUz _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => 'Endi mavjud sevimlilar soni: ${count}';
+	@override String get viewFavorites => 'Sevimlilarni ko‘rish';
+	@override String get available => 'Bu sevimli asar tanlangan kutubxonalaringizda mavjud.';
+	@override String newEpisodes({required Object count}) => 'Yangi mavjud epizodlar: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$uz extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Ushbu kod uchun bulut zaxirasi topilmadi. Asl qurilmada 3-qadamni yakunlang va zaxira yaratilgani haqidagi tasdiqni kuting. Shu zaxira uchun saqlangan koddan foydalanayotganingizni tekshiring; zaxiraning muddati tugagan yoki o‘chirilgan bo‘lishi ham mumkin.';
 	@override String get cloudBackupConnectionFailed => 'Zaxiralash xizmatiga ulanib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.';
 	@override String get cloudBackupInvalidFormat => 'Tiklash kodi yoki zaxira formati o‘qilmadi. Kodni to‘liq tekshirib, qayta urinib ko‘ring.';
+	@override String get cloudClockError => 'Zaxira muddati qurilma soatiga mos kelmaydi. Avtomatik sana va vaqtni tekshirib, qayta urinib ko‘ring.';
+	@override String get cloudServiceResponseError => 'Zaxira xizmati noto‘g‘ri javob qaytardi. Keyinroq qayta urinib ko‘ring.';
+	@override String get cloudCodeInvalid => 'Tiklash kodi to‘liq emas yoki noto‘g‘ri. lrb1- bilan birga to‘liq kodni kiriting.';
+	@override String get cloudContentsInvalid => 'Zaxira topildi, ammo Luroka bu versiyada uni o‘qiy olmaydi.';
+	@override String get recoveryQrPhoto => 'Saqlangan zaxira QR rasmini tanlang';
+	@override String get recoverySent => 'Kod yuborildi. Zaxirani televizorda tekshiring.';
+	@override String get recoveryUseBrowser => 'Ushbu brauzerda tiklash';
+	@override String get cloudReview => 'Zaxirani ko‘rib chiqing';
+	@override String get cloudIncludesConnections => 'Saqlangan ulanishlarni o‘z ichiga oladi.';
+	@override String get cloudEmptyTitle => 'Bo‘sh o‘rnatishda tiklash';
+	@override String get cloudEmptyBody => 'Bulut zaxirasini mavjud profillar yoki ulanishlar bilan birlashtirib bo‘lmaydi. Bo‘sh o‘rnatishning boshlang‘ich ekranida bulut zaxirasini tiklashni tanlab, tiklash kodini kiriting.';
+	@override String get cloudServiceBusy => 'Zaxira xizmati band. Biroz kutib, qayta urinib ko‘ring.';
+	@override String get cloudStepChoose => '1/3-qadam: Profillarni tanlang';
+	@override String get cloudStepUpload => '3/3-qadam: Zaxirani yuklang';
+	@override String get cloudUploadUncertainTitle => 'Yuklash holati noma’lum';
+	@override String get cloudUploadUncertain => 'Yuklashni tasdiqlab bo‘lmadi, lekin u tugagan bo‘lishi mumkin. Tiklash kodini saqlang va ayni zaxirani tekshirish uchun shu ekrandan qayta urinib ko‘ring.';
+	@override String get cloudUploadFailedTitle => 'Zaxira yuklanmadi';
+	@override String get cloudUploadFailed => 'Zaxira yuklanmadi. Tanlovni tekshirib, qayta urinib ko‘ring.';
 	@override String get cloudBackupOpenFailed => 'Zaxirani ochib bo‘lmadi. Tiklash kodini tekshirib, qayta urinib ko‘ring.';
 	@override String get cloudBackupSelectProfiles => 'Qo‘shiladigan profillarni tanlang. Zaxira yuklashdan oldin shifrlanadi va 90 kun davomida mavjud bo‘ladi.';
 	@override String get cloudBackupIncludeLogins => 'Saqlangan server va integratsiya kirishlarini qo‘shish';
@@ -1330,6 +1362,8 @@ class _Translations$settings$uz extends Translations$settings$en {
 	@override String get rewindOnResume => 'Davom ettirganda orqaga qaytarish';
 	@override String secondsUnit({required Object seconds}) => '${seconds} soniya';
 	@override String get defaultSleepTimer => 'Standart uyqu taymeri';
+	@override String get cinematicPauseScreen => 'Kinematik pauza ekrani';
+	@override String get cinematicPauseScreenDescription => 'Televizorda pauzadan keyin asar tafsilotlarini ko‘rsatish';
 	@override String minutesUnit({required Object minutes}) => '${minutes} daqiqa';
 	@override String get rememberTrackSelections => 'Har bir film/serial uchun ovoz/subtitr tanlovini eslab qolish';
 	@override String get rememberTrackSelectionsDescription => 'Har bir media uchun ovoz va subtitr sozlamalarini saqlash';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$uz extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => 'Sevimlilar';
 	@override String get upcomingWatched => 'Avval ko‘rilganlar';
 	@override String get upcomingBoth => 'Sevimlilar va avval ko‘rilganlar';
+	@override String get upcomingWatchedFavorites => 'Ko‘rish jarayoni mavjud sevimlilar';
 	@override String get upcomingAll => 'Barcha seriallar';
 	@override String get upcomingOff => 'O‘chiq';
 	@override String airDate({required Object date}) => 'Efirdagi sana: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$uz extends Translations$logs$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Oldingi seans';
+	@override String get currentSession => 'Joriy seans';
 	@override String get clearLogs => 'Jurnallarni tozalash';
 	@override String get copyLogs => 'Jurnallarni nusxalash';
 	@override String get uploadLogs => 'Jurnallarni yuklash';
@@ -5103,6 +5140,10 @@ extension on TranslationsUz {
 			'detailExtras.directedBy' => ({required Object name}) => 'Batafsil rejissyor ${name}',
 			'detailExtras.previewUnavailable' => 'Bu oldindan ko‘rishni o‘ynatib bo‘lmadi. Buning o\'rniga uni asl ilovasida ochishingiz mumkin.',
 			'detailExtras.openExternally' => 'Asl videoni oching',
+			'favoriteAvailability.availableCount' => ({required Object count}) => 'Endi mavjud sevimlilar soni: ${count}',
+			'favoriteAvailability.viewFavorites' => 'Sevimlilarni ko‘rish',
+			'favoriteAvailability.available' => 'Bu sevimli asar tanlangan kutubxonalaringizda mavjud.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Yangi mavjud epizodlar: ${count}',
 			'mobileUi.readMore' => 'Batafsil o\'qing',
 			'mobileUi.readLess' => 'Kamroq ko\'rsating',
 			'mobileUi.playbackTools' => 'Ijro opsiyalari',
@@ -5576,12 +5617,12 @@ extension on TranslationsUz {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Boyqush',
 			'kids.avatarBear' => 'Ayiq',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Sarguzashtni davom ettiring',
 			'kids.freshStories' => 'Yangi kashfiyotlar',
 			'kids.yourMovies' => 'Sevimli filmlar',
 			'kids.yourShows' => 'Yana bir epizod',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Yangi sarguzashtlar serveringizda ruxsat etilgan yosh tasnifiga ega sarlavhalarga ega bo\'lganda paydo bo\'ladi.',
 			'kids.title' => 'Bolalar uchun Luroka',
 			'kids.addProfile' => 'Bolalar profilini qo\'shing',
@@ -5713,6 +5754,24 @@ extension on TranslationsUz {
 			'auth.cloudBackupNotFound' => 'Ushbu kod uchun bulut zaxirasi topilmadi. Asl qurilmada 3-qadamni yakunlang va zaxira yaratilgani haqidagi tasdiqni kuting. Shu zaxira uchun saqlangan koddan foydalanayotganingizni tekshiring; zaxiraning muddati tugagan yoki o‘chirilgan bo‘lishi ham mumkin.',
 			'auth.cloudBackupConnectionFailed' => 'Zaxiralash xizmatiga ulanib bo‘lmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring.',
 			'auth.cloudBackupInvalidFormat' => 'Tiklash kodi yoki zaxira formati o‘qilmadi. Kodni to‘liq tekshirib, qayta urinib ko‘ring.',
+			'auth.cloudClockError' => 'Zaxira muddati qurilma soatiga mos kelmaydi. Avtomatik sana va vaqtni tekshirib, qayta urinib ko‘ring.',
+			'auth.cloudServiceResponseError' => 'Zaxira xizmati noto‘g‘ri javob qaytardi. Keyinroq qayta urinib ko‘ring.',
+			'auth.cloudCodeInvalid' => 'Tiklash kodi to‘liq emas yoki noto‘g‘ri. lrb1- bilan birga to‘liq kodni kiriting.',
+			'auth.cloudContentsInvalid' => 'Zaxira topildi, ammo Luroka bu versiyada uni o‘qiy olmaydi.',
+			'auth.recoveryQrPhoto' => 'Saqlangan zaxira QR rasmini tanlang',
+			'auth.recoverySent' => 'Kod yuborildi. Zaxirani televizorda tekshiring.',
+			'auth.recoveryUseBrowser' => 'Ushbu brauzerda tiklash',
+			'auth.cloudReview' => 'Zaxirani ko‘rib chiqing',
+			'auth.cloudIncludesConnections' => 'Saqlangan ulanishlarni o‘z ichiga oladi.',
+			'auth.cloudEmptyTitle' => 'Bo‘sh o‘rnatishda tiklash',
+			'auth.cloudEmptyBody' => 'Bulut zaxirasini mavjud profillar yoki ulanishlar bilan birlashtirib bo‘lmaydi. Bo‘sh o‘rnatishning boshlang‘ich ekranida bulut zaxirasini tiklashni tanlab, tiklash kodini kiriting.',
+			'auth.cloudServiceBusy' => 'Zaxira xizmati band. Biroz kutib, qayta urinib ko‘ring.',
+			'auth.cloudStepChoose' => '1/3-qadam: Profillarni tanlang',
+			'auth.cloudStepUpload' => '3/3-qadam: Zaxirani yuklang',
+			'auth.cloudUploadUncertainTitle' => 'Yuklash holati noma’lum',
+			'auth.cloudUploadUncertain' => 'Yuklashni tasdiqlab bo‘lmadi, lekin u tugagan bo‘lishi mumkin. Tiklash kodini saqlang va ayni zaxirani tekshirish uchun shu ekrandan qayta urinib ko‘ring.',
+			'auth.cloudUploadFailedTitle' => 'Zaxira yuklanmadi',
+			'auth.cloudUploadFailed' => 'Zaxira yuklanmadi. Tanlovni tekshirib, qayta urinib ko‘ring.',
 			'auth.cloudBackupOpenFailed' => 'Zaxirani ochib bo‘lmadi. Tiklash kodini tekshirib, qayta urinib ko‘ring.',
 			'auth.cloudBackupSelectProfiles' => 'Qo‘shiladigan profillarni tanlang. Zaxira yuklashdan oldin shifrlanadi va 90 kun davomida mavjud bo‘ladi.',
 			'auth.cloudBackupIncludeLogins' => 'Saqlangan server va integratsiya kirishlarini qo‘shish',
@@ -5982,6 +6041,8 @@ extension on TranslationsUz {
 			'settings.rewindOnResume' => 'Davom ettirganda orqaga qaytarish',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} soniya',
 			'settings.defaultSleepTimer' => 'Standart uyqu taymeri',
+			'settings.cinematicPauseScreen' => 'Kinematik pauza ekrani',
+			'settings.cinematicPauseScreenDescription' => 'Televizorda pauzadan keyin asar tafsilotlarini ko‘rsatish',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} daqiqa',
 			'settings.rememberTrackSelections' => 'Har bir film/serial uchun ovoz/subtitr tanlovini eslab qolish',
 			'settings.rememberTrackSelectionsDescription' => 'Har bir media uchun ovoz va subtitr sozlamalarini saqlash',
@@ -6070,6 +6131,8 @@ extension on TranslationsUz {
 			'settings.introPatternDescription' => 'Boʻlim sarlavhalarida introni topish uchun Regex shabloni',
 			'settings.creditsPattern' => 'Titr belgisi shabloni',
 			'settings.creditsPatternDescription' => 'Boʻlim sarlavhalarida titrlarni topish uchun Regex shabloni',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Notoʻgʻri muntazam ifoda (Regex)',
 			'settings.regex' => 'Muntazam ifoda (Regex)',
 			'settings.downloads' => 'Yuklamalar',
@@ -6094,8 +6157,6 @@ extension on TranslationsUz {
 			'settings.maxVolumePercent' => ({required Object percent}) => '%${percent}',
 			'settings.discordRichPresence' => 'Discord’dagi faollik holati',
 			'settings.discordRichPresenceDescription' => 'Discord-da nima tomosha qilayotganingizni koʻrsatish',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Xizmatlar',
 			'settings.servicesDescription' => 'Trakt, MyAnimeList, Seerr va boshqalarni ulang',
 			'settings.manageLibrariesDescription' => 'Kutubxonalarni tartiblash va yashirish',
@@ -6455,6 +6516,7 @@ extension on TranslationsUz {
 			'homeLayout.upcomingFavorites' => 'Sevimlilar',
 			'homeLayout.upcomingWatched' => 'Avval ko‘rilganlar',
 			'homeLayout.upcomingBoth' => 'Sevimlilar va avval ko‘rilganlar',
+			'homeLayout.upcomingWatchedFavorites' => 'Ko‘rish jarayoni mavjud sevimlilar',
 			'homeLayout.upcomingAll' => 'Barcha seriallar',
 			'homeLayout.upcomingOff' => 'O‘chiq',
 			'homeLayout.airDate' => ({required Object date}) => 'Efirdagi sana: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsUz {
 			'fileInfo.lyrics' => 'Qoʻshiq matni',
 			'fileInfo.file' => 'Fayl',
 			'fileInfo.attachments' => 'Biriktirilgan fayllar',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Yetkazib berish',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '${index}-versiya (${count} tadan)',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '${index}-fayl (${count} tadan)',
@@ -6608,8 +6672,6 @@ extension on TranslationsUz {
 			'fileInfo.pixelAspectRatio' => 'Piksel tomonlar nisbati',
 			'fileInfo.profile' => 'Profil',
 			'fileInfo.level' => 'Daraja',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bit chuqurligi',
 			'fileInfo.pixelFormat' => 'Piksel formati',
 			'fileInfo.colorSpace' => 'Rang makoni',
@@ -7097,6 +7159,8 @@ extension on TranslationsUz {
 			'accountPreferences.subtitleModes.noneDescription' => 'Subtitrni hech qachon oʻzi yoqmaydi.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Trek bayroqlariga amal qilish',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Har bir subtitr trekida saqlangan standart va majburiy bayroqlardan foydalanish.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Har doim yoqilgan',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Mavjud boʻlganda afzal koʻrilgan tildagi subtitr treki yoqiladi.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Faqat majburiy subtitrlar',
@@ -7122,8 +7186,6 @@ extension on TranslationsUz {
 			'accountPreferences.rewatchingInNextUp' => 'Qayta koʻrilgan seriallarni "Keyingi" boʻlimida saqlash',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Serialni tugatib, qayta boshlasangiz, "Keyingi" boʻlimi serialni tashlab yuborish oʻrniga qayta tomoshaga ergashadi.',
 			'accountPreferences.watchedIndicator' => 'Koʻrilganlik belgilari',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Hech qachon',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Filmlar va seriallar',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Faqat filmlar',
@@ -7348,6 +7410,8 @@ extension on TranslationsUz {
 			'hubDetail.dateAdded' => 'Qoʻshilgan sanasi',
 			'hubDetail.rating' => 'Reyting',
 			'hubDetail.noItemsFound' => 'Elementlar topilmadi',
+			'logs.previousSession' => 'Oldingi seans',
+			'logs.currentSession' => 'Joriy seans',
 			'logs.clearLogs' => 'Jurnallarni tozalash',
 			'logs.copyLogs' => 'Jurnallarni nusxalash',
 			'logs.uploadLogs' => 'Jurnallarni yuklash',
@@ -7609,6 +7673,8 @@ extension on TranslationsUz {
 			'liveTv.editRuleAction' => 'Tahrirlash',
 			'liveTv.recordingRuleUpdated' => 'Yozib olish qoidasi yangilandi',
 			'liveTv.guideReloadRequested' => 'Jadvalni yangilash soʻraldi',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Dasturlar jadvalini yangilab boʻlmadi',
 			'liveTv.rulesProcessRequested' => 'Qoidalarni qayta baholash soʻraldi',
 			'liveTv.rulesProcessFailed' => 'Yozib olish qoidalarini qayta baholab boʻlmadi',
@@ -7636,8 +7702,6 @@ extension on TranslationsUz {
 			'collections.deleted' => 'Toʻplam oʻchirildi',
 			'collections.deleteFailed' => 'Toʻplamni oʻchirib boʻlmadi',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Toʻplamni oʻchirish xatoligi: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Toʻplamni tanlash',
 			'collections.collectionName' => 'Toʻplam nomi',
 			'collections.enterCollectionName' => 'Toʻplam nomini kiriting',
@@ -8123,6 +8187,8 @@ extension on TranslationsUz {
 			'performanceOverlay.displayFps' => 'Displey FPS',
 			'performanceOverlay.avSync' => 'A/V sinxronlash',
 			'performanceOverlay.dropped' => 'Tushirib qoldirilgan kadrlar',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU-lar',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Oʻrt.',
 			'performanceOverlay.dvSampleAverage' => 'DV Namuna Oʻrt.',
@@ -8150,8 +8216,6 @@ extension on TranslationsUz {
 			'externalPlayer.useExternalPlayer' => 'Tashqi pleyerdan foydalanish',
 			'externalPlayer.useExternalPlayerDescription' => 'Videolarni boshqa ilovada ochish',
 			'externalPlayer.selectPlayer' => 'Pleyerni tanlash',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Maxsus pleyerlar',
 			'externalPlayer.systemDefault' => 'Tizim standarti',
 			'externalPlayer.addCustomPlayer' => 'Maxsus pleyer qoʻshish',

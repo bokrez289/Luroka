@@ -44,6 +44,12 @@
     "previewUnavailable": "Diese Vorschau konnte nicht abgespielt werden. Du kannst sie stattdessen in der Original-App öffnen.",
     "openExternally": "Originalvideo öffnen"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} Favoriten sind jetzt verfügbar",
+    "viewFavorites": "Favoriten ansehen",
+    "available": "Dieser Favorit ist jetzt in deinen ausgewählten Bibliotheken verfügbar.",
+    "newEpisodes": "Neue verfügbare Folgen: ${count}"
+  },
   "mobileUi": {
     "readMore": "Mehr anzeigen",
     "readLess": "Weniger anzeigen",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Für diesen Code wurde keine Cloud-Sicherung gefunden. Schließe auf dem ursprünglichen Gerät Schritt 3 ab und warte auf die Bestätigung, dass die Sicherung erstellt wurde. Prüfe, ob du den für diese Sicherung gespeicherten Code verwendest; sie könnte auch abgelaufen oder gelöscht sein.",
     "cloudBackupConnectionFailed": "Die Verbindung zum Sicherungsdienst konnte nicht hergestellt werden. Prüfe deine Internetverbindung und versuche es erneut.",
     "cloudBackupInvalidFormat": "Der Wiederherstellungscode oder das Sicherungsformat konnte nicht gelesen werden. Prüfe den vollständigen Code und versuche es erneut.",
+    "cloudClockError": "Die Ablaufzeit passt nicht zur Gerätezeit. Prüfe Datum und Uhrzeit und versuche es erneut.",
+    "cloudServiceResponseError": "Der Backup-Dienst hat ungültig geantwortet. Versuche es später erneut.",
+    "cloudCodeInvalid": "Der Wiederherstellungscode ist ungültig oder unvollständig. Gib den gesamten Code einschließlich lrb1- ein.",
+    "cloudContentsInvalid": "Das Backup wurde gefunden, kann aber von dieser Luroka-Version nicht gelesen werden.",
+    "recoveryQrPhoto": "Gespeichertes Backup-QR-Foto auswählen",
+    "recoverySent": "Code gesendet. Prüfe das Backup auf dem Fernseher.",
+    "recoveryUseBrowser": "In diesem Browser wiederherstellen",
+    "cloudReview": "Backup prüfen",
+    "cloudIncludesConnections": "Enthält gespeicherte Verbindungen.",
+    "cloudEmptyTitle": "Auf einer leeren Installation wiederherstellen",
+    "cloudEmptyBody": "Cloud-Backups können nicht mit vorhandenen Profilen oder Verbindungen zusammengeführt werden. Wähle auf einer leeren Installation im Willkommensbildschirm „Cloud-Backup wiederherstellen“ und gib den Wiederherstellungscode ein.",
+    "cloudServiceBusy": "Der Backup-Dienst ist ausgelastet. Bitte warte kurz und versuche es erneut.",
+    "cloudStepChoose": "Schritt 1 von 3: Profile auswählen",
+    "cloudStepUpload": "Schritt 3 von 3: Backup hochladen",
+    "cloudUploadUncertainTitle": "Uploadstatus unbekannt",
+    "cloudUploadUncertain": "Der Upload konnte nicht bestätigt werden. Er könnte abgeschlossen sein. Bewahre den Wiederherstellungscode auf und versuche es hier erneut, um dasselbe Backup zu prüfen.",
+    "cloudUploadFailedTitle": "Backup nicht hochgeladen",
+    "cloudUploadFailed": "Das Backup wurde nicht hochgeladen. Prüfe die Auswahl und versuche es erneut.",
     "cloudBackupOpenFailed": "Die Sicherung konnte nicht geöffnet werden. Prüfe deinen Wiederherstellungscode und versuche es erneut.",
     "cloudBackupSelectProfiles": "Wähle die Profile aus, die enthalten sein sollen. Deine Sicherung wird vor dem Hochladen verschlüsselt und ist 90 Tage verfügbar.",
     "cloudBackupIncludeLogins": "Gespeicherte Server- und Integrationsanmeldungen einschließen",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Zurückspulen bei Fortsetzung",
     "secondsUnit": "${seconds} Sekunden",
     "defaultSleepTimer": "Standard-Schlaftimer",
+    "cinematicPauseScreen": "Filmischer Pausenbildschirm",
+    "cinematicPauseScreenDescription": "Titeldetails nach dem Pausieren auf dem Fernseher anzeigen",
     "minutesUnit": "${minutes} Minuten",
     "rememberTrackSelections": "Spurauswahl pro Serie/Film merken",
     "rememberTrackSelectionsDescription": "Audio- und Untertitelauswahl je Titel merken",
@@ -1501,6 +1527,7 @@
     "upcomingWatched": "Zuvor angesehen",
     "upcomingAll": "Alle Sendungen",
     "upcomingBoth": "Favoriten und zuvor angesehen",
+    "upcomingWatchedFavorites": "Favoriten mit Wiedergabefortschritt",
     "upcomingHint": "Bevorstehende Ausstrahlungsdaten werden nur im Hintergrund überprüft, solange diese Zeile aktiviert ist. Die Ergebnisse sind begrenzt und sind auf Ihrem Server möglicherweise noch nicht verfügbar.",
     "airDate": "Sendedatum: ${date}"
   },
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Keine Elemente gefunden"
   },
   "logs": {
+    "previousSession": "Vorherige Sitzung",
+    "currentSession": "Aktuelle Sitzung",
     "clearLogs": "Protokolle löschen",
     "copyLogs": "Protokolle kopieren",
     "uploadLogs": "Protokolle hochladen"

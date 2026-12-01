@@ -45,7 +45,33 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
   void _listenToPlayingState() {
     _playingSubscription = widget.player.streams.playing.listen((isPlaying) {
       widget.chromeController.setPlaying(isPlaying);
+      _dismissCinematicPause();
+      if (!isPlaying && PlatformDetector.isTV() && !widget.isLive && widget.canControl &&
+          _settings.read(SettingsService.cinematicPauseScreen)) {
+        _cinematicPauseTimer = Timer(const Duration(seconds: 4), () {
+          if (!mounted || widget.player.state.playing || widget.player.state.buffering ||
+              !(widget.hasFirstFrame?.value ?? true) || widget.playbackPromptOpen ||
+              widget.playNextFocusNode != null || _pipService.isPipActive.value || _sheetIsOpen() ||
+              ModalRoute.of(context)?.isCurrent != true ||
+              WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+            return;
+          }
+          if (_showControls && !widget.chromeController.hide()) return;
+          final item = widget.metadata;
+          if ((item.roles?.isEmpty ?? true) && !(_settings.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler)) {
+            final client = context.tryGetMediaClientForServer(serverIdOrNull(item.serverId));
+            if (client != null) _pauseCast ??= client.fetchItem(item.id).then((detail) => detail?.roles, onError: (Object _) => null);
+          }
+          _setControlsState(() => _cinematicPauseVisible = true);
+        });
+      }
     });
+  }
+
+  void _dismissCinematicPause() {
+    _cinematicPauseTimer?.cancel();
+    _cinematicPauseTimer = null;
+    if (_cinematicPauseVisible) _setControlsState(() => _cinematicPauseVisible = false);
   }
 
   /// Listen to completed stream to show controls when video ends
@@ -275,6 +301,7 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
   void _onChromeChanged() {
     if (!mounted) return;
     final controlsVisible = widget.chromeController.controlsVisible;
+    if (controlsVisible && _cinematicPauseVisible) _dismissCinematicPause();
     final visibilityChanged = controlsVisible != _lastControlsVisible;
     final focusPlayPause = widget.chromeController.takePlayPauseFocus();
     _lastControlsVisible = controlsVisible;

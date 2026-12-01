@@ -44,6 +44,7 @@ class TranslationsKo extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$ko subtitleUpload = _Translations$subtitleUpload$ko._(_root);
 	@override late final _Translations$personSpotlight$ko personSpotlight = _Translations$personSpotlight$ko._(_root);
 	@override late final _Translations$detailExtras$ko detailExtras = _Translations$detailExtras$ko._(_root);
+	@override late final _Translations$favoriteAvailability$ko favoriteAvailability = _Translations$favoriteAvailability$ko._(_root);
 	@override late final _Translations$mobileUi$ko mobileUi = _Translations$mobileUi$ko._(_root);
 	@override late final _Translations$family$ko family = _Translations$family$ko._(_root);
 	@override late final _Translations$posterDetails$ko posterDetails = _Translations$posterDetails$ko._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$ko extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => '${name} 감독의 작품 더보기';
 	@override String get previewUnavailable => '이 미리보기를 재생할 수 없습니다. 대신 원래 앱에서 열 수 있습니다.';
 	@override String get openExternally => '원본 영상 열기';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$ko extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$ko._(TranslationsKo root) : this._root = root, super.internal(root);
+
+	final TranslationsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '즐겨찾기 ${count}개를 이제 시청할 수 있습니다';
+	@override String get viewFavorites => '즐겨찾기 보기';
+	@override String get available => '이 즐겨찾기 작품을 선택한 라이브러리에서 볼 수 있습니다.';
+	@override String newEpisodes({required Object count}) => '새로 이용 가능한 에피소드: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$ko extends Translations$auth$en {
 	@override String get cloudBackupNotFound => '이 코드에 해당하는 클라우드 백업을 찾을 수 없습니다. 원래 기기에서 3단계를 완료하고 백업 생성 확인을 기다리세요. 해당 백업에 저장한 코드를 사용 중인지 확인하세요. 백업이 만료되었거나 삭제되었을 수도 있습니다.';
 	@override String get cloudBackupConnectionFailed => '백업 서비스에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.';
 	@override String get cloudBackupInvalidFormat => '복구 코드 또는 백업 형식을 읽을 수 없습니다. 전체 코드를 확인하고 다시 시도하세요.';
+	@override String get cloudClockError => '백업 만료 시간이 기기 시계와 맞지 않습니다. 자동 날짜와 시간을 확인하고 다시 시도하세요.';
+	@override String get cloudServiceResponseError => '백업 서비스가 잘못된 응답을 보냈습니다. 나중에 다시 시도하세요.';
+	@override String get cloudCodeInvalid => '복구 코드가 불완전하거나 잘못되었습니다. lrb1-을 포함한 전체 코드를 입력하세요.';
+	@override String get cloudContentsInvalid => '백업을 찾았지만 이 Luroka 버전에서 읽을 수 없습니다.';
+	@override String get recoveryQrPhoto => '저장된 백업 QR 사진 선택';
+	@override String get recoverySent => '코드를 보냈습니다. TV에서 백업을 확인하세요.';
+	@override String get recoveryUseBrowser => '이 브라우저에서 복원';
+	@override String get cloudReview => '백업 검토';
+	@override String get cloudIncludesConnections => '저장된 연결이 포함됩니다.';
+	@override String get cloudEmptyTitle => '빈 설치에 복원';
+	@override String get cloudEmptyBody => '클라우드 백업은 기존 프로필이나 연결과 병합할 수 없습니다. 빈 설치의 시작 화면에서 클라우드 백업 복원을 선택하고 복구 코드를 입력하세요.';
+	@override String get cloudServiceBusy => '백업 서비스가 사용 중입니다. 잠시 후 다시 시도하세요.';
+	@override String get cloudStepChoose => '1/3단계: 프로필 선택';
+	@override String get cloudStepUpload => '3/3단계: 백업 업로드';
+	@override String get cloudUploadUncertainTitle => '업로드 상태를 알 수 없음';
+	@override String get cloudUploadUncertain => '업로드를 확인하지 못했습니다. 완료되었을 수 있습니다. 복구 코드를 보관하고 이 화면에서 다시 시도하여 같은 백업을 확인하세요.';
+	@override String get cloudUploadFailedTitle => '백업이 업로드되지 않음';
+	@override String get cloudUploadFailed => '백업이 업로드되지 않았습니다. 선택 내용을 확인하고 다시 시도하세요.';
 	@override String get cloudBackupOpenFailed => '백업을 열 수 없습니다. 복구 코드를 확인하고 다시 시도하세요.';
 	@override String get cloudBackupSelectProfiles => '포함할 프로필을 선택하세요. 백업은 업로드 전에 암호화되며 90일 동안 사용할 수 있습니다.';
 	@override String get cloudBackupIncludeLogins => '저장된 서버 및 연동 서비스 로그인 정보 포함';
@@ -1330,6 +1362,8 @@ class _Translations$settings$ko extends Translations$settings$en {
 	@override String get rewindOnResume => '재개 시 되감기';
 	@override String secondsUnit({required Object seconds}) => '${seconds}초';
 	@override String get defaultSleepTimer => '기본 취침 타이머';
+	@override String get cinematicPauseScreen => '시네마틱 일시정지 화면';
+	@override String get cinematicPauseScreenDescription => 'TV에서 일시정지 후 작품 세부정보 표시';
 	@override String minutesUnit({required Object minutes}) => '${minutes}분';
 	@override String get rememberTrackSelections => '시리즈/영화별 트랙 선택 기억';
 	@override String get rememberTrackSelectionsDescription => '작품별 오디오 및 자막 선택 기억';
@@ -1925,6 +1959,7 @@ class _Translations$homeLayout$ko extends Translations$homeLayout$en {
 	@override String get upcomingFavorites => '즐겨찾기';
 	@override String get upcomingWatched => '이전에 시청한 콘텐츠';
 	@override String get upcomingBoth => '즐겨찾기 및 이전에 시청한 콘텐츠';
+	@override String get upcomingWatchedFavorites => '시청 기록이 있는 즐겨찾기';
 	@override String get upcomingAll => '모든 시리즈';
 	@override String get upcomingOff => '끄기';
 	@override String airDate({required Object date}) => '방영일: ${date}';
@@ -2951,6 +2986,8 @@ class _Translations$logs$ko extends Translations$logs$en {
 	final TranslationsKo _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => '이전 세션';
+	@override String get currentSession => '현재 세션';
 	@override String get clearLogs => '로그 지우기';
 	@override String get copyLogs => '로그 복사';
 	@override String get uploadLogs => '로그 업로드';
@@ -5103,6 +5140,10 @@ extension on TranslationsKo {
 			'detailExtras.directedBy' => ({required Object name}) => '${name} 감독의 작품 더보기',
 			'detailExtras.previewUnavailable' => '이 미리보기를 재생할 수 없습니다. 대신 원래 앱에서 열 수 있습니다.',
 			'detailExtras.openExternally' => '원본 영상 열기',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '즐겨찾기 ${count}개를 이제 시청할 수 있습니다',
+			'favoriteAvailability.viewFavorites' => '즐겨찾기 보기',
+			'favoriteAvailability.available' => '이 즐겨찾기 작품을 선택한 라이브러리에서 볼 수 있습니다.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => '새로 이용 가능한 에피소드: ${count}',
 			'mobileUi.readMore' => '더 읽어보세요',
 			'mobileUi.readLess' => '간략히 보기',
 			'mobileUi.playbackTools' => '재생 옵션',
@@ -5576,12 +5617,12 @@ extension on TranslationsKo {
 			'kids.avatarPanda' => '팬더',
 			'kids.avatarOwl' => '올빼미',
 			'kids.avatarBear' => '곰',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => '모험을 계속하세요',
 			'kids.freshStories' => '발견할 수 있는 새로운 이야기',
 			'kids.yourMovies' => '영화 시간에 가장 좋아하는 것',
 			'kids.yourShows' => '에피소드 하나 더',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => '서버에 허용된 연령 분류가 있는 타이틀이 있으면 여기에 새로운 모험이 나타납니다.',
 			'kids.title' => 'Luroka 키즈',
 			'kids.addProfile' => '어린이 프로필 추가',
@@ -5713,6 +5754,24 @@ extension on TranslationsKo {
 			'auth.cloudBackupNotFound' => '이 코드에 해당하는 클라우드 백업을 찾을 수 없습니다. 원래 기기에서 3단계를 완료하고 백업 생성 확인을 기다리세요. 해당 백업에 저장한 코드를 사용 중인지 확인하세요. 백업이 만료되었거나 삭제되었을 수도 있습니다.',
 			'auth.cloudBackupConnectionFailed' => '백업 서비스에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.',
 			'auth.cloudBackupInvalidFormat' => '복구 코드 또는 백업 형식을 읽을 수 없습니다. 전체 코드를 확인하고 다시 시도하세요.',
+			'auth.cloudClockError' => '백업 만료 시간이 기기 시계와 맞지 않습니다. 자동 날짜와 시간을 확인하고 다시 시도하세요.',
+			'auth.cloudServiceResponseError' => '백업 서비스가 잘못된 응답을 보냈습니다. 나중에 다시 시도하세요.',
+			'auth.cloudCodeInvalid' => '복구 코드가 불완전하거나 잘못되었습니다. lrb1-을 포함한 전체 코드를 입력하세요.',
+			'auth.cloudContentsInvalid' => '백업을 찾았지만 이 Luroka 버전에서 읽을 수 없습니다.',
+			'auth.recoveryQrPhoto' => '저장된 백업 QR 사진 선택',
+			'auth.recoverySent' => '코드를 보냈습니다. TV에서 백업을 확인하세요.',
+			'auth.recoveryUseBrowser' => '이 브라우저에서 복원',
+			'auth.cloudReview' => '백업 검토',
+			'auth.cloudIncludesConnections' => '저장된 연결이 포함됩니다.',
+			'auth.cloudEmptyTitle' => '빈 설치에 복원',
+			'auth.cloudEmptyBody' => '클라우드 백업은 기존 프로필이나 연결과 병합할 수 없습니다. 빈 설치의 시작 화면에서 클라우드 백업 복원을 선택하고 복구 코드를 입력하세요.',
+			'auth.cloudServiceBusy' => '백업 서비스가 사용 중입니다. 잠시 후 다시 시도하세요.',
+			'auth.cloudStepChoose' => '1/3단계: 프로필 선택',
+			'auth.cloudStepUpload' => '3/3단계: 백업 업로드',
+			'auth.cloudUploadUncertainTitle' => '업로드 상태를 알 수 없음',
+			'auth.cloudUploadUncertain' => '업로드를 확인하지 못했습니다. 완료되었을 수 있습니다. 복구 코드를 보관하고 이 화면에서 다시 시도하여 같은 백업을 확인하세요.',
+			'auth.cloudUploadFailedTitle' => '백업이 업로드되지 않음',
+			'auth.cloudUploadFailed' => '백업이 업로드되지 않았습니다. 선택 내용을 확인하고 다시 시도하세요.',
 			'auth.cloudBackupOpenFailed' => '백업을 열 수 없습니다. 복구 코드를 확인하고 다시 시도하세요.',
 			'auth.cloudBackupSelectProfiles' => '포함할 프로필을 선택하세요. 백업은 업로드 전에 암호화되며 90일 동안 사용할 수 있습니다.',
 			'auth.cloudBackupIncludeLogins' => '저장된 서버 및 연동 서비스 로그인 정보 포함',
@@ -5982,6 +6041,8 @@ extension on TranslationsKo {
 			'settings.rewindOnResume' => '재개 시 되감기',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds}초',
 			'settings.defaultSleepTimer' => '기본 취침 타이머',
+			'settings.cinematicPauseScreen' => '시네마틱 일시정지 화면',
+			'settings.cinematicPauseScreenDescription' => 'TV에서 일시정지 후 작품 세부정보 표시',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes}분',
 			'settings.rememberTrackSelections' => '시리즈/영화별 트랙 선택 기억',
 			'settings.rememberTrackSelectionsDescription' => '작품별 오디오 및 자막 선택 기억',
@@ -6070,6 +6131,8 @@ extension on TranslationsKo {
 			'settings.introPatternDescription' => '챕터 제목에서 인트로 마커를 인식하는 정규식 패턴',
 			'settings.creditsPattern' => '크레딧 마커 패턴',
 			'settings.creditsPatternDescription' => '챕터 제목에서 크레딧 마커를 인식하는 정규식 패턴',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => '잘못된 정규식',
 			'settings.regex' => '정규식',
 			'settings.downloads' => '다운로드',
@@ -6094,8 +6157,6 @@ extension on TranslationsKo {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discord 리치 프레즌스',
 			'settings.discordRichPresenceDescription' => 'Discord에서 시청 중인 콘텐츠 표시',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => '서비스',
 			'settings.servicesDescription' => 'Trakt, MyAnimeList, Seerr 등 연결',
 			'settings.manageLibrariesDescription' => '라이브러리 순서를 변경하거나 숨깁니다',
@@ -6455,6 +6516,7 @@ extension on TranslationsKo {
 			'homeLayout.upcomingFavorites' => '즐겨찾기',
 			'homeLayout.upcomingWatched' => '이전에 시청한 콘텐츠',
 			'homeLayout.upcomingBoth' => '즐겨찾기 및 이전에 시청한 콘텐츠',
+			'homeLayout.upcomingWatchedFavorites' => '시청 기록이 있는 즐겨찾기',
 			'homeLayout.upcomingAll' => '모든 시리즈',
 			'homeLayout.upcomingOff' => '끄기',
 			'homeLayout.airDate' => ({required Object date}) => '방영일: ${date}',
@@ -6583,6 +6645,8 @@ extension on TranslationsKo {
 			'fileInfo.lyrics' => '가사',
 			'fileInfo.file' => '파일',
 			'fileInfo.attachments' => '첨부 파일',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => '재생 방식',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '버전 ${index} / ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '파일 ${index} / ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsKo {
 			'fileInfo.pixelAspectRatio' => '픽셀 종횡비',
 			'fileInfo.profile' => '프로파일',
 			'fileInfo.level' => '레벨',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => '비트 심도',
 			'fileInfo.pixelFormat' => '픽셀 포맷',
 			'fileInfo.colorSpace' => '색 공간',
@@ -7097,6 +7159,8 @@ extension on TranslationsKo {
 			'accountPreferences.subtitleModes.noneDescription' => '자동으로 자막을 켜지 않습니다.',
 			'accountPreferences.subtitleModes.defaultMode' => '트랙 플래그 따르기',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '각 자막 트랙에 저장된 기본 및 강제 플래그를 사용합니다.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '항상 활성화',
 			'accountPreferences.subtitleModes.alwaysDescription' => '선호 언어의 자막 트랙이 있으면 항상 켭니다.',
 			'accountPreferences.subtitleModes.onlyForced' => '강제 자막만',
@@ -7122,8 +7186,6 @@ extension on TranslationsKo {
 			'accountPreferences.rewatchingInNextUp' => '재시청한 프로그램을 다음 에피소드에 유지',
 			'accountPreferences.rewatchingInNextUpDescription' => '프로그램을 끝까지 본 뒤 다시 시작하면, 목록에서 제거하는 대신 다음 에피소드가 재시청을 따라갑니다.',
 			'accountPreferences.watchedIndicator' => '시청 표시',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => '안 함',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => '영화 및 TV 프로그램',
 			'accountPreferences.watchedIndicatorOptions.movies' => '영화만',
@@ -7348,6 +7410,8 @@ extension on TranslationsKo {
 			'hubDetail.dateAdded' => '추가 날짜',
 			'hubDetail.rating' => '평점',
 			'hubDetail.noItemsFound' => '항목이 없습니다',
+			'logs.previousSession' => '이전 세션',
+			'logs.currentSession' => '현재 세션',
 			'logs.clearLogs' => '로그 지우기',
 			'logs.copyLogs' => '로그 복사',
 			'logs.uploadLogs' => '로그 업로드',
@@ -7609,6 +7673,8 @@ extension on TranslationsKo {
 			'liveTv.editRuleAction' => '편집',
 			'liveTv.recordingRuleUpdated' => '녹화 규칙 업데이트됨',
 			'liveTv.guideReloadRequested' => '가이드 새로고침 요청됨',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => '편성표를 새로고침할 수 없습니다',
 			'liveTv.rulesProcessRequested' => '규칙 재평가 요청됨',
 			'liveTv.rulesProcessFailed' => '녹화 규칙을 다시 적용할 수 없습니다',
@@ -7636,8 +7702,6 @@ extension on TranslationsKo {
 			'collections.deleted' => '컬렉션 삭제됨',
 			'collections.deleteFailed' => '컬렉션 삭제 실패',
 			'collections.deleteFailedWithError' => ({required Object error}) => '컬렉션 삭제 실패: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => '컬렉션 선택',
 			'collections.collectionName' => '컬렉션 이름',
 			'collections.enterCollectionName' => '컬렉션 이름 입력',
@@ -8123,6 +8187,8 @@ extension on TranslationsKo {
 			'performanceOverlay.displayFps' => '디스플레이 FPS',
 			'performanceOverlay.avSync' => 'A/V 동기화',
 			'performanceOverlay.dropped' => '드롭됨',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU 평균',
 			'performanceOverlay.dvSampleAverage' => 'DV 샘플 평균',
@@ -8150,8 +8216,6 @@ extension on TranslationsKo {
 			'externalPlayer.useExternalPlayer' => '외부 플레이어 사용',
 			'externalPlayer.useExternalPlayerDescription' => '동영상을 다른 앱에서 열기',
 			'externalPlayer.selectPlayer' => '플레이어 선택',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => '사용자 정의 플레이어',
 			'externalPlayer.systemDefault' => '시스템 기본값',
 			'externalPlayer.addCustomPlayer' => '사용자 정의 플레이어 추가',

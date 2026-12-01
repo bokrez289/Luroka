@@ -33,11 +33,10 @@ mixin _JellyfinPlaylistMethods on _JellyfinClientInternals {
 
     // Emby returns the entire item index when `/Items` carries a `MediaTypes`
     // filter alongside `IncludeItemTypes=Playlist`, and never types a playlist
-    // DTO, so it lists every playlist and the requested type only decides how
-    // the results are labelled. See
+    // DTO, so its untyped playlists stay unknown until playback inspects them. See
     // [MediaBrowserDialect.playlistsFilterByMediaType].
     final filterByMediaType = dialect.playlistsFilterByMediaType;
-    final labelType = requestedType.isEmpty ? 'video' : requestedType;
+    final labelType = filterByMediaType ? (requestedType.isEmpty ? 'video' : requestedType) : 'unknown';
 
     final response = await _http.get(
       '/Items',
@@ -76,7 +75,7 @@ mixin _JellyfinPlaylistMethods on _JellyfinClientInternals {
       title: item.title ?? t.playlists.playlist,
       summary: item.summary,
       smart: false,
-      playlistType: _playlistMediaType(item),
+      playlistType: (item.raw?['MediaType'] as String?)?.toLowerCase() ?? 'unknown',
       durationMs: item.durationMs,
       leafCount: item.leafCount,
       thumbPath: item.thumbPath,
@@ -107,11 +106,11 @@ mixin _JellyfinPlaylistMethods on _JellyfinClientInternals {
   }
 
   @override
-  Future<MediaPlaylist?> createPlaylist({required String title, required List<MediaItem> items}) async {
+  Future<MediaPlaylist?> createPlaylist({required String title, required List<MediaItem> items, bool audio = false}) async {
     // MediaType stamps the playlist's kind server-side; derive it from the
     // seed items so music selections create Audio playlists (which is what
     // fetchPlaylistsPage filters on). Empty seeds keep the Video default.
-    final isMusic = items.isNotEmpty && items.first.kind.isMusic;
+    final isMusic = items.isEmpty ? audio : items.first.kind.isMusic;
     final response = await _http.post(
       '/Playlists',
       queryParameters: {
@@ -214,12 +213,6 @@ mixin _JellyfinPlaylistMethods on _JellyfinClientInternals {
       serverId: serverId,
       serverName: serverName,
     );
-  }
-
-  String _playlistMediaType(MediaItem item) {
-    if (item.kind == MediaKind.track || item.kind == MediaKind.album) return 'audio';
-    if (item.kind == MediaKind.photo) return 'photo';
-    return 'video';
   }
 
   String? _imageTagPath(String id, Object? tags) {

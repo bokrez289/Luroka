@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:luroka/database/app_database.dart';
+import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/profiles/active_profile_provider.dart';
 import 'package:luroka/profiles/profile.dart';
 import 'package:luroka/profiles/profile_registry.dart';
@@ -22,6 +23,7 @@ import 'package:luroka/services/secure_server_pairing_client.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/dialog_action_button.dart';
 import 'package:luroka/widgets/focusable_list_tile.dart';
+import 'package:luroka/widgets/secure_transfer_qr.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -116,11 +118,18 @@ void main() {
     );
     await tester.tap(find.text('Start restore'));
     await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+    await tester.tap(find.byTooltip('${t.metadataEdit.show} ${t.auth.recoveryCodeLabel}'));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isFalse);
+    await tester.tap(find.byTooltip('${t.metadataEdit.hide} ${t.auth.recoveryCodeLabel}'));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
     await tester.enterText(find.byType(TextField), CloudBackupRecoveryCode.generate().reveal());
-    await tester.tap(find.text('Review'));
+    await tester.tap(find.text(t.profiles.continueButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Finding and opening your encrypted backup…'), findsOneWidget);
+    expect(find.text(t.auth.loadingRestoredData), findsOneWidget);
     gate.complete(http.Response('', 404));
     await _waitForWidget(tester, find.textContaining('No cloud backup was found'));
     expect(find.textContaining('No cloud backup was found'), findsOneWidget);
@@ -169,6 +178,54 @@ void main() {
     expect(dialog.contains(qr.bottomRight - const Offset(1, 1)), isTrue);
     expect(qr.height, qr.width);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('TV accepts a phone-confirmed recovery transfer without a TV confirmation', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    String? peer;
+    Map<String, dynamic>? payload;
+    final relay = ServerPairingClient.forTesting(
+      client: MockClient((request) async {
+        if (request.method == 'POST' && request.url.path == '/v1/pairings') return http.Response('', 201);
+        if (request.method == 'POST') {
+          peer = (jsonDecode(request.body) as Map)['publicKey'] as String;
+          return http.Response('', 204);
+        }
+        if (request.method == 'PUT') {
+          payload = Map<String, dynamic>.from(jsonDecode(request.body) as Map);
+          return http.Response('', 204);
+        }
+        if (request.method == 'DELETE') return http.Response('', 204);
+        return http.Response(jsonEncode({'peerPublicKey': ?peer, 'payload': ?payload}), 200);
+      }),
+      base: Uri.https('connect.invalid'),
+    );
+    final backup = CloudBackupClient.forTesting(
+      client: MockClient((_) async => http.Response('', 404)),
+      endpoint: Uri.https('backup.invalid', '/v1/backups'),
+    );
+    await tester.pumpWidget(Provider<AppDatabase>.value(
+      value: db,
+      child: MaterialApp(home: Scaffold(body: Builder(builder: (context) => TextButton(
+        onPressed: () => unawaited(showCloudBackupRestore(context, client: backup, pairingClient: relay)),
+        child: const Text('Start restore'),
+      )))),
+    ));
+    await tester.tap(find.text('Start restore'));
+    await _waitForWidget(tester, find.byKey(const ValueKey('tv-restore-transfer-qr')));
+    final invite = ServerPairingInvite.parse(Uri.parse(
+      tester.widget<SecureTransferQr>(find.byKey(const ValueKey('tv-restore-transfer-qr'))).data,
+    ));
+    final phone = await tester.runAsync(() => relay.join(invite));
+    expect(phone, isNotNull);
+    expect(phone!.confirm(phone.checkCode), isTrue);
+    await tester.runAsync(() => phone.sendRecoveryCode(CloudBackupRecoveryCode.generate().reveal()));
+    await tester.pump(const Duration(seconds: 3));
+    await _waitForWidget(tester, find.textContaining('No cloud backup was found'));
+    expect(find.text(t.auth.pairingCodesMatch), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -510,8 +567,8 @@ void main() {
     await _waitForWidget(tester, find.textContaining('may have completed'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    expect(find.text('Retry upload'), findsOneWidget);
-    await tester.tap(find.text('Retry upload'));
+    expect(find.text(t.common.retry), findsOneWidget);
+    await tester.tap(find.text(t.common.retry));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Authorize'));
     await tester.pumpAndSettle();

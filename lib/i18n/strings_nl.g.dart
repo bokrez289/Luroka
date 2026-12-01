@@ -44,6 +44,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subtitleUpload$nl subtitleUpload = _Translations$subtitleUpload$nl._(_root);
 	@override late final _Translations$personSpotlight$nl personSpotlight = _Translations$personSpotlight$nl._(_root);
 	@override late final _Translations$detailExtras$nl detailExtras = _Translations$detailExtras$nl._(_root);
+	@override late final _Translations$favoriteAvailability$nl favoriteAvailability = _Translations$favoriteAvailability$nl._(_root);
 	@override late final _Translations$mobileUi$nl mobileUi = _Translations$mobileUi$nl._(_root);
 	@override late final _Translations$family$nl family = _Translations$family$nl._(_root);
 	@override late final _Translations$posterDetails$nl posterDetails = _Translations$posterDetails$nl._(_root);
@@ -227,6 +228,19 @@ class _Translations$detailExtras$nl extends Translations$detailExtras$en {
 	@override String directedBy({required Object name}) => 'Meer geregisseerd door ${name}';
 	@override String get previewUnavailable => 'Dit voorbeeld kon niet worden afgespeeld. Je kunt het in plaats daarvan in de originele app openen.';
 	@override String get openExternally => 'Originele video openen';
+}
+
+// Path: favoriteAvailability
+class _Translations$favoriteAvailability$nl extends Translations$favoriteAvailability$en {
+	_Translations$favoriteAvailability$nl._(TranslationsNl root) : this._root = root, super.internal(root);
+
+	final TranslationsNl _root; // ignore: unused_field
+
+	// Translations
+	@override String availableCount({required Object count}) => '${count} favorieten zijn nu beschikbaar';
+	@override String get viewFavorites => 'Favorieten bekijken';
+	@override String get available => 'Deze favoriet is nu beschikbaar in je geselecteerde bibliotheken.';
+	@override String newEpisodes({required Object count}) => 'Nieuwe beschikbare afleveringen: ${count}';
 }
 
 // Path: mobileUi
@@ -1026,6 +1040,24 @@ class _Translations$auth$nl extends Translations$auth$en {
 	@override String get cloudBackupNotFound => 'Er is geen cloudback-up gevonden voor deze code. Voltooi stap 3 op het oorspronkelijke apparaat en wacht op de bevestiging dat de back-up is gemaakt. Controleer of je de code voor die back-up gebruikt; de back-up kan ook zijn verlopen of verwijderd.';
 	@override String get cloudBackupConnectionFailed => 'Er kon geen verbinding met de back-updienst worden gemaakt. Controleer je internetverbinding en probeer het opnieuw.';
 	@override String get cloudBackupInvalidFormat => 'De herstelcode of het back-upformaat kon niet worden gelezen. Controleer de volledige code en probeer het opnieuw.';
+	@override String get cloudClockError => 'De vervaltijd komt niet overeen met de apparaatklok. Controleer de automatische datum en tijd en probeer opnieuw.';
+	@override String get cloudServiceResponseError => 'De back-updienst gaf een ongeldig antwoord. Probeer het later opnieuw.';
+	@override String get cloudCodeInvalid => 'De herstelcode is onvolledig of ongeldig. Voer de hele code in, inclusief lrb1-.';
+	@override String get cloudContentsInvalid => 'De back-up is gevonden, maar deze Luroka-versie kan hem niet lezen.';
+	@override String get recoveryQrPhoto => 'Kies een opgeslagen back-up-QR-foto';
+	@override String get recoverySent => 'Code verzonden. Controleer de back-up op de tv.';
+	@override String get recoveryUseBrowser => 'Herstellen in deze browser';
+	@override String get cloudReview => 'Back-up bekijken';
+	@override String get cloudIncludesConnections => 'Bevat opgeslagen verbindingen.';
+	@override String get cloudEmptyTitle => 'Herstellen op een lege installatie';
+	@override String get cloudEmptyBody => 'Cloudback-ups kunnen niet worden samengevoegd met bestaande profielen of verbindingen. Kies op een lege installatie ‘Cloudback-up herstellen’ op het welkomstscherm en voer je herstelcode in.';
+	@override String get cloudServiceBusy => 'De back-updienst is druk. Wacht even en probeer het opnieuw.';
+	@override String get cloudStepChoose => 'Stap 1 van 3: Profielen kiezen';
+	@override String get cloudStepUpload => 'Stap 3 van 3: Back-up uploaden';
+	@override String get cloudUploadUncertainTitle => 'Uploadstatus onbekend';
+	@override String get cloudUploadUncertain => 'De upload kon niet worden bevestigd en is mogelijk voltooid. Bewaar je herstelcode en probeer het opnieuw vanaf dit scherm om dezelfde back-up te controleren.';
+	@override String get cloudUploadFailedTitle => 'Back-up niet geüpload';
+	@override String get cloudUploadFailed => 'De back-up is niet geüpload. Controleer de selectie en probeer opnieuw.';
 	@override String get cloudBackupOpenFailed => 'De back-up kon niet worden geopend. Controleer je herstelcode en probeer het opnieuw.';
 	@override String get cloudBackupSelectProfiles => 'Selecteer de profielen die je wilt opnemen. De back-up wordt vóór het uploaden versleuteld en is 90 dagen beschikbaar.';
 	@override String get cloudBackupIncludeLogins => 'Opgeslagen aanmeldingen voor servers en integraties opnemen';
@@ -1330,6 +1362,8 @@ class _Translations$settings$nl extends Translations$settings$en {
 	@override String get rewindOnResume => 'Terugspoelen bij hervatten';
 	@override String secondsUnit({required Object seconds}) => '${seconds} seconden';
 	@override String get defaultSleepTimer => 'Standaardslaaptimer';
+	@override String get cinematicPauseScreen => 'Filmisch pauzescherm';
+	@override String get cinematicPauseScreenDescription => 'Toon titeldetails na pauzeren op tv';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minuten';
 	@override String get rememberTrackSelections => 'Trackselecties per serie of film onthouden';
 	@override String get rememberTrackSelectionsDescription => 'Onthoud audio- en ondertitelkeuzes per titel';
@@ -1927,6 +1961,7 @@ class _Translations$homeLayout$nl extends Translations$homeLayout$en {
 	@override String get upcomingWatched => 'Eerder bekeken';
 	@override String get upcomingAll => 'Alle programma\'s';
 	@override String get upcomingBoth => 'Favorieten en eerder bekeken';
+	@override String get upcomingWatchedFavorites => 'Favorieten met kijkvoortgang';
 	@override String get upcomingHint => 'Aankomende uitzenddatums worden alleen op de achtergrond gecontroleerd wanneer deze rij is ingeschakeld. De resultaten zijn beperkt en zijn mogelijk nog niet beschikbaar op je server.';
 	@override String airDate({required Object date}) => 'Uitzenddatum: ${date}';
 }
@@ -2951,6 +2986,8 @@ class _Translations$logs$nl extends Translations$logs$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get previousSession => 'Vorige sessie';
+	@override String get currentSession => 'Huidige sessie';
 	@override String get clearLogs => 'Logbestanden wissen';
 	@override String get copyLogs => 'Logbestanden kopiëren';
 	@override String get uploadLogs => 'Logbestanden uploaden';
@@ -5103,6 +5140,10 @@ extension on TranslationsNl {
 			'detailExtras.directedBy' => ({required Object name}) => 'Meer geregisseerd door ${name}',
 			'detailExtras.previewUnavailable' => 'Dit voorbeeld kon niet worden afgespeeld. Je kunt het in plaats daarvan in de originele app openen.',
 			'detailExtras.openExternally' => 'Originele video openen',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favorieten zijn nu beschikbaar',
+			'favoriteAvailability.viewFavorites' => 'Favorieten bekijken',
+			'favoriteAvailability.available' => 'Deze favoriet is nu beschikbaar in je geselecteerde bibliotheken.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'Nieuwe beschikbare afleveringen: ${count}',
 			'mobileUi.readMore' => 'Lees meer',
 			'mobileUi.readLess' => 'Laat minder zien',
 			'mobileUi.playbackTools' => 'Afspeelopties',
@@ -5576,12 +5617,12 @@ extension on TranslationsNl {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Uil',
 			'kids.avatarBear' => 'Beer',
+			_ => null,
+		} ?? switch (path) {
 			'kids.continueAdventure' => 'Houd het avontuur gaande',
 			'kids.freshStories' => 'Nieuwe verhalen om te ontdekken',
 			'kids.yourMovies' => 'Favorieten tijdens de film',
 			'kids.yourShows' => 'Nog één aflevering',
-			_ => null,
-		} ?? switch (path) {
 			'kids.emptyHint' => 'Nieuwe avonturen verschijnen hier wanneer uw server titels heeft met een toegestane leeftijdsclassificatie.',
 			'kids.title' => 'Luroka voor kinderen',
 			'kids.addProfile' => 'Kinderprofiel toevoegen',
@@ -5713,6 +5754,24 @@ extension on TranslationsNl {
 			'auth.cloudBackupNotFound' => 'Er is geen cloudback-up gevonden voor deze code. Voltooi stap 3 op het oorspronkelijke apparaat en wacht op de bevestiging dat de back-up is gemaakt. Controleer of je de code voor die back-up gebruikt; de back-up kan ook zijn verlopen of verwijderd.',
 			'auth.cloudBackupConnectionFailed' => 'Er kon geen verbinding met de back-updienst worden gemaakt. Controleer je internetverbinding en probeer het opnieuw.',
 			'auth.cloudBackupInvalidFormat' => 'De herstelcode of het back-upformaat kon niet worden gelezen. Controleer de volledige code en probeer het opnieuw.',
+			'auth.cloudClockError' => 'De vervaltijd komt niet overeen met de apparaatklok. Controleer de automatische datum en tijd en probeer opnieuw.',
+			'auth.cloudServiceResponseError' => 'De back-updienst gaf een ongeldig antwoord. Probeer het later opnieuw.',
+			'auth.cloudCodeInvalid' => 'De herstelcode is onvolledig of ongeldig. Voer de hele code in, inclusief lrb1-.',
+			'auth.cloudContentsInvalid' => 'De back-up is gevonden, maar deze Luroka-versie kan hem niet lezen.',
+			'auth.recoveryQrPhoto' => 'Kies een opgeslagen back-up-QR-foto',
+			'auth.recoverySent' => 'Code verzonden. Controleer de back-up op de tv.',
+			'auth.recoveryUseBrowser' => 'Herstellen in deze browser',
+			'auth.cloudReview' => 'Back-up bekijken',
+			'auth.cloudIncludesConnections' => 'Bevat opgeslagen verbindingen.',
+			'auth.cloudEmptyTitle' => 'Herstellen op een lege installatie',
+			'auth.cloudEmptyBody' => 'Cloudback-ups kunnen niet worden samengevoegd met bestaande profielen of verbindingen. Kies op een lege installatie ‘Cloudback-up herstellen’ op het welkomstscherm en voer je herstelcode in.',
+			'auth.cloudServiceBusy' => 'De back-updienst is druk. Wacht even en probeer het opnieuw.',
+			'auth.cloudStepChoose' => 'Stap 1 van 3: Profielen kiezen',
+			'auth.cloudStepUpload' => 'Stap 3 van 3: Back-up uploaden',
+			'auth.cloudUploadUncertainTitle' => 'Uploadstatus onbekend',
+			'auth.cloudUploadUncertain' => 'De upload kon niet worden bevestigd en is mogelijk voltooid. Bewaar je herstelcode en probeer het opnieuw vanaf dit scherm om dezelfde back-up te controleren.',
+			'auth.cloudUploadFailedTitle' => 'Back-up niet geüpload',
+			'auth.cloudUploadFailed' => 'De back-up is niet geüpload. Controleer de selectie en probeer opnieuw.',
 			'auth.cloudBackupOpenFailed' => 'De back-up kon niet worden geopend. Controleer je herstelcode en probeer het opnieuw.',
 			'auth.cloudBackupSelectProfiles' => 'Selecteer de profielen die je wilt opnemen. De back-up wordt vóór het uploaden versleuteld en is 90 dagen beschikbaar.',
 			'auth.cloudBackupIncludeLogins' => 'Opgeslagen aanmeldingen voor servers en integraties opnemen',
@@ -5982,6 +6041,8 @@ extension on TranslationsNl {
 			'settings.rewindOnResume' => 'Terugspoelen bij hervatten',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} seconden',
 			'settings.defaultSleepTimer' => 'Standaardslaaptimer',
+			'settings.cinematicPauseScreen' => 'Filmisch pauzescherm',
+			'settings.cinematicPauseScreenDescription' => 'Toon titeldetails na pauzeren op tv',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minuten',
 			'settings.rememberTrackSelections' => 'Trackselecties per serie of film onthouden',
 			'settings.rememberTrackSelectionsDescription' => 'Onthoud audio- en ondertitelkeuzes per titel',
@@ -6070,6 +6131,8 @@ extension on TranslationsNl {
 			'settings.introPatternDescription' => 'Reguliere expressie om intromarkeringen in hoofdstuktitels te herkennen',
 			'settings.creditsPattern' => 'Aftitelingmarkeringspatroon',
 			'settings.creditsPatternDescription' => 'Reguliere expressie om aftitelingmarkeringen in hoofdstuktitels te herkennen',
+			_ => null,
+		} ?? switch (path) {
 			'settings.invalidRegex' => 'Ongeldige reguliere expressie',
 			'settings.regex' => 'Reguliere expressie',
 			'settings.downloads' => 'Downloads',
@@ -6094,8 +6157,6 @@ extension on TranslationsNl {
 			'settings.maxVolumePercent' => ({required Object percent}) => '${percent}%',
 			'settings.discordRichPresence' => 'Discord-activiteit',
 			'settings.discordRichPresenceDescription' => 'Toon op Discord wat je aan het kijken bent',
-			_ => null,
-		} ?? switch (path) {
 			'settings.services' => 'Diensten',
 			'settings.servicesDescription' => 'Koppel Trakt, MyAnimeList, Seerr en meer',
 			'settings.manageLibrariesDescription' => 'Bibliotheken herordenen en verbergen',
@@ -6457,6 +6518,7 @@ extension on TranslationsNl {
 			'homeLayout.upcomingWatched' => 'Eerder bekeken',
 			'homeLayout.upcomingAll' => 'Alle programma\'s',
 			'homeLayout.upcomingBoth' => 'Favorieten en eerder bekeken',
+			'homeLayout.upcomingWatchedFavorites' => 'Favorieten met kijkvoortgang',
 			'homeLayout.upcomingHint' => 'Aankomende uitzenddatums worden alleen op de achtergrond gecontroleerd wanneer deze rij is ingeschakeld. De resultaten zijn beperkt en zijn mogelijk nog niet beschikbaar op je server.',
 			'homeLayout.airDate' => ({required Object date}) => 'Uitzenddatum: ${date}',
 			'screenTime.title' => 'Schermtijd',
@@ -6583,6 +6645,8 @@ extension on TranslationsNl {
 			'fileInfo.lyrics' => 'Songteksten',
 			'fileInfo.file' => 'Bestand',
 			'fileInfo.attachments' => 'Bijlagen',
+			_ => null,
+		} ?? switch (path) {
 			'fileInfo.delivery' => 'Levering',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Versie ${index} van ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Bestand ${index} van ${count}',
@@ -6608,8 +6672,6 @@ extension on TranslationsNl {
 			'fileInfo.pixelAspectRatio' => 'Pixel-aspectratio',
 			'fileInfo.profile' => 'Profiel',
 			'fileInfo.level' => 'Niveau',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.bitDepth' => 'Bitdiepte',
 			'fileInfo.pixelFormat' => 'Pixelformaat',
 			'fileInfo.colorSpace' => 'Kleurruimte',
@@ -7097,6 +7159,8 @@ extension on TranslationsNl {
 			'accountPreferences.subtitleModes.noneDescription' => 'Schakel ondertitels nooit automatisch in.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Trackvlaggen volgen',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Gebruik de standaard- en geforceerde vlaggen die op elke ondertiteltrack zijn opgeslagen.',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Altijd ingeschakeld',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Schakel een ondertiteltrack in de voorkeurstaal in zodra er een beschikbaar is.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Alleen geforceerde ondertitels',
@@ -7122,8 +7186,6 @@ extension on TranslationsNl {
 			'accountPreferences.rewatchingInNextUp' => 'Opnieuw bekeken series in \'Volgende\' houden',
 			'accountPreferences.rewatchingInNextUpDescription' => 'Als je een serie afrondt en opnieuw start, blijft \'Volgende\' de herkijk volgen in plaats van de serie te laten vallen.',
 			'accountPreferences.watchedIndicator' => 'Bekeken-indicatoren',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.watchedIndicatorOptions.none' => 'Nooit',
 			'accountPreferences.watchedIndicatorOptions.moviesAndShows' => 'Films en tv-series',
 			'accountPreferences.watchedIndicatorOptions.movies' => 'Alleen films',
@@ -7348,6 +7410,8 @@ extension on TranslationsNl {
 			'hubDetail.dateAdded' => 'Datum toegevoegd',
 			'hubDetail.rating' => 'Beoordeling',
 			'hubDetail.noItemsFound' => 'Geen items gevonden',
+			'logs.previousSession' => 'Vorige sessie',
+			'logs.currentSession' => 'Huidige sessie',
 			'logs.clearLogs' => 'Logbestanden wissen',
 			'logs.copyLogs' => 'Logbestanden kopiëren',
 			'logs.uploadLogs' => 'Logbestanden uploaden',
@@ -7609,6 +7673,8 @@ extension on TranslationsNl {
 			'liveTv.editRuleAction' => 'Bewerken',
 			'liveTv.recordingRuleUpdated' => 'Opnameregel bijgewerkt',
 			'liveTv.guideReloadRequested' => 'Vernieuwing van de gids aangevraagd',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Gids herladen mislukt',
 			'liveTv.rulesProcessRequested' => 'Nieuwe evaluatie van regels aangevraagd',
 			'liveTv.rulesProcessFailed' => 'Opnameregels opnieuw uitvoeren mislukt',
@@ -7636,8 +7702,6 @@ extension on TranslationsNl {
 			'collections.deleted' => 'Collectie verwijderd',
 			'collections.deleteFailed' => 'Collectie verwijderen mislukt',
 			'collections.deleteFailedWithError' => ({required Object error}) => 'Collectie verwijderen mislukt: ${error}',
-			_ => null,
-		} ?? switch (path) {
 			'collections.selectCollection' => 'Collectie selecteren',
 			'collections.collectionName' => 'Collectienaam',
 			'collections.enterCollectionName' => 'Voer een collectienaam in',
@@ -8123,6 +8187,8 @@ extension on TranslationsNl {
 			'performanceOverlay.displayFps' => 'Scherm-FPS',
 			'performanceOverlay.avSync' => 'A/V-sync',
 			'performanceOverlay.dropped' => 'Gedropt',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU’s',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU gem.',
 			'performanceOverlay.dvSampleAverage' => 'DV-sample gem.',
@@ -8150,8 +8216,6 @@ extension on TranslationsNl {
 			'externalPlayer.useExternalPlayer' => 'Externe speler gebruiken',
 			'externalPlayer.useExternalPlayerDescription' => 'Open video\'s in een andere app',
 			'externalPlayer.selectPlayer' => 'Speler selecteren',
-			_ => null,
-		} ?? switch (path) {
 			'externalPlayer.customPlayers' => 'Aangepaste spelers',
 			'externalPlayer.systemDefault' => 'Systeemstandaard',
 			'externalPlayer.addCustomPlayer' => 'Aangepaste speler toevoegen',

@@ -88,6 +88,37 @@ void main() {
     expect(provider.layout.hidden, isEmpty);
   });
 
+  testWidgets('splitting progress immediately adds a movable Next Up beside the saved resume row', (tester) async {
+    final provider = await mount(tester);
+    await tester.runAsync(() => provider.moveRow(
+      buildHomeRows(hubs: const [MediaHub(id: 'latest', title: 'Recently added', type: 'movie', items: [])],
+        onDeck: const [], pins: const [], continueWatchingTitle: 'Continue', pinnedTitle: 'Pinned', includeEmpty: true),
+      homeContinueWatchingKey, 1));
+    await tester.pumpAndSettle();
+    final setting = find.byKey(const ValueKey('home-progress-layout'));
+    await tester.ensureVisible(setting);
+    await tester.pumpAndSettle();
+    await tester.tap(setting);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.homeLayout.progressSeparate));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100 && !provider.layout.splitContinueWatching; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(provider.layout.splitContinueWatching, isTrue);
+    expect(provider.layout.order.indexOf(homeNextUpKey), provider.layout.order.indexOf(homeContinueWatchingKey) + 1);
+    final next = find.byKey(ValueKey(homeNextUpKey));
+    expect(next, findsOneWidget);
+    await tester.ensureVisible(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text(t.homeLayout.moveUp), findsOneWidget);
+  });
+
   testWidgets('Home customization can hide the featured spotlight', (tester) async {
     await mount(tester);
     expect(SettingsService.instance.read(SettingsService.showHeroSection), isTrue);
@@ -110,6 +141,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(provider.layout.upcomingEpisodesEnabled, isTrue);
     expect(provider.layout.upcomingEpisodesSource, UpcomingEpisodesSource.previouslyWatched);
+    await tester.ensureVisible(setting);
+    await tester.tap(setting);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.homeLayout.upcomingWatchedFavorites).last);
+    await tester.pumpAndSettle();
+    expect(provider.layout.upcomingEpisodesSource, UpcomingEpisodesSource.watchedFavorites);
     await tester.ensureVisible(setting);
     await tester.tap(setting);
     await tester.pumpAndSettle();

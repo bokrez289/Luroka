@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import '../media/ids.dart';
 import '../media/anime_favorites.dart';
 import '../media/library_filter_selection.dart';
@@ -7,6 +8,8 @@ import '../media/library_query.dart';
 import '../media/home_layout.dart';
 import '../media/media_kind.dart';
 import '../media/studio_sort.dart';
+import '../media/title_copies.dart';
+import '../models/catalog/catalog_item.dart';
 
 import 'package:uuid/uuid.dart';
 
@@ -14,6 +17,7 @@ import '../profiles/profile.dart';
 import '../utils/log_redaction_manager.dart';
 import '../utils/app_logger.dart';
 import 'base_shared_preferences_service.dart';
+import 'catalog/favorite_availability_state.dart';
 
 enum LibraryPreference { filters, sort, grouping, tab }
 
@@ -36,6 +40,7 @@ class StorageService extends BaseSharedPreferencesService {
   // writing. Serialize Home changes by actual preference scope, including
   // Plex Home profiles sharing the same underlying user scope.
   final Map<String, Future<void>> _homeLayoutWrites = {};
+  final ValueNotifier<(String, int)?> catalogFavoritesChanges = ValueNotifier(null);
   final Map<String, int> _homeScopeEpochs = {};
   int _homeClearEpoch = 0;
   bool _homeClearPending = false;
@@ -147,6 +152,95 @@ class StorageService extends BaseSharedPreferencesService {
   /// Scope prefix for a write: the explicit [profileId] when given, otherwise
   /// the active profile's (or `''` when none is active).
   String _prefixFor(String? profileId) => profileId == null ? _userPrefix : _userPrefixForProfileId(profileId);
+
+  List<CatalogItem> getCatalogFavorites(String profileId) {
+    final raw = prefs.get('${_userPrefixForProfileId(profileId)}catalog_favorites_v1');
+    if (raw == null) return [];
+    if (raw is! String) throw const FormatException('Invalid catalog favorites');
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) throw const FormatException('Invalid catalog favorites');
+    return decoded.map((value) {
+      if (value is! Map) throw const FormatException('Invalid catalog favorite');
+      final item = CatalogItem.fromJson(value.cast<String, Object?>());
+      if (!canFavoriteCatalogItem(item)) {
+        throw const FormatException('Invalid catalog favorite identity');
+      }
+      return item;
+    }).toList();
+  }
+
+  static bool canFavoriteCatalogItem(CatalogItem item) =>
+      (item.kind == MediaKind.movie || item.kind == MediaKind.show) && item.ids.toExternalIds().hasCatalogIds;
+
+  static bool sameCatalogFavorite(CatalogItem a, CatalogItem b) =>
+      a.kind == b.kind &&
+      !contradicts(a.ids.toExternalIds(), b.ids.toExternalIds()) &&
+      a.ids.toExternalIds().intersects(b.ids.toExternalIds());
+
+  Future<void> setCatalogFavorite(String profileId, CatalogItem item, bool favorite) {
+    if (!canFavoriteCatalogItem(item)) {
+      return Future.error(ArgumentError('Catalog favorite requires a movie or show with a catalog ID'));
+    }
+    final scope = userScopeForProfileId(profileId);
+    final epoch = _homeScopeEpochs[scope] ?? 0;
+    final clearEpoch = _homeClearEpoch;
+    return _serializeHomeLayout(profileId, () async {
+      if ((_homeScopeEpochs[scope] ?? 0) != epoch || _homeClearEpoch != clearEpoch) {
+        throw StateError('Profile was cleared');
+      }
+      final items = getCatalogFavorites(profileId);
+      items.removeWhere((entry) => sameCatalogFavorite(entry, item));
+      if (favorite) items.add(item);
+      final key = '${_userPrefixForProfileId(profileId)}catalog_favorites_v1';
+      final previous = prefs.getString(key);
+      try {
+        await prefs.setString(key, jsonEncode([for (final entry in items) entry.toJson()]));
+      } catch (error, stack) {
+        try {
+          if (previous == null) {
+            await prefs.remove(key);
+          } else {
+            await prefs.setString(key, previous);
+          }
+        } catch (_) {}
+        Error.throwWithStackTrace(error, stack);
+      }
+      catalogFavoritesChanges.value = (profileId, (catalogFavoritesChanges.value?.$2 ?? 0) + 1);
+    });
+  }
+
+  /// Reads a profile-owned snapshot. Invalid data is rejected, not replaced.
+  Map<String, FavoriteAvailabilityState> getFavoriteAvailability(String profileId) {
+    final raw = prefs.get('${_userPrefixForProfileId(profileId)}catalog_availability_v1');
+    if (raw == null) return {};
+    if (raw is! String) throw const FormatException('Invalid favorite availability');
+    final value = jsonDecode(raw);
+    if (value is! Map) throw const FormatException('Invalid favorite availability');
+    return value.map((key, entry) {
+      if (key is! String || entry is! Map) throw const FormatException('Invalid favorite availability');
+      return MapEntry(key, FavoriteAvailabilityState.fromJson(entry.cast<String, Object?>()));
+    });
+  }
+
+  /// Serializes observations with profile deletion and favorite writes.
+  Future<void> saveFavoriteAvailability(
+    String profileId,
+    Map<String, FavoriteAvailabilityState> states, {
+    required bool Function() isCurrent,
+  }) {
+    final scope = userScopeForProfileId(profileId);
+    final epoch = _homeScopeEpochs[scope] ?? 0;
+    final clearEpoch = _homeClearEpoch;
+    return _serializeHomeLayout(profileId, () async {
+      if (!isCurrent() || (_homeScopeEpochs[scope] ?? 0) != epoch || _homeClearEpoch != clearEpoch) return;
+      // Do not silently overwrite a damaged snapshot.
+      getFavoriteAvailability(profileId);
+      await prefs.setString(
+        '${_userPrefixForProfileId(profileId)}catalog_availability_v1',
+        jsonEncode({for (final entry in states.entries) entry.key: entry.value.toJson()}),
+      );
+    });
+  }
 
   HomeLayout getHomeLayout(String profileId) {
     final data = _readJsonMap('${_userPrefixForProfileId(profileId)}$_keyHomeLayout');

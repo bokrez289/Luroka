@@ -47,6 +47,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$subtitleUpload$en subtitleUpload = Translations$subtitleUpload$en.internal(_root);
 	late final Translations$personSpotlight$en personSpotlight = Translations$personSpotlight$en.internal(_root);
 	late final Translations$detailExtras$en detailExtras = Translations$detailExtras$en.internal(_root);
+	late final Translations$favoriteAvailability$en favoriteAvailability = Translations$favoriteAvailability$en.internal(_root);
 	late final Translations$mobileUi$en mobileUi = Translations$mobileUi$en.internal(_root);
 	late final Translations$family$en family = Translations$family$en.internal(_root);
 	late final Translations$posterDetails$en posterDetails = Translations$posterDetails$en.internal(_root);
@@ -349,6 +350,27 @@ class Translations$detailExtras$en {
 
 	/// en: 'Open original video'
 	String get openExternally => 'Open original video';
+}
+
+// Path: favoriteAvailability
+class Translations$favoriteAvailability$en {
+	Translations$favoriteAvailability$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '${count} favorites are now available'
+	String availableCount({required Object count}) => '${count} favorites are now available';
+
+	/// en: 'View Favorites'
+	String get viewFavorites => 'View Favorites';
+
+	/// en: 'This favorite is now available in your selected libraries.'
+	String get available => 'This favorite is now available in your selected libraries.';
+
+	/// en: 'New episodes available: ${count}'
+	String newEpisodes({required Object count}) => 'New episodes available: ${count}';
 }
 
 // Path: mobileUi
@@ -2329,6 +2351,60 @@ class Translations$auth$en {
 	/// en: 'The recovery code or backup format could not be read. Check the complete code and try again.'
 	String get cloudBackupInvalidFormat => 'The recovery code or backup format could not be read. Check the complete code and try again.';
 
+	/// en: 'The backup expiry does not match this device’s clock. Check automatic date and time, then try again.'
+	String get cloudClockError => 'The backup expiry does not match this device’s clock. Check automatic date and time, then try again.';
+
+	/// en: 'The backup service returned an invalid response. Please try again later.'
+	String get cloudServiceResponseError => 'The backup service returned an invalid response. Please try again later.';
+
+	/// en: 'The recovery code is incomplete or invalid. Enter the complete code, including lrb1-.'
+	String get cloudCodeInvalid => 'The recovery code is incomplete or invalid. Enter the complete code, including lrb1-.';
+
+	/// en: 'The backup was found, but its contents could not be read by this version of Luroka.'
+	String get cloudContentsInvalid => 'The backup was found, but its contents could not be read by this version of Luroka.';
+
+	/// en: 'Choose a saved backup QR photo'
+	String get recoveryQrPhoto => 'Choose a saved backup QR photo';
+
+	/// en: 'Code sent. Review the backup on your TV.'
+	String get recoverySent => 'Code sent. Review the backup on your TV.';
+
+	/// en: 'Restore using this browser'
+	String get recoveryUseBrowser => 'Restore using this browser';
+
+	/// en: 'Review backup'
+	String get cloudReview => 'Review backup';
+
+	/// en: 'Includes saved connections.'
+	String get cloudIncludesConnections => 'Includes saved connections.';
+
+	/// en: 'Restore on an empty installation'
+	String get cloudEmptyTitle => 'Restore on an empty installation';
+
+	/// en: 'Cloud backups cannot be merged with profiles or connections already on this device. On an empty installation, choose “Restore cloud backup” on the welcome screen and enter your recovery code.'
+	String get cloudEmptyBody => 'Cloud backups cannot be merged with profiles or connections already on this device. On an empty installation, choose “Restore cloud backup” on the welcome screen and enter your recovery code.';
+
+	/// en: 'The backup service is busy. Please wait a moment and try again.'
+	String get cloudServiceBusy => 'The backup service is busy. Please wait a moment and try again.';
+
+	/// en: 'Step 1 of 3: Choose profiles'
+	String get cloudStepChoose => 'Step 1 of 3: Choose profiles';
+
+	/// en: 'Step 3 of 3: Upload backup'
+	String get cloudStepUpload => 'Step 3 of 3: Upload backup';
+
+	/// en: 'Upload status unknown'
+	String get cloudUploadUncertainTitle => 'Upload status unknown';
+
+	/// en: 'We could not confirm the upload. It may have completed. Keep your recovery code and retry from this screen to check the same backup.'
+	String get cloudUploadUncertain => 'We could not confirm the upload. It may have completed. Keep your recovery code and retry from this screen to check the same backup.';
+
+	/// en: 'Backup not uploaded'
+	String get cloudUploadFailedTitle => 'Backup not uploaded';
+
+	/// en: 'The backup was not uploaded. Check the selection and try again.'
+	String get cloudUploadFailed => 'The backup was not uploaded. Check the selection and try again.';
+
 	/// en: 'The backup could not be opened. Check your recovery code and try again.'
 	String get cloudBackupOpenFailed => 'The backup could not be opened. Check your recovery code and try again.';
 
@@ -3108,6 +3184,12 @@ class Translations$settings$en {
 
 	/// en: 'Default Sleep Timer'
 	String get defaultSleepTimer => 'Default Sleep Timer';
+
+	/// en: 'Cinematic pause screen'
+	String get cinematicPauseScreen => 'Cinematic pause screen';
+
+	/// en: 'Show title details after pausing on TV'
+	String get cinematicPauseScreenDescription => 'Show title details after pausing on TV';
 
 	/// en: '${minutes} minutes'
 	String minutesUnit({required Object minutes}) => '${minutes} minutes';
@@ -4501,6 +4583,9 @@ class Translations$homeLayout$en {
 
 	/// en: 'Favorites and previously watched'
 	String get upcomingBoth => 'Favorites and previously watched';
+
+	/// en: 'Favorites with watch progress'
+	String get upcomingWatchedFavorites => 'Favorites with watch progress';
 
 	/// en: 'Upcoming air dates are checked in the background only while this row is enabled. Results are limited and may not be available on your server yet.'
 	String get upcomingHint => 'Upcoming air dates are checked in the background only while this row is enabled. Results are limited and may not be available on your server yet.';
@@ -7153,6 +7238,12 @@ class Translations$logs$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Previous session'
+	String get previousSession => 'Previous session';
+
+	/// en: 'Current session'
+	String get currentSession => 'Current session';
 
 	/// en: 'Clear Logs'
 	String get clearLogs => 'Clear Logs';
@@ -11989,6 +12080,10 @@ extension on Translations {
 			'detailExtras.directedBy' => ({required Object name}) => 'More directed by ${name}',
 			'detailExtras.previewUnavailable' => 'This preview could not be played. You can open it in its original app instead.',
 			'detailExtras.openExternally' => 'Open original video',
+			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favorites are now available',
+			'favoriteAvailability.viewFavorites' => 'View Favorites',
+			'favoriteAvailability.available' => 'This favorite is now available in your selected libraries.',
+			'favoriteAvailability.newEpisodes' => ({required Object count}) => 'New episodes available: ${count}',
 			'mobileUi.readMore' => 'Read more',
 			'mobileUi.readLess' => 'Show less',
 			'mobileUi.playbackTools' => 'Playback options',
@@ -12451,12 +12546,12 @@ extension on Translations {
 			'kids.avatar' => 'Choose your character',
 			'kids.avatarExplorer' => 'Space explorer',
 			'kids.avatarFox' => 'Fox',
+			_ => null,
+		} ?? switch (path) {
 			'kids.avatarDinosaur' => 'Dinosaur',
 			'kids.avatarRobot' => 'Robot',
 			'kids.avatarChildArtist' => 'Little artist',
 			'kids.avatarChildSkater' => 'Little skater',
-			_ => null,
-		} ?? switch (path) {
 			'kids.avatarSunrisePerson' => 'Sunrise portrait',
 			'kids.avatarOceanPerson' => 'Ocean portrait',
 			'kids.avatarCat' => 'Curious cat',
@@ -12602,6 +12697,24 @@ extension on Translations {
 			'auth.cloudBackupNotFound' => 'No cloud backup was found for this code. On the original device, finish step 3 and wait for Cloud backup created. Check that you are using the code saved for that backup; it may also have expired or been deleted.',
 			'auth.cloudBackupConnectionFailed' => 'Could not connect to the backup service. Check your internet connection and try again.',
 			'auth.cloudBackupInvalidFormat' => 'The recovery code or backup format could not be read. Check the complete code and try again.',
+			'auth.cloudClockError' => 'The backup expiry does not match this device’s clock. Check automatic date and time, then try again.',
+			'auth.cloudServiceResponseError' => 'The backup service returned an invalid response. Please try again later.',
+			'auth.cloudCodeInvalid' => 'The recovery code is incomplete or invalid. Enter the complete code, including lrb1-.',
+			'auth.cloudContentsInvalid' => 'The backup was found, but its contents could not be read by this version of Luroka.',
+			'auth.recoveryQrPhoto' => 'Choose a saved backup QR photo',
+			'auth.recoverySent' => 'Code sent. Review the backup on your TV.',
+			'auth.recoveryUseBrowser' => 'Restore using this browser',
+			'auth.cloudReview' => 'Review backup',
+			'auth.cloudIncludesConnections' => 'Includes saved connections.',
+			'auth.cloudEmptyTitle' => 'Restore on an empty installation',
+			'auth.cloudEmptyBody' => 'Cloud backups cannot be merged with profiles or connections already on this device. On an empty installation, choose “Restore cloud backup” on the welcome screen and enter your recovery code.',
+			'auth.cloudServiceBusy' => 'The backup service is busy. Please wait a moment and try again.',
+			'auth.cloudStepChoose' => 'Step 1 of 3: Choose profiles',
+			'auth.cloudStepUpload' => 'Step 3 of 3: Upload backup',
+			'auth.cloudUploadUncertainTitle' => 'Upload status unknown',
+			'auth.cloudUploadUncertain' => 'We could not confirm the upload. It may have completed. Keep your recovery code and retry from this screen to check the same backup.',
+			'auth.cloudUploadFailedTitle' => 'Backup not uploaded',
+			'auth.cloudUploadFailed' => 'The backup was not uploaded. Check the selection and try again.',
 			'auth.cloudBackupOpenFailed' => 'The backup could not be opened. Check your recovery code and try again.',
 			'auth.cloudBackupSelectProfiles' => 'Select the profiles to include. Your backup is encrypted before upload and is available for 90 days.',
 			'auth.cloudBackupIncludeLogins' => 'Include saved server and integration logins',
@@ -12870,6 +12983,8 @@ extension on Translations {
 			'settings.rewindOnResume' => 'Rewind on Resume',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} seconds',
 			'settings.defaultSleepTimer' => 'Default Sleep Timer',
+			'settings.cinematicPauseScreen' => 'Cinematic pause screen',
+			'settings.cinematicPauseScreenDescription' => 'Show title details after pausing on TV',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minutes',
 			'settings.rememberTrackSelections' => 'Remember track selections per show/movie',
 			'settings.rememberTrackSelectionsDescription' => 'Remember audio and subtitle choices per title',
@@ -12945,6 +13060,8 @@ extension on Translations {
 			'settings.skipIntroModeOffDescription' => 'Play intros normally without a skip button',
 			'settings.skipIntroModeButtonDescription' => 'Show a skip button when an intro starts',
 			'settings.skipIntroModeAutoDescription' => 'Skip intros automatically after the delay below',
+			_ => null,
+		} ?? switch (path) {
 			'settings.skipCreditsMode' => 'Skip Credits',
 			'settings.skipCreditsModeOffDescription' => 'Play credits normally without a skip button',
 			'settings.skipCreditsModeButtonDescription' => 'Show a skip button when credits start',
@@ -12969,8 +13086,6 @@ extension on Translations {
 			'settings.selectFolder' => 'Select Folder',
 			'settings.resetToDefault' => 'Reset to Default',
 			'settings.currentPath' => ({required Object path}) => 'Current: ${path}',
-			_ => null,
-		} ?? switch (path) {
 			'settings.downloadLocationChanged' => 'Download location changed',
 			'settings.downloadLocationReset' => 'Download location reset to default',
 			'settings.downloadLocationInvalid' => 'Selected folder is not writable',
@@ -13303,6 +13418,7 @@ extension on Translations {
 			'homeLayout.upcomingWatched' => 'Previously watched',
 			'homeLayout.upcomingAll' => 'All shows',
 			'homeLayout.upcomingBoth' => 'Favorites and previously watched',
+			'homeLayout.upcomingWatchedFavorites' => 'Favorites with watch progress',
 			'homeLayout.upcomingHint' => 'Upcoming air dates are checked in the background only while this row is enabled. Results are limited and may not be available on your server yet.',
 			'homeLayout.airDate' => ({required Object date}) => 'Air date: ${date}',
 			'homeLayout.manageStudios' => 'Choose and order studios',
@@ -13458,6 +13574,8 @@ extension on Translations {
 			'hotkeys.actions.subSeekPrev' => 'Seek to Previous Subtitle',
 			'hotkeys.actions.shaderToggle' => 'Toggle Shaders',
 			'hotkeys.actions.skipMarker' => 'Skip Intro/Credits',
+			_ => null,
+		} ?? switch (path) {
 			'hotkeys.actions.screenshot' => 'Take Screenshot',
 			'fileInfo.title' => 'File Info',
 			'fileInfo.overview' => 'Overview',
@@ -13483,8 +13601,6 @@ extension on Translations {
 			'fileInfo.frameRate' => 'Frame Rate',
 			'fileInfo.rotation' => 'Rotation',
 			'fileInfo.comment' => 'Comment',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.audioDescription' => 'Audio Description',
 			'fileInfo.headerCompression' => 'Header Compression',
 			'fileInfo.sidecarFile' => 'Sidecar File',
@@ -13972,6 +14088,8 @@ extension on Translations {
 			'accountPreferences.noPreference' => 'No preference',
 			'accountPreferences.notSet' => 'Not set',
 			'accountPreferences.groups.audioAndSubtitles' => 'Audio & subtitles',
+			_ => null,
+		} ?? switch (path) {
 			'accountPreferences.groups.libraryDisplay' => 'Library',
 			'accountPreferences.groups.personalMedia' => 'Personal media',
 			'accountPreferences.preferredAudioLanguage' => 'Preferred audio language',
@@ -13997,8 +14115,6 @@ extension on Translations {
 			'accountPreferences.forcedSubtitles' => 'Forced subtitles',
 			'accountPreferences.forcedSubtitleOptions.preferNonForced' => 'Prefer non-forced subtitles',
 			'accountPreferences.forcedSubtitleOptions.preferForced' => 'Prefer forced subtitles',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.forcedSubtitleOptions.onlyForced' => 'Only forced subtitles',
 			'accountPreferences.forcedSubtitleOptions.onlyNonForced' => 'Only non-forced subtitles',
 			'accountPreferences.displayMissingEpisodes' => 'Show missing episodes',
@@ -14234,6 +14350,8 @@ extension on Translations {
 			'hubDetail.dateAdded' => 'Date Added',
 			'hubDetail.rating' => 'Rating',
 			'hubDetail.noItemsFound' => 'No items found',
+			'logs.previousSession' => 'Previous session',
+			'logs.currentSession' => 'Current session',
 			'logs.clearLogs' => 'Clear Logs',
 			'logs.copyLogs' => 'Copy Logs',
 			'logs.uploadLogs' => 'Upload Logs',
@@ -14484,6 +14602,8 @@ extension on Translations {
 			'liveTv.alreadyScheduled' => 'This program is already scheduled',
 			'liveTv.dvrAdminRequired' => 'DVR settings require an admin account',
 			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
+			_ => null,
+		} ?? switch (path) {
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
@@ -14511,8 +14631,6 @@ extension on Translations {
 			'liveTv.dayAtTime' => ({required Object day, required Object time}) => '${day} at ${time}',
 			'liveTv.invalidPlaybackData' => ({required Object product}) => '${product} returned invalid Live TV playback data',
 			'liveTv.failedToStartChannel' => 'Could not start the live channel',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.failedToBuildStreamUrl' => 'Could not build the stream URL',
 			'liveTv.playbackStartFailed' => ({required Object reason}) => 'Couldn\'t start the channel: ${reason}',
 			'liveTv.channelSwitchFailed' => ({required Object reason}) => 'Couldn\'t switch channel: ${reason}',
@@ -14998,6 +15116,8 @@ extension on Translations {
 			'performanceOverlay.performance' => 'Performance',
 			'performanceOverlay.buffer' => 'Buffer',
 			'performanceOverlay.app' => 'App',
+			_ => null,
+		} ?? switch (path) {
 			'performanceOverlay.decoder' => 'Decoder',
 			'performanceOverlay.rawDecoder' => 'Raw Decoder',
 			'performanceOverlay.tunneling' => 'Tunneling',
@@ -15025,8 +15145,6 @@ extension on Translations {
 			'performanceOverlay.avSync' => 'A/V Sync',
 			'performanceOverlay.dropped' => 'Dropped',
 			'performanceOverlay.dvRpus' => 'DV RPUs',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Avg',
 			'performanceOverlay.dvSampleAverage' => 'DV Sample Avg',
 			'performanceOverlay.maxLuma' => 'Max Luma',

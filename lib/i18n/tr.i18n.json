@@ -44,6 +44,12 @@
     "previewUnavailable": "Bu önizleme oynatılamadı. Bunun yerine orijinal uygulamasında açabilirsiniz.",
     "openExternally": "Orijinal videoyu aç"
   },
+  "favoriteAvailability": {
+    "availableCount": "${count} favori artık kullanılabilir",
+    "viewFavorites": "Favorileri görüntüle",
+    "available": "Bu favori artık seçili kütüphanelerinizde mevcut.",
+    "newEpisodes": "Yeni kullanılabilir bölümler: ${count}"
+  },
   "mobileUi": {
     "readMore": "Devamını oku",
     "readLess": "Daha az göster",
@@ -705,6 +711,24 @@
     "cloudBackupNotFound": "Bu kod için bulut yedeği bulunamadı. İlk cihazda 3. adımı tamamlayın ve yedeğin oluşturulduğuna dair onayı bekleyin. O yedek için kaydedilen kodu kullandığınızı kontrol edin; yedeğin süresi dolmuş veya silinmiş de olabilir.",
     "cloudBackupConnectionFailed": "Yedekleme hizmetine bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
     "cloudBackupInvalidFormat": "Kurtarma kodu veya yedek biçimi okunamadı. Kodun tamamını kontrol edip tekrar deneyin.",
+    "cloudClockError": "Yedek süresi cihazın saatiyle uyuşmuyor. Otomatik tarih ve saati kontrol edip tekrar deneyin.",
+    "cloudServiceResponseError": "Yedekleme hizmeti geçersiz yanıt verdi. Daha sonra tekrar deneyin.",
+    "cloudCodeInvalid": "Kurtarma kodu eksik veya geçersiz. lrb1- dahil kodun tamamını girin.",
+    "cloudContentsInvalid": "Yedek bulundu ancak bu Luroka sürümü okuyamıyor.",
+    "recoveryQrPhoto": "Kaydedilmiş yedek QR fotoğrafını seç",
+    "recoverySent": "Kod gönderildi. Yedeği TV'de inceleyin.",
+    "recoveryUseBrowser": "Bu tarayıcıda geri yükle",
+    "cloudReview": "Yedeği incele",
+    "cloudIncludesConnections": "Kaydedilmiş bağlantıları içerir.",
+    "cloudEmptyTitle": "Boş kuruluma geri yükle",
+    "cloudEmptyBody": "Bulut yedekleri mevcut profiller veya bağlantılarla birleştirilemez. Boş bir kurulumda karşılama ekranından bulut yedeğini geri yüklemeyi seçin ve kurtarma kodunuzu girin.",
+    "cloudServiceBusy": "Yedekleme hizmeti meşgul. Biraz bekleyip tekrar deneyin.",
+    "cloudStepChoose": "Adım 1/3: Profilleri seçin",
+    "cloudStepUpload": "Adım 3/3: Yedeği yükleyin",
+    "cloudUploadUncertainTitle": "Yükleme durumu bilinmiyor",
+    "cloudUploadUncertain": "Yükleme doğrulanamadı; tamamlanmış olabilir. Kurtarma kodunuzu saklayın ve aynı yedeği kontrol etmek için bu ekrandan yeniden deneyin.",
+    "cloudUploadFailedTitle": "Yedek yüklenmedi",
+    "cloudUploadFailed": "Yedek yüklenmedi. Seçimi kontrol edip tekrar deneyin.",
     "cloudBackupOpenFailed": "Yedek açılamadı. Kurtarma kodunuzu kontrol edip tekrar deneyin.",
     "cloudBackupSelectProfiles": "Dahil edilecek profilleri seçin. Yedek yüklenmeden önce şifrelenir ve 90 gün boyunca kullanılabilir.",
     "cloudBackupIncludeLogins": "Kayıtlı sunucu ve entegrasyon girişlerini dahil et",
@@ -994,6 +1018,8 @@
     "rewindOnResume": "Devam Ederken Geri Sar",
     "secondsUnit": "${seconds} saniye",
     "defaultSleepTimer": "Varsayılan Uyku Zamanlayıcısı",
+    "cinematicPauseScreen": "Sinematik duraklatma ekranı",
+    "cinematicPauseScreenDescription": "TV’de duraklattıktan sonra başlık ayrıntılarını göster",
     "minutesUnit": "${minutes} dakika",
     "rememberTrackSelections": "Dizi/film başına ses/altyazı seçimlerini hatırla",
     "rememberTrackSelectionsDescription": "İçerik başına ses ve altyazı tercihlerini hatırla",
@@ -1499,6 +1525,7 @@
     "upcomingFavorites": "Favoriler",
     "upcomingWatched": "Daha önce izlenenler",
     "upcomingBoth": "Favoriler ve daha önce izlenenler",
+    "upcomingWatchedFavorites": "İzleme ilerlemesi olan favoriler",
     "upcomingAll": "Tüm diziler",
     "upcomingOff": "Kapalı",
     "airDate": "Yayın tarihi: ${date}",
@@ -2489,6 +2516,8 @@
     "noItemsFound": "Öge bulunamadı"
   },
   "logs": {
+    "previousSession": "Önceki oturum",
+    "currentSession": "Geçerli oturum",
     "clearLogs": "Günlükleri Temizle",
     "copyLogs": "Günlükleri Kopyala",
     "uploadLogs": "Günlükleri Yükle"

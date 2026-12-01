@@ -138,7 +138,7 @@ void main() {
     expect(page.items.map((item) => item.id), ['next']);
   });
 
-  test('scoped Emby Home requests a preview and refills a sparse shelf without a total', () async {
+  test('scoped Emby Home refills a sparse shelf when a full page reports zero total', () async {
     final pages = <(int, int)>[];
     final client = testEmbyClient(handler: (request) async {
       if (request.url.path.endsWith('/Views')) {
@@ -150,7 +150,7 @@ void main() {
       final start = int.parse(query['StartIndex'] ?? '0');
       final limit = int.parse(query['Limit']!);
       pages.add((start, limit));
-      return jsonResponse({'Items': start == 0
+      return jsonResponse({'TotalRecordCount': 0, 'Items': start == 0
           ? [for (var i = 0; i < limit; i++) episode('r$i', 's$i', started: true)]
           : [episode('next', 'another')]});
     });

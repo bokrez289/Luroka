@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/media/media_backend.dart';
+import 'package:luroka/media/media_item.dart';
+import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_playlist.dart';
 
 /// Backend-agnostic [MediaPlaylist] tests pin the neutral model's getters
@@ -26,6 +28,15 @@ MediaPlaylist _playlist({
 );
 
 void main() {
+  test('unknown playlist type uses its contents and a repeated track keeps its entry identity', () {
+    final playlist = _playlist(backend: MediaBackend.emby, playlistType: 'unknown');
+    const first = JellyfinMediaItem(id: 'song', kind: MediaKind.track, playlistItemId: 'one');
+    final second = first.copyWith(playlistItemId: 'two');
+    expect(playlist.playsAsAudio([first]), isTrue);
+    expect(playlist.playsAsAudio([]), isFalse);
+    expect(playlistEntryIndex([first, second], second), 1);
+  });
+
   group('MediaPlaylist.displayImagePath', () {
     test('prefers the user-assigned thumbPath over compositeImagePath', () {
       final pl = _playlist(compositeImagePath: '/composite/grid', thumbPath: '/thumb/single');

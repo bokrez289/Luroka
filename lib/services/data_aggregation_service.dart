@@ -288,6 +288,7 @@ class DataAggregationService {
   Future<OnDeckAggregationResult> getOnDeckFromAllServers({
     int? limit,
     bool splitRows = false,
+    bool Function(MediaItem)? includeProgress,
     Set<String>? hiddenLibraryKeys,
     Set<String>? selectedSourceLibraryKeys,
     Set<String>? serverIds,
@@ -299,6 +300,7 @@ class DataAggregationService {
       final result = await _fetchOnDeckFromAllServers(
         limit: candidateLimit,
         splitRows: splitRows,
+        includeProgress: includeProgress,
         hiddenLibraryKeys: hiddenLibraryKeys,
         selectedSourceLibraryKeys: selectedSourceLibraryKeys,
         serverIds: serverIds,
@@ -311,7 +313,7 @@ class DataAggregationService {
           limit == null || (splitRows ? resumeCount >= limit && nextCount >= limit : result.items.length >= limit);
       final exhausted =
           candidateLimit == null ||
-          (result.succeededServerIds.length == 1 && hasNativeEmbyHomeOrder(result.items)) ||
+          (includeProgress == null && result.succeededServerIds.length == 1 && hasNativeEmbyHomeOrder(result.items)) ||
           result.observedItems.length < candidateLimit ||
           (previousKeys != null && keys.length == previousKeys.length && keys.containsAll(previousKeys));
       // Bound automatic Home work; "View All" requests the uncapped path.
@@ -336,6 +338,7 @@ class DataAggregationService {
   Future<OnDeckAggregationResult> _fetchOnDeckFromAllServers({
     int? limit,
     required bool splitRows,
+    bool Function(MediaItem)? includeProgress,
     Set<String>? hiddenLibraryKeys,
     Set<String>? selectedSourceLibraryKeys,
     Set<String>? serverIds,
@@ -393,13 +396,14 @@ class DataAggregationService {
     );
     // Filter out items from hidden libraries
     var filteredOnDeck = _withoutHiddenLibraries(fetched.items, hiddenLibraryKeys);
+    if (includeProgress != null) filteredOnDeck = filteredOnDeck.where(includeProgress).toList();
 
     // Use the same backend-ranked ordering as the per-client merge. Library
     // ingestion dates are not viewing activity.
     filteredOnDeck = orderHomeProgress(filteredOnDeck);
 
     if (clients.length != 1 || !hasNativeEmbyHomeOrder(filteredOnDeck)) {
-      filteredOnDeck = await _deduplicateContinueWatching(filteredOnDeck);
+      filteredOnDeck = await _deduplicateContinueWatching(filteredOnDeck, splitRows: splitRows);
     }
     filteredOnDeck = filteredOnDeck.where(showHomeProgress).toList();
 
@@ -433,13 +437,15 @@ class DataAggregationService {
         for (final item in fresh) item.globalKey: item,
       }.values.toList(),
     );
-    final deduped = (hasNativeEmbyHomeOrder(combined) ? combined : await _deduplicateContinueWatching(combined))
+    final deduped = (hasNativeEmbyHomeOrder(combined)
+            ? combined
+            : await _deduplicateContinueWatching(combined, splitRows: splitRows))
         .where(showHomeProgress)
         .toList();
     return limitHomeProgressRows(deduped, limit, split: splitRows);
   }
 
-  Future<List<MediaItem>> _deduplicateContinueWatching(List<MediaItem> items) async {
+  Future<List<MediaItem>> _deduplicateContinueWatching(List<MediaItem> items, {required bool splitRows}) async {
     if (items.length < 2) return items;
 
     final bucketCounts = <String, int>{};
@@ -493,8 +499,9 @@ class DataAggregationService {
       }
 
       var joined = false;
+      final role = splitRows && isHomeNextUp(item) ? 'nextUp:' : '';
       for (final key in identityKeys) {
-        final groupIndex = keyToGroup[key];
+        final groupIndex = keyToGroup['$role$key'];
         if (groupIndex != null) {
           groups[groupIndex].add(item);
           joined = true;
@@ -506,7 +513,7 @@ class DataAggregationService {
       final groupIndex = groups.length;
       groups.add([item]);
       for (final key in identityKeys) {
-        keyToGroup[key] = groupIndex;
+        keyToGroup['$role$key'] = groupIndex;
       }
       groupSlots[result.length] = groupIndex;
       result.add(item);

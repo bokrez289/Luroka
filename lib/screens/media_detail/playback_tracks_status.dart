@@ -265,7 +265,8 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
         ? const <String>[]
         : buildMediaVideoLabels(probed!.item, versionIndex: probed.mediaIndex!, partIndex: source?.partIndex);
     if (probed == null) _scheduleTargetProbe(context, target);
-    if (preview == null && videoLabels.isEmpty) return null;
+    final size = probed?.mediaIndex == null ? null : buildMediaSizeLabel(probed!.item, versionIndex: probed.mediaIndex!);
+    if (preview == null && videoLabels.isEmpty && size == null) return null;
 
     final audioLabel = preview?.audio?.label;
     final subtitleLabel = preview?.subtitle?.label;
@@ -276,6 +277,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
       // stays.
       for (final label in (PlatformDetector.isMobile(context) ? videoLabels.take(1) : videoLabels))
         MetadataLineText(label, dropPriority: 2),
+      if (size != null) MetadataLineText(size, dropPriority: 2),
       if (audioLabel != null)
         MetadataLineIconText(
           Symbols.volume_up_rounded,
