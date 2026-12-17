@@ -283,9 +283,9 @@ class DownloadsScreenState extends State<DownloadsScreen>
       });
     }
     return Scaffold(
-      body: CustomScrollView(
-        primary: false,
-        slivers: [
+      body: NestedScrollView(
+        floatHeaderSlivers: true,
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
           DesktopSliverAppBar(
             title: _buildAppBarTitle(),
             floating: true,
@@ -354,8 +354,8 @@ class DownloadsScreenState extends State<DownloadsScreen>
               },
             ),
           ),
-          SliverFillRemaining(
-            child: Column(
+        ],
+        body: Column(
               children: [
                 // Only while something is actually queued or transferring —
                 // an idle Downloads screen has nothing to warn about.
@@ -439,6 +439,7 @@ class DownloadsScreenState extends State<DownloadsScreen>
                       Consumer<DownloadProvider>(
                         builder: (context, downloadProvider, _) {
                           return DownloadTreeView(
+                            coordinateParentScroll: true,
                             downloads: downloadProvider.downloads,
                             metadata: downloadProvider.metadata,
                             onPause: downloadProvider.pauseDownload,
@@ -474,9 +475,7 @@ class DownloadsScreenState extends State<DownloadsScreen>
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -676,6 +675,7 @@ class _DownloadsGridContentState extends State<_DownloadsGridContent>
               // Restores the scroll offset when the tab is re-entered after
               // being swapped out while inactive.
               key: PageStorageKey('downloads_grid_${widget.type.name}'),
+              primary: true,
               // Allow focus decoration to render outside scroll bounds.
               clipBehavior: Clip.none,
               slivers: [
@@ -976,6 +976,7 @@ class _DownloadedMusicContentState extends State<_DownloadedMusicContent>
               // Restores the scroll offset when the tab is re-entered after
               // being swapped out while inactive.
               key: const PageStorageKey('downloads_music'),
+              primary: true,
               // Allow focus decoration to render outside scroll bounds.
               clipBehavior: Clip.none,
               slivers: [

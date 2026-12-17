@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,9 @@ void main() {
     bool disableAnimations = false,
     bool tickerEnabled = true,
     Object? mediaKey = 'movie-1',
+    ValueChanged<BackdropArtworkSample?>? onArtworkSample,
+    bool landscapeOnly = false,
+    VoidCallback? onArtworkUnavailable,
   }) {
     return MaterialApp(
       home: MediaQuery(
@@ -72,6 +76,9 @@ void main() {
               fallbackColor: Colors.black,
               rotationInterval: _rotationInterval,
               fadeDuration: _fadeDuration,
+              onArtworkSample: onArtworkSample,
+              landscapeOnly: landscapeOnly,
+              onArtworkUnavailable: onArtworkUnavailable,
             ),
           ),
         ),
@@ -174,6 +181,104 @@ void main() {
     await tester.pump(fadeDuration);
     await tester.pump();
   }
+
+  testWidgets('a landscape preview skips portrait candidates before they can paint', (tester) async {
+    await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(Colors.blue, BlendMode.src);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(16, 9);
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      imageProviders[second.path] = MemoryImage(png.buffer.asUint8List());
+      image.dispose();
+      picture.dispose();
+    });
+    var unavailable = 0;
+    await tester.pumpWidget(
+      buildBackdrop(
+        [first.path, second.path],
+        active: false,
+        landscapeOnly: true,
+        onArtworkUnavailable: () => unavailable++,
+      ),
+    );
+    for (var attempt = 0; attempt < 30 && find.byType(Image).evaluate().isEmpty; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    await finishImageTransition(tester);
+    expect(renderedFilePaths(tester), [second.path]);
+    expect(unavailable, 0);
+
+    await tester.pumpWidget(
+      buildBackdrop([first.path], active: false, landscapeOnly: true, onArtworkUnavailable: () => unavailable++),
+    );
+    for (var attempt = 0; attempt < 30 && unavailable == 0; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(Image), findsNothing);
+    expect(unavailable, greaterThan(0));
+  });
+
+  testWidgets('lifts dark greyscale artwork without tinting it or carrying the lift to bright artwork', (tester) async {
+    const dark = Color(0xff303030);
+    const bright = Color(0xffe6a51a);
+    const teal = Color(0xff288f97);
+    Future<MemoryImage> solidImage(Color color, {Color? lower}) async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..drawColor(color, BlendMode.src);
+      if (lower != null) canvas.drawRect(const Rect.fromLTWH(0, 6, 12, 6), Paint()..color = lower);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(12, 12);
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      image.dispose();
+      picture.dispose();
+      return MemoryImage(png.buffer.asUint8List());
+    }
+
+    await tester.runAsync(() async {
+      imageProviders[first.path] = await solidImage(dark);
+      imageProviders[second.path] = await solidImage(bright);
+      imageProviders[third.path] = await solidImage(bright, lower: teal);
+    });
+    final samples = <BackdropArtworkSample?>[];
+    Future<void> show(String path) async {
+      final previousCount = samples.length;
+      await tester.pumpWidget(buildBackdrop([path], active: false, onArtworkSample: samples.add));
+      expect(tester.widget<Image>(find.byType(Image).last).color, isNull);
+      await finishImageTransition(tester);
+      await tester.runAsync(() async {
+        for (var attempt = 0; attempt < 30 && samples.length == previousCount; attempt++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          await tester.pump();
+        }
+      });
+      await tester.pump();
+    }
+
+    await show(first.path);
+    expect(samples.single?.tint, dark);
+    expect(samples.single?.brightness, closeTo(48 / 255, .001));
+    expect(samples.single?.chroma, 0);
+    final lift = tester.widget<Image>(find.byType(Image).last).color!;
+    expect([lift.r, lift.g, lift.b], [1, 1, 1]);
+    expect(lift.a, inInclusiveRange(.06, .09));
+
+    await show(second.path);
+    expect(samples.last?.tint, bright);
+    expect(samples.last?.brightness, greaterThan(.42));
+    expect(samples.last?.chroma, greaterThan(.7));
+    expect(tester.widget<Image>(find.byType(Image).last).color, isNull);
+
+    await show(third.path);
+    expect(samples.last?.upperTint, bright);
+    expect(samples.last?.lowerTint, teal);
+
+    await tester.pumpWidget(buildBackdrop([], active: false, onArtworkSample: samples.add));
+    expect(samples.last, isNull);
+  });
 
   testWidgets('rotates loaded backdrops in order and wraps', (tester) async {
     await tester.pumpWidget(buildBackdrop([first.path, second.path, third.path]));

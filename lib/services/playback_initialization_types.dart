@@ -67,6 +67,9 @@ class PlaybackInitializationOptions {
   /// [MediaSourceInfo.partTimeline]. Null starts from the first file.
   final Duration? startPosition;
 
+  /// Force a receiver-compatible encode for Google Cast.
+  final bool castTranscode;
+
   const PlaybackInitializationOptions({
     required this.metadata,
     required this.selectedMediaIndex,
@@ -80,6 +83,7 @@ class PlaybackInitializationOptions {
     this.sessionIdentifier,
     this.transcodeSessionId,
     this.startPosition,
+    this.castTranscode = false,
   });
 }
 

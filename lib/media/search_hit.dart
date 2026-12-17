@@ -11,8 +11,9 @@ sealed class SearchHit {
 
 final class MediaSearchHit extends SearchHit {
   final MediaItem item;
+  final List<MediaItem> libraryCopies;
 
-  const MediaSearchHit(this.item);
+  const MediaSearchHit(this.item, {this.libraryCopies = const []});
 
   @override
   String get globalKey => item.globalKey;

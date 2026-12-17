@@ -174,6 +174,23 @@ class MonoPalette {
     accent: Color(0xff802c40),
   );
 
+  static const lurokaSilverScreen = MonoPalette(
+    bg: Color(0xff0d1013),
+    surface: Color(0xff1e2329),
+    outline: Color(0xff505b66),
+    text: Color(0xfff1f3f5),
+    textMuted: Color(0xffb7bec7),
+    accent: Color(0xffcbd9e6),
+  );
+  static const lurokaBlackCherry = MonoPalette(
+    bg: Color(0xff160d13),
+    surface: Color(0xff2b1923),
+    outline: Color(0xff663e51),
+    text: Color(0xfffff1f4),
+    textMuted: Color(0xffd5b8c2),
+    accent: Color(0xffff89aa),
+  );
+
   static const lurokaKids = MonoPalette(
     bg: Color(0xff071529),
     surface: Color(0xff14263f),

@@ -692,7 +692,13 @@ void main() {
             'page': 1,
             'totalPages': 1,
             'results': [
-              {'id': 603, 'mediaType': 'movie', 'title': 'The Matrix', 'releaseDate': '1999-03-30'},
+              {
+                'id': 603,
+                'mediaType': 'movie',
+                'title': 'The Matrix',
+                'releaseDate': '1999-03-30',
+                'mediaInfo': {'status': 5},
+              },
               {'id': 6384, 'mediaType': 'person', 'name': 'Keanu Reeves'},
             ],
           });
@@ -701,6 +707,7 @@ void main() {
       final items = await source.search('the matrix');
       expect(items.single.title, 'The Matrix');
       expect(items.single.ids.tmdb, 603);
+      expect(items.single.serverState?.availability, CatalogAvailability.available);
     });
 
     test('fetchDetail keeps movie enrichment when recommendations fail', () async {

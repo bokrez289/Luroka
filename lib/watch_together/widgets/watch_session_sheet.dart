@@ -8,6 +8,7 @@ import '../../i18n/strings.g.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
 import '../providers/watch_together_provider.dart';
 import 'watch_labels.dart';
 import 'watch_room_sections.dart';
@@ -16,6 +17,7 @@ import 'watch_room_sections.dart';
 /// anywhere below an [OverlaySheetHost].
 Future<void> showWatchSessionSheet(BuildContext context) => OverlaySheetController.showAdaptive<void>(
   context,
+  tvLayout: TvSurfaceLayout.workspace,
   showDragHandle: true,
   isScrollControlled: true,
   builder: (_) => const WatchSessionSheet(),

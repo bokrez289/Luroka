@@ -10,11 +10,17 @@ import '../i18n/strings.g.dart';
 import '../media/ids.dart';
 import '../media/catalog_item_ref.dart';
 import '../media/media_item.dart';
+import '../media/show_watch_status.dart';
+import '../providers/grouped_show_watch_state.dart';
 import '../media/media_kind.dart';
 import '../media/media_item_merge.dart';
 import '../media/media_person.dart';
 import '../media/search_hit.dart';
 import '../media/search_movie_groups.dart';
+import '../models/catalog/catalog_item.dart';
+import '../services/catalog/catalog_library_matcher.dart';
+import '../services/catalog/seerr_catalog_source.dart';
+import '../providers/seerr_requests_provider.dart';
 import '../media/movie_copy_groups.dart';
 import '../widgets/movie_copy_picker.dart';
 import '../utils/media_navigation_helper.dart';
@@ -55,7 +61,9 @@ import 'main_screen.dart';
 import '../navigation/main_screen_scope.dart' show MobileScrollToTop;
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.seerrOnly = false});
+
+  final bool seerrOnly;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -114,12 +122,16 @@ class _SearchScreenState extends State<SearchScreen>
   String _cacheScope = '';
   bool _forceSearch = false;
   String _requestQuery = '';
-  int _searchColumns = 5;
   final _resultNodes = <String, FocusNode>{};
   final _libraryScopeFocus = FocusNode(debugLabel: 'SearchScopeLibrary');
   final _seerrScopeFocus = FocusNode(debugLabel: 'SearchScopeSeerr');
   bool _searchSeerr = false;
-  Object? _seerrScopeIdentity;
+  SeerrCatalogSource? _seerrScopeIdentity;
+  final _seerrTitles = <(SeerrCatalogSource, MediaKind, int), Future<CatalogItem>>{};
+  final _seerrPreviewCache = <(SeerrCatalogSource, MediaItem), Future<MediaItem?>>{};
+  final _seerrAvailability = <(MediaItem, String), Future<bool>>{};
+
+  SeerrCatalogSource? get _seerrSource => context.read<CatalogSourcesProvider?>()?.seerrSource;
 
   @override
   Duration get debounceDuration => const Duration(milliseconds: 250);
@@ -133,15 +145,132 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.seerrOnly) {
+      _searchSeerr = true;
+      _seerrScopeIdentity = _seerrSource;
+    }
     _preview = HomePreviewController(
       includeRatings: true,
       resolveClient: (item) => context.tryGetMediaClientForServer(serverIdOrNull(item.serverId)),
       canFetch: () => mounted && TickerMode.valuesOf(context).enabled && (ModalRoute.of(context)?.isCurrent ?? false),
+      lookupCatalog: _loadSeerrPreview,
     );
     FocusUtils.requestFocusAfterBuild(this, searchFocusNode);
-    unawaited(_bindHiddenLibraries());
-    unawaited(_loadRecentSearches());
-    unawaited(_loadSuggestions());
+    if (!widget.seerrOnly) {
+      unawaited(_bindHiddenLibraries());
+      unawaited(_loadRecentSearches());
+      unawaited(_loadSuggestions());
+    }
+  }
+
+  Future<MediaItem?> _loadSeerrPreview(MediaItem item) {
+    final catalog = item.catalogItem;
+    final id = catalog?.ids.tmdb;
+    final source = _seerrSource;
+    if (id == null || catalog == null || catalog.source != CatalogSourceId.seerr || source == null ||
+        !identical(source, _seerrScopeIdentity)) {
+      return Future.value();
+    }
+    final key = (source, item);
+    if (_seerrPreviewCache[key] case final cached?) return cached;
+    final sources = context.read<CatalogSourcesProvider>();
+    bool current() => mounted && _searchSeerr && identical(source, _seerrSource) &&
+        identical(source, _seerrScopeIdentity);
+    final lookup = () async {
+      try {
+        final detail = await _seerrTitle(source, item.kind, id);
+        if (!current() || detail.ids.tmdb != id) return null;
+        // Adding an IMDb ID changes the catalog item's canonical identity.
+        // Preserve the search row's key so the focused preview still owns it.
+        final enriched = catalog.enrichedWith(detail).toMediaItem().copyWith(id: item.id);
+        try {
+          final ratings = await sources.imdbRatingsForCatalogItem(detail).timeout(const Duration(seconds: 5));
+          if (!current()) return null;
+          if (ratings.isNotEmpty) return enriched.copyWith(ratings: [...ratings, ...?enriched.ratings]);
+        } catch (error) {
+          appLogger.d('Seerr search IMDb lookup unavailable', error: error);
+        }
+        return current() ? enriched : null;
+      } catch (_) {
+        return null;
+      }
+    }();
+    _seerrPreviewCache[key] = lookup;
+    if (_seerrPreviewCache.length > 64) _seerrPreviewCache.remove(_seerrPreviewCache.keys.first);
+    return lookup;
+  }
+
+  Future<CatalogItem> _seerrTitle(SeerrCatalogSource source, MediaKind kind, int id) {
+    final key = (source, kind, id);
+    final title = _seerrTitles.putIfAbsent(key, () async {
+      try {
+        return (await source.requestTitle(kind, id)).item;
+      } catch (_) {
+        _seerrTitles.remove(key)?.ignore();
+        rethrow;
+      }
+    });
+    if (_seerrTitles.length > 64) _seerrTitles.remove(_seerrTitles.keys.first);
+    return title;
+  }
+
+  Widget _seerrLibraryCard(
+    MediaItem item,
+    String scope,
+    MultiServerProvider servers,
+    Widget Function(MediaItem) builder, {
+    MediaItem? displayItem,
+  }) {
+    final catalog = item.catalogItem;
+    if (catalog == null || catalog.source != CatalogSourceId.seerr) return builder(item);
+    final matcher = context.read<CatalogLibraryMatcher?>();
+    final source = _seerrSource;
+    final availability = _seerrAvailability.putIfAbsent((item, scope), () async {
+      if (matcher == null || servers.onlineServerIds.isEmpty) return false;
+      try {
+        Future<bool> inLibrary(CatalogItem title) async => (await matcher.match(title)).items.any(
+          (copy) => servers.onlineServerIds.contains(copy.serverId) && KidsProfileService.instance.allows(copy),
+        );
+        if (await inLibrary(catalog)) return true;
+        final id = catalog.ids.tmdb;
+        if (id == null ||
+            source == null ||
+            !mounted ||
+            !_searchSeerr ||
+            !identical(source, _seerrSource) ||
+            !searchResults.any((hit) => hit.globalKey == item.globalKey)) {
+          return false;
+        }
+        // Some libraries only carry IMDb/TVDB IDs, which Seerr adds on detail.
+        final detail = await _seerrTitle(source, item.kind, id);
+        return mounted &&
+            _searchSeerr &&
+            identical(source, _seerrSource) &&
+            detail.ids.tmdb == id &&
+            ((detail.ids.imdb != null && detail.ids.imdb != catalog.ids.imdb) ||
+                (detail.ids.tvdb != null && detail.ids.tvdb != catalog.ids.tvdb)) &&
+            await inLibrary(catalog.enrichedWith(detail));
+      } catch (_) {
+        return false;
+      }
+    });
+    if (_seerrAvailability.length > 64) _seerrAvailability.remove(_seerrAvailability.keys.first);
+    final display = displayItem ?? item;
+    return FutureBuilder<bool>(
+      future: availability,
+      builder: (context, snapshot) {
+        final personalRequest = context.select<SeerrRequestsProvider?, RequestProgress?>((requests) =>
+            source != null && requests?.connection != null && identical(requests!.connection, source.client)
+                ? requests.searchProgressFor(catalog.kind, catalog.ids.tmdb)
+                : null);
+        return builder(display.copyWith(raw: {
+          ...?display.raw,
+          'lurokaSeerrSearch': true,
+          'lurokaAvailable': snapshot.connectionState == ConnectionState.done && snapshot.data == true,
+          'lurokaSeerrPersonalRequest': ?personalRequest,
+        }));
+      },
+    );
   }
 
   @override
@@ -243,6 +372,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   void _rememberSearch(String query) {
+    if (_searchSeerr) return;
     final updated = [
       query,
       for (final previous in _recentSearches)
@@ -303,9 +433,10 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   Future<List<SearchHit>> performSearchQuery(String query) async {
     if (_searchSeerr) {
-      final source = context.read<CatalogSourcesProvider?>()?.seerrSource;
-      if (source == null) throw const _SearchUnavailableException();
+      final source = _seerrSource;
+      if (source == null || !identical(source, _seerrScopeIdentity)) throw const _SearchUnavailableException();
       final items = await source.search(query);
+      if (!mounted || !_searchSeerr || !identical(source, _seerrSource)) return const [];
       return [for (final item in items) MediaSearchHit(item.toMediaItem())];
     }
     final multiServerProvider = Provider.of<MultiServerProvider>(context, listen: false);
@@ -488,6 +619,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   void refresh() {
     if (!mounted) return;
+    context.read<GroupedShowWatchState?>()?.invalidate();
     _forceSearch = true;
     runSearch(searchController.text.trim());
   }
@@ -555,7 +687,7 @@ class _SearchScreenState extends State<SearchScreen>
     // Clearing the field resets the search state through the text listener.
     _focusResultsForQuery = null;
     _queryCache.clear();
-    if (_searchSeerr) {
+    if (_searchSeerr && !widget.seerrOnly) {
       setState(() {
         _searchSeerr = false;
         _seerrScopeIdentity = null;
@@ -594,7 +726,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   void _navigateToSidebar() {
-    MainScreenFocusScope.focusSidebarOf(context);
+    if (!widget.seerrOnly) MainScreenFocusScope.focusSidebarOf(context);
   }
 
   /// Chip and section order. `folder`/`unknown` are not search kinds; clips
@@ -651,6 +783,10 @@ class _SearchScreenState extends State<SearchScreen>
   bool _openingResult = false;
   Future<void> _openSearchResult(MediaItem item) async {
     if (_openingResult) return;
+    if (item.catalogItem?.source == CatalogSourceId.seerr &&
+        (_seerrSource == null || !identical(_seerrSource, _seerrScopeIdentity))) {
+      return;
+    }
     _openingResult = true;
     final origin = FocusManager.instance.primaryFocus;
     try {
@@ -670,7 +806,16 @@ class _SearchScreenState extends State<SearchScreen>
                 KidsProfileService.instance.allows(copy),
           ),
         );
-        selected = await chooseMovieCopy(context, groups.copiesFor(item));
+        final copies = groups.copiesFor(item);
+        final watch = context.read<GroupedShowWatchState?>();
+        final known = item.kind == MediaKind.show ? watch?.withKnownCopies(copies) ?? copies : copies;
+        selected = await chooseMovieCopy(
+          context,
+          searchLibraryChoices(
+            known.where((copy) => _hiddenLibraries?.allowsItem(copy) ?? true).toList(),
+            preferred: copies.where((copy) => copy.globalKey == item.globalKey).firstOrNull,
+          ),
+        );
       }
       if (!mounted || selected == null) return;
       await navigateToMediaItem(context, selected, onRefresh: (source) => unawaited(updateItem(source)));
@@ -764,6 +909,7 @@ class _SearchScreenState extends State<SearchScreen>
     final query = searchController.text.trim();
     cancelPendingSearch();
     onSearchInvalidated();
+    _seerrPreviewCache.clear();
     setState(() {
       _searchSeerr = seerr;
       _seerrScopeIdentity = seerr ? context.read<CatalogSourcesProvider?>()?.seerrSource : null;
@@ -781,7 +927,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   void _focusSearchScopeOrInput() {
-    if (context.read<CatalogSourcesProvider?>()?.seerrSource != null) {
+    if (!widget.seerrOnly && _seerrSource != null) {
       (_searchSeerr ? _seerrScopeFocus : _libraryScopeFocus).requestFocus();
     } else {
       _focusInputForNavigation();
@@ -970,6 +1116,10 @@ class _SearchScreenState extends State<SearchScreen>
   }) {
     final multiServer = context.watch<MultiServerProvider>();
     final libraries = context.watch<LibrariesProvider>();
+    final hidden = _searchSeerr ? context.watch<HiddenLibrariesProvider>() : null;
+    final libraryScope = hidden == null
+        ? ''
+        : '${multiServer.onlineServerIds.join(',')}/${_sourceScope(hidden)}/${(hidden.hiddenLibraryKeys.toList()..sort()).join(',')}';
     final showServerName = multiServer.totalServerCount > 1;
     final showChips = _showFilterChips;
     final kids = KidsProfileService.instance;
@@ -984,15 +1134,23 @@ class _SearchScreenState extends State<SearchScreen>
       final people = _buildResultsShelf(
         context,
         results: visible.whereType<PersonSearchHit>().toList(),
-        ownsFirstFocus: peopleFirst,
+        ownsFirstFocus: ownsFirstFocus && peopleFirst,
       );
       final media = _buildResultsShelf(
         context,
         results: visible.whereType<MediaSearchHit>().toList(),
-        ownsFirstFocus: !peopleFirst,
+        ownsFirstFocus: ownsFirstFocus && !peopleFirst,
       );
       return SliverMainAxisGroup(slivers: peopleFirst ? [people, media] : [media, people]);
     }
+    final groupedWatch = context.watch<GroupedShowWatchState?>();
+    ShowWatchStatus? watchStatus(MediaSearchHit hit) {
+      if (hit.item.kind != MediaKind.show || hit.libraryCopies.isEmpty) return null;
+      if (groupedWatch == null) return ShowWatchStatus.pendingFor(hit.libraryCopies);
+      if (TickerMode.valuesOf(context).enabled) groupedWatch.check(hit.libraryCopies);
+      return groupedWatch.statusFor(hit.libraryCopies);
+    }
+
     if (!isTv || visible.any((hit) => hit is PersonSearchHit)) {
       return buildResultsSliver(
         childCount: visible.length,
@@ -1004,13 +1162,14 @@ class _SearchScreenState extends State<SearchScreen>
           final onNavigateUp = isFirst
               ? (suggestions ? _focusAboveSuggestions : (showChips ? _focusFilterChips : _focusSearchScopeOrInput))
               : null;
-          return switch (visible[index]) {
-            MediaSearchHit(:final item) => FocusableMediaCard(
+          Widget mediaCard(MediaItem item, {ShowWatchStatus? groupedStatus}) => FocusableMediaCard(
               key: Key(item.globalKey),
               item: item,
+              groupedShowWatchStatus: groupedStatus,
               onTap: () => unawaited(_openSearchResult(item)),
               viewModeOverride: ViewMode.list,
-              compactList: PlatformDetector.isMobile(context) && MobileKeyboardScope.isVisibleOf(context),
+              compactList: PlatformDetector.isMobile(context) &&
+                  (MobileKeyboardScope.isVisibleOf(context) || MediaQuery.viewInsetsOf(context).bottom > 0),
               disableScale: true,
               focusNode: isFirst && ownsFirstFocus ? firstResultFocusNode : null,
               onRefresh: updateItem,
@@ -1024,7 +1183,16 @@ class _SearchScreenState extends State<SearchScreen>
                   : null,
               showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
               libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
-            ),
+            );
+          return switch (visible[index]) {
+            MediaSearchHit(:final item) when item.catalogItem?.source == CatalogSourceId.seerr =>
+              FutureBuilder<MediaItem?>(
+                key: ValueKey(item.globalKey),
+                future: _loadSeerrPreview(item),
+                builder: (context, snapshot) =>
+                    _seerrLibraryCard(item, libraryScope, multiServer, mediaCard, displayItem: snapshot.data),
+              ),
+            final MediaSearchHit hit => mediaCard(hit.item, groupedStatus: watchStatus(hit)),
             PersonSearchHit(:final person) => PersonSearchRow(
               key: Key(person.globalKey),
               person: person,
@@ -1037,41 +1205,55 @@ class _SearchScreenState extends State<SearchScreen>
         },
       );
     }
-    final mediaItems = visible.whereType<MediaSearchHit>().map((hit) => hit.item).toList();
+    final mediaHits = visible.whereType<MediaSearchHit>().toList();
+    final episodeGrid = mediaHits.isNotEmpty && mediaHits.every((hit) => hit.item.kind == MediaKind.episode);
 
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
-          _searchColumns = (constraints.crossAxisExtent / 150).floor().clamp(2, 6);
+          final columns = episodeGrid
+              ? (constraints.crossAxisExtent / 210).floor().clamp(2, 4)
+              : (constraints.crossAxisExtent / 150).floor().clamp(2, 6);
+          final posterDetails = _searchSeerr || SettingsService.instance.read(SettingsService.posterDetails);
           FocusNode nodeFor(int index) => index == 0 && ownsFirstFocus
               ? firstResultFocusNode
               : _resultNodes.putIfAbsent(
-                  mediaItems[index].globalKey,
+                  mediaHits[index].globalKey,
                   () => FocusNode(debugLabel: 'SearchResult_$index'),
                 );
           return SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: _searchColumns,
-              childAspectRatio: SettingsService.instance.read(SettingsService.posterDetails) ? 2 / 3.5 : 2 / 3,
+              crossAxisCount: columns,
+              childAspectRatio: posterDetails ? 2 / 3.5 : 2 / 3,
+              mainAxisExtent: episodeGrid ? (constraints.crossAxisExtent - (columns - 1) * 18) / columns * 9 / 16 + 47 : null,
               crossAxisSpacing: 18,
               mainAxisSpacing: 20,
             ),
-            itemCount: mediaItems.length,
+            itemCount: mediaHits.length,
             itemBuilder: (context, index) {
-              final item = mediaItems[index];
-              return FocusableMediaCard(
+              final hit = mediaHits[index];
+              final item = hit.item;
+              final episode = item.kind == MediaKind.episode;
+              return _seerrLibraryCard(item, libraryScope, multiServer, (displayItem) => FocusableMediaCard(
                 key: Key(item.globalKey),
-                item: item,
-                showPosterDetails: SettingsService.instance.read(SettingsService.posterDetails),
-                fullBleedImage: !SettingsService.instance.read(SettingsService.posterDetails),
+                item: displayItem,
+                groupedShowWatchStatus: watchStatus(hit),
+                showPosterDetails: posterDetails || episode,
+                fullBleedImage: !posterDetails && !episode,
+                episodePosterModeOverride: !episode
+                    ? null
+                    : episodeGrid
+                    ? EpisodePosterMode.episodeThumbnail
+                    : EpisodePosterMode.seasonPoster,
+                useEpisodePosterFallback: episode,
                 onTap: () => unawaited(_openSearchResult(item)),
                 viewModeOverride: ViewMode.grid,
                 focusNode: nodeFor(index),
                 onRefresh: updateItem,
                 onListRefresh: refresh,
-                onNavigateLeft: index % _searchColumns == 0 ? _navigateToSidebar : null,
-                onNavigateUp: index < _searchColumns
+                onNavigateLeft: index % columns == 0 ? _navigateToSidebar : null,
+                onNavigateUp: ownsFirstFocus && index < columns
                     ? (suggestions
                           ? _focusAboveSuggestions
                           : (!_showFilterChips ? _focusSearchScopeOrInput : _focusFilterChips))
@@ -1081,7 +1263,7 @@ class _SearchScreenState extends State<SearchScreen>
                 },
                 showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
                 libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
-              );
+              ));
             },
           );
         },
@@ -1099,7 +1281,9 @@ class _SearchScreenState extends State<SearchScreen>
 
   Widget _buildSearchContent(BuildContext context) {
     final seerr = context.watch<CatalogSourcesProvider?>()?.seerrSource;
-    if (_searchSeerr && !identical(seerr, _seerrScopeIdentity)) {
+    final matchesConnection = seerr != null && identical(seerr, _seerrScopeIdentity);
+    if (widget.seerrOnly && !matchesConnection) return const Scaffold();
+    if (_searchSeerr && !matchesConnection) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted &&
             _searchSeerr &&
@@ -1108,6 +1292,9 @@ class _SearchScreenState extends State<SearchScreen>
         }
       });
     }
+    final showScope = seerr != null && !widget.seerrOnly;
+    final hint = widget.seerrOnly ? t.explore.searchHint(source: seerr!.displayName) : t.search.hint;
+    final canShowResults = !_searchSeerr || matchesConnection;
     return Scaffold(
       body: TvScreenInsets(
         child: SafeArea(
@@ -1115,29 +1302,31 @@ class _SearchScreenState extends State<SearchScreen>
             controller: _mobileScroll,
             primary: false,
             slivers: [
-              DesktopSliverAppBar(title: Text(t.common.search), floating: true),
+              DesktopSliverAppBar(title: Text(widget.seerrOnly ? hint : t.common.search), floating: true),
               SliverToBoxAdapter(
                 child: SearchInputField(
                   controller: searchController,
                   focusNode: searchFocusNode,
                   debugLabel: searchDebugLabel,
-                  hintText: t.search.hint,
+                  hintText: hint,
                   tvTextInputController: _tvTextInputController,
                   onNavigateLeft: _navigateToSidebar,
                   onNavigateUp: PlatformDetector.isTV() ? _navigateToSidebar : null,
-                  onNavigateDown: seerr != null ? _focusSearchScopeOrInput : _focusContentBelowScope,
+                  onNavigateDown: showScope ? _focusSearchScopeOrInput : _focusContentBelowScope,
                   onEditingComplete: PlatformDetector.isTV() ? handleSearchSubmit : null,
                   onBack: () {
                     if (searchController.text.isNotEmpty) {
                       searchController.clear();
+                    } else if (widget.seerrOnly) {
+                      unawaited(Navigator.of(context).maybePop());
                     } else {
                       _navigateToSidebar();
                     }
                   },
                 ),
               ),
-              if (seerr != null) _buildSearchScope(),
-              if (PlatformDetector.isTV() &&
+              if (showScope) _buildSearchScope(),
+              if (canShowResults && PlatformDetector.isTV() &&
                   (_focusedResult != null ||
                       (!_searchSeerr && searchController.text.trim().isEmpty && _suggestions.isNotEmpty)))
                 SliverPersistentHeader(
@@ -1162,9 +1351,11 @@ class _SearchScreenState extends State<SearchScreen>
                     },
                   ),
                 ),
-              if (isSearching && searchResults.isNotEmpty)
+              if (canShowResults && isSearching && searchResults.isNotEmpty)
                 const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
-              if (isSearching && searchResults.isEmpty)
+              if (!canShowResults)
+                const SliverToBoxAdapter(child: SizedBox.shrink())
+              else if (isSearching && searchResults.isEmpty)
                 LoadingIndicatorBox.sliver
               else if (_searchSeerr && !hasSearched && searchController.text.trim().isEmpty)
                 SliverFillRemaining(

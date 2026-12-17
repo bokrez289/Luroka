@@ -7,7 +7,7 @@ void main() {
   Future<void> pumpBadge(WidgetTester tester, int count) {
     return tester.pumpWidget(
       MaterialApp(
-        theme: monoTheme(MonoPalette.dark),
+        theme: monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.linux),
         home: Scaffold(
           body: Center(child: UnwatchedCountBadge(count: count)),
         ),

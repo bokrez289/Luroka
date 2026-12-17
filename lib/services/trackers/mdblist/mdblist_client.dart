@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 
+import '../../../media/mdblist_shelf.dart';
 import '../../../utils/app_logger.dart';
 import '../../../utils/json_utils.dart';
 import '../future_coalescer.dart';
@@ -88,6 +89,76 @@ class MdblistClient implements DisposableTrackerClient {
       },
     );
     return res is Map ? res.cast<String, dynamic>() : const {};
+  }
+
+  Future<List<Map<String, dynamic>>> getLists({bool external = false}) async {
+    final response = await _request(
+      'GET',
+      external ? '/external/lists/user' : '/lists/user',
+      queryParameters: external ? null : {'include_shared': 'true'},
+    );
+    if (response is! List) throw const FormatException('Expected MDBList lists');
+    return flexibleMapList(response);
+  }
+
+  Future<Map<String, dynamic>> getList(String owner, String slug) async {
+    final response = await _request('GET', '/lists/${Uri.encodeComponent(owner)}/${Uri.encodeComponent(slug)}');
+    if (response is! Map<String, dynamic>) throw const FormatException('Expected MDBList list');
+    return response;
+  }
+
+  Future<Map<String, dynamic>> getOfficialList(String slug, String mediaType) async {
+    final response = await _request(
+      'GET',
+      '/lists/official/${Uri.encodeComponent(slug)}',
+      queryParameters: {'mediatype': mediaType},
+    );
+    final lists = flexibleMapList(response);
+    if (lists.length != 1) throw const FormatException('Expected one MDBList official list');
+    return lists.single;
+  }
+
+  Future<Map<String, dynamic>> getListItems(
+    String id, {
+    MdblistSort? sort,
+    required int limit,
+    required int offset,
+  }) async {
+    if (!MdblistShelf.isValidId(id)) throw ArgumentError.value(id, 'id');
+    final parts = id.split(':');
+    final path = switch (parts.first) {
+      'watchlist' => '/watchlist/items',
+      'official' => '/lists/official/${parts.last}/items',
+      'external' => '/external/lists/${parts.last}/items',
+      _ => '/lists/$id/items',
+    };
+    final field = switch (sort?.key) {
+      'titleSort' => 'title',
+      'year' => 'released',
+      'rating' => 'score',
+      _ => null,
+    };
+    final response = await _request(
+      'GET',
+      path,
+      queryParameters: {
+        if (parts.first == 'official') 'mediatype': parts[1],
+        // Keep the list owner's mixed movie/show order unless the viewer overrides it.
+        'unified': 'true',
+        if (field != null) ...{
+          'sort': field,
+          // MDBList's "asc" means natural order: A-Z, newest or highest first.
+          'order': sort!.descending == (field != 'title') ? 'asc' : 'desc',
+        },
+        'limit': '$limit',
+        // Discover uses numbered pages, including when opening a shelf's View all.
+        'offset': '$offset',
+        'append_to_response': 'genres,poster,description',
+      },
+    );
+    if (response is List) return {'items': response};
+    if (response is! Map<String, dynamic>) throw const FormatException('Expected MDBList list items');
+    return response;
   }
 
   Future<Map<String, dynamic>> searchCatalog(String query, {int limit = 30}) async {

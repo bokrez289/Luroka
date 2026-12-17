@@ -19,6 +19,7 @@ import 'package:luroka/services/seerr/seerr_session_store.dart';
 import 'package:luroka/widgets/loading_indicator_box.dart';
 import 'package:luroka/widgets/overlay_sheet.dart';
 import 'package:luroka/widgets/seerr_request_sheet.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/theme.dart';
@@ -257,7 +258,14 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  testWidgets('TV: disables unavailable seasons, drops specials, posts selected seasons', (tester) async {
+  testWidgets('TV: regular Seerr skips unavailable seasons and can request without scrolling to the end', (
+    tester,
+  ) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     Map<String, dynamic>? postedBody;
     final mock = MockClient((request) async {
       switch (request.url.path) {
@@ -271,6 +279,8 @@ void main() {
               {'seasonNumber': 0, 'episodeCount': 5, 'name': 'Specials'},
               {'seasonNumber': 1, 'episodeCount': 7, 'name': 'Season 1'},
               {'seasonNumber': 2, 'episodeCount': 13, 'name': 'Season 2'},
+              for (var number = 3; number <= 10; number++)
+                {'seasonNumber': number, 'episodeCount': 10, 'name': 'Season $number'},
             ],
             'mediaInfo': {
               'status': 4,
@@ -294,6 +304,9 @@ void main() {
     expect(find.text('Specials'), findsNothing);
     expect(find.text('Season 1'), findsOneWidget);
     expect(find.text('Season 2'), findsOneWidget);
+    expect(find.text(t.seerr.chooseEpisodes), findsNothing);
+    expect(find.text(t.seerr.nextEpisode), findsNothing);
+    expect(find.text(t.seerr.nextFiveEpisodes), findsNothing);
     // Season 1 is available on the server: checked, disabled, labeled.
     expect(find.text('Available'), findsOneWidget);
     final season1 = tester.widget<CheckboxListTile>(
@@ -310,21 +323,29 @@ void main() {
     );
     expect(focusableSubmit.useBackgroundFocus, isTrue);
 
-    await tester.tap(find.text('Season 2'));
-    await tester.pump();
-    expect(tester.widget<FilledButton>(submitFinder).onPressed, isNotNull);
-
     final season2 = tester.widget<CheckboxListTile>(
       find.ancestor(of: find.text('Season 2'), matching: find.byType(CheckboxListTile)),
     );
-    season2.focusNode!.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_request_submit');
+    expect(season2.focusNode!.hasFocus, isTrue);
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(submitFinder);
-    await tester.pumpAndSettle();
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(season2.focusNode!.hasFocus, isTrue);
+    await press(LogicalKeyboardKey.select);
+    expect(tester.widget<FilledButton>(submitFinder).onPressed, isNotNull);
+    expect(find.text(t.seerr.allSeasons).hitTestable(), findsNothing);
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_request_submit');
+    expect(find.text(t.seerr.allSeasons).hitTestable(), findsNothing);
+    expect(postedBody, isNull);
+    await press(LogicalKeyboardKey.arrowLeft);
+    expect(season2.focusNode!.hasFocus, isTrue);
+
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.select);
 
     expect(postedBody, {
       'mediaType': 'tv',
@@ -339,7 +360,288 @@ void main() {
     expect(find.text('Request submitted'), findsOneWidget);
   });
 
+  for (final isTv in [true, false]) {
+    testWidgets('SeerrNG presets keep the request footer visible on ${isTv ? 'TV' : 'small phones'}', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(isTv);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      if (!isTv) await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.de));
+      tester.view.physicalSize = isTv ? const Size(960, 540) : const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final posts = <Map<String, dynamic>>[];
+      final mock = MockClient(
+        (request) async => switch (request.url.path) {
+          '/api/v1/settings/public' => _json({..._publicSettings(), 'trackEpisodeAvailability': false}),
+          '/api/v1/tv/1396' => _json({
+            'id': 1396,
+            'seasons': [
+              {'seasonNumber': 2, 'episodeCount': 30, 'name': 'Season 2'},
+              {'seasonNumber': 1, 'episodeCount': 3, 'name': 'Season 1'},
+              for (var number = 3; number <= 10; number++)
+                {'seasonNumber': number, 'episodeCount': 10, 'name': 'Season $number'},
+            ],
+            'mediaInfo': {
+              'status': 4,
+              'seasons': [
+                {'seasonNumber': 1, 'status': 4},
+              ],
+              'requests': [
+                {
+                  'id': 9,
+                  'status': 1,
+                  'seasons': [
+                    {
+                      'seasonNumber': 1,
+                      'episodeNumbers': [2],
+                    },
+                  ],
+                },
+              ],
+            },
+          }),
+          '/api/v1/tv/1396/season/1' => _json({
+            'seasonNumber': 1,
+            'episodes': [
+              {'episodeNumber': 3, 'name': 'Missing'},
+              {'episodeNumber': 2, 'name': 'Requested'},
+              {
+                'episodeNumber': 1,
+                'name': 'Available',
+                'sonarrAvailability': {'hd': true, 'fourK': false},
+              },
+            ],
+          }),
+          '/api/v1/tv/1396/season/2' => _json({
+            'seasonNumber': 2,
+            'episodes': [
+              for (var number = 30; number > 0; number--) {'episodeNumber': number},
+            ],
+          }),
+          '/api/v1/request' => (() {
+            posts.add(jsonDecode(request.body) as Map<String, dynamic>);
+            return _json({'id': 10, 'status': 1}, status: 201);
+          })(),
+          _ => fail('unexpected request ${request.url.path}'),
+        },
+      );
+      await _pumpSheet(tester, source: _source(mock), kind: MediaKind.show, tmdbId: 1396, title: 'Breaking Bad');
+
+      final submit = find.widgetWithText(FilledButton, t.seerr.request);
+      final requestPosition = tester.getBottomLeft(submit);
+      if (isTv) {
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_next_five_episodes');
+        expect(
+          tester.getRect(find.text(t.seerr.allSeasons)).top,
+          greaterThan(tester.getRect(find.text('Season 10')).top),
+        );
+        expect(find.text('≈ ${t.explore.episodeCount(n: 110)}'), findsOneWidget);
+        final seasonOne = tester.getRect(find.widgetWithText(CheckboxListTile, 'Season 1'));
+        final episodeAction = tester.getRect(find.text(t.seerr.chooseEpisodes).first);
+        expect(episodeAction.left, greaterThan(seasonOne.right));
+        expect(episodeAction.center.dy, inInclusiveRange(seasonOne.top, seasonOne.bottom));
+        expect(tester.getSize(submit).width, lessThan(seasonOne.width));
+        expect(tester.getTopRight(submit).dx, greaterThan(episodeAction.right));
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_1_episodes');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_2_episodes');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_2');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_2_episodes');
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_2_episodes');
+      }
+      final nextOne = find.text(t.seerr.nextEpisode);
+      await tester.ensureVisible(nextOne);
+      await tester.tap(nextOne);
+      await tester.pumpAndSettle();
+      expect(find.text(t.seerr.episodeSelectionCount(episodes: t.explore.episodeCount(n: 1))), findsOneWidget);
+      expect(find.text(t.seerr.episodesSelected(episodes: '3')), findsOneWidget);
+
+      final nextFive = find.text(t.seerr.nextFiveEpisodes);
+      await tester.ensureVisible(nextFive);
+      await tester.tap(nextFive);
+      await tester.pumpAndSettle();
+      expect(find.text(t.seerr.episodeSelectionCount(episodes: t.explore.episodeCount(n: 5))), findsOneWidget);
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.getBottomLeft(submit), requestPosition);
+      expect(find.text(t.seerr.episodesSelected(episodes: '3')), findsOneWidget);
+      expect(find.text(t.seerr.episodesSelected(episodes: '1, 2, 3, 4')), findsOneWidget);
+      expect(posts, isEmpty);
+
+      final choose = find.text(t.seerr.episodesSelected(episodes: '3'));
+      await tester.ensureVisible(choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      Finder episode(int number, String title) =>
+          find.widgetWithText(CheckboxListTile, t.common.episodeNumberTitle(number: number, title: title));
+      expect(tester.widget<CheckboxListTile>(episode(1, 'Available')).onChanged, isNull);
+      expect(tester.widget<CheckboxListTile>(episode(2, 'Requested')).onChanged, isNull);
+      final missing = tester.widget<CheckboxListTile>(episode(3, 'Missing'));
+      expect(missing.value, isTrue);
+      if (isTv) {
+        expect(missing.focusNode!.hasFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      } else {
+        expect(tester.getSize(episode(3, 'Missing')).width, greaterThan(250));
+        await tester.tap(episode(3, 'Missing'));
+      }
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, t.common.save));
+      await tester.pumpAndSettle();
+      expect(find.text(t.seerr.episodesSelected(episodes: '3')), findsNothing);
+      await tester.ensureVisible(find.text('Season 2'));
+      await tester.tap(find.text('Season 2'));
+      await tester.pump();
+      final warning = find.text(t.seerr.largeEpisodeRequest(limit: 30));
+      expect(warning, findsNothing, reason: 'Exactly 30 episodes is within the suggested batch size');
+      final seasonOne = find.text(t.seerr.chooseEpisodes).first;
+      await tester.ensureVisible(seasonOne);
+      await tester.tap(seasonOne);
+      await tester.pumpAndSettle();
+      await tester.tap(episode(3, 'Missing'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, t.common.save));
+      await tester.pumpAndSettle();
+      expect(find.text(t.seerr.episodeSelectionEstimate(episodes: t.explore.episodeCount(n: 31))), findsOneWidget);
+      expect(warning.hitTestable(), findsOneWidget);
+      expect(posts, isEmpty);
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.getBottomLeft(submit), requestPosition);
+      if (isTv) {
+        final seasonTwo = tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Season 2'));
+        seasonTwo.focusNode!.requestFocus();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_2_episodes');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_request_submit');
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_season_2_episodes');
+      }
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+
+      expect(posts.single, {
+        'mediaType': 'tv',
+        'mediaId': 1396,
+        'seasonRequests': [
+          {
+            'seasonNumber': 1,
+            'episodeNumbers': [3],
+          },
+          {'seasonNumber': 2},
+        ],
+        'is4k': false,
+      });
+    });
+  }
+
+  testWidgets('TV can save episodes 5 and 6 without moving through a 100-episode list', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Map<String, dynamic>? postedBody;
+    final mock = MockClient(
+      (request) async => switch (request.url.path) {
+        '/api/v1/settings/public' => _json({..._publicSettings(), 'trackEpisodeAvailability': true}),
+        '/api/v1/tv/1396' => _json({
+          'id': 1396,
+          'seasons': [
+            {'seasonNumber': 1, 'episodeCount': 100, 'name': 'Season 1'},
+          ],
+        }),
+        '/api/v1/tv/1396/season/1' => _json({
+          'seasonNumber': 1,
+          'episodes': [
+            for (var number = 1; number <= 100; number++) {'episodeNumber': number},
+          ],
+        }),
+        '/api/v1/request' => (() {
+          postedBody = jsonDecode(request.body) as Map<String, dynamic>;
+          return _json({'id': 10, 'status': 1}, status: 201);
+        })(),
+        _ => fail('unexpected request ${request.url.path}'),
+      },
+    );
+    await _pumpSheet(tester, source: _source(mock), kind: MediaKind.show, tmdbId: 1396, title: 'Breaking Bad');
+
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    await press(LogicalKeyboardKey.arrowDown);
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.select);
+
+    Finder episode(int number) => find.widgetWithText(CheckboxListTile, t.showSchedule.episode(number: number));
+    final save = find.widgetWithText(FilledButton, t.common.save);
+    final savePosition = tester.getCenter(save);
+    for (var number = 1; number < 5; number++) {
+      await press(LogicalKeyboardKey.arrowDown);
+    }
+    expect(tester.widget<CheckboxListTile>(episode(5)).focusNode!.hasFocus, isTrue);
+    await press(LogicalKeyboardKey.select);
+    await press(LogicalKeyboardKey.arrowDown);
+    await press(LogicalKeyboardKey.select);
+    expect(tester.widget<CheckboxListTile>(episode(6)).focusNode!.hasFocus, isTrue);
+    expect(save.hitTestable(), findsOneWidget);
+    expect(tester.getCenter(save), savePosition);
+    expect(
+      find.text(t.seerr.episodeSelectionCount(episodes: t.explore.episodeCount(n: 2))).hitTestable(),
+      findsOneWidget,
+    );
+    expect(episode(100).hitTestable(), findsNothing);
+
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'seerr_episode_save');
+    await press(LogicalKeyboardKey.arrowLeft);
+    expect(tester.widget<CheckboxListTile>(episode(6)).focusNode!.hasFocus, isTrue);
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.select);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text(t.seerr.episodesSelected(episodes: '5, 6')), findsOneWidget);
+    expect(postedBody, isNull);
+
+    await tester.tap(find.widgetWithText(FilledButton, t.seerr.request));
+    await tester.pumpAndSettle();
+    expect(postedBody, {
+      'mediaType': 'tv',
+      'mediaId': 1396,
+      'seasonRequests': [
+        {
+          'seasonNumber': 1,
+          'episodeNumbers': [5, 6],
+        },
+      ],
+      'is4k': false,
+    });
+  });
+
   testWidgets('movie that is already available offers nothing to request', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final mock = MockClient((request) async {
       switch (request.url.path) {
         case '/api/v1/settings/public':
@@ -359,6 +661,9 @@ void main() {
 
     expect(find.text('Available'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
+    final size = tester.getSize(find.byType(SeerrRequestSheet));
+    expect(size.width, lessThanOrEqualTo(520));
+    expect(size.height, lessThan(300));
   });
 
   testWidgets('failed and completed requests do not block re-requesting a movie', (tester) async {

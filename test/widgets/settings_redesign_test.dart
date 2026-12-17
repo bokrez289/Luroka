@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -144,6 +145,45 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+  testWidgets('TV poster size accepts rapid presses while a save is pending', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final pending = Completer<void>();
+    final changes = <int>[];
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: Scaffold(
+            body: SettingStepper<int>(
+              settingId: SettingsService.libraryDensity.key,
+              focusNode: focus,
+              icon: Icons.grid_view,
+              title: 'Poster size',
+              values: const [1, 2, 3, 4, 5],
+              value: 2,
+              label: (v) => '$v / 5',
+              onChanged: (v) {
+                changes.add(v);
+                return pending.future;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(find.text('4 / 5'), findsOneWidget);
+    expect(changes, [3, 4]);
+    pending.complete();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('stepped TV controls persist on Left/Right without losing focus', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final focus = FocusNode(debugLabel: 'density-stepper');

@@ -44,25 +44,26 @@ class TvContextHints extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 2, 0, 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 22,
+        runSpacing: 4,
         children: [
           hint(
             cap: keycap(Text('OK', style: capStyle)),
             label: t.tvHints.select,
           ),
-          const SizedBox(width: 22),
           hint(
             cap: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppIcon(Symbols.chevron_left, size: 13, color: onSurface.withValues(alpha: 0.55)),
-                AppIcon(Symbols.chevron_right, size: 13, color: onSurface.withValues(alpha: 0.55)),
+                Icon(Icons.chevron_left_rounded, size: 13, color: onSurface.withValues(alpha: 0.55)),
+                Icon(Icons.chevron_right_rounded, size: 13, color: onSurface.withValues(alpha: 0.55)),
               ],
             ),
             label: t.tvHints.browse,
           ),
-          const SizedBox(width: 22),
           hint(
             cap: AppIcon(Symbols.arrow_back_rounded, size: 13, color: onSurface.withValues(alpha: 0.55)),
             label: t.tvHints.back,

@@ -53,6 +53,7 @@ import '../../../widgets/media_card_list_layout.dart';
 import '../../../widgets/nested_tab_scrollbar.dart';
 import '../../../widgets/bottom_sheet_page_scaffold.dart';
 import '../../../widgets/overlay_sheet.dart';
+import '../../../widgets/tv_surface.dart';
 import '../../../mixins/library_tab_focus_mixin.dart';
 import '../folder_tree_view.dart';
 import '../filters_bottom_sheet.dart';
@@ -592,7 +593,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     if (!mounted) return;
     SelectKeyUpSuppressor.suppressSelectUntilKeyUp();
     final controller = OverlaySheetController.of(context);
-    controller.show(builder: (sheetContext) => _buildBrowseOptionsSheet(sheetContext));
+    controller.show(tvLayout: TvSurfaceLayout.side, builder: (sheetContext) => _buildBrowseOptionsSheet(sheetContext));
   }
 
   void showCompactGrouping() => _showGroupingBottomSheet();
@@ -1219,7 +1220,10 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     SelectKeyUpSuppressor.suppressSelectUntilKeyUp();
     final controller = OverlaySheetController.of(context);
     controller
-        .show<String>(builder: (_) => _buildGroupingBottomSheet(onSelected: (value) => controller.close(value)))
+        .show<String>(
+          tvLayout: TvSurfaceLayout.side,
+          builder: (_) => _buildGroupingBottomSheet(onSelected: (value) => controller.close(value)),
+        )
         .then(_handleGroupingSelection);
   }
 
@@ -1320,7 +1324,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     }
     SelectKeyUpSuppressor.suppressSelectUntilKeyUp();
     final controller = OverlaySheetController.of(context);
-    _openFiltersSheet((builder) => controller.show(builder: builder));
+    _openFiltersSheet((builder) => controller.show(tvLayout: TvSurfaceLayout.side, builder: builder));
   }
 
   void _showFiltersOptionsPage(OverlaySheetController controller) {
@@ -1424,7 +1428,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       return;
     }
     final controller = OverlaySheetController.of(context);
-    _openSortBottomSheet((builder) => controller.show(builder: builder));
+    _openSortBottomSheet((builder) => controller.show(tvLayout: TvSurfaceLayout.side, builder: builder));
   }
 
   void _showSortOptionsPage(OverlaySheetController controller) {

@@ -128,6 +128,9 @@ sealed class LibraryQuery with _$LibraryQuery {
 
     LibrarySort? sort,
 
+    /// Fetch provider IDs for titles and genre tags for movie shortlists.
+    @Default(false) bool includeMovieIdentity,
+
     /// Every filter clause the UI selected, in display order. Clauses AND.
     @Default(<LibraryFilter>[]) List<LibraryFilter> filters,
 

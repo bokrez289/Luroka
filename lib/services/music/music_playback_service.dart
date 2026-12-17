@@ -10,6 +10,8 @@ enum MusicRepeatMode { off, all, one }
 /// Coarse playback state of the music session.
 enum MusicPlaybackStatus { idle, loading, playing, paused, error }
 
+typedef MusicAudioFormat = ({String? codec, int? sampleRate, int? bitDepth, String? playMethod});
+
 /// What kind of container playback was started from. The player keeps
 /// artist/playlist/mix provenance stable, while album and ad-hoc queues use
 /// the active track's album for the "Playing from …" line.
@@ -43,6 +45,9 @@ abstract class MusicPlaybackService extends ChangeNotifier {
   MediaItem? get currentTrack;
   MusicPlaybackStatus get status;
   bool get isPlaying => status == MusicPlaybackStatus.playing;
+
+  /// Input audio details for the current source, not the device's output format.
+  MusicAudioFormat? get audioFormat => null;
 
   /// Whether music currently owns an audio player. A restored paused queue may
   /// have a current track without having opened the audio device yet.
@@ -132,6 +137,11 @@ abstract class MusicPlaybackService extends ChangeNotifier {
 
   /// Jump playback to queue index [index].
   Future<void> jumpTo(int index);
+
+  /// Bring the receiver's final playhead back without starting local audio.
+  Future<void> restoreCastPosition(int index, Duration position) async {
+    if (currentIndex == index) await seek(position);
+  }
 
   void removeAt(int index);
   void reorder(int from, int to);

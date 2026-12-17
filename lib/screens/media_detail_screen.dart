@@ -1,5 +1,7 @@
 import 'dart:async';
 import '../services/kids_profile_service.dart';
+import '../services/cast_video_playback.dart';
+import 'profile/kids_title_approvals.dart';
 import 'dart:math' as math;
 import '../media/ids.dart';
 import '../utils/media_server_http_client.dart' show AbortController;
@@ -9,10 +11,13 @@ import 'package:flutter/material.dart';
 import '../widgets/mobile_playback_actions.dart';
 import '../models/catalog/catalog_item.dart';
 import '../media/media_backend.dart';
+import '../services/device_subtitle_files.dart';
+import '../services/jellyfin_client.dart';
 import '../media/show_detail_layout.dart';
 import '../utils/season_labels.dart';
 import '../widgets/focusable_list_tile.dart';
 import '../services/catalog/cinemeta_catalog_source.dart';
+import '../services/upcoming_episodes_loader.dart';
 
 import '../navigation/profile_navigation_scope.dart';
 import '../services/device_performance.dart';
@@ -24,12 +29,14 @@ import 'package:luroka/widgets/background_download_warning_banner.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../widgets/collapsible_text.dart';
+import '../widgets/tv_poster_title.dart';
 import '../widgets/rating_bottom_sheet.dart';
-import '../widgets/file_info_bottom_sheet.dart';
+import '../widgets/video_controls/sheets/player_file_info_page.dart';
+import '../widgets/video_controls/sheets/tv_player_drawer.dart';
 import '../widgets/app_menu.dart';
 import '../mpv/mpv.dart' show AudioTrack, SubtitleTrack;
 import '../services/playback_subtitle_resolver.dart';
-import '../services/playback_initialization_service.dart' show PlaybackInitializationService;
+import '../services/playback_initialization_service.dart' show PlaybackInitializationService, PlaybackSubtitleSidecar;
 
 import '../focus/dpad_navigator.dart';
 import '../focus/focusable_action_bar.dart';
@@ -78,6 +85,7 @@ import '../media/media_server_client.dart';
 import '../services/media_list_playback_launcher.dart';
 import '../utils/content_utils.dart';
 import '../models/download_models.dart';
+import '../models/transcode_quality_preset.dart';
 import '../services/download_storage_service.dart';
 import '../utils/download_version_utils.dart';
 import '../utils/download_utils.dart';
@@ -91,11 +99,14 @@ import '../providers/catalog_sources_provider.dart';
 import '../providers/download_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/offline_watch_provider.dart';
+import '../providers/offline_mode_provider.dart';
+import '../utils/quality_preset_labels.dart';
 import '../providers/watch_state_store.dart';
 import '../providers/trackers_provider.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/library_watchlist_candidates.dart';
+import '../services/catalog/seerr_catalog_source.dart';
 import '../utils/app_logger.dart';
 import '../utils/formatters.dart';
 import '../utils/scroll_utils.dart';
@@ -109,8 +120,11 @@ import '../widgets/media_context_menu.dart';
 import '../widgets/watchlist_source_chooser.dart';
 import 'libraries/state_messages.dart';
 import '../widgets/overlay_sheet.dart';
+import '../widgets/tv_surface.dart';
 import '../widgets/media_details_sheet.dart';
+import '../widgets/seerr_request_status.dart';
 import '../widgets/placeholder_container.dart';
+import '../widgets/seerr_request_sheet.dart';
 import '../mixins/watch_state_aware.dart';
 import '../mixins/deletion_aware.dart';
 import '../mixins/mounted_set_state_mixin.dart';
@@ -328,6 +342,7 @@ class MediaDetailScreen extends StatefulWidget {
   final List<MediaItem> catalogCopies;
   final List<MediaItem>? episodeDetailOrder;
   final bool catalogPreviewOnly;
+  final CatalogItem? catalogTitle;
 
   /// Renders the real TV details page inside a non-interactive settings preview.
   final ShowDetailLayout? previewShowLayout;
@@ -346,6 +361,7 @@ class MediaDetailScreen extends StatefulWidget {
     this.catalogCopies = const [],
     this.episodeDetailOrder,
     this.catalogPreviewOnly = false,
+    this.catalogTitle,
     this.previewShowLayout,
     this.initialSeasonIndex,
     this.initialSeasonId,
@@ -363,6 +379,7 @@ PageRoute<bool> mediaDetailRoute({
   List<MediaItem> catalogCopies = const [],
   List<MediaItem>? episodeDetailOrder,
   bool catalogPreviewOnly = false,
+  CatalogItem? catalogTitle,
   int? initialSeasonIndex,
   String? initialSeasonId,
   String? initialEpisodeId,
@@ -374,6 +391,7 @@ PageRoute<bool> mediaDetailRoute({
     catalogCopies: catalogCopies,
     episodeDetailOrder: episodeDetailOrder,
     catalogPreviewOnly: catalogPreviewOnly,
+    catalogTitle: catalogTitle,
     initialSeasonIndex: initialSeasonIndex,
     initialSeasonId: initialSeasonId,
     initialEpisodeId: initialEpisodeId,
@@ -577,7 +595,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
 
   late final FocusNode _playButtonFocusNode;
   final Map<String, AudioTrack> _detailAudioChoices = {};
-  final _offlineSubtitleFiles = <String, Map<int, SubtitleTrack>>{};
+  final _detailSubtitleFiles = <String, Map<int, SubtitleTrack>>{};
   final _detailTracksActionBarKey = GlobalKey<FocusableActionBarState>();
   final _detailAudioFocus = FocusNode(debugLabel: 'detail_audio_selector');
   final _detailSubtitleFocus = FocusNode(debugLabel: 'detail_subtitle_selector');
@@ -589,6 +607,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   late final FocusNode _backButtonFocusNode;
   // Context menu key for the three-dots button
   final _contextMenuKey = GlobalKey<MediaContextMenuState>();
+  (SeerrCatalogSource, Future<bool>)? _episodeRequestCapability;
 
   // Locked focus pattern for overview
   late final FocusNode _overviewFocusNode;
@@ -1704,6 +1723,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
 
   void _showRatingDialog(BuildContext sheetContext, MediaItem metadata) {
     OverlaySheetController.of(sheetContext).show(
+      tvLayout: TvSurfaceLayout.side,
       showDragHandle: true,
       builder: (context) => RatingBottomSheet(
         item: metadata,
@@ -2875,13 +2895,27 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
 
   /// Build inline season tab chips with LEFT/RIGHT/DOWN focus navigation
   Widget _buildSeasonTabs() {
-    return SettingValueBuilder<bool>(
-      pref: SettingsService.showSeasonPostersOnTabs,
-      builder: (context, showPosters, _) => _buildSeasonTabsContent(context, showPosters),
+    return SettingsBuilder(
+      prefs: const [SettingsService.showSeasonPostersOnTabs, SettingsService.showWatchedIndicators],
+      builder: (context) => _buildSeasonTabsContent(
+        context,
+        context.settingsRead(SettingsService.showSeasonPostersOnTabs),
+        showWatched: !widget.isOffline &&
+            PlatformDetector.isMobile(context) &&
+            context.settingsRead(SettingsService.showWatchedIndicators),
+      ),
     );
   }
 
-  Widget _buildSeasonTabsContent(BuildContext context, bool showPosters) {
+  bool _isSeasonFullyWatched(MediaItem season) {
+    final page = _seasonEpisodePager.stateFor(season.id);
+    if (page.items.any((episode) => !_fresh(episode).isWatched)) return false;
+    // Loaded episodes can prove completion only if there are no missing pages.
+    return _fresh(season).isWatched ||
+        (page.items.isNotEmpty && !page.hasMore && page.items.length >= (season.leafWatchTotal ?? 0));
+  }
+
+  Widget _buildSeasonTabsContent(BuildContext context, bool showPosters, {required bool showWatched}) {
     final showSeasonPosters = showPosters && !PlatformDetector.isTV();
 
     return HorizontalScrollWithArrows(
@@ -2972,6 +3006,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                   onSecondaryTap: () => _showSeasonTabContextMenu(index, position: tapPosition),
                   child: FocusableTabChip(
                     label: season.title!,
+                    completionLabel: showWatched && _isSeasonFullyWatched(season) ? t.detailComposition.watched : null,
                     isSelected: index == _selectedSeasonIndex,
                     topImage: topImage,
                     focusNode: _seasonTabFocusNodes.length > index ? _seasonTabFocusNodes[index] : null,
@@ -3784,6 +3819,20 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     }
 
     _scheduleInitialMobileDetailFocus(metadata);
+    final showMobileTitleActions = isMobile && !widget.catalogPreviewOnly;
+    final canFavorite =
+        showMobileTitleActions &&
+        (KidsProfileService.instance.isActiveKids
+            ? _canFavoriteForKids(metadata)
+            : !widget.isOffline && _getMediaClientForMetadata(context)?.capabilities.userFavorites == true);
+    final isFavorite = canFavorite && _detailFavorite(metadata);
+    final canMarkWatched = metadata.isMovie || metadata.isShow || metadata.isEpisode || metadata.isSeason;
+    final heroButtonStyle = IconButton.styleFrom(
+      backgroundColor: Colors.black.withValues(alpha: .55),
+      foregroundColor: Colors.white,
+      minimumSize: const Size.square(48),
+      visualDensity: VisualDensity.standard,
+    );
 
     final blockSystemBack = InputModeTracker.shouldBlockSystemBack(context);
     final content = PrimaryScrollController(
@@ -3890,6 +3939,8 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                                 ),
                                 const SizedBox(height: 12),
                               ],
+
+                              if (widget.catalogTitle case final title?) SeerrRequestedSeasons(item: title),
 
                               // Seasons / Episodes (for TV shows and seasons)
                               if (isMobile && isShow && _scheduleItems().isNotEmpty) ...[
@@ -4097,69 +4148,49 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                     context: context,
                   )!,
                 ),
-                if (isMobile && (metadata.isMovie || metadata.isShow || metadata.isEpisode || metadata.isSeason))
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + 8,
-                    right:
-                        MediaQuery.paddingOf(context).right +
-                        (!widget.isOffline && _getMediaClientForMetadata(context)?.capabilities.userFavorites == true
-                            ? 72
-                            : 16),
-                    child: IconButton(
-                      key: const ValueKey('mobile_title_watched'),
-                      tooltip: metadata.isWatched ? t.tooltips.markAsUnwatched : t.tooltips.markAsWatched,
-                      onPressed: () => unawaited(_handleWatchedTogglePressed(metadata)),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: .48),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.square(48),
-                      ),
-                      icon: AppIcon(
-                        metadata.isWatched ? Symbols.check_circle_rounded : Symbols.check_circle_outline_rounded,
-                        fill: metadata.isWatched ? 1 : 0,
-                        color: metadata.isWatched ? theme.colorScheme.primary : Colors.white,
-                      ),
-                    ),
-                  ),
-                if (isMobile &&
-                    !widget.isOffline &&
-                    _getMediaClientForMetadata(context)?.capabilities.userFavorites == true)
+                if (showMobileTitleActions && (canFavorite || canMarkWatched || !widget.isOffline))
                   Positioned(
                     top: MediaQuery.paddingOf(context).top + 8,
                     right: MediaQuery.paddingOf(context).right + 16,
-                    child: IconButton(
-                      key: const ValueKey('mobile_title_favorite'),
-                      tooltip: metadata.isFavorite == true ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
-                      onPressed: _favoriteMutationInFlight
-                          ? null
-                          : () async {
-                              final client = _getMediaClientForMetadata(context);
-                              if (client == null || !_canUseDetail) return;
-                              final favorite = metadata.isFavorite != true;
-                              setState(() => _favoriteMutationInFlight = true);
-                              try {
-                                await client.setFavorite(metadata, favorite);
-                                if (_canUseDetail) {
-                                  setState(() => _fullMetadata = _metadata.copyWith(isFavorite: favorite));
-                                }
-                              } catch (_) {
-                                if (context.mounted && _canUseDetail) {
-                                  unawaited(showErrorDialog(context, t.errors.connectionFailed));
-                                }
-                              } finally {
-                                if (mounted) setState(() => _favoriteMutationInFlight = false);
-                              }
-                            },
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: .48),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.square(48),
-                      ),
-                      icon: AppIcon(
-                        Symbols.favorite_rounded,
-                        fill: metadata.isFavorite == true ? 1 : 0,
-                        color: metadata.isFavorite == true ? theme.colorScheme.primary : Colors.white,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      textDirection: TextDirection.ltr,
+                      spacing: 8,
+                      children: [
+                        if (canFavorite)
+                          IconButton.filledTonal(
+                            key: const ValueKey('mobile_title_favorite'),
+                            style: heroButtonStyle,
+                            isSelected: isFavorite,
+                            tooltip: isFavorite ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
+                            onPressed: _favoriteMutationInFlight
+                                ? null
+                                : () => unawaited(_toggleDetailFavorite(metadata)),
+                            icon: const AppIcon(Symbols.favorite_rounded),
+                            selectedIcon: AppIcon(Symbols.favorite_rounded, fill: 1, color: theme.colorScheme.primary),
+                          ),
+                        if (canMarkWatched)
+                          IconButton.filledTonal(
+                            key: const ValueKey('mobile_title_watched'),
+                            style: heroButtonStyle,
+                            isSelected: metadata.isWatched,
+                            tooltip: metadata.isWatched ? t.tooltips.markAsUnwatched : t.tooltips.markAsWatched,
+                            onPressed: () => unawaited(_handleWatchedTogglePressed(metadata)),
+                            icon: const AppIcon(Symbols.check_circle_outline_rounded),
+                            selectedIcon: AppIcon(
+                              Symbols.check_circle_rounded,
+                              fill: 1,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        if (!widget.isOffline)
+                          _buildMoreActionsButton(
+                            context,
+                            metadata,
+                            ({foregroundColor, padding, required showFocus}) => heroButtonStyle,
+                            1,
+                          ),
+                      ],
                     ),
                   ),
               ],
@@ -4239,10 +4270,6 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
               pageInset: layout.inset,
               pageScale: detailScale,
               pageFooter: _buildTitleDetailsEntry(metadata, layout),
-              pageFooterHeight:
-                  (_detailInformationExpanded.isEmpty ? 270 : 440) *
-                  detailScale *
-                  math.max(1, MediaQuery.textScalerOf(context).scale(14) / 14),
               sectionHeading: (hub) => _buildTitleSectionHeading(hub, detailScale),
               sectionHeadingHeight: (hub) => _titleSectionHeadingHeight(hub, detailScale),
               sectionFocusOffset: (hub) => _isTvDetailEpisodeHub(hub) && _hasTitleSeasonBrowser
@@ -4337,7 +4364,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         var summaryMaxLines = 0;
         var logoHeight = 0.0;
 
-        for (var lines = hasDescription ? 3 : 0; lines >= 0; lines--) {
+        for (var lines = hasDescription ? (titlePage ? 6 : 3) : 0; lines >= 0; lines--) {
           final descriptionHeight = lines > 0 ? summaryGap + (summaryLineHeight * lines) : 0.0;
           final reservedHeight =
               logoMetadataGap +
@@ -4471,10 +4498,10 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                                       SizedBox(height: summaryGap),
                                       SizedBox(
                                         height: summaryLineHeight * summaryMaxLines,
-                                        child: Text(
+                                        child: TvSynopsis(
                                           description,
+                                          key: ValueKey(_tvDetailFocusedEpisode.value?.globalKey ?? metadata.globalKey),
                                           maxLines: summaryMaxLines,
-                                          overflow: .ellipsis,
                                           style: theme.textTheme.bodyLarge?.copyWith(
                                             color: mutedForegroundColor,
                                             fontSize: summaryFontSize,
@@ -4516,7 +4543,13 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     final genres = metadata.genres ?? const <String>[];
     unawaited(
       OverlaySheetController.of(context).show<void>(
-        builder: (_) => MediaDetailsSheet(item: item, description: description, genres: genres),
+        tvLayout: TvSurfaceLayout.detail,
+        builder: (_) => MediaDetailsSheet(
+          item: item,
+          description: description,
+          genres: genres,
+          catalogTitle: widget.catalogTitle,
+        ),
       ),
     );
   }
@@ -4733,6 +4766,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
       fullCardLayout: svc.read(SettingsService.tvFullCardLayout),
       gridSpacing: svc.read(SettingsService.gridSpacing),
       tallPosterScale: _tvDetailTallPosterScale,
+      detailPersonCards: true,
     );
   }
 

@@ -16,6 +16,8 @@ import 'dialog_action_button.dart';
 import 'focusable_list_tile.dart';
 import 'pill_input_decoration.dart';
 import 'scroll_ink_boundary.dart';
+import 'tv_surface.dart';
+import 'video_controls/sheets/tv_player_drawer.dart';
 
 typedef _PickerPageLoader<T> = Future<LibraryPage<T>> Function(int start, int size, AbortController abort);
 
@@ -142,80 +144,91 @@ class _PickerDialogScaffoldState<T> extends State<_PickerDialogScaffold<T>> {
   @override
   Widget build(BuildContext context) {
     final showStatus = _hasMore || _isLoading || _errorMessage != null || _filteredItems.isEmpty;
+    final workspace = TvSurfaceStyle.layoutOf(context) == TvSurfaceLayout.workspace;
+    final picker = Column(
+      mainAxisSize: .min,
+      children: [
+        if (_showFilter) ...[
+          FocusableTextField(
+            controller: _filterController,
+            focusNode: _filterFocusNode,
+            tvTextInputPresentation: TvTextInputPresentation.flutterOverlay,
+            tvTextInputAutoOpenBehavior: TvTextInputAutoOpenBehavior.afterFirstFocus,
+            onNavigateDown: _firstItemFocusNode.requestFocus,
+            decoration: pillInputDecoration(
+              context,
+              hintText: widget.searchHint,
+              prefixIcon: const AppIcon(Symbols.search_rounded, size: 20),
+            ),
+            onChanged: _onFilterChanged,
+          ),
+          const SizedBox(height: 8),
+        ],
+        Flexible(
+          child: ScrollInkBoundary(
+            child: ListView.builder(
+              controller: _scrollController,
+              shrinkWrap: !workspace,
+              itemCount: _filteredItems.length + 1 + (showStatus ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return FocusableListTile(
+                    focusNode: _firstItemFocusNode,
+                    leading: const AppIcon(Symbols.add_rounded, fill: 1),
+                    title: Text(t.common.createNew),
+                    onTap: () => Navigator.pop(context, '_create_new'),
+                  );
+                }
+
+                if (index <= _filteredItems.length) {
+                  return widget.itemBuilder(context, _filteredItems[index - 1]);
+                }
+
+                if (_errorMessage != null) {
+                  return FocusableListTile(
+                    leading: const AppIcon(Symbols.error_rounded, fill: 1),
+                    title: Text(t.messages.errorLoading(error: _errorMessage!)),
+                    onTap: _loadNextPage,
+                  );
+                }
+                if (_hasMore || _isLoading) {
+                  if (_hasMore && !_isLoading) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) unawaited(_loadNextPage());
+                    });
+                  }
+                  return const Padding(
+                    padding: .all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                return Padding(
+                  padding: const .all(16),
+                  child: Text(widget.emptyMessage, textAlign: TextAlign.center),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+    if (workspace) {
+      return Material(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: TvPlayerDrawer(
+          title: widget.title,
+          onBack: () => Navigator.pop(context),
+          child: Padding(padding: const EdgeInsets.all(12), child: picker),
+        ),
+      );
+    }
     return Focus(
       onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
       child: AlertDialog(
         title: Text(widget.title),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              if (_showFilter) ...[
-                FocusableTextField(
-                  controller: _filterController,
-                  focusNode: _filterFocusNode,
-                  tvTextInputPresentation: TvTextInputPresentation.flutterOverlay,
-                  tvTextInputAutoOpenBehavior: TvTextInputAutoOpenBehavior.afterFirstFocus,
-                  onNavigateDown: _firstItemFocusNode.requestFocus,
-                  decoration: pillInputDecoration(
-                    context,
-                    hintText: widget.searchHint,
-                    prefixIcon: const AppIcon(Symbols.search_rounded, size: 20),
-                  ),
-                  onChanged: _onFilterChanged,
-                ),
-                const SizedBox(height: 8),
-              ],
-              Flexible(
-                child: ScrollInkBoundary(
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    shrinkWrap: true,
-                    itemCount: _filteredItems.length + 1 + (showStatus ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return FocusableListTile(
-                          focusNode: _firstItemFocusNode,
-                          leading: const AppIcon(Symbols.add_rounded, fill: 1),
-                          title: Text(t.common.createNew),
-                          onTap: () => Navigator.pop(context, '_create_new'),
-                        );
-                      }
-
-                      if (index <= _filteredItems.length) {
-                        return widget.itemBuilder(context, _filteredItems[index - 1]);
-                      }
-
-                      if (_errorMessage != null) {
-                        return FocusableListTile(
-                          leading: const AppIcon(Symbols.error_rounded, fill: 1),
-                          title: Text(t.messages.errorLoading(error: _errorMessage!)),
-                          onTap: _loadNextPage,
-                        );
-                      }
-                      if (_hasMore || _isLoading) {
-                        if (_hasMore && !_isLoading) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted) unawaited(_loadNextPage());
-                          });
-                        }
-                        return const Padding(
-                          padding: .all(16),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      return Padding(
-                        padding: const .all(16),
-                        child: Text(widget.emptyMessage, textAlign: TextAlign.center),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        content: SizedBox(width: double.maxFinite, child: picker),
         actions: [DialogActionButton(onPressed: () => Navigator.pop(context), label: t.common.cancel)],
       ),
     );
@@ -236,8 +249,13 @@ class PlaylistSelectionDialog extends StatelessWidget {
       title: t.playlists.selectPlaylist,
       searchHint: t.playlists.searchPlaylists,
       emptyMessage: t.playlists.noPlaylists,
-      loadPage: (start, size, abort) =>
-          client.fetchPlaylistsPage(playlistType: audio ? 'audio' : 'video', smart: false, start: start, size: size, abort: abort),
+      loadPage: (start, size, abort) => client.fetchPlaylistsPage(
+        playlistType: audio ? 'audio' : 'video',
+        smart: false,
+        start: start,
+        size: size,
+        abort: abort,
+      ),
       itemTitle: (playlist) => playlist.title,
       itemBuilder: (context, playlist) {
         final leafCount = playlist.leafCount;

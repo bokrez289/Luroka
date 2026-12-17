@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/focus/locked_hub_controller.dart';
+import 'package:luroka/media/home_layout.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_hub.dart';
@@ -502,6 +503,38 @@ void main() {
     hubKey.currentState!.requestFocusFromMemory();
     await tester.pumpAndSettle();
     expect(focusedItemId, 'item_0');
+  });
+
+  testWidgets('the focused Upcoming preview follows a shrinking and removed release group', (tester) async {
+    final first = testMediaItem(id: 'release', kind: MediaKind.episode, title: 'Release', parentIndex: 6, index: 1);
+    final second = first.copyWith(index: 2);
+    final next = first.copyWith(id: 'next-release', index: 3);
+    final memory = HubFocusMemory();
+    final key = GlobalKey<HubSectionState>();
+    MediaItem? preview;
+
+    Future<void> mount(List<MediaItem> items) => tester.pumpWidget(
+      _TestApp(
+        child: HubSection(
+          key: key,
+          hub: MediaHub(id: homeUpcomingEpisodesId, title: 'Upcoming', type: 'episode', items: items),
+          focusMemory: memory,
+          icon: Symbols.event_upcoming_rounded,
+          onFocusedItemChanged: (item) => preview = item,
+        ),
+      ),
+    );
+
+    await mount([first, next]);
+    key.currentState!.requestFocusAt(0);
+    await tester.pumpAndSettle();
+    expect(preview, same(first));
+    await mount([second, next]);
+    await tester.pumpAndSettle();
+    expect(preview, same(second));
+    await mount([next]);
+    await tester.pumpAndSettle();
+    expect(preview, same(next));
   });
 }
 

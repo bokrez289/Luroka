@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../focus/focusable_button.dart';
 import '../../i18n/strings.g.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import 'integration_presentation.dart';
 import 'tracker_service_info.dart';
 
@@ -17,6 +18,8 @@ class TrackerIntegrationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = info.isConnected(context);
+    void openSettings() =>
+        unawaited(TvSettingsNavigation.push<void>(context, (_) => info.buildSettingsScreen(), t.settings.title));
     final username = connected ? info.username(context) : null;
     return FocusedScrollScaffold(
       title: Text(info.displayName),
@@ -46,19 +49,9 @@ class TrackerIntegrationScreen extends StatelessWidget {
                     FocusableButton(
                       autofocus: true,
                       useBackgroundFocus: true,
-                      onPressed: connected
-                          ? () => Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(builder: (_) => info.buildSettingsScreen()),
-                            )
-                          : () => unawaited(info.startConnection(context)),
+                      onPressed: connected ? openSettings : () => unawaited(info.startConnection(context)),
                       child: FilledButton(
-                        onPressed: connected
-                            ? () => Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(builder: (_) => info.buildSettingsScreen()),
-                              )
-                            : () => unawaited(info.startConnection(context)),
+                        onPressed: connected ? openSettings : () => unawaited(info.startConnection(context)),
                         child: Text(
                           connected ? t.settings.title : t.services.connectService(service: info.displayName),
                         ),

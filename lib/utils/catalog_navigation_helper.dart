@@ -62,6 +62,7 @@ Future<void> navigateToCatalogItem(BuildContext context, CatalogItem item) async
                 showLibrarySource: true,
                 catalogCopies: copies.values.toList(),
                 catalogPreviewOnly: copies.length > 1 || result.items.isEmpty,
+                catalogTitle: item,
               ),
             );
             return;
@@ -70,7 +71,7 @@ Future<void> navigateToCatalogItem(BuildContext context, CatalogItem item) async
         final copy = singleResolvedCatalogCopy(item, result);
         if (copy != null) {
           _pendingNavigations[navigator] = null;
-          await navigator.push(mediaDetailRoute(metadata: copy, showLibrarySource: true));
+          await navigator.push(mediaDetailRoute(metadata: copy, showLibrarySource: true, catalogTitle: item));
           return;
         }
       } on TimeoutException {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../focus/focusable_wrapper.dart';
 import '../../models/kids_avatar.dart';
 import '../../theme/kids_style.dart';
+import '../../utils/platform_detector.dart';
 import 'kids_avatar.dart';
 
 class KidsAvatarChooser extends StatelessWidget {
@@ -14,8 +15,11 @@ class KidsAvatarChooser extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, bounds) {
-      final columns = ((bounds.maxWidth + 12) / 128).floor().clamp(2, 7);
+      final tv = PlatformDetector.isTV();
+      final columns = ((bounds.maxWidth + 12) / (tv ? 108 : 128)).floor().clamp(2, tv ? 6 : 7);
       final width = ((bounds.maxWidth - 12 * (columns - 1)) / columns).clamp(92.0, 116.0).toDouble();
+      final labelStyle = Theme.of(context).textTheme.labelLarge;
+      final labelHeight = MediaQuery.textScalerOf(context).scale(labelStyle?.fontSize ?? 14) * 2.5 + 2;
       return Wrap(
         alignment: WrapAlignment.center,
         runAlignment: WrapAlignment.center,
@@ -39,7 +43,7 @@ class KidsAvatarChooser extends StatelessWidget {
                   key: ValueKey('kids-avatar-${avatar.name}'),
                   duration: KidsStyle.motion(context),
                   width: width,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: tv ? 8 : 12),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(22),
@@ -51,14 +55,34 @@ class KidsAvatarChooser extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      KidsAvatar(avatar: avatar, size: (width - 20).clamp(64.0, 96.0), older: older),
-                      const SizedBox(height: 8),
-                      Text(
-                        kidsAvatarLabel(avatar),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelLarge,
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          KidsAvatar(avatar: avatar, size: tv ? 58 : (width - 20).clamp(64.0, 96.0), older: older),
+                          if (tv && value == avatar)
+                            PositionedDirectional(
+                              end: -4,
+                              bottom: -3,
+                              child: Icon(
+                                Icons.check_circle_rounded,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 20,
+                              ),
+                            ),
+                        ],
                       ),
-                      if (value == avatar)
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: tv ? labelHeight : null,
+                        child: Text(
+                          kidsAvatarLabel(avatar),
+                          textAlign: TextAlign.center,
+                          maxLines: tv ? 2 : null,
+                          overflow: tv ? TextOverflow.ellipsis : null,
+                          style: tv ? labelStyle?.copyWith(height: 1.25) : labelStyle,
+                        ),
+                      ),
+                      if (!tv && value == avatar)
                         const Padding(
                           padding: EdgeInsets.only(top: 4),
                           child: Icon(Icons.check_circle_rounded, size: 18),

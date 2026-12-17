@@ -19,4 +19,8 @@ SeerrRequest _$SeerrRequestFromJson(Map<String, dynamic> json) => SeerrRequest(
 );
 
 SeerrRequestSeason _$SeerrRequestSeasonFromJson(Map<String, dynamic> json) =>
-    SeerrRequestSeason(seasonNumber: (json['seasonNumber'] as num).toInt());
+    SeerrRequestSeason(
+      seasonNumber: (json['seasonNumber'] as num).toInt(),
+      statusCode: (json['status'] as num?)?.toInt(),
+      episodeNumbers: (json['episodeNumbers'] as List<dynamic>?)?.map((e) => (e as num).toInt()).toList(),
+    );

@@ -24,6 +24,7 @@ class FocusableButton extends StatefulWidget {
   final bool useBackgroundFocus;
   final Color? focusColor;
   final double borderRadius;
+  final double unfocusedOpacity;
 
   const FocusableButton({
     super.key,
@@ -40,6 +41,7 @@ class FocusableButton extends StatefulWidget {
     this.useBackgroundFocus = false,
     this.focusColor,
     this.borderRadius = 100,
+    this.unfocusedOpacity = .6,
   });
 
   @override
@@ -55,7 +57,7 @@ class _FocusableButtonState extends State<FocusableButton> {
     final showFocus = _isFocused && isKeyboard;
     final duration = FocusTheme.getAnimationDuration(context);
     final enabled = widget.onPressed != null;
-    final opacity = isKeyboard && !_isFocused ? 0.6 : 1.0;
+    final opacity = isKeyboard && !_isFocused ? widget.unfocusedOpacity : 1.0;
 
     return FocusableWrapper(
       autofocus: widget.autofocus && enabled,

@@ -180,6 +180,11 @@ extension _PlexVideoControlsKeyEventMethods on _PlexVideoControlsState {
     // performs its normal action. Single cancel point for keys.
     if (event.isActionable) _cancelAutoSkipFromUserInteraction();
 
+    // Focused controls consume arrows before they reach the player's Focus.
+    if (PlatformDetector.isTV() && event.isActionable && event.logicalKey.isDpadDirection) {
+      _cancelPendingCinematicPause();
+    }
+
     // When an overlay sheet is open (e.g. subtitle search with text fields),
     // don't consume key events — let text input work normally.
     if (OverlaySheetController.maybeOf(context)?.isOpen ?? false) {
@@ -239,8 +244,17 @@ extension _PlexVideoControlsKeyEventMethods on _PlexVideoControlsState {
   }
 
   KeyEventResult _handleControlsKeyEvent(KeyEvent event, bool isMobile) {
-    if (event is KeyDownEvent) _dismissCinematicPause();
     final navigationKey = classifyPlayerNavigationKey(event, isAppleTV: PlatformDetector.isAppleTV());
+    if (_cinematicPauseVisible &&
+        (navigationKey == PlayerNavigationKey.back || navigationKey == PlayerNavigationKey.physicalEscape)) {
+      return handlePlayerNavigationKeyAction(event, navigationKey, () => _showControlsWithFocus());
+    }
+    if (_cinematicPauseVisible && event is KeyDownEvent && event.logicalKey.isDpadDirection) {
+      _dismissCinematicPause();
+      _showControlsWithFocus();
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent) _dismissCinematicPause();
     final navigationResult = _handleLocalPlayerNavigationKeyEvent(event, navigationKey, isMobile);
     if (navigationResult != KeyEventResult.ignored) {
       return navigationResult;

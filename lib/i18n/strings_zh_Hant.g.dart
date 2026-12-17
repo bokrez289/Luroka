@@ -40,6 +40,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	TranslationsZhHant $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsZhHant(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$zh_Hant tonight = _Translations$tonight$zh_Hant._(_root);
 	@override late final _Translations$mobileLibrary$zh_Hant mobileLibrary = _Translations$mobileLibrary$zh_Hant._(_root);
 	@override late final _Translations$profileStartup$zh_Hant profileStartup = _Translations$profileStartup$zh_Hant._(_root);
 	@override late final _Translations$subtitleUpload$zh_Hant subtitleUpload = _Translations$subtitleUpload$zh_Hant._(_root);
@@ -137,6 +138,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$matchScreen$zh_Hant matchScreen = _Translations$matchScreen$zh_Hant._(_root);
 	@override late final _Translations$serverTasks$zh_Hant serverTasks = _Translations$serverTasks$zh_Hant._(_root);
 	@override late final _Translations$trakt$zh_Hant trakt = _Translations$trakt$zh_Hant._(_root);
+	@override late final _Translations$mdblistShelves$zh_Hant mdblistShelves = _Translations$mdblistShelves$zh_Hant._(_root);
 	@override late final _Translations$seerr$zh_Hant seerr = _Translations$seerr$zh_Hant._(_root);
 	@override late final _Translations$services$zh_Hant services = _Translations$services$zh_Hant._(_root);
 	@override late final _Translations$offlineRecovery$zh_Hant offlineRecovery = _Translations$offlineRecovery$zh_Hant._(_root);
@@ -149,6 +151,40 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$tvEdgeMenu$zh_Hant tvEdgeMenu = _Translations$tvEdgeMenu$zh_Hant._(_root);
 	@override late final _Translations$showDetailLayout$zh_Hant showDetailLayout = _Translations$showDetailLayout$zh_Hant._(_root);
 	@override late final _Translations$iconStyles$zh_Hant iconStyles = _Translations$iconStyles$zh_Hant._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$zh_Hant extends Translations$tonight$zh {
+	_Translations$tonight$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '今晚要看什麼？';
+	@override String get shortcut => '從你的媒體庫挑選最多三部尚未看過的電影。';
+	@override String get length => '可用時間';
+	@override String get anyLength => '不限片長';
+	@override String minutes({required Object value}) => '${value}分鐘';
+	@override String upTo({required Object value}) => '不超過${value}';
+	@override String get genres => '類型';
+	@override String get anyGenre => '不限類型';
+	@override String get matchAnyGenre => '符合任一已選類型的電影都可納入候選。';
+	@override String get noGenres => '所選媒體庫沒有類型資訊。';
+	@override String get genreFailed => '無法載入類型。請關閉選單後再試一次。';
+	@override String get animation => '動畫';
+	@override String get includeAnimation => '包含動畫';
+	@override String get noAnimation => '排除動畫';
+	@override String get animationOnly => '僅限動畫';
+	@override String get shortlist => '今晚的候選片單';
+	@override String get more => '再顯示三部';
+	@override String get newSample => '繼續搜尋';
+	@override String get noMore => '沒有更多結果';
+	@override String get noMatches => '沒有符合條件的未看電影。請變更類型或選擇較長時間。';
+	@override String get noSampleMatches => '這批候選沒有符合條件的電影。請變更篩選條件或繼續搜尋。';
+	@override String get unavailable => '此個人檔案已無法使用這些推薦。';
+	@override String timeToSpare({required Object duration}) => '還剩${duration}';
+	@override String get details => '詳細資料';
+	@override String get swap => '換掉這部';
 }
 
 // Path: mobileLibrary
@@ -190,8 +226,22 @@ class _Translations$subtitleUpload$zh_Hant extends Translations$subtitleUpload$z
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => '從手機傳送 SRT（QR Code）';
+	@override String get deviceHint => '使用 Emby 時，字幕只會儲存在這部裝置上。';
+	@override String get deviceSaved => '字幕已儲存在這部裝置上。請重新開啟影片，並在「字幕」中選取。';
+	@override String get phoneFile => '請選擇 SRT 檔案（最大 5 MB）。';
+	@override String get phoneReceived => '電視已收到檔案。請在電視上查看結果。';
+	@override String get phoneFailed => '傳送失敗。請檢查檔案、Wi-Fi 連線和電視上的 QR Code。';
 	@override String get chooseFile => '上傳字幕文件';
-	@override String get hint => '選擇上面的語言，然後將 SRT、ASS、SSA 或 VTT 檔案上傳到此伺服器。';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => '從這部裝置選擇：SRT、ASS、SSA 或 VTT，最大 5 MB。';
 	@override String get success => '字幕已上傳至伺服器。當伺服器刷新該項目時它將出現。';
 	@override String get failed => '無法上傳字幕。檢查檔案和伺服器權限。';
 }
@@ -586,10 +636,10 @@ class _Translations$kidsShelf$zh_Hant extends Translations$kidsShelf$zh {
 	@override String get quietScenery => '寧靜夜景';
 	@override String get movieShelf => '電影時間';
 	@override String get showShelf => '尋找您的下一場演出';
-	@override String get aurora => 'Aurora — 深青色與青檸色';
-	@override String get marquee => '天棚 — 天鵝絨和金色';
-	@override String get electric => '電動 — 靛藍和冰';
-	@override String get midnight => '午夜——鋼與琥珀';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => '天棚';
+	@override String get electric => '電動';
+	@override String get midnight => '午夜';
 	@override String get yourShelf => '你的電影架';
 	@override String get all => '一切';
 	@override String get pickSomething => '你想看什麼？';
@@ -621,6 +671,11 @@ class _Translations$tvSettingsV2$zh_Hant extends Translations$tvSettingsV2$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => '觀看與外觀';
+	@override String get accountsSystem => '帳戶與系統';
+	@override String get audioHint => '偏好的音訊語言、聲音輸出和音量';
+	@override String get backupHint => '建立或還原加密備份';
+	@override String get downloadsHint => '儲存空間與下載偏好';
 	@override String get moreThemes => '更多主題和自訂顏色';
 	@override String get moreThemesHint => '開啟所有可用的預設和自訂主題選項。';
 	@override String get previewLive => '即時預覽';
@@ -642,6 +697,7 @@ class _Translations$tvSettingsV2$zh_Hant extends Translations$tvSettingsV2$zh {
 	@override String get themePreview => '主題預覽';
 	@override String get libraryPreview => '庫預覽';
 	@override String get homePreview => '首頁預覽';
+	@override String get homePreviewStyle => '首頁預覽樣式';
 	@override String get subtitlePreview => '字幕預覽';
 	@override String get subtitleSample => '您的字幕將如下所示。';
 	@override String get previewPlaceholder => '您的作品出現在這裡';
@@ -807,6 +863,23 @@ class _Translations$kids$zh_Hant extends Translations$kids$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => '伺服器與帳號';
+	@override String get serverAccountHint => '選擇此個人檔案從哪裡觀看電影和影集。';
+	@override String get useCurrentAccount => '使用我目前的帳號';
+	@override String get currentAccountHint => '觀看進度可能會與你的個人檔案共用。';
+	@override String get differentAccountHint => '在下一步登入，或選擇已儲存的連線。';
+	@override String get continueToConnection => '繼續設定連線';
+	@override String get createProfile => '建立個人檔案';
+	@override String get manageConnections => '管理連線';
+	@override String get approvedOnly => '僅限已核准的影片';
+	@override String get approvedOnlyHint => '開啟電影或影集，選擇「更多」→「核准兒童觀看」。年齡和媒體庫限制仍然適用，清單新增的影片不會自動核准。';
+	@override String get approvedTitles => '已核准的影片';
+	@override String get approveForKids => '核准兒童觀看';
+	@override String get watchAgain => '再看一次';
+	@override String get myFavorites => '我的最愛';
+	@override String get newEpisodesOfMyShows => '我的影集新集數';
+	@override String get parentList => '家長挑選的 MDBList';
+	@override String get parentListHint => '選擇一份清單放在兒童首頁。只會顯示此個人檔案允許的影片。';
 	@override String get allLibrariesHint => '新加入的電影和影集媒體庫也會包含在內。關閉此選項可選擇特定媒體庫。';
 	@override String get appearanceSection => '外觀';
 	@override String get disableParentPin => '關閉家長 PIN 碼';
@@ -935,6 +1008,9 @@ class _Translations$lurokaDiscovery$zh_Hant extends Translations$lurokaDiscovery
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => '無需帳戶即可使用探索功能。連接 TMDb 以查看每週趨勢。';
+	@override String get enterKeyManually => '手動輸入金鑰';
+	@override String get keyHelp => '請使用 themoviedb.org/settings/api 提供的 API 金鑰或讀取存取權杖。憑證會儲存在此裝置。';
 	@override String get title => '發現';
 	@override String get chooseLibraryHint => '選擇要探索的圖書館';
 	@override String get chooseCopyHint => '在多個圖書館均可找到。選擇您喜歡的副本。';
@@ -1070,6 +1146,15 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get pairingHttpTvWarning => '您的手機選擇了 HTTP。此網路上的其他人可能讀取電視的存取權杖和媒體流量。請只使用您信任的網路。建議使用 HTTPS。';
 	@override String get pairingUseHttp => '使用 HTTP';
 	@override String get pairingTvTitle => '使用手機連接 Jellyfin 或 Emby';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => '請用手機掃描。邀請將在五分鐘後過期。';
 	@override String get pairingWaitForPhone => '正在等待手機連線…';
 	@override String get pairingComparePhone => '請將此代碼與手機上的代碼比較：';
@@ -1285,8 +1370,8 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get minutesShort => '分';
 	@override String durationHint({required Object min, required Object max}) => '輸入長度（${min}-${max}）';
 	@override String get systemTheme => '系統預設';
-	@override String get lightTheme => '淺色';
-	@override String get darkTheme => '深色';
+	@override String get lightTheme => '霜白';
+	@override String get darkTheme => '石墨';
 	@override String get oledTheme => 'OLED 純黑';
 	@override String get libraryDensity => '媒體庫版面配置密度';
 	@override String get displayScale => '介面縮放';
@@ -1363,6 +1448,9 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get rewindOnResume => '繼續播放時稍微倒轉';
 	@override String secondsUnit({required Object seconds}) => '${seconds} 秒';
 	@override String get defaultSleepTimer => '預設睡眠計時器';
+	@override String get automaticPauseScreen => '自動暫停畫面';
+	@override String get pauseAdaptive => '自適應';
+	@override String get pauseMinimal => '精簡';
 	@override String get cinematicPauseScreen => '影院風格暫停畫面';
 	@override String get cinematicPauseScreenDescription => '在電視上暫停後顯示影片詳情';
 	@override String minutesUnit({required Object minutes}) => '${minutes} 分鐘';
@@ -1758,6 +1846,8 @@ class _Translations$studios$zh_Hant extends Translations$studios$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => '探索${name}';
+	@override String get browseStudio => '瀏覽工作室';
 	@override String get checkingCopies => '檢查其他庫...隨時選擇一個已知的副本。';
 	@override String get incompleteCopies => '有些庫無法檢查。選擇已知副本或取消並重試。';
 	@override String get partialFavorites => '某些收藏夾無法載入。選擇刷新以重試。';
@@ -1855,30 +1945,32 @@ class _Translations$lurokaThemes$zh_Hant extends Translations$lurokaThemes$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => '銅鏽 · 深青與赤銅';
-	@override String get afterimage => '殘像 · 靛藍與霓虹玫紅';
-	@override String get letterpress => '活版印刷 · 暖紙與酒紅墨色';
+	@override String get patina => '銅鏽';
+	@override String get afterimage => '殘像';
+	@override String get letterpress => '活版印刷';
 	@override String get title => 'Luroka 戲院調色盤';
-	@override String get coral => '珊瑚·午夜藍&夕陽';
-	@override String get ocean => '海洋·深藍&冰';
-	@override String get jade => '翡翠·萬年青&薄荷';
-	@override String get amethyst => '紫水晶·午夜紫羅蘭';
-	@override String get darkThemes => '黑暗電影主題';
-	@override String get lightThemes => '輕電影主題';
+	@override String get coral => '珊瑚';
+	@override String get ocean => '海洋';
+	@override String get jade => '翡翠';
+	@override String get amethyst => '紫水晶';
+	@override String get silverScreen => '銀幕';
+	@override String get blackCherry => '黑櫻桃';
+	@override String get darkThemes => '入夜';
+	@override String get lightThemes => '日光';
 	@override String get moreThemes => '更多主題';
 	@override String get moreThemesDescription => '瀏覽其他調色板和自訂顏色';
-	@override String get obsidian => '黑曜石·純黑&香檳色';
-	@override String get nocturne => '夜曲·木炭與香檳';
-	@override String get burgundy => '勃根地·天鵝絨酒與玫瑰';
-	@override String get slate => '板岩·石墨&長春花';
-	@override String get espresso => '濃縮咖啡·可可和焦糖';
-	@override String get pearl => '珍珠·瓷器&藍寶石';
-	@override String get linen => '亞麻·溫暖的象牙色和赤土色';
-	@override String get sunrise => '日出·桃色與珊瑚';
-	@override String get coastal => '海岸·霧海青色';
-	@override String get latte => '拿鐵·奶油和焦糖';
-	@override String get sage => '鼠尾草·軟綠&尤加利';
-	@override String get lavender => '薰衣草紫丁香&深紫羅蘭';
+	@override String get obsidian => '黑曜石';
+	@override String get nocturne => '夜曲';
+	@override String get burgundy => '勃根地';
+	@override String get slate => '板岩';
+	@override String get espresso => '濃縮咖啡';
+	@override String get pearl => '珍珠';
+	@override String get linen => '亞麻';
+	@override String get sunrise => '日出';
+	@override String get coastal => '海岸';
+	@override String get latte => '拿鐵';
+	@override String get sage => '鼠尾草';
+	@override String get lavender => '薰衣草';
 }
 
 // Path: customPerformance
@@ -1916,12 +2008,21 @@ class _Translations$homeLayout$zh_Hant extends Translations$homeLayout$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => '之後可在「自訂首頁」恢復顯示影集。';
+	@override String get hideUpcoming => '從即將播出的單集中隱藏';
+	@override String get hiddenUpcoming => '從即將播出的單集隱藏的影集';
+	@override String get noHiddenUpcoming => '沒有隱藏的影集';
 	@override String get manageStudios => '選擇並訂購工作室';
 	@override String get manageStudiosDescription => '選擇此設定檔中顯示的工作室，並安排它們的順序。';
 	@override String get studioUnavailable => '只有在您選擇的庫中找到的工作室才會出現在主頁上。';
 	@override String get showAllStudios => '顯示所有工作室';
 	@override String get hideAllStudios => '隱藏所有工作室';
 	@override String get reorderStudio => '更改工作室順序';
+	@override String get tvSpotlightStyle => '焦點展示樣式';
+	@override String get immersiveCinema => '沉浸式電影';
+	@override String get livingSpotlight => '動態焦點';
+	@override String get landscapeCards => '橫向';
+	@override String get posterCards => '海報';
 	@override String get episodeThumbnails => '繼續觀看中的劇集影像';
 	@override String get episodeThumbnailsDescription => '在“繼續觀看”和“下一步”中顯示劇集圖像而不是系列或季海報。';
 	@override String get spotlightSource => '精選內容來源';
@@ -1947,6 +2048,7 @@ class _Translations$homeLayout$zh_Hant extends Translations$homeLayout$zh {
 	@override String get showRow => '顯示行';
 	@override String get hideRow => '隱藏行';
 	@override String get moveUp => '向上移動';
+	@override String get moveToTop => '移到最上方';
 	@override String get moveDown => '下移';
 	@override String get pinnedCollections => '固定收藏集';
 	@override String get pinInstructions => '開啟集合的選單並選擇 Pin 到主頁。在此選擇固定集合以刪除其捷徑。';
@@ -2400,6 +2502,8 @@ class _Translations$videoControls$zh_Hant extends Translations$videoControls$zh 
 	@override String get qualityColumnHeader => '畫質';
 	@override String get qualityOriginal => '原始畫質';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbps';
+	@override String get subtitleOptions => '字幕選項';
 	@override String get transcodeUnavailableFallback => '無法使用轉碼 — 將以原始畫質播放';
 	@override String get subtitleUnavailableFallback => '無法載入所選字幕 — 將繼續無字幕播放';
 	@override String get pipButton => '子母畫面模式';
@@ -2851,6 +2955,12 @@ class _Translations$libraries$zh_Hant extends Translations$libraries$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => '電視媒體庫選擇介面';
+	@override String get tvQuickMenu => '快速選單';
+	@override String get tvCinemaShelf => '電影院展示列';
+	@override String get tvPosterGallery => '海報牆';
+	@override String get tvOpenLibrary => '開啟媒體庫';
+	@override String tvLibraryPosition({required Object index, required Object total}) => '第 ${index} 個，共 ${total} 個';
 	@override String get title => '媒體庫';
 	@override String get fallbackTitle => '媒體庫';
 	@override String get scanLibraryFiles => '掃描媒體庫檔案';
@@ -3279,6 +3389,8 @@ class _Translations$music$zh_Hant extends Translations$music$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => '經典';
+	@override String get vinylView => '黑膠唱片';
 	@override String get goToAlbum => '前往專輯';
 	@override String get goToArtist => '前往演出者';
 	@override String get instantMix => '即時混音';
@@ -3844,6 +3956,30 @@ class _Translations$trakt$zh_Hant extends Translations$trakt$zh {
 	@override String get watchedSyncDescription => '在 Luroka 中將項目標記為已觀看時，也會在 Trakt 上標記為已觀看。';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$zh_Hant extends Translations$mdblistShelves$zh {
+	_Translations$mdblistShelves$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => '從手機貼上';
+	@override String get pasteOnPhone => '在手機的遙控器畫面貼上 MDBList 連結。';
+	@override String get connectFromPhone => '在手機上開啟遙控器並選取這台電視。請連上同一個 Wi-Fi 網路。';
+	@override String get scanFromPhone => '在手機上開啟遙控器並掃描此 QR 碼。請連上同一個 Wi-Fi 網路。';
+	@override String get scanTvCode => '掃描電視 QR 碼';
+	@override String get invalidTvCode => '這不是遙控器的 QR 碼。請掃描電視上顯示的 QR 碼。';
+	@override String get cameraUnavailable => '無法使用相機。請在手機設定中允許取用相機。';
+	@override String get title => 'MDBList 內容列';
+	@override String get addLink => '新增 MDBList 連結';
+	@override String get invalidLink => '請輸入來自 mdblist.com 的清單連結。';
+	@override String get loadFailed => '無法從 MDBList 載入清單。';
+	@override String get imdb => '使用 IMDb 清單';
+	@override String get imdbHelp => '若要將 IMDb 觀看片單保持為私人，請匯出 CSV，再到 MDBList 的偏好設定 → 第三方匯入中匯入。若要定期更新，請在我的清單 → 外部清單中新增公開的 IMDb 清單，然後返回並重新整理此頁。';
+	@override String get importCsv => 'CSV 匯入指南';
+	@override String get external => '外部清單';
+}
+
 // Path: seerr
 class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	_Translations$seerr$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
@@ -3851,6 +3987,41 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => '你的請求';
+	@override String get statusApproved => '已核准';
+	@override String get editSeasons => '編輯季數';
+	@override String get cancelRequest => '取消請求';
+	@override String get cancelRequestConfirm => '要在 Seerr 中取消此請求嗎？';
+	@override String get retryRequest => '重試請求';
+	@override String get openInSeerr => '在 Seerr 中開啟';
+	@override String get copySeerrLink => '複製連結';
+	@override String get checkLibrariesAgain => '重新檢查我的媒體庫';
+	@override String get cantReachSeerr => '無法連線到 Seerr';
+	@override String get requestDeclined => '已拒絕';
+	@override String get requestFailedStatus => '請求失敗';
+	@override String get requestChanged => '此請求已在 Seerr 中變更。請查看最新狀態後再試。';
+	@override String get requestChangeFailed => '無法更新請求';
+	@override String get myRequests => '我的請求';
+	@override String get readyToWatch => '可以觀看';
+	@override String newReadyRequests({required Object count}) => '${count} 個新項目';
+	@override String get clearReady => '清空可觀看清單';
+	@override String get showCleared => '顯示已移除的項目';
+	@override String get restoreCleared => '還原已移除的項目';
+	@override String get showArchived => '顯示已封存的請求';
+	@override String get archiveRequest => '封存';
+	@override String get archiveCompleted => '封存已處理的請求';
+	@override String get archiveCompletedConfirm => '要封存已可觀看、已拒絕或失敗的請求嗎？你隨時都可以還原。';
+	@override String get restoreRequest => '還原';
+	@override String get awaitingApproval => '等待核准';
+	@override String get needsAttention => '需要處理';
+	@override String get availableInSeerr => 'Seerr 中可用';
+	@override String get notInYourLibraries => 'Seerr 中可用 · 在你的媒體庫中找不到';
+	@override String get requestHistoryFailed => '無法載入你的請求';
+	@override String get noMyRequests => '沒有可顯示的請求';
+	@override String get readyNotifications => '可觀看通知';
+	@override String get readyNotificationsDenied => '請在手機設定中允許 Luroka 傳送通知。';
+	@override String get watchNow => '立即觀看';
+	@override String requestIsReady({required Object title}) => '你請求的影片已可觀看：${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => '連線至 Seerr';
 	@override String get serverUrl => '伺服器 URL';
@@ -3868,6 +4039,18 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	@override String get request4k => '請求 4K 版本';
 	@override String get seasons => '季';
 	@override String get allSeasons => '所有季數';
+	@override String get chooseEpisodes => '選擇集數';
+	@override String get nextEpisode => '下一集未收錄的劇集';
+	@override String get nextFiveEpisodes => '接下來 5 集未收錄的劇集';
+	@override String episodeSelectionCount({required Object episodes}) => '已選：${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => '已選：約 ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => '這項請求包含超過 ${limit} 集。你可以繼續，也可以少選幾集。';
+	@override String episodesSelected({required Object episodes}) => '已選集數：${episodes}';
+	@override String get requestEpisodes => '請求劇集';
+	@override String get episodeListFailed => '無法載入本季的集數清單。';
+	@override String get episodeRequestsUnavailable => '這台伺服器不允許請求單集。';
+	@override String get episodeTitleNotMatched => '這部劇沒有 TMDB ID。請試著在 Seerr 中搜尋。';
+	@override String seasonEpisode({required Object season, required Object episode}) => '第 ${season} 季第 ${episode} 集';
 	@override String get advancedOptions => '進階設定';
 	@override String get destinationServer => '目標伺服器';
 	@override String get qualityProfile => '畫質設定檔（Quality Profile）';
@@ -3883,6 +4066,15 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	@override String get nothingToRequest => '所有內容皆已可用或已提出請求。';
 	@override String get statusAvailable => '可用';
 	@override String get statusPartiallyAvailable => '部分可用';
+	@override String get notifyMe => '可用時通知我';
+	@override String get notificationsOn => '已開啟通知';
+	@override String get alreadyRequested => '已有人提出請求';
+	@override String get monitoring => '正在追蹤此影片。加入您的媒體庫後，Luroka 會在應用程式內通知您。';
+	@override String get watchingAvailability => '等待加入媒體庫';
+	@override String get stopWatching => '關閉通知';
+	@override String get requestMissing => '請求缺少的季度';
+	@override String get requestAgain => '重新請求';
+	@override String get watchFailed => '無法更新通知設定。';
 	@override String get statusRequested => '已請求';
 	@override String get statusProcessing => '處理中';
 	@override String get statusBlocklisted => '已加入封鎖清單';
@@ -3993,6 +4185,7 @@ class _Translations$profileSetupGuide$zh_Hant extends Translations$profileSetupG
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => '使用預設設定';
 	@override String get tabletSpotlightStyle => '平板焦點推薦樣式';
 	@override String get spotlightClassic => '經典';
 	@override String get spotlightMarquee => '影院招牌';
@@ -5106,6 +5299,31 @@ class _Translations$services$libraryFilter$zh_Hant extends Translations$services
 extension on TranslationsZhHant {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => '今晚要看什麼？',
+			'tonight.shortcut' => '從你的媒體庫挑選最多三部尚未看過的電影。',
+			'tonight.length' => '可用時間',
+			'tonight.anyLength' => '不限片長',
+			'tonight.minutes' => ({required Object value}) => '${value}分鐘',
+			'tonight.upTo' => ({required Object value}) => '不超過${value}',
+			'tonight.genres' => '類型',
+			'tonight.anyGenre' => '不限類型',
+			'tonight.matchAnyGenre' => '符合任一已選類型的電影都可納入候選。',
+			'tonight.noGenres' => '所選媒體庫沒有類型資訊。',
+			'tonight.genreFailed' => '無法載入類型。請關閉選單後再試一次。',
+			'tonight.animation' => '動畫',
+			'tonight.includeAnimation' => '包含動畫',
+			'tonight.noAnimation' => '排除動畫',
+			'tonight.animationOnly' => '僅限動畫',
+			'tonight.shortlist' => '今晚的候選片單',
+			'tonight.more' => '再顯示三部',
+			'tonight.newSample' => '繼續搜尋',
+			'tonight.noMore' => '沒有更多結果',
+			'tonight.noMatches' => '沒有符合條件的未看電影。請變更類型或選擇較長時間。',
+			'tonight.noSampleMatches' => '這批候選沒有符合條件的電影。請變更篩選條件或繼續搜尋。',
+			'tonight.unavailable' => '此個人檔案已無法使用這些推薦。',
+			'tonight.timeToSpare' => ({required Object duration}) => '還剩${duration}',
+			'tonight.details' => '詳細資料',
+			'tonight.swap' => '換掉這部',
 			'mobileLibrary.pickerSubtitle' => '選擇要探索的集合',
 			'mobileLibrary.searchLibraries' => '搜尋圖書館',
 			'mobileLibrary.noLibraries' => '沒有匹配的庫',
@@ -5120,8 +5338,22 @@ extension on TranslationsZhHant {
 			'profileStartup.allowKidsExitHint' => '孩子無須輸入家長 PIN，即可切換至其他個人檔案。個人檔案 PIN 仍會生效。',
 			'profileStartup.chooseKidsConnection' => '選擇不同的帳戶或伺服器',
 			'profileStartup.chooseKidsConnectionHint' => '儲存後，連接一個單獨的帳戶或從另一個設定檔中選擇連接。',
+			'subtitleUpload.fromPhone' => '從手機傳送 SRT（QR Code）',
+			'subtitleUpload.deviceHint' => '使用 Emby 時，字幕只會儲存在這部裝置上。',
+			'subtitleUpload.deviceSaved' => '字幕已儲存在這部裝置上。請重新開啟影片，並在「字幕」中選取。',
+			'subtitleUpload.phoneFile' => '請選擇 SRT 檔案（最大 5 MB）。',
+			'subtitleUpload.phoneReceived' => '電視已收到檔案。請在電視上查看結果。',
+			'subtitleUpload.phoneFailed' => '傳送失敗。請檢查檔案、Wi-Fi 連線和電視上的 QR Code。',
 			'subtitleUpload.chooseFile' => '上傳字幕文件',
-			'subtitleUpload.hint' => '選擇上面的語言，然後將 SRT、ASS、SSA 或 VTT 檔案上傳到此伺服器。',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => '從這部裝置選擇：SRT、ASS、SSA 或 VTT，最大 5 MB。',
 			'subtitleUpload.success' => '字幕已上傳至伺服器。當伺服器刷新該項目時它將出現。',
 			'subtitleUpload.failed' => '無法上傳字幕。檢查檔案和伺服器權限。',
 			'personSpotlight.inYourLibraries' => '在你的圖書館裡',
@@ -5375,10 +5607,10 @@ extension on TranslationsZhHant {
 			'kidsShelf.quietScenery' => '寧靜夜景',
 			'kidsShelf.movieShelf' => '電影時間',
 			'kidsShelf.showShelf' => '尋找您的下一場演出',
-			'kidsShelf.aurora' => 'Aurora — 深青色與青檸色',
-			'kidsShelf.marquee' => '天棚 — 天鵝絨和金色',
-			'kidsShelf.electric' => '電動 — 靛藍和冰',
-			'kidsShelf.midnight' => '午夜——鋼與琥珀',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => '天棚',
+			'kidsShelf.electric' => '電動',
+			'kidsShelf.midnight' => '午夜',
 			'kidsShelf.yourShelf' => '你的電影架',
 			'kidsShelf.all' => '一切',
 			'kidsShelf.pickSomething' => '你想看什麼？',
@@ -5392,6 +5624,11 @@ extension on TranslationsZhHant {
 			'kidsHome.everything' => '為你',
 			'kidsHome.keepWatching' => '繼續關注',
 			'kidsHome.emptyFilter' => '這裡還什麼都沒有。為你嘗試一下，或讓你的成年人添加一些你喜歡的東西。',
+			'tvSettingsV2.watchingAppearance' => '觀看與外觀',
+			'tvSettingsV2.accountsSystem' => '帳戶與系統',
+			'tvSettingsV2.audioHint' => '偏好的音訊語言、聲音輸出和音量',
+			'tvSettingsV2.backupHint' => '建立或還原加密備份',
+			'tvSettingsV2.downloadsHint' => '儲存空間與下載偏好',
 			'tvSettingsV2.moreThemes' => '更多主題和自訂顏色',
 			'tvSettingsV2.moreThemesHint' => '開啟所有可用的預設和自訂主題選項。',
 			'tvSettingsV2.previewLive' => '即時預覽',
@@ -5413,6 +5650,7 @@ extension on TranslationsZhHant {
 			'tvSettingsV2.themePreview' => '主題預覽',
 			'tvSettingsV2.libraryPreview' => '庫預覽',
 			'tvSettingsV2.homePreview' => '首頁預覽',
+			'tvSettingsV2.homePreviewStyle' => '首頁預覽樣式',
 			'tvSettingsV2.subtitlePreview' => '字幕預覽',
 			'tvSettingsV2.subtitleSample' => '您的字幕將如下所示。',
 			'tvSettingsV2.previewPlaceholder' => '您的作品出現在這裡',
@@ -5533,6 +5771,23 @@ extension on TranslationsZhHant {
 			'detailComposition.mediaInformation' => '媒體資訊',
 			'detailComposition.fullFileInformation' => '完整的文件訊息',
 			'detailComposition.castAndCrew' => '演職人員',
+			'kids.serverAccount' => '伺服器與帳號',
+			'kids.serverAccountHint' => '選擇此個人檔案從哪裡觀看電影和影集。',
+			'kids.useCurrentAccount' => '使用我目前的帳號',
+			'kids.currentAccountHint' => '觀看進度可能會與你的個人檔案共用。',
+			'kids.differentAccountHint' => '在下一步登入，或選擇已儲存的連線。',
+			'kids.continueToConnection' => '繼續設定連線',
+			'kids.createProfile' => '建立個人檔案',
+			'kids.manageConnections' => '管理連線',
+			'kids.approvedOnly' => '僅限已核准的影片',
+			'kids.approvedOnlyHint' => '開啟電影或影集，選擇「更多」→「核准兒童觀看」。年齡和媒體庫限制仍然適用，清單新增的影片不會自動核准。',
+			'kids.approvedTitles' => '已核准的影片',
+			'kids.approveForKids' => '核准兒童觀看',
+			'kids.watchAgain' => '再看一次',
+			'kids.myFavorites' => '我的最愛',
+			'kids.newEpisodesOfMyShows' => '我的影集新集數',
+			'kids.parentList' => '家長挑選的 MDBList',
+			'kids.parentListHint' => '選擇一份清單放在兒童首頁。只會顯示此個人檔案允許的影片。',
 			'kids.allLibrariesHint' => '新加入的電影和影集媒體庫也會包含在內。關閉此選項可選擇特定媒體庫。',
 			'kids.appearanceSection' => '外觀',
 			'kids.disableParentPin' => '關閉家長 PIN 碼',
@@ -5556,6 +5811,8 @@ extension on TranslationsZhHant {
 			'kids.noTimeLimit' => '無限制',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} 分鐘',
 			'kids.bedtime' => '就寢時間',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => '需要家長 PIN 才能在這些時間內使用此設定檔。',
 			'kids.bedtimeStart' => '就寢時間開始',
 			'kids.bedtimeEnd' => '就寢時間結束',
@@ -5618,8 +5875,6 @@ extension on TranslationsZhHant {
 			'kids.avatarPanda' => '貓熊',
 			'kids.avatarOwl' => '貓頭鷹',
 			'kids.avatarBear' => '熊',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => '繼續冒險',
 			'kids.freshStories' => '新故事等待發現',
 			'kids.yourMovies' => '電影時的最愛',
@@ -5654,6 +5909,9 @@ extension on TranslationsZhHant {
 			'kids.updated' => '孩子的個人資料已更新',
 			'kids.saveFailed' => '無法保存家長監護。請再試一次。',
 			'kids.kidsBadge' => '孩子們',
+			'lurokaDiscovery.setupIntro' => '無需帳戶即可使用探索功能。連接 TMDb 以查看每週趨勢。',
+			'lurokaDiscovery.enterKeyManually' => '手動輸入金鑰',
+			'lurokaDiscovery.keyHelp' => '請使用 themoviedb.org/settings/api 提供的 API 金鑰或讀取存取權杖。憑證會儲存在此裝置。',
 			'lurokaDiscovery.title' => '發現',
 			'lurokaDiscovery.chooseLibraryHint' => '選擇要探索的圖書館',
 			'lurokaDiscovery.chooseCopyHint' => '在多個圖書館均可找到。選擇您喜歡的副本。',
@@ -5784,6 +6042,15 @@ extension on TranslationsZhHant {
 			'auth.pairingHttpTvWarning' => '您的手機選擇了 HTTP。此網路上的其他人可能讀取電視的存取權杖和媒體流量。請只使用您信任的網路。建議使用 HTTPS。',
 			'auth.pairingUseHttp' => '使用 HTTP',
 			'auth.pairingTvTitle' => '使用手機連接 Jellyfin 或 Emby',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => '請用手機掃描。邀請將在五分鐘後過期。',
 			'auth.pairingWaitForPhone' => '正在等待手機連線…',
 			'auth.pairingComparePhone' => '請將此代碼與手機上的代碼比較：',
@@ -5964,8 +6231,8 @@ extension on TranslationsZhHant {
 			'settings.minutesShort' => '分',
 			'settings.durationHint' => ({required Object min, required Object max}) => '輸入長度（${min}-${max}）',
 			'settings.systemTheme' => '系統預設',
-			'settings.lightTheme' => '淺色',
-			'settings.darkTheme' => '深色',
+			'settings.lightTheme' => '霜白',
+			'settings.darkTheme' => '石墨',
 			'settings.oledTheme' => 'OLED 純黑',
 			'settings.libraryDensity' => '媒體庫版面配置密度',
 			'settings.displayScale' => '介面縮放',
@@ -6042,6 +6309,9 @@ extension on TranslationsZhHant {
 			'settings.rewindOnResume' => '繼續播放時稍微倒轉',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} 秒',
 			'settings.defaultSleepTimer' => '預設睡眠計時器',
+			'settings.automaticPauseScreen' => '自動暫停畫面',
+			'settings.pauseAdaptive' => '自適應',
+			'settings.pauseMinimal' => '精簡',
 			'settings.cinematicPauseScreen' => '影院風格暫停畫面',
 			'settings.cinematicPauseScreenDescription' => '在電視上暫停後顯示影片詳情',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} 分鐘',
@@ -6055,6 +6325,8 @@ extension on TranslationsZhHant {
 			'settings.showChapterMarkersOnTimeline' => '在進度條上顯示章節標記',
 			'settings.showChapterMarkersOnTimelineDescription' => '依章節分段顯示進度條',
 			'settings.specialsOrdering' => '特別篇依集數排序',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => '特別篇在影集觀看順序中的播放位置',
 			'settings.specialsOrderingServer' => '依伺服器順序',
 			'settings.specialsOrderingAirDate' => '依播出日期交錯',
@@ -6132,8 +6404,6 @@ extension on TranslationsZhHant {
 			'settings.introPatternDescription' => '用於比對章節標題中片頭標記的正規表示式',
 			'settings.creditsPattern' => '片尾標記模式',
 			'settings.creditsPatternDescription' => '用於比對章節標題中片尾標記的正規表示式',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => '無效的正規表示式',
 			'settings.regex' => '正規表示式',
 			'settings.downloads' => '下載',
@@ -6369,6 +6639,8 @@ extension on TranslationsZhHant {
 			'tvLayout.screenMargins' => '電視螢幕邊距',
 			'tvLayout.screenMarginsDescription' => '如果您的電視截斷了部分圖片，請縮小應用程式的邊緣',
 			'tvLayout.screenMarginsDefault' => '0%（預設）',
+			'studios.exploreStudio' => ({required Object name}) => '探索${name}',
+			'studios.browseStudio' => '瀏覽工作室',
 			'studios.checkingCopies' => '檢查其他庫...隨時選擇一個已知的副本。',
 			'studios.incompleteCopies' => '有些庫無法檢查。選擇已知副本或取消並重試。',
 			'studios.partialFavorites' => '某些收藏夾無法載入。選擇刷新以重試。',
@@ -6430,30 +6702,32 @@ extension on TranslationsZhHant {
 			'referenceDetails.continuing' => '繼續',
 			'referenceDetails.upNext' => '接下來',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} 還剩幾集',
-			'lurokaThemes.patina' => '銅鏽 · 深青與赤銅',
-			'lurokaThemes.afterimage' => '殘像 · 靛藍與霓虹玫紅',
-			'lurokaThemes.letterpress' => '活版印刷 · 暖紙與酒紅墨色',
+			'lurokaThemes.patina' => '銅鏽',
+			'lurokaThemes.afterimage' => '殘像',
+			'lurokaThemes.letterpress' => '活版印刷',
 			'lurokaThemes.title' => 'Luroka 戲院調色盤',
-			'lurokaThemes.coral' => '珊瑚·午夜藍&夕陽',
-			'lurokaThemes.ocean' => '海洋·深藍&冰',
-			'lurokaThemes.jade' => '翡翠·萬年青&薄荷',
-			'lurokaThemes.amethyst' => '紫水晶·午夜紫羅蘭',
-			'lurokaThemes.darkThemes' => '黑暗電影主題',
-			'lurokaThemes.lightThemes' => '輕電影主題',
+			'lurokaThemes.coral' => '珊瑚',
+			'lurokaThemes.ocean' => '海洋',
+			'lurokaThemes.jade' => '翡翠',
+			'lurokaThemes.amethyst' => '紫水晶',
+			'lurokaThemes.silverScreen' => '銀幕',
+			'lurokaThemes.blackCherry' => '黑櫻桃',
+			'lurokaThemes.darkThemes' => '入夜',
+			'lurokaThemes.lightThemes' => '日光',
 			'lurokaThemes.moreThemes' => '更多主題',
 			'lurokaThemes.moreThemesDescription' => '瀏覽其他調色板和自訂顏色',
-			'lurokaThemes.obsidian' => '黑曜石·純黑&香檳色',
-			'lurokaThemes.nocturne' => '夜曲·木炭與香檳',
-			'lurokaThemes.burgundy' => '勃根地·天鵝絨酒與玫瑰',
-			'lurokaThemes.slate' => '板岩·石墨&長春花',
-			'lurokaThemes.espresso' => '濃縮咖啡·可可和焦糖',
-			'lurokaThemes.pearl' => '珍珠·瓷器&藍寶石',
-			'lurokaThemes.linen' => '亞麻·溫暖的象牙色和赤土色',
-			'lurokaThemes.sunrise' => '日出·桃色與珊瑚',
-			'lurokaThemes.coastal' => '海岸·霧海青色',
-			'lurokaThemes.latte' => '拿鐵·奶油和焦糖',
-			'lurokaThemes.sage' => '鼠尾草·軟綠&尤加利',
-			'lurokaThemes.lavender' => '薰衣草紫丁香&深紫羅蘭',
+			'lurokaThemes.obsidian' => '黑曜石',
+			'lurokaThemes.nocturne' => '夜曲',
+			'lurokaThemes.burgundy' => '勃根地',
+			'lurokaThemes.slate' => '板岩',
+			'lurokaThemes.espresso' => '濃縮咖啡',
+			'lurokaThemes.pearl' => '珍珠',
+			'lurokaThemes.linen' => '亞麻',
+			'lurokaThemes.sunrise' => '日出',
+			'lurokaThemes.coastal' => '海岸',
+			'lurokaThemes.latte' => '拿鐵',
+			'lurokaThemes.sage' => '鼠尾草',
+			'lurokaThemes.lavender' => '薰衣草',
 			'customPerformance.title' => '性能與效果',
 			'customPerformance.fireStickMode' => '低功耗設備模式',
 			'customPerformance.description' => '使用簡化效果、靜態背景、上限為 720p 的圖稿以及 40 MiB 影像快取。啟用後，這會覆蓋視覺效果；關閉它會恢復您的視覺效果首選項。',
@@ -6473,12 +6747,21 @@ extension on TranslationsZhHant {
 			'customPerformance.frameBudget' => '每幀預算',
 			'customPerformance.processMemory' => '範例結束時的應用程式進程內存',
 			'customPerformance.noFrames' => '未捕捉任何渲染幀。啟動另一個範例並瀏覽該應用程式。',
+			'homeLayout.upcomingRestoreHint' => '之後可在「自訂首頁」恢復顯示影集。',
+			'homeLayout.hideUpcoming' => '從即將播出的單集中隱藏',
+			'homeLayout.hiddenUpcoming' => '從即將播出的單集隱藏的影集',
+			'homeLayout.noHiddenUpcoming' => '沒有隱藏的影集',
 			'homeLayout.manageStudios' => '選擇並訂購工作室',
 			'homeLayout.manageStudiosDescription' => '選擇此設定檔中顯示的工作室，並安排它們的順序。',
 			'homeLayout.studioUnavailable' => '只有在您選擇的庫中找到的工作室才會出現在主頁上。',
 			'homeLayout.showAllStudios' => '顯示所有工作室',
 			'homeLayout.hideAllStudios' => '隱藏所有工作室',
 			'homeLayout.reorderStudio' => '更改工作室順序',
+			'homeLayout.tvSpotlightStyle' => '焦點展示樣式',
+			'homeLayout.immersiveCinema' => '沉浸式電影',
+			'homeLayout.livingSpotlight' => '動態焦點',
+			'homeLayout.landscapeCards' => '橫向',
+			'homeLayout.posterCards' => '海報',
 			'homeLayout.episodeThumbnails' => '繼續觀看中的劇集影像',
 			'homeLayout.episodeThumbnailsDescription' => '在“繼續觀看”和“下一步”中顯示劇集圖像而不是系列或季海報。',
 			'homeLayout.spotlightSource' => '精選內容來源',
@@ -6504,6 +6787,7 @@ extension on TranslationsZhHant {
 			'homeLayout.showRow' => '顯示行',
 			'homeLayout.hideRow' => '隱藏行',
 			'homeLayout.moveUp' => '向上移動',
+			'homeLayout.moveToTop' => '移到最上方',
 			'homeLayout.moveDown' => '下移',
 			'homeLayout.pinnedCollections' => '固定收藏集',
 			'homeLayout.pinInstructions' => '開啟集合的選單並選擇 Pin 到主頁。在此選擇固定集合以刪除其捷徑。',
@@ -6555,6 +6839,8 @@ extension on TranslationsZhHant {
 			'activityStats.hoursTitle' => '按一天中的時間',
 			'activityStats.amLabel' => '是',
 			'activityStats.pmLabel' => '午安',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => '按類別',
 			'activityStats.kindMovie' => '電影',
 			'activityStats.kindTv' => '電視',
@@ -6646,8 +6932,6 @@ extension on TranslationsZhHant {
 			'fileInfo.lyrics' => '歌詞',
 			'fileInfo.file' => '檔案',
 			'fileInfo.attachments' => '附件',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => '傳輸方式',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '第 ${index} 個版本，共 ${count} 個',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '第 ${index} 個檔案，共 ${count} 個',
@@ -6872,6 +7156,8 @@ extension on TranslationsZhHant {
 			'videoControls.qualityColumnHeader' => '畫質',
 			'videoControls.qualityOriginal' => '原始畫質',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbps',
+			'videoControls.subtitleOptions' => '字幕選項',
 			'videoControls.transcodeUnavailableFallback' => '無法使用轉碼 — 將以原始畫質播放',
 			'videoControls.subtitleUnavailableFallback' => '無法載入所選字幕 — 將繼續無字幕播放',
 			'videoControls.pipButton' => '子母畫面模式',
@@ -7067,6 +7353,8 @@ extension on TranslationsZhHant {
 			'profiles.sectionTitle' => '使用者設定檔',
 			'profiles.summarySingle' => '新增使用者設定檔，以同時管理託管使用者與本地身分',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} 個設定檔 · 使用中：${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} 個設定檔',
 			'profiles.removeConnectionTitle' => '移除連線？',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '將移除 ${displayName} 對 ${connectionLabel} 的存取權限。其他使用者設定檔仍可使用此連線。',
@@ -7160,8 +7448,6 @@ extension on TranslationsZhHant {
 			'accountPreferences.subtitleModes.noneDescription' => '絕不自行開啟字幕。',
 			'accountPreferences.subtitleModes.defaultMode' => '遵循軌道旗標',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '使用每個字幕軌上儲存的預設與強制旗標。',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '一律啟用',
 			'accountPreferences.subtitleModes.alwaysDescription' => '只要有偏好語言的字幕軌就自動開啟。',
 			'accountPreferences.subtitleModes.onlyForced' => '僅強制字幕',
@@ -7245,6 +7531,12 @@ extension on TranslationsZhHant {
 			'errors.reasonServerError' => '媒體伺服器回報錯誤',
 			'errors.reasonCancelled' => '要求已取消',
 			'errors.reasonUnexpected' => '發生未預期的錯誤',
+			'libraries.tvLayoutTitle' => '電視媒體庫選擇介面',
+			'libraries.tvQuickMenu' => '快速選單',
+			'libraries.tvCinemaShelf' => '電影院展示列',
+			'libraries.tvPosterGallery' => '海報牆',
+			'libraries.tvOpenLibrary' => '開啟媒體庫',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '第 ${index} 個，共 ${total} 個',
 			'libraries.title' => '媒體庫',
 			'libraries.fallbackTitle' => '媒體庫',
 			'libraries.scanLibraryFiles' => '掃描媒體庫檔案',
@@ -7575,6 +7867,8 @@ extension on TranslationsZhHant {
 			'explore.detail.alsoKnownAs' => '又名',
 			'explore.detail.studios' => '製作公司',
 			'explore.detail.country' => '國家',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => '語言',
 			'explore.detail.released' => '發行日期',
 			'explore.detail.physicalRelease' => '光碟發行',
@@ -7674,8 +7968,6 @@ extension on TranslationsZhHant {
 			'liveTv.editRuleAction' => '編輯',
 			'liveTv.recordingRuleUpdated' => '錄製規則已更新',
 			'liveTv.guideReloadRequested' => '已要求更新節目表指南',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => '無法重新載入節目表指南',
 			'liveTv.rulesProcessRequested' => '已要求重新評估規則',
 			'liveTv.rulesProcessFailed' => '無法重新評估錄影規則',
@@ -7741,6 +8033,8 @@ extension on TranslationsZhHant {
 			'playlists.errorAdding' => '新增至播放清單失敗',
 			'playlists.errorReordering' => '重新排序播放清單項目失敗',
 			'playlists.errorRemoving' => '從播放清單移除失敗',
+			'music.classicView' => '經典',
+			'music.vinylView' => '黑膠唱片',
 			'music.goToAlbum' => '前往專輯',
 			'music.goToArtist' => '前往演出者',
 			'music.instantMix' => '即時混音',
@@ -8087,6 +8381,8 @@ extension on TranslationsZhHant {
 			'companionRemote.pairing.noDevicesHint' => '請在電腦上開啟 Luroka，並確認兩台裝置使用相同的 Wi-Fi 網路',
 			'companionRemote.pairing.availableDevices' => '可用裝置',
 			'companionRemote.pairing.manualConnection' => '手動連線',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => '無法啟動安全連線。請先登入 Plex。',
 			'companionRemote.pairing.validationHostRequired' => '請輸入主機位址',
 			'companionRemote.pairing.validationHostFormat' => '格式必須為 IP 位址:連接埠（例如 192.168.1.100:48632）',
@@ -8188,8 +8484,6 @@ extension on TranslationsZhHant {
 			'performanceOverlay.displayFps' => '螢幕 FPS',
 			'performanceOverlay.avSync' => '影音同步（A/V Sync）',
 			'performanceOverlay.dropped' => '丟格數（Dropped）',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU 數',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU 平均',
 			'performanceOverlay.dvSampleAverage' => 'DV 取樣平均',
@@ -8328,6 +8622,56 @@ extension on TranslationsZhHant {
 			'trakt.scrobbleDescription' => '在播放時向 Trakt 傳送播放、暫停和停止等狀態。',
 			'trakt.watchedSync' => '同步已觀看狀態',
 			'trakt.watchedSyncDescription' => '在 Luroka 中將項目標記為已觀看時，也會在 Trakt 上標記為已觀看。',
+			'mdblistShelves.pasteFromPhone' => '從手機貼上',
+			'mdblistShelves.pasteOnPhone' => '在手機的遙控器畫面貼上 MDBList 連結。',
+			'mdblistShelves.connectFromPhone' => '在手機上開啟遙控器並選取這台電視。請連上同一個 Wi-Fi 網路。',
+			'mdblistShelves.scanFromPhone' => '在手機上開啟遙控器並掃描此 QR 碼。請連上同一個 Wi-Fi 網路。',
+			'mdblistShelves.scanTvCode' => '掃描電視 QR 碼',
+			'mdblistShelves.invalidTvCode' => '這不是遙控器的 QR 碼。請掃描電視上顯示的 QR 碼。',
+			'mdblistShelves.cameraUnavailable' => '無法使用相機。請在手機設定中允許取用相機。',
+			'mdblistShelves.title' => 'MDBList 內容列',
+			'mdblistShelves.addLink' => '新增 MDBList 連結',
+			'mdblistShelves.invalidLink' => '請輸入來自 mdblist.com 的清單連結。',
+			'mdblistShelves.loadFailed' => '無法從 MDBList 載入清單。',
+			'mdblistShelves.imdb' => '使用 IMDb 清單',
+			'mdblistShelves.imdbHelp' => '若要將 IMDb 觀看片單保持為私人，請匯出 CSV，再到 MDBList 的偏好設定 → 第三方匯入中匯入。若要定期更新，請在我的清單 → 外部清單中新增公開的 IMDb 清單，然後返回並重新整理此頁。',
+			'mdblistShelves.importCsv' => 'CSV 匯入指南',
+			'mdblistShelves.external' => '外部清單',
+			'seerr.yourRequest' => '你的請求',
+			'seerr.statusApproved' => '已核准',
+			'seerr.editSeasons' => '編輯季數',
+			'seerr.cancelRequest' => '取消請求',
+			'seerr.cancelRequestConfirm' => '要在 Seerr 中取消此請求嗎？',
+			'seerr.retryRequest' => '重試請求',
+			'seerr.openInSeerr' => '在 Seerr 中開啟',
+			'seerr.copySeerrLink' => '複製連結',
+			'seerr.checkLibrariesAgain' => '重新檢查我的媒體庫',
+			'seerr.cantReachSeerr' => '無法連線到 Seerr',
+			'seerr.requestDeclined' => '已拒絕',
+			'seerr.requestFailedStatus' => '請求失敗',
+			'seerr.requestChanged' => '此請求已在 Seerr 中變更。請查看最新狀態後再試。',
+			'seerr.requestChangeFailed' => '無法更新請求',
+			'seerr.myRequests' => '我的請求',
+			'seerr.readyToWatch' => '可以觀看',
+			'seerr.newReadyRequests' => ({required Object count}) => '${count} 個新項目',
+			'seerr.clearReady' => '清空可觀看清單',
+			'seerr.showCleared' => '顯示已移除的項目',
+			'seerr.restoreCleared' => '還原已移除的項目',
+			'seerr.showArchived' => '顯示已封存的請求',
+			'seerr.archiveRequest' => '封存',
+			'seerr.archiveCompleted' => '封存已處理的請求',
+			'seerr.archiveCompletedConfirm' => '要封存已可觀看、已拒絕或失敗的請求嗎？你隨時都可以還原。',
+			'seerr.restoreRequest' => '還原',
+			'seerr.awaitingApproval' => '等待核准',
+			'seerr.needsAttention' => '需要處理',
+			'seerr.availableInSeerr' => 'Seerr 中可用',
+			'seerr.notInYourLibraries' => 'Seerr 中可用 · 在你的媒體庫中找不到',
+			'seerr.requestHistoryFailed' => '無法載入你的請求',
+			'seerr.noMyRequests' => '沒有可顯示的請求',
+			'seerr.readyNotifications' => '可觀看通知',
+			'seerr.readyNotificationsDenied' => '請在手機設定中允許 Luroka 傳送通知。',
+			'seerr.watchNow' => '立即觀看',
+			'seerr.requestIsReady' => ({required Object title}) => '你請求的影片已可觀看：${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => '連線至 Seerr',
 			'seerr.serverUrl' => '伺服器 URL',
@@ -8345,6 +8689,18 @@ extension on TranslationsZhHant {
 			'seerr.request4k' => '請求 4K 版本',
 			'seerr.seasons' => '季',
 			'seerr.allSeasons' => '所有季數',
+			'seerr.chooseEpisodes' => '選擇集數',
+			'seerr.nextEpisode' => '下一集未收錄的劇集',
+			'seerr.nextFiveEpisodes' => '接下來 5 集未收錄的劇集',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => '已選：${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => '已選：約 ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => '這項請求包含超過 ${limit} 集。你可以繼續，也可以少選幾集。',
+			'seerr.episodesSelected' => ({required Object episodes}) => '已選集數：${episodes}',
+			'seerr.requestEpisodes' => '請求劇集',
+			'seerr.episodeListFailed' => '無法載入本季的集數清單。',
+			'seerr.episodeRequestsUnavailable' => '這台伺服器不允許請求單集。',
+			'seerr.episodeTitleNotMatched' => '這部劇沒有 TMDB ID。請試著在 Seerr 中搜尋。',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => '第 ${season} 季第 ${episode} 集',
 			'seerr.advancedOptions' => '進階設定',
 			'seerr.destinationServer' => '目標伺服器',
 			'seerr.qualityProfile' => '畫質設定檔（Quality Profile）',
@@ -8360,6 +8716,15 @@ extension on TranslationsZhHant {
 			'seerr.nothingToRequest' => '所有內容皆已可用或已提出請求。',
 			'seerr.statusAvailable' => '可用',
 			'seerr.statusPartiallyAvailable' => '部分可用',
+			'seerr.notifyMe' => '可用時通知我',
+			'seerr.notificationsOn' => '已開啟通知',
+			'seerr.alreadyRequested' => '已有人提出請求',
+			'seerr.monitoring' => '正在追蹤此影片。加入您的媒體庫後，Luroka 會在應用程式內通知您。',
+			'seerr.watchingAvailability' => '等待加入媒體庫',
+			'seerr.stopWatching' => '關閉通知',
+			'seerr.requestMissing' => '請求缺少的季度',
+			'seerr.requestAgain' => '重新請求',
+			'seerr.watchFailed' => '無法更新通知設定。',
 			'seerr.statusRequested' => '已請求',
 			'seerr.statusProcessing' => '處理中',
 			'seerr.statusBlocklisted' => '已加入封鎖清單',
@@ -8449,6 +8814,7 @@ extension on TranslationsZhHant {
 			'profileIntegrations.later' => '稍後設定',
 			'profileIntegrations.manage' => '管理集成',
 			'profileIntegrations.forProfile' => ({required Object name}) => '${name} 的連接',
+			'profileSetupGuide.useDefaults' => '使用預設設定',
 			'profileSetupGuide.tabletSpotlightStyle' => '平板焦點推薦樣式',
 			'profileSetupGuide.spotlightClassic' => '經典',
 			'profileSetupGuide.spotlightMarquee' => '影院招牌',
@@ -8529,6 +8895,8 @@ extension on TranslationsZhHant {
 			'addServer.authResponseIncomplete' => '伺服器傳回的登入回應不完整',
 			'addServer.quickConnectRejected' => 'Quick Connect 遭到伺服器拒絕',
 			'addServer.quickConnectNotJson' => 'Quick Connect 回應不是有效的 JSON',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect 回應缺少代碼或密鑰',
 			'addServer.quickConnectPollRejected' => 'Quick Connect 輪詢遭到伺服器拒絕',
 			'addServer.serverTimedOut' => '伺服器未及時回應',

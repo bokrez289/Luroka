@@ -9,10 +9,15 @@ import '../../mixins/controller_disposer_mixin.dart';
 import '../../models/seerr/seerr_public_settings.dart';
 import '../../models/seerr/seerr_session.dart';
 import '../../models/catalog/catalog_item.dart';
+import '../../profiles/active_profile_provider.dart';
 import '../../providers/seerr_account_provider.dart';
+import '../../services/kids_profile_service.dart';
+import '../../services/secure_server_pairing_client.dart';
 import '../../services/seerr/seerr_constants.dart';
 import '../../services/seerr/seerr_exceptions.dart';
 import '../../theme/mono_tokens.dart';
+import '../../utils/dialogs.dart';
+import '../../utils/platform_detector.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../../widgets/loading_indicator_box.dart';
@@ -20,6 +25,7 @@ import '../../widgets/quick_connect_code_panel.dart';
 import 'async_form_state_mixin.dart';
 import 'quick_connect_flow_mixin.dart';
 import 'integration_presentation.dart';
+import 'tv_server_pairing_dialog.dart';
 
 /// Which credential form is on screen after the probe.
 enum _CredentialForm { none, jellyfin, emby, local }
@@ -52,6 +58,7 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
   final _changeServerFocus = FocusNode(debugLabel: 'SeerrConnect:ChangeServer');
   final _identifierFocus = FocusNode(debugLabel: 'SeerrConnect:Identifier');
   final _passwordFocus = FocusNode(debugLabel: 'SeerrConnect:Password');
+  final _signInFocus = FocusNode(debugLabel: 'SeerrConnect:SignIn');
   final _quickConnectFocus = FocusNode(debugLabel: 'SeerrConnect:QuickConnect');
   final _cancelQuickConnectFocus = FocusNode(debugLabel: 'SeerrConnect:CancelQuickConnect');
   final _formKey = GlobalKey<FormState>();
@@ -60,6 +67,9 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
   String _baseUrl = '';
   bool _plexTokenAvailable = false;
   _CredentialForm _form = _CredentialForm.none;
+  PairedIntegrationInput? _phoneInput;
+  bool Function()? _phoneScopeIsCurrent;
+  bool _confirmPairedHttp = false;
 
   @override
   void dispose() {
@@ -71,6 +81,7 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
     _changeServerFocus.dispose();
     _identifierFocus.dispose();
     _passwordFocus.dispose();
+    _signInFocus.dispose();
     _quickConnectFocus.dispose();
     _cancelQuickConnectFocus.dispose();
     super.dispose();
@@ -108,10 +119,11 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
       final reached = await account.authService.probeFirstReachable(input);
       final settings = reached.settings;
       final plexToken = await account.resolvePlexToken();
-      if (!mounted) return;
+      if (!mounted || !(_phoneScopeIsCurrent?.call() ?? true)) return;
       setState(() {
         _instance = settings;
         _baseUrl = reached.baseUrl;
+        _confirmPairedHttp = _phoneScopeIsCurrent != null && _baseUrl.startsWith('http://');
         _plexTokenAvailable = plexToken != null && plexToken.isNotEmpty;
         // With exactly one credential form on offer, skip the method list.
         final mediaForm = _mediaServerForm;
@@ -126,10 +138,51 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
     }, errorMapper: _describeError);
   }
 
+  bool get _canPair => serverPairingEnabled && PlatformDetector.isTV() && !KidsProfileService.instance.isActiveKids;
+  bool get _formIsCurrent => mounted && (_phoneScopeIsCurrent?.call() ?? true);
+
+  Future<void> _usePhone() async {
+    if (!_canPair || busy) return;
+    final profiles = context.read<ActiveProfileProvider?>();
+    if (profiles?.activeId == null || profiles!.isBinding) return;
+    final identity = profiles.identityMutationGeneration;
+    bool current() =>
+        mounted &&
+        profiles.identityMutationGeneration == identity &&
+        !profiles.isBinding &&
+        !KidsProfileService.instance.isActiveKids;
+    final input = await showTvIntegrationPairing(context, IntegrationPairingKind.seerr);
+    if (input == null || !current()) return;
+    _urlController.text = input.url;
+    _phoneScopeIsCurrent = current;
+    _phoneInput = input.secret.isEmpty ? null : input;
+    await _probe();
+    if (!current()) return;
+    if (_instance == null) {
+      _phoneInput = null;
+      _phoneScopeIsCurrent = null;
+    } else if (_form != _CredentialForm.none) {
+      _fillPairedSignIn();
+    }
+  }
+
+  void _fillPairedSignIn() {
+    final input = _phoneInput;
+    if (input == null) return;
+    _phoneInput = null;
+    _identifierController.text = input.identifier;
+    _passwordController.text = input.secret;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _signInFocus.canRequestFocus) _signInFocus.requestFocus();
+    });
+  }
+
   Future<void> _signInWithPlex() async {
+    if (!_formIsCurrent || busy) return;
     await runAsync<void>(() async {
       final account = context.read<SeerrAccountProvider>();
       final token = await account.resolvePlexToken();
+      if (!_formIsCurrent) return;
       if (token == null || token.isEmpty) {
         throw SeerrAuthException('No Plex token available', display: t.seerr.noPlexTokenForReauth);
       }
@@ -139,10 +192,20 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
   }
 
   Future<void> _signInWithCredentials() async {
+    if (busy || !_formIsCurrent) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final form = _form;
+    final account = context.read<SeerrAccountProvider>();
     await runAsync<void>(() async {
-      final account = context.read<SeerrAccountProvider>();
+      if (_confirmPairedHttp) {
+        final approved = await showConfirmDialog(
+          context,
+          title: t.auth.pairingHttpTvTitle,
+          message: t.auth.pairingSeerrHttpWarning,
+          confirmText: t.auth.pairingUseHttp,
+        );
+        if (!approved || !_formIsCurrent) return;
+      }
       final identifier = _identifierController.text.trim();
       final password = _passwordController.text;
       final session = switch (form) {
@@ -168,12 +231,13 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
   /// `/settings/public` exposes no "Quick Connect enabled" flag, so auto-firing
   /// would blind-hit instances that cannot serve it.
   Future<void> _startQuickConnect() async {
+    if (!_formIsCurrent || busy) return;
     final attemptId = beginQuickConnectAttempt();
     await runAsync<void>(
       () async {
         final account = context.read<SeerrAccountProvider>();
         final initiation = await account.authService.initiateQuickConnect(_baseUrl);
-        if (!isCurrentQuickConnectAttempt(attemptId)) return;
+        if (!_formIsCurrent || !isCurrentQuickConnectAttempt(attemptId)) return;
         // Show the waiting panel without a spinner — opt out of busy mid-flow
         // so the visible state matches "we're polling, nothing for you to do".
         showQuickConnectCode(initiation.code);
@@ -183,7 +247,7 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
         final session = await account.authService.signInWithQuickConnect(
           baseUrl: _baseUrl,
           secret: initiation.secret,
-          shouldCancel: () => quickConnectAborted(attemptId),
+          shouldCancel: () => !_formIsCurrent || quickConnectAborted(attemptId),
         );
         if (!isCurrentQuickConnectAttempt(attemptId)) return;
         if (session == null) {
@@ -205,6 +269,7 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
   }
 
   Future<void> _finish(SeerrAccountProvider account, SeerrSession session) async {
+    if (!_formIsCurrent) return;
     // The probe already answered /settings/public; carry its label and the
     // product discriminator (MediaStatus 6/7 decode per product) into the
     // persisted session.
@@ -278,6 +343,7 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
 
   List<Widget> _buildUrlStep(ThemeData theme) {
     return [
+      if (_canPair) _buildMethodButton(label: t.auth.setUpWithPhone, onPressed: _usePhone),
       FocusableTextFormField(
         controller: _urlController,
         focusNode: _urlFocus,
@@ -352,11 +418,16 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
   }
 
   void _switchForm(_CredentialForm form) {
+    final fill = _phoneInput != null;
     setState(() {
       _form = form;
       _identifierController.clear();
       _passwordController.clear();
     });
+    if (fill) {
+      _fillPairedSignIn();
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _identifierFocus.canRequestFocus) _identifierFocus.requestFocus();
     });
@@ -407,6 +478,7 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
       ),
       const SizedBox(height: 16),
       FocusableButton(
+        focusNode: _signInFocus,
         useBackgroundFocus: true,
         onPressed: busy ? null : _signInWithCredentials,
         child: FilledButton.icon(
@@ -474,6 +546,9 @@ class _SeerrConnectScreenState extends State<SeerrConnectScreen>
     setState(() {
       _instance = null;
       _form = _CredentialForm.none;
+      _phoneInput = null;
+      _phoneScopeIsCurrent = null;
+      _confirmPairedHttp = false;
       _identifierController.clear();
       _passwordController.clear();
     });

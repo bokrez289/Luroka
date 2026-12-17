@@ -305,6 +305,62 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('iOS Downloads scrolls back to the summary from the grid and Manage tabs', (tester) async {
+    _seedDownloadedMovies(downloadProvider, 40);
+    final key = GlobalKey<DownloadsScreenState>();
+    await _pumpScreen(
+      tester,
+      db,
+      downloadProvider,
+      multiServerProvider,
+      screenKey: key,
+      platform: TargetPlatform.iOS,
+      size: const Size(390, 844),
+    );
+    await tester.pumpAndSettle();
+    final outerPosition = tester.state<NestedScrollViewState>(find.byType(NestedScrollView)).outerController.position;
+    for (final tab in [0, 2, 4]) {
+      key.currentState!.tabController.index = tab;
+      await tester.pumpAndSettle();
+      await tester.dragFrom(const Offset(195, 600), const Offset(0, -350));
+      await tester.pumpAndSettle();
+      expect(outerPosition.pixels, greaterThan(0), reason: 'tab $tab must collapse the summary');
+      await tester.dragFrom(const Offset(195, 600), const Offset(0, -350));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 8; i++) {
+        await tester.dragFrom(const Offset(195, 400), const Offset(0, 350));
+        await tester.pumpAndSettle();
+      }
+      expect(outerPosition.pixels, 0, reason: 'tab $tab must reveal the summary');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('iOS can reveal the summary after switching to an empty Downloads tab', (tester) async {
+    _seedDownloadedMovies(downloadProvider, 40);
+    final key = GlobalKey<DownloadsScreenState>();
+    await _pumpScreen(
+      tester,
+      db,
+      downloadProvider,
+      multiServerProvider,
+      screenKey: key,
+      platform: TargetPlatform.iOS,
+      size: const Size(390, 844),
+    );
+    await tester.pumpAndSettle();
+    final outer = tester.state<NestedScrollViewState>(find.byType(NestedScrollView)).outerController.position;
+    await tester.dragFrom(const Offset(195, 600), const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(outer.pixels, greaterThan(0));
+    key.currentState!.tabController.index = 1;
+    await tester.pumpAndSettle();
+    await tester.dragFrom(const Offset(195, 400), const Offset(0, 350));
+    await tester.pumpAndSettle();
+    expect(outer.pixels, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('list view renders downloaded offline cards as bounded sliver rows', (tester) async {
     await SettingsService.instance.write(SettingsService.viewMode, ViewMode.list);
     _seedDownloadedMovies(downloadProvider, 3);
@@ -466,9 +522,11 @@ Future<void> _pumpScreen(
   bool offline = false,
   VoidCallback? onReconnect,
   VoidCallback? onAddServer,
+  TargetPlatform platform = TargetPlatform.macOS,
+  Size size = const Size(1200, 800),
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(1200, 800);
+  tester.view.physicalSize = size;
   addTearDown(() {
     tester.view.resetDevicePixelRatio();
     tester.view.resetPhysicalSize();
@@ -484,7 +542,7 @@ Future<void> _pumpScreen(
           ChangeNotifierProvider<MusicPlaybackService>(create: (_) => StubMusicPlaybackService()),
         ],
         child: MaterialApp(
-          theme: monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.macOS),
+          theme: monoTheme(MonoPalette.dark).copyWith(platform: platform),
           home: MainScreenFocusScope(
             focusSidebar: onSidebar ?? () {},
             sideNavigationWidth: 0,

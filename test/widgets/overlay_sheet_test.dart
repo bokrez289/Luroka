@@ -8,9 +8,108 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/bottom_sheet_header.dart';
 import 'package:luroka/widgets/bottom_sheet_page_scaffold.dart';
 import 'package:luroka/widgets/overlay_sheet.dart';
+import 'package:luroka/widgets/tv_surface.dart';
 import 'package:luroka/widgets/video_controls/sheets/sheet_split_columns.dart';
 
 void main() {
+  for (final hosted in [true, false]) {
+    testWidgets('TV side panel stays edge-aligned and returns focus (hosted: $hosted)', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(true);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      final opener = FocusNode();
+      addTearDown(opener.dispose);
+      const panelKey = ValueKey('tv_side_panel');
+      final body = Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            autofocus: true,
+            focusNode: opener,
+            onPressed: () => unawaited(
+              OverlaySheetController.showAdaptive<void>(
+                context,
+                tvLayout: TvSurfaceLayout.side,
+                builder: (context) => Column(
+                  key: panelKey,
+                  children: [TextButton(autofocus: true, onPressed: () {}, child: const Text('A choice'))],
+                ),
+              ),
+            ),
+            child: const Text('Open panel'),
+          ),
+        ),
+      );
+      await tester.pumpWidget(MaterialApp(home: hosted ? OverlaySheetHost(canPop: true, child: body) : body));
+      await tester.tap(find.text('Open panel'));
+      await tester.pumpAndSettle();
+      final panel = tester.getRect(find.byKey(panelKey));
+      final viewport = tester.getRect(find.byType(Scaffold));
+      expect(panel.right, viewport.right);
+      expect(panel.height, viewport.height);
+      expect(panel.width, lessThan(viewport.width / 2));
+      expect(opener.hasFocus, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonB);
+      await tester.pumpAndSettle();
+      expect(find.byKey(panelKey), findsNothing);
+      expect(opener.hasFocus, isTrue);
+    });
+  }
+
+  testWidgets('Back in a nested TV panel returns to the option that opened it', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    final filters = FocusNode();
+    addTearDown(filters.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OverlaySheetHost(
+          canPop: true,
+          child: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                child: const Text('Open options'),
+                onPressed: () {
+                  final sheets = OverlaySheetController.of(context);
+                  unawaited(
+                    sheets.show<void>(
+                      tvLayout: TvSurfaceLayout.side,
+                      builder: (_) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextButton(autofocus: true, onPressed: () {}, child: const Text('Sort')),
+                          TextButton(
+                            focusNode: filters,
+                            child: const Text('Filters'),
+                            onPressed: () => unawaited(
+                              sheets.push<void>(
+                                builder: (_) =>
+                                    TextButton(autofocus: true, onPressed: () {}, child: const Text('Genre')),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open options'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    expect(filters.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text('Genre'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonB);
+    await tester.pumpAndSettle();
+    expect(find.text('Genre'), findsNothing);
+    expect(filters.hasFocus, isTrue);
+  });
+
   testWidgets('scrollable sheet does not attach to parent primary controller', (tester) async {
     final parentController = ScrollController();
     addTearDown(parentController.dispose);

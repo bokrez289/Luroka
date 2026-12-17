@@ -14,6 +14,7 @@ import '../../media/media_item.dart';
 import '../../mixins/grid_focus_node_mixin.dart';
 import '../../models/download_models.dart';
 import '../../providers/download_provider.dart';
+import '../../services/cast_video_playback.dart';
 import '../../services/music/music_playback_service.dart';
 import '../../theme/mono_tokens.dart';
 import '../../utils/app_logger.dart';
@@ -391,7 +392,24 @@ class _AlbumDetailScreenState extends BaseMediaListDetailScreen<AlbumDetailScree
   Widget build(BuildContext context) {
     return buildDetailScaffold(
       slivers: [
-        CustomAppBar(title: Text(widget.album.displayTitle), onBackPressed: popFromAppBar),
+        CustomAppBar(
+          title: Text(widget.album.displayTitle),
+          onBackPressed: popFromAppBar,
+          actions: [
+            if (CastVideoPlayback.enabled && !widget.isOffline && hasItems)
+              ValueListenableBuilder<String?>(
+                valueListenable: CastVideoPlayback.connectedDevice,
+                builder: (_, device, _) => IconButton(
+                  key: const ValueKey('album_cast'),
+                  icon: Icon(device == null ? Icons.cast : Icons.cast_connected),
+                  tooltip: CastVideoPlayback.connectionLabel(device),
+                  onPressed: () => unawaited(
+                    CastVideoPlayback.startMusic(context, context.read<MusicPlaybackService>(), tracks: items),
+                  ),
+                ),
+              ),
+          ],
+        ),
         SliverToBoxAdapter(child: _buildHeader()),
         ...buildStateSlivers(),
         if (hasItems) _buildTrackList(),

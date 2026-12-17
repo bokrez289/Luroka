@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../focus/focusable_wrapper.dart';
 import '../i18n/strings.g.dart';
 import 'clickable_cursor.dart';
+import 'tv_poster_title.dart';
 
 class CollapsibleText extends StatefulWidget {
   final String text;
@@ -22,6 +23,7 @@ class CollapsibleText extends StatefulWidget {
   final bool suppressExpandSemantics;
   final bool showFocusDecoration;
   final bool showToggleLabel;
+  final bool autoScrollSynopsis;
 
   const CollapsibleText({
     super.key,
@@ -39,6 +41,7 @@ class CollapsibleText extends StatefulWidget {
     this.suppressExpandSemantics = false,
     this.showFocusDecoration = true,
     this.showToggleLabel = false,
+    this.autoScrollSynopsis = false,
   });
 
   @override
@@ -117,7 +120,9 @@ class _CollapsibleTextState extends State<CollapsibleText> {
         }
         textPainter.dispose();
 
-        Widget result = widget.showToggleLabel
+        Widget result = widget.autoScrollSynopsis && !_expanded
+            ? TvSynopsis(widget.text, maxLines: widget.maxLines, style: style)
+            : widget.showToggleLabel
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

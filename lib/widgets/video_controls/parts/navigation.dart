@@ -16,6 +16,7 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
         player: widget.player,
         volumeController: widget.volumeController,
         metadata: widget.metadata,
+        videoAspectRatio: widget.videoAspectRatio,
         onNext: _abandoningBurst(widget.onNext),
         onPrevious: _abandoningBurst(widget.onPrevious),
         onPlayPause: () => unawaited(_playOrPause()),
@@ -161,7 +162,7 @@ extension _PlexVideoControlsNavigationMethods on _PlexVideoControlsState {
       );
     } catch (e) {
       if (mounted) {
-        showErrorDialog(context, t.messages.errorLoading(error: localizedErrorReason(e)));
+        unawaited(showErrorDialog(context, t.messages.errorLoading(error: localizedErrorReason(e))));
       }
     }
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../../media/media_browser_dialect.dart';
+import '../../utils/app_logger.dart';
 import 'library_event_socket.dart';
 
 /// MediaBrowser (Jellyfin/Emby) session socket:
@@ -47,8 +48,7 @@ class MediaBrowserLibraryEventSocket extends LibraryEventSocket {
   final String accessToken;
   final String deviceId;
 
-  /// Runs before each connect on dialects that need it (Emby's
-  /// `POST /Sessions/Capabilities/Full`).
+  /// Publishes capabilities for this authenticated session on each connect.
   final Future<void> Function()? registerCapabilities;
 
   Timer? _keepAliveTimer;
@@ -64,10 +64,18 @@ class MediaBrowserLibraryEventSocket extends LibraryEventSocket {
 
   @override
   Future<void> prepareConnection() async {
-    if (!dialect.requiresSessionCapabilitiesForLibraryEvents) return;
-    // Without this Emby accepts the socket but never routes LibraryChanged
-    // to it. A failure fails the attempt into the normal retry path.
-    await registerCapabilities?.call();
+    final register = registerCapabilities;
+    if (register == null) return;
+    if (dialect.requiresSessionCapabilitiesForLibraryEvents) {
+      // Emby accepts the socket without registration but won't route LibraryChanged.
+      await register();
+    } else {
+      unawaited(
+        Future<void>.sync(register).catchError((Object error) {
+          appLogger.d('Dashboard icon registration failed', error: error);
+        }),
+      );
+    }
   }
 
   @override

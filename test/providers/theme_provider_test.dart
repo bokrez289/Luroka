@@ -239,8 +239,10 @@ void main() {
       await LocaleSettings.setLocale(AppLocale.de);
       try {
         expect(themeModeLabel(settings.ThemeMode.system), 'System');
-        expect(themeModeLabel(settings.ThemeMode.light), 'Hell');
-        expect(themeModeLabel(settings.ThemeMode.dark), 'Dunkel');
+        expect(themeModeLabel(settings.ThemeMode.light), 'Frost');
+        expect(themeModeLabel(settings.ThemeMode.dark), 'Graphit');
+        expect(themeModeLabel(settings.ThemeMode.lurokaSilverScreen), 'Silberleinwand');
+        expect(themeModeLabel(settings.ThemeMode.lurokaBlackCherry), 'Schwarzkirsche');
         expect(themeModeLabel(settings.ThemeMode.oled), 'OLED');
         // Preset names are untranslated and fall back to English.
         expect(themeModeLabel(settings.ThemeMode.ember), 'Ember');

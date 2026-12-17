@@ -11,6 +11,7 @@ import '../../theme/kids_style.dart';
 import '../../utils/content_utils.dart';
 import '../../utils/media_image_helper.dart';
 import '../optimized_media_image.dart';
+import '../tv_poster_title.dart';
 
 /// A stable, artwork-led feature with two clear actions. No auto-rotation.
 class KidsFeature extends StatelessWidget {
@@ -119,10 +120,11 @@ class KidsFeature extends StatelessWidget {
             ),
             if (item.summary?.trim().isNotEmpty == true && !(item.isEpisode && item.shouldHideSpoiler)) ...[
               const SizedBox(height: 12),
-              Text(
+              TvSynopsis(
                 item.summary!.trim(),
+                key: ValueKey(item.globalKey),
+                enabled: !KidsStyle.reduceMotion(context),
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Colors.white.withValues(alpha: .9), fontSize: compact ? 14 : 17, height: 1.35),
               ),
             ],

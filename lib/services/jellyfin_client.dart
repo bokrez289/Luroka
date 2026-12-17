@@ -15,6 +15,7 @@ import '../media/library_filter_result.dart';
 import '../media/library_query.dart';
 import 'favorite_channels_repository.dart';
 import 'live_session_tracker.dart';
+import 'device_subtitle_files.dart';
 import 'file_info_parser.dart';
 import 'library_query_translator.dart';
 import '../media/media_filter.dart';
@@ -53,6 +54,7 @@ import '../media/media_source_info.dart';
 import '../media/online_subtitle_transport.dart';
 import '../media/media_sort.dart';
 import '../media/media_version.dart';
+import '../utils/app_identity.dart';
 import '../utils/app_logger.dart';
 import '../utils/device_identity.dart';
 import '../utils/failover_http_client.dart';
@@ -179,6 +181,7 @@ mixin _JellyfinClientInternals on MediaServerCacheMixin {
     bool? allowAudioStreamCopy,
     bool isLiveTv,
     bool audioProfile,
+    bool castTranscode,
     bool burnSubtitles,
   });
   String _withApiKey(String urlOrPath);
@@ -556,18 +559,18 @@ class JellyfinClient
       channelFactory: authorization == null
           ? null
           : libraryEventChannelFactory(headers: {'Authorization': authorization}),
-      registerCapabilities: dialect.requiresSessionCapabilitiesForLibraryEvents
-          ? _registerSessionCapabilitiesForEvents
-          : null,
+      registerCapabilities: _registerSessionCapabilities,
     );
   }
 
   /// `POST /Sessions/Capabilities/Full` with a minimal payload (verified 204
   /// on Emby 4.9.5, after which the socket receives `LibraryChanged`).
-  Future<void> _registerSessionCapabilitiesForEvents() async {
+  Future<void> _registerSessionCapabilities() async {
     final response = await _http.post(
       '/Sessions/Capabilities/Full',
+      timeout: dialect.requiresSessionCapabilitiesForLibraryEvents ? null : const Duration(seconds: 5),
       body: {
+        'IconUrl': AppIdentity.dashboardIconUrl,
         'PlayableMediaTypes': ['Video', 'Audio'],
         'SupportedCommands': <String>[],
         'SupportsMediaControl': false,

@@ -24,6 +24,7 @@ import '../../widgets/tv_settings_preview.dart';
 import '../../widgets/palette_swatch.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../widgets/supporter_sheet.dart';
 import 'custom_theme_editor_screen.dart';
 import 'settings_utils.dart';
@@ -128,10 +129,10 @@ class ThemeSettingsScreen extends StatelessWidget {
               ),
               trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
               autofocus: focusSelected && focusMode == null,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ThemeSettingsScreen(showMore: true, openSupporterSheet: openSupporterSheet),
-                ),
+              onTap: () => TvSettingsNavigation.push<void>(
+                context,
+                (_) => ThemeSettingsScreen(showMore: true, openSupporterSheet: openSupporterSheet),
+                t.lurokaThemes.moreThemes,
               ),
             ),
           ],
@@ -155,13 +156,22 @@ class ThemeSettingsScreen extends StatelessWidget {
       const SizedBox(height: 24),
     ];
     if (mobile) {
+      final size = MediaQuery.sizeOf(context);
+      final tablet = PlatformDetector.isTablet(context);
+      if (tablet && size.width >= 900 && size.width > size.height) {
+        return SettingsPage(
+          title: Text(showMore ? t.lurokaThemes.moreThemes : t.settings.theme),
+          previewHeader: const MobileSettingsPreviewFrame(categoryId: 'appearance'),
+          children: children,
+        );
+      }
       return Scaffold(
         appBar: AppBar(title: Text(showMore ? t.lurokaThemes.moreThemes : t.settings.theme)),
         body: SafeArea(
           top: false,
           child: Column(
             children: [
-              if (MediaQuery.sizeOf(context).height >= 500) const MobileSettingsPreviewFrame(categoryId: 'appearance'),
+              if (size.height >= 500) const MobileSettingsPreviewFrame(categoryId: 'appearance'),
               Expanded(
                 child: ListView(key: const ValueKey('mobile-theme-choices'), children: children),
               ),
@@ -172,14 +182,16 @@ class ThemeSettingsScreen extends StatelessWidget {
     }
     return SettingsPage(
       title: Text(showMore ? t.lurokaThemes.moreThemes : t.settings.theme),
-      previewHeader: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(t.tvSettingsV2.previewLive, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          const Flexible(child: MiniHomePreview()),
-        ],
-      ),
+      previewHeader: TvSettingsNavigation.maybeOf(context)?.subpage == true && MediaQuery.sizeOf(context).width >= 800
+          ? const TvSettingsPreviewPanel(categoryId: 'appearance', help: AlwaysStoppedAnimation(null), pinned: true)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(t.tvSettingsV2.previewLive, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                const Flexible(child: MiniHomePreview()),
+              ],
+            ),
       children: children,
     );
   }
@@ -351,9 +363,10 @@ Future<void> _openEditor(BuildContext context) async {
   if (_perksCompiled) {
     final theme = context.read<ThemeProvider>();
     final initial = theme.customPalette ?? theme.activePalette;
-    await Navigator.push(
+    await TvSettingsNavigation.push<void>(
       context,
-      MaterialPageRoute<void>(builder: (_) => CustomThemeEditorScreen(initialPalette: initial)),
+      (_) => CustomThemeEditorScreen(initialPalette: initial),
+      t.themeEditor.title,
     );
   }
 }

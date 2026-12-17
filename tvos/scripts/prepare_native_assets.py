@@ -57,22 +57,28 @@ def package_root(name, expected_version):
     return root
 
 
-def framework_info(directory, name):
+def framework_info(directory, name, platform):
     data = {
         'CFBundleIdentifier': f'com.bokrez.luroka.native.{name.replace("_", "-")}',
         'CFBundleExecutable': name, 'CFBundleName': name, 'CFBundlePackageType': 'FMWK',
         'CFBundleVersion': '1', 'CFBundleShortVersionString': '1.0',
-        'MinimumOSVersion': '15.0', 'CFBundleSupportedPlatforms': ['AppleTVOS'],
+        'MinimumOSVersion': '15.0', 'CFBundleSupportedPlatforms': [platform],
     }
     with (directory / 'Info.plist').open('wb') as f:
         plistlib.dump(data, f)
 
 
-def main():
+def main(simulator=False):
+    global OUTPUT
+    if simulator:
+        OUTPUT = ROOT / 'build/tvos-native-assets/simulator'
     objc = package_root('objective_c', '9.4.1') / 'src'
     package_root('sqlite3', '3.5.0')
-    sdk = subprocess.check_output(['xcrun', '--sdk', 'appletvos', '--show-sdk-path'], text=True).strip()
-    base = ['xcrun', '--sdk', 'appletvos', 'clang', '-target', 'arm64-apple-tvos15.0', '-isysroot', sdk, '-fPIC']
+    sdk_name = 'appletvsimulator' if simulator else 'appletvos'
+    target = 'arm64-apple-tvos15.0-simulator' if simulator else 'arm64-apple-tvos15.0'
+    platform = 'AppleTVSimulator' if simulator else 'AppleTVOS'
+    sdk = subprocess.check_output(['xcrun', '--sdk', sdk_name, '--show-sdk-path'], text=True).strip()
+    base = ['xcrun', '--sdk', sdk_name, 'clang', '-target', target, '-isysroot', sdk, '-fPIC']
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='native-build-', dir=OUTPUT.parent) as tmp:
         work = Path(tmp)
@@ -87,7 +93,7 @@ def main():
         subprocess.run([*base, '-dynamiclib', '-Wl,-encryptable', '-undefined', 'dynamic_lookup',
                         '-install_name', '@rpath/objective_c.framework/objective_c',
                         '-framework', 'Foundation', *objects, '-o', str(framework / 'objective_c')], check=True)
-        framework_info(framework, 'objective_c')
+        framework_info(framework, 'objective_c', platform)
 
         with urlopen(SQLITE_URL, timeout=60) as response:
             payload = response.read()
@@ -102,7 +108,7 @@ def main():
         framework.mkdir()
         subprocess.run([*base, '-O2', '-dynamiclib', '-install_name', '@rpath/sqlite3.framework/sqlite3',
                         *(f'-D{flag}' for flag in SQLITE_FLAGS), str(sqlite_source), '-o', str(framework / 'sqlite3')], check=True)
-        framework_info(framework, 'sqlite3')
+        framework_info(framework, 'sqlite3', platform)
 
         # Only replace our dedicated, generated build output after both succeed.
         if OUTPUT.exists():
@@ -116,7 +122,9 @@ def main():
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--check-manifest':
         check_manifest(sys.argv[2])
+    elif sys.argv[1:] == ['--simulator']:
+        main(simulator=True)
     elif len(sys.argv) == 1:
         main()
     else:
-        raise SystemExit('Usage: prepare_native_assets.py [--check-manifest PATH]')
+        raise SystemExit('Usage: prepare_native_assets.py [--simulator | --check-manifest PATH]')

@@ -25,16 +25,23 @@ import 'package:luroka/providers/hidden_libraries_provider.dart';
 import 'package:luroka/providers/catalog_sources_provider.dart';
 import 'package:luroka/providers/libraries_provider.dart';
 import 'package:luroka/providers/multi_server_provider.dart';
+import 'package:luroka/providers/seerr_requests_provider.dart';
 import 'package:luroka/screens/actor_media_screen.dart';
 import 'package:luroka/screens/search_screen.dart';
 import 'package:luroka/services/multi_server_manager.dart';
+import 'package:luroka/services/catalog/catalog_library_matcher.dart';
 import 'package:luroka/services/catalog/seerr_catalog_source.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
+import 'package:luroka/models/catalog/catalog_metadata.dart';
+import 'package:luroka/models/seerr/seerr_media.dart';
+import 'package:luroka/models/seerr/seerr_request.dart';
+import 'package:luroka/services/seerr/seerr_client.dart';
 import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
+import 'package:luroka/utils/external_ids.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
 import 'package:luroka/widgets/backend_badge.dart';
 import 'package:luroka/widgets/focusable_media_card.dart';
@@ -43,6 +50,8 @@ import 'package:luroka/widgets/loading_indicator_box.dart';
 import 'package:luroka/widgets/person_search_row.dart';
 import 'package:luroka/widgets/mobile_keyboard_scope.dart';
 import 'package:luroka/widgets/library_selection_panel.dart';
+import 'package:luroka/widgets/studio_cinematic_spotlight.dart';
+import 'package:luroka/widgets/seerr_request_status.dart';
 import 'package:luroka/media/media_rating.dart';
 import 'package:provider/provider.dart';
 
@@ -72,6 +81,131 @@ void main() {
 
   tearDown(_resetGlobalTestState);
 
+  for (final tv in [false, true]) {
+    testWidgets('dedicated Seerr search uses the library search layout (TV: $tv)', (tester) async {
+      final seerr = _SearchSeerrSource(result: const CatalogItem(
+        source: CatalogSourceId.seerr,
+        kind: MediaKind.movie,
+        title: 'Seerr Movie',
+        year: 2024,
+        ids: CatalogItemIds(tmdb: 123),
+        serverState: CatalogServerState(availability: CatalogAvailability.available),
+      ));
+      final sources = _SearchCatalogSources(seerr);
+      addTearDown(sources.dispose);
+      final requests = _SearchRequests(seerr.client);
+      addTearDown(requests.dispose);
+      final hidden = HiddenLibrariesProvider();
+      addTearDown(hidden.dispose);
+      final (_, key) = await _pumpTvSearchScreen(
+        tester, tv: tv, catalogSources: sources, seerrOnly: true,
+        size: tv ? const Size(1280, 720) : const Size(390, 844),
+        hiddenLibraries: hidden,
+        requests: requests,
+        libraryMatch: testMediaItem(
+          id: 'local-copy',
+          backend: MediaBackend.plex,
+          kind: MediaKind.movie,
+          title: 'Seerr Movie',
+          serverId: 'server_1',
+          libraryId: 'movies',
+        ),
+      );
+      final input = key.currentState! as SearchInputFocusable;
+      input.submitSearchQuery('movie');
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard));
+      expect(card.viewModeOverride, tv ? ViewMode.grid : ViewMode.list);
+      expect((card.item as MediaItem).catalogItem?.source, CatalogSourceId.seerr);
+      expect(find.byKey(const ValueKey('media-availability-check')), findsOneWidget);
+      expect(find.text(t.lurokaDiscovery.available), findsOneWidget);
+      expect(find.text(t.seerr.availableInSeerr), findsNothing);
+      expect(find.text(t.explore.badge.available), findsNothing);
+      expect(find.widgetWithText(FocusableTabChip, t.navigation.libraries), findsNothing);
+      if (tv) {
+        expect(find.descendant(of: find.byType(FocusableMediaCard), matching: find.text('Seerr Movie')), findsWidgets);
+        expect(find.descendant(of: find.byType(FocusableMediaCard), matching: find.textContaining('2024')), findsWidgets);
+        final preview = tester.widget<StudioCinematicSpotlight>(find.byType(StudioCinematicSpotlight)).item;
+        expect(preview.durationMs, 5700000);
+        expect(preview.ratings?.single.source, 'imdb');
+      } else {
+        expect((card.item as MediaItem).ratings?.single.source, 'imdb');
+      }
+      expect(sources.imdbLookups.single.imdb, 'tt0000123');
+      await hidden.setSelectedSourceLibraries({'server_1:other'});
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('media-availability-check')), findsNothing);
+      expect(find.text(t.lurokaDiscovery.available), findsNothing);
+      expect(find.text(t.seerr.availableInSeerr), findsOneWidget);
+
+      seerr.result = const CatalogItem(
+        source: CatalogSourceId.seerr,
+        kind: MediaKind.movie,
+        title: 'Seerr Movie',
+        ids: CatalogItemIds(tmdb: 123),
+        serverState: CatalogServerState(request: CatalogRequestState.approved),
+      );
+      input.submitSearchQuery('another movie');
+      await tester.pumpAndSettle();
+      expect(find.text(t.explore.badge.requested), findsOneWidget);
+      expect(find.text(t.seerr.yourRequest), findsNothing);
+      for (final (progress, label) in [
+        (RequestProgress.pending, t.explore.badge.pendingApproval),
+        (RequestProgress.processing, t.seerr.statusApproved),
+        (RequestProgress.availableInSeerr, t.seerr.statusAvailable),
+      ]) {
+        requests.updateProgress(progress);
+        await tester.pumpAndSettle();
+        expect(find.text(t.explore.badge.requested), findsNothing);
+        expect(find.text(t.seerr.yourRequest), findsOneWidget);
+        expect(find.text(label), findsOneWidget);
+      }
+
+      sources.disconnect();
+      await tester.pumpAndSettle();
+      expect(find.byType(FocusableMediaCard), findsNothing);
+    });
+  }
+
+  testWidgets('Seerr details list only the requested seasons and exact episodes', (tester) async {
+    const show = CatalogItem(
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.show,
+      title: 'The Show',
+      ids: CatalogItemIds(tmdb: 123),
+    );
+    final source = _SearchSeerrSource();
+    final sources = _SearchCatalogSources(source);
+    addTearDown(sources.dispose);
+    final requests = _SearchRequests(source.client, entries: const [
+      SeerrRequestEntry(
+        SeerrRequest(id: 1, status: SeerrRequestStatus.approved, seasons: [
+          SeerrRequestSeason(seasonNumber: 2, episodeNumbers: [4, 2]),
+          SeerrRequestSeason(seasonNumber: 4),
+        ]),
+        show,
+        RequestProgress.processing,
+        {},
+        seasons: {2: RequestProgress.processing, 4: RequestProgress.availableInSeerr},
+      ),
+    ]);
+    addTearDown(requests.dispose);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
+        ChangeNotifierProvider<SeerrRequestsProvider>.value(value: requests),
+      ],
+      child: const MaterialApp(home: Scaffold(body: SeerrRequestedSeasons(item: show))),
+    ));
+    expect(find.text(t.seerr.yourRequest), findsOneWidget);
+    expect(find.textContaining('${t.common.seasonNumber(number: 2)} · ${t.seerr.episodesSelected(episodes: '2, 4')}'),
+        findsOneWidget);
+    expect(find.text('${t.common.seasonNumber(number: 4)} · ${t.seerr.statusAvailable}'), findsOneWidget);
+    expect(find.textContaining(t.common.seasonNumber(number: 1)), findsNothing);
+  });
+
   testWidgets('Library and Seerr scope switches reuse the query and ignore stale results', (tester) async {
     final seerr = _SearchSeerrSource();
     final sources = _SearchCatalogSources(seerr);
@@ -82,6 +216,7 @@ void main() {
     input.submitSearchQuery('movie');
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FocusableMediaCard, 'Movie 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('media-availability-check')), findsNothing);
 
     tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard)).focusNode!.requestFocus();
     await tester.pump();
@@ -98,6 +233,9 @@ void main() {
     final catalogItem = card.item as MediaItem;
     expect(catalogItem.catalogItem?.source, CatalogSourceId.seerr);
     expect(catalogItem.title, 'Seerr Movie');
+    // An available Seerr result can be outside this profile's libraries.
+    expect(find.byKey(const ValueKey('media-availability-check')), findsNothing);
+    expect(find.text(t.seerr.availableInSeerr), findsOneWidget);
 
     seerr.gate = Completer<List<CatalogItem>>();
     input.submitSearchQuery('another');
@@ -284,10 +422,11 @@ void main() {
             serverId: 'server_1',
             libraryId: '1',
             libraryTitle: 'Shows',
-          ).copyWith(contentRating: 'G');
+          ).copyWith(contentRating: 'G', leafCount: 1, viewedLeafCount: 1);
           final copies = [
             show,
-            show.copyWith(id: 'show-4k', libraryId: '2', libraryTitle: 'Shows 4K'),
+            show.copyWith(id: 'another-record-in-shows'),
+            show.copyWith(id: 'show-4k', libraryId: '2', libraryTitle: 'Shows 4K', leafCount: 3),
             show.copyWith(id: 'show-adult', libraryId: '3', libraryTitle: 'Restricted', contentRating: 'R'),
           ];
           final (_, key) = await _pumpTvSearchScreen(
@@ -302,7 +441,10 @@ void main() {
           final cards = find.byType(FocusableMediaCard);
           expect(cards, findsOneWidget);
           final count = kidsProfile ? 2 : 3;
-          expect((tester.widget<FocusableMediaCard>(cards).item as MediaItem).raw?['lurokaCopyCount'], count);
+          final card = tester.widget<FocusableMediaCard>(cards);
+          expect((card.item as MediaItem).raw?['lurokaCopyCount'], count);
+          expect(card.groupedShowWatchStatus?.isWatched, isFalse);
+          expect(card.groupedShowWatchStatus?.remaining, isNull);
           expect(find.descendant(of: cards, matching: find.text('$count')), findsOneWidget);
           await tester.tap(cards);
           await tester.pumpAndSettle();
@@ -336,6 +478,33 @@ void main() {
     await SettingsService.instance.write(SettingsService.posterDetails, true);
     await tester.pumpAndSettle();
     expect(find.text('2023 · IMDb 8.3'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('TV Search uses portrait artwork in All and wide stills in Episodes', (tester) async {
+    final show = testMediaItem(
+      id: 'chicago', kind: MediaKind.show, title: 'Chicago Med', serverId: 'server_1',
+    );
+    final episode = testMediaItem(
+      id: 'chicago-episode', kind: MediaKind.episode, title: 'A new episode', serverId: 'server_1',
+      grandparentTitle: 'Chicago Med', index: 8,
+    ).copyWith(parentIndex: 12);
+    final (_, key) = await _pumpTvSearchScreen(tester, items: [show, episode], size: const Size(1280, 900));
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('Chicago Med');
+    await tester.pumpAndSettle();
+    final episodeCard = find.byWidgetPredicate(
+      (widget) => widget is FocusableMediaCard && widget.key == Key(episode.globalKey),
+    );
+    expect(tester.widget<FocusableMediaCard>(episodeCard).episodePosterModeOverride, EpisodePosterMode.seasonPoster);
+    await tester.tap(find.widgetWithText(FocusableTabChip, t.libraries.groupings.episodes));
+    await tester.pumpAndSettle();
+    final episodeSize = tester.getSize(episodeCard);
+    expect(episodeSize.width, greaterThan(episodeSize.height));
+    final card = tester.widget<FocusableMediaCard>(episodeCard);
+    expect(card.useEpisodePosterFallback, isTrue);
+    expect(card.episodePosterModeOverride, EpisodePosterMode.episodeThumbnail);
+    expect(find.textContaining('S12 E8'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -754,8 +923,8 @@ void main() {
 
     // The exact-title match is the first, focused card. Keep the fetch open
     // to observe the screen while the item-only refresh is in flight.
-    final sourceFinder = find.byKey(Key(serverOneItem.globalKey));
-    final untouchedFinder = find.byKey(Key(serverTwoItem.globalKey));
+    final sourceFinder = find.byWidgetPredicate((w) => w is FocusableMediaCard && w.key == Key(serverOneItem.globalKey));
+    final untouchedFinder = find.byWidgetPredicate((w) => w is FocusableMediaCard && w.key == Key(serverTwoItem.globalKey));
     final sourceCardState = tester.state(sourceFinder);
     final untouchedCardState = tester.state(untouchedFinder);
     final focusedNode = FocusManager.instance.primaryFocus;
@@ -922,7 +1091,7 @@ void main() {
       serverId: 'server_1',
       serverName: 'Server',
     );
-    final cardFinder = find.byKey(Key(stamped.globalKey));
+    final cardFinder = find.byWidgetPredicate((w) => w is FocusableMediaCard && w.key == Key(stamped.globalKey));
     tester.widget<FocusableMediaCard>(cardFinder).onRefresh!(stamped);
     await tester.pumpAndSettle();
 
@@ -1326,6 +1495,9 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
   List<MediaLibrary> libraries = const [],
   List<MediaItem> suggestionItems = const [],
   CatalogSourcesProvider? catalogSources,
+  SeerrRequestsProvider? requests,
+  MediaItem? libraryMatch,
+  bool seerrOnly = false,
   FocusNode? dockFocus,
 }) async {
   TvDetectionService.debugSetAppleTVOverride(tv);
@@ -1352,6 +1524,7 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
     searchError: searchError,
     people: people,
     suggestionItems: suggestionItems,
+    libraryMatch: libraryMatch,
   );
   final manager = MultiServerManager();
   if (registerClient) manager.debugRegisterClientForTesting(client);
@@ -1363,6 +1536,8 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
 
   final hidden = hiddenLibraries ?? HiddenLibrariesProvider();
   if (hiddenLibraries == null) addTearDown(hidden.dispose);
+  final matcher = catalogSources == null ? null : CatalogLibraryMatcher(provider, hiddenLibraries: hidden);
+  if (matcher != null) addTearDown(matcher.dispose);
 
   final librariesProvider = LibrariesProvider();
   addTearDown(librariesProvider.dispose);
@@ -1377,6 +1552,8 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
           ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hidden),
           ChangeNotifierProvider<LibrariesProvider>.value(value: librariesProvider),
           if (catalogSources != null) ChangeNotifierProvider<CatalogSourcesProvider>.value(value: catalogSources),
+          if (requests != null) ChangeNotifierProvider<SeerrRequestsProvider>.value(value: requests),
+          if (matcher != null) Provider<CatalogLibraryMatcher>.value(value: matcher),
         ],
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
@@ -1392,7 +1569,7 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
                   ),
                 )
               : keyboard == null
-              ? SearchScreen(key: key)
+              ? SearchScreen(key: key, seerrOnly: seerrOnly)
               : ValueListenableBuilder<bool>(
                   valueListenable: keyboard,
                   builder: (_, visible, _) => Scaffold(
@@ -1420,17 +1597,69 @@ const _seerrResult = CatalogItem(
   kind: MediaKind.movie,
   title: 'Seerr Movie',
   ids: CatalogItemIds(tmdb: 123),
+  serverState: CatalogServerState(availability: CatalogAvailability.available),
 );
 
 class _SearchSeerrSource implements SeerrCatalogSource {
+  _SearchSeerrSource({this.result = _seerrResult});
+
+  CatalogItem result;
+
+  @override
+  final SeerrClient client = _SearchSeerrClient();
+
+  @override
+  String get displayName => 'Seerr';
+
   final queries = <String>[];
   Completer<List<CatalogItem>>? gate;
 
   @override
   Future<List<CatalogItem>> search(String query, {int limit = 30}) {
     queries.add(query);
-    return gate?.future ?? Future.value([_seerrResult]);
+    return gate?.future ?? Future.value([result]);
   }
+
+  @override
+  Future<({CatalogItem item, SeerrMediaInfo? media})> requestTitle(MediaKind kind, int tmdbId) async => (
+    item: const CatalogItem(
+      source: CatalogSourceId.seerr, kind: MediaKind.movie, title: 'Seerr Movie',
+      ids: CatalogItemIds(tmdb: 123, imdb: 'tt0000123'), runtimeMinutes: 95, certification: 'PG-13',
+    ),
+    media: null,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _SearchSeerrClient implements SeerrClient {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _SearchRequests extends ChangeNotifier implements SeerrRequestsProvider {
+  _SearchRequests(this.connection, {this.entries = const []});
+
+  @override
+  final Object connection;
+
+  @override
+  final List<SeerrRequestEntry> entries;
+
+  RequestProgress? _progress;
+
+  void updateProgress(RequestProgress progress) {
+    _progress = progress;
+    notifyListeners();
+  }
+
+  @override
+  RequestProgress? searchProgressFor(MediaKind kind, int? tmdbId) => kind == MediaKind.movie && tmdbId == 123 ? _progress : null;
+
+  @override
+  Iterable<SeerrRequestEntry> requestsFor(MediaKind kind, int? tmdbId) =>
+      entries.where((entry) => entry.title.kind == kind && entry.title.ids.tmdb == tmdbId);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -1439,9 +1668,16 @@ class _SearchSeerrSource implements SeerrCatalogSource {
 class _SearchCatalogSources extends CatalogSourcesProvider {
   _SearchCatalogSources(this.source);
   SeerrCatalogSource? source;
+  final imdbLookups = <CatalogItemIds>[];
 
   @override
   SeerrCatalogSource? get seerrSource => source;
+
+  @override
+  Future<List<MediaRatingSource>> imdbRatingsForCatalogItem(CatalogItem item) async {
+    imdbLookups.add(item.ids);
+    return [const MediaRatingSource(source: 'imdb', value: 8.2)];
+  }
 
   void disconnect() {
     source = null;
@@ -1547,6 +1783,7 @@ class _FakeMediaServerClient implements MediaServerClient {
   Completer<void>? peopleGate;
   final List<MediaItem> suggestionItems;
   final List<String> suggestionLibraries = [];
+  final MediaItem? libraryMatch;
 
   _FakeMediaServerClient({
     required this.items,
@@ -1555,6 +1792,7 @@ class _FakeMediaServerClient implements MediaServerClient {
     this.searchError,
     this.people = const [],
     this.suggestionItems = const [],
+    this.libraryMatch,
   });
 
   @override
@@ -1568,6 +1806,16 @@ class _FakeMediaServerClient implements MediaServerClient {
 
   @override
   ServerCapabilities get capabilities => ServerCapabilities.plex;
+
+  @override
+  Future<List<MediaItem>?> findByExternalIds(
+    ExternalIds ids, {
+    required MediaKind kind,
+    List<String> titles = const [],
+    int? year,
+    String? plexGuid,
+    ExternalSeasonRef? season,
+  }) async => [if (ids.imdb == 'tt0000123' && libraryMatch != null) libraryMatch!];
 
   @override
   Future<List<MediaItem>> searchItems(

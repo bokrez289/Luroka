@@ -442,6 +442,7 @@ class _ActorMediaScreenState extends BaseMediaListDetailScreen<ActorMediaScreen>
                         height: portraitSize,
                         fit: BoxFit.cover,
                         imageType: ImageType.avatar,
+                        alignment: OptimizedMediaImage.personPortraitAlignment,
                         fallbackIcon: Symbols.person_rounded,
                       ),
                     ),

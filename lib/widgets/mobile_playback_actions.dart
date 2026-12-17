@@ -14,6 +14,8 @@ class MobilePlaybackActions extends StatelessWidget {
     this.playFocus,
     this.onNavigateDown,
     this.contextLabel,
+    this.playOptions,
+    this.tablet = false,
   });
   final String label;
   final Widget icon;
@@ -22,11 +24,13 @@ class MobilePlaybackActions extends StatelessWidget {
   final FocusNode? playFocus;
   final VoidCallback? onNavigateDown;
   final String? contextLabel;
+  final Widget? playOptions;
+  final bool tablet;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.labelLarge!.copyWith(fontSize: 14, fontWeight: FontWeight.w700);
+    final style = theme.textTheme.labelLarge!.copyWith(fontSize: tablet ? 16 : 14, fontWeight: FontWeight.w700);
     double width(String label) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: style),
@@ -40,6 +44,7 @@ class MobilePlaybackActions extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, bounds) {
+        final options = playOptions;
         final sideBySide =
             onRestart != null &&
             bounds.maxWidth >=
@@ -47,14 +52,20 @@ class MobilePlaybackActions extends StatelessWidget {
                         (width(label) > width(t.detailComposition.startOver)
                             ? width(label)
                             : width(t.detailComposition.startOver)) +
-                    8;
+                    8 +
+                    (options == null ? 0 : 50);
         final buttonStyle = FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: Size.fromHeight(tablet ? 58 : 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           textStyle: style,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadiusDirectional.horizontal(
+              start: const Radius.circular(12),
+              end: Radius.circular(options == null ? 12 : 4),
+            ),
+          ),
         );
-        final primary = FocusableButton(
+        final play = FocusableButton(
           focusNode: playFocus,
           borderRadius: 12,
           onPressed: onPlay,
@@ -67,6 +78,18 @@ class MobilePlaybackActions extends StatelessWidget {
             style: buttonStyle,
           ),
         );
+        final primary = options == null
+            ? play
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: play),
+                    const SizedBox(width: 2),
+                    options,
+                  ],
+                ),
+              );
         final secondary = onRestart == null
             ? null
             : OutlinedButton.icon(
@@ -89,7 +112,7 @@ class MobilePlaybackActions extends StatelessWidget {
             if (sideBySide)
               Row(
                 children: [
-                  Expanded(child: primary),
+                  Expanded(flex: tablet && bounds.maxWidth >= 500 ? 2 : 1, child: primary),
                   const SizedBox(width: 8),
                   Expanded(child: secondary!),
                 ],

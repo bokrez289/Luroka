@@ -3,13 +3,17 @@ import 'dart:convert';
 import 'media_hub.dart';
 import 'media_item.dart';
 import 'home_progress.dart';
+import 'mdblist_shelf.dart';
 import 'media_kind.dart';
+import 'show_episode_state.dart';
+import 'title_copies.dart' show foldTitle;
 
 const homeContinueWatchingId = 'continue_watching';
 const homeNextUpId = 'home.nextup';
 const homePinnedCollectionsId = 'custom_pinned_collections';
 const homeStudiosId = 'custom_studios';
 const homeUpcomingEpisodesId = 'home.upcoming_episodes';
+const homeTonightId = 'home.tonight';
 
 enum HomeSpotlightSource { forYou, trending, continueWatching }
 enum UpcomingEpisodesSource { favorites, previouslyWatched, both, watchedFavorites }
@@ -80,6 +84,8 @@ List<MediaHub> buildHomeRows({
   ];
 }
 
+enum TvLibraryLayout { quickMenu, cinemaShelf, posterGallery }
+
 /// Local presentation preferences, independent of upstream's fetch/watch state.
 class HomeLayout {
   HomeLayout({
@@ -88,31 +94,92 @@ class HomeLayout {
     Iterable<String> shown = const [],
     Iterable<MediaItem> pins = const [],
     this.splitContinueWatching = false,
+    this.tvLibraryLayout = TvLibraryLayout.quickMenu,
     this.spotlightSource = HomeSpotlightSource.trending,
     this.upcomingEpisodesEnabled = false,
+    this.tonightEnabled = true,
     this.upcomingEpisodesSource = UpcomingEpisodesSource.favorites,
     Iterable<String> studioOrder = const [],
     Iterable<String> hiddenStudios = const [],
     Iterable<String> hiddenProgress = const [],
+    Map<String, String> hiddenUpcoming = const {},
+    Map<String, List<String>> hiddenUpcomingAliases = const {},
+    Iterable<MdblistShelf> mdblistShelves = const [],
   }) : order = List.unmodifiable(order.toSet()),
        hidden = Set.unmodifiable(hidden),
        shown = Set.unmodifiable(shown),
        pins = List.unmodifiable(pins),
        studioOrder = List.unmodifiable(studioOrder.toSet()),
        hiddenStudios = Set.unmodifiable(hiddenStudios),
-       hiddenProgress = Set.unmodifiable(hiddenProgress);
+       hiddenProgress = Set.unmodifiable(hiddenProgress),
+       hiddenUpcoming = Map.unmodifiable(hiddenUpcoming),
+       hiddenUpcomingAliases = Map.unmodifiable({
+         for (final entry in hiddenUpcomingAliases.entries) entry.key: List<String>.unmodifiable(entry.value),
+       }),
+       mdblistShelves = List.unmodifiable(mdblistShelves);
 
   final List<String> order;
   final Set<String> hidden;
   final Set<String> shown;
   final List<MediaItem> pins;
   final bool splitContinueWatching;
+  final TvLibraryLayout tvLibraryLayout;
   final HomeSpotlightSource spotlightSource;
   final bool upcomingEpisodesEnabled;
+  final bool tonightEnabled;
   final UpcomingEpisodesSource upcomingEpisodesSource;
   final List<String> studioOrder;
   final Set<String> hiddenStudios;
   final Set<String> hiddenProgress;
+  final Map<String, String> hiddenUpcoming;
+  final Map<String, List<String>> hiddenUpcomingAliases;
+
+  Set<String> get hiddenUpcomingKeys => {
+    ...hiddenUpcoming.keys,
+    for (final key in hiddenUpcoming.keys) ...?hiddenUpcomingAliases[key],
+  };
+
+  List<MediaItem> visibleUpcoming(List<MediaItem> sorted, {Set<String> pendingHides = const {}}) {
+    final selected = <String>{};
+    final releases = <(String, String?, String), List<int>>{};
+    final visible = <MediaItem>[];
+    for (final item in sorted) {
+      final key = item.raw?['upcomingShowKey'];
+      if (key is! String || hiddenUpcoming.containsKey(key) || pendingHides.contains(key)) continue;
+      // A double release can arrive under conflicting provider keys. Collapse only
+      // identical displayed batches, without changing either series' library identity.
+      final batch = item.raw?['upcomingEpisodes'] as List<ScheduledEpisode>?;
+      final title = batch != null && batch.length > 1 ? foldTitle(item.displayTitle) : '';
+      final episodes = batch == null
+          ? '${item.parentIndex}:${item.index}'
+          : (batch.map((episode) => episode.key).toList()..sort()).join(',');
+      final release = (title.isEmpty ? key : 'batch:$title', item.originallyAvailableAt, episodes);
+      final matches = releases.putIfAbsent(release, () => []);
+      final show = item.raw?['upcomingShow'];
+      final index = matches.where((i) {
+        final previous = visible[i].raw?['upcomingShow'];
+        return show is! MediaItem || previous is! MediaItem || show.year == null ||
+            previous.year == null || show.year == previous.year;
+      }).firstOrNull;
+      if (index != null) {
+        final first = visible[index];
+        if (first.raw?['upcomingShowKey'] == key) continue;
+        final aliases = {
+          ...?first.raw?['upcomingIdentityKeys'] as List<String>?,
+          ...?item.raw?['upcomingIdentityKeys'] as List<String>?,
+          key,
+        };
+        visible[index] = first.copyWith(raw: {...?first.raw, 'upcomingIdentityKeys': aliases.toList()});
+        continue;
+      }
+      if (selected.length >= 32 && !selected.contains(key)) continue;
+      selected.add(key);
+      matches.add(visible.length);
+      visible.add(item);
+    }
+    return visible;
+  }
+  final List<MdblistShelf> mdblistShelves;
 
   HomeLayout copyWith({
     Iterable<String>? order,
@@ -120,29 +187,40 @@ class HomeLayout {
     Iterable<String>? shown,
     Iterable<MediaItem>? pins,
     bool? splitContinueWatching,
+    TvLibraryLayout? tvLibraryLayout,
     HomeSpotlightSource? spotlightSource,
     bool? upcomingEpisodesEnabled,
+    bool? tonightEnabled,
     UpcomingEpisodesSource? upcomingEpisodesSource,
     Iterable<String>? studioOrder,
     Iterable<String>? hiddenStudios,
     Iterable<String>? hiddenProgress,
+    Map<String, String>? hiddenUpcoming,
+    Map<String, List<String>>? hiddenUpcomingAliases,
+    Iterable<MdblistShelf>? mdblistShelves,
   }) => HomeLayout(
     order: order ?? this.order,
     hidden: hidden ?? this.hidden,
     shown: shown ?? this.shown,
     pins: pins ?? this.pins,
     splitContinueWatching: splitContinueWatching ?? this.splitContinueWatching,
+    tvLibraryLayout: tvLibraryLayout ?? this.tvLibraryLayout,
     spotlightSource: spotlightSource ?? this.spotlightSource,
     upcomingEpisodesEnabled: upcomingEpisodesEnabled ?? this.upcomingEpisodesEnabled,
+    tonightEnabled: tonightEnabled ?? this.tonightEnabled,
     upcomingEpisodesSource: upcomingEpisodesSource ?? this.upcomingEpisodesSource,
     studioOrder: studioOrder ?? this.studioOrder,
     hiddenStudios: hiddenStudios ?? this.hiddenStudios,
     hiddenProgress: hiddenProgress ?? this.hiddenProgress,
+    hiddenUpcoming: hiddenUpcoming ?? this.hiddenUpcoming,
+    hiddenUpcomingAliases: hiddenUpcomingAliases ?? this.hiddenUpcomingAliases,
+    mdblistShelves: mdblistShelves ?? this.mdblistShelves,
   );
 
   bool isHidden(MediaHub hub) =>
       hidden.contains(homeRowKey(hub)) ||
-      ((hub.id.startsWith('home.catalog:') || isSeasonalHomeRow(hub)) && !shown.contains(homeRowKey(hub)));
+      ((hub.id.startsWith('home.catalog:') || (!hub.id.startsWith('home.mdblist:') && isSeasonalHomeRow(hub))) &&
+          !shown.contains(homeRowKey(hub)));
 
   bool isProgressHidden(MediaItem item) => hiddenProgress.contains(item.globalKey) ||
       (item.seriesGlobalKey != null && hiddenProgress.contains(item.seriesGlobalKey));
@@ -179,10 +257,15 @@ class HomeLayout {
     'splitContinueWatching': splitContinueWatching,
     'spotlightSource': spotlightSource.name,
     'upcomingEpisodesEnabled': upcomingEpisodesEnabled,
+    if (!tonightEnabled) 'tonightEnabled': false,
     'upcomingEpisodesSource': upcomingEpisodesSource.name,
     'studioOrder': studioOrder,
     'hiddenStudios': hiddenStudios.toList(),
     'hiddenProgress': hiddenProgress.toList(),
+    if (tvLibraryLayout != TvLibraryLayout.quickMenu) 'tvLibraryLayout': tvLibraryLayout.name,
+    if (hiddenUpcoming.isNotEmpty) 'hiddenUpcoming': hiddenUpcoming,
+    if (hiddenUpcomingAliases.isNotEmpty) 'hiddenUpcomingAliases': hiddenUpcomingAliases,
+    if (mdblistShelves.isNotEmpty) 'mdblistShelves': [for (final shelf in mdblistShelves) shelf.toJson()],
     // Only display/navigation metadata; never retain raw server responses.
     'pins': [for (final pin in pins) _pinSnapshot(pin).toJson()],
   };
@@ -192,6 +275,12 @@ class HomeLayout {
         value is List ? value.whereType<String>().where((s) => s.isNotEmpty) : [];
     final pins = <MediaItem>[];
     final seen = <String>{};
+    final shelves = <String, MdblistShelf>{};
+    if (json['mdblistShelves'] case final List entries) {
+      for (final entry in entries) {
+        if (MdblistShelf.fromJson(entry) case final shelf?) shelves[shelf.id] = shelf;
+      }
+    }
     if (json['pins'] case final List entries) {
       for (final entry in entries) {
         if (entry is! Map<String, dynamic>) continue;
@@ -214,10 +303,12 @@ class HomeLayout {
       shown: strings(json['shown']),
       pins: pins,
       splitContinueWatching: json['splitContinueWatching'] == true,
+      tvLibraryLayout: TvLibraryLayout.values.asNameMap()[json['tvLibraryLayout']] ?? TvLibraryLayout.quickMenu,
       spotlightSource:
           HomeSpotlightSource.values.where((value) => value.name == json['spotlightSource']).firstOrNull ??
           HomeSpotlightSource.trending,
       upcomingEpisodesEnabled: json['upcomingEpisodesEnabled'] == true,
+      tonightEnabled: json['tonightEnabled'] != false,
       // Retire the old unbounded-looking choice without disabling the row for
       // people who already selected it.
       upcomingEpisodesSource: json['upcomingEpisodesSource'] == 'allShows' ? UpcomingEpisodesSource.both : UpcomingEpisodesSource.values
@@ -226,6 +317,17 @@ class HomeLayout {
       studioOrder: strings(json['studioOrder']),
       hiddenStudios: strings(json['hiddenStudios']),
       hiddenProgress: strings(json['hiddenProgress']),
+      hiddenUpcoming: {
+        if (json['hiddenUpcoming'] case final Map entries)
+          for (final entry in entries.entries)
+            if (entry.key is String && entry.value is String) entry.key as String: entry.value as String,
+      },
+      hiddenUpcomingAliases: {
+        if (json['hiddenUpcomingAliases'] case final Map entries)
+          for (final entry in entries.entries)
+            if (entry.key is String) entry.key as String: strings(entry.value).toList(),
+      },
+      mdblistShelves: shelves.values,
     );
   }
 

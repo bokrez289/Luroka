@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../focus/focusable_text_field.dart';
 import '../focus/input_mode_tracker.dart';
+import '../focus/key_event_utils.dart';
 import '../i18n/strings.g.dart';
 import '../mixins/controller_disposer_mixin.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/dialog_action_button.dart';
 import '../widgets/focusable_list_tile.dart';
 import '../widgets/scroll_ink_boundary.dart';
+import '../widgets/tv_surface.dart';
+import '../widgets/video_controls/sheets/tv_player_drawer.dart';
+import 'platform_detector.dart';
 import 'focus_utils.dart';
 
 const _buttonPadding = EdgeInsets.symmetric(horizontal: 18, vertical: 14);
@@ -25,13 +29,33 @@ Future<T?> showScopedDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
+  TvSurfaceLayout? tvLayout,
 }) {
   assert(debugCheckHasMaterialLocalizations(context));
   final navigator = Navigator.of(context);
   final owner = ModalRoute.of(context);
+  final layout = PlatformDetector.isTV() ? tvLayout : null;
   final route = DialogRoute<T>(
     context: context,
-    builder: builder,
+    builder: layout == null
+        ? builder
+        : (context) => Align(
+            alignment: layout.alignment(context),
+            child: ConstrainedBox(
+              constraints: layout.constraints(context),
+              child: TvSurfaceStyle(
+                layout: layout,
+                child: Builder(
+                  builder: (context) => Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+                    child: builder(context),
+                  ),
+                ),
+              ),
+            ),
+          ),
     themes: InheritedTheme.capture(from: context, to: navigator.context),
     barrierColor: DialogTheme.of(context).barrierColor ?? Theme.of(context).dialogTheme.barrierColor ?? Colors.black54,
     barrierDismissible: barrierDismissible,
@@ -559,16 +583,20 @@ Future<T?> showOptionPickerDialog<T>(
   required List<({IconData? icon, String label, T value})> options,
   Future<T?> Function(T value)? onBeforeClose,
   OptionPickerToggle? toggle,
+  TvSurfaceLayout? tvLayout,
 }) {
-  final focusFirstItem = InputModeTracker.isKeyboardMode(context, listen: false);
+  final sidePanel = tvLayout == TvSurfaceLayout.side && PlatformDetector.isTV();
+  final focusFirstItem = sidePanel || InputModeTracker.isKeyboardMode(context, listen: false);
   return showScopedDialog<T>(
     context: context,
+    tvLayout: tvLayout,
     builder: (context) => _OptionPickerDialog<T>(
       title: title,
       options: options,
       focusFirstItem: focusFirstItem,
       onBeforeClose: onBeforeClose,
       toggle: toggle,
+      tvSidePanel: sidePanel,
     ),
   );
 }
@@ -579,6 +607,7 @@ class _OptionPickerDialog<T> extends StatefulWidget {
   final bool focusFirstItem;
   final Future<T?> Function(T value)? onBeforeClose;
   final OptionPickerToggle? toggle;
+  final bool tvSidePanel;
 
   const _OptionPickerDialog({
     required this.title,
@@ -586,6 +615,7 @@ class _OptionPickerDialog<T> extends StatefulWidget {
     this.focusFirstItem = false,
     this.onBeforeClose,
     this.toggle,
+    this.tvSidePanel = false,
   });
 
   @override
@@ -623,69 +653,77 @@ class _OptionPickerDialogState<T> extends State<_OptionPickerDialog<T>> {
       toggle?.onChanged(value);
     }
 
+    final choices = ScrollInkBoundary(
+      child: Column(
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
+        children: [
+          if (toggle != null)
+            MergeSemantics(
+              child: FocusableListTile(
+                title: Row(
+                  children: [
+                    if (toggle.icon != null) ...[
+                      AppIcon(toggle.icon!, fill: 1, size: 24),
+                      const SizedBox(width: rowHorizontalTitleGap),
+                    ],
+                    Expanded(
+                      child: Text(
+                        toggle.label,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: rowHorizontalTitleGap),
+                    ExcludeFocus(
+                      child: Switch(value: _toggleValue, onChanged: updateToggle),
+                    ),
+                  ],
+                ),
+                contentPadding: rowPadding,
+                onTap: () => updateToggle(!_toggleValue),
+              ),
+            ),
+          ...List.generate(widget.options.length, (index) {
+            final option = widget.options[index];
+            final icon = option.icon;
+            return FocusableListTile(
+              focusNode: index == 0 && widget.focusFirstItem ? _initialFocusNode : null,
+              leading: icon != null ? AppIcon(icon, fill: 1, size: 24) : null,
+              title: Text(option.label, style: Theme.of(context).textTheme.bodyLarge),
+              contentPadding: rowPadding,
+              horizontalTitleGap: rowHorizontalTitleGap,
+              minLeadingWidth: rowMinLeadingWidth,
+              onTap: () async {
+                if (widget.onBeforeClose != null) {
+                  final result = await widget.onBeforeClose!(option.value);
+                  if (context.mounted) Navigator.pop(context, result);
+                } else {
+                  Navigator.pop(context, option.value);
+                }
+              },
+            );
+          }),
+        ],
+      ),
+    );
+    if (widget.tvSidePanel) {
+      return Material(
+        color: Theme.of(context).colorScheme.surface,
+        child: TvPlayerDrawer(
+          title: widget.title,
+          onBack: () => Navigator.pop(context),
+          child: SingleChildScrollView(child: choices),
+        ),
+      );
+    }
     return SimpleDialog(
       title: Text(widget.title),
       insetPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
       constraints: const BoxConstraints(minWidth: 304),
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
-      children: [
-        // SimpleDialog owns the scroll view, so the ink boundary goes inside it.
-        ScrollInkBoundary(
-          child: Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .stretch,
-            children: [
-              if (toggle != null)
-                MergeSemantics(
-                  child: FocusableListTile(
-                    title: Row(
-                      children: [
-                        if (toggle.icon != null) ...[
-                          AppIcon(toggle.icon!, fill: 1, size: 24),
-                          const SizedBox(width: rowHorizontalTitleGap),
-                        ],
-                        Expanded(
-                          child: Text(
-                            toggle.label,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: rowHorizontalTitleGap),
-                        ExcludeFocus(
-                          child: Switch(value: _toggleValue, onChanged: updateToggle),
-                        ),
-                      ],
-                    ),
-                    contentPadding: rowPadding,
-                    onTap: () => updateToggle(!_toggleValue),
-                  ),
-                ),
-              ...List.generate(widget.options.length, (index) {
-                final option = widget.options[index];
-                final icon = option.icon;
-                return FocusableListTile(
-                  focusNode: index == 0 && widget.focusFirstItem ? _initialFocusNode : null,
-                  leading: icon != null ? AppIcon(icon, fill: 1, size: 24) : null,
-                  title: Text(option.label, style: Theme.of(context).textTheme.bodyLarge),
-                  contentPadding: rowPadding,
-                  horizontalTitleGap: rowHorizontalTitleGap,
-                  minLeadingWidth: rowMinLeadingWidth,
-                  onTap: () async {
-                    if (widget.onBeforeClose != null) {
-                      final result = await widget.onBeforeClose!(option.value);
-                      if (context.mounted) Navigator.pop(context, result);
-                    } else {
-                      Navigator.pop(context, option.value);
-                    }
-                  },
-                );
-              }),
-            ],
-          ),
-        ),
-      ],
+      children: [choices],
     );
   }
 }

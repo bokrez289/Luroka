@@ -7,6 +7,7 @@ import '../media/media_server_client.dart';
 import '../utils/content_utils.dart';
 import '../utils/formatters.dart';
 import '../utils/media_image_helper.dart';
+import '../utils/platform_detector.dart';
 import 'media_rating_badge.dart';
 import 'optimized_media_image.dart';
 
@@ -16,7 +17,7 @@ class LurokaMobileTitleHeader extends StatelessWidget {
     super.key,
     required this.item,
     required this.client,
-    required this.actions,
+    this.actions,
     required this.ratings,
     this.offlinePoster,
     this.offlineBackdrop,
@@ -24,7 +25,7 @@ class LurokaMobileTitleHeader extends StatelessWidget {
   });
   final MediaItem item;
   final MediaServerClient? client;
-  final Widget actions;
+  final Widget? actions;
   final List<MediaRatingSource> ratings;
   final Widget? offlinePoster, offlineBackdrop;
   final bool hideSpoilers;
@@ -44,8 +45,11 @@ class LurokaMobileTitleHeader extends StatelessWidget {
       if (item.genres?.isNotEmpty == true) item.genres!.first,
     ];
     final size = MediaQuery.sizeOf(context);
+    final tablet = PlatformDetector.isTablet(context);
+    final inset = tablet ? (size.width * .055).clamp(28.0, 64.0) : 22.0;
     final factor = (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 2.0);
-    final height = (size.width * 0.9).clamp(260.0, 430.0) + (factor - 1) * 110;
+    final heroHeight = tablet ? (size.height * .48).clamp(280.0, 500.0) : (size.width * .9).clamp(260.0, 430.0);
+    final height = heroHeight + (factor - 1) * 110;
     return Column(
       key: const ValueKey('luroka_mobile_title_header'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,8 +96,8 @@ class LurokaMobileTitleHeader extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: 22,
-                right: 22,
+                left: inset,
+                right: inset,
                 bottom: 18,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +109,7 @@ class LurokaMobileTitleHeader extends StatelessWidget {
                         logoPath: item.clearLogoPath,
                         width: 270,
                         height: 82,
-                        fallbackWidth: size.width - 44,
+                        fallbackWidth: size.width - inset * 2,
                         alignment: Alignment.centerLeft,
                         fallbackBuilder: (_) => Text(
                           title,
@@ -164,7 +168,15 @@ class LurokaMobileTitleHeader extends StatelessWidget {
             ],
           ),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), child: actions),
+        if (actions case final actions?)
+          SafeArea(
+            top: false,
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(tablet ? inset : 20, tablet ? 4 : 16, tablet ? inset : 20, 20),
+              child: actions,
+            ),
+          ),
       ],
     );
   }

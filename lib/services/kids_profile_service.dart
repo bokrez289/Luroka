@@ -5,11 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../media/media_hub.dart';
 import '../media/media_item.dart';
+import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
 import '../media/media_library.dart';
 import '../profiles/profile.dart';
 import '../models/kids_avatar.dart';
 import '../models/kids_atmosphere.dart';
+import '../models/catalog/catalog_item.dart';
+import '../media/mdblist_shelf.dart';
+import '../utils/global_key_utils.dart';
 import 'base_shared_preferences_service.dart';
 
 /// Device-local parental controls. Connections and server watch state remain
@@ -64,18 +68,150 @@ class KidsProfileService extends ChangeNotifier {
   bool themeFor(String id) => ((_children[id] as Map?)?['theme'] as bool?) ?? true;
   bool get useKidsTheme => isActiveKids && themeFor(_activeId!);
   bool get isOlderKids => isActiveKids && ageFor(_activeId!) >= 12;
+
+  List<String> favoriteKeys(String id) => _shelfKeys(id, 'favorites');
+  List<String> replayKeys(String id) => _shelfKeys(id, 'replays');
+
+  bool approvedOnlyFor(String id) {
+    final value = (_children[id] as Map?)?['approvedOnly'];
+    return value != null && value != false;
+  }
+
+  Map<String, String> approvedTitlesFor(String id) {
+    final value = (_children[id] as Map?)?['approvedTitles'];
+    return value is Map
+        ? Map.unmodifiable({
+            for (final entry in value.entries)
+              if (entry.key is String && entry.value is String) (entry.key as String): entry.value as String,
+          })
+        : const {};
+  }
+
+  Future<void> setTitleApproval(String child, String parent, String key, {String? title}) async {
+    if (_activeId != parent || isActiveKids || !isKids(child) || parentFor(child) != parent) return;
+    final titles = {...approvedTitlesFor(child)};
+    if (title == null) {
+      if (titles.remove(key) == null) return;
+    } else {
+      final ids = parseGlobalKey(key);
+      if (ids == null ||
+          ids.ratingKey.isEmpty ||
+          key.length > 512 ||
+          title.trim().isEmpty ||
+          title.length > 512 ||
+          (titles.length >= 1000 && !titles.containsKey(key))) {
+        throw ArgumentError('Invalid Kids title approval');
+      }
+      if (titles[key] == title) return;
+      titles[key] = title;
+    }
+    await _setChildShelf(child, 'approvedTitles', titles);
+  }
+
+  List<String> _shelfKeys(String id, String field) {
+    final value = (_children[id] as Map?)?[field];
+    return value is List ? List.unmodifiable(value.whereType<String>()) : const [];
+  }
+
+  bool isFavorite(MediaItem item) => isActiveKids && favoriteKeys(_activeId!).contains(item.globalKey);
+
+  Future<void> toggleFavorite(MediaItem item, String owner) async {
+    if (_activeId != owner || !isActiveKids || item.serverId == null || !(item.isMovie || item.isShow) || !allows(item)) {
+      return;
+    }
+    final keys = favoriteKeys(owner);
+    await _setChildShelf(
+      owner,
+      'favorites',
+      keys.contains(item.globalKey) ? keys.where((key) => key != item.globalKey).toList() : [item.globalKey, ...keys],
+    );
+  }
+
+  Future<void> recordCompleted(MediaItem item, String owner) async {
+    if (_activeId != owner ||
+        !isActiveKids ||
+        item.serverId == null ||
+        !(item.isMovie || item.isEpisode) ||
+        !allows(item)) {
+      return;
+    }
+    final keys = replayKeys(owner);
+    if (keys.firstOrNull == item.globalKey) return;
+    await _setChildShelf(owner, 'replays', [item.globalKey, ...keys.where((key) => key != item.globalKey).take(399)]);
+  }
+
+  Iterable<String> childrenOf(String parent) => _children.keys.where((id) => parentFor(id) == parent);
+
+  ({MdblistShelf shelf, List<CatalogItem> items, int updatedAt})? mdblistFor(String id) {
+    final record = (_children[id] as Map?)?['mdblist'];
+    if (record is! Map) return null;
+    final shelf = MdblistShelf.fromJson(record['shelf']);
+    final items = record['items'];
+    final updatedAt = record['updatedAt'];
+    if (shelf == null || items is! List || updatedAt is! int) return null;
+    try {
+      return (
+        shelf: shelf,
+        items: [
+          for (final item in items.take(100).whereType<Map>()) CatalogItem.fromJson(Map<String, Object?>.from(item)),
+        ],
+        updatedAt: updatedAt,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> setMdblistShelf(String child, String parent, MdblistShelf? shelf, List<CatalogItem> items) async {
+    if (_activeId != parent || isActiveKids || !isKids(child) || parentFor(child) != parent) return;
+    await _setChildShelf(
+      child,
+      'mdblist',
+      shelf == null
+          ? null
+          : {
+              'shelf': MdblistShelf(shelf.id, shelf.name, home: true).toJson(),
+              'items': [
+                for (final item in items.take(100))
+                  {
+                    'source': item.source.name,
+                    'kind': item.kind.id,
+                    'title': item.title,
+                    if (item.year != null) 'year': item.year,
+                    'ids': item.ids.toJson(),
+                  },
+              ],
+              'updatedAt': DateTime.now().millisecondsSinceEpoch,
+            },
+    );
+  }
+
+  Future<void> _setChildShelf(String id, String field, Object? value) async {
+    final child = Map<String, dynamic>.from(_children[id] as Map);
+    if (value == null) {
+      child.remove(field);
+    } else {
+      child[field] = value;
+    }
+    _data['children'] = {..._children, id: child};
+    await _save();
+  }
+
   bool quietSceneryFor(String id) => ((_children[id] as Map?)?['quietScenery'] as bool?) ?? ageFor(id) >= 12;
-  KidsAtmosphere atmosphereFor(String id) =>
-      KidsAtmosphere.fromId((_children[id] as Map?)?['atmosphere'] as String?);
+  KidsAtmosphere atmosphereFor(String id) => KidsAtmosphere.fromId((_children[id] as Map?)?['atmosphere'] as String?);
 
   /// Children may change only their own cosmetic appearance, never policy.
   Future<void> setActiveAtmosphere(KidsAtmosphere value) async {
     final id = _activeId;
     if (id == null || !isKids(id)) throw StateError('An active kids profile is required');
     final child = Map<String, dynamic>.from(_children[id] as Map);
-    _data['children'] = {..._children, id: {...child, 'atmosphere': value.name}};
+    _data['children'] = {
+      ..._children,
+      id: {...child, 'atmosphere': value.name},
+    };
     await _save();
   }
+
   Set<String>? librariesFor(String id) => ((_children[id] as Map?)?['libraries'] as List?)?.cast<String>().toSet();
   bool animationOnlyFor(String id) => ((_children[id] as Map?)?['animationOnly'] as bool?) ?? false;
   bool allowUnratedFor(String id) => ((_children[id] as Map?)?['allowUnrated'] as bool?) ?? false;
@@ -217,11 +353,16 @@ class KidsProfileService extends ChangeNotifier {
     bool? restrictLibraries,
     bool? animationOnly,
     bool? allowUnrated,
+    bool? approvedOnly,
+    Map<String, String>? approvedTitles,
     bool updateTimeLimits = false,
     int? dailyWatchMinutes,
     int? bedtimeStart,
     int? bedtimeEnd,
   }) async {
+    if ((approvedOnly != null || approvedTitles != null) && (isActiveKids || _activeId != parentId)) {
+      throw StateError('The linked parent must manage title approvals');
+    }
     if (!hasParentPin && !parentPinOptedOut) throw StateError('Choose a parent PIN setting first');
     if (isKids(parentId) || id == parentId) throw ArgumentError('An adult parent is required');
     if (!const [0, 7, 12, 16].contains(maxAge)) throw ArgumentError('Unsupported age group');
@@ -235,20 +376,27 @@ class KidsProfileService extends ChangeNotifier {
     }
     _data['children'] = {
       ..._children,
-      id: {
-        'parentId': parentId,
-        'maxAge': maxAge,
-        'theme': theme,
-        'quietScenery': quietScenery ?? (_children.containsKey(id) ? quietSceneryFor(id) : maxAge >= 12),
-        'atmosphere': (atmosphere ?? atmosphereFor(id)).name,
-        'avatar': (avatar ?? avatarFor(id)).name,
-        'libraries': restrictLibraries == false ? null : allowedLibraries?.toList() ?? librariesFor(id)?.toList(),
-        'animationOnly': animationOnly ?? animationOnlyFor(id),
-        'allowUnrated': allowUnrated ?? allowUnratedFor(id),
-        'dailyWatchMinutes': updateTimeLimits ? dailyWatchMinutes : dailyWatchMinutesFor(id),
-        'bedtimeStart': updateTimeLimits ? bedtimeStart : bedtimeStartFor(id),
-        'bedtimeEnd': updateTimeLimits ? bedtimeEnd : bedtimeEndFor(id),
-      },
+      id:
+          {
+            ...?(_children[id] as Map?)?.cast<String, dynamic>(),
+            'parentId': parentId,
+            'maxAge': maxAge,
+            'theme': theme,
+            'quietScenery': quietScenery ?? (_children.containsKey(id) ? quietSceneryFor(id) : maxAge >= 12),
+            'atmosphere': (atmosphere ?? atmosphereFor(id)).name,
+            'avatar': (avatar ?? avatarFor(id)).name,
+            'libraries': restrictLibraries == false ? null : allowedLibraries?.toList() ?? librariesFor(id)?.toList(),
+            'animationOnly': animationOnly ?? animationOnlyFor(id),
+            'allowUnrated': allowUnrated ?? allowUnratedFor(id),
+            'approvedOnly': approvedOnly ?? approvedOnlyFor(id),
+            'approvedTitles': ?approvedTitles,
+            'dailyWatchMinutes': updateTimeLimits ? dailyWatchMinutes : dailyWatchMinutesFor(id),
+            'bedtimeStart': updateTimeLimits ? bedtimeStart : bedtimeStartFor(id),
+            'bedtimeEnd': updateTimeLimits ? bedtimeEnd : bedtimeEndFor(id),
+          }..removeWhere(
+            (key, _) =>
+                (key == 'mdblist' || (key == 'approvedTitles' && approvedTitles == null)) && parentFor(id) != parentId,
+          ),
     };
     _approvedParents.clear();
     _itemContext.clear();
@@ -363,6 +511,21 @@ class KidsProfileService extends ChangeNotifier {
       return false;
     }
     if (!const [MediaKind.movie, MediaKind.show, MediaKind.season, MediaKind.episode].contains(item.kind)) return false;
+    if (approvedOnlyFor(_activeId!)) {
+      final id = switch (item.kind) {
+        MediaKind.episode => item.grandparentId,
+        MediaKind.season => item.grandparentId ?? item.parentId,
+        _ => item.id,
+      };
+      final titles = (_children[_activeId] as Map?)?['approvedTitles'];
+      if (item.serverId == null ||
+          id == null ||
+          id.isEmpty ||
+          titles is! Map ||
+          titles['${item.serverId}:$id'] is! String) {
+        return false;
+      }
+    }
     final maximum = ageFor(_activeId!);
     final knownRatings = [
       _itemContext[item.globalKey]?.rating,

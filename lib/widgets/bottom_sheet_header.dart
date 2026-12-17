@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../i18n/strings.g.dart';
 
 import 'overlay_sheet.dart';
+import 'tv_surface.dart';
 
 /// A reusable header widget for bottom sheets
 /// Provides consistent styling with title, optional leading widget, optional action, and close button
@@ -83,10 +84,12 @@ class BottomSheetHeader extends StatelessWidget {
       resolvedLeading = AppIcon(icon!, fill: 1, color: iconColor);
     }
 
-    final effectiveTitleStyle = titleStyle ?? TextStyle(fontSize: 18, fontWeight: .bold, color: titleColor);
+    final tvSurface = TvSurfaceStyle.layoutOf(context) != null;
+    final effectiveTitleStyle =
+        titleStyle ?? TextStyle(fontSize: tvSurface ? 22 : 18, fontWeight: .bold, color: titleColor);
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: tvSurface ? 10 : 8),
       decoration: showBorder
           ? BoxDecoration(
               border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),

@@ -3,6 +3,35 @@ import 'package:duration/locale.dart';
 import 'package:intl/intl.dart';
 import '../i18n/app_locale_utils.dart';
 import '../i18n/strings.g.dart';
+import '../media/media_item.dart';
+import '../media/show_episode_state.dart';
+
+String? tvPreviewEpisodeTitle(MediaItem item, String heading) {
+  final title = item.title?.trim();
+  final normalizedHeading = heading.trim().toLowerCase();
+  if (title == null || title.isEmpty || title.toLowerCase() == normalizedHeading) return null;
+  final season = item.parentIndex;
+  final episode = item.index;
+  if (season != null && episode != null) {
+    final normalized = title.toLowerCase();
+    final suffix = normalized.startsWith(normalizedHeading)
+        ? normalized.substring(normalizedHeading.length).replaceFirst(RegExp(r'^[\s:·–—-]+'), '')
+        : normalized;
+    final code = RegExp(r'^s(\d+)\s*e(\d+)$').firstMatch(suffix);
+    if (suffix == 'episode #$season.$episode' ||
+        suffix == t.showSchedule.episode(number: episode).toLowerCase() ||
+        (code != null && int.tryParse(code[1]!) == season && int.tryParse(code[2]!) == episode)) {
+      return null;
+    }
+  }
+  return title;
+}
+
+String tvEpisodeCaption(MediaItem item, String heading, {required bool masked}) => [
+  if (item.parentIndex case final season?) t.common.seasonNumber(number: season),
+  if (item.index case final number?) t.showSchedule.episode(number: number),
+  if (!masked) ?tvPreviewEpisodeTitle(item, heading),
+].join('  ·  ');
 
 /// Formats a number with a minimum number of digits using leading zeros.
 ///
@@ -169,6 +198,20 @@ String toBulletedString(List<String> parts) {
 String? formatSeasonEpisodeLabel(int? season, int? episode) {
   if (season == null || episode == null) return null;
   return 'S$season E$episode';
+}
+
+List<ScheduledEpisode> upcomingEpisodeBatch(MediaItem item) =>
+    item.raw?['upcomingEpisodes'] as List<ScheduledEpisode>? ?? const [];
+
+String? formatUpcomingEpisodeLabel(MediaItem item) {
+  final batch = upcomingEpisodeBatch(item);
+  if (batch.length < 2) return formatSeasonEpisodeLabel(item.parentIndex, item.index);
+  final season = batch.first.season;
+  final numbers = batch.map((episode) => episode.number).toList()..sort();
+  if (batch.every((episode) => episode.season == season) && numbers.last - numbers.first == numbers.length - 1) {
+    return 'S$season E${numbers.first}–E${numbers.last}';
+  }
+  return t.explore.episodeCount(n: batch.length);
 }
 
 String formatRating(double value) =>

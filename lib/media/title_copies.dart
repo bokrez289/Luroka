@@ -5,6 +5,16 @@ import 'media_item.dart';
 import 'media_kind.dart';
 import 'media_server_client.dart';
 
+ExternalIds libraryItemExternalIds(MediaItem item) {
+  final providerIds = item.raw?['ProviderIds'];
+  final guids = item.raw?['Guid'];
+  return (providerIds is Map
+          ? ExternalIds.fromJellyfinProviderIds(providerIds.cast<String, Object?>())
+          : const ExternalIds())
+      .fillFrom(guids is List ? ExternalIds.fromGuids(guids) : const ExternalIds())
+      .fillFrom(ExternalIds.fromLegacyPlexGuid(item.guid));
+}
+
 /// A movie or an episode to find in the user's libraries by catalogue
 /// identity, as another app describes it. An episode is found through its
 /// show (by the show's IDs, else its title) and its season and episode numbers.

@@ -4,6 +4,9 @@ import '../media/media_item.dart';
 import '../focus/card_focus_scope.dart';
 import '../i18n/strings.g.dart';
 import '../utils/platform_detector.dart';
+import '../utils/dialogs.dart';
+import 'tv_surface.dart';
+import 'video_controls/sheets/tv_player_drawer.dart';
 import '../focus/key_event_utils.dart';
 
 class DetailReviewCard extends StatelessWidget {
@@ -61,6 +64,8 @@ class DetailReviewCard extends StatelessWidget {
 Future<void> showDetailReview(BuildContext context, MediaItem item) async {
   final tv = PlatformDetector.isTV();
   final scroll = ScrollController();
+  final attribution =
+      '${item.raw?['reviewSource'] ?? ''}${item.raw?['reviewRating'] == null ? '' : ' · ${item.raw!['reviewRating']}/10'}';
   Widget content(BuildContext context) => SafeArea(
     child: Padding(
       padding: const EdgeInsets.all(24),
@@ -79,9 +84,7 @@ Future<void> showDetailReview(BuildContext context, MediaItem item) async {
               ),
             ],
           ),
-          Text(
-            '${item.raw?['reviewSource'] ?? ''}${item.raw?['reviewRating'] == null ? '' : ' · ${item.raw!['reviewRating']}/10'}',
-          ),
+          Text(attribution),
           if (item.raw?['reviewDate'] case final String date) Text(date, style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: 20),
           Flexible(
@@ -95,6 +98,7 @@ Future<void> showDetailReview(BuildContext context, MediaItem item) async {
     ),
   );
   Widget remoteReader(BuildContext context) => Focus(
+    autofocus: true,
     onKeyEvent: (_, event) {
       final back = handleBackKeyNavigation(context, event);
       if (back == KeyEventResult.handled) return back;
@@ -108,14 +112,35 @@ Future<void> showDetailReview(BuildContext context, MediaItem item) async {
       scroll.jumpTo((scroll.offset + direction * 100).clamp(0, scroll.position.maxScrollExtent));
       return KeyEventResult.handled;
     },
-    child: content(context),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(attribution, style: Theme.of(context).textTheme.titleSmall),
+          if (item.raw?['reviewDate'] case final String date) Text(date, style: Theme.of(context).textTheme.labelSmall),
+          const SizedBox(height: 16),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: scroll,
+              child: Text(item.summary ?? '', style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.65)),
+            ),
+          ),
+        ],
+      ),
+    ),
   );
   try {
     if (tv) {
-      await showDialog<void>(
+      await showScopedDialog<void>(
         context: context,
-        builder: (context) => Dialog(
-          child: SizedBox(width: 780, height: MediaQuery.sizeOf(context).height * .8, child: remoteReader(context)),
+        tvLayout: TvSurfaceLayout.detail,
+        builder: (context) => Material(
+          color: Theme.of(context).colorScheme.surface,
+          child: TvPlayerDrawer(
+            title: item.title ?? t.detailExtras.readReview,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 880), child: remoteReader(context)),
+          ),
         ),
       );
     } else {

@@ -33,6 +33,42 @@ void main() {
   });
   tearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
 
+  testWidgets('TV Home settings save the selected preview style', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.home),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final style = find.text(t.tvSettingsV2.homePreviewStyle);
+    await tester.ensureVisible(style);
+    await tester.tap(style);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(SettingsService.instance.read(SettingsService.cinematicTvHomePreview), isFalse);
+    expect(find.text(t.profileSetupGuide.spotlightClassic), findsOneWidget);
+    final spotlightStyle = find.text(t.homeLayout.tvSpotlightStyle);
+    await tester.ensureVisible(spotlightStyle);
+    await tester.tap(spotlightStyle);
+    await tester.pumpAndSettle();
+    expect(SettingsService.instance.read(SettingsService.tvLivingSpotlight), isTrue);
+    expect(find.text(t.homeLayout.livingSpotlight), findsOneWidget);
+    await SettingsService.instance.write(SettingsService.showHeroSection, false);
+    await tester.pumpAndSettle();
+    expect(spotlightStyle, findsNothing);
+    expect(find.text(t.homeLayout.landscapeCards), findsNWidgets(2));
+  });
+
   for (final width in [960.0, 1440.0]) {
     testWidgets('standalone TV settings can leave list scope for preview at $width', (tester) async {
       TvDetectionService.debugSetAppleTVOverride(true);
@@ -223,15 +259,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(t.tvSettingsV2.homePreview), findsOneWidget);
-      expect(find.text(t.tvSettingsV2.previewPlaceholder), findsOneWidget);
+      final spotlight = find.byKey(const ValueKey('live-home-spotlight'));
+      expect(spotlight, findsOneWidget);
       final preview = tester.widget<DecoratedBox>(find.byKey(const ValueKey('tv-mini-home-preview')));
       expect((preview.decoration as BoxDecoration).color, palette.bg);
       await SettingsService.instance.write(SettingsService.showHeroSection, false);
       await tester.pumpAndSettle();
-      expect(find.text(t.tvSettingsV2.previewPlaceholder), findsNothing);
+      expect(spotlight, findsNothing);
       await SettingsService.instance.write(SettingsService.showHeroSection, true);
       await tester.pumpAndSettle();
-      expect(find.text(t.tvSettingsV2.previewPlaceholder), findsOneWidget);
+      expect(spotlight, findsOneWidget);
       await SettingsService.instance.write(SettingsService.homeShelfItemCount, 48);
       await tester.pumpAndSettle();
       expect(find.text(t.tvSettingsV2.previewShelfCount(count: 48)), findsOneWidget);

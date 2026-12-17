@@ -30,11 +30,13 @@ class SettingsWorkbench extends StatefulWidget {
     this.quickActions = const [],
     this.initialSection,
     this.onSectionChanged,
+    this.useSettingsSurface = true,
   });
   final List<SettingsWorkbenchSection> sections;
   final List<Widget> quickActions;
   final String? initialSection;
   final ValueChanged<String?>? onSectionChanged;
+  final bool useSettingsSurface;
   @override
   State<SettingsWorkbench> createState() => SettingsWorkbenchState();
 }
@@ -88,58 +90,57 @@ class SettingsWorkbenchState extends State<SettingsWorkbench> {
   Widget build(BuildContext context) {
     final sections = _sections;
     final selectedIndex = sections.indexWhere((s) => s.id == _selected);
-    return SettingsSurface(
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: (_, event) {
-          if (_selected != null && event.logicalKey.isBackKey) return handleBackKeyAction(event, showRoot);
-          if (_selected != null && event.isActionable && event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-            showRoot();
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
-        },
-        child: IndexedStack(
-          index: selectedIndex + 1,
-          children: [
+    final workbench = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (_selected != null && event.logicalKey.isBackKey) return handleBackKeyAction(event, showRoot);
+        if (_selected != null && event.isActionable && event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+          showRoot();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: IndexedStack(
+        index: selectedIndex + 1,
+        children: [
+          ExcludeFocus(
+            excluding: selectedIndex >= 0,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                children: [
+                  ...widget.quickActions,
+                  if (widget.quickActions.isNotEmpty && sections.isNotEmpty)
+                    const Divider(height: 20, indent: 20, endIndent: 20),
+                  for (final section in sections)
+                    FocusableListTile(
+                      focusNode: _entry(section.id),
+                      leading: AppIcon(section.icon, size: 24),
+                      title: Text(section.title),
+                      subtitle: section.description.isEmpty ? null : Text(section.description),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _open(section.id),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          for (var index = 0; index < sections.length; index++)
             ExcludeFocus(
-              excluding: selectedIndex >= 0,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  children: [
-                    ...widget.quickActions,
-                    if (widget.quickActions.isNotEmpty && sections.isNotEmpty)
-                      const Divider(height: 20, indent: 20, endIndent: 20),
-                    for (final section in sections)
-                      FocusableListTile(
-                        focusNode: _entry(section.id),
-                        leading: AppIcon(section.icon, size: 24),
-                        title: Text(section.title),
-                        subtitle: section.description.isEmpty ? null : Text(section.description),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _open(section.id),
-                      ),
-                  ],
+              excluding: index != selectedIndex,
+              child: FocusScope(
+                node: _scope(sections[index].id),
+                child: SingleChildScrollView(
+                  key: PageStorageKey('player-settings-${sections[index].id}'),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections[index].children),
                 ),
               ),
             ),
-            for (var index = 0; index < sections.length; index++)
-              ExcludeFocus(
-                excluding: index != selectedIndex,
-                child: FocusScope(
-                  node: _scope(sections[index].id),
-                  child: SingleChildScrollView(
-                    key: PageStorageKey('player-settings-${sections[index].id}'),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections[index].children),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
+    return widget.useSettingsSurface ? SettingsSurface(child: workbench) : workbench;
   }
 }

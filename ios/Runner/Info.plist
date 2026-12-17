@@ -45,7 +45,12 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>This app needs to connect to your media servers on your local network.</string>
+	<string>Luroka uses your local network to connect to media servers and find Chromecast devices.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_googlecast._tcp</string>
+		<string>_CC1AD845._googlecast._tcp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Luroka uses the camera when you choose to scan a backup or TV setup QR code.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

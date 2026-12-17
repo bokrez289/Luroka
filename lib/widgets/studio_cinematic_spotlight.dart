@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tv_poster_title.dart';
 
 import '../focus/focusable_button.dart';
 import '../i18n/strings.g.dart';
@@ -7,6 +8,7 @@ import '../media/media_kind.dart';
 import '../media/media_server_client.dart';
 import '../utils/formatters.dart';
 import '../utils/media_image_helper.dart';
+import '../utils/platform_detector.dart';
 import 'cycling_media_backdrop.dart';
 import 'optimized_media_image.dart';
 import 'media_rating_badge.dart';
@@ -58,24 +60,31 @@ class StudioCinematicSpotlight extends StatelessWidget {
       builder: (context, bounds) {
         final short = collapsed || bounds.maxHeight < 130;
         final narrow = bounds.maxWidth < 600;
-        final title = Text(
-          item.displayTitle,
-          key: const ValueKey('studio_spotlight_title'),
-          maxLines: short || narrow ? 1 : 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontSize: short || narrow ? 23 : 32,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.8,
-            height: 1.08,
+        Widget previewTitle(Text title) => PlatformDetector.isTV()
+            ? ScrollingTitle(key: ValueKey(item.globalKey), title: title, repeat: true)
+            : title;
+        final title = previewTitle(
+          Text(
+            item.displayTitle,
+            key: const ValueKey('studio_spotlight_title'),
+            maxLines: short || narrow ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: short || narrow ? 23 : 32,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
+              height: 1.08,
+            ),
           ),
         );
-        final logoFallback = Text(
-          item.displayTitle,
-          key: const ValueKey('studio_spotlight_title'),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.05),
+        final logoFallback = previewTitle(
+          Text(
+            item.displayTitle,
+            key: const ValueKey('studio_spotlight_title'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.05),
+          ),
         );
         return ClipRect(
           child: Stack(
@@ -186,11 +195,11 @@ class StudioCinematicSpotlight extends StatelessWidget {
                         ],
                         if (!short && bounds.maxHeight >= 175) ...[
                           const SizedBox(height: 10),
-                          Text(
+                          TvSynopsis(
                             item.summary?.trim().isNotEmpty == true ? item.summary! : t.dashboard.synopsisUnavailable,
-                            key: const ValueKey('studio_visible_synopsis'),
+                            key: ValueKey(item.globalKey),
+                            textKey: const ValueKey('studio_visible_synopsis'),
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               height: 1.4,
                               color: colors.onSurface.withValues(alpha: 0.8),

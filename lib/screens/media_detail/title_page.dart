@@ -145,6 +145,8 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
         }
         final textWidth = math.min(bounds.maxWidth * 0.49, 700 * scale);
         final compact = bounds.maxHeight < 460 * scale;
+        final synopsisSpace = bounds.maxHeight / (scale * MediaQuery.textScalerOf(context).scale(1));
+        final synopsisLines = synopsisSpace >= 540 ? 6 : synopsisSpace >= 440 ? 5 : 4;
         Widget chip(String label) => Container(
           padding: EdgeInsets.symmetric(horizontal: 9 * scale, vertical: 4 * scale),
           decoration: BoxDecoration(
@@ -379,10 +381,10 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
                                       ],
                                       if (description?.isNotEmpty == true) ...[
                                         SizedBox(height: 10 * scale),
-                                        Text(
+                                        TvSynopsis(
                                           description!,
-                                          maxLines: 4,
-                                          overflow: TextOverflow.ellipsis,
+                                          key: ValueKey(_tvDetailFocusedEpisode.value?.globalKey ?? item.globalKey),
+                                          maxLines: synopsisLines,
                                           style: TextStyle(
                                             fontSize: 15 * scale,
                                             height: 1.4,
@@ -530,22 +532,23 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
 
         Future<void> fullInfo() async {
           final client = _getMediaClientForMetadata(context);
-          if (client == null) return;
-          try {
-            final info = await client.getFileInfo(target);
-            if (!_canUseDetail || !sheetContext.mounted || info == null) return;
-            await OverlaySheetController.of(sheetContext).show<void>(
-              builder: (_) => FileInfoBottomSheet(fileInfo: info, title: target.displayTitle),
-            );
-          } catch (_) {
-            if (context.mounted) showErrorDialog(context, t.messages.errorLoading(error: t.common.retry));
-          }
+          if (client == null || !_canUseDetail || !sheetContext.mounted) return;
+          await showTvFileInfo(sheetContext, client, target);
         }
 
         return ColoredBox(
+          key: const ValueKey('title_page_media_information'),
           color: Theme.of(context).scaffoldBackgroundColor,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: layout.inset, vertical: 16 * scale),
+            padding: EdgeInsets.fromLTRB(
+              layout.inset,
+              16 * scale,
+              layout.inset,
+              math.max(
+                16 * scale,
+                MediaQuery.sizeOf(context).height * SettingsService.instance.read(SettingsService.tvScreenMargin) / 100,
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -595,6 +598,7 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
                   disableScale: true,
                   onSelect: () => unawaited(fullInfo()),
                   onNavigateUp: () => _tvDetailRailKey.currentState?.requestFocus(),
+                  onNavigateDown: () {},
                   onBack: _popMediaDetailIfBackNotSuppressed,
                   child: TextButton.icon(
                     onPressed: fullInfo,
@@ -926,30 +930,15 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
     return SizedBox(
       height: _titleSectionHeadingHeight(hub, scale),
       child: Padding(
-        padding: EdgeInsets.only(bottom: hub.id == _tvDetailActorsHubId ? 24 * scale : 0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                _isTvDetailEpisodeHub(hub) ? t.libraries.groupings.episodes : hub.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 23 * scale, fontWeight: FontWeight.w600, letterSpacing: -0.5),
-              ),
-            ),
-            SizedBox(width: 12 * scale),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(5 * scale),
-              ),
-              child: Text(
-                '${hub.size}',
-                style: TextStyle(fontSize: 12 * scale, color: Theme.of(context).colorScheme.primary),
-              ),
-            ),
-          ],
+        padding: EdgeInsetsDirectional.only(end: 12 * scale, bottom: hub.id == _tvDetailActorsHubId ? 24 * scale : 0),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            _isTvDetailEpisodeHub(hub) ? t.libraries.groupings.episodes : hub.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 23 * scale, fontWeight: FontWeight.w600, letterSpacing: -0.5),
+          ),
         ),
       ),
     );
@@ -1047,10 +1036,10 @@ extension _TitlePagePresentation on _MediaDetailScreenState {
                               final lineHeight = MediaQuery.textScalerOf(context).scale(15 * scale) * 1.35;
                               final lines = (constraints.maxHeight / lineHeight).floor().clamp(0, 4);
                               if (lines == 0) return const SizedBox.shrink();
-                              return Text(
+                              return TvSynopsis(
                                 summary,
+                                key: ValueKey(episode.globalKey),
                                 maxLines: lines,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 15 * scale,
                                   height: 1.35,

@@ -1,4 +1,5 @@
 import '../media/media_item.dart';
+import '../media/media_kind.dart';
 import '../media/ids.dart';
 import '../media/watch_progress.dart';
 import 'app_logger.dart';
@@ -96,6 +97,7 @@ class WatchStateEvent with HierarchicalEventMixin {
   /// Identity of the overlay entry this event creates, for later promotion.
   /// Null for events nothing will ever settle.
   final WatchPatchId? patchId;
+  final MediaItem? episode;
 
   WatchStateEvent({
     required this.itemId,
@@ -108,6 +110,7 @@ class WatchStateEvent with HierarchicalEventMixin {
     this.librarySectionID,
     this.serverAcknowledged = false,
     this.patchId,
+    this.episode,
   }) : globalKey = buildGlobalKey(ServerId(serverId), itemId);
 
   /// `serverId:librarySectionID`, matching [MediaLibrary.globalKey]. Null when
@@ -164,6 +167,7 @@ class WatchStateNotifier extends BaseNotifier<WatchStateEvent> {
         librarySectionID: item.libraryId,
         serverAcknowledged: serverAcknowledged,
         patchId: id,
+        episode: item.kind == MediaKind.episode ? item : null,
       ),
     );
     return id;

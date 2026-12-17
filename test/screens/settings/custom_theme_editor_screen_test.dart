@@ -273,11 +273,11 @@ void main() {
     await _scrollTo(tester, find.text(t.themeEditor.startFrom));
     await tester.tap(find.text(t.themeEditor.startFrom));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(t.settings.emberTheme));
+    await tester.tap(find.text(t.settings.darkTheme));
     await tester.pumpAndSettle();
     await _scrollTo(tester, _slot(MonoPaletteSlot.bg));
-    final emberBg = '#${colorToArgbHex(MonoPalette.ember.bg).substring(3)}';
-    expect(find.descendant(of: _slot(MonoPaletteSlot.bg), matching: find.text(emberBg)), findsOneWidget);
+    final darkBg = '#${colorToArgbHex(MonoPalette.dark.bg).substring(3)}';
+    expect(find.descendant(of: _slot(MonoPaletteSlot.bg), matching: find.text(darkBg)), findsOneWidget);
 
     await tester.tap(_button('reset'));
     await tester.pumpAndSettle();
@@ -302,10 +302,10 @@ void main() {
     await _pumpEditor(tester, MonoPalette.dark);
     await _tapVisible(tester, _slot(MonoPaletteSlot.accent));
 
-    final emberAccent = find.byKey(ValueKey('custom_theme_swatch_${colorToArgbHex(MonoPalette.ember.accent)}'));
-    await _tapVisible(tester, emberAccent);
+    final accent = colorToArgbHex(MonoPalette.velvetHour.accent);
+    await _tapVisible(tester, find.byKey(ValueKey('custom_theme_swatch_$accent')));
 
-    final hex = '#${colorToArgbHex(MonoPalette.ember.accent).substring(3)}';
+    final hex = '#${accent.substring(3)}';
     expect(
       tester.widget<EditableText>(find.descendant(of: _hexField, matching: find.byType(EditableText))).controller.text,
       hex,

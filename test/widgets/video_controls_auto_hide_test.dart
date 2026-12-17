@@ -186,7 +186,7 @@ void main() {
     });
 
     testWidgets('pausing keeps the OSD up until the viewer dismisses it', (tester) async {
-      await SettingsService.instance.write(SettingsService.cinematicPauseScreen, false);
+      await SettingsService.instance.write(SettingsService.cinematicPauseScreen, PauseScreenMode.disabled);
       await pumpControls(tester);
 
       player.setPlaying(false);
@@ -205,17 +205,106 @@ void main() {
       await pumpControls(tester);
       player.setPlaying(false);
       await tester.pump();
-      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 4));
       expect(find.byType(CinematicPauseScreen), findsNothing);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(CinematicPauseScreen), findsOneWidget);
       expect(chrome.controlsVisible, isFalse);
+      expect(tester.widget<CinematicPauseScreen>(find.byType(CinematicPauseScreen)).minimal, isFalse);
+      await tester.pump(const Duration(seconds: 25));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(tester.widget<CinematicPauseScreen>(find.byType(CinematicPauseScreen)).minimal, isTrue);
       await press(tester, LogicalKeyboardKey.select);
+      await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(CinematicPauseScreen), findsNothing);
       expect(player.state.playing, isTrue, reason: 'one remote select resumes playback');
       await tester.pumpWidget(const SizedBox.shrink());
       chrome.cancelAutoHide();
+    });
+
+    for (final mode in [PauseScreenMode.minimal, PauseScreenMode.cinematic]) {
+      testWidgets('$mode stays fixed and the first arrow wakes controls without seeking', (tester) async {
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await SettingsService.instance.write(SettingsService.cinematicPauseScreen, mode);
+        await pumpControls(tester);
+        player.setPlaying(false);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 26));
+        expect(
+          tester.widget<CinematicPauseScreen>(find.byType(CinematicPauseScreen)).minimal,
+          mode == PauseScreenMode.minimal,
+        );
+        final before = player.state.position;
+        await press(tester, LogicalKeyboardKey.arrowRight);
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(player.state.position, before);
+        expect(player.state.playing, isFalse);
+        expect(chrome.controlsVisible, isTrue);
+        expect(find.byType(CinematicPauseScreen), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+        chrome.cancelAutoHide();
+      });
+    }
+
+    testWidgets('reduced motion presents the pause stages without a fade', (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      tester.binding.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pumpControls(tester);
+      player.setPlaying(false);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      final switcher = find.ancestor(of: find.byType(CinematicPauseScreen), matching: find.byType(AnimatedSwitcher));
+      expect(tester.widget<AnimatedSwitcher>(switcher.first).duration, Duration.zero);
+      await tester.pumpAndSettle();
+      expect(find.byType(DesktopVideoControls), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      chrome.cancelAutoHide();
+    });
+
+    testWidgets('pausing with controls hidden starts the full sequence and Back wakes controls', (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpControls(tester);
+      chrome.hide();
+      await tester.pumpAndSettle();
+      player.setPlaying(false);
+      await tester.pumpAndSettle();
+      expect(chrome.controlsVisible, isTrue);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(CinematicPauseScreen), findsOneWidget);
+      await press(tester, LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(player.state.playing, isFalse);
+      expect(chrome.controlsVisible, isTrue);
+      expect(find.byType(CinematicPauseScreen), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      chrome.cancelAutoHide();
+    });
+
+    testWidgets('remote navigation keeps paused playback details open', (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpControls(tester);
+      tester.state<DesktopVideoControlsState>(find.byType(DesktopVideoControls)).requestPlayPauseFocus();
+      await tester.pump();
+
+      player.setPlaying(false);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SkipForward');
+      player.setPlaying(false);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 6));
+
+      expect(find.byType(CinematicPauseScreen), findsNothing);
+      expect(chrome.controlsVisible, isTrue);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'SkipForward');
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('a held volume slider keeps desktop controls up and saves the volume on release', (tester) async {
@@ -315,6 +404,10 @@ const _liveStartEpoch = 1767268800;
 /// Minimal [Player] whose playing state the test can flip, the way a remote's
 /// pause reaches the controls.
 class _RemotePlayer implements Player {
+  @override
+  Future<String?> getProperty(String name) async => null;
+  @override
+  Future<void> setProperty(String name, String value) async {}
   bool _playing = true;
   final StreamController<bool> _playingController = StreamController<bool>.broadcast();
 

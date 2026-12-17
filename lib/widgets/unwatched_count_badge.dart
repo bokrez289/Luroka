@@ -13,7 +13,14 @@ class UnwatchedCountBadge extends StatelessWidget {
   final double size;
   final double fontSize;
 
-  const UnwatchedCountBadge({super.key, required this.count, this.size = 24, this.fontSize = 12});
+  final bool translucent;
+  const UnwatchedCountBadge({
+    super.key,
+    required this.count,
+    this.size = 24,
+    this.fontSize = 12,
+    this.translucent = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +33,11 @@ class UnwatchedCountBadge extends StatelessWidget {
         constraints: BoxConstraints(minWidth: badgeSize),
         padding: EdgeInsets.symmetric(horizontal: badgeSize * 0.2),
         decoration: BoxDecoration(
-          color: mobile ? const Color(0xe6111720) : tokens(context).text,
+          color: translucent
+              ? Colors.black.withValues(alpha: .72)
+              : mobile
+              ? const Color(0xe6111720)
+              : tokens(context).text,
           borderRadius: BorderRadius.circular(badgeSize / 2),
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4)],
         ),
@@ -39,7 +50,7 @@ class UnwatchedCountBadge extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             style: TextStyle(
-              color: mobile ? Colors.white : tokens(context).bg,
+              color: mobile || translucent ? Colors.white : tokens(context).bg,
               fontSize: mobile ? fontSize - 1 : fontSize,
               fontWeight: .bold,
             ),

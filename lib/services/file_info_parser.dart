@@ -153,6 +153,8 @@ class PlexFileInfoStreamReader implements FileInfoStreamReader {
       title: stream['title'] as String?,
       displayTitle: stream['displayTitle'] as String?,
       channels: flexibleInt(stream['channels']),
+      sampleRate: flexibleInt(stream['samplingRate']),
+      bitDepth: flexibleInt(stream['bitDepth']),
       selected: flexibleBool(stream['selected']),
       isDefault: flexibleBool(stream['default']),
     );
@@ -206,6 +208,8 @@ class JellyfinFileInfoStreamReader implements FileInfoStreamReader {
       title: f.title,
       displayTitle: f.displayTitle,
       channels: f.channels,
+      sampleRate: flexibleInt(s['SampleRate']),
+      bitDepth: flexibleInt(s['BitDepth']),
       selected: f.isDefault,
       isDefault: f.isDefault,
       external: f.isExternal,

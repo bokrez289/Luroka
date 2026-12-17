@@ -22,6 +22,8 @@ void main() {
           'codec': 'eac3',
           'language': 'English',
           'channels': '6',
+          'samplingRate': '96000',
+          'bitDepth': '24',
           'selected': true,
           'displayTitle': 'English (EAC3 5.1)',
         },
@@ -52,6 +54,8 @@ void main() {
       expect(out.videoStream?['frameRate'], closeTo(23.976, 1e-6));
       expect(out.audioTracks.map((t) => t.id), [101, 102]);
       expect(out.audioTracks[0].channels, 6);
+      expect(out.audioTracks[0].withSelected(false).sampleRate, 96000);
+      expect(out.audioTracks[0].withSelected(false).bitDepth, 24);
       expect(out.audioTracks[0].selected, isTrue);
       expect(out.audioTracks[1].selected, isFalse);
       expect(out.subtitleTracks, hasLength(1));
@@ -97,6 +101,8 @@ void main() {
           'Codec': 'eac3',
           'Language': 'eng',
           'Channels': 6,
+          'SampleRate': 44100,
+          'BitDepth': 16,
           'IsDefault': true,
           'DisplayTitle': 'English (EAC3 5.1)',
         },
@@ -111,6 +117,8 @@ void main() {
       expect(out.audioTracks.map((t) => t.id), [1, 2]);
       expect(out.audioTracks[0].selected, isTrue);
       expect(out.audioTracks[0].languageCode, 'eng');
+      expect(out.audioTracks[0].sampleRate, 44100);
+      expect(out.audioTracks[0].bitDepth, 16);
       expect(out.subtitleTracks, hasLength(1));
       expect(out.subtitleTracks.first.id, 3);
     });

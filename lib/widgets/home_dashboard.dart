@@ -3,11 +3,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, ScrollCacheExtent;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../focus/focusable_button.dart';
+import '../focus/input_mode_tracker.dart';
 import '../focus/locked_hub_controller.dart';
 import '../i18n/strings.g.dart';
 import '../media/home_layout.dart';
@@ -27,6 +28,8 @@ import '../media/media_server_client.dart';
 import '../screens/libraries/state_messages.dart';
 import '../services/device_performance.dart';
 import '../services/home_preview_controller.dart';
+import '../media/studio_brands.dart';
+import '../utils/media_server_http_client.dart' show AbortController;
 import '../services/settings_service.dart';
 import '../services/kids_profile_service.dart';
 import '../utils/content_utils.dart';
@@ -38,6 +41,8 @@ import '../utils/platform_detector.dart';
 import 'app_icon.dart';
 import 'cycling_media_backdrop.dart';
 import 'hub_section.dart';
+import 'luroka_mark.dart';
+import 'media_card.dart' show formatUpcomingDate;
 import 'optimized_media_image.dart';
 import 'backdrop_scrim.dart';
 import 'studio_card.dart';
@@ -45,6 +50,8 @@ import 'mobile_studios_shelf.dart';
 import 'media_rating_badge.dart';
 import 'poster_loading_placeholder.dart';
 import 'mobile_home_carousel.dart';
+import 'tv_poster_title.dart';
+import 'settings_builder.dart';
 import '../theme/kids_style.dart';
 import 'kids/kids_movie_shelf.dart';
 import 'kids/kids_sky.dart';
@@ -56,11 +63,12 @@ List<MediaRatingSource> _homePreviewRatings(MediaItem item) {
   final fallback = ratings.where((rating) => rating.source.isEmpty || rating.source == 'audience').firstOrNull;
   return [
     ?(imdb ?? fallback),
-    ...ratings.where((rating) => const {
-      'rottenTomatoes', 'rottenTomatoesCritic', 'rottenTomatoesAudience',
-    }.contains(rating.source)),
+    ...ratings.where(
+      (rating) => const {'rottenTomatoes', 'rottenTomatoesCritic', 'rottenTomatoesAudience'}.contains(rating.source),
+    ),
   ];
 }
+
 
 /// Artwork-led Home. On TV the billboard scrolls away to give lazy shelves
 /// the full viewport; handheld layouts retain their compact preview.
@@ -84,11 +92,16 @@ class HomeDashboard extends StatefulWidget {
     this.errorMessage,
     this.onRetry,
     this.onPersonalize,
+    this.onReadyRequests,
+    this.newReadyRequests = 0,
     this.showFeature = true,
     this.showServerName = false,
     this.active = true,
     this.onStudioTap,
+    this.onUpcomingLongPress,
+    this.onUpcomingViewChanged,
     this.onStudioFocus,
+    this.lookupStudio,
     this.onFocusedItem,
     this.emptySubtitle,
     this.showToolbar = true,
@@ -102,9 +115,14 @@ class HomeDashboard extends StatefulWidget {
     this.kidsStyle,
     this.kidsName,
     this.onKidsBrowse,
+    this.onKidsReplay,
     this.previewScrollController,
     this.previewEpisodeThumbnails,
     this.previewPosterDetails,
+    this.previewTvCinematic,
+    this.previewLivingSpotlight,
+    this.previewNextUpLandscape,
+    this.tvDockHeight = 0,
   });
 
   final List<MediaHub> rows;
@@ -124,11 +142,16 @@ class HomeDashboard extends StatefulWidget {
   final String? errorMessage;
   final VoidCallback? onRetry;
   final VoidCallback? onPersonalize;
+  final VoidCallback? onReadyRequests;
+  final int newReadyRequests;
   final bool showFeature;
   final bool showServerName;
   final bool active;
   final ValueChanged<MediaItem>? onStudioTap;
+  final ValueChanged<MediaItem>? onUpcomingLongPress;
+  final VoidCallback? onUpcomingViewChanged;
   final ValueChanged<MediaItem>? onStudioFocus;
+  final Future<List<MediaItem>> Function(String, AbortController)? lookupStudio;
   final ValueChanged<MediaItem>? onFocusedItem;
   final String? emptySubtitle;
   final bool showToolbar;
@@ -140,6 +163,7 @@ class HomeDashboard extends StatefulWidget {
   final bool featureLoading;
   final HomeSpotlightSource spotlightSource;
   final KidsStyle? kidsStyle;
+  final ValueChanged<MediaItem>? onKidsReplay;
   final String? kidsName;
   final ValueChanged<MediaKind>? onKidsBrowse;
 
@@ -147,6 +171,10 @@ class HomeDashboard extends StatefulWidget {
   final ScrollController? previewScrollController;
   final bool? previewEpisodeThumbnails;
   final bool? previewPosterDetails;
+  final bool? previewTvCinematic;
+  final bool? previewLivingSpotlight;
+  final bool? previewNextUpLandscape;
+  final double tvDockHeight;
 
   @override
   State<HomeDashboard> createState() => HomeDashboardState();
@@ -160,6 +188,8 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   final _details = FocusNode(debugLabel: 'dashboard_details');
   final _previousFeature = FocusNode(debugLabel: 'home_previous_feature');
   final _nextFeature = FocusNode(debugLabel: 'home_next_feature');
+  static const _readyRequestsId = 'home.seerr-ready';
+  final _readyRequestsFocus = FocusNode(debugLabel: 'home_seerr_ready');
   // Kids home filter chips (in-progress): 0.3, one focus node per chip.
   // TEMP declarations so the tree compiles — the feature's own wiring is
   // being written separately.
@@ -169,6 +199,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   final Map<String, GlobalKey<HubSectionState>> _hubKeys = {};
   late final HomePreviewController _preview;
   late final HomePreviewController _browsePreview;
+  Timer? _warmTimer;
+  int _warming = 0;
+  int _previousColumn = 0;
   bool _browsing = false;
   List<String> _rowIds = [];
   List<MediaHub> _rows = [];
@@ -177,13 +210,36 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   Timer? _rotationTimer;
   bool _appActive = true;
   bool _routeCurrent = true;
+  bool _homeFocused = false;
   bool _mobileHeroVisible = true;
   double _mobileHeroExtent = 400;
+  bool _upcomingViewCheckQueued = false;
 
-  void _mobileScrollChanged() {
-    if (PlatformDetector.isTV()) return;
+  void _scrollChanged() {
+    if (PlatformDetector.isTV()) {
+      // A late shelf reveal can scroll past Spotlight even after focus reaches the toolbar.
+      if (!_browsing &&
+          widget.showFeature &&
+          _scroll.offset > 0 &&
+          InputModeTracker.currentMode == InputMode.keyboard) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_browsing && _scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
+        });
+      }
+      return;
+    }
+    _checkUpcomingViewAfterLayout();
     final visible = !_scroll.hasClients || _scroll.offset < _mobileHeroExtent - 80;
     if (visible != _mobileHeroVisible && mounted) setState(() => _mobileHeroVisible = visible);
+  }
+
+  void _checkUpcomingViewAfterLayout() {
+    if (_upcomingViewCheckQueued || widget.onUpcomingViewChanged == null) return;
+    _upcomingViewCheckQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _upcomingViewCheckQueued = false;
+      if (mounted) widget.onUpcomingViewChanged?.call();
+    });
   }
 
   late final Listenable _rotationPreferences;
@@ -220,11 +276,17 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   void _phoneSpotlightSizeChanged() {
     if (mounted) setState(() {});
   }
+
   void _noteInteraction() => _scheduleRotation(afterInteraction: true);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _appActive = state == AppLifecycleState.resumed;
+    final active = state == AppLifecycleState.resumed;
+    if (PlatformDetector.isTV() && _appActive != active) {
+      setState(() => _appActive = active);
+    } else {
+      _appActive = active;
+    }
     _scheduleRotation(afterInteraction: true);
   }
 
@@ -258,17 +320,36 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   int _focusGeneration = 0;
   bool _previewActive = true;
 
+  bool get shouldHoldUpcomingResults {
+    if (!widget.active || !_routeCurrent) return false;
+    final index = _rows.indexWhere((row) => row.id == homeUpcomingEpisodesId);
+    if (index < 0) return false;
+    final shelf = _hubKeys[_rowIds[index]];
+    if (!PlatformDetector.isMobile(context)) return shelf?.currentState?.hasFocus ?? false;
+    if (!_scroll.hasClients) return false;
+    final row = shelf?.currentContext?.findRenderObject();
+    if (row is! RenderBox || !row.attached || !row.hasSize) return false;
+    final viewport = RenderAbstractViewport.maybeOf(row);
+    final position = _scroll.position;
+    if (viewport == null || !position.hasContentDimensions) return false;
+    final top = viewport.getOffsetToReveal(row, 0).offset;
+    final bottom = viewport.getOffsetToReveal(row, 1).offset + position.viewportDimension;
+    return top < position.pixels + position.viewportDimension && bottom > position.pixels;
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _scroll.addListener(_mobileScrollChanged);
+    _scroll.addListener(_scrollChanged);
     _rotationPreferences = Listenable.merge([
       SettingsService.instance.listenable(SettingsService.homeSpotlightAutoRotate),
       SettingsService.instance.listenable(SettingsService.homeSpotlightInterval),
     ])..addListener(_rotationPreferenceChanged);
     SettingsService.instance.listenable(SettingsService.phoneSpotlightSize).addListener(_phoneSpotlightSizeChanged);
-    SettingsService.instance.listenable(SettingsService.phoneCinematicSpotlight).addListener(_phoneSpotlightSizeChanged);
+    SettingsService.instance
+        .listenable(SettingsService.phoneCinematicSpotlight)
+        .addListener(_phoneSpotlightSizeChanged);
     SettingsService.instance.listenable(SettingsService.tabletMarquee).addListener(_phoneSpotlightSizeChanged);
     SettingsService.instance.listenable(SettingsService.tabletTonightPicks).addListener(_phoneSpotlightSizeChanged);
     _preview = HomePreviewController(
@@ -281,7 +362,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       resolveClient: (item) => widget.resolveClient(item),
       canFetch: () => mounted && _previewActive && _browsing && (ModalRoute.of(context)?.isCurrent ?? false),
       includeShowMetadata: true,
+      includeMovieLogo: true,
+      preferBackdrops: true,
       lookupImdb: _lookupHomeImdb,
+      lookupCatalogBackdrop: _lookupCatalogBackdrop,
+      lookupStudio: (key, abort) => widget.lookupStudio?.call(key, abort) ?? Future.value(const []),
     );
     _browsing = PlatformDetector.isTV() && !widget.showFeature;
     setPreviewActive(widget.active);
@@ -292,19 +377,60 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   }
 
   Future<MediaRatingSource?> _lookupHomeImdb(
-    MediaItem item, MediaServerClient client, bool Function() isCurrent,
+    MediaItem item,
+    MediaServerClient client,
+    bool Function() isCurrent,
   ) async {
     if (!mounted || !isCurrent() || KidsProfileService.instance.isActiveKids) return null;
-    final source = context.read<CatalogSourcesProvider?>()?.connectedSources
-        .whereType<CinemetaCatalogSource>().firstOrNull;
+    final source = context
+        .read<CatalogSourcesProvider?>()
+        ?.connectedSources
+        .whereType<CinemetaCatalogSource>()
+        .firstOrNull;
     if (source == null) return null;
     try {
       final ids = await client.fetchExternalIds(item.id).timeout(const Duration(seconds: 4));
       if (!mounted || !isCurrent() || ids.imdb == null) return null;
-      final ratings = await source.fetchCommunityRatings(item.kind, CatalogItemIds.fromExternal(ids))
+      final ratings = await source
+          .fetchCommunityRatings(item.kind, CatalogItemIds.fromExternal(ids))
           .timeout(const Duration(seconds: 8));
       if (!mounted || !isCurrent()) return null;
       return ratings.where((rating) => rating.source == 'imdb').firstOrNull;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _lookupCatalogBackdrop(
+    MediaServerClient client,
+    String id,
+    MediaKind kind,
+    bool Function() isCurrent,
+  ) async {
+    if (!mounted || !isCurrent() || KidsProfileService.instance.isActiveKids) return null;
+    final source = context
+        .read<CatalogSourcesProvider?>()
+        ?.connectedSources
+        .whereType<CinemetaCatalogSource>()
+        .firstOrNull;
+    if (source == null) return null;
+    try {
+      final ids = await client.fetchExternalIds(id).timeout(const Duration(seconds: 4));
+      final imdb = ids.imdb;
+      if (!mounted || !isCurrent() || imdb == null || !RegExp(r'^tt\d+$').hasMatch(imdb)) return null;
+      final item = await source
+          .enrichPreview(
+            CatalogItem(
+              source: source.id,
+              kind: kind,
+              title: '',
+              ids: CatalogItemIds(imdb: imdb),
+            ),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (!mounted || !isCurrent() || item.backdropUrl == null) return null;
+      final artwork = Uri.tryParse(item.backdropUrl!);
+      return artwork?.scheme == 'https' && artwork?.host == 'images.metahub.space' ? artwork.toString() : null;
     } catch (_) {
       return null;
     }
@@ -315,7 +441,10 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     super.didUpdateWidget(oldWidget);
     final previousKey = _preview.value?.item.globalKey;
     if (oldWidget.active != widget.active) setPreviewActive(widget.active);
-    if (!identical(oldWidget.rows, widget.rows)) _syncRows();
+    if (!identical(oldWidget.rows, widget.rows) ||
+        (oldWidget.onReadyRequests == null) != (widget.onReadyRequests == null)) {
+      _syncRows();
+    }
     if (PlatformDetector.isTV() && !widget.showFeature && (oldWidget.showFeature || _browsePreview.value == null)) {
       _browsing = true;
       _browsePreview.setActive(_previewActive);
@@ -372,7 +501,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       if (row.items.isEmpty) continue;
       final item = row.items.first;
       _browsePreview.select(
-        row.id == homeStudiosId ? item.copyWith(summary: t.studios.description) : item,
+        item.id == 'studio-directory' ? item.copyWith(summary: t.studios.description) : item,
         rowTitle: row.title,
         usesContinueWatchingAction: row.usesContinueWatchingAction,
       );
@@ -386,6 +515,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   }
 
   void _syncRows() {
+    final previousIndex = _rowIds.indexOf(_lastRow ?? '');
     _continueCopies.clear();
     final kids = KidsProfileService.instance;
     final safeRows = kids.isActiveKids ? kids.filterHubs(widget.rows) : widget.rows;
@@ -396,6 +526,10 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         else
           row,
     ];
+    if (widget.onReadyRequests != null && !kids.isActiveKids) {
+      final resume = _rows.indexWhere((row) => row.id == homeContinueWatchingId || row.isContinueWatchingHub);
+      _rows.insert(resume + 1, const MediaHub(id: _readyRequestsId, title: '', type: 'action', items: []));
+    }
     final occurrences = <String, int>{};
     _rowIds = [];
     for (final row in _rows) {
@@ -412,6 +546,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       _browsing = PlatformDetector.isTV() && !widget.showFeature;
       _browsePreview.clear();
       _browsePreview.setActive(_previewActive && _browsing);
+    } else if (_browsing && previousIndex >= 0 && previousIndex != _rowIds.indexOf(_lastRow!)) {
+      // A server refresh can insert shelves above the focused row without changing focus.
+      _hubKeys[_lastRow]?.currentState?.revealFocusedHub();
     }
   }
 
@@ -603,8 +740,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       _top();
       return true;
     }
-    if (_lastRow case final key? when _hubKeys[key]?.currentState != null) {
-      _focusRow(_rowIds.indexOf(key));
+    final lastIndex = _rowIds.indexOf(_lastRow ?? '');
+    if (lastIndex >= 0 &&
+        (_hubKeys[_lastRow]?.currentState != null ||
+            (_readyRequestsFocus.context != null && _rows[lastIndex].id == _readyRequestsId))) {
+      _focusRow(lastIndex);
       return true;
     }
     if (_rowIds.isEmpty) return false;
@@ -647,9 +787,15 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     void request(int attempt) {
       if (!mounted || generation != _focusGeneration || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
       if (attempt > 0 && FocusManager.instance.primaryFocus != origin) return;
+      if (index >= _rows.length || _rowIds[index] != key) return;
+      if (_rows[index].id == _readyRequestsId && _readyRequestsFocus.context != null) {
+        if (_browsing && _lastRow != key) setState(() => _lastRow = key);
+        _readyRequestsFocus.requestFocus();
+        return;
+      }
       final state = _hubKeys[key]?.currentState;
       if (state != null) {
-        _lastRow = key;
+        if (!_browsing) _lastRow = key;
         if (PlatformDetector.isTV()) {
           state.requestFocusAt(0);
         } else {
@@ -669,6 +815,47 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
 
   void _returnToShelf() => _focusRow(math.max(0, _rowIds.indexOf(_lastRow ?? '')));
 
+  Widget _readyRequestsRow(int index) {
+    final theme = Theme.of(context);
+    final open = widget.onReadyRequests;
+    final key = _rowIds[index];
+    return Padding(
+      key: ValueKey(_rowIds[index]),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Focus(
+        canRequestFocus: false,
+        onFocusChange: (focused) {
+          if (focused && mounted) _lastRow = key;
+        },
+        child: FocusableButton(
+          focusNode: _readyRequestsFocus,
+          borderRadius: 12,
+          onPressed: open,
+          onNavigateUp: index == 0 ? _top : () => _focusRow(index - 1),
+          onNavigateDown: index + 1 < _rows.length ? () => _focusRow(index + 1) : null,
+          onNavigateLeft: _sidebar,
+          onBack: _sidebar,
+          child: Material(
+            color: theme.colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: open,
+              leading: AppIcon(Symbols.play_circle_rounded, color: theme.colorScheme.primary),
+              title: Text(t.seerr.readyToWatch, style: theme.textTheme.titleMedium),
+              subtitle: Text(
+                widget.newReadyRequests > 0
+                    ? t.seerr.newReadyRequests(count: widget.newReadyRequests)
+                    : t.seerr.myRequests,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _top() {
     _focusGeneration++;
     if (!widget.showFeature) {
@@ -684,13 +871,16 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       // preserving the shelf's old scroll anchor above the new billboard.
       final generation = _focusGeneration;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _browsing || generation != _focusGeneration ||
+        if (!mounted ||
+            _browsing ||
+            generation != _focusGeneration ||
             (_preview.value == null && !widget.featureLoading)) {
           return;
         }
         if (_scroll.hasClients) _scroll.jumpTo(0);
         _play.requestFocus();
       });
+      if (_preview.value != null || widget.featureLoading) return;
     }
     if (widget.showFeature && (_preview.value != null || widget.featureLoading)) {
       if ((PlatformDetector.isTV() || PlatformDetector.isMobile(context) || widget.kidsStyle != null) &&
@@ -723,17 +913,21 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     _rotationTimer?.cancel();
     _rotationPreferences.removeListener(_rotationPreferenceChanged);
     SettingsService.instance.listenable(SettingsService.phoneSpotlightSize).removeListener(_phoneSpotlightSizeChanged);
-    SettingsService.instance.listenable(SettingsService.phoneCinematicSpotlight).removeListener(_phoneSpotlightSizeChanged);
+    SettingsService.instance
+        .listenable(SettingsService.phoneCinematicSpotlight)
+        .removeListener(_phoneSpotlightSizeChanged);
     SettingsService.instance.listenable(SettingsService.tabletMarquee).removeListener(_phoneSpotlightSizeChanged);
     SettingsService.instance.listenable(SettingsService.tabletTonightPicks).removeListener(_phoneSpotlightSizeChanged);
     WidgetsBinding.instance.removeObserver(this);
     _preview.dispose();
     _browsePreview.dispose();
-    _scroll.removeListener(_mobileScrollChanged);
+    _warmTimer?.cancel();
+    _scroll.removeListener(_scrollChanged);
     if (widget.previewScrollController == null) _scroll.dispose();
     _play.dispose();
     _details.dispose();
     _previousFeature.dispose();
+    _readyRequestsFocus.dispose();
     _nextFeature.dispose();
     for (final node in _kidsChoices) {
       node.dispose();
@@ -750,6 +944,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         onDeck: widget.onDeck,
         name: widget.kidsName ?? '',
         onBrowse: widget.onKidsBrowse,
+        onReplay: widget.onKidsReplay,
         toolbar: widget.toolbar,
         showToolbar: widget.showToolbar,
         resolveClient: widget.resolveClient,
@@ -784,11 +979,28 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         onPointerDown: (_) => _noteInteraction(),
         child: Focus(
           canRequestFocus: false,
+          onFocusChange: (focused) => setState(() => _homeFocused = focused),
           onKeyEvent: (_, event) {
             _noteInteraction();
             return KeyEventResult.ignored;
           },
-          child: _buildTvHome(context, base, hideSpoilers),
+          child: SettingsBuilder(
+            prefs: const [
+              SettingsService.cinematicTvHomePreview,
+              SettingsService.homePosterSize,
+              SettingsService.gridSpacing,
+              SettingsService.posterDetails,
+              SettingsService.tvLivingSpotlight,
+              SettingsService.homeEpisodeThumbnails,
+              SettingsService.tvNextUpLandscape,
+            ],
+            builder: (context) => _buildTvHome(
+              context,
+              base,
+              hideSpoilers,
+              widget.previewTvCinematic ?? SettingsService.instance.read(SettingsService.cinematicTvHomePreview),
+            ),
+          ),
         ),
       );
     }
@@ -931,6 +1143,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                 },
                                 itemBuilder: (context, index) {
                                   final row = _rows[index];
+                                  if (row.id == _readyRequestsId) return _readyRequestsRow(index);
                                   return Padding(
                                     key: ValueKey(_rowIds[index]),
                                     padding: const EdgeInsets.only(top: 2, bottom: 12),
@@ -969,7 +1182,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                           : row.isContinueWatchingHub || row.id == homeContinueWatchingId
                                           ? _resumeCopy
                                           : null,
-                                      onItemLongPress: row.id == homeStudiosId ? (_) {} : null,
+                                      onItemLongPress: row.id == homeUpcomingEpisodesId
+                                          ? widget.onUpcomingLongPress
+                                          : row.id == homeStudiosId
+                                          ? (_) {}
+                                          : null,
                                       showServerName: widget.showServerName,
                                       onRefresh: widget.onRefresh,
                                       isInContinueWatching: row.isContinueWatchingHub || row.id == homeNextUpId,
@@ -1019,6 +1236,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       bottom: false,
       child: LayoutBuilder(
         builder: (context, bounds) {
+          _checkUpcomingViewAfterLayout();
           const inset = 16.0;
           final features = _features;
           final hasPreview = widget.showFeature && features.isNotEmpty;
@@ -1123,6 +1341,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   },
                   itemBuilder: (context, index) {
                     final row = _rows[index];
+                    if (row.id == _readyRequestsId) return _readyRequestsRow(index);
                     if (row.id == homeStudiosId) {
                       return Padding(
                         key: ValueKey(_rowIds[index]),
@@ -1146,6 +1365,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                         showHeaderIcon: false,
                         inset: true,
                         streamingHome: true,
+                        compactHomeHeader: true,
                         episodePosterModeOverride:
                             (row.usesContinueWatchingAction ||
                                 row.id == homeContinueWatchingId ||
@@ -1170,7 +1390,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             : row.isContinueWatchingHub || row.id == homeContinueWatchingId
                             ? _resumeCopy
                             : null,
-                        onItemLongPress: row.id == homeStudiosId ? (_) {} : null,
+                        onItemLongPress: row.id == homeUpcomingEpisodesId
+                            ? widget.onUpcomingLongPress
+                            : row.id == homeStudiosId
+                            ? (_) {}
+                            : null,
                         showServerName: widget.showServerName,
                         onRefresh: widget.onRefresh,
                         isInContinueWatching: row.isContinueWatchingHub || row.id == homeNextUpId,
@@ -1481,7 +1705,63 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     );
   }
 
-  Widget _buildTvHome(BuildContext context, Color base, bool hideSpoilers) {
+  void _warmNeighbors(int row, MediaItem selected, Size size) {
+    _warmTimer?.cancel();
+    final items = _rows[row].items;
+    final column = items.indexWhere((item) => identical(item, selected));
+    if (column < 0) return;
+    final previousRow = _rowIds.indexOf(_lastRow ?? '');
+    final nextColumn = column + (previousRow == row && column < _previousColumn ? -1 : 1);
+    final nextRow = row + (previousRow > row ? -1 : 1);
+    _previousColumn = column;
+    _warmTimer = Timer(const Duration(milliseconds: 160), () {
+      if (!mounted ||
+          !_appActive ||
+          !_previewActive ||
+          !_browsing ||
+          !_homeFocused ||
+          !_routeCurrent ||
+          row >= _rows.length ||
+          !identical(items, _rows[row].items)) {
+        return;
+      }
+      for (final item in [
+        if (nextColumn >= 0) items.elementAtOrNull(nextColumn),
+        if (nextRow >= 0) _rows.elementAtOrNull(nextRow)?.items.firstOrNull,
+      ]) {
+        if (_warming >= 2) break;
+        if (item == null || item.serverId == null || !KidsProfileService.instance.allows(item)) continue;
+        // Never speculate on an episode still or an external fallback.
+        final path = (item.isEpisode ? item.resolvedGrandparentBackdropPaths : item.heroBackdropPaths).firstOrNull;
+        if (path == null || path.isEmpty) continue;
+        final uri = Uri.tryParse(path);
+        if (uri == null || (uri.hasScheme && !uri.queryParameters.containsKey('api_key'))) continue;
+        final client = widget.resolveClient(item);
+        if (client == null || client.serverId != item.serverId) continue;
+        final image = OptimizedMediaImage(client: client, imagePath: path, imageType: ImageType.art);
+        final (_, provider) = image.resolveNetworkImage(context, size.width, size.height);
+        if (provider == null) continue;
+        _warming++;
+        unawaited(
+          precacheImage(provider, context, onError: (_, _) {}).whenComplete(() {
+            _warming--;
+          }),
+        );
+      }
+    });
+  }
+
+  bool get _living => widget.previewLivingSpotlight ?? SettingsService.instance.read(SettingsService.tvLivingSpotlight);
+
+  bool _wideProgress(MediaHub row) {
+    if (row.id == homeContinueWatchingId || row.isContinueWatchingHub) {
+      return widget.previewEpisodeThumbnails ?? SettingsService.instance.read(SettingsService.homeEpisodeThumbnails);
+    }
+    return (row.id == homeNextUpId || row.usesContinueWatchingAction) &&
+        (widget.previewNextUpLandscape ?? SettingsService.instance.read(SettingsService.tvNextUpLandscape));
+  }
+
+  Widget _buildTvHome(BuildContext context, Color base, bool hideSpoilers, bool cinematic) {
     return Material(
       color: base,
       child: LayoutBuilder(
@@ -1495,21 +1775,91 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
             HomeHeroSize.medium => 0.70,
             HomeHeroSize.large => 0.84,
           };
-          final heroHeight = math.max(280.0, viewport.maxHeight * heroFraction);
-          final descriptionHeight = math.min(320 * scale, viewport.maxHeight * 0.38);
+          final textScaler = MediaQuery.textScalerOf(context);
+          final settings = SettingsService.instance;
+          final density = settings.read(SettingsService.homePosterSize).clamp(1, 5);
+          final gap = math.max(4.0, settings.read(SettingsService.gridSpacing).gridGap);
+          final posterDetails = widget.previewPosterDetails ?? settings.read<bool>(SettingsService.posterDetails);
+          final focusedRow = _rowIds.indexOf(_lastRow ?? '');
+          final current = focusedRow >= 0 ? _rows[focusedRow] : _rows.firstOrNull;
+          final studioPreview = current?.id == homeStudiosId;
+          final singleShelf = _browsing && !studioPreview;
+          final showShelfCue = singleShelf && cinematic && !posterDetails && _rows.length > 1;
+          final cueFontSize = (15 * scale).clamp(12.0, 18.0);
+          final cueSpace = cinematic && _rows.length > 1 ? textScaler.scale(cueFontSize) * 1.25 + 8 : 0.0;
+          final cueHeight = showShelfCue ? cueSpace : 0.0;
+          final bottomMargin = singleShelf ? viewport.maxHeight * (showShelfCue ? .025 : .015) : 0.0;
+          final headingHeight = textScaler.scale((MediaQuery.sizeOf(context).width / 68).clamp(14.0, 20.0)) * 1.4 + 16;
+          double progressHeight({required bool spotlight}) {
+            final width = HubSection.tvProgressWidth(viewport.maxWidth - 2 * inset, gap, density, spotlight: spotlight);
+            return (width - 6) * 9 / 16 + HubSection.tvProgressCaptionHeight(textScaler) + headingHeight + 9;
+          }
+
+          final wideFirst = hasPreview && _rows.isNotEmpty && _wideProgress(_rows.first);
+          final heroTarget = math.max(280.0, viewport.maxHeight * heroFraction);
+          // Reserve the first landscape row, including its captions and focus outline.
+          final rowSpace = progressHeight(spotlight: true) + 16 * scale;
+          final heroHeight = wideFirst
+              ? math.min(heroTarget, math.max(viewport.maxHeight * .42, viewport.maxHeight - rowSpace))
+              : heroTarget;
+          final standardDescriptionHeight = viewport.maxHeight * (cinematic ? .49 : .38);
+          var descriptionHeight = studioPreview ? standardDescriptionHeight * .85 : standardDescriptionHeight;
+          if (singleShelf) {
+            final available = viewport.maxHeight - bottomMargin - cueHeight;
+            if (current != null && _wideProgress(current)) {
+              // Let the preview absorb spare space instead of leaving a gap below short landscape cards.
+              descriptionHeight = (available - progressHeight(spotlight: false) - 12 * scale).clamp(
+                viewport.maxHeight * .30,
+                viewport.maxHeight * (cinematic ? .58 : .46),
+              );
+            } else {
+              final adjustment = (3 - density) * .035;
+              final captionReserve = posterDetails ? textScaler.scale(60) + 30 : 22.0;
+              // Reclaim the cue's space for captions first, then shorten the preview if needed.
+              final captions = math.max(0.0, captionReserve - 22 - cueSpace);
+              descriptionHeight = math
+                  .min(
+                    standardDescriptionHeight + adjustment * viewport.maxHeight - captions,
+                    available - headingHeight - captionReserve - 92 * scale,
+                  )
+                  .clamp(viewport.maxHeight * .25, viewport.maxHeight * .55);
+            }
+          }
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          // Fade through the row heading and the tops of the cards without moving focus targets.
+          final shelfOverlap = (dark ? 122 : 76) * scale;
+          final spotlightHeight = heroHeight + widget.tvDockHeight + shelfOverlap;
+          final artworkSize = Size(
+            viewport.maxWidth * (cinematic ? .66 : .62),
+            descriptionHeight + (cinematic ? shelfOverlap : 0),
+          );
           final shelfHeight = viewport.maxHeight - (_browsing ? descriptionHeight : 0);
+          final shelfViewport = shelfHeight - cueHeight - bottomMargin;
+          final nextRow = showShelfCue && focusedRow >= 0 && focusedRow + 1 < _rows.length
+              ? _rows[focusedRow + 1]
+              : null;
           return Column(
             children: [
               if (_browsing)
                 SizedBox(
                   key: const ValueKey('home_browse_description'),
                   height: descriptionHeight,
-                  child: _browseDescription(context, viewport.maxWidth, descriptionHeight, inset, hideSpoilers),
+                  child: _browseDescription(
+                    context,
+                    viewport.maxWidth,
+                    descriptionHeight,
+                    artworkSize,
+                    inset,
+                    hideSpoilers,
+                    cinematic,
+                  ),
                 ),
               Expanded(
                 child: CustomScrollView(
                   key: const ValueKey('custom_home_dashboard'),
                   controller: _scroll,
+                  clipBehavior: hasPreview && widget.tvDockHeight > 0 ? Clip.none : Clip.hardEdge,
+                  paintOrder: SliverPaintOrder.lastIsTop,
                   scrollCacheExtent: ScrollCacheExtent.pixels(viewport.maxHeight),
                   slivers: [
                     if (hasPreview)
@@ -1521,6 +1871,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             valueListenable: _preview,
                             builder: (context, preview, _) => Stack(
                               fit: StackFit.expand,
+                              clipBehavior: Clip.none,
                               children: [
                                 if (preview == null && widget.featureLoading)
                                   Center(
@@ -1539,15 +1890,29 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                       ),
                                     ),
                                   ),
-                                ExcludeSemantics(
-                                  child: IgnorePointer(
-                                    child: _CinematicBackdrop(
-                                      item: preview?.artwork,
-                                      client: preview == null ? null : widget.resolveClient(preview.artwork),
-                                      size: Size(viewport.maxWidth, heroHeight),
-                                      base: base,
-                                      hideSpoilers: hideSpoilers,
-                                      billboard: true,
+                                Positioned(
+                                  top: -widget.tvDockHeight,
+                                  left: 0,
+                                  right: 0,
+                                  height: spotlightHeight,
+                                  child: ExcludeSemantics(
+                                    child: IgnorePointer(
+                                      child: _CinematicBackdrop(
+                                        item: preview?.artwork,
+                                        client: preview == null ? null : widget.resolveClient(preview.artwork),
+                                        size: Size(viewport.maxWidth, spotlightHeight),
+                                        base: base,
+                                        hideSpoilers: hideSpoilers,
+                                        billboard: true,
+                                        living: _living,
+                                        zoomIn: _featureIndex.isEven,
+                                        animateLiving:
+                                            _living &&
+                                            _previewActive &&
+                                            _routeCurrent &&
+                                            _appActive &&
+                                            !DevicePerformance.isReduced,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1555,8 +1920,8 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                   Positioned(
                                     left: inset,
                                     right: inset,
-                                    top: (widget.showToolbar ? 64 : 20) * scale,
-                                    bottom: 32 * scale,
+                                    top: (widget.showToolbar ? 60 : 8) * scale,
+                                    bottom: (_living && _features.length > 1 ? 46 : 6) * scale,
                                     child: _previewDetails(
                                       context,
                                       preview,
@@ -1574,7 +1939,12 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                     child: ExcludeFocusTraversal(child: widget.toolbar),
                                   ),
                                 if (_features.length > 1)
-                                  Positioned(right: inset, bottom: 42 * scale, child: _featureControls(context, scale)),
+                                  Positioned(
+                                    left: _living ? inset : null,
+                                    right: inset,
+                                    bottom: (_living ? 2 : 24) * scale,
+                                    child: Center(child: _featureControls(context, scale)),
+                                  ),
                               ],
                             ),
                           ),
@@ -1617,96 +1987,112 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                         },
                         itemBuilder: (context, index) {
                           final row = _rows[index];
+                          if (row.id == _readyRequestsId) {
+                            return ConstrainedBox(
+                              key: ValueKey(_rowIds[index]),
+                              constraints: BoxConstraints(minHeight: singleShelf ? shelfViewport : 0),
+                              child: Align(alignment: Alignment.topCenter, child: _readyRequestsRow(index)),
+                            );
+                          }
                           final studio = row.id == homeStudiosId;
                           final continuing = row.isContinueWatchingHub || row.id == homeContinueWatchingId;
-                          return Padding(
+                          final wide = _wideProgress(row);
+                          return ConstrainedBox(
                             key: ValueKey(_rowIds[index]),
-                            padding: EdgeInsets.only(
-                              top: (_browsing ? 2 : 8) * scale,
-                              bottom: (widget.previewPosterDetails ??
-                                          SettingsService.instance.read(SettingsService.posterDetails)
-                                      ? 12
-                                      : 26) *
-                                  scale,
-                            ),
-                            child: HubSection(
-                              key: _hubKeys[_rowIds[index]],
-                              hub: row,
-                              focusMemory: widget.focusMemory,
-                              icon: hubIconFor(row),
-                              showHeaderIcon: false,
-                              inset: true,
-                              cinemaArtwork: !studio,
-                              forceWideCards:
-                                  studio ||
-                                  (continuing &&
-                                      (widget.previewEpisodeThumbnails ??
-                                          SettingsService.instance.read(SettingsService.homeEpisodeThumbnails))),
-                              streamingHome: true,
-                              posterDetailsOverride: widget.previewPosterDetails,
-                              maxPosterHeight: math.min(
-                                340 * scale,
-                                math.max(
-                                  90,
-                                  shelfHeight -
-                                      120 * scale -
-                                      math.max(0, MediaQuery.textScalerOf(context).scale(26) - 26) * 1.3,
-                                ),
+                            constraints: singleShelf && !studio
+                                ? BoxConstraints.tightFor(height: shelfViewport)
+                                : const BoxConstraints(),
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                top: (_browsing ? 2 : 8) * scale,
+                                bottom:
+                                    (_browsing
+                                        ? 2
+                                        : posterDetails
+                                        ? 12
+                                        : 26) *
+                                    scale,
                               ),
-                              focusScrollAlignment: 0.12,
-                              episodePosterModeOverride:
-                                  (row.usesContinueWatchingAction ||
-                                      row.id == homeContinueWatchingId ||
-                                      row.id == homeNextUpId)
-                                  ? ((widget.previewEpisodeThumbnails ??
-                                            SettingsService.instance.read(SettingsService.homeEpisodeThumbnails))
-                                        ? EpisodePosterMode.episodeThumbnail
-                                        : EpisodePosterMode.seriesPoster)
-                                  : EpisodePosterMode.seriesPoster,
-                              cardBuilder: !studio
-                                  ? null
-                                  : (item, width, height) => StudioCard(
-                                      item: item,
-                                      width: width,
-                                      height: height,
-                                      client: widget.resolveClient(item),
-                                      imagePath: item.thumbPath,
-                                      onTap: () => widget.onStudioTap?.call(item),
-                                    ),
-                              onItemTap: studio
-                                  ? widget.onStudioTap
-                                  : continuing
-                                  ? _resumeCopy
-                                  : null,
-                              onItemLongPress: studio ? (_) {} : null,
-                              showServerName: widget.showServerName,
-                              onRefresh: widget.onRefresh,
-                              isInContinueWatching: continuing || row.id == homeNextUpId,
-                              usesContinueWatchingAction: row.usesContinueWatchingAction,
-                              onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
-                              loadMoreItems: _loadMore(row),
-                              previewOnHover: true,
-                              onFocusedItemChanged: (item) {
-                                _lastRow = _rowIds[index];
-                                _browsePreview.select(
-                                  studio ? item.copyWith(summary: t.studios.description) : item,
-                                  rowTitle: row.title,
-                                  usesContinueWatchingAction: row.usesContinueWatchingAction,
-                                );
-                                if (studio) widget.onStudioFocus?.call(item);
-                                widget.onFocusedItem?.call(item);
-                              },
-                              onVerticalNavigation: (up) {
-                                if (up && index == 0) {
-                                  _top();
-                                } else {
-                                  _focusRow(index + (up ? -1 : 1));
-                                }
-                                return true;
-                              },
-                              onNavigateUp: index == 0 ? _top : null,
-                              onNavigateToSidebar: _sidebar,
-                              onBack: _sidebar,
+                              child: HubSection(
+                                key: _hubKeys[_rowIds[index]],
+                                hub: row,
+                                focusMemory: widget.focusMemory,
+                                icon: hubIconFor(row),
+                                showHeaderIcon: false,
+                                compactHomeHeader: true,
+                                inset: true,
+                                cinemaArtwork: !studio,
+                                forceWideCards: studio || wide,
+                                spotlightShelf: hasPreview,
+                                streamingHome: true,
+                                posterDetailsOverride: widget.previewPosterDetails,
+                                maxPosterHeight: math.min(
+                                  math.max(340 * scale, viewport.maxHeight * .47),
+                                  math.max(
+                                    90,
+                                    (singleShelf && !studio
+                                            ? viewport.maxHeight - standardDescriptionHeight
+                                            : shelfHeight) -
+                                        (_browsing ? (cinematic ? 84 : 104) : 120) * scale -
+                                        math.max(0, textScaler.scale(26) - 26) * 1.3,
+                                  ),
+                                ),
+                                focusScrollAlignment: _browsing ? 0 : 0.12,
+                                episodePosterModeOverride: wide
+                                    ? EpisodePosterMode.episodeThumbnail
+                                    : EpisodePosterMode.seriesPoster,
+                                cardBuilder: !studio
+                                    ? null
+                                    : (item, width, height) => StudioCard(
+                                        item: item,
+                                        width: width,
+                                        height: height,
+                                        client: widget.resolveClient(item),
+                                        imagePath: item.thumbPath,
+                                        onTap: () => widget.onStudioTap?.call(item),
+                                      ),
+                                onItemTap: studio
+                                    ? widget.onStudioTap
+                                    : continuing
+                                    ? _resumeCopy
+                                    : null,
+                                onItemLongPress: row.id == homeUpcomingEpisodesId
+                                    ? widget.onUpcomingLongPress
+                                    : studio
+                                    ? (_) {}
+                                    : null,
+                                showServerName: widget.showServerName,
+                                onRefresh: widget.onRefresh,
+                                isInContinueWatching: continuing || row.id == homeNextUpId,
+                                usesContinueWatchingAction: row.usesContinueWatchingAction,
+                                onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
+                                loadMoreItems: _loadMore(row),
+                                previewOnHover: true,
+                                onFocusedItemChanged: (item) {
+                                  final rowId = _rowIds[index];
+                                  _warmNeighbors(index, item, artworkSize);
+                                  if (_lastRow != rowId) setState(() => _lastRow = rowId);
+                                  _browsePreview.select(
+                                    item.id == 'studio-directory'
+                                        ? item.copyWith(summary: t.studios.description)
+                                        : item,
+                                    rowTitle: row.title,
+                                    usesContinueWatchingAction: row.usesContinueWatchingAction,
+                                  );
+                                  widget.onFocusedItem?.call(item);
+                                },
+                                onVerticalNavigation: (up) {
+                                  if (up && index == 0) {
+                                    _top();
+                                  } else {
+                                    _focusRow(index + (up ? -1 : 1));
+                                  }
+                                  return true;
+                                },
+                                onNavigateUp: index == 0 ? _top : null,
+                                onNavigateToSidebar: _sidebar,
+                                onBack: _sidebar,
+                              ),
                             ),
                           );
                         },
@@ -1716,6 +2102,42 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   ],
                 ),
               ),
+              if (showShelfCue)
+                SizedBox(
+                  height: cueHeight,
+                  child: nextRow == null
+                      ? null
+                      : Padding(
+                          padding: EdgeInsets.symmetric(horizontal: inset),
+                          child: Row(
+                            key: const ValueKey('home_next_shelf_cue'),
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: cueFontSize * 1.4,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Opacity(opacity: .6, child: LurokaMark(size: cueFontSize * 1.15)),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  nextRow.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: cueFontSize,
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .8),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
+              if (bottomMargin > 0) SizedBox(height: bottomMargin),
             ],
           );
         },
@@ -1723,52 +2145,108 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     );
   }
 
-  Widget _browseDescription(BuildContext context, double width, double height, double inset, bool hideSpoilers) {
+  Widget _browseDescription(
+    BuildContext context,
+    double width,
+    double height,
+    Size artworkSize,
+    double inset,
+    bool hideSpoilers,
+    bool cinematic,
+  ) {
     final theme = Theme.of(context);
     final scale = (width / 1280).clamp(0.75, 2.0);
+    final artworkWidth = artworkSize.width;
+    final artworkHeight = artworkSize.height;
+    final synopsisLines = cinematic && height >= 260 * MediaQuery.textScalerOf(context).scale(scale) ? 4 : 3;
     return ValueListenableBuilder<HomePreview?>(
       valueListenable: _browsePreview,
       builder: (context, preview, _) {
         if (preview == null) return const SizedBox.expand();
+        if (preview.item.raw?['customStudio'] case final String key when key != 'studio-directory') {
+          return _studioBrowsePreview(context, preview, key, width, height, inset, scale);
+        }
         final item = preview.item;
+        final artwork = cinematic ? preview.artwork : preview.classicArtwork;
         final hidden = hideSpoilers && item.shouldHideSpoiler;
         final title = item.isEpisode
             ? item.grandparentTitle ?? (hidden ? t.dashboard.episodeFallback : item.displayTitle)
             : item.displayTitle;
+        final episodeTitle = item.isEpisode && !hidden ? tvPreviewEpisodeTitle(item, title) : null;
+        final show = item.raw?['upcomingShow'];
+        final airDate = show is MediaItem ? DateTime.tryParse(item.originallyAvailableAt ?? '') : null;
+        final summary = (show is MediaItem && show.summary?.trim().isNotEmpty == true ? show.summary : item.summary)
+            ?.trim();
+        final logo = cinematic && item.isMovie && !hidden ? item.clearLogoPath?.trim() : null;
+        final synopsis = hidden
+            ? t.dashboard.spoilerHidden
+            : summary?.isNotEmpty == true
+            ? summary
+            : preview.usesContinueWatchingAction
+            ? null
+            : t.dashboard.synopsisUnavailable;
         final duration = item.durationMs;
         final offset = item.viewOffsetMs ?? 0;
         final remainingMs = duration != null && duration > 0 && offset >= 0 && offset < duration
             ? duration - offset
             : null;
         final finishTime = preview.usesContinueWatchingAction && remainingMs != null
-            ? t.videoControls.endsAt(time: MaterialLocalizations.of(context).formatTimeOfDay(
-                TimeOfDay.fromDateTime(DateTime.now().add(Duration(milliseconds: remainingMs))),
-                alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-              ))
+            ? t.videoControls.endsAt(
+                time: MaterialLocalizations.of(context).formatTimeOfDay(
+                  TimeOfDay.fromDateTime(DateTime.now().add(Duration(milliseconds: remainingMs))),
+                  alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+                ),
+              )
             : null;
+        final batchSize = upcomingEpisodeBatch(item).length;
+        final episodeRange = batchSize > 1 ? formatUpcomingEpisodeLabel(item) : null;
+        final episodeCount = batchSize > 1 ? t.explore.episodeCount(n: batchSize) : null;
         final metadata = [
-          if (item.isEpisode) t.dashboard.episodeLabel(season: item.parentIndex ?? '–', episode: item.index ?? '–'),
+          if (item.isEpisode)
+            episodeRange ?? t.dashboard.episodeLabel(season: item.parentIndex ?? '–', episode: item.index ?? '–'),
+          if (episodeCount != episodeRange) ?episodeCount,
           if (item.year != null) '${item.year}',
           if (item.contentRating?.isNotEmpty == true) formatContentRating(item.contentRating!),
           if ((item.durationMs ?? 0) > 0 && item.kind != MediaKind.show) formatDurationTextual(item.durationMs!),
           ?finishTime,
         ].join('  ·  ');
+        final titleText = ScrollingTitle(
+          key: ValueKey(item.globalKey),
+          scrollKey: const ValueKey('home_browse_title_scroll'),
+          enabled: _homeFocused && _previewActive && _appActive,
+          repeat: true,
+          title: Text(
+            title,
+            key: const ValueKey('home_browse_title'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: (cinematic ? 44 : 30) * scale,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
+            ),
+          ),
+        );
         return Stack(
           fit: StackFit.expand,
+          clipBehavior: Clip.none,
           children: [
             Positioned(
+              left: cinematic ? 0 : width - artworkWidth,
               right: 0,
               top: 0,
-              bottom: 0,
-              width: width * 0.62,
+              height: artworkHeight,
               child: ExcludeSemantics(
                 child: IgnorePointer(
                   child: _CinematicBackdrop(
-                    item: preview.artwork,
-                    client: widget.resolveClient(preview.artwork),
-                    size: Size(width * 0.62, height),
+                    key: ValueKey(cinematic),
+                    item: artwork,
+                    client: widget.resolveClient(artwork),
+                    size: Size(artworkWidth, artworkHeight),
                     base: theme.scaffoldBackgroundColor,
                     hideSpoilers: hideSpoilers,
+                    browseScene: cinematic,
+                    onBrowseArtworkUnavailable: cinematic ? _browsePreview.loadBackdropAlternatives : null,
                   ),
                 ),
               ),
@@ -1789,37 +2267,47 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          preview.rowTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontSize: 12 * scale,
-                            letterSpacing: 1.3,
-                            color: theme.colorScheme.onSurfaceVariant,
+                        if (!cinematic) ...[
+                          Text(
+                            preview.rowTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontSize: 12 * scale,
+                              letterSpacing: 1.3,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 6 * scale),
-                        Text(
-                          title,
-                          key: const ValueKey('home_browse_title'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontSize: 30 * scale,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.6,
+                          SizedBox(height: 6 * scale),
+                        ],
+                        if (logo == null || logo.isEmpty)
+                          titleText
+                        else
+                          Semantics(
+                            label: title,
+                            excludeSemantics: true,
+                            child: ClearLogoImage(
+                              client: widget.resolveClient(item),
+                              logoPath: logo,
+                              width: 350 * scale,
+                              height: 64 * scale,
+                              fallbackWidth: width * .65,
+                              logoToneTarget: theme.colorScheme.onSurface,
+                              showFallbackWhileLoading: true,
+                              fallbackBuilder: (_) => Align(alignment: Alignment.centerLeft, child: titleText),
+                            ),
                           ),
-                        ),
-                        if (item.isEpisode && !hidden && item.title?.trim().isNotEmpty == true &&
-                            item.title!.trim() != title.trim()) ...[
+                        if (episodeTitle != null) ...[
                           SizedBox(height: 4 * scale),
                           Text(
-                            item.title!,
+                            episodeTitle,
                             key: const ValueKey('home_browse_episode_title'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(fontSize: 16 * scale, fontWeight: FontWeight.w600),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontSize: 16 * scale,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                         if (metadata.isNotEmpty || _homePreviewRatings(item).isNotEmpty) ...[
@@ -1829,6 +2317,15 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             spacing: 12 * scale,
                             runSpacing: 4 * scale,
                             children: [
+                              if (airDate != null)
+                                Text(
+                                  formatUpcomingDate(context, airDate),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 16 * scale,
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               if (metadata.isNotEmpty)
                                 Text(
                                   metadata,
@@ -1852,19 +2349,32 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                         if (item.genres?.isNotEmpty == true || item.directors?.isNotEmpty == true) ...[
                           SizedBox(height: 7 * scale),
                           Wrap(
-                            spacing: 6 * scale,
+                            spacing: (cinematic ? 16 : 6) * scale,
                             runSpacing: 4 * scale,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              for (final genre in (item.genres ?? const <String>[]).where((g) => g.trim().isNotEmpty).take(2))
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: theme.colorScheme.outline.withValues(alpha: .6)),
-                                    borderRadius: BorderRadius.circular(6 * scale),
+                              if (cinematic && item.genres?.isNotEmpty == true)
+                                Text(
+                                  item.genres!.where((g) => g.trim().isNotEmpty).take(2).join('   ·   '),
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    fontSize: 15 * scale,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  child: Text(genre, style: theme.textTheme.labelSmall?.copyWith(fontSize: 13 * scale)),
-                                ),
+                                )
+                              else
+                                for (final genre
+                                    in (item.genres ?? const <String>[]).where((g) => g.trim().isNotEmpty).take(2))
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 3 * scale),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: theme.colorScheme.outline.withValues(alpha: .6)),
+                                      borderRadius: BorderRadius.circular(6 * scale),
+                                    ),
+                                    child: Text(
+                                      genre,
+                                      style: theme.textTheme.labelSmall?.copyWith(fontSize: 13 * scale),
+                                    ),
+                                  ),
                               if (item.directors?.any((name) => name.trim().isNotEmpty) == true)
                                 Text(
                                   '${t.discover.director}: ${item.directors!.where((name) => name.trim().isNotEmpty).take(2).join(', ')}',
@@ -1876,19 +2386,28 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             ],
                           ),
                         ],
-                        SizedBox(height: 10 * scale),
-                        SizedBox(
-                          width: width * 0.52,
-                          child: _WordBoundedSynopsis(
-                            hidden
-                                ? t.dashboard.spoilerHidden
-                                : item.summary?.trim().isNotEmpty == true
-                                ? item.summary!
-                                : t.dashboard.synopsisUnavailable,
-                            textKey: const ValueKey('home_browse_summary'),
-                            style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16 * scale, height: 1.4),
+                        if (synopsis != null) ...[
+                          SizedBox(height: 10 * scale),
+                          SizedBox(
+                            width: width * (cinematic ? .46 : .52),
+                            child: ScrollingTitle(
+                              key: ValueKey((item.globalKey, preview.rowTitle)),
+                              vertical: true,
+                              enabled: _homeFocused && _previewActive && _appActive && !hidden,
+                              scrollKey: const ValueKey('home_browse_synopsis_scroll'),
+                              title: Text(
+                                synopsis,
+                                key: const ValueKey('home_browse_summary'),
+                                maxLines: synopsisLines,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontSize: (cinematic ? 18 : 16) * scale,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -1901,108 +2420,265 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     );
   }
 
+  Widget _studioBrowsePreview(
+    BuildContext context,
+    HomePreview preview,
+    String key,
+    double width,
+    double height,
+    double inset,
+    double scale,
+  ) {
+    final theme = Theme.of(context);
+    final base = theme.scaffoldBackgroundColor;
+    final brand = studioBrandForKey(key);
+    final tint = brand == null ? theme.colorScheme.primary : Color(brand.tint);
+    final posters = preview.studioTitles.take(3).toList();
+    const fan = [0.0, -1.0, 1.0];
+    final posterHeight = math.min(height * .94, width * .25);
+    final posterWidth = posterHeight * 2 / 3;
+    final stackWidth = posterWidth * 2.64;
+    final stackHeight = posterHeight * 1.06;
+    final fade = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : DevicePerformance.reducedDuration(const Duration(milliseconds: 200));
+    final leadPoster = posters.firstOrNull;
+    final sampleProvider = leadPoster == null
+        ? null
+        : OptimizedMediaImage.poster(
+            client: widget.resolveClient(leadPoster),
+            imagePath: leadPoster.thumbPath,
+          ).resolveNetworkImage(context, posterWidth, posterHeight).$2;
+    final title = Text(
+      preview.item.displayTitle,
+      key: const ValueKey('home_browse_title'),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.headlineMedium?.copyWith(fontSize: 42 * scale, fontWeight: FontWeight.w700),
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ArtworkSampler(
+              provider: sampleProvider,
+              sampleColors: true,
+              builder: (_, _, sample) => CustomPaint(
+                key: const ValueKey('home_studio_ambient_wash'),
+                painter: _StudioAmbientWash(base, tint, sample),
+              ),
+            ),
+          ),
+        ),
+        if (posters.isNotEmpty)
+          Positioned(
+            right: width * .08,
+            top: 0,
+            bottom: 0,
+            width: width * .54,
+            child: ExcludeSemantics(
+              child: IgnorePointer(
+                child: Center(
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey((key, posters.map((item) => (item.globalKey, item.thumbPath)).join('|'))),
+                    tween: Tween(begin: fade == Duration.zero ? 1 : 0, end: 1),
+                    duration: fade,
+                    curve: Curves.easeOut,
+                    builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
+                    child: SizedBox(
+                      key: const ValueKey('home_studio_poster_stack'),
+                      width: stackWidth,
+                      height: stackHeight,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Paint the upright cover last so the two outer covers stay behind it.
+                          for (final (index, item) in posters.indexed.toList().reversed)
+                            Positioned(
+                              left: (stackWidth - posterWidth) / 2 + posterWidth * .70 * fan[index],
+                              top: stackHeight * (index == 0 ? .005 : .045),
+                              width: posterWidth,
+                              height: posterHeight,
+                              child: Transform.rotate(
+                                angle: .12 * fan[index],
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(9),
+                                    boxShadow: const [
+                                      BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 4)),
+                                    ],
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(9),
+                                    child: OptimizedMediaImage.poster(
+                                      client: widget.resolveClient(item),
+                                      imagePath: item.thumbPath,
+                                      width: posterWidth,
+                                      height: posterHeight,
+                                      placeholder: (_, _) => const SizedBox.expand(),
+                                      errorWidget: (_, _, _) => const SizedBox.expand(),
+                                      fadeInDuration: fade,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Positioned(
+          left: inset,
+          top: 0,
+          bottom: 0,
+          width: width * .47,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: width * .47,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (brand?.key == 'disney-plus')
+                      Image.asset(
+                        'assets/disney-plus.png',
+                        width: width * .17,
+                        height: height * .44,
+                        color: theme.colorScheme.onSurface,
+                        alignment: Alignment.centerLeft,
+                        semanticLabel: preview.item.displayTitle,
+                      )
+                    else if (brand?.logoUrl ?? preview.item.thumbPath case final logo?)
+                      Semantics(
+                        label: preview.item.displayTitle,
+                        excludeSemantics: true,
+                        child: ColorFiltered(
+                          colorFilter: ColorFilter.mode(theme.colorScheme.onSurface, BlendMode.srcIn),
+                          child: ClearLogoImage(
+                            client: widget.resolveClient(preview.item),
+                            logoPath: logo,
+                            width: width * .19,
+                            fallbackWidth: width * .38,
+                            height: height * .42,
+                            fadeInDuration: Duration.zero,
+                            showFallbackWhileLoading: true,
+                            fallbackBuilder: (_) => Align(alignment: Alignment.centerLeft, child: title),
+                          ),
+                        ),
+                      )
+                    else
+                      title,
+                    SizedBox(height: 12 * scale),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 4 * scale),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: .35)),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(t.common.ok, style: theme.textTheme.labelMedium?.copyWith(fontSize: 13 * scale)),
+                        ),
+                        SizedBox(width: 8 * scale),
+                        Flexible(
+                          child: Text(
+                            t.studios.exploreStudio(name: preview.item.displayTitle),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(fontSize: 15 * scale),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _featureControls(BuildContext context, double scale) {
     final colors = Theme.of(context).colorScheme;
-    final next = _features[(_featureIndex + 1) % _features.length].$1;
+    final living = _living;
     return SizedBox(
-      width: 235 * scale,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: EdgeInsets.all(7 * scale),
-            margin: EdgeInsets.only(bottom: 6 * scale),
-            decoration: BoxDecoration(
-              color: colors.surface.withValues(alpha: 0.48),
-              borderRadius: BorderRadius.circular(12 * scale),
-            ),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6 * scale),
-                  child: OptimizedMediaImage(
-                    client: widget.resolveClient(next),
-                    imagePath: next.backdropPaths?.firstOrNull ?? next.artPath ?? next.thumbPath,
-                    width: 72 * scale,
-                    height: 46 * scale,
-                    fit: BoxFit.cover,
-                    imageType: ImageType.art,
-                  ),
-                ),
-                SizedBox(width: 12 * scale),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t.dashboard.nextFeature,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10 * scale),
-                      ),
-                      SizedBox(height: 4 * scale),
-                      Text(
-                        next.displayTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: colors.onSurface, fontSize: 14 * scale, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${_featureIndex + 1} / ${_features.length}',
-                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11 * scale),
-              ),
-              SizedBox(width: 8 * scale),
-              FocusableButton(
-                focusNode: _previousFeature,
-                autoScroll: false,
+      height: 40 * scale,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FocusableButton(
+              focusNode: _previousFeature,
+              autoScroll: false,
+              onPressed: () => _changeFeature(-1),
+              onNavigateLeft: () {
+                if (_details.context != null) {
+                  _details.requestFocus();
+                } else {
+                  _play.requestFocus();
+                }
+              },
+              onNavigateRight: _nextFeature.requestFocus,
+              onNavigateUp: widget.onToolbar,
+              onNavigateDown: _returnToShelf,
+              onBack: _sidebar,
+              child: IconButton(
+                tooltip: t.dashboard.previousFeature,
                 onPressed: () => _changeFeature(-1),
-                onNavigateLeft: () {
-                  if (_details.context != null) {
-                    _details.requestFocus();
-                  } else {
-                    _play.requestFocus();
-                  }
-                },
-                onNavigateRight: _nextFeature.requestFocus,
-                onNavigateUp: widget.onToolbar,
-                onNavigateDown: _returnToShelf,
-                onBack: _sidebar,
-                child: IconButton(
-                  tooltip: t.dashboard.previousFeature,
-                  onPressed: () => _changeFeature(-1),
-                  icon: const Icon(Icons.chevron_left_rounded),
-                ),
+                icon: const Icon(Icons.chevron_left_rounded),
               ),
-              const SizedBox(width: 10),
-              FocusableButton(
-                focusNode: _nextFeature,
-                autoScroll: false,
+            ),
+            Semantics(
+              label: '${_featureIndex + 1} / ${_features.length}',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < _features.length; i++)
+                    AnimatedContainer(
+                      key: ValueKey('spotlight-indicator-$i'),
+                      duration: MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)
+                          ? Duration.zero
+                          : DevicePerformance.reducedDuration(const Duration(milliseconds: 220)),
+                      margin: EdgeInsets.symmetric(horizontal: living ? 7 : 4),
+                      width: living ? (i == _featureIndex ? 13 : 8) : (i == _featureIndex ? 48 : 22),
+                      height: living ? (i == _featureIndex ? 13 : 8) : 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        color: i == _featureIndex ? colors.primary : colors.onSurface.withValues(alpha: .65),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            FocusableButton(
+              focusNode: _nextFeature,
+              autoScroll: false,
+              onPressed: () => _changeFeature(1),
+              onNavigateLeft: _previousFeature.requestFocus,
+              onNavigateRight: () {},
+              onNavigateUp: widget.onToolbar,
+              onNavigateDown: _returnToShelf,
+              onBack: _sidebar,
+              child: IconButton(
+                tooltip: t.dashboard.nextFeature,
                 onPressed: () => _changeFeature(1),
-                onNavigateLeft: _previousFeature.requestFocus,
-                onNavigateRight: () {},
-                onNavigateUp: widget.onToolbar,
-                onNavigateDown: _returnToShelf,
-                onBack: _sidebar,
-                child: IconButton(
-                  tooltip: t.dashboard.nextFeature,
-                  onPressed: () => _changeFeature(1),
-                  icon: const Icon(Icons.chevron_right_rounded),
-                ),
+                icon: const Icon(Icons.chevron_right_rounded),
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2011,11 +2687,12 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     final item = preview.item;
     final colors = Theme.of(context).colorScheme;
     final tv = PlatformDetector.isTV();
+    final living = tv && _living;
     final compact = height < 290;
     final minimal = height < 170;
     final uiScale = tv ? (width / 1184).clamp(0.75, 2.0) : 1.0;
     final infoWidth = tv
-        ? width * 0.48
+        ? width * (living ? .72 : .48)
         : width >= 800
         ? math.min(width * 0.62, 760.0)
         : width;
@@ -2038,22 +2715,31 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     final episode = item.isEpisode
         ? t.dashboard.episodeLabel(season: item.parentIndex ?? '–', episode: item.index ?? '–')
         : null;
+    final episodeTitle = hidden || episode == null
+        ? null
+        : tv
+        ? tvPreviewEpisodeTitle(item, title)
+        : item.title?.isNotEmpty == true && item.title != item.grandparentTitle
+        ? item.title
+        : null;
     final metadata = [
       if (item.year != null) '${item.year}',
       if (item.contentRating?.isNotEmpty == true) formatContentRating(item.contentRating!),
       if (item.durationMs != null && item.durationMs! > 0 && item.kind != MediaKind.show)
         formatDurationTextual(item.durationMs!),
       if (item.genres?.isNotEmpty == true) item.genres!.take(2).join(' / '),
-      ...buildMediaQualityLabels(item),
+      if (!tv) ...buildMediaQualityLabels(item),
     ].join('  ·  ');
     final remaining = item.durationMs != null && item.hasActiveProgress
         ? math.max(1, ((item.durationMs! - item.viewOffsetMs! + 59999) ~/ 60000))
         : null;
     final finishTime = preview.usesContinueWatchingAction && remaining != null
-        ? t.videoControls.endsAt(time: MaterialLocalizations.of(context).formatTimeOfDay(
-            TimeOfDay.fromDateTime(DateTime.now().add(Duration(minutes: remaining))),
-            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-          ))
+        ? t.videoControls.endsAt(
+            time: MaterialLocalizations.of(context).formatTimeOfDay(
+              TimeOfDay.fromDateTime(DateTime.now().add(Duration(minutes: remaining))),
+              alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+            ),
+          )
         : null;
     void activate() {
       if (item.raw?['customStudio'] != null) {
@@ -2075,20 +2761,33 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         : t.common.play;
     final smallActions = infoWidth < 420;
     return Align(
-      alignment: tv ? Alignment.topLeft : Alignment.bottomLeft,
+      alignment: living
+          ? Alignment.bottomCenter
+          : tv
+          ? Alignment.centerLeft
+          : Alignment.bottomLeft,
       child: SizedBox(
         width: infoWidth,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: tv ? Alignment.topLeft : Alignment.bottomLeft,
+          alignment: living
+              ? Alignment.bottomCenter
+              : tv
+              ? Alignment.centerLeft
+              : Alignment.bottomLeft,
           child: SizedBox(
             width: infoWidth,
             child: Column(
               key: const ValueKey('home_live_details'),
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: living ? CrossAxisAlignment.center : CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!minimal) ...[
+                if (!minimal &&
+                    (!tv ||
+                        (!living &&
+                            (preview.rowTitle == t.homeLayout.spotlightInspired ||
+                                preview.rowTitle == t.lurokaDiscovery.weeklyLibrary ||
+                                preview.rowTitle == t.lurokaDiscovery.popularLibrary)))) ...[
                   Text(
                     tv && widget.spotlightSource == HomeSpotlightSource.trending && widget.trendingItems.isEmpty
                         ? t.dashboard.featured
@@ -2117,45 +2816,53 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   ),
                   fallbackWidth: infoWidth,
                   height: tv
-                      ? 110 * uiScale
+                      ? (item.clearLogoPath?.isNotEmpty == true ? 130 : 104) * uiScale
                       : minimal
                       ? 32
                       : compact
                       ? 52
                       : 76,
-                  alignment: Alignment.centerLeft,
+                  alignment: living ? Alignment.center : Alignment.centerLeft,
+                  showFallbackWhileLoading: tv,
                   logoToneTarget: colors.onSurface,
-                  fallbackBuilder: (context) => Text(
-                    title,
-                    key: const ValueKey('home_preview_title'),
-                    maxLines: tv
-                        ? 2
-                        : compact
-                        ? 1
-                        : 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontSize: tv
-                          ? 48 * uiScale
-                          : minimal
-                          ? 24
-                          : compact
-                          ? 32
-                          : 42,
-                      fontWeight: FontWeight.w800,
-                      height: 1.05,
-                      letterSpacing: -0.8,
-                    ),
-                  ),
+                  fallbackBuilder: (context) {
+                    final heading = Text(
+                      title,
+                      key: const ValueKey('home_preview_title'),
+                      textAlign: living ? TextAlign.center : TextAlign.start,
+                      maxLines: !tv && compact ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: tv
+                            ? 48 * uiScale
+                            : minimal
+                            ? 24
+                            : compact
+                            ? 32
+                            : 42,
+                        fontWeight: FontWeight.w800,
+                        height: 1.05,
+                        letterSpacing: -0.8,
+                      ),
+                    );
+                    return tv
+                        ? Align(
+                            alignment: living ? Alignment.bottomCenter : Alignment.bottomLeft,
+                            child: ScrollingTitle(
+                              key: ValueKey(item.globalKey),
+                              enabled: _homeFocused && _previewActive && _appActive,
+                              repeat: true,
+                              title: heading,
+                            ),
+                          )
+                        : heading;
+                  },
                 ),
                 if (episode != null && !minimal) ...[
                   const SizedBox(height: 6),
                   Text(
-                    [
-                      episode,
-                      if (!hidden && item.title?.isNotEmpty == true && item.title != item.grandparentTitle) item.title!,
-                    ].join(' — '),
+                    [episode, ?episodeTitle].join(' — '),
                     key: const ValueKey('home_preview_episode'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2168,45 +2875,55 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                 ],
                 const SizedBox(height: 8),
                 Wrap(
+                  alignment: living ? WrapAlignment.center : WrapAlignment.start,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 10 * uiScale,
                   runSpacing: 4,
-                  children: [Text(
-                  [
-                    if (minimal && episode != null) episode,
-                    metadata,
-                    if (remaining != null)
-                      remaining < 60
-                          ? t.dashboard.timeLeft(minutes: remaining)
-                          : t.dashboard.timeLeftHours(hours: remaining ~/ 60, minutes: remaining % 60),
-                    ?finishTime,
-                  ].where((value) => value.isNotEmpty).join('  ·  '),
-                  key: const ValueKey('home_preview_metadata'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: colors.onSurface.withValues(alpha: 0.78), fontSize: tv ? 18 * uiScale : 12),
-                ),
-                  if (tv && _homePreviewRatings(item).isNotEmpty)
-                    InlineRatingBadges(ratings: _homePreviewRatings(item),
-                      textStyle: TextStyle(fontSize: 18 * uiScale, color: colors.onSurface)),
+                  children: [
+                    Text(
+                      [
+                        if (minimal && episode != null) episode,
+                        metadata,
+                        if (remaining != null)
+                          remaining < 60
+                              ? t.dashboard.timeLeft(minutes: remaining)
+                              : t.dashboard.timeLeftHours(hours: remaining ~/ 60, minutes: remaining % 60),
+                        if (!tv) ?finishTime,
+                      ].where((value) => value.isNotEmpty).join('  ·  '),
+                      key: const ValueKey('home_preview_metadata'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onSurface.withValues(alpha: 0.78),
+                        fontSize: tv ? 18 * uiScale : 12,
+                      ),
+                    ),
+                    if (tv && !living && _homePreviewRatings(item).isNotEmpty)
+                      InlineRatingBadges(
+                        ratings: _homePreviewRatings(item),
+                        textStyle: TextStyle(fontSize: 18 * uiScale, color: colors.onSurface),
+                      ),
                   ],
                 ),
-                if (!minimal) ...[
+                if (!minimal && !living) ...[
                   const SizedBox(height: 10),
                   if (!tv && mediaRatingsFor(item).isNotEmpty) ...[
-                      InlineRatingBadges(
-                        ratings: mediaRatingsFor(item),
-                        textStyle: TextStyle(fontSize: 12, color: colors.onSurface),
-                      ),
+                    InlineRatingBadges(
+                      ratings: mediaRatingsFor(item),
+                      textStyle: TextStyle(fontSize: 12, color: colors.onSurface),
+                    ),
                     const SizedBox(height: 10),
                   ],
-                  if (item.directors?.any((name) => name.trim().isNotEmpty) == true) ...[
+                  if (!tv && item.directors?.any((name) => name.trim().isNotEmpty) == true) ...[
                     Text(
                       '${t.discover.director}: ${item.directors!.where((name) => name.trim().isNotEmpty).take(2).join(', ')}',
                       key: const ValueKey('home_preview_director'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: colors.onSurface.withValues(alpha: 0.78), fontSize: tv ? 16 * uiScale : 12),
+                      style: TextStyle(
+                        color: colors.onSurface.withValues(alpha: 0.78),
+                        fontSize: tv ? 16 * uiScale : 12,
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -2229,77 +2946,87 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                     ),
                   ),
                 ],
-                const SizedBox(height: 14),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FocusableButton(
-                      focusNode: _play,
-                      borderRadius: 8,
-                      onPressed: activate,
-                      autoScroll: false,
-                      onNavigateUp: widget.onToolbar,
-                      onNavigateDown: _returnToShelf,
-                      onNavigateLeft: _sidebar,
-                      onNavigateRight: playable
-                          ? _details.requestFocus
-                          : tv && _features.length > 1
-                          ? _previousFeature.requestFocus
-                          : _returnToShelf,
-                      onBack: _sidebar,
-                      child: FilledButton.icon(
-                        onPressed: activate,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: colors.onSurface,
-                          foregroundColor: colors.surface,
-                          textStyle: TextStyle(
-                            fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
-                            fontSize: 16 * uiScale,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          padding: EdgeInsets.symmetric(horizontal: smallActions ? 16 : 24, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        icon: AppIcon(playable ? Symbols.play_arrow_rounded : Symbols.info_rounded, fill: 1, size: 20),
-                        label: Text(primaryLabel),
-                      ),
-                    ),
-                    if (playable) ...[
-                      const SizedBox(width: 12),
+                SizedBox(height: tv && !living ? 22 : 14),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       FocusableButton(
-                        focusNode: _details,
-                        borderRadius: 8,
-                        onPressed: () => widget.onDetails(item),
+                        focusNode: _play,
+                        borderRadius: living ? 32 : 8,
+                        onPressed: activate,
                         autoScroll: false,
                         onNavigateUp: widget.onToolbar,
                         onNavigateDown: _returnToShelf,
-                        onNavigateLeft: _play.requestFocus,
-                        onNavigateRight: tv && _features.length > 1 ? _previousFeature.requestFocus : _returnToShelf,
+                        onNavigateLeft: _sidebar,
+                        onNavigateRight: playable
+                            ? _details.requestFocus
+                            : tv && _features.length > 1
+                            ? _previousFeature.requestFocus
+                            : _returnToShelf,
                         onBack: _sidebar,
-                        child: smallActions
-                            ? IconButton.filledTonal(
-                                onPressed: () => widget.onDetails(item),
-                                tooltip: t.mediaMenu.viewDetails,
-                                icon: const AppIcon(Symbols.info_rounded),
-                              )
-                            : OutlinedButton.icon(
-                                onPressed: () => widget.onDetails(item),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: colors.onSurface,
-                                  textStyle: TextStyle(
-                                    fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
-                                    fontSize: 16 * uiScale,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                ),
-                                icon: const AppIcon(Symbols.info_rounded, size: 18),
-                                label: Text(t.mediaMenu.viewDetails),
-                              ),
+                        child: FilledButton.icon(
+                          onPressed: activate,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: colors.onSurface,
+                            foregroundColor: colors.surface,
+                            textStyle: TextStyle(
+                              fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+                              fontSize: 16 * uiScale,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            padding: EdgeInsets.symmetric(horizontal: smallActions ? 16 : 24, vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
+                          ),
+                          icon: AppIcon(
+                            playable ? Symbols.play_arrow_rounded : Symbols.info_rounded,
+                            fill: 1,
+                            size: 20,
+                          ),
+                          label: Text(primaryLabel),
+                        ),
                       ),
+                      if (playable) ...[
+                        const SizedBox(width: 12),
+                        FocusableButton(
+                          focusNode: _details,
+                          unfocusedOpacity: tv ? .92 : .6,
+                          borderRadius: living ? 32 : 8,
+                          onPressed: () => widget.onDetails(item),
+                          autoScroll: false,
+                          onNavigateUp: widget.onToolbar,
+                          onNavigateDown: _returnToShelf,
+                          onNavigateLeft: _play.requestFocus,
+                          onNavigateRight: tv && _features.length > 1 ? _previousFeature.requestFocus : _returnToShelf,
+                          onBack: _sidebar,
+                          child: smallActions
+                              ? IconButton.filledTonal(
+                                  onPressed: () => widget.onDetails(item),
+                                  tooltip: t.mediaMenu.viewDetails,
+                                  icon: const AppIcon(Symbols.info_rounded),
+                                )
+                              : OutlinedButton.icon(
+                                  onPressed: () => widget.onDetails(item),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: colors.onSurface,
+                                    side: tv ? BorderSide(color: colors.onSurface.withValues(alpha: .52)) : null,
+                                    backgroundColor: tv ? colors.surface.withValues(alpha: .42) : null,
+                                    textStyle: TextStyle(
+                                      fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+                                      fontSize: 16 * uiScale,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                  ),
+                                  icon: const AppIcon(Symbols.info_rounded, size: 18),
+                                  label: Text(t.mediaMenu.viewDetails),
+                                ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -2310,6 +3037,44 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   }
 }
 
+class _StudioAmbientWash extends CustomPainter {
+  const _StudioAmbientWash(this.base, this.brand, this.sample);
+
+  final Color base;
+  final Color brand;
+  final BackdropArtworkSample? sample;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dark = base.computeLuminance() < .35;
+    void glow(Color color, double opacity, double x, double y, double radiusX, double radiusY) {
+      canvas.save();
+      canvas.translate(size.width * x, size.height * y);
+      canvas.scale(size.width * radiusX, size.height * radiusY);
+      const bounds = Rect.fromLTRB(-1, -1, 1, 1);
+      final gradient = RadialGradient(
+        radius: .5,
+        colors: [
+          color.withValues(alpha: opacity),
+          color.withValues(alpha: 0),
+        ],
+      );
+      canvas.drawRect(bounds, Paint()..shader = gradient.createShader(bounds));
+      canvas.restore();
+    }
+
+    glow(brand, dark ? .32 : .15, .26, .51, .65, .56);
+    if (sample case final art? when art.chroma > .08) {
+      glow(Color.lerp(art.upperTint, brand, .18)!, dark ? .43 : .22, .51, .44, .36, .44);
+      glow(Color.lerp(art.lowerTint, const Color(0xff3999bd), .29)!, dark ? .50 : .24, .79, .57, .36, .40);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StudioAmbientWash oldDelegate) =>
+      base != oldDelegate.base || brand != oldDelegate.brand || sample != oldDelegate.sample;
+}
+
 class _WordBoundedSynopsis extends StatelessWidget {
   const _WordBoundedSynopsis(this.text, {this.style, required this.textKey, this.maxLines = 3});
   final String text;
@@ -2318,38 +3083,51 @@ class _WordBoundedSynopsis extends StatelessWidget {
   final int maxLines;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, bounds) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: maxLines,
-      ellipsis: '…',
-    )..layout(maxWidth: bounds.maxWidth);
-    var displayed = text;
-    if (painter.didExceedMaxLines) {
-      final lines = painter.computeLineMetrics();
-      final last = lines.last;
-      final offset = painter.getPositionForOffset(Offset(bounds.maxWidth - 12, last.baseline)).offset.clamp(0, text.length);
-      final prefix = text.substring(0, offset);
-      final boundary = prefix.lastIndexOf(RegExp(r'\s'));
-      if (boundary > 0) displayed = '${prefix.substring(0, boundary).trimRight()}…';
-    }
-    painter.dispose();
-    return Text(displayed, key: textKey, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style);
-  });
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: maxLines,
+          ellipsis: '…',
+        )..layout(maxWidth: bounds.maxWidth);
+        var displayed = text;
+        if (painter.didExceedMaxLines) {
+          final lines = painter.computeLineMetrics();
+          final last = lines.last;
+          final offset = painter
+              .getPositionForOffset(Offset(bounds.maxWidth - 12, last.baseline))
+              .offset
+              .clamp(0, text.length);
+          final prefix = text.substring(0, offset);
+          final boundary = prefix.lastIndexOf(RegExp(r'\s'));
+          if (boundary > 0) displayed = '${prefix.substring(0, boundary).trimRight()}…';
+        }
+        painter.dispose();
+        return Text(displayed, key: textKey, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style);
+      },
+    );
+  }
 }
 
 /// Only settled artwork fades. The shared image-paint crossfade keeps the old
 /// picture until the new one decodes; focus controls never transition twice.
-class _CinematicBackdrop extends StatelessWidget {
+class _CinematicBackdrop extends StatefulWidget {
   const _CinematicBackdrop({
+    super.key,
     required this.item,
     required this.client,
     required this.size,
     required this.base,
     required this.hideSpoilers,
     this.billboard = false,
+    this.living = false,
+    this.animateLiving = false,
+    this.zoomIn = true,
+    this.browseScene = false,
+    this.onBrowseArtworkUnavailable,
   });
   final MediaItem? item;
   final MediaServerClient? client;
@@ -2357,13 +3135,49 @@ class _CinematicBackdrop extends StatelessWidget {
   final Color base;
   final bool hideSpoilers;
   final bool billboard;
+  final bool living;
+  final bool animateLiving;
+  final bool zoomIn;
+  final bool browseScene;
+  final ValueChanged<MediaItem>? onBrowseArtworkUnavailable;
+
+  @override
+  State<_CinematicBackdrop> createState() => _CinematicBackdropState();
+}
+
+class _CinematicBackdropState extends State<_CinematicBackdrop> {
+  BackdropArtworkSample? _artworkSample;
+
+  void _updateArtworkSample(BackdropArtworkSample? sample) {
+    if (_artworkSample != sample) setState(() => _artworkSample = sample);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final media = item;
+    final _CinematicBackdrop(:billboard, :browseScene, :size, :base, :hideSpoilers, :client, item: media) = widget;
+    final classicBrowse = !browseScene && !billboard && PlatformDetector.isTV();
+    final tvBrowse = widget.onBrowseArtworkUnavailable != null;
+    final sample = browseScene ? _artworkSample : null;
+    final light = Theme.of(context).brightness == Brightness.light;
+    final darkBrowse = browseScene && !light;
+    final tint = sample != null
+        ? Color.lerp(base, Color.lerp(light ? Colors.white : Colors.black, sample.tint, .34), darkBrowse ? .30 : .86)!
+        : base;
+    final textEdge = darkBrowse ? Color.lerp(base, tint, .28)! : tint;
+    final shelfTint = Color.lerp(base, tint, .42)!;
+    final artworkReveal = sample == null
+        ? 0.0
+        : math.max(
+            ((sample.chroma - .08) / .25).clamp(0.0, 1.0),
+            ((.42 - sample.brightness) / .34).clamp(0.0, 1.0) * .5,
+          );
     final protectedEpisode = media != null && media.isEpisode;
     final paths = media == null
         ? const <String>[]
+        : tvBrowse
+        ? protectedEpisode
+              ? media.resolvedGrandparentBackdropPaths
+              : [...media.resolvedBackdropPaths, ...media.resolvedGrandparentBackdropPaths]
         : protectedEpisode
         ? <String>[
             ...?media.grandparentBackdropPaths,
@@ -2376,34 +3190,95 @@ class _CinematicBackdrop extends StatelessWidget {
             ?media.artPath,
             ?media.thumbPath,
           ];
+    final artwork = CyclingMediaBackdrop(
+      key: ValueKey(hideSpoilers),
+      imageType: billboard ? ImageType.featureArt : ImageType.art,
+      mediaKey: media?.globalKey,
+      imagePaths: paths,
+      client: client,
+      active: false,
+      width: size.width,
+      height: size.height,
+      alignment: Alignment.topRight,
+      fallbackColor: base,
+      landscapeOnly: tvBrowse,
+      onArtworkUnavailable: tvBrowse && media != null ? () => widget.onBrowseArtworkUnavailable!(media) : null,
+      onArtworkSample: browseScene ? _updateArtworkSample : null,
+      fadeDuration: hideSpoilers
+          ? Duration.zero
+          : DevicePerformance.reducedDuration(Duration(milliseconds: tvBrowse || classicBrowse ? 120 : 240)),
+    );
+    if (billboard) {
+      final moving =
+          widget.animateLiving &&
+          !MediaQuery.disableAnimationsOf(context) &&
+          !MediaQuery.accessibleNavigationOf(context);
+      return Stack(
+        key: ValueKey(widget.living ? 'living-spotlight' : 'immersive-cinema'),
+        fit: StackFit.expand,
+        children: [
+          if (moving)
+            ClipRect(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: widget.zoomIn ? 1.0 : 1.045, end: widget.zoomIn ? 1.045 : 1.0),
+                duration: const Duration(seconds: 15),
+                curve: Curves.easeInOut,
+                builder: (_, zoom, child) => Transform.scale(scale: zoom, child: child),
+                child: artwork,
+              ),
+            )
+          else
+            artwork,
+          if (!widget.living)
+            BackdropScrim(
+              gradient: LinearGradient(
+                colors: [
+                  base.withValues(alpha: .94),
+                  base.withValues(alpha: .81),
+                  base.withValues(alpha: .14),
+                  base.withValues(alpha: .02),
+                ],
+                stops: const [0, .28, .65, 1],
+              ),
+            ),
+          BackdropScrim(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                base.withValues(alpha: .91),
+                base.withValues(alpha: widget.living ? .20 : .07),
+                base.withValues(alpha: widget.living ? .76 : .10),
+                base,
+              ],
+              stops: widget.living ? const [0, .21, .6, 1] : const [0, .25, .58, 1],
+            ),
+          ),
+        ],
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(color: base),
-        CyclingMediaBackdrop(
-          key: ValueKey(hideSpoilers),
-          imageType: billboard ? ImageType.featureArt : ImageType.art,
-          mediaKey: media?.globalKey,
-          imagePaths: paths,
-          client: client,
-          active: false,
-          width: size.width,
-          height: size.height,
-          alignment: Alignment.topRight,
-          fallbackColor: base,
-          fadeDuration: hideSpoilers
-              ? Duration.zero
-              : DevicePerformance.reducedDuration(const Duration(milliseconds: 240)),
-        ),
+        ColoredBox(color: darkBrowse ? base : tint),
+        if (browseScene) Positioned(top: 0, bottom: 0, right: 0, width: size.width, child: artwork) else artwork,
         BackdropScrim(
           gradient: LinearGradient(
             colors: [
-              base,
-              base.withValues(alpha: billboard ? 0.90 : 0.97),
-              base.withValues(alpha: billboard ? 0.18 : 0.45),
-              base.withValues(alpha: 0.05),
+              textEdge,
+              tint.withValues(alpha: browseScene ? 1 : 0.97),
+              tint.withValues(
+                alpha: browseScene
+                    ? (darkBrowse ? 0.86 : 0.94)
+                    : classicBrowse
+                    ? 0.34
+                    : 0.45,
+              ),
+              if (browseScene) tint.withValues(alpha: 0.69),
+              if (browseScene) tint.withValues(alpha: 0.10 - 0.08 * artworkReveal),
+              tint.withValues(alpha: browseScene ? 0 : 0.05),
             ],
-            stops: const [0, 0.25, 0.65, 1],
+            stops: browseScene ? const [0, .35, .56, .64, .77, .91] : const [0, 0.25, 0.65, 1],
           ),
         ),
         BackdropScrim(
@@ -2411,12 +3286,23 @@ class _CinematicBackdrop extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              base.withValues(alpha: 0.45),
-              base.withValues(alpha: 0.05),
-              base.withValues(alpha: billboard ? 0.2 : 0.88),
+              tint.withValues(alpha: browseScene ? 0.10 - 0.06 * artworkReveal : 0.45),
+              tint.withValues(alpha: browseScene ? 0.02 : 0.05),
+              tint.withValues(
+                alpha: browseScene
+                    ? 0.14 - 0.10 * artworkReveal
+                    : classicBrowse
+                    ? 0.74
+                    : 0.88,
+              ),
+              if (darkBrowse) shelfTint.withValues(alpha: .74),
               base,
             ],
-            stops: billboard ? const [0, 0.3, 0.65, 1] : const [0, 0.38, 0.65, 1],
+            stops: darkBrowse
+                ? const [0, .38, .59, .83, 1]
+                : browseScene
+                ? const [0, 0.38, 0.79, 1]
+                : const [0, 0.38, 0.65, 1],
           ),
         ),
       ],

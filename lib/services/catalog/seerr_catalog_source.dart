@@ -173,9 +173,13 @@ class SeerrCatalogSource implements CatalogSource {
   }
 
   Future<({CatalogServerState? state, bool blocked})> requestStatus(MediaKind kind, int tmdbId) async {
-    final details = kind == MediaKind.movie ? await client.getMovie(tmdbId) : await client.getTv(tmdbId);
-    final info = details.mediaInfo;
+    final info = await client.requestInfo(tmdbId, movie: kind == MediaKind.movie);
     return (state: _serverState(info), blocked: info?.status(client.session.product) == SeerrMediaStatus.blocklisted);
+  }
+
+  Future<({CatalogItem item, SeerrMediaInfo? media})> requestTitle(MediaKind kind, int tmdbId) async {
+    final details = kind == MediaKind.movie ? await client.getMovie(tmdbId) : await client.getTv(tmdbId);
+    return (item: _toDetailCatalogItem(details, kind, await _tmdbImageOrigin()), media: details.mediaInfo);
   }
 
   Future<SeerrPage<SeerrMedia>?> _fetchRecommendations(MediaKind kind, int tmdbId) async {

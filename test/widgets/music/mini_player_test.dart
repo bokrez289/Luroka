@@ -363,6 +363,29 @@ void main() {
     route.navigator!.removeRoute(route);
   });
 
+  testWidgets('tapping the phone cover expands Now Playing and swiping down returns without stopping music', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final service = _FakeMusicService(track: _track);
+    final observer = MusicUiRouteObserver();
+    await tester.pumpWidget(wrap(service: service, observer: observer, navigatorObserver: observer));
+    await tester.pumpAndSettle();
+
+    final cover = find.byKey(const ValueKey('mini-player-cover'));
+    await tester.tap(cover);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('now_playing_art')), findsOneWidget);
+    expect(cover, findsNothing);
+    await tester.drag(find.byKey(const ValueKey('now_playing_art')), const Offset(0, 260));
+    await tester.pumpAndSettle();
+    expect(cover, findsOneWidget);
+    expect(service.currentTrack, _track);
+    expect(service.stopCalls, 0);
+  });
+
   testWidgets('desktop transport buttons own their actions without opening Now Playing', (tester) async {
     final service = _FakeMusicService(track: _track);
     final observer = MusicUiRouteObserver();

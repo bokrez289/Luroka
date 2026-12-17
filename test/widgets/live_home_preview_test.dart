@@ -34,6 +34,8 @@ class _Client implements MediaServerClient {
 }
 
 class _Discover extends ChangeNotifier implements DiscoverProvider {
+  _Discover({this.hubs = const []});
+
   @override
   final onDeck = <MediaItem>[
     const MediaItem.plex(
@@ -59,7 +61,7 @@ class _Discover extends ChangeNotifier implements DiscoverProvider {
     ),
   ];
   @override
-  List<MediaHub> get hubs => const [];
+  final List<MediaHub> hubs;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -92,6 +94,49 @@ void main() {
     await SettingsService.getInstance();
     storage = await StorageService.getInstance();
     LocaleSettings.setLocaleSync(AppLocale.en);
+  });
+
+  testWidgets('TV style preview shows Recently Added and applies the draft without changing the saved style', (
+    tester,
+  ) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final discover = _Discover(
+      hubs: [
+        const MediaHub(
+          id: 'library.tv.recentlyadded',
+          type: 'show',
+          title: 'Recently Added TV',
+          items: [MediaItem.plex(id: 'recent-show', kind: MediaKind.show, title: 'Recent show')],
+        ),
+      ],
+    );
+    addTearDown(discover.dispose);
+    Future<void> render(bool cinematic) async {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<DiscoverProvider>.value(
+          value: discover,
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: Scaffold(body: LiveHomePreview(showSpotlight: true, showBrowsePreview: true, tvCinematic: cinematic)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final preview = find.byKey(const ValueKey('home_browse_description'));
+    await render(true);
+    final cinematicHeight = tester.getSize(preview).height;
+    expect(find.descendant(of: preview, matching: find.text('Recent show')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_feature_billboard')), findsNothing);
+    await render(false);
+    expect(tester.getSize(preview).height, lessThan(cinematicHeight));
+    expect(find.descendant(of: preview, matching: find.text('Recent show')), findsOneWidget);
+    expect(SettingsService.instance.read(SettingsService.cinematicTvHomePreview), isTrue);
   });
 
   testWidgets('live preview follows Home layout, artwork and studio preferences', (tester) async {
@@ -162,12 +207,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     Future<void> preview({bool? draft}) async {
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(platform: TargetPlatform.iOS),
-        home: Scaffold(body: SingleChildScrollView(child: LiveHomePreview(tabletMarquee: draft))),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.iOS),
+          home: Scaffold(
+            body: SingleChildScrollView(child: LiveHomePreview(tabletMarquee: draft)),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
     }
+
     await preview();
     // Compare visible titles; the carousel also builds a neighboring page off screen.
     final companion = find.text('Red Country');
@@ -188,10 +238,12 @@ void main() {
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.iOS),
-      home: const Scaffold(body: SingleChildScrollView(child: LiveHomePreview(tabletTonightPicks: true))),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        home: const Scaffold(body: SingleChildScrollView(child: LiveHomePreview(tabletTonightPicks: true))),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tonight_picks')), findsWidgets);
     expect(find.text('Sea of Sand'), findsWidgets);
@@ -298,17 +350,27 @@ void main() {
     final discover = _Discover();
     addTearDown(discover.dispose);
     for (final cinematic in [false, true, false]) {
-      await tester.pumpWidget(ChangeNotifierProvider<DiscoverProvider>.value(
-        value: discover,
-        child: MaterialApp(theme: ThemeData(platform: TargetPlatform.android), home: Scaffold(
-          body: SingleChildScrollView(child: LiveHomePreview(
-            phoneCinematic: cinematic, layout: HomeLayout().copyWith(spotlightSource: HomeSpotlightSource.continueWatching),
-          )),
-        )),
-      ));
+      await tester.pumpWidget(
+        ChangeNotifierProvider<DiscoverProvider>.value(
+          value: discover,
+          child: MaterialApp(
+            theme: ThemeData(platform: TargetPlatform.android),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: LiveHomePreview(
+                  phoneCinematic: cinematic,
+                  layout: HomeLayout().copyWith(spotlightSource: HomeSpotlightSource.continueWatching),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       final hero = find.byKey(const ValueKey('live-home-phone-spotlight'));
-      final image = tester.widget<OptimizedMediaImage>(find.descendant(of: hero, matching: find.byType(OptimizedMediaImage)));
+      final image = tester.widget<OptimizedMediaImage>(
+        find.descendant(of: hero, matching: find.byType(OptimizedMediaImage)),
+      );
       expect(image.imagePath, cinematic ? 'series-backdrop' : 'series-poster');
       expect(SettingsService.instance.read(SettingsService.phoneCinematicSpotlight), true);
     }

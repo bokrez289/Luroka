@@ -50,6 +50,7 @@ void main() {
     WidgetTester tester, {
     required AccountPreferencesRepository repository,
     required List<AccountPreferenceTarget> targets,
+    AccountPreferencesSection section = AccountPreferencesSection.all,
     bool settle = true,
   }) async {
     // Tall enough that every group is laid out: SliverList only builds the
@@ -66,7 +67,7 @@ void main() {
           value: repository,
           child: MaterialApp(
             theme: monoTheme(MonoPalette.dark),
-            home: AccountPreferencesScreen(targets: targets),
+            home: AccountPreferencesScreen(targets: targets, section: section),
           ),
         ),
       ),
@@ -124,6 +125,35 @@ void main() {
     expect(find.text('Basement'), findsNothing);
     expect(find.text('Account preferences'), findsOneWidget);
     expect(find.text('Preferred audio language'), findsOneWidget);
+  });
+
+  testWidgets('audio and subtitle settings open the correct server preference rows', (tester) async {
+    final repository = repositoryOf({
+      jellyfinRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.jellyfin),
+      plexRef: _FakeAccountPreferencesSource(capabilities: AccountPreferencesCapabilities.plex),
+    });
+    await pumpSection(
+      tester,
+      repository: repository,
+      targets: const [jellyfinTarget],
+      section: AccountPreferencesSection.audio,
+    );
+    expect(find.text(t.accountPreferences.preferredAudioLanguage), findsOneWidget);
+    expect(find.text(t.accountPreferences.preferredSubtitleLanguage), findsNothing);
+    expect(find.text(t.accountPreferences.displayMissingEpisodes), findsNothing);
+
+    await pumpSection(
+      tester,
+      repository: repository,
+      targets: const [plexTarget, jellyfinTarget],
+      section: AccountPreferencesSection.subtitles,
+    );
+    await tester.tap(find.text('Plex'));
+    await tester.pumpAndSettle();
+    expect(find.text(t.accountPreferences.preferredSubtitleLanguage), findsOneWidget);
+    expect(find.text(t.accountPreferences.preferredAudioLanguage), findsNothing);
+    expect(find.text(t.accountPreferences.forcedSubtitles), findsOneWidget);
+    expect(find.text(t.accountPreferences.displayMissingEpisodes), findsNothing);
   });
 
   testWidgets('no accounts leaves an empty state instead of an empty list', (tester) async {

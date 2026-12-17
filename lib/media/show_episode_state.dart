@@ -54,6 +54,15 @@ class ScheduledEpisode {
   final DateTime released;
   final String? title, summary, thumbnail;
   String get key => '$season:$number';
+
+  static ScheduledEpisode? fromAirDate({Object? season, Object? number, Object? airDate, Object? title}) {
+    if (season is! int || number is! int || season <= 0 || number <= 0 || airDate is! String) return null;
+    final date = DateTime.tryParse(airDate);
+    if (date == null || date.toIso8601String().split('T').first != airDate) return null;
+    return ScheduledEpisode(season: season, number: number, released: date, title: title is String ? title : null);
+  }
+
+  bool airsOnOrAfter(DateTime day) => season > 0 && number > 0 && !released.toLocal().isBefore(day);
 }
 
 class ShowSchedule {
@@ -69,7 +78,20 @@ class ShowSchedule {
         final season = a.season.compareTo(b.season);
         return season != 0 ? season : a.number.compareTo(b.number);
       });
-    final latest = regular.where((e) => !e.released.isAfter(now)).lastOrNull;
-    return [?latest, ...regular.where((e) => e.released.isAfter(now)).take(4)];
+    final local = now.toLocal();
+    final today = DateTime(local.year, local.month, local.day);
+    final afterTomorrow = DateTime(local.year, local.month, local.day + 2);
+    final aired = regular.where((e) => !e.released.isAfter(now)).toList();
+    final next = regular.where((e) => e.released.isAfter(now)).toList();
+    final latestDay = aired.where((e) => e.airsOnOrAfter(today)).toList();
+    final lastPreviewDate = next.take(4).lastOrNull?.released.toLocal();
+    final end = lastPreviewDate == null || lastPreviewDate.isBefore(afterTomorrow)
+        ? afterTomorrow
+        : DateTime(lastPreviewDate.year, lastPreviewDate.month, lastPreviewDate.day + 1);
+    // Keep multi-episode release days together when opening their Home poster.
+    return [
+      if (latestDay.isEmpty) ?aired.lastOrNull else ...latestDay,
+      ...next.takeWhile((e) => e.released.toLocal().isBefore(end)),
+    ];
   }
 }

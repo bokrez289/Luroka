@@ -4,10 +4,13 @@ import '../media/ids.dart';
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:provider/provider.dart';
+import '../providers/explore_provider.dart';
 import '../media/library_query.dart';
 import '../media/media_hub.dart';
 import '../media/recent_series.dart';
 import '../media/media_item.dart';
+import '../media/media_kind.dart';
 import '../media/movie_copy_groups.dart';
 import '../widgets/movie_copy_picker.dart';
 import '../utils/media_navigation_helper.dart';
@@ -66,13 +69,22 @@ class _HubDetailScreenState extends State<HubDetailScreen>
   List<MediaItem> _items = [];
   MovieCopyGroups _copies = MovieCopyGroups(const []);
   bool _choosingCopy = false;
+  final _recentBatches = <(MediaServerClient, String, int?), Future<List<MediaItem>>>{};
+
+  Future<List<MediaItem>> _latestBatch(LatestEpisodeAddedClient client, MediaItem show) async {
+    final rows = await client.fetchRecentlyAddedEpisodes(show.id, limit: 24);
+    final episodes = rows.where((e) => e.kind == MediaKind.episode && e.grandparentId == show.id);
+    return latestEpisodeRelease(episodes);
+  }
 
   List<MediaItem> _groupMovies(List<MediaItem> items) {
     final key = '${widget.hub.id} ${widget.hub.identifier ?? ''}'.toLowerCase();
-    if (!widget.usesContinueWatchingAction &&
-        key.contains('recent') &&
-        SettingsService.instance.read(SettingsService.groupRecentEpisodes)) {
-      return groupRecentSeries(items);
+    if (!widget.usesContinueWatchingAction && key.contains('recent')) {
+      if (SettingsService.instance.read(SettingsService.groupRecentEpisodes)) return groupRecentSeries(items);
+      return [
+        for (final item in items)
+          if (item.kind == MediaKind.episode) item.copyWith(raw: {...?item.raw, 'recentEpisodes': [item]}) else item,
+      ];
     }
     if (!widget.isInContinueWatching) return List.of(items);
     _copies = MovieCopyGroups(items);
@@ -96,6 +108,7 @@ class _HubDetailScreenState extends State<HubDetailScreen>
   List<MediaSort> _sortOptions = [];
   MediaSort? _selectedSort;
   bool _isSortDescending = false;
+  String? _mdblistId;
   bool _isLoading = false;
   String? _errorMessage;
   bool _replaceContinuationItems = false;
@@ -136,10 +149,13 @@ class _HubDetailScreenState extends State<HubDetailScreen>
     scrollController.addListener(_maybeLoadNextHubPage);
     _items = widget.hub.items;
     _filteredItems = _groupMovies(widget.hub.items);
+    if (widget.hub.id.startsWith('explore:mdblist:')) {
+      _mdblistId = context.read<ExploreProvider?>()?.mdblistIdForHub(widget.hub.id);
+    }
+    _loadSorts();
     if (widget.hub.more) {
       _loadMoreItems();
     }
-    _loadSorts();
     autoFocusFirstItemAfterLoad();
   }
 
@@ -189,6 +205,11 @@ class _HubDetailScreenState extends State<HubDetailScreen>
     ];
     setState(() {
       _sortOptions = supported.isNotEmpty ? supported : _getDefaultSortOptions();
+      if (_mdblistId case final id?) {
+        final saved = context.read<ExploreProvider>().homeLayout?.mdblistSort(id);
+        _selectedSort = _sortOptions.where((option) => option.key == saved?.key).firstOrNull;
+        _isSortDescending = saved?.descending ?? false;
+      }
     });
   }
 
@@ -237,7 +258,7 @@ class _HubDetailScreenState extends State<HubDetailScreen>
       _filteredItems = _groupMovies(_items);
 
       final selectedSort = _selectedSort;
-      if (selectedSort != null) {
+      if (selectedSort != null && _mdblistId == null) {
         final compare = _comparatorFor(selectedSort.key) ?? _comparatorFor('titleSort')!;
         _filteredItems.sort((a, b) => _isSortDescending ? compare(b, a) : compare(a, b));
       }
@@ -272,15 +293,14 @@ class _HubDetailScreenState extends State<HubDetailScreen>
           if (!mounted) return;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
-            if (pendingCleared) {
-              _selectedSort = null;
-              _isSortDescending = false;
-              _applySort();
-            } else if (pendingSort != null &&
-                (pendingSort!.key != _selectedSort?.key || pendingDescending != _isSortDescending)) {
+            if (pendingCleared || pendingSort?.key != _selectedSort?.key || pendingDescending != _isSortDescending) {
               _selectedSort = pendingSort;
               _isSortDescending = pendingDescending;
-              _applySort();
+              if (_mdblistId != null) {
+                unawaited(_loadMoreItems(sortChanged: true));
+              } else {
+                _applySort();
+              }
             }
           });
         });
@@ -309,11 +329,19 @@ class _HubDetailScreenState extends State<HubDetailScreen>
     if (mounted) setState(() {});
   }
 
-  Future<void> _loadMoreItems() async {
-    if (_isLoading) return;
+  Future<void> _loadMoreItems({bool sortChanged = false}) async {
+    if (_isLoading && !sortChanged) return;
 
     final serverId = widget.hub.serverId;
-    final loader = widget.loadItems;
+    var loader = widget.loadItems;
+    if (_mdblistId case final id?) {
+      final explore = context.read<ExploreProvider>();
+      final key = _selectedSort?.key;
+      final sort = key == null ? null : (key: key, descending: _isSortDescending);
+      if (sortChanged || sort != explore.homeLayout?.mdblistSort(id)) {
+        loader = () => explore.sortMdblist(id, sort);
+      }
+    }
     if (loader == null && serverId == null) {
       appLogger.w('Hub has no serverId; cannot load more items for ${widget.hub.id}');
       return;
@@ -505,6 +533,7 @@ class _HubDetailScreenState extends State<HubDetailScreen>
 
   @override
   void refresh() {
+    _recentBatches.clear();
     _loadMoreItems();
   }
 
@@ -588,7 +617,7 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                         final item = _filteredItems[index];
                         final focusNode = _focusNodeForIndex(index);
 
-                        return FocusableMediaCard(
+                        Widget card(MediaItem item) => FocusableMediaCard(
                           onTap: widget.isInContinueWatching ? () => unawaited(_openCopy(item)) : null,
                           // Keyed by item, not by slot: a re-sort must move
                           // the element with its item instead of silently
@@ -619,6 +648,20 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                           mixedHubContext: isMixedHub,
                           episodePosterModeOverride: episodePosterMode,
                           fullBleedImage: fullCardLayout && position.isGrid,
+                        );
+                        if (!position.isGrid || !widget.hub.isRecentlyAddedHub || item.kind != MediaKind.show ||
+                            item.raw?['recentEpisodes'] != null || item.serverId == null) {
+                          return card(item);
+                        }
+                        final client = context.tryGetMediaClientForServer(ServerId(item.serverId!));
+                        if (client == null || client is! LatestEpisodeAddedClient) return card(item);
+                        return FutureBuilder<List<MediaItem>>(
+                          key: Key(item.globalKey),
+                          future: _recentBatches.putIfAbsent((client, item.id, item.addedAt),
+                              () => _latestBatch(client as LatestEpisodeAddedClient, item)),
+                          builder: (_, snapshot) => card(snapshot.hasData
+                              ? item.copyWith(raw: {...?item.raw, 'recentEpisodes': snapshot.data!})
+                              : item),
                         );
                       },
                     );

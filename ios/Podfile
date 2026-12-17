@@ -32,6 +32,8 @@ flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks!
+  # 4.8.6 raises the minimum iOS version to 16.
+  pod 'google-cast-sdk', '4.8.4'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do

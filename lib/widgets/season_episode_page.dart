@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'tv_poster_title.dart';
 import '../focus/focusable_wrapper.dart';
 import '../media/media_item.dart';
 import '../media/media_item_types.dart';
@@ -8,6 +9,7 @@ import '../utils/formatters.dart';
 import '../utils/season_labels.dart';
 import 'video_controls/widgets/media_selector_thumbnail.dart';
 import 'title_page_layout.dart';
+import 'watched_indicator.dart';
 
 /// Artwork-first episode gallery with one focus stop per episode. Paging and
 /// context-menu ownership remain with the detail route.
@@ -277,15 +279,9 @@ class _SeasonEpisodePageState extends State<SeasonEpisodePage> {
                                               borderColor: Colors.transparent,
                                               radius: 0,
                                             ),
-                                            if (item.isWatched)
-                                              Positioned(
-                                                top: 8 * scale,
-                                                right: 8 * scale,
-                                                child: Icon(
-                                                  Icons.check_circle,
-                                                  color: scheme.primary,
-                                                  size: 20 * scale,
-                                                ),
+                                            if (item.isWatched && !item.hasActiveProgress)
+                                              Positioned.fill(
+                                                child: WatchedIndicator(item: item, showUnwatchedCount: false),
                                               ),
                                             if (item.hasActiveProgress && (item.durationMs ?? 0) > 0)
                                               Positioned(
@@ -326,10 +322,10 @@ class _SeasonEpisodePageState extends State<SeasonEpisodePage> {
                                                 ),
                                                 SizedBox(height: 7 * scale),
                                                 Flexible(
-                                                  child: Text(
+                                                  child: TvSynopsis(
                                                     hidden ? t.dashboard.spoilerHidden : item.summary ?? '',
+                                                    key: ValueKey(item.globalKey),
                                                     maxLines: 4,
-                                                    overflow: TextOverflow.ellipsis,
                                                     style: TextStyle(
                                                       fontSize: 13 * scale,
                                                       height: 1.35,

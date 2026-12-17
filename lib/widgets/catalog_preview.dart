@@ -7,8 +7,10 @@ import '../utils/content_utils.dart';
 import '../utils/formatters.dart';
 import '../media/media_server_client.dart';
 import '../utils/media_image_helper.dart';
+import '../utils/platform_detector.dart';
 import 'cycling_media_backdrop.dart';
 import 'media_rating_badge.dart';
+import 'tv_poster_title.dart';
 
 /// A readable catalog preview: artwork has its own frame, text a solid surface.
 /// Never scales the entire information block down to squeeze in more content.
@@ -43,6 +45,18 @@ class CatalogPreview extends StatelessWidget {
       builder: (context, bounds) {
         final scale = (bounds.maxWidth / 1200).clamp(0.85, 1.6);
         final compact = bounds.maxHeight < 200 * scale;
+        final heading = Text(
+          title,
+          key: titleKey,
+          maxLines: compact ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontSize: ((compact ? 24 : 30) * scale).clamp(24.0, 48.0),
+            height: 1.1,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.6,
+          ),
+        );
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 28 * scale, vertical: 12),
           child: Row(
@@ -70,18 +84,10 @@ class CatalogPreview extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      title,
-                      key: titleKey,
-                      maxLines: compact ? 1 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontSize: ((compact ? 24 : 30) * scale).clamp(24.0, 48.0),
-                        height: 1.1,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.6,
-                      ),
-                    ),
+                    if (PlatformDetector.isTV())
+                      ScrollingTitle(key: ValueKey(item.globalKey), title: heading, repeat: true)
+                    else
+                      heading,
                     const SizedBox(height: 8),
                     Text(
                       [
@@ -103,15 +109,15 @@ class CatalogPreview extends StatelessWidget {
                       const SizedBox(height: 8),
                     ],
                     Flexible(
-                      child: Text(
+                      child: TvSynopsis(
                         hidden
                             ? t.dashboard.spoilerHidden
                             : item.summary?.trim().isNotEmpty == true
                             ? item.summary!
                             : t.dashboard.synopsisUnavailable,
-                        key: summaryKey,
+                        key: ValueKey(item.globalKey),
+                        textKey: summaryKey,
                         maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           fontSize: (16 * scale).clamp(16.0, 26.0),
                           height: 1.4,

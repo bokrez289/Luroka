@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'tv_poster_title.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -211,11 +212,11 @@ class StudioSpotlight extends StatelessWidget {
                     ],
                     ...[
                       const SizedBox(height: 10),
-                      Text(
+                      TvSynopsis(
                         item.summary?.trim().isNotEmpty == true ? item.summary! : t.dashboard.synopsisUnavailable,
-                        key: const ValueKey('studio_visible_synopsis'),
+                        key: ValueKey(item.globalKey),
+                        textKey: const ValueKey('studio_visible_synopsis'),
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.45, color: colors.onSurfaceVariant),
                       ),
                     ],

@@ -19,10 +19,15 @@ import 'package:luroka/media/home_progress.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_library.dart';
+import 'package:luroka/media/media_studio.dart';
+import 'package:luroka/media/show_episode_state.dart';
 import 'package:luroka/media/library_query.dart';
+import 'package:luroka/media/library_filter_result.dart';
+import 'package:luroka/media/media_filter.dart';
 import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/media/server_capabilities.dart';
 import 'package:luroka/mixins/refreshable.dart';
+import 'package:luroka/mixins/tab_visibility_aware.dart';
 import 'package:luroka/profiles/active_profile_provider.dart';
 import 'package:luroka/profiles/plex_home_service.dart';
 import 'package:luroka/profiles/profile.dart';
@@ -41,13 +46,17 @@ import 'package:luroka/providers/home_favorites_snapshot.dart';
 import 'package:luroka/providers/home_taste_provider.dart';
 import 'package:luroka/providers/watch_state_store.dart';
 import 'package:luroka/providers/libraries_provider.dart';
+import 'package:luroka/providers/studios_provider.dart';
 import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/screens/discover_screen.dart';
+import 'package:luroka/screens/tonight_picks_screen.dart';
 import 'package:luroka/screens/main_screen.dart';
 import 'package:luroka/screens/settings/screen_time_screen.dart';
 import 'package:luroka/services/multi_server_manager.dart';
+import 'package:luroka/services/screen_time_service.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/services/storage_service.dart';
+import 'package:luroka/services/upcoming_episodes_loader.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/theme/mono_theme.dart';
@@ -83,6 +92,54 @@ void main() {
 
   tearDown(() {
     TvDetectionService.debugSetAppleTVOverride(null);
+  });
+
+  testWidgets('Home renders Studios after its first shelf without waiting for slow hubs', (tester) async {
+    final client = _StudiosHomeClient();
+    final layout = (await _pumpDiscoverShell(
+      tester,
+      isTv: true,
+      customize: true,
+      fakeClient: client,
+      loadStudios: true,
+      libraries: const [
+        MediaLibrary(
+          id: 'movies',
+          title: 'Movies',
+          backend: MediaBackend.plex,
+          kind: MediaKind.movie,
+          serverId: 'server_1',
+        ),
+      ],
+    ))!;
+    expect(client.studioCalls, 0, reason: 'primary Home content goes first');
+    client.resume.complete([
+      testMediaItem(
+        id: 'movie',
+        kind: MediaKind.movie,
+        title: 'Resume this',
+        serverId: 'server_1',
+        durationMs: 120000,
+        viewOffsetMs: 60000,
+      ),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    expect(client.studioCalls, 1);
+    final rows = tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows;
+    final studios = rows.singleWhere((row) => row.id == homeStudiosId);
+    expect(studios.items.single.title, 'A24');
+    expect(client.pendingHubs.isCompleted, isFalse);
+
+    await layout.setHidden(homeRowKey(studios), true);
+    await tester.pump();
+    expect(
+      tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows.map((row) => row.id),
+      isNot(contains(homeStudiosId)),
+    );
+    client.pendingHubs.complete(const []);
+    await tester.pump();
+    expect(client.studioCalls, 1);
   });
 
   testWidgets('modern Home is wired to live row preferences and fits the real phone toolbar', (tester) async {
@@ -425,15 +482,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Tonight shortcut stays removed even for profiles that enabled it', (tester) async {
+    final client = _TonightClient();
+    final layout = (await _pumpDiscoverShell(
+      tester,
+      isTv: false,
+      size: const Size(430, 900),
+      platform: TargetPlatform.android,
+      customize: true,
+      fakeClient: client,
+      profiles: [Profile.local(id: 'custom-profile', displayName: 'Viewer', createdAt: DateTime(2026))],
+      activeProfileId: 'custom-profile',
+    ))!;
+    final context = tester.element(find.byType(DiscoverScreen));
+    await context.read<LibrariesProvider>().updateLibraryOrder([
+      for (final id in ['selected', 'hidden', 'unselected'])
+        MediaLibrary(id: id, title: id, kind: MediaKind.movie, backend: MediaBackend.jellyfin, serverId: 'server_1'),
+    ]);
+    final hidden = context.read<HiddenLibrariesProvider>();
+    await hidden.setSelectedSourceLibraries({'server_1:selected', 'server_1:hidden'});
+    await hidden.hideLibrary('server_1:hidden');
+    await tester.pumpAndSettle();
+    expect(client.queried, isEmpty);
+    await layout.setTonightEnabled(true);
+    await tester.pumpAndSettle();
+    expect(find.text(t.tonight.title), findsNothing);
+    expect(find.byType(TonightPicksScreen), findsNothing);
+    expect(client.queried, isEmpty);
+  });
+
   testWidgets('Upcoming both sources do no discovery while disabled or hidden and cancel a late library result', (tester) async {
     final client = _UpcomingHomeClient();
     final layout = (await _pumpDiscoverShell(tester, isTv: true, customize: true, fakeClient: client,
       profiles: [Profile.local(id: 'custom-profile', displayName: 'Viewer', createdAt: DateTime(2026))],
       activeProfileId: 'custom-profile'))!;
     final context = tester.element(find.byType(DiscoverScreen));
-    await context.read<LibrariesProvider>().updateLibraryOrder(const [
-      MediaLibrary(id: 'shows', title: 'Shows', kind: MediaKind.show,
-        backend: MediaBackend.jellyfin, serverId: 'server_1'),
+    await context.read<LibrariesProvider>().updateLibraryOrder([
+      for (final id in ['shows', 'more-shows', 'anime'])
+        MediaLibrary(id: id, title: id, kind: MediaKind.show, backend: MediaBackend.jellyfin, serverId: 'server_1'),
     ]);
     await tester.pump(const Duration(seconds: 4));
     expect(client.libraryCalls, 0);
@@ -445,14 +531,297 @@ void main() {
     await layout.setHidden(key, false);
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
-    expect(client.libraryCalls, 1);
+    expect(client.libraryCalls, 3, reason: 'only one batch starts before any library responds');
     await layout.setHidden(key, true);
     client.page.complete(LibraryPage(items: [testMediaItem(id: 'series', kind: MediaKind.show,
       backend: MediaBackend.jellyfin, title: 'Series', serverId: 'server_1', libraryId: 'shows')], totalCount: 1));
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
+    expect(client.libraryCalls, 3, reason: 'a hidden row cannot start another batch');
     expect(client.idCalls, 0, reason: 'a hidden row cannot start schedule discovery after the library responds');
     expect(find.text(t.homeLayout.upcomingEpisodes), findsNothing);
+  });
+
+  testWidgets('Upcoming checks the first eligible show while slower libraries are still loading', (tester) async {
+    final client = _UpcomingHomeClient();
+    final layout = (await _pumpDiscoverShell(
+      tester,
+      isTv: true,
+      customize: true,
+      fakeClient: client,
+      profiles: [Profile.local(id: 'custom-profile', displayName: 'Viewer', createdAt: DateTime(2026))],
+      activeProfileId: 'custom-profile',
+    ))!;
+    final context = tester.element(find.byType(DiscoverScreen));
+    await context.read<LibrariesProvider>().updateLibraryOrder([
+      for (final id in ['fast', 'slow'])
+        MediaLibrary(id: id, title: id, kind: MediaKind.show, backend: MediaBackend.jellyfin, serverId: 'server_1'),
+    ]);
+    client.pages['fast'] = Future.value(LibraryPage(
+      items: [testMediaItem(id: 'series', kind: MediaKind.show, backend: MediaBackend.jellyfin, libraryId: 'fast')],
+      totalCount: 1,
+    ));
+    await layout.setUpcomingEpisodes(enabled: true, source: UpcomingEpisodesSource.favorites);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(client.libraryCalls, 2);
+    expect(client.idCalls, 1);
+    expect(client.page.isCompleted, isFalse);
+    final home = tester.state(find.byType(DiscoverScreen)) as TabVisibilityAware;
+    home.onTabHidden();
+    client.page.complete(const LibraryPage(items: [], totalCount: 0));
+    await tester.pumpAndSettle();
+    home.onTabShown();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(client.libraryCalls, 2, reason: 'returning to Home reuses the scan that completed off-tab');
+    expect(client.idCalls, 1, reason: 'the final candidate list must not restart the early lookup');
+  });
+
+  testWidgets('Upcoming finds a caught-up series past a binge-filled history page and uses its cached schedule', (tester) async {
+    final client = _UpcomingHomeClient();
+    final show = MediaItem.jellyfin(
+      id: 'chicago', kind: MediaKind.show, title: 'Chicago Med', serverId: 'server_1', libraryId: 'shows',
+    );
+    final binge = show.copyWith(id: 'binge', title: 'Binge');
+    final recentlyAired = show.copyWith(id: 'recent-air-date', title: 'Recently Aired');
+    client.recentlyAiredEpisodes = [
+      MediaItem.jellyfin(
+        id: 'recently-aired', kind: MediaKind.episode, grandparentId: recentlyAired.id,
+        grandparentTitle: recentlyAired.title, viewCount: 1, serverId: 'server_1', libraryId: 'shows',
+      ),
+    ];
+    client.episodeHistory = [
+      for (var index = 0; index < 192; index++)
+        MediaItem.jellyfin(
+          id: 'binge-$index', kind: MediaKind.episode, grandparentId: binge.id, grandparentTitle: binge.title,
+          viewCount: 1, serverId: 'server_1', libraryId: 'shows',
+        ),
+      MediaItem.jellyfin(
+        id: 'last-watched', kind: MediaKind.episode, grandparentId: 'chicago', grandparentTitle: 'Chicago Med',
+        viewCount: 1, serverId: 'server_1', libraryId: 'shows',
+      ),
+    ];
+    final caughtUp = show.copyWith(id: 'fire-country', title: 'Fire Country');
+    final fireRelease = DateTime.now().add(const Duration(days: 4));
+    client.playableEpisodes[caughtUp.id] = [
+      MediaItem.jellyfin(
+        id: 'early-release', kind: MediaKind.episode, grandparentId: caughtUp.id,
+        parentIndex: 2, index: 2, viewCount: 1,
+      ),
+    ];
+    client.page.complete(LibraryPage(items: [caughtUp], totalCount: 1));
+    final schedules = HomeShowSchedules();
+    schedules.remember(caughtUp, client, (
+      ids: const ExternalIds(imdb: 'tt4000000'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 2, number: 2, released: fireRelease),
+        ScheduledEpisode(season: 2, number: 3, released: fireRelease),
+      ]),
+    ));
+    addTearDown(schedules.dispose);
+    schedules.remember(binge, client, (
+      ids: const ExternalIds(imdb: 'tt1000000'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 1, number: 1, released: DateTime.now().subtract(const Duration(days: 3))),
+      ]),
+    ));
+    schedules.remember(show, client, (
+      ids: const ExternalIds(imdb: 'tt1234567'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 12, number: 8, released: DateTime.now().add(const Duration(days: 2))),
+      ]),
+    ), details: true);
+    schedules.remember(recentlyAired, client, (
+      ids: const ExternalIds(imdb: 'tt3000000'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 2, number: 2, released: DateTime.now().add(const Duration(days: 3))),
+      ]),
+    ));
+    final layout = (await _pumpDiscoverShell(
+      tester,
+      isTv: true,
+      customize: true,
+      fakeClient: client,
+      showSchedules: schedules,
+      profiles: [Profile.local(id: 'custom-profile', displayName: 'Viewer', createdAt: DateTime(2026))],
+      activeProfileId: 'custom-profile',
+    ))!;
+    final context = tester.element(find.byType(DiscoverScreen));
+    await context.read<LibrariesProvider>().updateLibraryOrder(const [
+      MediaLibrary(id: 'shows', title: 'TV Shows', kind: MediaKind.show, backend: MediaBackend.jellyfin, serverId: 'server_1'),
+    ]);
+    await layout.setUpcomingEpisodes(enabled: true, source: UpcomingEpisodesSource.previouslyWatched);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(client.libraryCalls, 4);
+    await tester.pumpAndSettle();
+    expect(client.episodeLookups.where((query) => query.sort?.field == 'lastViewedAt').map((query) => query.offset),
+        [0, 192]);
+    expect(client.episodeLookups.where((query) => query.sort?.field == 'originallyAvailableAt').single.offset, 0);
+    expect(client.episodeLookups.first.filters.single.op, LibraryFilterOperator.isNot);
+    expect(client.idCalls, 0, reason: 'Home already had this schedule from Details');
+    final row = tester.widget<HomeDashboard>(find.byType(HomeDashboard)).rows.singleWhere((hub) => hub.id == homeUpcomingEpisodesId);
+    expect(client.showLookups.single.filters.single.op, LibraryFilterOperator.isNot);
+    expect(row.items.map((item) => item.grandparentTitle), ['Chicago Med', 'Recently Aired', 'Fire Country']);
+    expect(row.items.first.index, 8);
+    expect(row.items.last.index, 3);
+    expect(row.items.last.raw?['upcomingEpisodes'], isNull);
+
+    final upcomingShelf = find.byWidgetPredicate((widget) => widget is HubSection && widget.hub.id == homeUpcomingEpisodesId);
+    final shelf = tester.state<HubSectionState>(upcomingShelf);
+    shelf.requestFocusAt(0);
+    await tester.pumpAndSettle();
+    expect(shelf.hasFocus, isTrue);
+
+    final other = show.copyWith(id: 'from-details', title: 'From Details');
+    final libraryChecks = client.libraryCalls;
+    schedules.remember(other, client, (
+      ids: const ExternalIds(imdb: 'tt2000000'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 2, number: 2, released: DateTime.now().add(const Duration(days: 1))),
+      ]),
+    ), details: true);
+    schedules.rememberWatchHistory(other, client, watched: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final dashboard = find.byType(HomeDashboard);
+    MediaHub upcomingRow() => tester.widget<HomeDashboard>(dashboard).rows.singleWhere((hub) => hub.id == homeUpcomingEpisodesId);
+    expect(upcomingRow().items, row.items, reason: 'schedule results must not reorder the row while it has focus');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.widget<HomeDashboard>(dashboard).focusMemory.getForHub(homeUpcomingEpisodesId, 3), 1);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+    final updated = upcomingRow();
+    expect(updated.items.map((item) => item.grandparentTitle), ['From Details', 'Chicago Med', 'Recently Aired', 'Fire Country']);
+    expect(client.libraryCalls, libraryChecks, reason: 'schedule discoveries from Details reuse the library scan');
+    tester.widget<HomeDashboard>(find.byType(HomeDashboard)).onUpcomingLongPress!(row.items.first);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(layout.layout.hiddenUpcoming.values, contains('Chicago Med'));
+    final hiddenRow = upcomingRow();
+    expect(hiddenRow.items.map((item) => item.grandparentTitle), isNot(contains('Chicago Med')));
+    final checkCount = client.playableLookups.where((id) => id == show.id).length;
+    schedules.remember(show, client, (
+      ids: const ExternalIds(imdb: 'tt1234567'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 12, number: 8, released: DateTime.now().add(const Duration(days: 3))),
+      ]),
+    ), details: true);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(client.playableLookups.where((id) => id == show.id), hasLength(checkCount));
+    await layout.setUpcomingHidden(row.items.first.raw!['upcomingShowKey'] as String);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(layout.layout.hiddenUpcoming, isEmpty);
+    expect(client.playableLookups.where((id) => id == show.id), hasLength(checkCount + 1));
+    expect(upcomingRow().items.map((item) => item.grandparentTitle), contains('Chicago Med'));
+    final nextEpisode = MediaItem.jellyfin(
+      id: 'downloaded-since-launch', kind: MediaKind.episode, grandparentId: show.id,
+      parentIndex: 12, index: 8, serverId: show.serverId, libraryId: show.libraryId,
+    );
+    tester.state<HubSectionState>(upcomingShelf).requestFocusAt(1);
+    await tester.pumpAndSettle();
+    expect(tester.state<HubSectionState>(upcomingShelf).hasFocus, isTrue);
+    WatchStateNotifier().notifyWatched(item: nextEpisode);
+    await tester.pumpAndSettle();
+    expect(upcomingRow().items.map((item) => item.grandparentTitle), isNot(contains('Chicago Med')));
+    WatchStateNotifier().notifyWatched(item: nextEpisode, isNowWatched: false);
+    await tester.pumpAndSettle();
+    expect(upcomingRow().items.map((item) => item.grandparentTitle), contains('Chicago Med'));
+
+    final snapshot = upcomingRow().items;
+    final checks = client.libraryCalls;
+    final home = tester.state(find.byType(DiscoverScreen)) as TabVisibilityAware;
+    home.onTabHidden();
+    await tester.pumpAndSettle();
+    home.onTabShown();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(upcomingRow().items, snapshot);
+    expect(client.libraryCalls, checks);
+  });
+
+  testWidgets('mobile Upcoming applies queued changes after scrolling away or opening another page', (tester) async {
+    final show = MediaItem.jellyfin(
+      id: 'show', kind: MediaKind.show, title: 'Show', serverId: 'server_1', libraryId: 'shows',
+    );
+    final date = DateTime.now().add(const Duration(days: 1));
+    final recent = [
+      for (var index = 0; index < 5; index++)
+        MediaHub(id: 'recent-$index', title: 'Recent $index', type: 'movie', items: [
+          testMediaItem(id: 'movie-$index', title: 'Movie $index', serverId: 'server_1'),
+        ]),
+    ];
+    final client = _UpcomingHomeClient(hubs: recent);
+    client.page.complete(LibraryPage(items: [show], totalCount: 1));
+    final schedules = HomeShowSchedules();
+    addTearDown(schedules.dispose);
+    schedules.remember(show, client, (
+      ids: const ExternalIds(imdb: 'tt1234567'),
+      schedule: ShowSchedule(episodes: [
+        ScheduledEpisode(season: 1, number: 1, released: date),
+        ScheduledEpisode(season: 1, number: 2, released: date),
+      ]),
+    ));
+    final layout = (await _pumpDiscoverShell(
+      tester,
+      isTv: false,
+      platform: TargetPlatform.android,
+      size: const Size(390, 750),
+      customize: true,
+      fakeClient: client,
+      showSchedules: schedules,
+      libraries: const [
+        MediaLibrary(id: 'shows', title: 'Shows', kind: MediaKind.show, backend: MediaBackend.jellyfin, serverId: 'server_1'),
+      ],
+      profiles: [Profile.local(id: 'custom-profile', displayName: 'Viewer', createdAt: DateTime(2026))],
+      activeProfileId: 'custom-profile',
+    ))!;
+    await layout.setUpcomingEpisodes(enabled: true, source: UpcomingEpisodesSource.favorites);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final dashboard = find.byType(HomeDashboard);
+    int? firstEpisode() => tester.widget<HomeDashboard>(dashboard).rows
+        .singleWhere((hub) => hub.id == homeUpcomingEpisodesId).items.single.index;
+    final row = find.byWidgetPredicate((widget) => widget is HubSection && widget.hub.id == homeUpcomingEpisodesId);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(tester.state<HomeDashboardState>(dashboard).shouldHoldUpcomingResults, isTrue);
+
+    final episode = MediaItem.jellyfin(
+      id: 'episode', kind: MediaKind.episode, grandparentId: show.id,
+      parentIndex: 1, index: 1, serverId: show.serverId, libraryId: show.libraryId,
+    );
+    WatchStateNotifier().notifyWatched(item: episode);
+    await tester.pumpAndSettle();
+    expect(firstEpisode(), 1);
+    final scroll = tester.widget<CustomScrollView>(find.byKey(const PageStorageKey('mobile_home_scroll'))).controller!;
+    final rowOffset = scroll.offset;
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(firstEpisode(), 2);
+
+    scroll.jumpTo(rowOffset);
+    await tester.pumpAndSettle();
+    expect(tester.state<HomeDashboardState>(dashboard).shouldHoldUpcomingResults, isTrue);
+    WatchStateNotifier().notifyWatched(item: episode, isNowWatched: false);
+    await tester.pumpAndSettle();
+    expect(firstEpisode(), 2);
+    final navigator = Navigator.of(tester.element(dashboard));
+    unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Another page')))));
+    await tester.pumpAndSettle();
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(firstEpisode(), 1);
   });
 
   testWidgets('Home reads local profile activity after loading without replacing the focused title', (tester) async {
@@ -867,10 +1236,22 @@ void main() {
     await tester.tap(find.byTooltip(t.profiles.sectionTitle));
     await tester.pumpAndSettle();
     await tester.tap(find.text(t.family.activity));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
     expect(find.byType(ScreenTimeScreen), findsOneWidget);
-    expect(find.text(t.family.activityUnavailable), findsOneWidget);
+    expect(find.text(t.activityStats.emptyTitle), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(t.profiles.sectionTitle));
+    await tester.pumpAndSettle();
+    final together = find.byKey(const ValueKey('together'));
+    await tester.ensureVisible(together);
+    await tester.tap(together);
+    await tester.pumpAndSettle();
+    expect(find.byType(WatchTogetherScreen), findsOneWidget);
+    expect(find.text(t.watchTogether.createRoom), findsOneWidget);
+    expect(find.text(t.watchTogether.joinRoom), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1151,6 +1532,9 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   HomeTasteProvider? homeTaste,
   WatchStateStore? watchState,
   _FakeMediaServerClient? fakeClient,
+  bool loadStudios = false,
+  HomeShowSchedules? showSchedules,
+  List<MediaLibrary> libraries = const [],
   CatalogSourcesProvider? catalogSources,
   void Function(ActiveProfileProvider)? onActiveProfile,
 }) async {
@@ -1168,6 +1552,7 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   final multiServerProvider = testMultiServerProvider(manager);
   final hiddenLibrariesProvider = HiddenLibrariesProvider();
   final librariesProvider = LibrariesProvider();
+  if (libraries.isNotEmpty) await librariesProvider.updateLibraryOrder(libraries);
   final watchTogetherProvider = watchTogether ?? WatchTogetherProvider();
   final companionRemoteProvider = CompanionRemoteProvider();
 
@@ -1225,7 +1610,22 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
           ChangeNotifierProvider<CompanionRemoteProvider>.value(value: companionRemoteProvider),
           ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfileProvider),
           ChangeNotifierProvider<DiscoverProvider>.value(value: discoverProvider),
+          if (showSchedules != null) ChangeNotifierProvider<HomeShowSchedules>.value(value: showSchedules),
+          if (loadStudios)
+            ChangeNotifierProvider(
+              create: (_) => StudiosProvider(
+                libraries: librariesProvider,
+                hidden: hiddenLibrariesProvider,
+                servers: multiServerProvider,
+                isBinding: () => activeProfileProvider.isBinding,
+              ),
+            ),
           if (catalogSources != null) ChangeNotifierProvider<CatalogSourcesProvider>.value(value: catalogSources),
+          if (activeProfileId != null)
+            Provider<ScreenTimeService>(
+              create: (_) => ScreenTimeService(database: db, profileId: activeProfileId),
+              dispose: (_, service) => service.dispose(),
+            ),
           if (layout != null) ChangeNotifierProvider<HomeLayoutProvider>.value(value: layout),
           if (homeSnapshot != null) ChangeNotifierProvider<HomeFavoritesSnapshot>.value(value: homeSnapshot),
           if (homeTaste != null) ChangeNotifierProvider<HomeTasteProvider>.value(value: homeTaste),
@@ -1315,6 +1715,40 @@ class _FakeMediaServerClient implements MediaServerClient {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _StudiosHomeClient extends _FakeMediaServerClient implements StudioBrowserClient {
+  _StudiosHomeClient() : super(hubs: const []);
+
+  final resume = Completer<List<MediaItem>>();
+  final pendingHubs = Completer<List<MediaHub>>();
+  var studioCalls = 0;
+
+  @override
+  Future<List<MediaLibrary>> fetchLibraries() async => const [];
+
+  @override
+  Future<List<MediaItem>> fetchContinueWatching({int? count = 20, Set<String> excludedLibraryIds = const {}}) =>
+      resume.future;
+
+  @override
+  Future<List<MediaHub>> fetchGlobalHubs({
+    int limit = defaultHubPreviewLimit,
+    bool includePlaybackHubs = true,
+    HubFetchDiagnostics? diagnostics,
+  }) => pendingHubs.future;
+
+  @override
+  Future<LibraryPage<MediaStudio>> fetchStudios(
+    String libraryId, {
+    required MediaKind kind,
+    int offset = 0,
+    int limit = 100,
+    AbortController? abort,
+  }) async {
+    studioCalls++;
+    return const LibraryPage(items: [MediaStudio(id: 'a24', name: 'A24')], totalCount: 1);
+  }
+}
+
 class _FavoriteHomeClient extends _FakeMediaServerClient {
   _FavoriteHomeClient() : super(hubs: const []);
   int favoriteCalls = 0;
@@ -1353,22 +1787,104 @@ class _FavoriteHomeClient extends _FakeMediaServerClient {
   }
 }
 
+class _TonightClient extends _FakeMediaServerClient {
+  _TonightClient() : super(hubs: const []);
+  final queried = <String>[];
+  final genreQueries = <String>[];
+
+  @override
+  bool get isOfflineMode => false;
+
+  @override
+  Future<List<MediaLibrary>> fetchLibraries() async => const [];
+
+  @override
+  Future<LibraryFilterResult> fetchLibraryFiltersWithValues(String libraryId, {MediaKind? libraryKind}) async {
+    expect(libraryId, 'selected');
+    return LibraryFilterResult(
+      filters: [],
+      cachedValues: {
+        MediaFilterField.genre: [
+          MediaFilterValue(key: 'Drama', title: 'Drama'),
+          MediaFilterValue(key: 'Comedy', title: 'Comedy'),
+        ],
+      },
+    );
+  }
+
+  @override
+  Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(
+    String libraryId, {
+    required LibraryQuery query,
+    MediaKind? libraryKind,
+    AbortController? abort,
+  }) async {
+    queried.add(libraryId);
+    genreQueries.addAll(query.filters.where((filter) => filter.field == MediaFilterField.genre).expand((filter) => filter.values));
+    expect(query.kind, MediaKind.movie);
+    return LibraryPage(
+      items: [testMediaItem(id: 'pick', kind: MediaKind.movie, title: 'A movie for tonight').copyWith(genres: ['Drama'])],
+      totalCount: 1,
+    );
+  }
+}
+
 class _UpcomingHomeClient extends _FakeMediaServerClient {
-  _UpcomingHomeClient() : super(hubs: const []);
+  _UpcomingHomeClient({super.hubs = const []});
   int libraryCalls = 0;
   int idCalls = 0;
   final page = Completer<LibraryPage<MediaItem>>();
+  final pages = <String, Future<LibraryPage<MediaItem>>>{};
+  final playableEpisodes = <String, List<MediaItem>>{};
+  final playableLookups = <String>[];
+  List<MediaItem>? episodeHistory;
+  List<MediaItem>? recentlyAiredEpisodes;
+  final episodeLookups = <LibraryQuery>[];
+  final showLookups = <LibraryQuery>[];
   @override
   MediaBackend get backend => MediaBackend.jellyfin;
   @override
   ServerCapabilities get capabilities => ServerCapabilities.jellyfin;
   @override
-  Future<List<MediaLibrary>> fetchLibraries() async => const [];
+  Future<List<MediaLibrary>> fetchLibraries() async => [
+    if (hubs.isNotEmpty)
+      const MediaLibrary(id: 'shows', title: 'Shows', kind: MediaKind.show, backend: MediaBackend.jellyfin, serverId: 'server_1'),
+  ];
+  @override
+  Future<List<MediaHub>> fetchLibraryHubs(
+    String libraryId, {
+    required String libraryName,
+    int limit = defaultHubPreviewLimit,
+    bool includePlaybackHubs = true,
+    MediaKind? libraryKind,
+    HubFetchDiagnostics? diagnostics,
+  }) async => hubs;
+  @override
+  Future<LibraryPage<MediaItem>> fetchPlayableDescendantsPage(
+    String parentId, {
+    int? start,
+    int? size,
+    AbortController? abort,
+  }) async {
+    playableLookups.add(parentId);
+    final episodes = playableEpisodes[parentId] ?? const [];
+    return LibraryPage(items: episodes, totalCount: episodes.length);
+  }
   @override
   Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(String libraryId,
       {required LibraryQuery query, MediaKind? libraryKind, AbortController? abort}) {
     libraryCalls++;
-    return page.future;
+    if (query.kind == MediaKind.show) showLookups.add(query);
+    final rows = query.sort?.field == 'originallyAvailableAt' ? recentlyAiredEpisodes : episodeHistory;
+    if (query.kind == MediaKind.episode && rows != null) {
+      episodeLookups.add(query);
+      return Future.value(LibraryPage(
+        items: rows.skip(query.offset).take(query.limit).toList(),
+        totalCount: rows.length,
+        offset: query.offset,
+      ));
+    }
+    return pages[libraryId] ?? page.future;
   }
   @override
   Future<ExternalIds> fetchExternalIds(String itemId) async {

@@ -15,6 +15,7 @@ import 'package:luroka/services/companion_remote/companion_remote_peer_service.d
 import 'package:luroka/services/companion_remote/lan_discovery_service.dart';
 import 'package:luroka/services/companion_remote/remote_auth_context.dart';
 import 'package:luroka/services/companion_remote/remote_auth_service.dart';
+import 'package:luroka/services/companion_remote/remote_qr_address.dart';
 
 import '../test_helpers/backend_client_fixtures.dart';
 import '../test_helpers/prefs.dart';
@@ -24,6 +25,42 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(resetSharedPreferencesForTest);
+
+  test('TV transfer QR accepts only a private IPv4 address and a usable port', () {
+    expect(remoteQrAddress('luroka://remote/192.168.1.10:48634'), '192.168.1.10:48634');
+    expect(remoteQrAddress('luroka://remote/1.1.1.1:48634'), isNull);
+    expect(remoteQrAddress('luroka://remote/192.168.1.10:65536'), isNull);
+    expect(remoteQrAddress('luroka://remote/192.168.1.10:48634?redirect=example.com'), isNull);
+  });
+
+  test('MDBList paste is offered to the paired phone and rejected after the TV closes it', () async {
+    final host = _FakeCompanionRemotePeerService();
+    final harness = await _RemoteHarness.create(
+      _FakePeerFactory([host]).call,
+      discoveryServiceFactory: _FakeLanDiscoveryService.new,
+    );
+    addTearDown(harness.close);
+    await harness.provider.startHostServer();
+    final links = <String>[];
+    final close = harness.provider.requestMdblistPaste(links.add);
+    host.emitDeviceConnected(
+      RemoteDevice(id: 'phone', name: 'Phone', platform: 'android', connectedAt: DateTime(2026)),
+    );
+    final invitation = host.sentCommands.last;
+    expect(invitation.type, RemoteCommandType.mdblistPaste);
+    final id = invitation.data!['id'] as int;
+    const url = 'https://mdblist.com/lists/official/movies/most-watched';
+    void submit(int id) =>
+        host.emitCommand(RemoteCommand(type: RemoteCommandType.mdblistPaste, data: {'id': id, 'link': url}));
+    submit(id + 1);
+    expect(links, isEmpty);
+    submit(id);
+    expect(links, [url]);
+    close();
+    expect(host.sentCommands.last.data, isEmpty);
+    submit(id);
+    expect(links, [url]);
+  });
 
   group('CompanionRemoteProvider — initial state', () {
     test('discoverHosts returns null when crypto is not ready', () {

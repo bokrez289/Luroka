@@ -19,6 +19,7 @@ import '../../utils/dialogs.dart';
 import '../../widgets/backend_badge.dart';
 import '../../widgets/dialog_action_button.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../profile/borrow_connection_screen.dart';
 import 'add_jellyfin_screen.dart';
 import 'add_plex_account_screen.dart';
@@ -121,7 +122,7 @@ class AddConnectionScreen extends StatelessWidget {
                     final generation = active?.identityMutationGeneration;
                     final servers = offerLibrarySelection ? context.read<MultiServerProvider?>() : null;
                     final previousServers = servers?.expectedServerIds.toSet() ?? <String>{};
-                    final added = await Navigator.push<bool>(context, MaterialPageRoute(builder: options[i].builder));
+                    final added = await TvSettingsNavigation.push<bool>(context, options[i].builder, options[i].title);
                     if (added == true && context.mounted) {
                       if (offerLibrarySelection &&
                           options[i].backend != null &&
@@ -172,10 +173,10 @@ class AddConnectionScreen extends StatelessWidget {
                           return;
                         }
                         if (choose) {
-                          await Navigator.of(context).push<bool>(
-                            MaterialPageRoute(
-                              builder: (_) => SourceLibrariesScreen(profileId: ownerId, preferredServerIds: newServers),
-                            ),
+                          await TvSettingsNavigation.push<bool>(
+                            context,
+                            (_) => SourceLibrariesScreen(profileId: ownerId, preferredServerIds: newServers),
+                            t.sourceLibraries.title,
                           );
                         }
                         if (!context.mounted ||

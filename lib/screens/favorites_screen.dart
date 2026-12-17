@@ -12,6 +12,7 @@ import '../media/media_item.dart';
 import '../media/catalog_item_ref.dart';
 import '../models/catalog/catalog_item.dart';
 import '../media/movie_copy_groups.dart';
+import '../media/search_movie_groups.dart';
 import '../widgets/movie_copy_picker.dart';
 import '../utils/media_navigation_helper.dart';
 import '../media/media_kind.dart';
@@ -21,6 +22,7 @@ import '../mixins/refreshable.dart';
 import '../mixins/tab_visibility_aware.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/home_favorites_snapshot.dart';
+import '../providers/grouped_show_watch_state.dart';
 import '../providers/hidden_libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/catalog_sources_provider.dart';
@@ -187,6 +189,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   @override
   void refresh() {
+    context.read<GroupedShowWatchState?>()?.invalidate();
     unawaited(_load(showSpinner: _items.isEmpty));
   }
 
@@ -307,10 +310,15 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     final item = _copySearchItem;
     if (notifier == null || item == null) return;
     notifier.value = MovieCopySearchState(
-      copies: _copies.copiesFor(item),
+      copies: _availableCopies(item),
       searching: _isLoading,
       incomplete: _incomplete,
     );
+  }
+
+  List<MediaItem> _availableCopies(MediaItem item) {
+    final known = _copies.copiesFor(item);
+    return item.kind == MediaKind.show ? context.read<GroupedShowWatchState?>()?.withKnownCopies(known) ?? known : known;
   }
 
   Future<List<Object>> _fetchFavorites(
@@ -454,7 +462,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         return;
       }
       final notifier = ValueNotifier(
-        MovieCopySearchState(copies: _copies.copiesFor(item), searching: _isLoading, incomplete: _incomplete),
+        MovieCopySearchState(copies: _availableCopies(item), searching: _isLoading, incomplete: _incomplete),
       );
       _copySearch = notifier;
       _copySearchItem = item;
@@ -475,7 +483,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       body: FavoritesCatalogView(
         key: _catalogKey,
         items: _items,
-        copyCount: (item) => _copies.copiesFor(item).length,
+        copyCount: (item) => searchLibraryChoices(_availableCopies(item)).length,
         copiesFor: _copies.copiesFor,
         libraries: (_librariesProvider?.libraries ?? const <MediaLibrary>[])
             .where((library) => !(_sources?.hiddenLibraryKeys.contains(library.globalKey) ?? false))

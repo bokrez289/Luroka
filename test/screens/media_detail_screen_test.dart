@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:drift/native.dart';
 import 'package:luroka/media/ids.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:luroka/database/app_database.dart';
 import 'package:luroka/focus/focusable_action_bar.dart';
@@ -25,13 +29,22 @@ import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/show_theme_music.dart';
 import 'package:luroka/mpv/mpv.dart' as mpv;
 import 'package:luroka/services/show_theme_playback.dart';
+import 'package:luroka/services/cast_video_playback.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/show_episode_state.dart';
 import 'package:luroka/services/catalog/cinemeta_catalog_source.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
+import 'package:luroka/services/catalog/seerr_catalog_source.dart';
+import 'package:luroka/services/seerr/seerr_client.dart';
+import 'package:luroka/services/seerr/seerr_constants.dart';
+import 'package:luroka/models/seerr/seerr_session.dart';
 import 'package:luroka/utils/external_ids.dart';
 import 'package:luroka/media/media_rating.dart';
 import 'package:luroka/media/media_version.dart';
+import 'package:luroka/models/transcode_quality_preset.dart';
+import 'package:luroka/screens/video_player_screen.dart';
+import 'package:luroka/utils/quality_preset_labels.dart';
+import 'package:luroka/widgets/video_controls/sheets/tv_player_drawer.dart';
 import 'package:luroka/media/media_source_info.dart';
 import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/media/server_capabilities.dart';
@@ -39,6 +52,7 @@ import 'package:luroka/mixins/deletion_aware.dart';
 import 'package:luroka/providers/download_provider.dart';
 import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/providers/catalog_sources_provider.dart';
+import 'package:luroka/profiles/active_profile_provider.dart';
 import 'package:luroka/providers/watch_state_store.dart';
 import 'package:luroka/screens/media_detail_screen.dart';
 import 'package:luroka/models/download_models.dart';
@@ -55,6 +69,7 @@ import 'package:luroka/services/multi_server_manager.dart';
 import 'package:luroka/services/offline_watch_sync_service.dart';
 import 'package:luroka/services/plex_api_cache.dart';
 import 'package:luroka/services/settings_service.dart';
+import 'package:luroka/services/upcoming_episodes_loader.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/layout_constants.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
@@ -78,6 +93,7 @@ import 'package:provider/provider.dart';
 
 import '../test_helpers/prefs.dart';
 import '../test_helpers/profile_navigation.dart';
+import '../test_helpers/profile_stack.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/multi_server_fixtures.dart';
 
@@ -300,6 +316,7 @@ void main() {
       kind: MediaKind.show,
       title: 'Scheduled show',
       serverId: 'server_1',
+      libraryId: 'shows',
     );
     final season = testMediaItem(
       id: 's1',
@@ -340,13 +357,16 @@ void main() {
     );
     final source = _ScheduleSource();
     final sources = _ScheduleSources(source);
+    final homeSchedules = HomeShowSchedules();
     addTearDown(source.dispose);
     addTearDown(sources.dispose);
+    addTearDown(homeSchedules.dispose);
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<MultiServerProvider>.value(value: testMultiServer(clients: [client]).provider),
           ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
+          ChangeNotifierProvider<HomeShowSchedules>.value(value: homeSchedules),
         ],
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
@@ -358,6 +378,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.showSchedule.replay), findsOneWidget);
     expect(find.textContaining(t.showSchedule.caughtUp), findsOneWidget);
+    expect(homeSchedules.watchedShows((_) => client).map((item) => item.id), [show.id]);
+    expect(homeSchedules.read(show, client)?.schedule.episodes, hasLength(2));
     final rail = tester.widget<TvBrowseRail>(find.byType(TvBrowseRail));
     final schedule = rail.hubs.firstWhere((h) => h.id == 'detail_schedule');
     expect(rail.hubs.indexOf(schedule), greaterThan(rail.hubs.indexWhere((h) => h.id == 'detail_chapters')));
@@ -382,19 +404,45 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final show = testMediaItem(id: 'schedule-compact', kind: MediaKind.show, title: 'Show', serverId: 'server_1');
-    final season = testMediaItem(id: 'season', kind: MediaKind.season, parentId: show.id, index: 1, serverId: show.serverId);
-    final episode = testMediaItem(id: 'episode', kind: MediaKind.episode, parentId: season.id,
-      grandparentId: show.id, parentIndex: 1, index: 1, serverId: show.serverId);
-    final client = _ScheduledShowClient(show: show, childrenByParent: {show.id: [season], season.id: [episode]});
+    final season = testMediaItem(
+      id: 'season',
+      kind: MediaKind.season,
+      parentId: show.id,
+      index: 1,
+      serverId: show.serverId,
+    );
+    final episode = testMediaItem(
+      id: 'episode',
+      kind: MediaKind.episode,
+      parentId: season.id,
+      grandparentId: show.id,
+      parentIndex: 1,
+      index: 1,
+      serverId: show.serverId,
+    );
+    final client = _ScheduledShowClient(
+      show: show,
+      childrenByParent: {
+        show.id: [season],
+        season.id: [episode],
+      },
+    );
     final source = _ScheduleSource();
     final sources = _ScheduleSources(source);
     addTearDown(source.dispose);
     addTearDown(sources.dispose);
-    await tester.pumpWidget(MultiProvider(providers: [
-      ChangeNotifierProvider<MultiServerProvider>.value(value: testMultiServer(clients: [client]).provider),
-      ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
-    ], child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-      home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show)))));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<MultiServerProvider>.value(value: testMultiServer(clients: [client]).provider),
+          ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
+        ],
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show)),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     final section = find.byKey(const ValueKey('compact_show_upcoming'));
     await tester.ensureVisible(section);
@@ -612,22 +660,38 @@ void main() {
     addTearDown(tester.view.reset);
     final summary = List.filled(50, 'A long description of this show.').join(' ');
     final show = testMediaItem(
-      id: 'show', backend: MediaBackend.jellyfin, kind: MediaKind.show,
-      title: 'Show', serverId: 'server_1', summary: summary,
+      id: 'show',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.show,
+      title: 'Show',
+      serverId: 'server_1',
+      summary: summary,
     );
     final client = _FakeMediaServerClient(show: show, childrenByParent: {show.id: []});
-    await tester.pumpWidget(TranslationProvider(child: ChangeNotifierProvider<MultiServerProvider>.value(
-      value: testMultiServer(clients: [client]).provider,
-      child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-        home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show))),
-    )));
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: ChangeNotifierProvider<MultiServerProvider>.value(
+          value: testMultiServer(clients: [client]).provider,
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show)),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'compact_show_summary');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text(summary)), findsOneWidget);
+    final details = find.byType(MediaDetailsSheet);
+    expect(tester.getSize(details), const Size(1280, 720));
+    expect(find.descendant(of: details, matching: find.text(summary)), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonB);
+    await tester.pumpAndSettle();
+    expect(details, findsNothing);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'compact_show_summary');
   });
 
   testWidgets('compact TV show switches seasons through the picker', (tester) async {
@@ -636,28 +700,73 @@ void main() {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final show = testMediaItem(id: 'show', backend: MediaBackend.jellyfin, kind: MediaKind.show,
-      title: 'Show', serverId: 'server_1', summary: 'A full description').copyWith(
-        roles: [const MediaRole(id: 'actor', tag: 'An Actor', role: 'A Character', thumbPath: '/actor')]);
-    MediaItem season(int index) => testMediaItem(id: 'season_$index', backend: show.backend,
-      kind: MediaKind.season, title: 'Season $index', parentId: show.id, index: index, serverId: show.serverId);
+    final show =
+        testMediaItem(
+          id: 'show',
+          backend: MediaBackend.jellyfin,
+          kind: MediaKind.show,
+          title: 'Show',
+          serverId: 'server_1',
+          summary: 'A full description',
+        ).copyWith(
+          roles: [const MediaRole(id: 'actor', tag: 'An Actor', role: 'A Character', thumbPath: '/actor')],
+        );
+    MediaItem season(int index) => testMediaItem(
+      id: 'season_$index',
+      backend: show.backend,
+      kind: MediaKind.season,
+      title: 'Season $index',
+      parentId: show.id,
+      index: index,
+      serverId: show.serverId,
+    );
     final first = season(1);
     final second = season(2);
     MediaItem episode(MediaItem season, String id) => testMediaItem(
-      id: id, backend: show.backend, kind: MediaKind.episode, title: id,
-      serverId: show.serverId, parentId: season.id, parentIndex: season.index, index: 1,
+      id: id,
+      backend: show.backend,
+      kind: MediaKind.episode,
+      title: id,
+      serverId: show.serverId,
+      parentId: season.id,
+      parentIndex: season.index,
+      index: 1,
     );
-    final client = _FakeMediaServerClient(show: show, childrenByParent: {
-      show.id: [first, second], first.id: [episode(first, 'First episode')],
-      second.id: [episode(second, 'Second episode')],
-    }, relatedHubs: [MediaHub(id: 'related', title: 'Related', type: 'movie',
-      items: [testMediaItem(id: 'other', title: 'Another show', kind: MediaKind.show,
-        backend: show.backend, serverId: show.serverId)])]);
-    await tester.pumpWidget(TranslationProvider(child: ChangeNotifierProvider<MultiServerProvider>.value(
-      value: testMultiServer(clients: [client]).provider,
-      child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-        home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show))),
-    )));
+    final client = _FakeMediaServerClient(
+      show: show,
+      childrenByParent: {
+        show.id: [first, second],
+        first.id: [episode(first, 'First episode')],
+        second.id: [episode(second, 'Second episode')],
+      },
+      relatedHubs: [
+        MediaHub(
+          id: 'related',
+          title: 'Related',
+          type: 'movie',
+          items: [
+            testMediaItem(
+              id: 'other',
+              title: 'Another show',
+              kind: MediaKind.show,
+              backend: show.backend,
+              serverId: show.serverId,
+            ),
+          ],
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: ChangeNotifierProvider<MultiServerProvider>.value(
+          value: testMultiServer(clients: [client]).provider,
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show)),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('compact_show_title')), findsOneWidget);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'play_button');
@@ -669,8 +778,14 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'compact_show_season');
     await tester.ensureVisible(find.byKey(const ValueKey('compact_show_season_picker')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('compact_episode_First episode')), 100,
-        scrollable: find.descendant(of: find.byKey(const ValueKey('compact_show_scroll')), matching: find.byType(Scrollable)));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('compact_episode_First episode')),
+      100,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('compact_show_scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(find.text('First episode'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('compact_show_season_picker')));
     await tester.pumpAndSettle();
@@ -714,28 +829,66 @@ void main() {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final show = testMediaItem(id: 'show', backend: MediaBackend.jellyfin, kind: MediaKind.show,
-      title: 'Show', serverId: 'server_1');
-    final season = testMediaItem(id: 'season', backend: show.backend, kind: MediaKind.season,
-      title: 'Season 1', index: 1, parentId: show.id, serverId: show.serverId);
-    MediaItem episode(String id, int index, int views) => testMediaItem(id: id, backend: show.backend,
-      kind: MediaKind.episode, title: id, serverId: show.serverId, parentId: season.id,
-      grandparentId: show.id, parentIndex: 1, index: index, viewCount: views);
+    final show = testMediaItem(
+      id: 'show',
+      backend: MediaBackend.jellyfin,
+      kind: MediaKind.show,
+      title: 'Show',
+      serverId: 'server_1',
+    );
+    final season = testMediaItem(
+      id: 'season',
+      backend: show.backend,
+      kind: MediaKind.season,
+      title: 'Season 1',
+      index: 1,
+      parentId: show.id,
+      serverId: show.serverId,
+    );
+    MediaItem episode(String id, int index, int views) => testMediaItem(
+      id: id,
+      backend: show.backend,
+      kind: MediaKind.episode,
+      title: id,
+      serverId: show.serverId,
+      parentId: season.id,
+      grandparentId: show.id,
+      parentIndex: 1,
+      index: index,
+      viewCount: views,
+    );
     final seen = episode('seen', 1, 1);
     final next = episode('next', 2, 0);
-    final client = _FakeMediaServerClient(show: show, childrenByParent: {
-      show.id: [season], season.id: [seen, next],
-    })..onDeckEpisode = next;
-    await tester.pumpWidget(TranslationProvider(child: ChangeNotifierProvider<MultiServerProvider>.value(
-      value: testMultiServer(clients: [client]).provider,
-      child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-        home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show))),
-    )));
+    final client = _FakeMediaServerClient(
+      show: show,
+      childrenByParent: {
+        show.id: [season],
+        season.id: [seen, next],
+      },
+    )..onDeckEpisode = next;
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: ChangeNotifierProvider<MultiServerProvider>.value(
+          value: testMultiServer(clients: [client]).provider,
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: withProfileNavigationScope(child: MediaDetailScreen(metadata: show)),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('compact_episode_seen')), 100,
-      scrollable: find.descendant(of: find.byKey(const ValueKey('compact_show_scroll')), matching: find.byType(Scrollable)));
-    final indicator = tester.widget<WatchedIndicator>(find.descendant(
-      of: find.byKey(const ValueKey('compact_episode_seen')), matching: find.byType(WatchedIndicator)));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('compact_episode_seen')),
+      100,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('compact_show_scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    final indicator = tester.widget<WatchedIndicator>(
+      find.descendant(of: find.byKey(const ValueKey('compact_episode_seen')), matching: find.byType(WatchedIndicator)),
+    );
     expect(indicator.item.isWatched, isTrue);
     expect(find.byKey(const ValueKey('compact_next_up_seen')), findsNothing);
     expect(find.byKey(const ValueKey('compact_next_up_next')), findsOneWidget);
@@ -759,8 +912,9 @@ void main() {
           parentIndex: kind == MediaKind.episode ? 1 : null,
           index: kind == MediaKind.episode ? 2 : null,
           title: 'A Long Title for a Beautiful Cinema Experience',
-          summary:
-              'A small group travels across a changing world. This deliberately long synopsis must remain readable without pushing the primary action off the screen.',
+          summary: size.width == 1920
+              ? List.filled(24, 'A small group travels across a changing world.').join(' ')
+              : 'A small group travels across a changing world. This deliberately long synopsis must remain readable without pushing the primary action off the screen.',
           year: 2025,
           durationMs: showPage ? null : 7200000,
           viewOffsetMs: showPage ? null : 1800000,
@@ -838,7 +992,8 @@ void main() {
           final favorite = actions.indexWhere((action) => action.debugLabel == 'detail_favorite');
           final watched = actions.indexWhere((action) => action.debugLabel == 'detail_watched');
           expect(favorite, watched + 1);
-          final menu = tester.widgetList<MediaContextMenu>(find.byType(MediaContextMenu))
+          final menu = tester
+              .widgetList<MediaContextMenu>(find.byType(MediaContextMenu))
               .firstWhere((menu) => menu.compactDetailMenu);
           expect(menu.hiddenActionValues, contains('toggle_favorite'));
           actions[favorite].onPressed!();
@@ -848,6 +1003,15 @@ void main() {
         expect(find.byKey(const ValueKey('detail_playback_panel')), findsOneWidget);
         if (!showPage) expect(find.byKey(const ValueKey('detail_finish_time')), findsOneWidget);
         expect(FocusManager.instance.primaryFocus?.debugLabel, 'play_button');
+        if (size.width == 1920) {
+          final synopsis = find.byKey(const ValueKey('tv-synopsis-scroll'));
+          final scroll = tester.widget<SingleChildScrollView>(synopsis).controller!;
+          expect(scroll.offset, 0);
+          await tester.pump(const Duration(seconds: 3));
+          await tester.pump(const Duration(seconds: 1));
+          expect(scroll.offset, greaterThan(0));
+          expect(FocusManager.instance.primaryFocus?.debugLabel, 'play_button');
+        }
         if (showPage) {
           expect(find.text('13 episodes left'), findsOneWidget);
           expect(find.byKey(const ValueKey('reference_detail_action_bar')), findsOneWidget);
@@ -907,6 +1071,89 @@ void main() {
       });
     }
   }
+
+  testWidgets('TV details end at the media information footer with no shelf count badges', (tester) async {
+    await SettingsService.getInstance();
+    const viewport = Size(1920, 1080);
+    tester.view.physicalSize = viewport;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final movie = testMediaItem(
+      id: 'media_info_movie',
+      kind: MediaKind.movie,
+      backend: MediaBackend.jellyfin,
+      serverId: 'server_1',
+      title: 'Movie with cast and tracks',
+      mediaVersions: const [MediaVersion(id: 'v1', videoResolution: '1080')],
+      roles: const [MediaRole(id: 'actor1', tag: 'First actor'), MediaRole(id: 'actor2', tag: 'Second actor')],
+    );
+    final client = _FakeMediaServerClient(
+      show: movie,
+      childrenByParent: const {},
+      mediaSourcesById: {
+        movie.id: MediaSourceInfo(
+          videoUrl: '',
+          audioTracks: [
+            for (var index = 0; index < 5; index++)
+              MediaAudioTrack(id: index, index: index, codec: 'aac', languageCode: 'eng', selected: index == 0),
+          ],
+          subtitleTracks: [],
+          chapters: [],
+          mediaSourceId: 'v1',
+          mediaIndex: 0,
+        ),
+      },
+    );
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: ChangeNotifierProvider<MultiServerProvider>.value(
+          value: testMultiServer(clients: [client]).provider,
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: withProfileNavigationScope(child: MediaDetailScreen(metadata: movie)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    expect(find.text(t.detailComposition.castAndCrew), findsWidgets);
+    expect(find.text('2'), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'info_rows');
+    final scroll = tester
+        .widget<CustomScrollView>(find.byKey(const ValueKey('tv_browse_rail_vertical')))
+        .controller!;
+    final footer = find.byKey(const ValueKey('title_page_media_information'));
+    final fullInfo = find.widgetWithText(TextButton, t.detailComposition.fullFileInformation);
+    final collapsedHeight = tester.getSize(footer).height;
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.text('${t.fileInfo.audio} (5)'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(footer).height, greaterThan(collapsedHeight));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(scroll.offset, closeTo(scroll.position.maxScrollExtent, 1));
+    final footerBounds = tester.getRect(footer);
+    expect(footerBounds.top, greaterThan(0));
+    expect(footerBounds.bottom, closeTo(viewport.height, 1));
+    expect(viewport.height - tester.getBottomLeft(fullInfo).dy, inInclusiveRange(16, 36));
+    expect(tester.widget<ColoredBox>(footer).color, Theme.of(tester.element(footer)).scaffoldBackgroundColor);
+    final lastFocus = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus, lastFocus);
+    expect(scroll.offset, closeTo(scroll.position.maxScrollExtent, 1));
+  });
 
   testWidgets('TV detail scales fallback title to fit logo bounds', (tester) async {
     await SettingsService.getInstance();
@@ -1189,6 +1436,7 @@ void main() {
       title: 'Extras Movie',
       serverId: 'server_1',
       serverName: 'Server',
+      mediaVersions: const [MediaVersion(id: 'original', height: 1080, bitrate: 1700)],
     );
     MediaItem extra(String id, String type) => testMediaItem(
       id: id,
@@ -1246,6 +1494,21 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'detail_quality');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    final qualityPanel = find.byType(TvPlayerDrawer);
+    expect(qualityPanel, findsOneWidget);
+    final panelRect = tester.getRect(qualityPanel);
+    expect(panelRect.right, tester.view.physicalSize.width / tester.view.devicePixelRatio);
+    expect(panelRect.height, tester.view.physicalSize.height / tester.view.devicePixelRatio);
+    Finder inQualityPanel(String label) => find.descendant(of: qualityPanel, matching: find.text(label));
+    expect(inQualityPanel(t.videoControls.qualityOriginal), findsOneWidget);
+    expect(inQualityPanel('720p'), findsWidgets);
+    expect(inQualityPanel('4 Mbps'), findsOneWidget);
+    expect(find.descendant(of: qualityPanel, matching: find.textContaining(RegExp(r'MB|GB|%'))), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(qualityPanel, findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'detail_trailer');
@@ -2794,12 +3057,15 @@ void main() {
       String? initialEpisodeId,
       NavigatorObserver? observer,
       ThemeData? theme,
+      Size size = const Size(1100, 2400),
       bool showLibrarySource = false,
       bool downloaded = false,
+      CatalogSourcesProvider? catalogSources,
+      ActiveProfileProvider? activeProfile,
     }) async {
       TvDetectionService.debugSetAppleTVOverride(false);
       await SettingsService.getInstance();
-      tester.view.physicalSize = const Size(1100, 2400);
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -2846,6 +3112,8 @@ void main() {
               ChangeNotifierProvider<DownloadProvider>.value(value: downloadProvider),
               ChangeNotifierProvider<WatchStateStore>.value(value: watchStateOverlay),
               ChangeNotifierProvider<OfflineWatchSyncService>.value(value: offlineWatch),
+              if (catalogSources != null) ChangeNotifierProvider<CatalogSourcesProvider>.value(value: catalogSources),
+              if (activeProfile != null) ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfile),
             ],
             child: MaterialApp(
               navigatorObservers: [?observer],
@@ -2869,21 +3137,60 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    testWidgets('episode details chevron replaces the detail without starting playback', (tester) async {
+    testWidgets('episode details put numbered Previous and Next between utility icons and track selectors', (
+      tester,
+    ) async {
       final show = buildShow();
-      final first = testMediaItem(id: 'ep-a', title: 'First', kind: MediaKind.episode,
-        backend: show.backend, serverId: show.serverId).copyWith(grandparentId: show.id, parentIndex: 1, index: 1);
+      final first = testMediaItem(
+        id: 'ep-a',
+        title: 'First',
+        kind: MediaKind.episode,
+        backend: show.backend,
+        serverId: show.serverId,
+        grandparentId: show.id,
+        parentIndex: 1,
+        index: 1,
+        summary: 'The episode overview.',
+      );
       final second = first.copyWith(id: 'ep-b', title: 'Second', index: 2);
-      final client = _FakeMediaServerClient(show: first, childrenByParent: {show.id: [first, second]});
-      await pumpPhoneDetail(tester, client, first);
-      final forward = find.byTooltip('${t.episodeDetails.next}: ${second.displayTitle}');
-      expect(forward, findsOneWidget);
-      expect(find.byTooltip('${t.episodeDetails.previous}: ${first.displayTitle}'), findsNothing);
+      final third = first.copyWith(id: 'ep-c', title: 'Third', parentIndex: 2);
+      final client = _FakeMediaServerClient(
+        show: second,
+        childrenByParent: {
+          show.id: [first, second, third],
+        },
+      );
+      final observer = _RecordingNavigatorObserver();
+      await pumpPhoneDetail(tester, client, second, observer: observer);
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('mobile_episode_navigation'));
+      final forward = find.byTooltip('${t.episodeDetails.next}: ${third.displayTitle}');
+      final back = find.byTooltip('${t.episodeDetails.previous}: ${first.displayTitle}');
+      final download = find.byTooltip(t.downloads.downloadNow);
+      final cast = find.byKey(const ValueKey('mobile_title_cast'));
+      final tracks = find.byKey(const ValueKey('mobile_episode_tracks'));
+      expect(tester.getTopLeft(row).dy, greaterThanOrEqualTo(tester.getBottomLeft(download).dy));
+      if (const bool.fromEnvironment('LUROKA_CAST_DEV')) {
+        expect(tester.getTopLeft(row).dy, greaterThanOrEqualTo(tester.getBottomLeft(cast).dy));
+      }
+      expect(tester.getBottomLeft(row).dy, lessThan(tester.getTopLeft(tracks).dy));
+      expect(tester.getCenter(back).dx, lessThan(tester.getCenter(forward).dx));
+      expect(tester.getCenter(back).dy, tester.getCenter(forward).dy);
+      expect(find.descendant(of: back, matching: find.text('S1 E1')), findsOneWidget);
+      expect(find.descendant(of: forward, matching: find.text('S2 E1')), findsOneWidget);
+      await tester.ensureVisible(forward);
       await tester.tap(forward);
       await tester.pumpAndSettle();
-      expect(tester.widget<MediaDetailScreen>(find.byType(MediaDetailScreen)).metadata.id, second.id);
-      expect(find.byTooltip('${t.episodeDetails.previous}: ${first.displayTitle}'), findsOneWidget);
+      expect(tester.widget<MediaDetailScreen>(find.byType(MediaDetailScreen)).metadata.id, third.id);
       expect(forward, findsNothing);
+
+      final previous = find.byTooltip('${t.episodeDetails.previous}: ${second.displayTitle}');
+      await tester.ensureVisible(previous);
+      await tester.tap(previous);
+      await tester.pumpAndSettle();
+      expect(tester.widget<MediaDetailScreen>(find.byType(MediaDetailScreen)).metadata.id, second.id);
+      expect(observer.pushedRouteNames, isNot(contains(kVideoPlayerRouteName)));
     });
 
     Finder episodeCardFor(String title) => find.ancestor(of: find.text(title), matching: find.byType(EpisodeCard));
@@ -2932,6 +3239,151 @@ void main() {
       expect(heroTitle.style?.shadows, isNotEmpty);
     });
 
+    testWidgets('mobile Cast sits in the utility row while Favorite, Watched and More sit over the artwork', (
+      tester,
+    ) async {
+      final movie = testMediaItem(
+        id: 'cast_movie',
+        backend: MediaBackend.jellyfin,
+        kind: MediaKind.movie,
+        title: 'Cast movie',
+        serverId: 'server_1',
+      );
+      final profiles = await ProfileStack.create(withStorage: false);
+      addTearDown(profiles.dispose);
+      await pumpPhoneDetail(
+        tester,
+        _FakeMediaServerClient(show: movie, childrenByParent: const {}),
+        movie,
+        activeProfile: profiles.active,
+      );
+      final cast = find.byKey(const ValueKey('mobile_title_cast'));
+      final play = find.byKey(const ValueKey('mobile_title_primary_play'));
+      final download = find.byTooltip(t.downloads.downloadNow);
+      final tracks = find.byTooltip(t.videoControls.tracksButton);
+      final watched = find.byKey(const ValueKey('mobile_title_watched'));
+      final favorite = find.byKey(const ValueKey('mobile_title_favorite'));
+      final more = find.byTooltip(t.titlePage.more);
+      const castEnabled = bool.fromEnvironment('LUROKA_CAST_DEV');
+      for (final size in [const Size(768, 1024), const Size(1024, 768), const Size(390, 844)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(more, findsOneWidget);
+        expect(tester.getCenter(favorite).dy, tester.getCenter(more).dy);
+        expect(tester.getCenter(watched).dy, tester.getCenter(more).dy);
+        expect(tester.getCenter(favorite).dx, lessThan(tester.getCenter(watched).dx));
+        expect(tester.getCenter(watched).dx, lessThan(tester.getCenter(more).dx));
+        expect(tester.getBottomLeft(more).dy, lessThan(tester.getTopLeft(play).dy));
+        expect(tester.getTopRight(more).dx, closeTo(size.width - 16, 2));
+        final tabletLandscape = size.shortestSide >= 600 && size.width > size.height;
+        if (size.shortestSide >= 600) {
+          expect(tester.getSize(play).height, greaterThanOrEqualTo(58));
+          expect(tester.getSize(play).width, tabletLandscape ? closeTo(206, 1) : greaterThan(600));
+          final title = find.descendant(of: find.byType(LurokaMobileTitleHeader), matching: find.text(movie.title!));
+          expect(tester.getTopLeft(play).dx, closeTo(tester.getTopLeft(title).dx, 1));
+        }
+        expect(find.text(t.downloads.downloadNow), findsNothing);
+        expect(find.text(t.videoControls.tracksButton), findsNothing);
+        expect(tester.getSize(download), const Size.square(48));
+        expect(tester.getSize(tracks), const Size.square(48));
+        if (tabletLandscape) {
+          final options = find.byKey(const ValueKey('mobile_title_play_options'));
+          expect(tester.getRect(options).right - tester.getRect(play).left, closeTo(264, 1));
+          expect(tester.getRect(download).left, greaterThan(tester.getRect(options).right));
+          expect(tester.getCenter(download).dy, closeTo(tester.getCenter(play).dy, 1));
+          expect(tester.getCenter(tracks).dy, closeTo(tester.getCenter(play).dy, 1));
+        } else {
+          expect(tester.getRect(download).top, greaterThan(tester.getRect(play).bottom));
+        }
+        expect(cast, castEnabled ? findsOneWidget : findsNothing);
+        if (castEnabled) {
+          expect(find.text('Chromecast'), findsNothing);
+          expect(tester.getSize(cast), const Size.square(48));
+          expect(tester.getCenter(cast).dy, tester.getCenter(tracks).dy);
+          if (!tabletLandscape) expect(tester.getTopLeft(cast).dy, greaterThan(tester.getBottomLeft(play).dy));
+          expect(find.byTooltip(t.mobileUi.qualityAndVersions), findsNothing);
+        }
+      }
+      if (!castEnabled) return;
+      expect(find.byIcon(Icons.cast), findsOneWidget);
+
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final iosCalls = <String>[];
+      const iosChannel = MethodChannel('com.luroka/cast_sender');
+      messenger.setMockMethodCallHandler(iosChannel, (call) async {
+        iosCalls.add(call.method);
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(iosChannel, null));
+      final previousPlatform = debugDefaultTargetPlatformOverride;
+      try {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        await CastVideoPlayback.openTest(tester.element(cast));
+        expect(iosCalls, ['openCastTest']);
+      } finally {
+        debugDefaultTargetPlatformOverride = previousPlatform;
+      }
+
+      const channel = MethodChannel('com.luroka/device');
+      messenger.setMockMethodCallHandler(channel, (_) async => true);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await CastVideoPlayback.openTest(tester.element(cast));
+      Future<void> connectedTo(String? device) async {
+        await messenger.handlePlatformMessage(
+          'com.luroka/cast_connection',
+          const StandardMethodCodec().encodeMethodCall(MethodCall('changed', device)),
+          (_) {},
+        );
+        await tester.pump();
+      }
+
+      await connectedTo('Living room');
+      expect(find.byIcon(Icons.cast_connected), findsOneWidget);
+      expect(find.byTooltip('Chromecast: ${t.companionRemote.connectedTo(name: 'Living room')}'), findsOneWidget);
+      await connectedTo(null);
+      expect(find.byIcon(Icons.cast), findsOneWidget);
+
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text(t.mediaMenu.markAsWatched), findsOneWidget);
+      expect(find.text(t.rateSheet.addFavorite), findsOneWidget);
+    });
+
+    testWidgets('mobile Play chevron opens compact quality choices and plays the selected preset', (tester) async {
+      final movie = testMediaItem(
+        id: 'quality_movie',
+        backend: MediaBackend.jellyfin,
+        title: 'Quality movie',
+        serverId: 'server_1',
+        durationMs: 120000,
+        mediaVersions: const [MediaVersion(id: 'original', height: 1080, bitrate: 1700)],
+      );
+      final observer = _RecordingNavigatorObserver(popVideoPlayerImmediately: true);
+      await pumpPhoneDetail(
+        tester,
+        _FakeMediaServerClient(show: movie, childrenByParent: const {}),
+        movie,
+        observer: observer,
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      final options = find.byKey(const ValueKey('mobile_title_play_options'));
+      final play = find.byKey(const ValueKey('mobile_title_primary_play'));
+      expect(tester.getTopLeft(options).dx - tester.getTopRight(play).dx, closeTo(2, 1));
+      expect(tester.getCenter(options).dy, closeTo(tester.getCenter(play).dy, 2));
+      await tester.tap(options);
+      await tester.pumpAndSettle();
+      expect(find.text(qualityPresetLabel(TranscodeQualityPreset.original, sourceBitrateKbps: 1700)), findsOneWidget);
+      expect(find.text(qualityPresetLabel(TranscodeQualityPreset.p1080_8mbps)), findsNothing);
+      expect(find.textContaining(RegExp(r'MB|GB|%')), findsNothing);
+      expect(observer.pushedRouteNames, isNot(contains(kVideoPlayerRouteName)));
+
+      const selected = TranscodeQualityPreset.p720_4mbps;
+      await tester.tap(find.text(qualityPresetLabel(selected)));
+      await tester.pumpAndSettle();
+      expect(observer.lastVideoPlayer?.selectedQualityPreset, selected);
+    });
+
     testWidgets('phone show theme starts when enabled and stops when disabled', (tester) async {
       await SettingsService.getInstance();
       await SettingsService.instance.write(SettingsService.showThemeMusic, true);
@@ -2952,6 +3404,48 @@ void main() {
       await pumpPhoneDetail(tester, singleSeasonClient(show), show, showLibrarySource: true);
       expect(find.byKey(const ValueKey('catalog_library_source')), findsOneWidget);
       expect(find.textContaining('Family Movies'), findsOneWidget);
+    });
+
+    testWidgets('a library show can open the SeerrNG episode requester', (tester) async {
+      final seerr = SeerrClient(
+        const SeerrSession(
+          baseUrl: 'https://seerr.example.com',
+          method: SeerrAuthMethod.local,
+          identifier: 'alice',
+          secret: '',
+          cookie: 'test',
+          userId: 7,
+          permissions: SeerrPermission.request,
+          displayName: 'Alice',
+          instanceLabel: 'Seerr',
+          createdAt: 0,
+        ),
+        onSessionInvalidated: () {},
+        httpClient: MockClient((request) async {
+          final body = switch (request.url.path) {
+            '/api/v1/settings/public' => {'partialRequestsEnabled': true, 'trackEpisodeAvailability': false},
+            '/api/v1/tv/123' => {
+              'id': 123,
+              'seasons': [
+                {'seasonNumber': 1, 'episodeCount': 3},
+              ],
+            },
+            _ => fail('Unexpected Seerr request: ${request.url.path}'),
+          };
+          return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+        }),
+      );
+      final sources = _EpisodeRequestSources(SeerrCatalogSource(seerr));
+      addTearDown(seerr.dispose);
+      addTearDown(sources.dispose);
+      final show = buildShow();
+      await pumpPhoneDetail(tester, _EpisodeRequestLibraryClient(show), show, catalogSources: sources);
+      await tester.pumpAndSettle();
+      final menu = tester.widget<MediaContextMenu>(find.byType(MediaContextMenu).first);
+      final request = menu.extraEntries.singleWhere((entry) => entry.label == t.seerr.requestEpisodes);
+      request.onSelected();
+      await tester.pumpAndSettle();
+      expect(find.text(t.seerr.chooseEpisodes), findsOneWidget);
     });
 
     testWidgets('show episode text opens episode details with its own track selectors', (tester) async {
@@ -2980,10 +3474,15 @@ void main() {
       final client = _FakeMediaServerClient(show: movie, childrenByParent: const {});
       await pumpPhoneDetail(tester, client, movie);
       final button = find.byKey(const ValueKey('mobile_title_favorite'));
+      final watched = find.byKey(const ValueKey('mobile_title_watched'));
+      final play = find.byKey(const ValueKey('mobile_title_primary_play'));
       expect(button, findsOneWidget);
+      expect(tester.getCenter(button).dy, tester.getCenter(watched).dy);
+      expect(tester.getBottomLeft(button).dy, lessThan(tester.getTopLeft(play).dy));
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(client.favoriteWrites, [true]);
+      expect(tester.widget<IconButton>(button).isSelected, isTrue);
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(client.favoriteWrites, [true, false]);
@@ -3143,7 +3642,7 @@ void main() {
       expect(find.text(t.messages.mediaUnavailable), findsOneWidget);
     });
 
-    testWidgets('downloaded label stays on one line on a phone', (tester) async {
+    testWidgets('downloaded movie shows an icon with a tooltip on a phone', (tester) async {
       final movie = testMediaItem(
         id: 'downloaded_movie',
         backend: MediaBackend.plex,
@@ -3155,11 +3654,8 @@ void main() {
       await pumpPhoneDetail(tester, client, movie, downloaded: true);
       tester.view.physicalSize = const Size(360, 780);
       await tester.pumpAndSettle();
-      final label = find.text(t.downloadsRedesign.downloaded);
-      expect(label, findsOneWidget);
-      final paragraph = tester.renderObject<RenderParagraph>(label);
-      expect(paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: t.downloadsRedesign.downloaded.length)).length, 1);
-      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(find.text(t.downloadsRedesign.downloaded), findsNothing);
+      expect(find.byTooltip(t.downloads.deleteDownload), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -3702,6 +4198,54 @@ void main() {
       expect(episodeRowWatched(tester, '1. Episode S1E1'), isTrue);
       expect(episodeRowWatched(tester, '2. Episode S1E2'), isTrue);
     });
+
+    for (final (device, size) in [('iPhone', const Size(402, 874)), ('iPad', const Size(1024, 768))]) {
+      testWidgets('$device season chips mark completion separately from selection', (tester) async {
+        final show = buildShow();
+        final season1 = buildSeason(show, 1).copyWith(viewedLeafCount: 2);
+        final season2 = buildSeason(show, 2).copyWith(viewedLeafCount: 1);
+        final first = buildEpisode(show, season2, 1).copyWith(viewCount: 1);
+        final last = buildEpisode(show, season2, 2);
+        final client = _FakeMediaServerClient(
+          show: show,
+          childrenByParent: {
+            show.id: [season1, season2],
+            season2.id: [first, last],
+          },
+        );
+        await pumpPhoneDetail(
+          tester,
+          client,
+          show,
+          initialSeasonId: season2.id,
+          theme: monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.iOS),
+          size: size,
+        );
+        Finder chip(String title) => find.widgetWithText(FocusableTabChip, title);
+        Finder check(String title) => find.descendant(of: chip(title), matching: find.byIcon(Symbols.check_rounded));
+        expect(check('Season 1'), findsOneWidget);
+        expect(tester.widget<FocusableTabChip>(chip('Season 1')).isSelected, isFalse);
+        final watchedLabel = find.descendant(
+          of: chip('Season 1'),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.properties.label == 'Season 1, ${t.detailComposition.watched}',
+          ),
+        );
+        expect(watchedLabel, findsOneWidget);
+        expect(check('Season 2'), findsNothing);
+        expect(tester.widget<FocusableTabChip>(chip('Season 2')).isSelected, isTrue);
+        expect(client.childrenPageCalls.map((call) => call.parentId), isNot(contains(season1.id)));
+
+        await emit(tester, () => WatchStateNotifier().notifyWatched(item: last, isNowWatched: true));
+        expect(check('Season 2'), findsOneWidget);
+        await emit(tester, () => WatchStateNotifier().notifyWatched(item: first, isNowWatched: false));
+        expect(check('Season 2'), findsNothing);
+
+        await SettingsService.instance.write(SettingsService.showWatchedIndicators, false);
+        await tester.pump();
+        expect(check('Season 1'), findsNothing);
+      });
+    }
 
     testWidgets('container mark clears progress, including after a season tab round-trip', (tester) async {
       final show = buildShow();
@@ -4532,6 +5076,20 @@ class _ScheduleSources extends CatalogSourcesProvider {
   List<CatalogSource> get connectedSources => [source];
 }
 
+class _EpisodeRequestSources extends CatalogSourcesProvider {
+  _EpisodeRequestSources(this.seerrSource);
+
+  @override
+  final SeerrCatalogSource seerrSource;
+}
+
+class _EpisodeRequestLibraryClient extends _FakeMediaServerClient {
+  _EpisodeRequestLibraryClient(MediaItem show) : super(show: show, childrenByParent: const {});
+
+  @override
+  Future<ExternalIds> fetchExternalIds(String id) async => const ExternalIds(tmdb: 123);
+}
+
 class _ThemePlayer extends Fake implements mpv.Player {
   bool opened = false;
   bool closed = false;
@@ -4773,12 +5331,16 @@ class _RecordingNavigatorObserver extends NavigatorObserver {
 
   final bool popVideoPlayerImmediately;
   final pushedRouteNames = <String?>[];
+  VideoPlayerScreen? lastVideoPlayer;
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
     pushedRouteNames.add(route.settings.name);
-    if (popVideoPlayerImmediately && route.settings.name == kVideoPlayerRouteName) {
+    if (popVideoPlayerImmediately && route is VideoPlayerRoute) {
+      lastVideoPlayer =
+          route.pageBuilder(navigator!.context, kAlwaysCompleteAnimation, kAlwaysDismissedAnimation)
+              as VideoPlayerScreen;
       scheduleMicrotask(() => navigator?.pop());
     }
   }

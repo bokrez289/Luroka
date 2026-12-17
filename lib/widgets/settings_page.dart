@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'focused_scroll_scaffold.dart';
+import 'mobile_settings_preview.dart';
 import '../utils/platform_detector.dart';
 import 'settings_surface.dart';
 import 'settings_workspace_scope.dart';
 import 'system_bottom_inset.dart';
+import 'tv_settings_chrome.dart';
 
 /// Standard scaffold for settings pages made of ordinary list rows.
 class SettingsPage extends StatelessWidget {
@@ -45,6 +47,9 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pageSlivers = slivers ?? [_buildListSliver(context)];
+    final size = MediaQuery.sizeOf(context);
+    final tablet = PlatformDetector.isMobile(context) && PlatformDetector.isTablet(context);
+    final tabletSplit = tablet && size.width >= 900 && size.width > size.height;
     final workspace = SettingsWorkspaceScope.maybeOf(context);
     if (workspace != null) {
       final scroll = CustomScrollView(
@@ -60,15 +65,17 @@ class SettingsPage extends StatelessWidget {
               ],
             );
     }
-    if (PlatformDetector.isTV() && previewHeader != null && MediaQuery.sizeOf(context).width >= 800) {
+    final tvRoute = TvSettingsNavigation.maybeOf(context)?.subpage == true;
+    if (previewHeader != null && ((PlatformDetector.isTV() && size.width >= 800) || tabletSplit)) {
       return SettingsSurface(
         child: Scaffold(
+          backgroundColor: tvRoute ? Colors.transparent : null,
           body: SafeArea(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  flex: 3,
+                  flex: tvRoute ? 1 : 3,
                   child: FocusedScrollScaffold(
                     allowDirectionalExit: true,
                     title: title,
@@ -80,9 +87,11 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  flex: 2,
+                  flex: tvRoute ? 1 : 2,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 80, 32, 24),
+                    padding: tvRoute
+                        ? const EdgeInsetsDirectional.fromSTEB(16, 0, 0, 20)
+                        : const EdgeInsets.fromLTRB(16, 80, 32, 24),
                     child: Align(alignment: Alignment.topCenter, child: previewHeader!),
                   ),
                 ),
@@ -101,7 +110,13 @@ class SettingsPage extends StatelessWidget {
         onBackPressed: onBackPressed,
         slivers: [
           if (previewHeader != null)
-            SliverPersistentHeader(pinned: true, delegate: _PreviewHeaderDelegate(previewHeader!)),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PreviewHeaderDelegate(
+                previewHeader!,
+                tablet ? MobileSettingsPreviewFrame.heightFor(context) : 160,
+              ),
+            ),
           ...pageSlivers,
         ],
       ),
@@ -118,7 +133,7 @@ class SettingsPage extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final pagePadding =
         padding ??
-        (SettingsWorkspaceScope.maybeOf(context) != null
+        (SettingsWorkspaceScope.maybeOf(context) != null || TvSettingsNavigation.maybeOf(context)?.subpage == true
             ? const EdgeInsets.symmetric(vertical: 4)
             : EdgeInsets.symmetric(
                 vertical: 8,
@@ -133,16 +148,18 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _PreviewHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _PreviewHeaderDelegate(this.child);
+  _PreviewHeaderDelegate(this.child, this.height);
   final Widget child;
+  final double height;
   @override
-  double get minExtent => 160;
+  double get minExtent => height;
   @override
-  double get maxExtent => 160;
+  double get maxExtent => height;
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => SizedBox.expand(
     child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child),
   );
   @override
-  bool shouldRebuild(covariant _PreviewHeaderDelegate oldDelegate) => oldDelegate.child != child;
+  bool shouldRebuild(covariant _PreviewHeaderDelegate oldDelegate) =>
+      oldDelegate.child != child || oldDelegate.height != height;
 }

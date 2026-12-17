@@ -61,10 +61,7 @@ class _Identity {
       title = foldTitle(item.title ?? ''),
       year = item.year,
       guid = item.guid?.startsWith('plex://') == true ? item.guid : null,
-      ids = ExternalIds.fromJellyfinProviderIds(Map<String, Object?>.from(item.raw?['ProviderIds'] as Map? ?? const {}))
-          .fillFrom(ExternalIds.fromGuids(item.raw?['Guid'] as List? ?? const []))
-          .fillFrom(ExternalIds.fromLegacyPlexGuid(item.guid))
-          .fillFrom(item.catalogItem?.ids.toExternalIds() ?? const ExternalIds());
+      ids = libraryItemExternalIds(item).fillFrom(item.catalogItem?.ids.toExternalIds() ?? const ExternalIds());
 
   final String kind;
   final String title;

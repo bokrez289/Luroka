@@ -15,12 +15,19 @@ import '../../services/jellyfin_lan_discovery_service.dart';
 import '../../services/pairing_phone_auth.dart';
 import '../../services/secure_server_pairing_client.dart';
 import '../../services/cloud_backup_recovery.dart';
+import '../../services/seerr/seerr_auth_service.dart';
 import '../secure_transfer_qr_scanner.dart';
 
 /// Experimental phone half of server pairing. The invitation can be pasted
 /// until native QR/deep-link integration is ready.
 class PhoneServerPairingScreen extends StatefulWidget {
-  const PhoneServerPairingScreen({super.key, this.initialInvitation, this.relay, this.serverHttp, this.restoreOnly = false});
+  const PhoneServerPairingScreen({
+    super.key,
+    this.initialInvitation,
+    this.relay,
+    this.serverHttp,
+    this.restoreOnly = false,
+  });
   final bool restoreOnly;
   final Uri? initialInvitation;
   @visibleForTesting
@@ -272,6 +279,45 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
     }
   }
 
+  Future<void> _sendIntegration(PhonePairingAttempt attempt, IntegrationPairingKind kind) async {
+    if (_busy || !_confirmed || !_requireAuthorization()) return;
+    if (kind == IntegrationPairingKind.seerr && SeerrAuthService.expandUrlCandidates(_server.text).isEmpty) {
+      setState(() => _error = t.seerr.invalidUrl);
+      return;
+    }
+    try {
+      final input = switch (kind) {
+        IntegrationPairingKind.seerr => PairedIntegrationInput.seerr(
+          url: _server.text,
+          identifier: _username.text,
+          password: _password.text,
+        ),
+        IntegrationPairingKind.tmdb => PairedIntegrationInput.tmdb(_password.text),
+      };
+      setState(() {
+        _busy = true;
+        _error = null;
+      });
+      await attempt.sendIntegration(input);
+      if (!mounted) return;
+      _server.clear();
+      _username.clear();
+      _password.clear();
+      if (_requireAuthorization()) _completeTransfer();
+    } on FormatException {
+      if (mounted) setState(() => _error = t.auth.pairingIntegrationInvalid);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _terminal = true;
+          _error = t.auth.pairingExpired;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _completeTransfer() {
     setState(() => _sent = true);
     final route = ModalRoute.of(context);
@@ -370,6 +416,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
   @override
   Widget build(BuildContext context) {
     final attempt = _attempt;
+    final integration = attempt?.integration;
     return Scaffold(
       appBar: AppBar(title: Text(_recoveryTransfer ? t.auth.restoreCloudBackup : t.auth.connectTv)),
       body: SafeArea(
@@ -398,15 +445,19 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
                         const SizedBox(height: 16),
                         Text(
                           _recoveryTransfer
-                               ? t.auth.restoreCloudBackup
-                              : 'A little help for your big screen',
+                              ? t.auth.restoreCloudBackup
+                              : integration == null
+                              ? 'A little help for your big screen'
+                              : t.auth.pairingIntegrationTitle(name: integration.displayName),
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           _recoveryTransfer
-                               ? t.auth.pairingRecoveryInstructions
-                              : 'Connect Jellyfin or Emby without typing with a remote. Scan, compare, then sign in.',
+                              ? t.auth.pairingRecoveryInstructions
+                              : integration == null
+                              ? t.auth.pairingPhoneIntro
+                              : t.auth.pairingIntegrationHint,
                         ),
                       ],
                     ),
@@ -415,8 +466,10 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
                   if (_sent)
                     Text(
                       _recoveryTransfer
-                           ? t.auth.recoverySent
-                          : 'Connection sent. Finish setup on your TV.',
+                          ? t.auth.recoverySent
+                          : integration == null
+                          ? 'Connection sent. Finish setup on your TV.'
+                          : t.auth.pairingFinishOnTv,
                     )
                   else if (attempt == null) ...[
                     Text(t.auth.pairingScanOrPaste),
@@ -456,7 +509,50 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
                       icon: const Icon(Icons.qr_code_scanner),
                       label: Text(t.auth.recoveryCodeScan),
                     ),
-                    FilledButton(onPressed: _busy || _terminal ? null : _sendRecovery, child: Text(t.auth.pairingSendTv)),
+                    FilledButton(
+                      onPressed: _busy || _terminal ? null : _sendRecovery,
+                      child: Text(t.auth.pairingSendTv),
+                    ),
+                  ] else if (integration != null) ...[
+                    if (integration == IntegrationPairingKind.seerr) ...[
+                      TextField(
+                        controller: _server,
+                        keyboardType: TextInputType.url,
+                        enabled: !_busy && !_terminal,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        decoration: InputDecoration(
+                          labelText: t.seerr.serverUrl,
+                          hintText: 'https://seerr.example.com',
+                        ),
+                      ),
+                      TextField(
+                        controller: _username,
+                        enabled: !_busy && !_terminal,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        decoration: InputDecoration(labelText: t.auth.pairingUsernameOrEmail),
+                      ),
+                    ],
+                    TextField(
+                      controller: _password,
+                      enabled: !_busy && !_terminal,
+                      obscureText: true,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: InputDecoration(
+                        labelText: integration == IntegrationPairingKind.tmdb
+                            ? t.lurokaDiscovery.apiKey
+                            : t.addServer.password,
+                      ),
+                    ),
+                    if (integration == IntegrationPairingKind.seerr)
+                      Text(t.auth.pairingSeerrOptional, style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: _busy || _terminal ? null : () => unawaited(_sendIntegration(attempt, integration)),
+                      child: Text(t.auth.pairingSendTv),
+                    ),
                   ] else ...[
                     ..._savedServerChoices(),
                     Text(t.auth.pairingServerLoginHint),

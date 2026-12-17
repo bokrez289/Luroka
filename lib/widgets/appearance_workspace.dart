@@ -52,6 +52,10 @@ class AppearanceWorkspaceState extends State<AppearanceWorkspace> {
     final home = [
       SettingsService.homeShelfItemCount.key,
       SettingsService.showHeroSection.key,
+      SettingsService.tvLivingSpotlight.key,
+      SettingsService.homeEpisodeThumbnails.key,
+      SettingsService.tvNextUpLandscape.key,
+      SettingsService.cinematicTvHomePreview.key,
       SettingsService.homeHeroSize.key,
       SettingsService.continueWatchingAction.key,
       SettingsService.episodeAction.key,

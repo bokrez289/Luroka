@@ -22,6 +22,7 @@ import '../../widgets/focusable_popup_menu_button.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import 'add_connection_screen.dart';
 import 'edit_jellyfin_connection_screen.dart';
 
@@ -133,9 +134,11 @@ class _ServersAccountsScreenState extends State<ServersAccountsScreen> {
                     subtitle: t.connections.addConnectionSubtitleNoProfile,
                     onTap: () {
                       final active = context.read<ActiveProfileProvider>().active;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => AddConnectionScreen(targetProfile: active, offerLibrarySelection: true),
+                      unawaited(
+                        TvSettingsNavigation.push<void>(
+                          context,
+                          (_) => AddConnectionScreen(targetProfile: active, offerLibrarySelection: true),
+                          t.connections.addConnection,
                         ),
                       );
                     },
@@ -328,9 +331,11 @@ class _MediaBrowserTile extends StatelessWidget {
         tooltip: t.profiles.manage,
         onSelected: (value) async {
           if (value != 'edit_urls') return;
-          final changed = await Navigator.of(
+          final changed = await TvSettingsNavigation.push<bool>(
             context,
-          ).push<bool>(MaterialPageRoute(builder: (_) => EditJellyfinConnectionScreen(connection: connection)));
+            (_) => EditJellyfinConnectionScreen(connection: connection),
+            t.serversAccounts.editUrls,
+          );
           if (changed != true || !context.mounted) return;
           // Rebind only if the active session actually uses this connection —
           // the same rule ProfileDetailScreen applies after an edit.

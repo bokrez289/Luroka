@@ -11,11 +11,54 @@ import 'package:luroka/services/catalog/community_ratings.dart';
 import 'package:luroka/services/catalog/tmdb_catalog_source.dart';
 import 'package:luroka/services/sensitive_prefs.dart';
 import 'package:luroka/utils/app_logger.dart';
+import 'package:luroka/utils/external_ids.dart';
 import '../../test_helpers/prefs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(resetSharedPreferencesForTest);
+
+  test('matches an IMDb TV ID to a dated next episode, and stops when the owner changes', () async {
+    final paths = <String>[];
+    var current = true;
+    final source = TmdbCatalogSource(
+      'test-key',
+      httpClient: MockClient((request) async {
+        paths.add(request.url.path);
+        final body = switch (request.url.path) {
+          '/3/find/tt1' => {
+            'tv_results': [
+              {'id': 42},
+            ],
+          },
+          '/3/find/tt2' => {
+            'tv_results': [
+              {'id': 43},
+            ],
+          },
+          '/3/tv/42' => {
+            'id': 42,
+            'next_episode_to_air': {
+              'season_number': 2,
+              'episode_number': 3,
+              'air_date': '2099-01-02',
+              'name': 'Next episode',
+            },
+          },
+          _ => throw StateError('Unexpected URL'),
+        };
+        if (request.url.path == '/3/find/tt2') current = false;
+        return http.Response(jsonEncode(body), 200);
+      }),
+    );
+    addTearDown(source.dispose);
+    final result = await source.fetchNextEpisode(const ExternalIds(imdb: 'tt1'), isCurrent: () => current);
+    expect(result?.tmdbId, 42);
+    expect(result?.episode?.key, '2:3');
+    expect(result?.episode?.released, DateTime(2099, 1, 2));
+    expect(await source.fetchNextEpisode(const ExternalIds(imdb: 'tt2'), isCurrent: () => current), isNull);
+    expect(paths, ['/3/find/tt1', '/3/tv/42', '/3/find/tt2']);
+  });
 
   test('weekly movie feed paginates, excludes adult titles, attributes TMDb and caches without secrets', () async {
     var requests = 0;

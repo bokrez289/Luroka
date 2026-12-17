@@ -27,6 +27,9 @@ extension _ShowSchedulePresentation on _MediaDetailScreenState {
     final abort = _showContextAbort = AbortController();
     final client = _getMediaClientForMetadata(context);
     if (widget.isOffline || client == null) return;
+    final show = _metadata;
+    final schedules = context.read<HomeShowSchedules?>();
+    final allowShare = schedules != null && !KidsProfileService.instance.isActiveKids;
     // A background paginated read provides exact availability and last-played
     // history across seasons; it never replaces the currently browsed shelf.
     unawaited(() async {
@@ -34,17 +37,24 @@ extension _ShowSchedulePresentation on _MediaDetailScreenState {
         final items = <MediaItem>[];
         var offset = 0;
         while (_canUseDetail && generation == _showContextGeneration) {
-          final page = await client.fetchPlayableDescendantsPage(_metadata.id, start: offset, size: 200, abort: abort);
+          final page = await client.fetchPlayableDescendantsPage(show.id, start: offset, size: 200, abort: abort);
           if (!_canUseDetail || generation != _showContextGeneration) return;
           items.addAll(
             page.items
                 .where((e) => e.isEpisode)
-                .map((e) => e.copyWith(serverId: _metadata.serverId, serverName: _metadata.serverName)),
+                .map((e) => e.copyWith(serverId: show.serverId, serverName: show.serverName)),
           );
           offset += page.items.length;
           if (page.items.isEmpty || offset >= page.totalCount) break;
         }
         if (_canUseDetail && generation == _showContextGeneration) {
+          if (allowShare) {
+            schedules.rememberWatchHistory(
+              _metadata,
+              client,
+              watched: items.any((item) => upcomingHasWatchHistory(_fresh(item))),
+            );
+          }
           setStateIfMounted(() {
             _showLibraryEpisodes = items;
             _showLibraryComplete = true;
@@ -57,12 +67,34 @@ extension _ShowSchedulePresentation on _MediaDetailScreenState {
     if (refresh && _showSchedule.episodes.isNotEmpty) return;
     final sources = context.read<CatalogSourcesProvider?>();
     final source = sources?.connectedSources.whereType<CinemetaCatalogSource>().firstOrNull;
+    final provider = sources?.tmdbSource ?? sources?.seerrSource?.client;
+    final primary = allowShare ? schedules.read(show, client) : null;
+    final fallback = allowShare && provider != null ? schedules.read(show, client, provider: provider) : null;
+    ShowSchedule withFallback(ShowSchedule schedule) => fallback == null
+        ? schedule
+        : ShowSchedule(
+            ended: schedule.ended,
+            episodes: [
+              ...{
+                for (final episode in fallback.schedule.episodes) episode.key: episode,
+                for (final episode in schedule.episodes) episode.key: episode,
+              }.values,
+            ],
+          );
+    if (primary != null) {
+      setStateIfMounted(() => _showSchedule = withFallback(primary.schedule));
+      return;
+    }
+    if (fallback != null) setStateIfMounted(() => _showSchedule = fallback.schedule);
     if (source == null) return;
     try {
-      final ids = await client.fetchExternalIds(_metadata.id);
+      final ids = await client.fetchExternalIds(show.id);
       if (!_canUseDetail || generation != _showContextGeneration || ids.imdb == null) return;
       final schedule = await source.fetchShowSchedule(ids.imdb!);
-      if (_canUseDetail && generation == _showContextGeneration) setStateIfMounted(() => _showSchedule = schedule);
+      if (_canUseDetail && generation == _showContextGeneration) {
+        setStateIfMounted(() => _showSchedule = withFallback(schedule));
+        if (allowShare) schedules.remember(show, client, (ids: ids, schedule: schedule), details: true);
+      }
     } catch (_) {
       /* Unknown schedules are omitted, never extrapolated. */
     }

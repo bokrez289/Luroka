@@ -60,6 +60,9 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   // Whether this device's own video player is up, as last advertised to a
   // remote. Kept so a remote that pairs mid-playback is told on connect.
   bool _hostPlayerActive = false;
+  int _mdblistRequestSerial = 0;
+  ({int id, ValueChanged<String> accept})? _hostMdblistRequest;
+  int? _mdblistPasteRequest;
   // Listen addresses of a running host server (`ip:port`), surfaced so the
   // host UI can show what a phone's manual connection should target.
   List<String> _hostServerAddresses = const [];
@@ -125,6 +128,7 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   RemoteSessionStatus get status => _session?.status ?? RemoteSessionStatus.disconnected;
   RemoteDevice? get connectedDevice => _session?.connectedDevice;
   bool get isPlayerActive => _isPlayerActive;
+  int? get mdblistPasteRequest => isRemote && isConnected ? _mdblistPasteRequest : null;
   bool get isHostServerRunning => _peerService?.isServerRunning ?? false;
   List<String> get hostServerAddresses => _hostServerAddresses;
 
@@ -531,6 +535,7 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
     _reconnectAttempts = 0;
     _session = null;
     _isPlayerActive = false;
+    _mdblistPasteRequest = null;
     safeNotifyListeners();
     return _RemoteConnectRequest(
       generation: _remoteGeneration,
@@ -663,6 +668,7 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   });
 
   Future<void> _stopHostServerLocked() async {
+    _hostMdblistRequest = null;
     final stopGeneration = _remoteGeneration;
     final peer = _peerService;
     _markIntentionalDisconnect(peer, stopGeneration);
@@ -876,6 +882,16 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
           _handleDeviceInfo(command);
         } else if (command.type == RemoteCommandType.syncState) {
           _handleSyncState(command);
+        } else if (command.type == RemoteCommandType.mdblistPaste) {
+          final request = _hostMdblistRequest;
+          final id = command.data?['id'];
+          final link = command.data?['link'];
+          if (isHost && connectedDevice != null && request != null && id == request.id) {
+            if (link is String && link.length <= 2048) request.accept(link);
+          } else if (isRemote && link == null) {
+            _mdblistPasteRequest = id is int && id > 0 ? id : null;
+            safeNotifyListeners();
+          }
         } else if (command.type != RemoteCommandType.ping &&
             command.type != RemoteCommandType.pong &&
             command.type != RemoteCommandType.ack) {
@@ -899,11 +915,13 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
       // it closed while the remote was away.
       if (isHost) {
         peer.sendCommand(RemoteCommand(type: RemoteCommandType.syncState, data: {'playerActive': _hostPlayerActive}));
+        if (_hostMdblistRequest != null) _advertiseMdblistRequest();
       }
     });
 
     _deviceDisconnectedSubscription = peer.onDeviceDisconnected.listen((_) {
       if (!_ownsPeer(peer, generation)) return;
+      _mdblistPasteRequest = null;
       final intentional = _isIntentionalDisconnect(peer, generation);
       appLogger.d('CompanionRemote: Device disconnected (intentional: $intentional)');
       if (intentional) {
@@ -1005,6 +1023,28 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
 
     appLogger.d('CompanionRemote: Sending command $type');
     _peerService!.sendCommand(RemoteCommand(type: type, data: data));
+  }
+
+  VoidCallback requestMdblistPaste(ValueChanged<String> accept) {
+    final id = ++_mdblistRequestSerial;
+    _hostMdblistRequest = (id: id, accept: accept);
+    _advertiseMdblistRequest();
+    return () {
+      if (_hostMdblistRequest?.id != id) return;
+      _hostMdblistRequest = null;
+      _advertiseMdblistRequest();
+    };
+  }
+
+  void _advertiseMdblistRequest() {
+    if (isHost && isConnected && connectedDevice != null) {
+      sendCommand(RemoteCommandType.mdblistPaste, data: {'id': ?_hostMdblistRequest?.id});
+    }
+  }
+
+  void submitMdblistPaste(int id, String link) {
+    if (mdblistPasteRequest != id || link.length > 2048) return;
+    sendCommand(RemoteCommandType.mdblistPaste, data: {'id': id, 'link': link});
   }
 
   void _scheduleReconnect(int generation) {

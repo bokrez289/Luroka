@@ -24,9 +24,12 @@ import '../../mixins/context_menu_tap_mixin.dart';
 import '../../mpv/mpv.dart';
 import '../../services/device_performance.dart';
 import '../../services/music/music_playback_service.dart';
+import '../../services/cast_video_playback.dart';
+import '../../services/settings_service.dart';
 import '../../theme/mono_motion.dart';
 import '../../theme/mono_tokens.dart';
 import '../../utils/formatters.dart';
+import '../../utils/codec_utils.dart';
 import '../../utils/desktop_window_padding.dart';
 import '../../utils/media_image_helper.dart';
 import '../../utils/music_navigation.dart';
@@ -37,10 +40,15 @@ import '../../widgets/app_icon.dart';
 import '../../widgets/app_menu.dart';
 import '../../widgets/media_context_menu.dart';
 import '../../widgets/music/lyrics_view.dart';
+import '../../widgets/music/music_cover.dart';
+import '../../widgets/tv_poster_title.dart';
 import '../../widgets/music/repeat_mode.dart';
 import '../../widgets/optimized_media_image.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
+import '../../widgets/video_controls/sheets/tv_player_drawer.dart';
 import 'queue_sheet.dart';
+import 'vinyl_listening_room.dart';
 import '../../utils/error_message_utils.dart';
 
 /// Full-screen music player. Pushed via [openNowPlaying]; popping never
@@ -69,6 +77,9 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
   StreamSubscription<Object>? _errorsSub;
 
   bool _showLyrics = false;
+  bool _showMobileQueue = false;
+  bool _vinyl = false;
+  bool _savingVinyl = false;
   final Map<String, Future<Lyrics?>> _lyricsCache = {};
 
   /// Key for getting a context below this screen's own OverlaySheetHost —
@@ -96,6 +107,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
   @override
   void initState() {
     super.initState();
+    _vinyl = SettingsService.instanceOrNull?.read(SettingsService.musicVinylView) ?? false;
     _dismissSettle = AnimationController(vsync: this, duration: const Duration(milliseconds: 200))
       ..addListener(_onDismissSettleTick);
   }
@@ -144,11 +156,39 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
       _lyricsCache.putIfAbsent(track.globalKey, () => context.read<MusicPlaybackService>().fetchLyrics(track));
 
   void _toggleLyrics() {
-    setState(() => _showLyrics = !_showLyrics);
-    if (_showLyrics && InputModeTracker.isKeyboardMode(context)) {
+    setState(() {
+      _showLyrics = !_showLyrics;
+      _showMobileQueue = false;
+    });
+    if (_showLyrics && !(_vinyl && PlatformDetector.isTV()) && InputModeTracker.isKeyboardMode(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _showLyrics) _lyricsPaneFocusNode.requestFocus();
       });
+    }
+  }
+
+  void _toggleMobileQueue() => setState(() {
+    _showMobileQueue = !_showMobileQueue;
+    _showLyrics = false;
+  });
+
+  Future<void> _toggleVinyl() async {
+    if (_savingVinyl) return;
+    final previous = _vinyl;
+    _savingVinyl = true;
+    setState(() {
+      _vinyl = !previous;
+      if (PlatformDetector.isMobile(context)) {
+        _showLyrics = false;
+        _showMobileQueue = false;
+      }
+    });
+    try {
+      await SettingsService.instanceOrNull?.write(SettingsService.musicVinylView, !previous);
+    } catch (_) {
+      if (mounted) setState(() => _vinyl = previous);
+    } finally {
+      _savingVinyl = false;
     }
   }
 
@@ -185,9 +225,22 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
 
   void _onDismissDragCancel() {
     if (_dismissDrag.value <= 0) return;
+    if (MediaQuery.disableAnimationsOf(context) || DevicePerformance.isReduced) {
+      _dismissDrag.value = 0;
+      return;
+    }
     _dismissSettleFrom = _dismissDrag.value;
     _dismissSettle.forward(from: 0);
   }
+
+  Widget _withSwipeDown(Widget child) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onVerticalDragStart: _onDismissDragStart,
+    onVerticalDragUpdate: _onDismissDragUpdate,
+    onVerticalDragEnd: _onDismissDragEnd,
+    onVerticalDragCancel: _onDismissDragCancel,
+    child: child,
+  );
 
   /// Artist line tap — the track's grandparent is the artist. Shares the
   /// album screen's fetch-then-navigate flow via [openArtistById].
@@ -203,10 +256,10 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
     final timed = service.sleepTimerActive && !service.sleepTimerEndOfTrack;
     final selected = await OverlaySheetController.showAdaptive<String>(
       _sheetContext,
+      tvLayout: TvSurfaceLayout.side,
       showDragHandle: true,
-      builder: (context) => AppMenuSheet<String>(
-        title: t.music.sleepTimer,
-        entries: [
+      builder: (context) {
+        final entries = [
           AppMenuItem(
             value: 'off',
             icon: Symbols.timer_off_rounded,
@@ -226,8 +279,21 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
             label: t.music.sleepTimerEndOfTrack,
             selected: service.sleepTimerEndOfTrack,
           ),
-        ],
-      ),
+        ];
+        if (PlatformDetector.isTV()) {
+          return TvPlayerDrawer(
+            title: t.music.sleepTimer,
+            child: SingleChildScrollView(
+              child: AppMenuList<String>(
+                entries: entries,
+                focusFirstItem: true,
+                onSelected: (value) => OverlaySheetController.closeAdaptive(context, value),
+              ),
+            ),
+          );
+        }
+        return AppMenuSheet<String>(title: t.music.sleepTimer, entries: entries);
+      },
     );
     if (!mounted || selected == null) return;
     switch (selected) {
@@ -280,16 +346,21 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
 
     final client = context.tryGetMediaClientWithFallback(serverIdOrNull(track.serverId));
     final isTV = PlatformDetector.isTV();
+    final mobile = PlatformDetector.isMobile(context);
 
     Widget content = Stack(
       fit: StackFit.expand,
       children: [
-        _Background(track: track, client: client, heavyScrim: isTV),
+        if ((isTV || (mobile && MediaQuery.orientationOf(context) == Orientation.portrait)) && _vinyl)
+          VinylRoomBackdrop(track: track, client: client)
+        else
+          _Background(track: track, client: client, heavyScrim: isTV),
         SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (isTV) return _buildTvLayout(service, track, client);
-              final twoPane = constraints.maxWidth >= 800 && constraints.maxWidth > constraints.maxHeight;
+              final twoPane =
+                  constraints.maxWidth >= (mobile ? 480 : 800) && constraints.maxWidth > constraints.maxHeight;
               return twoPane ? _buildWideLayout(service, track, client) : _buildPortraitLayout(service, track, client);
             },
           ),
@@ -326,37 +397,43 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
   // -------------------------------------------------------------------
 
   Widget _buildPortraitLayout(MusicPlaybackService service, MediaItem track, MediaServerClient? client) {
+    final mobile = PlatformDetector.isMobile(context);
+    final compact = mobile && (_showLyrics || _showMobileQueue);
     Widget upper = Column(
       children: [
         _buildTopBar(track, service.playContext),
+        if (compact)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 4, 24, 10),
+            child: _compactTrackInfo(track, client),
+          ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: _buildArtworkOrLyrics(service, track, client),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 24, vertical: compact ? 0 : 8),
+            child: compact && _showMobileQueue
+                ? _buildMobileQueue(service)
+                : mobile && _vinyl && !_showLyrics
+                ? _buildVinylSleeve(service, track, client)
+                : _buildArtworkOrLyrics(service, track, client),
           ),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(32, 8, 32, 0), child: _buildTrackInfo(track, centered: true)),
+        if (!compact)
+          Padding(padding: const EdgeInsets.fromLTRB(32, 8, 32, 0), child: _buildTrackInfo(track, centered: true)),
       ],
     );
     // Touch only — desktop keeps mouse drags for text selection and the
     // lyrics pane. A drag starting on the lyrics scrollable still scrolls
     // (the descendant recognizer wins the arena).
-    if (!PlatformDetector.isDesktopOS()) {
-      upper = GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onVerticalDragStart: _onDismissDragStart,
-        onVerticalDragUpdate: _onDismissDragUpdate,
-        onVerticalDragEnd: _onDismissDragEnd,
-        onVerticalDragCancel: _onDismissDragCancel,
-        child: upper,
-      );
+    if (mobile || !PlatformDetector.isDesktopOS()) {
+      upper = _withSwipeDown(upper);
     }
     return Column(
       children: [
         Expanded(child: upper),
+        _formatLabel(service, centered: true),
         Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: _buildSeekBar(track)),
         _buildTransportRow(service),
-        _buildUtilityRow(showQueueButton: true),
+        _buildUtilityRow(mobilePanels: mobile),
         const SizedBox(height: 8),
       ],
     );
@@ -364,7 +441,9 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
 
   Widget _buildWideLayout(MusicPlaybackService service, MediaItem track, MediaServerClient? client) {
     final tk = tokens(context);
-    return Column(
+    final mobile = PlatformDetector.isMobile(context);
+    final artwork = _buildArtworkOrLyrics(service, track, client);
+    final layout = Column(
       children: [
         _buildTopBar(track, service.playContext),
         Expanded(
@@ -373,17 +452,27 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
             child: Row(
               crossAxisAlignment: .stretch,
               children: [
-                Expanded(flex: 9, child: _buildArtworkOrLyrics(service, track, client)),
-                const SizedBox(width: 32),
+                Expanded(
+                  flex: 9,
+                  child: mobile
+                      ? Column(
+                          children: [
+                            Expanded(child: artwork),
+                            _buildSeekBar(track),
+                            _buildWideControlBand(service, mobile: true),
+                          ],
+                        )
+                      : artwork,
+                ),
+                SizedBox(width: mobile ? 16 : 32),
                 Expanded(
                   flex: 11,
                   child: Column(
                     crossAxisAlignment: .stretch,
                     children: [
-                      _buildTrackInfo(track, centered: false),
-                      const SizedBox(height: 8),
-                      _buildSeekBar(track),
-                      _buildWideControlBand(service),
+                      if (mobile) _compactTrackInfo(track, client) else _buildTrackInfo(track, centered: false),
+                      _formatLabel(service),
+                      if (!mobile) ...[const SizedBox(height: 8), _buildSeekBar(track), _buildWideControlBand(service)],
                       const SizedBox(height: 12),
                       // Inline queue panel — same widget the queue sheet uses.
                       Expanded(
@@ -391,7 +480,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
                           color: tk.bg.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(tk.radiusLg),
                           clipBehavior: Clip.antiAlias,
-                          child: const QueueList(),
+                          child: mobile ? _buildMobileQueue(service) : const QueueList(),
                         ),
                       ),
                     ],
@@ -403,7 +492,35 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
         ),
       ],
     );
+    return mobile ? _withSwipeDown(layout) : layout;
   }
+
+  Widget _compactTrackInfo(MediaItem track, MediaServerClient? client) => Row(
+    children: [
+      MusicCover(key: const ValueKey('now-playing-compact-cover'), track: track, client: client, size: 54),
+      const SizedBox(width: 12),
+      Expanded(child: _buildTrackInfo(track, centered: false, compact: true)),
+    ],
+  );
+
+  Widget _buildMobileQueue(MusicPlaybackService service) => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(t.lurokaPlayerDesign.upNext, style: Theme.of(context).textTheme.titleMedium)),
+            IconButton(
+              tooltip: t.music.clearQueue,
+              onPressed: service.currentIndex + 1 < service.queue.length ? service.clearUpcoming : null,
+              icon: const AppIcon(Symbols.clear_all_rounded),
+            ),
+          ],
+        ),
+      ),
+      const Expanded(child: QueueList(showCurrentHeader: false)),
+    ],
+  );
 
   Widget _buildTvLayout(MusicPlaybackService service, MediaItem track, MediaServerClient? client) {
     final tk = tokens(context);
@@ -419,7 +536,31 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
       padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 40),
       child: Row(
         children: [
-          Expanded(flex: 4, child: _buildArtworkOrLyrics(service, track, client, tvArt: true)),
+          Expanded(
+            flex: _vinyl ? 5 : 4,
+            child: _vinyl
+                ? Column(
+                    children: [
+                      Expanded(flex: 3, child: _buildVinylSleeve(service, track, client)),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.center,
+                          child: SizedBox(
+                            width: 340,
+                            height: 96 * MediaQuery.textScalerOf(context).scale(1),
+                            child: ListeningRoomNotes(
+                              service: service,
+                              lyrics: _showLyrics ? _lyricsFutureFor(track) : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : _buildArtworkOrLyrics(service, track, client, tvArt: true),
+          ),
           const SizedBox(width: 48),
           Expanded(
             flex: 5,
@@ -458,15 +599,74 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
                     style: textTheme.bodyLarge?.copyWith(color: tk.textMuted),
                   ),
                 ],
+                _formatLabel(service),
                 const SizedBox(height: 28),
                 _buildSeekBar(track),
                 const SizedBox(height: 8),
                 _buildTransportRow(service),
-                _buildUtilityRow(showQueueButton: true),
+                _buildUtilityRow(showTvStyle: true),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildVinylSleeve(MusicPlaybackService service, MediaItem track, MediaServerClient? client) => VinylSleeve(
+    rotate:
+        service.isPlaying &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.accessibleNavigationOf(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        !DevicePerformance.isReduced,
+    cover: OptimizedMediaImage(
+      client: client,
+      imagePath: track.thumbPath,
+      imageType: ImageType.square,
+      fit: BoxFit.cover,
+      fallbackIcon: Symbols.music_note_rounded,
+    ),
+    label: OptimizedMediaImage(
+      client: client,
+      imagePath: track.thumbPath,
+      imageType: ImageType.square,
+      fit: BoxFit.cover,
+      fallbackIcon: Symbols.album_rounded,
+    ),
+  );
+
+  Widget _formatLabel(MusicPlaybackService service, {bool centered = false}) {
+    final format = service.audioFormat;
+    if (format == null) return const SizedBox.shrink();
+    final codec = format.codec;
+    final sampleRate = format.sampleRate;
+    final bits = format.bitDepth;
+    final sampleLabel = sampleRate == null || sampleRate <= 0
+        ? null
+        : '${(sampleRate / 1000).toStringAsFixed(sampleRate % 1000 == 0 ? 0 : 1)} kHz';
+    final resolution = [if (bits != null && bits > 0) '$bits-bit', ?sampleLabel].join(' / ');
+    final path = switch (format.playMethod) {
+      'DirectPlay' => t.fileInfo.directPlay,
+      'DirectStream' => t.fileInfo.directStream,
+      'Transcode' => t.fileInfo.transcoding,
+      _ => null,
+    };
+    final label = toBulletedString([
+      if (codec?.trim().isNotEmpty == true) CodecUtils.formatAudioCodec(codec!),
+      if (resolution.isNotEmpty) resolution,
+      ?path,
+    ]);
+    if (label.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 5),
+      child: Text(
+        label,
+        key: const ValueKey('music-audio-format'),
+        textAlign: centered ? TextAlign.center : TextAlign.start,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: tokens(context).textMuted),
       ),
     );
   }
@@ -508,14 +708,28 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
             Expanded(
               child: sourceTitle == null
                   ? const SizedBox.shrink()
-                  : Text(
-                      t.music.playingFrom(title: sourceTitle),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: TextStyle(fontSize: 13, color: tk.textMuted),
+                  : _playerTitle(
+                      Text(
+                        t.music.playingFrom(title: sourceTitle),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                        style: TextStyle(fontSize: 13, color: tk.textMuted),
+                      ),
+                      'album',
                     ),
             ),
+            if (PlatformDetector.isMobile(context) && CastVideoPlayback.enabled)
+              ValueListenableBuilder<String?>(
+                valueListenable: CastVideoPlayback.connectedDevice,
+                builder: (context, device, _) => IconButton(
+                  key: const ValueKey('now_playing_cast'),
+                  icon: Icon(device == null ? Icons.cast : Icons.cast_connected),
+                  tooltip: CastVideoPlayback.connectionLabel(device),
+                  onPressed: () =>
+                      unawaited(CastVideoPlayback.startMusic(context, context.read<MusicPlaybackService>())),
+                ),
+              ),
             _buildOverflowButton(track),
           ],
         ),
@@ -540,7 +754,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
   /// (equal-width flanks), with lyrics + a desktop volume slider as a
   /// right-aligned cluster that scales down instead of overflowing when the
   /// pane is narrow.
-  Widget _buildWideControlBand(MusicPlaybackService service) {
+  Widget _buildWideControlBand(MusicPlaybackService service, {bool mobile = false}) {
     final tk = tokens(context);
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -566,14 +780,19 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
 
     return Row(
       children: [
-        const Expanded(child: SizedBox()),
-        _buildTransportRow(service),
-        Expanded(
-          child: Align(
-            alignment: .centerRight,
-            child: FittedBox(fit: BoxFit.scaleDown, child: cluster),
+        if (mobile) ...[
+          Expanded(child: _buildTransportRow(service)),
+          cluster,
+        ] else ...[
+          const Expanded(child: SizedBox()),
+          _buildTransportRow(service),
+          Expanded(
+            child: Align(
+              alignment: .centerRight,
+              child: FittedBox(fit: BoxFit.scaleDown, child: cluster),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -620,8 +839,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
     );
   }
 
-  /// ⋮ — the current track's standard context menu plus the Sleep timer
-  /// entry. On TV ([focusable]) it joins the d-pad chain above the seek bar.
+  /// ⋮ joins the TV d-pad chain above the seek bar.
   Widget _buildOverflowButton(MediaItem track, {bool focusable = false}) {
     final tk = tokens(context);
     void showMenu() => contextMenuKey.currentState?.showContextMenu(context);
@@ -630,6 +848,12 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
       key: contextMenuKey,
       item: track,
       extraEntries: [
+        if (PlatformDetector.isMobile(context) && MediaQuery.orientationOf(context) == Orientation.portrait)
+          MediaMenuExtraEntry(
+            icon: Symbols.album_rounded,
+            label: _vinyl ? t.music.classicView : t.music.vinylView,
+            onSelected: () => unawaited(_toggleVinyl()),
+          ),
         MediaMenuExtraEntry(icon: Symbols.bedtime_rounded, label: t.music.sleepTimer, onSelected: _showSleepTimerSheet),
       ],
       child: FocusableButton(
@@ -650,7 +874,11 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
     );
   }
 
-  Widget _buildTrackInfo(MediaItem track, {required bool centered}) {
+  Widget _playerTitle(Text text, String field) => PlatformDetector.isMobile(context)
+      ? ScrollingTitle(title: text, scrollKey: ValueKey('music-scroll-$field'))
+      : text;
+
+  Widget _buildTrackInfo(MediaItem track, {required bool centered, bool compact = false}) {
     final tk = tokens(context);
     final textTheme = Theme.of(context).textTheme;
     final artist = track.trackArtistTitle;
@@ -658,12 +886,18 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
     return Column(
       crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
-        Text(
-          track.title ?? '',
-          maxLines: 2,
-          overflow: .ellipsis,
-          textAlign: centered ? TextAlign.center : TextAlign.start,
-          style: textTheme.headlineSmall?.copyWith(fontWeight: .w600, color: tk.text),
+        _playerTitle(
+          Text(
+            track.title ?? '',
+            maxLines: PlatformDetector.isMobile(context) && !MediaQuery.disableAnimationsOf(context) ? 1 : 2,
+            overflow: .ellipsis,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
+            style: (compact ? textTheme.titleMedium : textTheme.headlineSmall)?.copyWith(
+              fontWeight: .w600,
+              color: tk.text,
+            ),
+          ),
+          'track',
         ),
         if (artist != null && artist.isNotEmpty)
           MouseRegion(
@@ -672,12 +906,15 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
               onTap: () => unawaited(_openArtist(track)),
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(
-                  artist,
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  textAlign: centered ? TextAlign.center : TextAlign.start,
-                  style: textTheme.bodyMedium?.copyWith(color: tk.textMuted),
+                child: _playerTitle(
+                  Text(
+                    artist,
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                    textAlign: centered ? TextAlign.center : TextAlign.start,
+                    style: textTheme.bodyMedium?.copyWith(color: tk.textMuted),
+                  ),
+                  'artist',
                 ),
               ),
             ),
@@ -693,7 +930,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
     bool tvArt = false,
   }) {
     return AnimatedSwitcher(
-      duration: MonoMotion.fill(context),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : MonoMotion.fill(context),
       child: _showLyrics
           ? KeyedSubtree(
               key: const ValueKey('now_playing_lyrics'),
@@ -818,7 +1055,15 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
     );
   }
 
-  Widget _buildUtilityRow({required bool showQueueButton}) {
+  Widget _buildUtilityRow({bool showTvStyle = false, bool mobilePanels = false}) {
+    void showQueue() {
+      if (mobilePanels) {
+        _toggleMobileQueue();
+      } else {
+        unawaited(showQueueSheet(_sheetContext));
+      }
+    }
+
     Widget action(
       FocusableActionBuildState state, {
       required IconData icon,
@@ -834,7 +1079,8 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
           onPressed: onPressed,
           style: TextButton.styleFrom(
             foregroundColor: selected ? colors.primary : colors.onSurfaceVariant,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: mobilePanels ? 8 : 12, vertical: 8),
+            minimumSize: mobilePanels ? const Size(48, 48) : null,
           ),
           icon: AppIcon(icon, size: 20, fill: 1),
           label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -842,12 +1088,24 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
       );
     }
 
+    final queueAction = FocusableAction(
+      debugLabel: 'np_queue',
+      onPressed: showQueue,
+      builder: (context, state) => action(
+        state,
+        icon: Symbols.queue_music_rounded,
+        label: mobilePanels ? t.lurokaPlayerDesign.upNext : t.music.queue,
+        selected: mobilePanels && _showMobileQueue,
+        onPressed: showQueue,
+      ),
+    );
+
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: FocusableActionBar(
           key: _utilityBarKey,
-          spacing: 16,
+          spacing: mobilePanels ? 4 : 16,
           onNavigateUp: _focusTransport,
           // Bottom of the chain — trap DOWN so focus can't escape the screen.
           // ignore: no-empty-block
@@ -861,21 +1119,22 @@ class _NowPlayingScreenState extends State<NowPlayingScreen>
                 state,
                 icon: Symbols.lyrics_rounded,
                 selected: _showLyrics,
-                label: t.music.lyrics,
+                label: showTvStyle && _vinyl && _showLyrics ? t.lurokaPlayerDesign.upNext : t.music.lyrics,
                 onPressed: _toggleLyrics,
               ),
             ),
-            if (showQueueButton)
+            if (showTvStyle)
               FocusableAction(
-                debugLabel: 'np_queue',
-                onPressed: () => unawaited(showQueueSheet(_sheetContext)),
+                debugLabel: 'np_vinyl',
+                onPressed: () => unawaited(_toggleVinyl()),
                 builder: (context, state) => action(
                   state,
-                  icon: Symbols.queue_music_rounded,
-                  label: t.music.queue,
-                  onPressed: () => unawaited(showQueueSheet(_sheetContext)),
+                  icon: Symbols.album_rounded,
+                  label: _vinyl ? t.music.classicView : t.music.vinylView,
+                  onPressed: () => unawaited(_toggleVinyl()),
                 ),
               ),
+            queueAction,
           ],
         ),
       ),
@@ -1016,22 +1275,25 @@ class _PlayPauseButton extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            onTap: onPressed,
-            child: Center(
-              child: isLoading
-                  ? SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(strokeWidth: 2.5, color: colorScheme.onInverseSurface),
-                    )
-                  : AppIcon(
-                      isPlaying ? Symbols.pause_rounded : Symbols.play_arrow_rounded,
-                      fill: 1,
-                      size: 36,
-                      color: colorScheme.onInverseSurface,
-                    ),
+          child: Tooltip(
+            message: isPlaying ? t.common.pause : t.common.play,
+            child: InkWell(
+              mouseCursor: SystemMouseCursors.click,
+              onTap: onPressed,
+              child: Center(
+                child: isLoading
+                    ? SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(strokeWidth: 2.5, color: colorScheme.onInverseSurface),
+                      )
+                    : AppIcon(
+                        isPlaying ? Symbols.pause_rounded : Symbols.play_arrow_rounded,
+                        fill: 1,
+                        size: 36,
+                        color: colorScheme.onInverseSurface,
+                      ),
+              ),
             ),
           ),
         ),

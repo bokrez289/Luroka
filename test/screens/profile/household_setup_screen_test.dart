@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:luroka/connection/connection_registry.dart';
@@ -41,7 +42,7 @@ void main() {
     kids.resetForTesting();
   });
 
-  testWidgets('TV avatar gallery centers the expanded illustrated portrait and animal choices', (tester) async {
+  testWidgets('TV avatar gallery supports D-pad selection, reset, and close', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     tester.view.physicalSize = const Size(1920, 1080);
@@ -51,26 +52,69 @@ void main() {
     await appearance.initialize();
     await tester.pumpWidget(
       TranslationProvider(
-        child: MaterialApp(
-          theme: monoTheme(MonoPalette.dark),
-          home: InputModeTracker(child: ProfilePictureScreen(profile: person)),
+        child: InputModeTracker(
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => ProfilePictureScreen(profile: person))),
+                child: const Text('Open picker'),
+              ),
+            ),
+          ),
         ),
       ),
     );
+    await tester.tap(find.text('Open picker'));
+    InputModeTracker.reportNonPointerInput();
     await tester.pumpAndSettle();
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(scroll.position.pixels, scroll.position.minScrollExtent);
-    expect(tester.getTopLeft(find.byType(ProfileAvatar)).dy,
-        greaterThan(tester.getBottomLeft(find.text(t.household.changePicture)).dy));
-    final gallery = tester.widget<Wrap>(
-      find.descendant(of: find.byType(ProfilePictureScreen), matching: find.byType(Wrap)).first,
+    expect(
+      tester.getTopLeft(find.byType(ProfileAvatar)).dy,
+      greaterThan(tester.getBottomLeft(find.text(t.household.changePicture)).dy),
     );
-    expect(gallery.alignment, WrapAlignment.center);
     expect(find.byKey(const ValueKey('profile-preset-cat')), findsOneWidget);
     expect(find.byKey(const ValueKey('profile-preset-kidArtist')), findsOneWidget);
     expect(find.byKey(const ValueKey('profile-preset-portraitSunrise')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-preset-moon')).hitTestable(), findsOneWidget);
     expect(find.byType(ProfileAvatarArtwork), findsNWidgets(ProfileAvatarPreset.values.length));
     expect(find.byKey(const ValueKey('profile-choose-photo')), findsNothing);
+
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'after pressing ${key.keyLabel}');
+    }
+
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:portraitSunrise');
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:portraitOcean');
+    await press(LogicalKeyboardKey.select);
+    expect(appearance.presetFor(person.id), ProfileAvatarPreset.portraitOcean);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:portraitOcean');
+    await press(LogicalKeyboardKey.arrowDown);
+    final firstRow = tester.getCenter(find.byKey(const ValueKey('profile-preset-portraitOcean')));
+    final secondRow = tester.getCenter(find.byKey(const ValueKey('profile-preset-cat')));
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:cat');
+    expect(secondRow.dx, firstRow.dx);
+    expect(secondRow.dy, greaterThan(firstRow.dy));
+    await press(LogicalKeyboardKey.arrowDown);
+    final lastRowFocus = FocusManager.instance.primaryFocus;
+    expect(lastRowFocus?.debugLabel, startsWith('ProfilePicture:'));
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:reset');
+    await press(LogicalKeyboardKey.select);
+    expect(appearance.hasOverride(person.id), isFalse);
+    await press(LogicalKeyboardKey.arrowUp);
+    expect(FocusManager.instance.primaryFocus, lastRowFocus);
+    await press(LogicalKeyboardKey.arrowDown);
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:close');
+    await press(LogicalKeyboardKey.select);
+    expect(find.byType(ProfilePictureScreen), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

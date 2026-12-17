@@ -11,6 +11,7 @@ import '../../models/companion_remote/remote_session.dart';
 import '../../i18n/strings.g.dart';
 import '../../mixins/controller_disposer_mixin.dart';
 import '../../providers/companion_remote_provider.dart';
+import '../../services/catalog/mdblist_catalog_source.dart';
 import '../../utils/platform_detector.dart';
 import '../../theme/mono_tokens.dart';
 import '../../utils/app_logger.dart';
@@ -28,6 +29,21 @@ class MobileRemoteScreen extends StatefulWidget {
 }
 
 class _MobileRemoteScreenState extends State<MobileRemoteScreen> {
+  Future<void> _pasteMdblistLink(CompanionRemoteProvider remote, int request) async {
+    final device = remote.connectedDevice?.id;
+    final clipboard = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
+    if (!mounted || remote.mdblistPasteRequest != request || remote.connectedDevice?.id != device) return;
+    final link = await showTextInputDialog(
+      context,
+      title: t.mdblistShelves.addLink,
+      labelText: t.mdblistShelves.addLink,
+      initialValue: clipboard != null && MdblistCatalogSource.listLink(clipboard) != null ? clipboard : null,
+      keyboardType: TextInputType.url,
+      validator: (value) => MdblistCatalogSource.listLink(value) == null ? t.mdblistShelves.invalidLink : null,
+    );
+    if (mounted && link != null && remote.connectedDevice?.id == device) remote.submitMdblistPaste(request, link);
+  }
+
   @override
   Widget build(BuildContext context) {
     return OverlaySheetHost(
@@ -106,7 +122,21 @@ class _MobileRemoteScreenState extends State<MobileRemoteScreen> {
               return const DiscoveryView();
             }
 
-            return const _RemoteControlLayout();
+            final request = provider.mdblistPasteRequest;
+            if (request == null) return const _RemoteControlLayout();
+            return Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.content_paste),
+                  title: Text(t.mdblistShelves.addLink),
+                  trailing: TextButton(
+                    onPressed: () => _pasteMdblistLink(provider, request),
+                    child: Text(t.kids.pasteFromClipboard),
+                  ),
+                ),
+                const Expanded(child: _RemoteControlLayout()),
+              ],
+            );
           },
         ),
       ),

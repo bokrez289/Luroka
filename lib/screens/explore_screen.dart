@@ -8,6 +8,11 @@ import '../focus/focusable_action_bar.dart';
 import '../focus/hub_vertical_navigation.dart';
 import '../focus/locked_hub_controller.dart';
 import '../i18n/strings.g.dart';
+import '../providers/seerr_requests_provider.dart';
+import '../services/catalog/seerr_catalog_source.dart';
+import '../widgets/focusable_list_tile.dart';
+import 'search_screen.dart';
+import 'seerr_requests_screen.dart';
 import '../media/ids.dart';
 import '../media/media_hub.dart';
 import '../media/media_item.dart';
@@ -18,6 +23,7 @@ import '../models/catalog/catalog_item.dart';
 import '../navigation/main_screen_scope.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/explore_provider.dart';
+import '../providers/home_layout_provider.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/settings_service.dart';
 import '../utils/platform_detector.dart';
@@ -42,6 +48,7 @@ import '../widgets/movie_copy_picker.dart';
 import '../utils/media_navigation_helper.dart';
 import 'discovery_collections_screen.dart';
 import 'discovery_shelves_screen.dart';
+import 'mdblist_shelves_screen.dart';
 import '../widgets/poster_loading_placeholder.dart';
 
 /// The Explore tab: watchlist + discover rows from the active external
@@ -147,6 +154,10 @@ class ExploreScreenState extends State<ExploreScreen>
     if (id == _activeSourceId) return;
     _activeSourceId = id;
     if (!mounted) return;
+    if (_sources.activeSource is SeerrCatalogSource) {
+      searchController.clear();
+      return;
+    }
     final query = searchController.text.trim();
     if (query.isEmpty) return;
     unawaited(runSearch(query));
@@ -280,6 +291,12 @@ class ExploreScreenState extends State<ExploreScreen>
   void _openShelfChooser() =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DiscoveryShelvesScreen()));
 
+  FocusableAction _mdblistShelvesAction() => FocusableAction(
+    icon: Icons.playlist_add,
+    tooltip: t.mdblistShelves.title,
+    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MdblistShelvesScreen())),
+  );
+
   static IconData _rowIcon(CatalogRowId? row) => switch (row) {
     null => Symbols.thumb_up_rounded,
     CatalogRowId.watchlist => Symbols.bookmark_rounded,
@@ -370,6 +387,7 @@ class ExploreScreenState extends State<ExploreScreen>
   Widget build(BuildContext context) {
     final explore = context.watch<ExploreProvider>();
     final sources = context.watch<CatalogSourcesProvider>();
+    final requestsConnected = context.select<SeerrRequestsProvider?, bool>((requests) => requests?.connected ?? false);
     final rowHubs = explore.rowHubs;
     _updateHubKeys(rowHubs);
 
@@ -396,8 +414,11 @@ class ExploreScreenState extends State<ExploreScreen>
     // mutates the render tree mid-layout and asserts. Floating behaves
     // identically to pinned over the non-scrolling state widgets, so nothing
     // is lost by unifying.
+    final tablet = PlatformDetector.isMobile(context) && PlatformDetector.isTablet(context);
+    final activeSource = sources.activeSource;
+    final sourceInToolbar = tablet && activeSource != null && sources.connectedSources.length > 1;
     Widget appBar() => DesktopSliverAppBar(
-      title: _buildTitle(sources),
+      title: sourceInToolbar ? Text(t.lurokaDiscovery.title) : _buildTitle(sources),
       pinned: false,
       floating: true,
       snap: true,
@@ -410,6 +431,9 @@ class ExploreScreenState extends State<ExploreScreen>
           key: _actionBarKey,
           onNavigateDown: searchFocusNode.requestFocus,
           actions: [
+            if (requestsConnected) _myRequestsAction(),
+            if (sources.mdblistSource != null && context.read<HomeLayoutProvider?>()?.profileId != null)
+              _mdblistShelvesAction(),
             if (sources.activeSource?.id == CatalogSourceId.cinemeta ||
                 sources.activeSource?.id == CatalogSourceId.tmdb)
               _awardsAction(compact: PlatformDetector.isMobile(context)),
@@ -434,16 +458,27 @@ class ExploreScreenState extends State<ExploreScreen>
 
     // The field sits in every state, so the sliver list keeps one shape and
     // search stays reachable while the rows are loading, empty, or failed.
+    final sharedSeerrSearch = activeSource is SeerrCatalogSource;
     Widget searchField() => SliverToBoxAdapter(
-      child: SearchInputField(
-        controller: searchController,
-        focusNode: searchFocusNode,
-        debugLabel: searchDebugLabel,
-        hintText: t.explore.searchHint(source: sources.activeSource?.displayName ?? ''),
-        onNavigateLeft: _navigateToSidebar,
-        onNavigateDown: _searchFieldDownTarget(),
-        onEditingComplete: handleSearchSubmit,
-      ),
+      child: sharedSeerrSearch
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: FocusableListTile(
+                focusNode: searchFocusNode,
+                leading: const Icon(Symbols.search_rounded),
+                title: Text(t.explore.searchHint(source: activeSource.displayName)),
+                onTap: _openSeerrSearch,
+              ),
+            )
+          : SearchInputField(
+              controller: searchController,
+              focusNode: searchFocusNode,
+              debugLabel: searchDebugLabel,
+              hintText: t.explore.searchHint(source: activeSource?.displayName ?? ''),
+              onNavigateLeft: _navigateToSidebar,
+              onNavigateDown: _searchFieldDownTarget(),
+              onEditingComplete: handleSearchSubmit,
+            ),
     );
 
     Widget scroll(List<Widget> body) => CustomScrollView(
@@ -452,11 +487,32 @@ class ExploreScreenState extends State<ExploreScreen>
       // content, killing pull-to-refresh in the loading/empty/error
       // states without this.
       physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [appBar(), searchField(), ...body],
+      slivers: [
+        appBar(),
+        if (sourceInToolbar)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    child: _buildSourceSwitcher(sources, activeSource),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        searchField(),
+        ...body,
+      ],
     );
 
     Widget content;
-    if (searchIsActive) {
+    if (!sharedSeerrSearch && searchIsActive) {
       content = scroll([_buildSearchResults()]);
     } else if (rowHubs.isEmpty && explore.isLoading) {
       content = scroll([
@@ -601,6 +657,9 @@ class ExploreScreenState extends State<ExploreScreen>
             onBack: _navigateToSidebar,
             spacing: 4,
             actions: [
+              if (context.read<SeerrRequestsProvider?>()?.connected == true) _myRequestsAction(),
+              if (sources.mdblistSource != null && context.read<HomeLayoutProvider?>()?.profileId != null)
+                _mdblistShelvesAction(),
               if (active?.id == CatalogSourceId.cinemeta || active?.id == CatalogSourceId.tmdb) _awardsAction(),
               if (_explore.customizableShelves) _customizeAction(),
               if (active != null && sources.connectedSources.length > 1)
@@ -638,9 +697,11 @@ class ExploreScreenState extends State<ExploreScreen>
                   icon: Symbols.search_rounded,
                   iconColor: foregroundColor,
                   tooltip: t.common.search,
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute<void>(builder: (_) => CatalogSearchScreen(source: active))),
+                  onPressed: active is SeerrCatalogSource
+                      ? _openSeerrSearch
+                      : () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => CatalogSearchScreen(source: active))),
                 ),
               FocusableAction(
                 icon: Symbols.refresh_rounded,
@@ -726,5 +787,16 @@ class ExploreScreenState extends State<ExploreScreen>
         ],
       ),
     );
+  }
+
+  FocusableAction _myRequestsAction() => FocusableAction(
+    icon: Icons.receipt_long_rounded,
+    tooltip: t.seerr.myRequests,
+    onPressed: () => openSeerrRequests(context),
+  );
+
+  void _openSeerrSearch() {
+    if (context.read<CatalogSourcesProvider>().seerrSource == null) return;
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchScreen(seerrOnly: true))));
   }
 }

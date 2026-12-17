@@ -51,6 +51,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t.services.discoverySection), findsOneWidget);
       expect(find.textContaining(t.services.seerrDescription), findsOneWidget);
+      expect(find.text(t.auth.pairingScanTv), tv ? findsNothing : findsOneWidget);
       expect(find.text(t.trakt.title), findsNothing);
       await tester.ensureVisible(find.text(t.services.names.mal));
       await tester.tap(find.text(t.services.names.mal));

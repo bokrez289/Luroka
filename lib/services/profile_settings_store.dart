@@ -153,10 +153,10 @@ class ProfileSettingsStore {
     });
   }
 
-  Future<void> delete(String profileId) {
-    keyForProfile(profileId);
+  Future<void> delete(String profileId, {Future<void> Function(String key)? remove}) {
+    final key = keyForProfile(profileId);
     _deleted.add(profileId);
-    return _serialize(profileId, () => _prefs.remove(keyForProfile(profileId)));
+    return _serialize(profileId, () => (remove ?? _prefs.remove)(key));
   }
 
   /// Clears all documents during device sign-out, including documents for

@@ -74,6 +74,7 @@ class PlexLibraryQueryTranslator implements LibraryQueryTranslator {
       final dir = sort.direction == LibrarySortDirection.descending ? ':desc' : ':asc';
       params['sort'] = '${sort.field}$dir';
     }
+    if (query.includeMovieIdentity) params['includeGuids'] = '1';
     if (query.search != null && query.search!.isNotEmpty) {
       params['title'] = query.search!;
     }

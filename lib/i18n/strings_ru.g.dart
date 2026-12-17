@@ -39,6 +39,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsRu $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsRu(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$ru tonight = _Translations$tonight$ru._(_root);
 	@override late final _Translations$mobileLibrary$ru mobileLibrary = _Translations$mobileLibrary$ru._(_root);
 	@override late final _Translations$profileStartup$ru profileStartup = _Translations$profileStartup$ru._(_root);
 	@override late final _Translations$subtitleUpload$ru subtitleUpload = _Translations$subtitleUpload$ru._(_root);
@@ -136,6 +137,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$ru matchScreen = _Translations$matchScreen$ru._(_root);
 	@override late final _Translations$serverTasks$ru serverTasks = _Translations$serverTasks$ru._(_root);
 	@override late final _Translations$trakt$ru trakt = _Translations$trakt$ru._(_root);
+	@override late final _Translations$mdblistShelves$ru mdblistShelves = _Translations$mdblistShelves$ru._(_root);
 	@override late final _Translations$seerr$ru seerr = _Translations$seerr$ru._(_root);
 	@override late final _Translations$services$ru services = _Translations$services$ru._(_root);
 	@override late final _Translations$offlineRecovery$ru offlineRecovery = _Translations$offlineRecovery$ru._(_root);
@@ -148,6 +150,40 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$ru tvEdgeMenu = _Translations$tvEdgeMenu$ru._(_root);
 	@override late final _Translations$showDetailLayout$ru showDetailLayout = _Translations$showDetailLayout$ru._(_root);
 	@override late final _Translations$iconStyles$ru iconStyles = _Translations$iconStyles$ru._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$ru extends Translations$tonight$en {
+	_Translations$tonight$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Что посмотрим сегодня вечером?';
+	@override String get shortcut => 'До трёх непросмотренных фильмов из ваших библиотек.';
+	@override String get length => 'Доступное время';
+	@override String get anyLength => 'Любая длительность';
+	@override String minutes({required Object value}) => '${value} мин';
+	@override String upTo({required Object value}) => 'До ${value}';
+	@override String get genres => 'Жанры';
+	@override String get anyGenre => 'Любой жанр';
+	@override String get matchAnyGenre => 'Достаточно, чтобы фильм подходил под один из выбранных жанров.';
+	@override String get noGenres => 'В выбранных библиотеках нет списка жанров.';
+	@override String get genreFailed => 'Не удалось загрузить жанры. Закройте меню и попробуйте ещё раз.';
+	@override String get animation => 'Анимация';
+	@override String get includeAnimation => 'Включать мультфильмы';
+	@override String get noAnimation => 'Без мультфильмов';
+	@override String get animationOnly => 'Только мультфильмы';
+	@override String get shortlist => 'Подборка на вечер';
+	@override String get more => 'Показать ещё три';
+	@override String get newSample => 'Поискать ещё';
+	@override String get noMore => 'Больше результатов нет';
+	@override String get noMatches => 'Нет подходящих непросмотренных фильмов. Смените жанры или выберите больше времени.';
+	@override String get noSampleMatches => 'В этой выборке нет подходящих фильмов. Измените фильтры или поищите ещё.';
+	@override String get unavailable => 'Эти предложения больше недоступны для этого профиля.';
+	@override String timeToSpare({required Object duration}) => 'Останется ${duration}';
+	@override String get details => 'Подробнее';
+	@override String get swap => 'Заменить этот фильм';
 }
 
 // Path: mobileLibrary
@@ -189,8 +225,22 @@ class _Translations$subtitleUpload$ru extends Translations$subtitleUpload$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'Отправить SRT с телефона (QR)';
+	@override String get deviceHint => 'Для Emby субтитры сохраняются только на этом устройстве.';
+	@override String get deviceSaved => 'Субтитры сохранены на этом устройстве. Снова откройте видео и выберите их в меню «Субтитры».';
+	@override String get phoneFile => 'Выберите файл SRT (до 5 МБ).';
+	@override String get phoneReceived => 'Телевизор получил файл. Проверьте результат на телевизоре.';
+	@override String get phoneFailed => 'Не удалось отправить файл. Проверьте файл, подключение к Wi-Fi и QR-код на телевизоре.';
 	@override String get chooseFile => 'Загрузите файл субтитров';
-	@override String get hint => 'Выберите язык выше, затем загрузите на этот сервер файл SRT, ASS, SSA или VTT.';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => 'С этого устройства: SRT, ASS, SSA или VTT, до 5 МБ.';
 	@override String get success => 'Субтитры загружены на сервер. Он появится, когда сервер обновит элемент.';
 	@override String get failed => 'Не удалось загрузить субтитры. Проверьте права доступа к файлу и серверу.';
 }
@@ -589,10 +639,10 @@ class _Translations$kidsShelf$ru extends Translations$kidsShelf$en {
 	@override String get quietScenery => 'Спокойный ночной пейзаж';
 	@override String get movieShelf => 'Время кино';
 	@override String get showShelf => 'Найдите свое следующее шоу';
-	@override String get aurora => 'Aurora — глубокий бирюзовый и лаймовый';
-	@override String get marquee => 'Marquee — бархат и золото';
-	@override String get electric => 'Электрический — индиго и лед';
-	@override String get midnight => 'Midnight — сталь и янтарь';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => 'Marquee';
+	@override String get electric => 'Электрический';
+	@override String get midnight => 'Midnight';
 	@override String get yourShelf => 'Ваша полка с фильмами';
 	@override String get all => 'все';
 	@override String get pickSomething => 'Что вы хотите посмотреть?';
@@ -624,6 +674,11 @@ class _Translations$tvSettingsV2$ru extends Translations$tvSettingsV2$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => 'Просмотр и внешний вид';
+	@override String get accountsSystem => 'Аккаунты и система';
+	@override String get audioHint => 'Предпочитаемый язык аудио, вывод звука и громкость';
+	@override String get backupHint => 'Создайте или восстановите зашифрованную резервную копию';
+	@override String get downloadsHint => 'Хранилище и параметры загрузки';
 	@override String get moreThemes => 'Больше тем и пользовательских цветов';
 	@override String get moreThemesHint => 'Откройте все доступные пресеты и пользовательские параметры темы.';
 	@override String get previewLive => 'Предварительный просмотр в реальном времени';
@@ -645,6 +700,7 @@ class _Translations$tvSettingsV2$ru extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'Предварительный просмотр темы';
 	@override String get libraryPreview => 'Предварительный просмотр библиотеки';
 	@override String get homePreview => 'Домашний предварительный просмотр';
+	@override String get homePreviewStyle => 'Стиль предпросмотра на главном экране';
 	@override String get subtitlePreview => 'Предварительный просмотр субтитров';
 	@override String get subtitleSample => 'Ваши субтитры будут выглядеть так.';
 	@override String get previewPlaceholder => 'Здесь появится ваше произведение искусства';
@@ -810,6 +866,23 @@ class _Translations$kids$ru extends Translations$kids$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'Сервер и аккаунт';
+	@override String get serverAccountHint => 'Выберите, откуда этот профиль будет получать фильмы и сериалы.';
+	@override String get useCurrentAccount => 'Использовать мой текущий аккаунт';
+	@override String get currentAccountHint => 'Прогресс просмотра может быть общим с вашим профилем.';
+	@override String get differentAccountHint => 'На следующем шаге войдите в аккаунт или выберите сохранённое подключение.';
+	@override String get continueToConnection => 'Перейти к подключению';
+	@override String get createProfile => 'Создать профиль';
+	@override String get manageConnections => 'Управление подключениями';
+	@override String get approvedOnly => 'Только одобренные названия';
+	@override String get approvedOnlyHint => 'Откройте фильм или сериал и выберите Ещё → Одобрить для детей. Ограничения по возрасту и библиотекам сохраняются. Новые названия в списках не одобряются автоматически.';
+	@override String get approvedTitles => 'Одобренные названия';
+	@override String get approveForKids => 'Одобрить для детей';
+	@override String get watchAgain => 'Смотреть снова';
+	@override String get myFavorites => 'Моё избранное';
+	@override String get newEpisodesOfMyShows => 'Новые серии моих сериалов';
+	@override String get parentList => 'Список MDBList от родителей';
+	@override String get parentListHint => 'Выберите список для главного экрана детей. Появятся только названия, разрешённые для этого профиля.';
 	@override String get allLibrariesHint => 'Новые библиотеки фильмов и сериалов также будут включены. Отключите эту опцию, чтобы выбрать определённые библиотеки.';
 	@override String get appearanceSection => 'Оформление';
 	@override String get disableParentPin => 'Отключить родительский PIN-код';
@@ -938,6 +1011,9 @@ class _Translations$lurokaDiscovery$ru extends Translations$lurokaDiscovery$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'Раздел рекомендаций работает без аккаунта. Подключите TMDb, чтобы видеть тренды недели.';
+	@override String get enterKeyManually => 'Ввести ключ вручную';
+	@override String get keyHelp => 'Используйте ключ API или токен доступа на чтение со страницы themoviedb.org/settings/api. Он сохраняется на этом устройстве.';
 	@override String get title => 'Обзор';
 	@override String get chooseLibraryHint => 'Выберите библиотеку для изучения';
 	@override String get chooseCopyHint => 'Доступен в нескольких библиотеках. Выберите предпочитаемую копию.';
@@ -1073,6 +1149,15 @@ class _Translations$auth$ru extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'На телефоне выбран HTTP. Люди в этой сети могут прочитать токен доступа телевизора и медиатрафик. Используйте только доверенную сеть. Рекомендуется HTTPS.';
 	@override String get pairingUseHttp => 'Использовать HTTP';
 	@override String get pairingTvTitle => 'Подключите Jellyfin или Emby с помощью телефона';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => 'Отсканируйте телефоном. Приглашение истекает через пять минут.';
 	@override String get pairingWaitForPhone => 'Ожидание подключения телефона…';
 	@override String get pairingComparePhone => 'Сравните этот код с кодом на телефоне:';
@@ -1288,8 +1373,8 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get minutesShort => 'м';
 	@override String durationHint({required Object min, required Object max}) => 'Введите длительность (${min}-${max})';
 	@override String get systemTheme => 'Системная';
-	@override String get lightTheme => 'Светлая';
-	@override String get darkTheme => 'Тёмная';
+	@override String get lightTheme => 'Иней';
+	@override String get darkTheme => 'Графит';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Плотность библиотеки';
 	@override String get displayScale => 'Масштаб отображения';
@@ -1366,6 +1451,9 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get rewindOnResume => 'Перемотка при возобновлении';
 	@override String secondsUnit({required Object seconds}) => '${seconds} с';
 	@override String get defaultSleepTimer => 'Таймер сна по умолчанию';
+	@override String get automaticPauseScreen => 'Автоматический экран паузы';
+	@override String get pauseAdaptive => 'Адаптивный';
+	@override String get pauseMinimal => 'Минимальный';
 	@override String get cinematicPauseScreen => 'Кинематографичный экран паузы';
 	@override String get cinematicPauseScreenDescription => 'Показывать сведения о фильме или сериале после паузы на ТВ';
 	@override String minutesUnit({required Object minutes}) => '${minutes} мин';
@@ -1761,6 +1849,8 @@ class _Translations$studios$ru extends Translations$studios$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => 'Обзор ${name}';
+	@override String get browseStudio => 'Открыть студию';
 	@override String get checkingCopies => 'Проверка других библиотек... Выбирайте известную копию в любой момент.';
 	@override String get incompleteCopies => 'Некоторые библиотеки не удалось проверить. Выберите известную копию или отмените и повторите попытку.';
 	@override String get partialFavorites => 'Некоторые избранные не удалось загрузить. Выберите «Обновить», чтобы повторить попытку.';
@@ -1858,30 +1948,32 @@ class _Translations$lurokaThemes$ru extends Translations$lurokaThemes$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => 'Патина · тёмная бирюза и медь';
-	@override String get afterimage => 'Послесвечение · индиго и неоновый розовый';
-	@override String get letterpress => 'Высокая печать · бумага и бордовые чернила';
+	@override String get patina => 'Патина';
+	@override String get afterimage => 'Послесвечение';
+	@override String get letterpress => 'Высокая печать';
 	@override String get title => 'Кинопалитры Luroka';
-	@override String get coral => 'Коралл · темно-синий и закат';
-	@override String get ocean => 'Океан · темно-синий и лед';
-	@override String get jade => 'Нефрит · вечнозеленый и мятный';
-	@override String get amethyst => 'Аметист · полуночно-фиолетовый';
-	@override String get darkThemes => 'Темные темы кино';
-	@override String get lightThemes => 'Легкие кинематографические темы';
+	@override String get coral => 'Коралл';
+	@override String get ocean => 'Океан';
+	@override String get jade => 'Нефрит';
+	@override String get amethyst => 'Аметист';
+	@override String get silverScreen => 'Серебряный экран';
+	@override String get blackCherry => 'Чёрная вишня';
+	@override String get darkThemes => 'После заката';
+	@override String get lightThemes => 'Дневной свет';
 	@override String get moreThemes => 'Больше тем';
 	@override String get moreThemesDescription => 'Просмотрите дополнительные палитры и пользовательские цвета';
-	@override String get obsidian => 'Обсидиан · чистый черный и шампанское';
-	@override String get nocturne => 'Ноктюрн · уголь и шампанское';
-	@override String get burgundy => 'Бургундия · бархатное вино и роза';
-	@override String get slate => 'Сланец · графит и барвинок';
-	@override String get espresso => 'Эспрессо · какао и карамель';
-	@override String get pearl => 'Жемчуг · фарфор и сапфир';
-	@override String get linen => 'Лен · теплый цвет слоновой кости и терракоты';
-	@override String get sunrise => 'Восход · персик и коралл';
-	@override String get coastal => 'Прибрежный · туман и бирюзовый океан';
-	@override String get latte => 'Латте · сливки и карамель';
-	@override String get sage => 'Шалфей · мягкий зеленый и эвкалипт';
-	@override String get lavender => 'Лаванда · сирень и темно-фиолетовый';
+	@override String get obsidian => 'Обсидиан';
+	@override String get nocturne => 'Ноктюрн';
+	@override String get burgundy => 'Бургундия';
+	@override String get slate => 'Сланец';
+	@override String get espresso => 'Эспрессо';
+	@override String get pearl => 'Жемчуг';
+	@override String get linen => 'Лен';
+	@override String get sunrise => 'Восход';
+	@override String get coastal => 'Прибрежный';
+	@override String get latte => 'Латте';
+	@override String get sage => 'Шалфей';
+	@override String get lavender => 'Лаванда';
 }
 
 // Path: customPerformance
@@ -1919,12 +2011,21 @@ class _Translations$homeLayout$ru extends Translations$homeLayout$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => 'Вернуть сериал можно в настройках главного экрана.';
+	@override String get hideUpcoming => 'Скрыть из будущих эпизодов';
+	@override String get hiddenUpcoming => 'Сериалы, скрытые из будущих эпизодов';
+	@override String get noHiddenUpcoming => 'Нет скрытых сериалов';
 	@override String get manageStudios => 'Выбирайте и заказывайте студии';
 	@override String get manageStudiosDescription => 'Выберите, какие студии появятся в этом профиле, и настройте их порядок.';
 	@override String get studioUnavailable => 'На главной странице отображаются только студии, найденные в выбранных вами библиотеках.';
 	@override String get showAllStudios => 'Показать все студии';
 	@override String get hideAllStudios => 'Скрыть все студии';
 	@override String get reorderStudio => 'Изменить порядок студии';
+	@override String get tvSpotlightStyle => 'Стиль витрины';
+	@override String get immersiveCinema => 'Эффект кинотеатра';
+	@override String get livingSpotlight => 'Живая витрина';
+	@override String get landscapeCards => 'Альбомный';
+	@override String get posterCards => 'Постеры';
 	@override String get episodeThumbnails => 'Изображения серий в разделе «Продолжить просмотр»';
 	@override String get episodeThumbnailsDescription => 'Показывайте изображения эпизодов вместо постеров сериалов или сезонов в режимах «Продолжить просмотр» и «Далее».';
 	@override String get spotlightSource => 'Источник рекомендуемого контента';
@@ -1950,6 +2051,7 @@ class _Translations$homeLayout$ru extends Translations$homeLayout$en {
 	@override String get showRow => 'Показать строку';
 	@override String get hideRow => 'Скрыть строку';
 	@override String get moveUp => 'Вверх';
+	@override String get moveToTop => 'Переместить в начало';
 	@override String get moveDown => 'Двигаться вниз';
 	@override String get pinnedCollections => 'Закрепленные коллекции';
 	@override String get pinInstructions => 'Откройте меню коллекции и выберите Pin на главную. Выберите здесь закрепленную коллекцию, чтобы удалить ее ярлык.';
@@ -2411,6 +2513,8 @@ class _Translations$videoControls$ru extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => 'Качество';
 	@override String get qualityOriginal => 'Оригинал';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Мбит/с';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Мбит/с';
+	@override String get subtitleOptions => 'Параметры субтитров';
 	@override String get transcodeUnavailableFallback => 'Транскодирование недоступно — воспроизведение в оригинальном качестве';
 	@override String get subtitleUnavailableFallback => 'Не удалось загрузить выбранные субтитры — воспроизведение продолжится без субтитров';
 	@override String get pipButton => 'Режим «картинка в картинке»';
@@ -2866,6 +2970,12 @@ class _Translations$libraries$ru extends Translations$libraries$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'Выбор медиатеки на телевизоре';
+	@override String get tvQuickMenu => 'Быстрое меню';
+	@override String get tvCinemaShelf => 'Кинополка';
+	@override String get tvPosterGallery => 'Галерея постеров';
+	@override String get tvOpenLibrary => 'Открыть медиатеку';
+	@override String tvLibraryPosition({required Object index, required Object total}) => '${index} из ${total}';
 	@override String get title => 'Библиотеки';
 	@override String get fallbackTitle => 'Библиотека';
 	@override String get scanLibraryFiles => 'Сканировать файлы библиотеки';
@@ -3300,6 +3410,8 @@ class _Translations$music$ru extends Translations$music$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'Классический';
+	@override String get vinylView => 'Винил';
 	@override String get goToAlbum => 'Перейти к альбому';
 	@override String get goToArtist => 'Перейти к исполнителю';
 	@override String get instantMix => 'Быстрый микс';
@@ -3869,6 +3981,30 @@ class _Translations$trakt$ru extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Когда вы отмечаете элементы как просмотренные в Luroka, они отмечаются и в Trakt.';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$ru extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'Вставить с телефона';
+	@override String get pasteOnPhone => 'Вставьте ссылку MDBList в пульт на телефоне.';
+	@override String get connectFromPhone => 'Откройте пульт на телефоне и выберите этот телевизор. Используйте ту же сеть Wi-Fi.';
+	@override String get scanFromPhone => 'Откройте пульт на телефоне и отсканируйте этот код. Используйте ту же сеть Wi-Fi.';
+	@override String get scanTvCode => 'Сканировать код телевизора';
+	@override String get invalidTvCode => 'Это не код пульта. Отсканируйте код на экране телевизора.';
+	@override String get cameraUnavailable => 'Камера недоступна. Разрешите доступ к камере в настройках телефона.';
+	@override String get title => 'Полки MDBList';
+	@override String get addLink => 'Добавить ссылку MDBList';
+	@override String get invalidLink => 'Введите ссылку на список с mdblist.com.';
+	@override String get loadFailed => 'Не удалось загрузить список из MDBList.';
+	@override String get imdb => 'Использовать список IMDb';
+	@override String get imdbHelp => 'Чтобы сохранить список просмотра IMDb приватным, экспортируйте его в CSV и импортируйте в настройках MDBList в разделе импорта из других сервисов. Для периодических обновлений добавьте публичный список IMDb в разделе Мои списки → Внешние списки. Затем обновите эту страницу.';
+	@override String get importCsv => 'Инструкция по импорту CSV';
+	@override String get external => 'Внешние списки';
+}
+
 // Path: seerr
 class _Translations$seerr$ru extends Translations$seerr$en {
 	_Translations$seerr$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -3876,6 +4012,41 @@ class _Translations$seerr$ru extends Translations$seerr$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => 'Ваш запрос';
+	@override String get statusApproved => 'Одобрен';
+	@override String get editSeasons => 'Изменить сезоны';
+	@override String get cancelRequest => 'Отменить запрос';
+	@override String get cancelRequestConfirm => 'Отменить этот запрос в Seerr?';
+	@override String get retryRequest => 'Повторить запрос';
+	@override String get openInSeerr => 'Открыть в Seerr';
+	@override String get copySeerrLink => 'Копировать ссылку';
+	@override String get checkLibrariesAgain => 'Проверить мои библиотеки снова';
+	@override String get cantReachSeerr => 'Не удаётся подключиться к Seerr';
+	@override String get requestDeclined => 'Отклонён';
+	@override String get requestFailedStatus => 'Не удалось выполнить запрос';
+	@override String get requestChanged => 'Запрос изменился в Seerr. Проверьте его статус и попробуйте снова.';
+	@override String get requestChangeFailed => 'Не удалось обновить запрос';
+	@override String get myRequests => 'Мои запросы';
+	@override String get readyToWatch => 'Можно смотреть';
+	@override String newReadyRequests({required Object count}) => 'Новых: ${count}';
+	@override String get clearReady => 'Очистить список «Готово к просмотру»';
+	@override String get showCleared => 'Показать убранные';
+	@override String get restoreCleared => 'Восстановить убранные';
+	@override String get showArchived => 'Показать архивные';
+	@override String get archiveRequest => 'В архив';
+	@override String get archiveCompleted => 'Архивировать завершённые запросы';
+	@override String get archiveCompletedConfirm => 'Переместить в архив готовые, отклонённые и неудавшиеся запросы? Их можно восстановить в любой момент.';
+	@override String get restoreRequest => 'Восстановить';
+	@override String get awaitingApproval => 'Ожидает одобрения';
+	@override String get needsAttention => 'Требует внимания';
+	@override String get availableInSeerr => 'Доступно в Seerr';
+	@override String get notInYourLibraries => 'Доступно в Seerr · Не найдено в ваших библиотеках';
+	@override String get requestHistoryFailed => 'Не удалось загрузить ваши запросы';
+	@override String get noMyRequests => 'Нет запросов для отображения';
+	@override String get readyNotifications => 'Уведомления о доступных фильмах и сериалах';
+	@override String get readyNotificationsDenied => 'Разрешите уведомления Luroka в настройках телефона.';
+	@override String get watchNow => 'Смотреть сейчас';
+	@override String requestIsReady({required Object title}) => 'Ваш запрос готов: ${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Подключить Seerr';
 	@override String get serverUrl => 'URL сервера';
@@ -3893,6 +4064,18 @@ class _Translations$seerr$ru extends Translations$seerr$en {
 	@override String get request4k => 'Запросить в 4K';
 	@override String get seasons => 'Сезоны';
 	@override String get allSeasons => 'Все сезоны';
+	@override String get chooseEpisodes => 'Выбрать серии';
+	@override String get nextEpisode => 'Следующая отсутствующая серия';
+	@override String get nextFiveEpisodes => 'Следующие 5 отсутствующих серий';
+	@override String episodeSelectionCount({required Object episodes}) => 'Выбрано: ${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => 'Выбрано: около ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'В запросе больше ${limit} серий. Можно продолжить или выбрать меньше серий.';
+	@override String episodesSelected({required Object episodes}) => 'Выбранные серии: ${episodes}';
+	@override String get requestEpisodes => 'Запросить серии';
+	@override String get episodeListFailed => 'Не удалось загрузить серии этого сезона.';
+	@override String get episodeRequestsUnavailable => 'Этот сервер не разрешает запрашивать отдельные серии.';
+	@override String get episodeTitleNotMatched => 'У этого сериала нет идентификатора TMDB. Попробуйте найти его через поиск Seerr.';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'Сезон ${season}, серия ${episode}';
 	@override String get advancedOptions => 'Дополнительно';
 	@override String get destinationServer => 'Целевой сервер';
 	@override String get qualityProfile => 'Профиль качества';
@@ -3908,6 +4091,15 @@ class _Translations$seerr$ru extends Translations$seerr$en {
 	@override String get nothingToRequest => 'Всё уже доступно или запрошено.';
 	@override String get statusAvailable => 'Доступно';
 	@override String get statusPartiallyAvailable => 'Частично доступно';
+	@override String get notifyMe => 'Уведомить о доступности';
+	@override String get notificationsOn => 'Уведомления включены';
+	@override String get alreadyRequested => 'Уже запрошено';
+	@override String get monitoring => 'Этот материал отслеживается. Вы получите уведомление в Luroka, когда он появится в вашей библиотеке.';
+	@override String get watchingAvailability => 'В ожидании доступности';
+	@override String get stopWatching => 'Отключить уведомления';
+	@override String get requestMissing => 'Запросить недостающие сезоны';
+	@override String get requestAgain => 'Запросить снова';
+	@override String get watchFailed => 'Не удалось обновить уведомления.';
 	@override String get statusRequested => 'Запрошено';
 	@override String get statusProcessing => 'Обработка';
 	@override String get statusBlocklisted => 'В списке блокировки';
@@ -4018,6 +4210,7 @@ class _Translations$profileSetupGuide$ru extends Translations$profileSetupGuide$
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => 'Использовать настройки по умолчанию';
 	@override String get tabletSpotlightStyle => 'Стиль подборки на планшете';
 	@override String get spotlightClassic => 'Классический';
 	@override String get spotlightMarquee => 'Афиша';
@@ -5135,6 +5328,31 @@ class _Translations$services$libraryFilter$ru extends Translations$services$libr
 extension on TranslationsRu {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'Что посмотрим сегодня вечером?',
+			'tonight.shortcut' => 'До трёх непросмотренных фильмов из ваших библиотек.',
+			'tonight.length' => 'Доступное время',
+			'tonight.anyLength' => 'Любая длительность',
+			'tonight.minutes' => ({required Object value}) => '${value} мин',
+			'tonight.upTo' => ({required Object value}) => 'До ${value}',
+			'tonight.genres' => 'Жанры',
+			'tonight.anyGenre' => 'Любой жанр',
+			'tonight.matchAnyGenre' => 'Достаточно, чтобы фильм подходил под один из выбранных жанров.',
+			'tonight.noGenres' => 'В выбранных библиотеках нет списка жанров.',
+			'tonight.genreFailed' => 'Не удалось загрузить жанры. Закройте меню и попробуйте ещё раз.',
+			'tonight.animation' => 'Анимация',
+			'tonight.includeAnimation' => 'Включать мультфильмы',
+			'tonight.noAnimation' => 'Без мультфильмов',
+			'tonight.animationOnly' => 'Только мультфильмы',
+			'tonight.shortlist' => 'Подборка на вечер',
+			'tonight.more' => 'Показать ещё три',
+			'tonight.newSample' => 'Поискать ещё',
+			'tonight.noMore' => 'Больше результатов нет',
+			'tonight.noMatches' => 'Нет подходящих непросмотренных фильмов. Смените жанры или выберите больше времени.',
+			'tonight.noSampleMatches' => 'В этой выборке нет подходящих фильмов. Измените фильтры или поищите ещё.',
+			'tonight.unavailable' => 'Эти предложения больше недоступны для этого профиля.',
+			'tonight.timeToSpare' => ({required Object duration}) => 'Останется ${duration}',
+			'tonight.details' => 'Подробнее',
+			'tonight.swap' => 'Заменить этот фильм',
 			'mobileLibrary.pickerSubtitle' => 'Выберите коллекцию для изучения',
 			'mobileLibrary.searchLibraries' => 'Поиск библиотек',
 			'mobileLibrary.noLibraries' => 'Нет подходящих библиотек',
@@ -5149,8 +5367,22 @@ extension on TranslationsRu {
 			'profileStartup.allowKidsExitHint' => 'Ребёнок сможет перейти в другой профиль без родительского PIN-кода. PIN-коды профилей по-прежнему действуют.',
 			'profileStartup.chooseKidsConnection' => 'Выберите другую учетную запись или сервер',
 			'profileStartup.chooseKidsConnectionHint' => 'После сохранения подключите отдельный аккаунт или выберите подключение из другого профиля.',
+			'subtitleUpload.fromPhone' => 'Отправить SRT с телефона (QR)',
+			'subtitleUpload.deviceHint' => 'Для Emby субтитры сохраняются только на этом устройстве.',
+			'subtitleUpload.deviceSaved' => 'Субтитры сохранены на этом устройстве. Снова откройте видео и выберите их в меню «Субтитры».',
+			'subtitleUpload.phoneFile' => 'Выберите файл SRT (до 5 МБ).',
+			'subtitleUpload.phoneReceived' => 'Телевизор получил файл. Проверьте результат на телевизоре.',
+			'subtitleUpload.phoneFailed' => 'Не удалось отправить файл. Проверьте файл, подключение к Wi-Fi и QR-код на телевизоре.',
 			'subtitleUpload.chooseFile' => 'Загрузите файл субтитров',
-			'subtitleUpload.hint' => 'Выберите язык выше, затем загрузите на этот сервер файл SRT, ASS, SSA или VTT.',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => 'С этого устройства: SRT, ASS, SSA или VTT, до 5 МБ.',
 			'subtitleUpload.success' => 'Субтитры загружены на сервер. Он появится, когда сервер обновит элемент.',
 			'subtitleUpload.failed' => 'Не удалось загрузить субтитры. Проверьте права доступа к файлу и серверу.',
 			'personSpotlight.inYourLibraries' => 'в ваших библиотеках',
@@ -5404,10 +5636,10 @@ extension on TranslationsRu {
 			'kidsShelf.quietScenery' => 'Спокойный ночной пейзаж',
 			'kidsShelf.movieShelf' => 'Время кино',
 			'kidsShelf.showShelf' => 'Найдите свое следующее шоу',
-			'kidsShelf.aurora' => 'Aurora — глубокий бирюзовый и лаймовый',
-			'kidsShelf.marquee' => 'Marquee — бархат и золото',
-			'kidsShelf.electric' => 'Электрический — индиго и лед',
-			'kidsShelf.midnight' => 'Midnight — сталь и янтарь',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Marquee',
+			'kidsShelf.electric' => 'Электрический',
+			'kidsShelf.midnight' => 'Midnight',
 			'kidsShelf.yourShelf' => 'Ваша полка с фильмами',
 			'kidsShelf.all' => 'все',
 			'kidsShelf.pickSomething' => 'Что вы хотите посмотреть?',
@@ -5421,6 +5653,11 @@ extension on TranslationsRu {
 			'kidsHome.everything' => 'Для тебя',
 			'kidsHome.keepWatching' => 'Продолжайте смотреть',
 			'kidsHome.emptyFilter' => 'Здесь пока ничего. Попробуйте «Для вас» или попросите взрослого добавить что-нибудь, что вам нравится.',
+			'tvSettingsV2.watchingAppearance' => 'Просмотр и внешний вид',
+			'tvSettingsV2.accountsSystem' => 'Аккаунты и система',
+			'tvSettingsV2.audioHint' => 'Предпочитаемый язык аудио, вывод звука и громкость',
+			'tvSettingsV2.backupHint' => 'Создайте или восстановите зашифрованную резервную копию',
+			'tvSettingsV2.downloadsHint' => 'Хранилище и параметры загрузки',
 			'tvSettingsV2.moreThemes' => 'Больше тем и пользовательских цветов',
 			'tvSettingsV2.moreThemesHint' => 'Откройте все доступные пресеты и пользовательские параметры темы.',
 			'tvSettingsV2.previewLive' => 'Предварительный просмотр в реальном времени',
@@ -5442,6 +5679,7 @@ extension on TranslationsRu {
 			'tvSettingsV2.themePreview' => 'Предварительный просмотр темы',
 			'tvSettingsV2.libraryPreview' => 'Предварительный просмотр библиотеки',
 			'tvSettingsV2.homePreview' => 'Домашний предварительный просмотр',
+			'tvSettingsV2.homePreviewStyle' => 'Стиль предпросмотра на главном экране',
 			'tvSettingsV2.subtitlePreview' => 'Предварительный просмотр субтитров',
 			'tvSettingsV2.subtitleSample' => 'Ваши субтитры будут выглядеть так.',
 			'tvSettingsV2.previewPlaceholder' => 'Здесь появится ваше произведение искусства',
@@ -5562,6 +5800,23 @@ extension on TranslationsRu {
 			'detailComposition.mediaInformation' => 'Информация для СМИ',
 			'detailComposition.fullFileInformation' => 'Полная информация о файле',
 			'detailComposition.castAndCrew' => 'Актеры и съемочная группа',
+			'kids.serverAccount' => 'Сервер и аккаунт',
+			'kids.serverAccountHint' => 'Выберите, откуда этот профиль будет получать фильмы и сериалы.',
+			'kids.useCurrentAccount' => 'Использовать мой текущий аккаунт',
+			'kids.currentAccountHint' => 'Прогресс просмотра может быть общим с вашим профилем.',
+			'kids.differentAccountHint' => 'На следующем шаге войдите в аккаунт или выберите сохранённое подключение.',
+			'kids.continueToConnection' => 'Перейти к подключению',
+			'kids.createProfile' => 'Создать профиль',
+			'kids.manageConnections' => 'Управление подключениями',
+			'kids.approvedOnly' => 'Только одобренные названия',
+			'kids.approvedOnlyHint' => 'Откройте фильм или сериал и выберите Ещё → Одобрить для детей. Ограничения по возрасту и библиотекам сохраняются. Новые названия в списках не одобряются автоматически.',
+			'kids.approvedTitles' => 'Одобренные названия',
+			'kids.approveForKids' => 'Одобрить для детей',
+			'kids.watchAgain' => 'Смотреть снова',
+			'kids.myFavorites' => 'Моё избранное',
+			'kids.newEpisodesOfMyShows' => 'Новые серии моих сериалов',
+			'kids.parentList' => 'Список MDBList от родителей',
+			'kids.parentListHint' => 'Выберите список для главного экрана детей. Появятся только названия, разрешённые для этого профиля.',
 			'kids.allLibrariesHint' => 'Новые библиотеки фильмов и сериалов также будут включены. Отключите эту опцию, чтобы выбрать определённые библиотеки.',
 			'kids.appearanceSection' => 'Оформление',
 			'kids.disableParentPin' => 'Отключить родительский PIN-код',
@@ -5585,6 +5840,8 @@ extension on TranslationsRu {
 			'kids.noTimeLimit' => 'Без ограничений',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} минут',
 			'kids.bedtime' => 'перед сном',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Для использования этого профиля в эти часы необходим родительский PIN.',
 			'kids.bedtimeStart' => 'Начало сна',
 			'kids.bedtimeEnd' => 'Время сна заканчивается',
@@ -5647,8 +5904,6 @@ extension on TranslationsRu {
 			'kids.avatarPanda' => 'Панда',
 			'kids.avatarOwl' => 'Сова',
 			'kids.avatarBear' => 'Медведь',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => 'Продолжайте приключение',
 			'kids.freshStories' => 'Новые истории, которые стоит открыть',
 			'kids.yourMovies' => 'Фавориты кинопросмотра',
@@ -5683,6 +5938,9 @@ extension on TranslationsRu {
 			'kids.updated' => 'Детский профиль обновлен.',
 			'kids.saveFailed' => 'Не удалось сохранить родительский контроль. Пожалуйста, попробуйте еще раз.',
 			'kids.kidsBadge' => 'Дети',
+			'lurokaDiscovery.setupIntro' => 'Раздел рекомендаций работает без аккаунта. Подключите TMDb, чтобы видеть тренды недели.',
+			'lurokaDiscovery.enterKeyManually' => 'Ввести ключ вручную',
+			'lurokaDiscovery.keyHelp' => 'Используйте ключ API или токен доступа на чтение со страницы themoviedb.org/settings/api. Он сохраняется на этом устройстве.',
 			'lurokaDiscovery.title' => 'Обзор',
 			'lurokaDiscovery.chooseLibraryHint' => 'Выберите библиотеку для изучения',
 			'lurokaDiscovery.chooseCopyHint' => 'Доступен в нескольких библиотеках. Выберите предпочитаемую копию.',
@@ -5813,6 +6071,15 @@ extension on TranslationsRu {
 			'auth.pairingHttpTvWarning' => 'На телефоне выбран HTTP. Люди в этой сети могут прочитать токен доступа телевизора и медиатрафик. Используйте только доверенную сеть. Рекомендуется HTTPS.',
 			'auth.pairingUseHttp' => 'Использовать HTTP',
 			'auth.pairingTvTitle' => 'Подключите Jellyfin или Emby с помощью телефона',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'Отсканируйте телефоном. Приглашение истекает через пять минут.',
 			'auth.pairingWaitForPhone' => 'Ожидание подключения телефона…',
 			'auth.pairingComparePhone' => 'Сравните этот код с кодом на телефоне:',
@@ -5993,8 +6260,8 @@ extension on TranslationsRu {
 			'settings.minutesShort' => 'м',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Введите длительность (${min}-${max})',
 			'settings.systemTheme' => 'Системная',
-			'settings.lightTheme' => 'Светлая',
-			'settings.darkTheme' => 'Тёмная',
+			'settings.lightTheme' => 'Иней',
+			'settings.darkTheme' => 'Графит',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Плотность библиотеки',
 			'settings.displayScale' => 'Масштаб отображения',
@@ -6071,6 +6338,9 @@ extension on TranslationsRu {
 			'settings.rewindOnResume' => 'Перемотка при возобновлении',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} с',
 			'settings.defaultSleepTimer' => 'Таймер сна по умолчанию',
+			'settings.automaticPauseScreen' => 'Автоматический экран паузы',
+			'settings.pauseAdaptive' => 'Адаптивный',
+			'settings.pauseMinimal' => 'Минимальный',
 			'settings.cinematicPauseScreen' => 'Кинематографичный экран паузы',
 			'settings.cinematicPauseScreenDescription' => 'Показывать сведения о фильме или сериале после паузы на ТВ',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} мин',
@@ -6084,6 +6354,8 @@ extension on TranslationsRu {
 			'settings.showChapterMarkersOnTimeline' => 'Показывать маркеры глав на шкале перемотки',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Разделять шкалу перемотки по границам глав',
 			'settings.specialsOrdering' => 'Спецвыпуски в порядке эпизодов',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Место спецвыпусков в порядке просмотра сериала',
 			'settings.specialsOrderingServer' => 'Следовать порядку сервера',
 			'settings.specialsOrderingAirDate' => 'Чередовать по дате выхода',
@@ -6161,8 +6433,6 @@ extension on TranslationsRu {
 			'settings.introPatternDescription' => 'Регулярное выражение для распознавания маркеров вступления в заголовках глав',
 			'settings.creditsPattern' => 'Шаблон маркера титров',
 			'settings.creditsPatternDescription' => 'Регулярное выражение для распознавания маркеров титров в заголовках глав',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => 'Недопустимое регулярное выражение',
 			'settings.regex' => 'Регулярное выражение',
 			'settings.downloads' => 'Загрузки',
@@ -6398,6 +6668,8 @@ extension on TranslationsRu {
 			'tvLayout.screenMargins' => 'Поля экрана телевизора',
 			'tvLayout.screenMarginsDescription' => 'Уменьшите края приложения, если ваш телевизор обрезает часть изображения.',
 			'tvLayout.screenMarginsDefault' => '0% (по умолчанию)',
+			'studios.exploreStudio' => ({required Object name}) => 'Обзор ${name}',
+			'studios.browseStudio' => 'Открыть студию',
 			'studios.checkingCopies' => 'Проверка других библиотек... Выбирайте известную копию в любой момент.',
 			'studios.incompleteCopies' => 'Некоторые библиотеки не удалось проверить. Выберите известную копию или отмените и повторите попытку.',
 			'studios.partialFavorites' => 'Некоторые избранные не удалось загрузить. Выберите «Обновить», чтобы повторить попытку.',
@@ -6459,30 +6731,32 @@ extension on TranslationsRu {
 			'referenceDetails.continuing' => 'Продолжение',
 			'referenceDetails.upNext' => 'Далее',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} осталось серий',
-			'lurokaThemes.patina' => 'Патина · тёмная бирюза и медь',
-			'lurokaThemes.afterimage' => 'Послесвечение · индиго и неоновый розовый',
-			'lurokaThemes.letterpress' => 'Высокая печать · бумага и бордовые чернила',
+			'lurokaThemes.patina' => 'Патина',
+			'lurokaThemes.afterimage' => 'Послесвечение',
+			'lurokaThemes.letterpress' => 'Высокая печать',
 			'lurokaThemes.title' => 'Кинопалитры Luroka',
-			'lurokaThemes.coral' => 'Коралл · темно-синий и закат',
-			'lurokaThemes.ocean' => 'Океан · темно-синий и лед',
-			'lurokaThemes.jade' => 'Нефрит · вечнозеленый и мятный',
-			'lurokaThemes.amethyst' => 'Аметист · полуночно-фиолетовый',
-			'lurokaThemes.darkThemes' => 'Темные темы кино',
-			'lurokaThemes.lightThemes' => 'Легкие кинематографические темы',
+			'lurokaThemes.coral' => 'Коралл',
+			'lurokaThemes.ocean' => 'Океан',
+			'lurokaThemes.jade' => 'Нефрит',
+			'lurokaThemes.amethyst' => 'Аметист',
+			'lurokaThemes.silverScreen' => 'Серебряный экран',
+			'lurokaThemes.blackCherry' => 'Чёрная вишня',
+			'lurokaThemes.darkThemes' => 'После заката',
+			'lurokaThemes.lightThemes' => 'Дневной свет',
 			'lurokaThemes.moreThemes' => 'Больше тем',
 			'lurokaThemes.moreThemesDescription' => 'Просмотрите дополнительные палитры и пользовательские цвета',
-			'lurokaThemes.obsidian' => 'Обсидиан · чистый черный и шампанское',
-			'lurokaThemes.nocturne' => 'Ноктюрн · уголь и шампанское',
-			'lurokaThemes.burgundy' => 'Бургундия · бархатное вино и роза',
-			'lurokaThemes.slate' => 'Сланец · графит и барвинок',
-			'lurokaThemes.espresso' => 'Эспрессо · какао и карамель',
-			'lurokaThemes.pearl' => 'Жемчуг · фарфор и сапфир',
-			'lurokaThemes.linen' => 'Лен · теплый цвет слоновой кости и терракоты',
-			'lurokaThemes.sunrise' => 'Восход · персик и коралл',
-			'lurokaThemes.coastal' => 'Прибрежный · туман и бирюзовый океан',
-			'lurokaThemes.latte' => 'Латте · сливки и карамель',
-			'lurokaThemes.sage' => 'Шалфей · мягкий зеленый и эвкалипт',
-			'lurokaThemes.lavender' => 'Лаванда · сирень и темно-фиолетовый',
+			'lurokaThemes.obsidian' => 'Обсидиан',
+			'lurokaThemes.nocturne' => 'Ноктюрн',
+			'lurokaThemes.burgundy' => 'Бургундия',
+			'lurokaThemes.slate' => 'Сланец',
+			'lurokaThemes.espresso' => 'Эспрессо',
+			'lurokaThemes.pearl' => 'Жемчуг',
+			'lurokaThemes.linen' => 'Лен',
+			'lurokaThemes.sunrise' => 'Восход',
+			'lurokaThemes.coastal' => 'Прибрежный',
+			'lurokaThemes.latte' => 'Латте',
+			'lurokaThemes.sage' => 'Шалфей',
+			'lurokaThemes.lavender' => 'Лаванда',
 			'customPerformance.title' => 'Производительность и эффекты',
 			'customPerformance.fireStickMode' => 'Режим энергосбережения устройства',
 			'customPerformance.description' => 'Используйте уменьшенные эффекты, статические фоны, изображения с разрешением 720p и кэш изображений размером 40 МБ. Если этот параметр включен, он переопределяет визуальные эффекты; его отключение восстанавливает настройки визуальных эффектов.',
@@ -6502,12 +6776,21 @@ extension on TranslationsRu {
 			'customPerformance.frameBudget' => 'Бюджет на кадр',
 			'customPerformance.processMemory' => 'Память процесса приложения в конце выборки',
 			'customPerformance.noFrames' => 'Отрендеренные кадры не были захвачены. Запустите другой образец и просмотрите приложение.',
+			'homeLayout.upcomingRestoreHint' => 'Вернуть сериал можно в настройках главного экрана.',
+			'homeLayout.hideUpcoming' => 'Скрыть из будущих эпизодов',
+			'homeLayout.hiddenUpcoming' => 'Сериалы, скрытые из будущих эпизодов',
+			'homeLayout.noHiddenUpcoming' => 'Нет скрытых сериалов',
 			'homeLayout.manageStudios' => 'Выбирайте и заказывайте студии',
 			'homeLayout.manageStudiosDescription' => 'Выберите, какие студии появятся в этом профиле, и настройте их порядок.',
 			'homeLayout.studioUnavailable' => 'На главной странице отображаются только студии, найденные в выбранных вами библиотеках.',
 			'homeLayout.showAllStudios' => 'Показать все студии',
 			'homeLayout.hideAllStudios' => 'Скрыть все студии',
 			'homeLayout.reorderStudio' => 'Изменить порядок студии',
+			'homeLayout.tvSpotlightStyle' => 'Стиль витрины',
+			'homeLayout.immersiveCinema' => 'Эффект кинотеатра',
+			'homeLayout.livingSpotlight' => 'Живая витрина',
+			'homeLayout.landscapeCards' => 'Альбомный',
+			'homeLayout.posterCards' => 'Постеры',
 			'homeLayout.episodeThumbnails' => 'Изображения серий в разделе «Продолжить просмотр»',
 			'homeLayout.episodeThumbnailsDescription' => 'Показывайте изображения эпизодов вместо постеров сериалов или сезонов в режимах «Продолжить просмотр» и «Далее».',
 			'homeLayout.spotlightSource' => 'Источник рекомендуемого контента',
@@ -6533,6 +6816,7 @@ extension on TranslationsRu {
 			'homeLayout.showRow' => 'Показать строку',
 			'homeLayout.hideRow' => 'Скрыть строку',
 			'homeLayout.moveUp' => 'Вверх',
+			'homeLayout.moveToTop' => 'Переместить в начало',
 			'homeLayout.moveDown' => 'Двигаться вниз',
 			'homeLayout.pinnedCollections' => 'Закрепленные коллекции',
 			'homeLayout.pinInstructions' => 'Откройте меню коллекции и выберите Pin на главную. Выберите здесь закрепленную коллекцию, чтобы удалить ее ярлык.',
@@ -6584,6 +6868,8 @@ extension on TranslationsRu {
 			'activityStats.hoursTitle' => 'По времени суток',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'ПМ',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'По категориям',
 			'activityStats.kindMovie' => 'Фильмы',
 			'activityStats.kindTv' => 'ТВ',
@@ -6675,8 +6961,6 @@ extension on TranslationsRu {
 			'fileInfo.lyrics' => 'Текст песни',
 			'fileInfo.file' => 'Файл',
 			'fileInfo.attachments' => 'Вложения',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => 'Доставка',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Версия ${index} из ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Файл ${index} из ${count}',
@@ -6901,6 +7185,8 @@ extension on TranslationsRu {
 			'videoControls.qualityColumnHeader' => 'Качество',
 			'videoControls.qualityOriginal' => 'Оригинал',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Мбит/с',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Мбит/с',
+			'videoControls.subtitleOptions' => 'Параметры субтитров',
 			'videoControls.transcodeUnavailableFallback' => 'Транскодирование недоступно — воспроизведение в оригинальном качестве',
 			'videoControls.subtitleUnavailableFallback' => 'Не удалось загрузить выбранные субтитры — воспроизведение продолжится без субтитров',
 			'videoControls.pipButton' => 'Режим «картинка в картинке»',
@@ -7096,6 +7382,8 @@ extension on TranslationsRu {
 			'profiles.sectionTitle' => 'Профили',
 			'profiles.summarySingle' => 'Добавляйте профили, чтобы сочетать управляемых пользователей и локальные профили',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} профилей · активный: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} профилей',
 			'profiles.removeConnectionTitle' => 'Удалить соединение?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Удалить доступ ${displayName} к ${connectionLabel}. У других профилей он останется.',
@@ -7189,8 +7477,6 @@ extension on TranslationsRu {
 			'accountPreferences.subtitleModes.noneDescription' => 'Никогда не включать субтитры автоматически.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Следовать флагам дорожки',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Использовать флаги «по умолчанию» и «принудительная», сохранённые на каждой дорожке субтитров.',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Всегда включены',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Включать дорожку субтитров на предпочитаемом языке, когда такая существует.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Только принудительные субтитры',
@@ -7274,6 +7560,12 @@ extension on TranslationsRu {
 			'errors.reasonServerError' => 'сервер сообщил об ошибке',
 			'errors.reasonCancelled' => 'запрос был отменён',
 			'errors.reasonUnexpected' => 'произошла непредвиденная ошибка',
+			'libraries.tvLayoutTitle' => 'Выбор медиатеки на телевизоре',
+			'libraries.tvQuickMenu' => 'Быстрое меню',
+			'libraries.tvCinemaShelf' => 'Кинополка',
+			'libraries.tvPosterGallery' => 'Галерея постеров',
+			'libraries.tvOpenLibrary' => 'Открыть медиатеку',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '${index} из ${total}',
 			'libraries.title' => 'Библиотеки',
 			'libraries.fallbackTitle' => 'Библиотека',
 			'libraries.scanLibraryFiles' => 'Сканировать файлы библиотеки',
@@ -7604,6 +7896,8 @@ extension on TranslationsRu {
 			'explore.detail.alsoKnownAs' => 'Также известен как',
 			'explore.detail.studios' => 'Студии',
 			'explore.detail.country' => 'Страна',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => 'Язык',
 			'explore.detail.released' => 'Выпущено',
 			'explore.detail.physicalRelease' => 'На диске',
@@ -7703,8 +7997,6 @@ extension on TranslationsRu {
 			'liveTv.editRuleAction' => 'Изменить',
 			'liveTv.recordingRuleUpdated' => 'Правило записи обновлено',
 			'liveTv.guideReloadRequested' => 'Запрошено обновление гайда',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Не удалось обновить программу',
 			'liveTv.rulesProcessRequested' => 'Запрошен пересчёт правил',
 			'liveTv.rulesProcessFailed' => 'Не удалось повторно применить правила записи',
@@ -7770,6 +8062,8 @@ extension on TranslationsRu {
 			'playlists.errorAdding' => 'Не удалось добавить в плейлист',
 			'playlists.errorReordering' => 'Не удалось переупорядочить элемент плейлиста',
 			'playlists.errorRemoving' => 'Не удалось удалить из плейлиста',
+			'music.classicView' => 'Классический',
+			'music.vinylView' => 'Винил',
 			'music.goToAlbum' => 'Перейти к альбому',
 			'music.goToArtist' => 'Перейти к исполнителю',
 			'music.instantMix' => 'Быстрый микс',
@@ -8116,6 +8410,8 @@ extension on TranslationsRu {
 			'companionRemote.pairing.noDevicesHint' => 'Откройте Luroka на компьютере и подключите оба устройства к одной сети Wi-Fi',
 			'companionRemote.pairing.availableDevices' => 'Доступные устройства',
 			'companionRemote.pairing.manualConnection' => 'Ручное подключение',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Не удалось установить защищённое соединение. Сначала войдите в Plex.',
 			'companionRemote.pairing.validationHostRequired' => 'Введите адрес хоста',
 			'companionRemote.pairing.validationHostFormat' => 'Формат должен быть IP:порт (например, 192.168.1.100:48632)',
@@ -8217,8 +8513,6 @@ extension on TranslationsRu {
 			'performanceOverlay.displayFps' => 'FPS дисплея',
 			'performanceOverlay.avSync' => 'A/V синхр.',
 			'performanceOverlay.dropped' => 'Пропущено',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU',
 			'performanceOverlay.dvRpuAverage' => 'Сред. DV RPU',
 			'performanceOverlay.dvSampleAverage' => 'Сред. сэмпл DV',
@@ -8357,6 +8651,56 @@ extension on TranslationsRu {
 			'trakt.scrobbleDescription' => 'Отправлять события воспроизведения, паузы и остановки в Trakt во время просмотра.',
 			'trakt.watchedSync' => 'Синхронизация статуса просмотра',
 			'trakt.watchedSyncDescription' => 'Когда вы отмечаете элементы как просмотренные в Luroka, они отмечаются и в Trakt.',
+			'mdblistShelves.pasteFromPhone' => 'Вставить с телефона',
+			'mdblistShelves.pasteOnPhone' => 'Вставьте ссылку MDBList в пульт на телефоне.',
+			'mdblistShelves.connectFromPhone' => 'Откройте пульт на телефоне и выберите этот телевизор. Используйте ту же сеть Wi-Fi.',
+			'mdblistShelves.scanFromPhone' => 'Откройте пульт на телефоне и отсканируйте этот код. Используйте ту же сеть Wi-Fi.',
+			'mdblistShelves.scanTvCode' => 'Сканировать код телевизора',
+			'mdblistShelves.invalidTvCode' => 'Это не код пульта. Отсканируйте код на экране телевизора.',
+			'mdblistShelves.cameraUnavailable' => 'Камера недоступна. Разрешите доступ к камере в настройках телефона.',
+			'mdblistShelves.title' => 'Полки MDBList',
+			'mdblistShelves.addLink' => 'Добавить ссылку MDBList',
+			'mdblistShelves.invalidLink' => 'Введите ссылку на список с mdblist.com.',
+			'mdblistShelves.loadFailed' => 'Не удалось загрузить список из MDBList.',
+			'mdblistShelves.imdb' => 'Использовать список IMDb',
+			'mdblistShelves.imdbHelp' => 'Чтобы сохранить список просмотра IMDb приватным, экспортируйте его в CSV и импортируйте в настройках MDBList в разделе импорта из других сервисов. Для периодических обновлений добавьте публичный список IMDb в разделе Мои списки → Внешние списки. Затем обновите эту страницу.',
+			'mdblistShelves.importCsv' => 'Инструкция по импорту CSV',
+			'mdblistShelves.external' => 'Внешние списки',
+			'seerr.yourRequest' => 'Ваш запрос',
+			'seerr.statusApproved' => 'Одобрен',
+			'seerr.editSeasons' => 'Изменить сезоны',
+			'seerr.cancelRequest' => 'Отменить запрос',
+			'seerr.cancelRequestConfirm' => 'Отменить этот запрос в Seerr?',
+			'seerr.retryRequest' => 'Повторить запрос',
+			'seerr.openInSeerr' => 'Открыть в Seerr',
+			'seerr.copySeerrLink' => 'Копировать ссылку',
+			'seerr.checkLibrariesAgain' => 'Проверить мои библиотеки снова',
+			'seerr.cantReachSeerr' => 'Не удаётся подключиться к Seerr',
+			'seerr.requestDeclined' => 'Отклонён',
+			'seerr.requestFailedStatus' => 'Не удалось выполнить запрос',
+			'seerr.requestChanged' => 'Запрос изменился в Seerr. Проверьте его статус и попробуйте снова.',
+			'seerr.requestChangeFailed' => 'Не удалось обновить запрос',
+			'seerr.myRequests' => 'Мои запросы',
+			'seerr.readyToWatch' => 'Можно смотреть',
+			'seerr.newReadyRequests' => ({required Object count}) => 'Новых: ${count}',
+			'seerr.clearReady' => 'Очистить список «Готово к просмотру»',
+			'seerr.showCleared' => 'Показать убранные',
+			'seerr.restoreCleared' => 'Восстановить убранные',
+			'seerr.showArchived' => 'Показать архивные',
+			'seerr.archiveRequest' => 'В архив',
+			'seerr.archiveCompleted' => 'Архивировать завершённые запросы',
+			'seerr.archiveCompletedConfirm' => 'Переместить в архив готовые, отклонённые и неудавшиеся запросы? Их можно восстановить в любой момент.',
+			'seerr.restoreRequest' => 'Восстановить',
+			'seerr.awaitingApproval' => 'Ожидает одобрения',
+			'seerr.needsAttention' => 'Требует внимания',
+			'seerr.availableInSeerr' => 'Доступно в Seerr',
+			'seerr.notInYourLibraries' => 'Доступно в Seerr · Не найдено в ваших библиотеках',
+			'seerr.requestHistoryFailed' => 'Не удалось загрузить ваши запросы',
+			'seerr.noMyRequests' => 'Нет запросов для отображения',
+			'seerr.readyNotifications' => 'Уведомления о доступных фильмах и сериалах',
+			'seerr.readyNotificationsDenied' => 'Разрешите уведомления Luroka в настройках телефона.',
+			'seerr.watchNow' => 'Смотреть сейчас',
+			'seerr.requestIsReady' => ({required Object title}) => 'Ваш запрос готов: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Подключить Seerr',
 			'seerr.serverUrl' => 'URL сервера',
@@ -8374,6 +8718,18 @@ extension on TranslationsRu {
 			'seerr.request4k' => 'Запросить в 4K',
 			'seerr.seasons' => 'Сезоны',
 			'seerr.allSeasons' => 'Все сезоны',
+			'seerr.chooseEpisodes' => 'Выбрать серии',
+			'seerr.nextEpisode' => 'Следующая отсутствующая серия',
+			'seerr.nextFiveEpisodes' => 'Следующие 5 отсутствующих серий',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Выбрано: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Выбрано: около ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'В запросе больше ${limit} серий. Можно продолжить или выбрать меньше серий.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Выбранные серии: ${episodes}',
+			'seerr.requestEpisodes' => 'Запросить серии',
+			'seerr.episodeListFailed' => 'Не удалось загрузить серии этого сезона.',
+			'seerr.episodeRequestsUnavailable' => 'Этот сервер не разрешает запрашивать отдельные серии.',
+			'seerr.episodeTitleNotMatched' => 'У этого сериала нет идентификатора TMDB. Попробуйте найти его через поиск Seerr.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => 'Сезон ${season}, серия ${episode}',
 			'seerr.advancedOptions' => 'Дополнительно',
 			'seerr.destinationServer' => 'Целевой сервер',
 			'seerr.qualityProfile' => 'Профиль качества',
@@ -8389,6 +8745,15 @@ extension on TranslationsRu {
 			'seerr.nothingToRequest' => 'Всё уже доступно или запрошено.',
 			'seerr.statusAvailable' => 'Доступно',
 			'seerr.statusPartiallyAvailable' => 'Частично доступно',
+			'seerr.notifyMe' => 'Уведомить о доступности',
+			'seerr.notificationsOn' => 'Уведомления включены',
+			'seerr.alreadyRequested' => 'Уже запрошено',
+			'seerr.monitoring' => 'Этот материал отслеживается. Вы получите уведомление в Luroka, когда он появится в вашей библиотеке.',
+			'seerr.watchingAvailability' => 'В ожидании доступности',
+			'seerr.stopWatching' => 'Отключить уведомления',
+			'seerr.requestMissing' => 'Запросить недостающие сезоны',
+			'seerr.requestAgain' => 'Запросить снова',
+			'seerr.watchFailed' => 'Не удалось обновить уведомления.',
 			'seerr.statusRequested' => 'Запрошено',
 			'seerr.statusProcessing' => 'Обработка',
 			'seerr.statusBlocklisted' => 'В списке блокировки',
@@ -8478,6 +8843,7 @@ extension on TranslationsRu {
 			'profileIntegrations.later' => 'Настроить позже',
 			'profileIntegrations.manage' => 'Управление интеграциями',
 			'profileIntegrations.forProfile' => ({required Object name}) => 'Соединения для ${name}',
+			'profileSetupGuide.useDefaults' => 'Использовать настройки по умолчанию',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Стиль подборки на планшете',
 			'profileSetupGuide.spotlightClassic' => 'Классический',
 			'profileSetupGuide.spotlightMarquee' => 'Афиша',
@@ -8558,6 +8924,8 @@ extension on TranslationsRu {
 			'addServer.authResponseIncomplete' => 'Ответ сервера при входе оказался неполным',
 			'addServer.quickConnectRejected' => 'Quick Connect был отклонён сервером',
 			'addServer.quickConnectNotJson' => 'Ответ Quick Connect не является допустимым JSON',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'В ответе Quick Connect отсутствует код или секрет',
 			'addServer.quickConnectPollRejected' => 'Опрос Quick Connect был отклонён сервером',
 			'addServer.serverTimedOut' => 'Сервер не ответил вовремя',

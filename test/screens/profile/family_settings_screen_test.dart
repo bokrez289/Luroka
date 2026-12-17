@@ -116,6 +116,15 @@ void main() {
       expect(find.text('${t.family.peopleCount(n: 2)} · ${t.family.kidsCount(n: 1)}'), findsOneWidget);
       expect(find.byType(FamilyProfileTile), findsNWidgets(2));
       expect(tester.widget<FamilyProfileTile>(find.byType(FamilyProfileTile).first).profile.id, alex.id);
+      if (size.width >= 960) {
+        expect(find.text(t.profiles.active), findsOneWidget);
+        expect(find.byKey(const ValueKey('family-auto-login')), findsNothing);
+        expect(find.byKey(const ValueKey('family-kids-exit')), findsNothing);
+        expect(
+          tester.getTopLeft(find.text(t.family.protection)).dx,
+          greaterThan(tester.getTopLeft(find.text(t.family.people)).dx),
+        );
+      }
       expect(
         tester.widgetList<ProfileAvatar>(find.byType(ProfileAvatar)).every((avatar) => !avatar.showLockBadge),
         isTrue,

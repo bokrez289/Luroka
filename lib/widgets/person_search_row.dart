@@ -132,6 +132,7 @@ class PersonSearchRow extends StatelessWidget {
                         width: avatarSize,
                         height: avatarSize,
                         fit: BoxFit.cover,
+                        alignment: OptimizedMediaImage.personPortraitAlignment,
                         placeholder: _buildAvatarLoadingPlaceholder,
                         fallbackIcon: Symbols.person_rounded,
                         imageType: ImageType.avatar,

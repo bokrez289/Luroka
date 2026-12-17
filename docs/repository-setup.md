@@ -27,12 +27,11 @@ for the branch, review and push workflow.
 
 ## Platform rollout
 
-Android phone and Android TV are in closed testing. iOS/iPadOS and tvOS are in
-TestFlight testing, and the Apple TV app is available on the App Store. Further
-Apple hardware validation is still needed. Fire TV and desktop platforms
-require further testing before being presented as supported releases. This
-repository excludes desktop platform projects while retaining shared app and
-dependency code.
+Luroka is available on Google Play for Android phones, tablets and Android TV,
+on the App Store for iPhone, iPad and Apple TV, and on the Amazon Appstore for
+Fire TV and Fire tablets. See [Platforms](../README.md#platforms) for store links
+and GitHub download instructions. This repository excludes desktop platform
+projects while retaining shared app and dependency code.
 
 ## Optional TMDb build configuration
 

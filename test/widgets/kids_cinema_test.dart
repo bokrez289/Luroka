@@ -38,6 +38,41 @@ void main() {
     kids.resetForTesting();
     TvDetectionService.debugSetAppleTVOverride(null);
   });
+  testWidgets('TV Watch Again uses replay and filters unsafe items before D-pad focus', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final key = GlobalKey<KidsMovieShelfState>();
+    final movie = testMediaItem(id: 'replay', title: 'Family movie', serverId: 'srv').copyWith(contentRating: 'G');
+    final blocked = movie.copyWith(id: 'blocked', title: 'Blocked title', contentRating: 'R');
+    String? replayed;
+    await tester.pumpWidget(InputModeTracker(child: MaterialApp(
+      theme: monoTheme(MonoPalette.lurokaKids),
+      home: KidsMovieShelf(
+        key: key,
+        rows: [MediaHub(id: 'kids.replay', title: t.kids.watchAgain, type: 'mixed', items: [movie, blocked])],
+        onDeck: const [],
+        name: 'Emma',
+        toolbar: const SizedBox(),
+        showToolbar: false,
+        resolveClient: (_) => null,
+        onPlay: (_) {},
+        onDetails: (_) => fail('Replay should start from the beginning'),
+        onReplay: (item) => replayed = item.id,
+        onResume: (_) {},
+        onSidebar: () {},
+        onToolbar: () {},
+      ),
+    )));
+    await tester.pumpAndSettle();
+    key.currentState!.requestContentFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(find.text(t.kids.watchAgain), findsOneWidget);
+    expect(find.text('Blocked title'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(replayed, movie.id);
+  });
+
   testWidgets('phone shows the welcome and safe shelves before a featured title', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(false);
     tester.view.physicalSize = const Size(390, 844);

@@ -39,6 +39,7 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsHr $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsHr(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$hr tonight = _Translations$tonight$hr._(_root);
 	@override late final _Translations$mobileLibrary$hr mobileLibrary = _Translations$mobileLibrary$hr._(_root);
 	@override late final _Translations$profileStartup$hr profileStartup = _Translations$profileStartup$hr._(_root);
 	@override late final _Translations$subtitleUpload$hr subtitleUpload = _Translations$subtitleUpload$hr._(_root);
@@ -138,6 +139,7 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$hr matchScreen = _Translations$matchScreen$hr._(_root);
 	@override late final _Translations$serverTasks$hr serverTasks = _Translations$serverTasks$hr._(_root);
 	@override late final _Translations$trakt$hr trakt = _Translations$trakt$hr._(_root);
+	@override late final _Translations$mdblistShelves$hr mdblistShelves = _Translations$mdblistShelves$hr._(_root);
 	@override late final _Translations$seerr$hr seerr = _Translations$seerr$hr._(_root);
 	@override late final _Translations$services$hr services = _Translations$services$hr._(_root);
 	@override late final _Translations$offlineRecovery$hr offlineRecovery = _Translations$offlineRecovery$hr._(_root);
@@ -148,6 +150,40 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$addServer$hr addServer = _Translations$addServer$hr._(_root);
 	@override late final _Translations$episodeDetails$hr episodeDetails = _Translations$episodeDetails$hr._(_root);
 	@override late final _Translations$tvEdgeMenu$hr tvEdgeMenu = _Translations$tvEdgeMenu$hr._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$hr extends Translations$tonight$en {
+	_Translations$tonight$hr._(TranslationsHr root) : this._root = root, super.internal(root);
+
+	final TranslationsHr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Što ćemo gledati večeras?';
+	@override String get shortcut => 'Do tri neodgledana filma iz tvojih zbirki.';
+	@override String get length => 'Raspoloživo vrijeme';
+	@override String get anyLength => 'Bilo koje trajanje';
+	@override String minutes({required Object value}) => '${value} min';
+	@override String upTo({required Object value}) => 'Do ${value}';
+	@override String get genres => 'Žanrovi';
+	@override String get anyGenre => 'Bilo koji žanr';
+	@override String get matchAnyGenre => 'Film može pripadati bilo kojem od odabranih žanrova.';
+	@override String get noGenres => 'U odabranim zbirkama nema popisa žanrova.';
+	@override String get genreFailed => 'Žanrovi se nisu učitali. Zatvori izbornik i pokušaj ponovno.';
+	@override String get animation => 'Animacija';
+	@override String get includeAnimation => 'Uključi animirane filmove';
+	@override String get noAnimation => 'Bez animiranih filmova';
+	@override String get animationOnly => 'Samo animirani filmovi';
+	@override String get shortlist => 'Večerašnji izbor';
+	@override String get more => 'Prikaži još tri';
+	@override String get newSample => 'Potraži još';
+	@override String get noMore => 'Nema više rezultata';
+	@override String get noMatches => 'Nema odgovarajućih neodgledanih filmova. Promijeni žanrove ili odaberi više vremena.';
+	@override String get noSampleMatches => 'U ovom uzorku nema odgovarajućih filmova. Promijeni filtre ili potraži još.';
+	@override String get unavailable => 'Ovi prijedlozi više nisu dostupni ovom profilu.';
+	@override String timeToSpare({required Object duration}) => 'Ostaje još ${duration}';
+	@override String get details => 'Detalji';
+	@override String get swap => 'Zamijeni odabir';
 }
 
 // Path: mobileLibrary
@@ -189,9 +225,23 @@ class _Translations$subtitleUpload$hr extends Translations$subtitleUpload$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'Pošalji s telefona';
+	@override String language({required Object name}) => 'Jezik: ${name}';
+	@override String get localFile => 'Odaberi datoteku';
+	@override String get qrInstructions => 'Skeniraj kamerom telefona. Oba uređaja trebaju biti na istoj lokalnoj mreži. Odaberi .srt datoteku do 5 MB.';
+	@override String get qrExpired => 'Ovaj QR kôd je istekao. Zatraži novi kôd i pokušaj ponovno.';
+	@override String get qrNetworkError => 'Prijenos se ne može pokrenuti na ovoj mreži. Provjeri vezu televizora i pokušaj ponovno.';
+	@override String get newQrCode => 'Zatraži novi kôd';
+	@override String get deviceHint => 'Za Emby se titlovi spremaju samo na ovaj uređaj.';
+	@override String get deviceSaved => 'Titlovi su spremljeni na ovaj uređaj. Ponovno otvori video i odaberi ih u izborniku Titlovi.';
+	@override String get phoneFile => 'Odaberi SRT datoteku (do 5 MB).';
+	@override String get phoneReceived => 'Televizor je primio datoteku. Provjeri rezultat na televizoru.';
+	@override String get phoneFailed => 'Slanje nije uspjelo. Provjeri datoteku, Wi-Fi vezu i QR kod na televizoru.';
 	@override String get chooseFile => 'Prenesi datoteku s titlovima';
-	@override String get hint => 'Odaberite jezik, a zatim prenesite datoteku SRT, ASS, SSA ili VTT na ovaj poslužitelj.';
+	@override String get hint => 'S ovog uređaja: SRT, ASS, SSA ili VTT, do 5 MB.';
 	@override String get success => 'Titl je prenesen na poslužitelj. Pojavit će se nakon osvježavanja stavke na poslužitelju.';
+	@override String get applied => 'Titl je prenesen i odabran.';
+	@override String get notApplied => 'Titl je prenesen, ali još nije odabran. Provjeri izbornik Titlovi nakon što se poslužitelj osvježi.';
 	@override String get failed => 'Nije moguće prenijeti titl. Provjerite datoteku i dopuštenja poslužitelja.';
 }
 
@@ -587,10 +637,10 @@ class _Translations$kidsShelf$hr extends Translations$kidsShelf$en {
 	@override String get quietScenery => 'Mirni noćni krajolik';
 	@override String get movieShelf => 'Vrijeme za film';
 	@override String get showShelf => 'Pronađi sljedeću seriju';
-	@override String get aurora => 'Aurora — tamnozelena i limeta';
-	@override String get marquee => 'Marquee — baršun i zlato';
-	@override String get electric => 'Električna — indigo i ledenoplava';
-	@override String get midnight => 'Ponoć — čelik i jantar';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => 'Marquee';
+	@override String get electric => 'Električna';
+	@override String get midnight => 'Ponoć';
 	@override String get yourShelf => 'Vaša polica za filmove';
 	@override String get all => 'Sve';
 	@override String get pickSomething => 'Što želite gledati?';
@@ -622,6 +672,11 @@ class _Translations$tvSettingsV2$hr extends Translations$tvSettingsV2$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => 'Gledanje i izgled';
+	@override String get accountsSystem => 'Računi i sustav';
+	@override String get audioHint => 'Preferirani jezik zvuka, izlaz i glasnoća';
+	@override String get backupHint => 'Izradi ili vrati šifriranu sigurnosnu kopiju';
+	@override String get downloadsHint => 'Prostor za pohranu i postavke preuzimanja';
 	@override String get moreThemes => 'Više tema i prilagođenih boja';
 	@override String get moreThemesHint => 'Pregledajte sve dostupne gotove teme i mogućnosti prilagodbe.';
 	@override String get previewLive => 'Pregled uživo';
@@ -643,6 +698,7 @@ class _Translations$tvSettingsV2$hr extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'Pregled teme';
 	@override String get libraryPreview => 'Pregled biblioteke';
 	@override String get homePreview => 'Pregled početne stranice';
+	@override String get homePreviewStyle => 'Stil pretpregleda na početnom zaslonu';
 	@override String get subtitlePreview => 'Pregled titlova';
 	@override String get subtitleSample => 'Vaši će titlovi izgledati ovako.';
 	@override String get previewPlaceholder => 'Ovdje će se prikazati vaše slike';
@@ -808,6 +864,23 @@ class _Translations$kids$hr extends Translations$kids$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'Poslužitelj i račun';
+	@override String get serverAccountHint => 'Odaberite odakle će ovaj profil gledati filmove i serije.';
+	@override String get useCurrentAccount => 'Upotrijebi moj trenutačni račun';
+	@override String get currentAccountHint => 'Napredak gledanja može se dijeliti s vašim profilom.';
+	@override String get differentAccountHint => 'U sljedećem koraku prijavite se ili odaberite spremljenu vezu.';
+	@override String get continueToConnection => 'Nastavi na povezivanje';
+	@override String get createProfile => 'Izradi profil';
+	@override String get manageConnections => 'Upravljaj vezama';
+	@override String get approvedOnly => 'Samo odobreni naslovi';
+	@override String get approvedOnlyHint => 'Otvorite film ili seriju i odaberite Više → Odobri za djecu. Pravila o dobi i bibliotekama i dalje vrijede. Novi naslovi na popisima ne odobravaju se automatski.';
+	@override String get approvedTitles => 'Odobreni naslovi';
+	@override String get approveForKids => 'Odobri za djecu';
+	@override String get watchAgain => 'Gledaj ponovno';
+	@override String get myFavorites => 'Moji favoriti';
+	@override String get newEpisodesOfMyShows => 'Nove epizode mojih serija';
+	@override String get parentList => 'MDBList po izboru roditelja';
+	@override String get parentListHint => 'Odaberite popis za dječju početnu stranicu. Prikazuju se samo naslovi dopušteni za ovaj profil.';
 	@override String get allLibrariesHint => 'Uključit će se i nove zbirke filmova i serija. Isključite ovu opciju za odabir određenih zbirki.';
 	@override String get appearanceSection => 'Izgled';
 	@override String get disableParentPin => 'Isključi roditeljski PIN';
@@ -936,6 +1009,9 @@ class _Translations$lurokaDiscovery$hr extends Translations$lurokaDiscovery$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'Otkrivanje radi bez računa. Povežite TMDb za tjedne trendove.';
+	@override String get enterKeyManually => 'Unesi ključ ručno';
+	@override String get keyHelp => 'Upotrijebite API ključ ili token za čitanje s adrese themoviedb.org/settings/api. Sprema se na ovaj uređaj.';
 	@override String get title => 'Otkrij';
 	@override String get chooseLibraryHint => 'Odaberite biblioteku za pregledavanje';
 	@override String get chooseCopyHint => 'Dostupno je u više biblioteka. Odaberite kopiju koju želite gledati.';
@@ -1071,6 +1147,15 @@ class _Translations$auth$hr extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefon je odabrao HTTP. Osobe na ovoj mreži možda mogu pročitati pristupni token televizora i medijski promet. Koristite samo mrežu kojoj vjerujete. Preporučuje se HTTPS.';
 	@override String get pairingUseHttp => 'Koristi HTTP';
 	@override String get pairingTvTitle => 'Povežite Jellyfin ili Emby telefonom';
+	@override String pairingIntegrationTitle({required Object name}) => 'Postavite ${name} telefonom';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'Na telefonu u Luroki otvorite Postavke → ${section} → ${scan}. Kod istječe za pet minuta.';
+	@override String get pairingPhoneIntro => 'Postavite medijski poslužitelj ili integraciju bez tipkanja daljinskim. Skenirajte TV kod i usporedite brojeve.';
+	@override String get pairingIntegrationHint => 'Postavke se šifriraju za vaš TV. Provjerite ih i dovršite postavljanje na TV-u.';
+	@override String get pairingFinishOnTv => 'Poslano. Dovršite postavljanje na TV-u.';
+	@override String get pairingUsernameOrEmail => 'Korisničko ime ili e-pošta';
+	@override String get pairingSeerrOptional => 'Ostavite oba polja za prijavu prazna ako želite poslati samo URL.';
+	@override String get pairingIntegrationInvalid => 'Provjerite polja i pokušajte ponovno.';
+	@override String get pairingSeerrHttpWarning => 'TV će poslati vašu lozinku za Seerr nešifriranom vezom. Nastavite samo na mreži kojoj vjerujete.';
 	@override String get pairingScanInvitation => 'Skenirajte telefonom. Pozivnica istječe za pet minuta.';
 	@override String get pairingWaitForPhone => 'Čeka se povezivanje telefona…';
 	@override String get pairingComparePhone => 'Usporedite ovaj kôd s kodom na telefonu:';
@@ -1286,8 +1371,8 @@ class _Translations$settings$hr extends Translations$settings$en {
 	@override String get minutesShort => 'm';
 	@override String durationHint({required Object min, required Object max}) => 'Unesite trajanje (${min}-${max})';
 	@override String get systemTheme => 'Sustav';
-	@override String get lightTheme => 'Svijetla';
-	@override String get darkTheme => 'Tamna';
+	@override String get lightTheme => 'Inje';
+	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Gustoća prikaza biblioteke';
 	@override String get displayScale => 'Veličina prikaza';
@@ -1364,6 +1449,9 @@ class _Translations$settings$hr extends Translations$settings$en {
 	@override String get rewindOnResume => 'Premotaj pri nastavku';
 	@override String secondsUnit({required Object seconds}) => '${seconds} sekundi';
 	@override String get defaultSleepTimer => 'Zadani mjerač vremena za isključivanje';
+	@override String get automaticPauseScreen => 'Automatski zaslon pauze';
+	@override String get pauseAdaptive => 'Prilagodljiv';
+	@override String get pauseMinimal => 'Minimalan';
 	@override String get cinematicPauseScreen => 'Filmski zaslon pauze';
 	@override String get cinematicPauseScreenDescription => 'Prikaži detalje naslova nakon pauziranja na TV-u';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minuta';
@@ -1759,6 +1847,8 @@ class _Translations$studios$hr extends Translations$studios$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => 'Istraži ${name}';
+	@override String get browseStudio => 'Pregledaj studio';
 	@override String get checkingCopies => 'Provjera ostalih biblioteka... U svakom trenutku možete odabrati već pronađenu kopiju.';
 	@override String get incompleteCopies => 'Nije moguće provjeriti neke biblioteke. Odaberite već pronađenu kopiju ili odustanite i pokušajte ponovno.';
 	@override String get partialFavorites => 'Neki favoriti se ne mogu učitati. Odaberite Osvježi za ponovni pokušaj.';
@@ -1856,30 +1946,32 @@ class _Translations$lurokaThemes$hr extends Translations$lurokaThemes$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => 'Patina · tamna plavozelena i bakar';
-	@override String get afterimage => 'Zaostala slika · indigo i neonska ružičasta';
-	@override String get letterpress => 'Knjigotisak · papir i bordo tinta';
+	@override String get patina => 'Patina';
+	@override String get afterimage => 'Zaostala slika';
+	@override String get letterpress => 'Knjigotisak';
 	@override String get title => 'Palete boja Luroke';
-	@override String get coral => 'Koralj · ponoćno plava i zalazak sunca';
-	@override String get ocean => 'Ocean · tamnoplava i ledenoplava';
-	@override String get jade => 'Žad · tamnozelena i boja mente';
-	@override String get amethyst => 'Ametist · ponoćna ljubičica';
-	@override String get darkThemes => 'Mračne kinematografske teme';
-	@override String get lightThemes => 'Lagane kino teme';
+	@override String get coral => 'Koralj';
+	@override String get ocean => 'Ocean';
+	@override String get jade => 'Žad';
+	@override String get amethyst => 'Ametist';
+	@override String get silverScreen => 'Srebrno platno';
+	@override String get blackCherry => 'Crna trešnja';
+	@override String get darkThemes => 'Nakon mraka';
+	@override String get lightThemes => 'Dnevno svjetlo';
 	@override String get moreThemes => 'Više tema';
 	@override String get moreThemesDescription => 'Pregledajte dodatne palete i prilagođene boje';
-	@override String get obsidian => 'Obsidijan · čista crna i boja šampanjca';
-	@override String get nocturne => 'Nokturno · ugljen i šampanjac';
-	@override String get burgundy => 'Bordo · baršunasto vino i ruža';
-	@override String get slate => 'Škriljevac · grafitna i modroljubičasta';
-	@override String get espresso => 'Espresso · kakao i karamela';
-	@override String get pearl => 'Biser · porculan i safir';
-	@override String get linen => 'Lan · topla boja slonovače i terakote';
-	@override String get sunrise => 'Izlazak sunca · boja breskve i koraljna';
-	@override String get coastal => 'Obala · boja magle i mora';
-	@override String get latte => 'Latte · kremasta i karamelna';
-	@override String get sage => 'Kadulja · nježno zelena i eukaliptus';
-	@override String get lavender => 'Lavanda · lila & tamnoljubičasta';
+	@override String get obsidian => 'Obsidijan';
+	@override String get nocturne => 'Nokturno';
+	@override String get burgundy => 'Bordo';
+	@override String get slate => 'Škriljevac';
+	@override String get espresso => 'Espresso';
+	@override String get pearl => 'Biser';
+	@override String get linen => 'Lan';
+	@override String get sunrise => 'Izlazak sunca';
+	@override String get coastal => 'Obala';
+	@override String get latte => 'Latte';
+	@override String get sage => 'Kadulja';
+	@override String get lavender => 'Lavanda';
 }
 
 // Path: customPerformance
@@ -1917,12 +2009,21 @@ class _Translations$homeLayout$hr extends Translations$homeLayout$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => 'Seriju možeš vratiti u postavkama za prilagodbu početnog zaslona.';
+	@override String get hideUpcoming => 'Sakrij iz nadolazećih epizoda';
+	@override String get hiddenUpcoming => 'Serije skrivene iz nadolazećih epizoda';
+	@override String get noHiddenUpcoming => 'Nema skrivenih serija';
 	@override String get manageStudios => 'Odaberite i naručite studije';
 	@override String get manageStudiosDescription => 'Odaberite koji će se studiji pojaviti na ovom profilu i uredite njihov redoslijed.';
 	@override String get studioUnavailable => 'Na početnoj stranici pojavljuju se samo studiji koji se nalaze u vašim odabranim bibliotekama.';
 	@override String get showAllStudios => 'Prikaži sve studije';
 	@override String get hideAllStudios => 'Sakrij sve studije';
 	@override String get reorderStudio => 'Promijeni redoslijed studija';
+	@override String get tvSpotlightStyle => 'Stil istaknutog sadržaja';
+	@override String get immersiveCinema => 'Filmski doživljaj';
+	@override String get livingSpotlight => 'Živi prikaz';
+	@override String get landscapeCards => 'Vodoravno';
+	@override String get posterCards => 'Plakati';
 	@override String get episodeThumbnails => 'Slike epizoda u nastavku gledanja';
 	@override String get episodeThumbnailsDescription => 'Prikaži slike epizoda umjesto plakata serija ili sezona u Nastavi gledati i Sljedeće.';
 	@override String get spotlightSource => 'Izvor istaknutog sadržaja';
@@ -1948,6 +2049,7 @@ class _Translations$homeLayout$hr extends Translations$homeLayout$en {
 	@override String get showRow => 'Prikaži red';
 	@override String get hideRow => 'Sakrij red';
 	@override String get moveUp => 'Pomakni gore';
+	@override String get moveToTop => 'Premjesti na vrh';
 	@override String get moveDown => 'Pomakni dolje';
 	@override String get pinnedCollections => 'Prikvačene zbirke';
 	@override String get pinInstructions => 'Otvori izbornik zbirke i odaberi Prikvači na početnu. Ovdje odaberi prikvačenu zbirku da ukloniš njezin prečac.';
@@ -2405,6 +2507,8 @@ class _Translations$videoControls$hr extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => 'Kvaliteta';
 	@override String get qualityOriginal => 'Izvornik';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbit/s';
+	@override String get subtitleOptions => 'Mogućnosti titlova';
 	@override String get transcodeUnavailableFallback => 'Transkodiranje nije dostupno — reprodukcija izvorne kvalitete';
 	@override String get subtitleUnavailableFallback => 'Odabrani titlovi se ne mogu učitati — nastavlja se bez titlova';
 	@override String get pipButton => 'Način slike u slici';
@@ -2858,6 +2962,12 @@ class _Translations$libraries$hr extends Translations$libraries$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'Odabir biblioteke na TV-u';
+	@override String get tvQuickMenu => 'Brzi izbornik';
+	@override String get tvCinemaShelf => 'Kino polica';
+	@override String get tvPosterGallery => 'Galerija plakata';
+	@override String get tvOpenLibrary => 'Otvori biblioteku';
+	@override String tvLibraryPosition({required Object index, required Object total}) => '${index} od ${total}';
 	@override String get title => 'Biblioteke';
 	@override String get fallbackTitle => 'Biblioteka';
 	@override String get scanLibraryFiles => 'Skeniraj datoteke u biblioteci';
@@ -3289,6 +3399,8 @@ class _Translations$music$hr extends Translations$music$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'Klasično';
+	@override String get vinylView => 'Vinil';
 	@override String get goToAlbum => 'Idi na album';
 	@override String get goToArtist => 'Idi na izvođača';
 	@override String get instantMix => 'Instant miks';
@@ -3889,6 +4001,30 @@ class _Translations$trakt$hr extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Kada označite stavke kao gledane u Luroka, one su također označene kao gledane na Trakt.';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$hr extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$hr._(TranslationsHr root) : this._root = root, super.internal(root);
+
+	final TranslationsHr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'Zalijepi s telefona';
+	@override String get pasteOnPhone => 'Zalijepite poveznicu MDBList u daljinski upravljač na telefonu.';
+	@override String get connectFromPhone => 'Otvorite daljinski upravljač na telefonu i odaberite ovaj TV. Koristite istu Wi-Fi mrežu.';
+	@override String get scanFromPhone => 'Otvorite daljinski upravljač na telefonu i skenirajte ovaj kôd. Koristite istu Wi-Fi mrežu.';
+	@override String get scanTvCode => 'Skeniraj TV kôd';
+	@override String get invalidTvCode => 'Ovo nije kôd za daljinski upravljač. Skenirajte kôd prikazan na TV-u.';
+	@override String get cameraUnavailable => 'Kamera nije dostupna. Dopustite pristup kameri u postavkama telefona.';
+	@override String get title => 'MDBList police';
+	@override String get addLink => 'Dodaj MDBList poveznicu';
+	@override String get invalidLink => 'Unesi poveznicu na popis s mdblist.com.';
+	@override String get loadFailed => 'Popis iz MDBLista nije se mogao učitati.';
+	@override String get imdb => 'Koristi IMDb popis';
+	@override String get imdbHelp => 'Privatni IMDb popis izvezi kao CSV i uvezi ga u postavkama MDBLista pod uvozom iz drugih usluga. Za redovita ažuriranja dodaj javni IMDb popis u Moji popisi → Vanjski popisi. Zatim osvježi ovu stranicu.';
+	@override String get importCsv => 'Vodič za uvoz CSV-a';
+	@override String get external => 'Vanjski popisi';
+}
+
 // Path: seerr
 class _Translations$seerr$hr extends Translations$seerr$en {
 	_Translations$seerr$hr._(TranslationsHr root) : this._root = root, super.internal(root);
@@ -3896,6 +4032,41 @@ class _Translations$seerr$hr extends Translations$seerr$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => 'Tvoj zahtjev';
+	@override String get statusApproved => 'Odobreno';
+	@override String get editSeasons => 'Uredi sezone';
+	@override String get cancelRequest => 'Otkaži zahtjev';
+	@override String get cancelRequestConfirm => 'Otkazati ovaj zahtjev u Seerru?';
+	@override String get retryRequest => 'Ponovi zahtjev';
+	@override String get openInSeerr => 'Otvori u Seerru';
+	@override String get copySeerrLink => 'Kopiraj poveznicu';
+	@override String get checkLibrariesAgain => 'Ponovno provjeri moje zbirke';
+	@override String get cantReachSeerr => 'Nije moguće povezati se sa Seerrom';
+	@override String get requestDeclined => 'Odbijeno';
+	@override String get requestFailedStatus => 'Zahtjev nije uspio';
+	@override String get requestChanged => 'Zahtjev je promijenjen u Seerru. Provjeri trenutačni status i pokušaj ponovno.';
+	@override String get requestChangeFailed => 'Zahtjev se nije mogao ažurirati';
+	@override String get myRequests => 'Moji zahtjevi';
+	@override String get readyToWatch => 'Spremno za gledanje';
+	@override String newReadyRequests({required Object count}) => 'Novo: ${count}';
+	@override String get clearReady => 'Očisti popis spremnih';
+	@override String get showCleared => 'Prikaži uklonjene';
+	@override String get restoreCleared => 'Vrati uklonjene';
+	@override String get showArchived => 'Prikaži arhivu';
+	@override String get archiveRequest => 'Arhiviraj';
+	@override String get archiveCompleted => 'Arhiviraj završene zahtjeve';
+	@override String get archiveCompletedConfirm => 'Premjestiti spremne, odbijene i neuspjele zahtjeve u arhivu? Možete ih vratiti bilo kada.';
+	@override String get restoreRequest => 'Vrati';
+	@override String get awaitingApproval => 'Čeka odobrenje';
+	@override String get needsAttention => 'Zahtijeva pažnju';
+	@override String get availableInSeerr => 'Dostupno u Seerru';
+	@override String get notInYourLibraries => 'Dostupno u Seerru · Nije pronađeno u tvojim zbirkama';
+	@override String get requestHistoryFailed => 'Zahtjevi se nisu mogli učitati';
+	@override String get noMyRequests => 'Nema zahtjeva za prikaz';
+	@override String get readyNotifications => 'Obavijesti o naslovima spremnima za gledanje';
+	@override String get readyNotificationsDenied => 'Dopustite Lurokine obavijesti u postavkama telefona.';
+	@override String get watchNow => 'Gledaj sada';
+	@override String requestIsReady({required Object title}) => 'Tvoj je zahtjev spreman: ${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Povežite Seerr';
 	@override String get serverUrl => 'URL poslužitelja';
@@ -3912,7 +4083,19 @@ class _Translations$seerr$hr extends Translations$seerr$en {
 	@override String get request => 'zahtjev';
 	@override String get request4k => 'Zahtjev u 4K';
 	@override String get seasons => 'Godišnja doba';
-	@override String get allSeasons => 'Sva godišnja doba';
+	@override String get allSeasons => 'Sve sezone';
+	@override String get chooseEpisodes => 'Odaberi epizode';
+	@override String get nextEpisode => 'Sljedeća epizoda koja nedostaje';
+	@override String get nextFiveEpisodes => 'Sljedećih 5 epizoda koje nedostaju';
+	@override String episodeSelectionCount({required Object episodes}) => 'Odabrano: ${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => 'Odabrano: oko ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'Ovaj zahtjev obuhvaća više od ${limit} epizoda. Možeš nastaviti ili odabrati manje epizoda.';
+	@override String episodesSelected({required Object episodes}) => 'Odabrane epizode: ${episodes}';
+	@override String get requestEpisodes => 'Zatraži epizode';
+	@override String get episodeListFailed => 'Nije moguće učitati epizode ove sezone.';
+	@override String get episodeRequestsUnavailable => 'Ovaj poslužitelj ne dopušta zahtjeve za pojedinačne epizode.';
+	@override String get episodeTitleNotMatched => 'Serija nema TMDB ID. Pokušaj je pronaći u pretraživanju Seerra.';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'Sezona ${season}, epizoda ${episode}';
 	@override String get advancedOptions => 'Napredno';
 	@override String get destinationServer => 'Odredišni poslužitelj';
 	@override String get qualityProfile => 'Profil kvalitete';
@@ -3928,6 +4111,15 @@ class _Translations$seerr$hr extends Translations$seerr$en {
 	@override String get nothingToRequest => 'Sve je već dostupno ili traženo.';
 	@override String get statusAvailable => 'na raspolaganju';
 	@override String get statusPartiallyAvailable => 'Djelomično dostupno';
+	@override String get notifyMe => 'Obavijesti me kad bude dostupno';
+	@override String get notificationsOn => 'Obavijesti uključene';
+	@override String get alreadyRequested => 'Već zatraženo';
+	@override String get monitoring => 'Prati se dostupnost ovog naslova. Luroka će vas obavijestiti kad se pojavi u vašoj zbirci.';
+	@override String get watchingAvailability => 'Praćenje dostupnosti';
+	@override String get stopWatching => 'Isključi obavijesti';
+	@override String get requestMissing => 'Zatraži sezone koje nedostaju';
+	@override String get requestAgain => 'Zatraži ponovno';
+	@override String get watchFailed => 'Ažuriranje obavijesti nije uspjelo.';
 	@override String get statusRequested => 'Zatraženo';
 	@override String get statusProcessing => 'Obrada';
 	@override String get statusBlocklisted => 'Na popisu blokiranih';
@@ -4038,6 +4230,7 @@ class _Translations$profileSetupGuide$hr extends Translations$profileSetupGuide$
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => 'Upotrijebi zadane postavke';
 	@override String get tabletSpotlightStyle => 'Stil istaknutog sadržaja na tabletu';
 	@override String get spotlightClassic => 'Klasično';
 	@override String get spotlightMarquee => 'Marquee';
@@ -5120,6 +5313,31 @@ class _Translations$services$libraryFilter$hr extends Translations$services$libr
 extension on TranslationsHr {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'Što ćemo gledati večeras?',
+			'tonight.shortcut' => 'Do tri neodgledana filma iz tvojih zbirki.',
+			'tonight.length' => 'Raspoloživo vrijeme',
+			'tonight.anyLength' => 'Bilo koje trajanje',
+			'tonight.minutes' => ({required Object value}) => '${value} min',
+			'tonight.upTo' => ({required Object value}) => 'Do ${value}',
+			'tonight.genres' => 'Žanrovi',
+			'tonight.anyGenre' => 'Bilo koji žanr',
+			'tonight.matchAnyGenre' => 'Film može pripadati bilo kojem od odabranih žanrova.',
+			'tonight.noGenres' => 'U odabranim zbirkama nema popisa žanrova.',
+			'tonight.genreFailed' => 'Žanrovi se nisu učitali. Zatvori izbornik i pokušaj ponovno.',
+			'tonight.animation' => 'Animacija',
+			'tonight.includeAnimation' => 'Uključi animirane filmove',
+			'tonight.noAnimation' => 'Bez animiranih filmova',
+			'tonight.animationOnly' => 'Samo animirani filmovi',
+			'tonight.shortlist' => 'Večerašnji izbor',
+			'tonight.more' => 'Prikaži još tri',
+			'tonight.newSample' => 'Potraži još',
+			'tonight.noMore' => 'Nema više rezultata',
+			'tonight.noMatches' => 'Nema odgovarajućih neodgledanih filmova. Promijeni žanrove ili odaberi više vremena.',
+			'tonight.noSampleMatches' => 'U ovom uzorku nema odgovarajućih filmova. Promijeni filtre ili potraži još.',
+			'tonight.unavailable' => 'Ovi prijedlozi više nisu dostupni ovom profilu.',
+			'tonight.timeToSpare' => ({required Object duration}) => 'Ostaje još ${duration}',
+			'tonight.details' => 'Detalji',
+			'tonight.swap' => 'Zamijeni odabir',
 			'mobileLibrary.pickerSubtitle' => 'Odaberite zbirku za istraživanje',
 			'mobileLibrary.searchLibraries' => 'Pretraži biblioteke',
 			'mobileLibrary.noLibraries' => 'Nema odgovarajućih biblioteka',
@@ -5134,9 +5352,23 @@ extension on TranslationsHr {
 			'profileStartup.allowKidsExitHint' => 'Djetetu omogućuje prelazak na drugi profil bez roditeljskog PIN-a. PIN-ovi profila i dalje vrijede.',
 			'profileStartup.chooseKidsConnection' => 'Odaberite drugi račun ili poslužitelj',
 			'profileStartup.chooseKidsConnectionHint' => 'Nakon spremanja povežite zaseban račun ili odaberite vezu s drugog profila.',
+			'subtitleUpload.fromPhone' => 'Pošalji s telefona',
+			'subtitleUpload.language' => ({required Object name}) => 'Jezik: ${name}',
+			'subtitleUpload.localFile' => 'Odaberi datoteku',
+			'subtitleUpload.qrInstructions' => 'Skeniraj kamerom telefona. Oba uređaja trebaju biti na istoj lokalnoj mreži. Odaberi .srt datoteku do 5 MB.',
+			'subtitleUpload.qrExpired' => 'Ovaj QR kôd je istekao. Zatraži novi kôd i pokušaj ponovno.',
+			'subtitleUpload.qrNetworkError' => 'Prijenos se ne može pokrenuti na ovoj mreži. Provjeri vezu televizora i pokušaj ponovno.',
+			'subtitleUpload.newQrCode' => 'Zatraži novi kôd',
+			'subtitleUpload.deviceHint' => 'Za Emby se titlovi spremaju samo na ovaj uređaj.',
+			'subtitleUpload.deviceSaved' => 'Titlovi su spremljeni na ovaj uređaj. Ponovno otvori video i odaberi ih u izborniku Titlovi.',
+			'subtitleUpload.phoneFile' => 'Odaberi SRT datoteku (do 5 MB).',
+			'subtitleUpload.phoneReceived' => 'Televizor je primio datoteku. Provjeri rezultat na televizoru.',
+			'subtitleUpload.phoneFailed' => 'Slanje nije uspjelo. Provjeri datoteku, Wi-Fi vezu i QR kod na televizoru.',
 			'subtitleUpload.chooseFile' => 'Prenesi datoteku s titlovima',
-			'subtitleUpload.hint' => 'Odaberite jezik, a zatim prenesite datoteku SRT, ASS, SSA ili VTT na ovaj poslužitelj.',
+			'subtitleUpload.hint' => 'S ovog uređaja: SRT, ASS, SSA ili VTT, do 5 MB.',
 			'subtitleUpload.success' => 'Titl je prenesen na poslužitelj. Pojavit će se nakon osvježavanja stavke na poslužitelju.',
+			'subtitleUpload.applied' => 'Titl je prenesen i odabran.',
+			'subtitleUpload.notApplied' => 'Titl je prenesen, ali još nije odabran. Provjeri izbornik Titlovi nakon što se poslužitelj osvježi.',
 			'subtitleUpload.failed' => 'Nije moguće prenijeti titl. Provjerite datoteku i dopuštenja poslužitelja.',
 			'personSpotlight.inYourLibraries' => 'u vašim bibliotekama',
 			'personSpotlight.libraryTitles' => ({required Object n}) => 'U vašim bibliotekama · ${n} naslova',
@@ -5389,10 +5621,10 @@ extension on TranslationsHr {
 			'kidsShelf.quietScenery' => 'Mirni noćni krajolik',
 			'kidsShelf.movieShelf' => 'Vrijeme za film',
 			'kidsShelf.showShelf' => 'Pronađi sljedeću seriju',
-			'kidsShelf.aurora' => 'Aurora — tamnozelena i limeta',
-			'kidsShelf.marquee' => 'Marquee — baršun i zlato',
-			'kidsShelf.electric' => 'Električna — indigo i ledenoplava',
-			'kidsShelf.midnight' => 'Ponoć — čelik i jantar',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Marquee',
+			'kidsShelf.electric' => 'Električna',
+			'kidsShelf.midnight' => 'Ponoć',
 			'kidsShelf.yourShelf' => 'Vaša polica za filmove',
 			'kidsShelf.all' => 'Sve',
 			'kidsShelf.pickSomething' => 'Što želite gledati?',
@@ -5406,6 +5638,11 @@ extension on TranslationsHr {
 			'kidsHome.everything' => 'Za tebe',
 			'kidsHome.keepWatching' => 'Nastavi gledati',
 			'kidsHome.emptyFilter' => 'Ovdje još nema ničega. Pogledaj odjeljak Za tebe ili zamoli odraslu osobu da doda nešto što voliš.',
+			'tvSettingsV2.watchingAppearance' => 'Gledanje i izgled',
+			'tvSettingsV2.accountsSystem' => 'Računi i sustav',
+			'tvSettingsV2.audioHint' => 'Preferirani jezik zvuka, izlaz i glasnoća',
+			'tvSettingsV2.backupHint' => 'Izradi ili vrati šifriranu sigurnosnu kopiju',
+			'tvSettingsV2.downloadsHint' => 'Prostor za pohranu i postavke preuzimanja',
 			'tvSettingsV2.moreThemes' => 'Više tema i prilagođenih boja',
 			'tvSettingsV2.moreThemesHint' => 'Pregledajte sve dostupne gotove teme i mogućnosti prilagodbe.',
 			'tvSettingsV2.previewLive' => 'Pregled uživo',
@@ -5427,6 +5664,7 @@ extension on TranslationsHr {
 			'tvSettingsV2.themePreview' => 'Pregled teme',
 			'tvSettingsV2.libraryPreview' => 'Pregled biblioteke',
 			'tvSettingsV2.homePreview' => 'Pregled početne stranice',
+			'tvSettingsV2.homePreviewStyle' => 'Stil pretpregleda na početnom zaslonu',
 			'tvSettingsV2.subtitlePreview' => 'Pregled titlova',
 			'tvSettingsV2.subtitleSample' => 'Vaši će titlovi izgledati ovako.',
 			'tvSettingsV2.previewPlaceholder' => 'Ovdje će se prikazati vaše slike',
@@ -5547,6 +5785,23 @@ extension on TranslationsHr {
 			'detailComposition.mediaInformation' => 'Informacije o medijima',
 			'detailComposition.fullFileInformation' => 'Potpune informacije o datoteci',
 			'detailComposition.castAndCrew' => 'Glumci i ekipa',
+			'kids.serverAccount' => 'Poslužitelj i račun',
+			'kids.serverAccountHint' => 'Odaberite odakle će ovaj profil gledati filmove i serije.',
+			'kids.useCurrentAccount' => 'Upotrijebi moj trenutačni račun',
+			'kids.currentAccountHint' => 'Napredak gledanja može se dijeliti s vašim profilom.',
+			'kids.differentAccountHint' => 'U sljedećem koraku prijavite se ili odaberite spremljenu vezu.',
+			'kids.continueToConnection' => 'Nastavi na povezivanje',
+			'kids.createProfile' => 'Izradi profil',
+			'kids.manageConnections' => 'Upravljaj vezama',
+			'kids.approvedOnly' => 'Samo odobreni naslovi',
+			'kids.approvedOnlyHint' => 'Otvorite film ili seriju i odaberite Više → Odobri za djecu. Pravila o dobi i bibliotekama i dalje vrijede. Novi naslovi na popisima ne odobravaju se automatski.',
+			'kids.approvedTitles' => 'Odobreni naslovi',
+			'kids.approveForKids' => 'Odobri za djecu',
+			'kids.watchAgain' => 'Gledaj ponovno',
+			'kids.myFavorites' => 'Moji favoriti',
+			'kids.newEpisodesOfMyShows' => 'Nove epizode mojih serija',
+			'kids.parentList' => 'MDBList po izboru roditelja',
+			'kids.parentListHint' => 'Odaberite popis za dječju početnu stranicu. Prikazuju se samo naslovi dopušteni za ovaj profil.',
 			'kids.allLibrariesHint' => 'Uključit će se i nove zbirke filmova i serija. Isključite ovu opciju za odabir određenih zbirki.',
 			'kids.appearanceSection' => 'Izgled',
 			'kids.disableParentPin' => 'Isključi roditeljski PIN',
@@ -5570,6 +5825,8 @@ extension on TranslationsHr {
 			'kids.noTimeLimit' => 'Bez ograničenja',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minuta',
 			'kids.bedtime' => 'Vrijeme za spavanje',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Za korištenje profila tijekom ovih sati potreban je roditeljski PIN.',
 			'kids.bedtimeStart' => 'Početak vremena za spavanje',
 			'kids.bedtimeEnd' => 'Kraj vremena za spavanje',
@@ -5632,8 +5889,6 @@ extension on TranslationsHr {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'sova',
 			'kids.avatarBear' => 'medvjed',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => 'Nastavite s avanturom',
 			'kids.freshStories' => 'Nove priče za otkrivanje',
 			'kids.yourMovies' => 'Omiljeni filmovi',
@@ -5668,6 +5923,9 @@ extension on TranslationsHr {
 			'kids.updated' => 'Profil djece ažuriran',
 			'kids.saveFailed' => 'Nije moguće spremiti roditeljski nadzor. Molimo pokušajte ponovo.',
 			'kids.kidsBadge' => 'djeca',
+			'lurokaDiscovery.setupIntro' => 'Otkrivanje radi bez računa. Povežite TMDb za tjedne trendove.',
+			'lurokaDiscovery.enterKeyManually' => 'Unesi ključ ručno',
+			'lurokaDiscovery.keyHelp' => 'Upotrijebite API ključ ili token za čitanje s adrese themoviedb.org/settings/api. Sprema se na ovaj uređaj.',
 			'lurokaDiscovery.title' => 'Otkrij',
 			'lurokaDiscovery.chooseLibraryHint' => 'Odaberite biblioteku za pregledavanje',
 			'lurokaDiscovery.chooseCopyHint' => 'Dostupno je u više biblioteka. Odaberite kopiju koju želite gledati.',
@@ -5798,6 +6056,15 @@ extension on TranslationsHr {
 			'auth.pairingHttpTvWarning' => 'Telefon je odabrao HTTP. Osobe na ovoj mreži možda mogu pročitati pristupni token televizora i medijski promet. Koristite samo mrežu kojoj vjerujete. Preporučuje se HTTPS.',
 			'auth.pairingUseHttp' => 'Koristi HTTP',
 			'auth.pairingTvTitle' => 'Povežite Jellyfin ili Emby telefonom',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Postavite ${name} telefonom',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'Na telefonu u Luroki otvorite Postavke → ${section} → ${scan}. Kod istječe za pet minuta.',
+			'auth.pairingPhoneIntro' => 'Postavite medijski poslužitelj ili integraciju bez tipkanja daljinskim. Skenirajte TV kod i usporedite brojeve.',
+			'auth.pairingIntegrationHint' => 'Postavke se šifriraju za vaš TV. Provjerite ih i dovršite postavljanje na TV-u.',
+			'auth.pairingFinishOnTv' => 'Poslano. Dovršite postavljanje na TV-u.',
+			'auth.pairingUsernameOrEmail' => 'Korisničko ime ili e-pošta',
+			'auth.pairingSeerrOptional' => 'Ostavite oba polja za prijavu prazna ako želite poslati samo URL.',
+			'auth.pairingIntegrationInvalid' => 'Provjerite polja i pokušajte ponovno.',
+			'auth.pairingSeerrHttpWarning' => 'TV će poslati vašu lozinku za Seerr nešifriranom vezom. Nastavite samo na mreži kojoj vjerujete.',
 			'auth.pairingScanInvitation' => 'Skenirajte telefonom. Pozivnica istječe za pet minuta.',
 			'auth.pairingWaitForPhone' => 'Čeka se povezivanje telefona…',
 			'auth.pairingComparePhone' => 'Usporedite ovaj kôd s kodom na telefonu:',
@@ -5978,8 +6245,8 @@ extension on TranslationsHr {
 			'settings.minutesShort' => 'm',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Unesite trajanje (${min}-${max})',
 			'settings.systemTheme' => 'Sustav',
-			'settings.lightTheme' => 'Svijetla',
-			'settings.darkTheme' => 'Tamna',
+			'settings.lightTheme' => 'Inje',
+			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Gustoća prikaza biblioteke',
 			'settings.displayScale' => 'Veličina prikaza',
@@ -6056,6 +6323,9 @@ extension on TranslationsHr {
 			'settings.rewindOnResume' => 'Premotaj pri nastavku',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} sekundi',
 			'settings.defaultSleepTimer' => 'Zadani mjerač vremena za isključivanje',
+			'settings.automaticPauseScreen' => 'Automatski zaslon pauze',
+			'settings.pauseAdaptive' => 'Prilagodljiv',
+			'settings.pauseMinimal' => 'Minimalan',
 			'settings.cinematicPauseScreen' => 'Filmski zaslon pauze',
 			'settings.cinematicPauseScreenDescription' => 'Prikaži detalje naslova nakon pauziranja na TV-u',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minuta',
@@ -6069,6 +6339,8 @@ extension on TranslationsHr {
 			'settings.showChapterMarkersOnTimeline' => 'Prikaži oznake poglavlja na traci za premotavanje',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Podijeli traku za premotavanje prema granicama poglavlja.',
 			'settings.specialsOrdering' => 'Položaj specijalnih epizoda',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Određuje gdje se specijalne epizode prikazuju u redoslijedu gledanja serije.',
 			'settings.specialsOrderingServer' => 'Prema redoslijedu poslužitelja',
 			'settings.specialsOrderingAirDate' => 'Umetni prema datumu emitiranja',
@@ -6146,8 +6418,6 @@ extension on TranslationsHr {
 			'settings.introPatternDescription' => 'Regularni izraz za prepoznavanje oznaka uvodne špice u nazivima poglavlja.',
 			'settings.creditsPattern' => 'Uzorak za oznake odjavne špice',
 			'settings.creditsPatternDescription' => 'Regularni izraz za prepoznavanje oznaka odjavne špice u nazivima poglavlja.',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => 'Nevažeći regularni izraz',
 			'settings.regex' => 'Regularni izraz',
 			'settings.downloads' => 'Preuzimanja',
@@ -6383,6 +6653,8 @@ extension on TranslationsHr {
 			'tvLayout.screenMargins' => 'TV rubovi zaslona',
 			'tvLayout.screenMarginsDescription' => 'Smanjite rubove aplikacije ako vaš TV odreže dio slike',
 			'tvLayout.screenMarginsDefault' => '0 % (zadano)',
+			'studios.exploreStudio' => ({required Object name}) => 'Istraži ${name}',
+			'studios.browseStudio' => 'Pregledaj studio',
 			'studios.checkingCopies' => 'Provjera ostalih biblioteka... U svakom trenutku možete odabrati već pronađenu kopiju.',
 			'studios.incompleteCopies' => 'Nije moguće provjeriti neke biblioteke. Odaberite već pronađenu kopiju ili odustanite i pokušajte ponovno.',
 			'studios.partialFavorites' => 'Neki favoriti se ne mogu učitati. Odaberite Osvježi za ponovni pokušaj.',
@@ -6444,30 +6716,32 @@ extension on TranslationsHr {
 			'referenceDetails.continuing' => 'U tijeku',
 			'referenceDetails.upNext' => 'Sljedeći',
 			'referenceDetails.episodesLeft' => ({required Object count}) => 'Preostalo epizoda: ${count}',
-			'lurokaThemes.patina' => 'Patina · tamna plavozelena i bakar',
-			'lurokaThemes.afterimage' => 'Zaostala slika · indigo i neonska ružičasta',
-			'lurokaThemes.letterpress' => 'Knjigotisak · papir i bordo tinta',
+			'lurokaThemes.patina' => 'Patina',
+			'lurokaThemes.afterimage' => 'Zaostala slika',
+			'lurokaThemes.letterpress' => 'Knjigotisak',
 			'lurokaThemes.title' => 'Palete boja Luroke',
-			'lurokaThemes.coral' => 'Koralj · ponoćno plava i zalazak sunca',
-			'lurokaThemes.ocean' => 'Ocean · tamnoplava i ledenoplava',
-			'lurokaThemes.jade' => 'Žad · tamnozelena i boja mente',
-			'lurokaThemes.amethyst' => 'Ametist · ponoćna ljubičica',
-			'lurokaThemes.darkThemes' => 'Mračne kinematografske teme',
-			'lurokaThemes.lightThemes' => 'Lagane kino teme',
+			'lurokaThemes.coral' => 'Koralj',
+			'lurokaThemes.ocean' => 'Ocean',
+			'lurokaThemes.jade' => 'Žad',
+			'lurokaThemes.amethyst' => 'Ametist',
+			'lurokaThemes.silverScreen' => 'Srebrno platno',
+			'lurokaThemes.blackCherry' => 'Crna trešnja',
+			'lurokaThemes.darkThemes' => 'Nakon mraka',
+			'lurokaThemes.lightThemes' => 'Dnevno svjetlo',
 			'lurokaThemes.moreThemes' => 'Više tema',
 			'lurokaThemes.moreThemesDescription' => 'Pregledajte dodatne palete i prilagođene boje',
-			'lurokaThemes.obsidian' => 'Obsidijan · čista crna i boja šampanjca',
-			'lurokaThemes.nocturne' => 'Nokturno · ugljen i šampanjac',
-			'lurokaThemes.burgundy' => 'Bordo · baršunasto vino i ruža',
-			'lurokaThemes.slate' => 'Škriljevac · grafitna i modroljubičasta',
-			'lurokaThemes.espresso' => 'Espresso · kakao i karamela',
-			'lurokaThemes.pearl' => 'Biser · porculan i safir',
-			'lurokaThemes.linen' => 'Lan · topla boja slonovače i terakote',
-			'lurokaThemes.sunrise' => 'Izlazak sunca · boja breskve i koraljna',
-			'lurokaThemes.coastal' => 'Obala · boja magle i mora',
-			'lurokaThemes.latte' => 'Latte · kremasta i karamelna',
-			'lurokaThemes.sage' => 'Kadulja · nježno zelena i eukaliptus',
-			'lurokaThemes.lavender' => 'Lavanda · lila & tamnoljubičasta',
+			'lurokaThemes.obsidian' => 'Obsidijan',
+			'lurokaThemes.nocturne' => 'Nokturno',
+			'lurokaThemes.burgundy' => 'Bordo',
+			'lurokaThemes.slate' => 'Škriljevac',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Biser',
+			'lurokaThemes.linen' => 'Lan',
+			'lurokaThemes.sunrise' => 'Izlazak sunca',
+			'lurokaThemes.coastal' => 'Obala',
+			'lurokaThemes.latte' => 'Latte',
+			'lurokaThemes.sage' => 'Kadulja',
+			'lurokaThemes.lavender' => 'Lavanda',
 			'customPerformance.title' => 'Performanse i efekti',
 			'customPerformance.fireStickMode' => 'Način rada uređaja male snage',
 			'customPerformance.description' => 'Koristi manje efekata, nepomične pozadine, slike razlučivosti do 720p i predmemoriju slika od 40 MiB. Dok je ova opcija uključena, nadjačava postavku vizualnih efekata. Isključivanjem se vraća prethodna postavka.',
@@ -6487,12 +6761,21 @@ extension on TranslationsHr {
 			'customPerformance.frameBudget' => 'Vremensko ograničenje po sličici',
 			'customPerformance.processMemory' => 'Memorija procesa aplikacije na kraju uzorka',
 			'customPerformance.noFrames' => 'Nisu zabilježene iscrtane sličice. Pokrenite novo mjerenje i koristite aplikaciju.',
+			'homeLayout.upcomingRestoreHint' => 'Seriju možeš vratiti u postavkama za prilagodbu početnog zaslona.',
+			'homeLayout.hideUpcoming' => 'Sakrij iz nadolazećih epizoda',
+			'homeLayout.hiddenUpcoming' => 'Serije skrivene iz nadolazećih epizoda',
+			'homeLayout.noHiddenUpcoming' => 'Nema skrivenih serija',
 			'homeLayout.manageStudios' => 'Odaberite i naručite studije',
 			'homeLayout.manageStudiosDescription' => 'Odaberite koji će se studiji pojaviti na ovom profilu i uredite njihov redoslijed.',
 			'homeLayout.studioUnavailable' => 'Na početnoj stranici pojavljuju se samo studiji koji se nalaze u vašim odabranim bibliotekama.',
 			'homeLayout.showAllStudios' => 'Prikaži sve studije',
 			'homeLayout.hideAllStudios' => 'Sakrij sve studije',
 			'homeLayout.reorderStudio' => 'Promijeni redoslijed studija',
+			'homeLayout.tvSpotlightStyle' => 'Stil istaknutog sadržaja',
+			'homeLayout.immersiveCinema' => 'Filmski doživljaj',
+			'homeLayout.livingSpotlight' => 'Živi prikaz',
+			'homeLayout.landscapeCards' => 'Vodoravno',
+			'homeLayout.posterCards' => 'Plakati',
 			'homeLayout.episodeThumbnails' => 'Slike epizoda u nastavku gledanja',
 			'homeLayout.episodeThumbnailsDescription' => 'Prikaži slike epizoda umjesto plakata serija ili sezona u Nastavi gledati i Sljedeće.',
 			'homeLayout.spotlightSource' => 'Izvor istaknutog sadržaja',
@@ -6518,6 +6801,7 @@ extension on TranslationsHr {
 			'homeLayout.showRow' => 'Prikaži red',
 			'homeLayout.hideRow' => 'Sakrij red',
 			'homeLayout.moveUp' => 'Pomakni gore',
+			'homeLayout.moveToTop' => 'Premjesti na vrh',
 			'homeLayout.moveDown' => 'Pomakni dolje',
 			'homeLayout.pinnedCollections' => 'Prikvačene zbirke',
 			'homeLayout.pinInstructions' => 'Otvori izbornik zbirke i odaberi Prikvači na početnu. Ovdje odaberi prikvačenu zbirku da ukloniš njezin prečac.',
@@ -6569,6 +6853,8 @@ extension on TranslationsHr {
 			'activityStats.hoursTitle' => 'Po satu dana',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Po kategoriji',
 			'activityStats.kindMovie' => 'Filmovi',
 			'activityStats.kindTv' => 'TV',
@@ -6660,8 +6946,6 @@ extension on TranslationsHr {
 			'fileInfo.lyrics' => 'Tekst pjesme',
 			'fileInfo.file' => 'Datoteka',
 			'fileInfo.attachments' => 'Prilozi',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => 'Način isporuke',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Verzija ${index} od ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Datoteka ${index} od ${count}',
@@ -6886,6 +7170,8 @@ extension on TranslationsHr {
 			'videoControls.qualityColumnHeader' => 'Kvaliteta',
 			'videoControls.qualityOriginal' => 'Izvornik',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbit/s',
+			'videoControls.subtitleOptions' => 'Mogućnosti titlova',
 			'videoControls.transcodeUnavailableFallback' => 'Transkodiranje nije dostupno — reprodukcija izvorne kvalitete',
 			'videoControls.subtitleUnavailableFallback' => 'Odabrani titlovi se ne mogu učitati — nastavlja se bez titlova',
 			'videoControls.pipButton' => 'Način slike u slici',
@@ -7081,6 +7367,8 @@ extension on TranslationsHr {
 			'profiles.sectionTitle' => 'Profili',
 			'profiles.summarySingle' => 'Dodajte profile da biste objedinili upravljane korisnike i lokalne profile.',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => 'Profila: ${count} · aktivni profil: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => 'Broj profila: ${count}',
 			'profiles.removeConnectionTitle' => 'Ukloniti vezu?',
 			'profiles.removeConnectionMessage' => ({required Object connectionLabel, required Object displayName}) => 'Ukloniti vezu ${connectionLabel} iz profila ${displayName}? Ostali profili zadržat će je.',
@@ -7174,8 +7462,6 @@ extension on TranslationsHr {
 			'accountPreferences.subtitleModes.noneDescription' => 'Titlovi se nikad ne uključuju automatski.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Koristi oznake zapisa',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Koristi oznake zadanih i prisilnih titlova pohranjene u svakom zapisu.',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Uvijek uključi',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Uključi titlove na željenom jeziku kad god su dostupni.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Samo prisilni titlovi',
@@ -7259,6 +7545,12 @@ extension on TranslationsHr {
 			'errors.reasonServerError' => 'poslužitelj je prijavio grešku',
 			'errors.reasonCancelled' => 'zahtjev je poništen',
 			'errors.reasonUnexpected' => 'došlo je do neočekivane pogreške',
+			'libraries.tvLayoutTitle' => 'Odabir biblioteke na TV-u',
+			'libraries.tvQuickMenu' => 'Brzi izbornik',
+			'libraries.tvCinemaShelf' => 'Kino polica',
+			'libraries.tvPosterGallery' => 'Galerija plakata',
+			'libraries.tvOpenLibrary' => 'Otvori biblioteku',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '${index} od ${total}',
 			'libraries.title' => 'Biblioteke',
 			'libraries.fallbackTitle' => 'Biblioteka',
 			'libraries.scanLibraryFiles' => 'Skeniraj datoteke u biblioteci',
@@ -7589,6 +7881,8 @@ extension on TranslationsHr {
 			'explore.detail.alsoKnownAs' => 'Također poznat kao',
 			'explore.detail.studios' => 'Studiji',
 			'explore.detail.country' => 'Država',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => 'Jezik',
 			'explore.detail.released' => 'Datum izlaska',
 			'explore.detail.physicalRelease' => 'Na disku',
@@ -7688,8 +7982,6 @@ extension on TranslationsHr {
 			'liveTv.editRuleAction' => 'Uredi',
 			'liveTv.recordingRuleUpdated' => 'Ažurirano pravilo snimanja',
 			'liveTv.guideReloadRequested' => 'Zatraženo je osvježenje vodiča',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Nije moguće osvježiti vodič',
 			'liveTv.rulesProcessRequested' => 'Zatraženo je ponovno ocjenjivanje pravila',
 			'liveTv.rulesProcessFailed' => 'Nije moguće ponovno procijeniti pravila snimanja',
@@ -7755,6 +8047,8 @@ extension on TranslationsHr {
 			'playlists.errorAdding' => 'Dodavanje na popis za reprodukciju nije uspjelo',
 			'playlists.errorReordering' => 'Promjena redoslijeda stavke popisa za reprodukciju nije uspjela',
 			'playlists.errorRemoving' => 'Uklanjanje s popisa za reprodukciju nije uspjelo',
+			'music.classicView' => 'Klasično',
+			'music.vinylView' => 'Vinil',
 			'music.goToAlbum' => 'Idi na album',
 			'music.goToArtist' => 'Idi na izvođača',
 			'music.instantMix' => 'Instant miks',
@@ -8101,6 +8395,8 @@ extension on TranslationsHr {
 			'companionRemote.pairing.noDevicesHint' => 'Otvorite Luroku na računalu i povežite se na istu Wi-Fi mrežu.',
 			'companionRemote.pairing.availableDevices' => 'Dostupni uređaji',
 			'companionRemote.pairing.manualConnection' => 'Ručno povezivanje',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Nije moguće pokrenuti sigurnu vezu. Prvo se prijavite na Plex.',
 			'companionRemote.pairing.validationHostRequired' => 'Unesite adresu glavnog uređaja.',
 			'companionRemote.pairing.validationHostFormat' => 'Unesite adresu u obliku IP:port (npr. 192.168.1.100:48632).',
@@ -8202,8 +8498,6 @@ extension on TranslationsHr {
 			'performanceOverlay.dvRouteDecoder' => 'Dolby Vision dekoder',
 			'performanceOverlay.dvRouteDecoderP81' => 'Dolby Vision dekoder (P7→8.1)',
 			'performanceOverlay.dvRouteBaseLayer' => 'Osnovni sloj',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRouteBaseLayerHdr10' => 'HDR10 osnovni sloj',
 			'performanceOverlay.dvRouteBaseLayerHlg' => 'HLG osnovni sloj',
 			'performanceOverlay.dvRouteBaseLayerSdr' => 'SDR osnovni sloj',
@@ -8357,6 +8651,56 @@ extension on TranslationsHr {
 			'trakt.scrobbleDescription' => 'Pošaljite događaje reprodukcije, pauze i zaustavljanja na Trakt tijekom reprodukcije.',
 			'trakt.watchedSync' => 'Sinkroniziraj status gledanja',
 			'trakt.watchedSyncDescription' => 'Kada označite stavke kao gledane u Luroka, one su također označene kao gledane na Trakt.',
+			'mdblistShelves.pasteFromPhone' => 'Zalijepi s telefona',
+			'mdblistShelves.pasteOnPhone' => 'Zalijepite poveznicu MDBList u daljinski upravljač na telefonu.',
+			'mdblistShelves.connectFromPhone' => 'Otvorite daljinski upravljač na telefonu i odaberite ovaj TV. Koristite istu Wi-Fi mrežu.',
+			'mdblistShelves.scanFromPhone' => 'Otvorite daljinski upravljač na telefonu i skenirajte ovaj kôd. Koristite istu Wi-Fi mrežu.',
+			'mdblistShelves.scanTvCode' => 'Skeniraj TV kôd',
+			'mdblistShelves.invalidTvCode' => 'Ovo nije kôd za daljinski upravljač. Skenirajte kôd prikazan na TV-u.',
+			'mdblistShelves.cameraUnavailable' => 'Kamera nije dostupna. Dopustite pristup kameri u postavkama telefona.',
+			'mdblistShelves.title' => 'MDBList police',
+			'mdblistShelves.addLink' => 'Dodaj MDBList poveznicu',
+			'mdblistShelves.invalidLink' => 'Unesi poveznicu na popis s mdblist.com.',
+			'mdblistShelves.loadFailed' => 'Popis iz MDBLista nije se mogao učitati.',
+			'mdblistShelves.imdb' => 'Koristi IMDb popis',
+			'mdblistShelves.imdbHelp' => 'Privatni IMDb popis izvezi kao CSV i uvezi ga u postavkama MDBLista pod uvozom iz drugih usluga. Za redovita ažuriranja dodaj javni IMDb popis u Moji popisi → Vanjski popisi. Zatim osvježi ovu stranicu.',
+			'mdblistShelves.importCsv' => 'Vodič za uvoz CSV-a',
+			'mdblistShelves.external' => 'Vanjski popisi',
+			'seerr.yourRequest' => 'Tvoj zahtjev',
+			'seerr.statusApproved' => 'Odobreno',
+			'seerr.editSeasons' => 'Uredi sezone',
+			'seerr.cancelRequest' => 'Otkaži zahtjev',
+			'seerr.cancelRequestConfirm' => 'Otkazati ovaj zahtjev u Seerru?',
+			'seerr.retryRequest' => 'Ponovi zahtjev',
+			'seerr.openInSeerr' => 'Otvori u Seerru',
+			'seerr.copySeerrLink' => 'Kopiraj poveznicu',
+			'seerr.checkLibrariesAgain' => 'Ponovno provjeri moje zbirke',
+			'seerr.cantReachSeerr' => 'Nije moguće povezati se sa Seerrom',
+			'seerr.requestDeclined' => 'Odbijeno',
+			'seerr.requestFailedStatus' => 'Zahtjev nije uspio',
+			'seerr.requestChanged' => 'Zahtjev je promijenjen u Seerru. Provjeri trenutačni status i pokušaj ponovno.',
+			'seerr.requestChangeFailed' => 'Zahtjev se nije mogao ažurirati',
+			'seerr.myRequests' => 'Moji zahtjevi',
+			'seerr.readyToWatch' => 'Spremno za gledanje',
+			'seerr.newReadyRequests' => ({required Object count}) => 'Novo: ${count}',
+			'seerr.clearReady' => 'Očisti popis spremnih',
+			'seerr.showCleared' => 'Prikaži uklonjene',
+			'seerr.restoreCleared' => 'Vrati uklonjene',
+			'seerr.showArchived' => 'Prikaži arhivu',
+			'seerr.archiveRequest' => 'Arhiviraj',
+			'seerr.archiveCompleted' => 'Arhiviraj završene zahtjeve',
+			'seerr.archiveCompletedConfirm' => 'Premjestiti spremne, odbijene i neuspjele zahtjeve u arhivu? Možete ih vratiti bilo kada.',
+			'seerr.restoreRequest' => 'Vrati',
+			'seerr.awaitingApproval' => 'Čeka odobrenje',
+			'seerr.needsAttention' => 'Zahtijeva pažnju',
+			'seerr.availableInSeerr' => 'Dostupno u Seerru',
+			'seerr.notInYourLibraries' => 'Dostupno u Seerru · Nije pronađeno u tvojim zbirkama',
+			'seerr.requestHistoryFailed' => 'Zahtjevi se nisu mogli učitati',
+			'seerr.noMyRequests' => 'Nema zahtjeva za prikaz',
+			'seerr.readyNotifications' => 'Obavijesti o naslovima spremnima za gledanje',
+			'seerr.readyNotificationsDenied' => 'Dopustite Lurokine obavijesti u postavkama telefona.',
+			'seerr.watchNow' => 'Gledaj sada',
+			'seerr.requestIsReady' => ({required Object title}) => 'Tvoj je zahtjev spreman: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Povežite Seerr',
 			'seerr.serverUrl' => 'URL poslužitelja',
@@ -8373,7 +8717,19 @@ extension on TranslationsHr {
 			'seerr.request' => 'zahtjev',
 			'seerr.request4k' => 'Zahtjev u 4K',
 			'seerr.seasons' => 'Godišnja doba',
-			'seerr.allSeasons' => 'Sva godišnja doba',
+			'seerr.allSeasons' => 'Sve sezone',
+			'seerr.chooseEpisodes' => 'Odaberi epizode',
+			'seerr.nextEpisode' => 'Sljedeća epizoda koja nedostaje',
+			'seerr.nextFiveEpisodes' => 'Sljedećih 5 epizoda koje nedostaju',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Odabrano: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Odabrano: oko ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'Ovaj zahtjev obuhvaća više od ${limit} epizoda. Možeš nastaviti ili odabrati manje epizoda.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Odabrane epizode: ${episodes}',
+			'seerr.requestEpisodes' => 'Zatraži epizode',
+			'seerr.episodeListFailed' => 'Nije moguće učitati epizode ove sezone.',
+			'seerr.episodeRequestsUnavailable' => 'Ovaj poslužitelj ne dopušta zahtjeve za pojedinačne epizode.',
+			'seerr.episodeTitleNotMatched' => 'Serija nema TMDB ID. Pokušaj je pronaći u pretraživanju Seerra.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => 'Sezona ${season}, epizoda ${episode}',
 			'seerr.advancedOptions' => 'Napredno',
 			'seerr.destinationServer' => 'Odredišni poslužitelj',
 			'seerr.qualityProfile' => 'Profil kvalitete',
@@ -8389,6 +8745,15 @@ extension on TranslationsHr {
 			'seerr.nothingToRequest' => 'Sve je već dostupno ili traženo.',
 			'seerr.statusAvailable' => 'na raspolaganju',
 			'seerr.statusPartiallyAvailable' => 'Djelomično dostupno',
+			'seerr.notifyMe' => 'Obavijesti me kad bude dostupno',
+			'seerr.notificationsOn' => 'Obavijesti uključene',
+			'seerr.alreadyRequested' => 'Već zatraženo',
+			'seerr.monitoring' => 'Prati se dostupnost ovog naslova. Luroka će vas obavijestiti kad se pojavi u vašoj zbirci.',
+			'seerr.watchingAvailability' => 'Praćenje dostupnosti',
+			'seerr.stopWatching' => 'Isključi obavijesti',
+			'seerr.requestMissing' => 'Zatraži sezone koje nedostaju',
+			'seerr.requestAgain' => 'Zatraži ponovno',
+			'seerr.watchFailed' => 'Ažuriranje obavijesti nije uspjelo.',
 			'seerr.statusRequested' => 'Zatraženo',
 			'seerr.statusProcessing' => 'Obrada',
 			'seerr.statusBlocklisted' => 'Na popisu blokiranih',
@@ -8478,6 +8843,7 @@ extension on TranslationsHr {
 			'profileIntegrations.later' => 'Postavi kasnije',
 			'profileIntegrations.manage' => 'Upravljaj integracijama',
 			'profileIntegrations.forProfile' => ({required Object name}) => 'Veze za profil ${name}',
+			'profileSetupGuide.useDefaults' => 'Upotrijebi zadane postavke',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Stil istaknutog sadržaja na tabletu',
 			'profileSetupGuide.spotlightClassic' => 'Klasično',
 			'profileSetupGuide.spotlightMarquee' => 'Marquee',
@@ -8543,6 +8909,8 @@ extension on TranslationsHr {
 			'addServer.pinExpired' => 'PIN je istekao prije prijave. Molimo pokušajte ponovo.',
 			'addServer.failedToRegisterAccount' => ({required Object error}) => 'Neuspješna registracija računa: ${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => 'Unesite URL svog ${product} poslužitelja',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.addConnectionTitle' => 'Dodaj vezu',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => 'Dodaj u ${name}',
 			'addServer.signInWithPlexCard' => 'Prijavite se pomoću Plex',

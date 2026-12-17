@@ -45,8 +45,13 @@ class SeerrRequest {
 @JsonSerializable(createToJson: false)
 class SeerrRequestSeason {
   final int seasonNumber;
+  @JsonKey(name: 'status')
+  final int? statusCode;
+  final List<int>? episodeNumbers;
 
-  const SeerrRequestSeason({required this.seasonNumber});
+  const SeerrRequestSeason({required this.seasonNumber, this.statusCode, this.episodeNumbers});
+
+  SeerrRequestStatus? get status => statusCode == null ? null : SeerrRequestStatus.fromCode(statusCode);
 
   factory SeerrRequestSeason.fromJson(Map<String, dynamic> json) => _$SeerrRequestSeasonFromJson(json);
 }
@@ -61,6 +66,10 @@ class SeerrRequestPayload {
 
   /// TV only: season numbers, or null for `all`.
   final List<int>? seasons;
+
+  /// SeerrNG only. A null value selects the whole season; a list selects only
+  /// those episodes. Never send the legacy `seasons` field alongside this.
+  final Map<int, List<int>?>? seasonRequests;
   final bool is4k;
   final int? serverId;
   final int? profileId;
@@ -75,6 +84,7 @@ class SeerrRequestPayload {
     required this.mediaType,
     required this.mediaId,
     this.seasons,
+    this.seasonRequests,
     this.is4k = false,
     this.serverId,
     this.profileId,
@@ -86,7 +96,15 @@ class SeerrRequestPayload {
   Map<String, Object?> toJson() => {
     'mediaType': mediaType,
     'mediaId': mediaId,
-    if (mediaType == 'tv') 'seasons': seasons ?? 'all',
+    if (mediaType == 'tv' && seasonRequests == null) 'seasons': seasons ?? 'all',
+    if (mediaType == 'tv' && seasonRequests != null)
+      'seasonRequests': [
+        for (final number in seasonRequests!.keys.toList()..sort())
+          {
+            'seasonNumber': number,
+            if (seasonRequests![number] case final episodes?) 'episodeNumbers': episodes.toSet().toList()..sort(),
+          },
+      ],
     'is4k': is4k,
     if (serverId != null) 'serverId': serverId,
     if (profileId != null) 'profileId': profileId,

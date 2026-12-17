@@ -30,6 +30,7 @@ class ChapterSheet extends StatefulWidget {
   final String? serverId; // Server ID for the metadata these chapters belong to
   final Future<void> Function(Duration position)? onSeekRequested;
   final Function(Duration position)? onSeekCompleted;
+  final Widget? action;
 
   const ChapterSheet({
     super.key,
@@ -40,6 +41,7 @@ class ChapterSheet extends StatefulWidget {
     this.serverId,
     this.onSeekRequested,
     this.onSeekCompleted,
+    this.action,
   });
 
   @override
@@ -172,7 +174,12 @@ class _ChapterSheetState extends State<ChapterSheet> {
           );
         }
 
-        return BaseVideoControlSheet(title: t.videoControls.chapters, icon: Symbols.bookmarks_rounded, child: content);
+        return BaseVideoControlSheet(
+          title: t.videoControls.chapters,
+          icon: Symbols.bookmarks_rounded,
+          action: widget.action,
+          child: content,
+        );
       },
     );
   }

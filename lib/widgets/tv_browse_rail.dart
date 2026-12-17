@@ -26,6 +26,7 @@ import '../services/device_performance.dart';
 import '../services/settings_service.dart';
 import '../theme/mono_tokens.dart';
 import '../utils/layout_constants.dart';
+import '../utils/formatters.dart';
 import '../utils/media_image_helper.dart';
 import '../utils/media_navigation_helper.dart';
 import '../utils/provider_extensions.dart';
@@ -42,8 +43,14 @@ import 'optimized_media_image.dart';
 import 'rasterized_gradient.dart';
 import 'settings_builder.dart';
 import 'sliver_child_memo.dart';
+import 'tv_poster_title.dart';
 
 const _inactiveArtworkDimAlpha = 0.3;
+
+bool _isTextChapter(MediaItem item) =>
+    item.raw?['detailChapterStart'] is int && item.thumbPath?.trim().isNotEmpty != true;
+
+double _textChapterHeight(double scale, double textScale) => (24 + 54 * textScale) * scale;
 
 class TvBrowseRailLayoutMetrics {
   final bool isPersonHub;
@@ -174,6 +181,7 @@ class TvBrowseRailLayout {
     double widePosterScale = 1.0,
     bool hasLeading = false,
     double textScale = 1,
+    bool detailPersonCards = false,
   }) {
     final focusExtra = FocusTheme.focusBorderWidth * 2 * scale;
     final railEdgePadding = focusExtra + (12 * scale);
@@ -182,6 +190,8 @@ class TvBrowseRailLayout {
     // with the rest of the rail metrics.
     final itemGap = fullCardLayout ? fullCardItemGapForScale(scale) : gridSpacing.gridGap * scale;
     final isPersonHub = TvBrowseRailLayout.isPersonHub(hub);
+    final roundPersonCard = detailPersonCards && isPersonHub;
+    final textChapterRow = hub.items.isNotEmpty && hub.items.every(_isTextChapter);
     final emptyEpisodeThumbnailHub =
         hub.items.isEmpty && hub.type == 'episode' && episodePosterMode == EpisodePosterMode.episodeThumbnail;
     final hasWide =
@@ -203,12 +213,27 @@ class TvBrowseRailLayout {
       horizontalPadding: railEdgePadding * 2,
       itemGap: itemGap,
     );
-    final cardWidth = baseCardWidth * (useWideLayout ? widePosterScale : tallPosterScale);
+    final cardWidth =
+        baseCardWidth *
+        (useWideLayout ? widePosterScale : tallPosterScale) *
+        (roundPersonCard
+            ? 1.24
+            : textChapterRow
+            ? .66
+            : 1);
     final posterWidth = fullCardLayout ? cardWidth : cardWidth - (6 * scale);
-    final posterHeight = (isPersonHub || isSquareHub)
+    final posterHeight = textChapterRow
+        ? _textChapterHeight(scale, textScale)
+        : (isPersonHub || isSquareHub)
         ? posterWidth
         : (useWideLayout ? posterWidth * 9 / 16 : posterWidth * 1.5);
-    final labelHeight = fullCardLayout ? 0.0 : ((isPersonHub ? 52 : 36) * scale * textScale);
+    final labelHeight = textChapterRow
+        ? 0.0
+        : roundPersonCard
+        ? (8 + 58 * (textScale - 1)) * scale
+        : fullCardLayout
+        ? 0.0
+        : ((isPersonHub ? 52 : 36) * scale * textScale);
     final containerHeight = (posterHeight + labelHeight).ceilToDouble();
     final height = containerHeight + focusExtra + (22 * scale);
 
@@ -240,6 +265,7 @@ class TvBrowseRailLayout {
     GridSpacing gridSpacing = GridSpacing.tight,
     double tallPosterScale = 1.0,
     double widePosterScale = 1.0,
+    bool detailPersonCards = false,
   }) {
     var maxHeight = 0.0;
     for (final hub in hubs) {
@@ -253,6 +279,7 @@ class TvBrowseRailLayout {
         gridSpacing: gridSpacing,
         tallPosterScale: tallPosterScale,
         widePosterScale: widePosterScaleForHub?.call(hub) ?? widePosterScale,
+        detailPersonCards: detailPersonCards,
       );
       if (metrics.height > maxHeight) maxHeight = metrics.height;
     }
@@ -316,6 +343,7 @@ class TvBrowseRailLayout {
     GridSpacing gridSpacing = GridSpacing.tight,
     double tallPosterScale = 1.0,
     double widePosterScale = 1.0,
+    bool detailPersonCards = false,
   }) {
     if (hubs.isEmpty) return 0;
 
@@ -335,6 +363,7 @@ class TvBrowseRailLayout {
       gridSpacing: gridSpacing,
       tallPosterScale: tallPosterScale,
       widePosterScale: widePosterScale,
+      detailPersonCards: detailPersonCards,
     );
 
     final sectionHeight = hubSectionHeightFor(scale: scale, activeRailHeight: railHeight);
@@ -413,7 +442,6 @@ class TvBrowseRail extends StatefulWidget {
   final double? pageInset;
   final double? pageScale;
   final Widget? pageFooter;
-  final double pageFooterHeight;
   final double Function(MediaHub hub)? sectionFooterHeight;
   final Widget Function(MediaHub hub)? sectionFooter;
   final Widget Function(MediaHub hub)? sectionHeading;
@@ -459,7 +487,6 @@ class TvBrowseRail extends StatefulWidget {
     this.pageInset,
     this.pageScale,
     this.pageFooter,
-    this.pageFooterHeight = 0,
     this.sectionFooterHeight,
     this.sectionFooter,
     this.sectionHeading,
@@ -512,7 +539,15 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
   final _RailFocusModel _focusModel = _RailFocusModel();
   List<double> _sectionOffsets = const [];
   List<double> _sectionHeights = const [];
-  double _sectionMaxScrollExtent = 0;
+  double _maxScrollWithoutFooter = 0;
+  double get _sectionMaxScrollExtent {
+    if (widget.pageFooter == null || !_verticalController.hasClients) return _maxScrollWithoutFooter;
+    final position = _verticalController.position;
+    return position.hasContentDimensions
+        ? math.max(_maxScrollWithoutFooter, position.maxScrollExtent)
+        : _maxScrollWithoutFooter;
+  }
+
   final _selectLongPress = DpadSelectLongPressController();
   bool _hasUserInteracted = false;
   bool _hasUserChangedHub = false;
@@ -1342,6 +1377,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
                 widePosterScale: wideScales[i],
                 hasLeading: _hasLeadingFor(widget.hubs[i]),
                 textScale: textScale,
+                detailPersonCards: widget.pageHeader != null,
               ),
           ];
           final sectionHeights = [
@@ -1377,10 +1413,10 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
                   scale: scale,
                   sectionHeight: viewportSectionHeight,
                 );
-          final bottomPadding = (viewportHeight - sectionHeights.last).clamp(0.0, double.infinity).toDouble();
-          _sectionMaxScrollExtent = (nextOffset + widget.pageFooterHeight + bottomPadding - viewportHeight)
-              .clamp(0.0, double.infinity)
-              .toDouble();
+          // A standalone rail can align its last shelf to the top. On a
+          // title page, that extra space would expose artwork below the footer.
+          final bottomPadding = widget.pageFooter == null ? math.max(0.0, viewportHeight - sectionHeights.last) : 0.0;
+          _maxScrollWithoutFooter = math.max(0.0, nextOffset + bottomPadding - viewportHeight);
           final totalHeight =
               TvBrowseRailLayout.railTopPaddingForScale(scale) +
               viewportHeight +
@@ -1506,31 +1542,20 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
     required double railViewportWidth,
     required double bottomPadding,
   }) {
-    return ListView.builder(
-      key: const ValueKey('tv_browse_rail_vertical'),
-      controller: _verticalController,
-      scrollCacheExtent: widget.pageHeader == null ? null : ScrollCacheExtent.pixels(1000),
-      physics: widget.pageHeader == null ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
+    final hasHeader = widget.pageHeader != null;
+    final sections = SliverVariedExtentList.builder(
       // Inert on media lists (no keep-alive clients): dropping the per-child
       // wrappers shrinks build + semantics work per item.
       addAutomaticKeepAlives: false,
       addSemanticIndexes: false,
-      clipBehavior: Clip.none,
-      padding: .only(bottom: bottomPadding),
-      itemExtentBuilder: (index, _) => widget.pageHeader != null && index == 0
-          ? widget.pageHeaderHeight
-          : widget.pageFooter != null && index == widget.hubs.length + (widget.pageHeader == null ? 0 : 1)
-          ? widget.pageFooterHeight
-          : sectionHeights[index - (widget.pageHeader == null ? 0 : 1)],
-      itemCount: widget.hubs.length + (widget.pageHeader == null ? 0 : 1) + (widget.pageFooter == null ? 0 : 1),
+      itemExtentBuilder: (index, _) =>
+          hasHeader && index == 0 ? widget.pageHeaderHeight : sectionHeights[index - (hasHeader ? 1 : 0)],
+      itemCount: widget.hubs.length + (hasHeader ? 1 : 0),
       itemBuilder: (context, index) {
-        if (widget.pageHeader != null && index == 0) {
+        if (hasHeader && index == 0) {
           return SizedBox(height: widget.pageHeaderHeight, child: widget.pageHeader);
         }
-        if (widget.pageFooter != null && index == widget.hubs.length + (widget.pageHeader == null ? 0 : 1)) {
-          return SizedBox(height: widget.pageFooterHeight, child: widget.pageFooter);
-        }
-        final hubIndex = index - (widget.pageHeader == null ? 0 : 1);
+        final hubIndex = index - (hasHeader ? 1 : 0);
         final hub = widget.hubs[hubIndex];
         final cardLayout = (widget.cinemaArtworkForHub?.call(hub) ?? false) || fullCardLayout;
         final metrics = metricsByHub[hubIndex];
@@ -1579,6 +1604,20 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
           ),
         );
       },
+    );
+    return CustomScrollView(
+      key: const ValueKey('tv_browse_rail_vertical'),
+      controller: _verticalController,
+      scrollCacheExtent: hasHeader ? const ScrollCacheExtent.pixels(1000) : null,
+      physics: hasHeader ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
+      clipBehavior: Clip.none,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.only(bottom: bottomPadding),
+          sliver: sections,
+        ),
+        if (widget.pageFooter case final footer?) SliverToBoxAdapter(child: footer),
+      ],
     );
   }
 
@@ -1909,6 +1948,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
     required bool fullCardLayout,
   }) {
     bool isItemFocused() => _focusModel.railHasFocus && _focusModel.position == (hubIndex, itemIndex);
+    final textChapter = _isTextChapter(item);
 
     // Record: (focused, glow shown). The glow is additionally gated on
     // the vertical scroll being idle — it paints in the root overlay,
@@ -1927,7 +1967,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
         isFocused: focus.$1,
         borderRadius: tokens(context).radiusSm,
         focusScale: fullCardLayout ? TvBrowseRailLayout.fullCardFocusScale : FocusTheme.focusScale,
-        useFocusGlow: fullCardLayout,
+        useFocusGlow: fullCardLayout && !textChapter && !(metrics.isPersonHub && widget.pageHeader != null),
         showGlow: focus.$2,
         // The card draws the border itself (poster rect for
         // standard cards, whole card when full-bleed).
@@ -1937,7 +1977,11 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
           _selectHubItem(_liveHub(hub, hubIndex), hubIndex, itemIndex);
           unawaited(_activateCurrentItem());
         },
-        onLongPress: metrics.isPersonHub || item.raw?['onlineVideoUrl'] != null || item.raw?['detailReview'] == true
+        onLongPress:
+            metrics.isPersonHub ||
+                textChapter ||
+                item.raw?['onlineVideoUrl'] != null ||
+                item.raw?['detailReview'] == true
             ? null
             : () {
                 _selectHubItem(_liveHub(hub, hubIndex), hubIndex, itemIndex);
@@ -1993,6 +2037,43 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
         scale: widget.pageScale ?? 1,
       );
     }
+    if (_isTextChapter(item)) {
+      final theme = Theme.of(context);
+      final colors = theme.colorScheme;
+      final radius = tokens(context).radiusSm;
+      final textScale = math.max(1.0, MediaQuery.textScalerOf(context).scale(14) / 14);
+      return CardFocusBorder(
+        borderRadius: radius,
+        child: Container(
+          key: ValueKey('tv-text-chapter-${item.id}'),
+          width: metrics.cardWidth,
+          height: math.min(metrics.containerHeight, _textChapterHeight(scale, textScale)),
+          padding: EdgeInsets.symmetric(horizontal: 14 * scale),
+          decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(radius)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TvPosterTitle(
+                title: Text(
+                  item.displayTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(fontSize: 16 * scale, fontWeight: FontWeight.w700),
+                ),
+              ),
+              SizedBox(height: 4 * scale),
+              Text(
+                formatDurationTimestamp(Duration(milliseconds: item.raw!['detailChapterStart'] as int)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 13 * scale, color: colors.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return metrics.isPersonHub
         ? MergeSemantics(
             child: _buildPersonCard(
@@ -2000,6 +2081,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
               item,
               cardWidth: metrics.cardWidth,
               imageSize: metrics.posterHeight,
+              cardHeight: metrics.containerHeight,
               scale: scale,
               fullCardLayout: fullCardLayout,
               artworkDim: artworkDim,
@@ -2049,6 +2131,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
     MediaItem item, {
     required double cardWidth,
     required double imageSize,
+    required double cardHeight,
     required double scale,
     required bool fullCardLayout,
     required Animation<double>? artworkDim,
@@ -2057,10 +2140,10 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
     final characterName = item.parentTitle;
 
     if (widget.pageHeader != null) {
-      final diameter = imageSize - 48 * scale;
+      final diameter = imageSize * .58;
       return SizedBox(
         width: cardWidth,
-        height: imageSize,
+        height: cardHeight,
         child: Column(
           children: [
             CardFocusBorder(
@@ -2074,27 +2157,33 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
                   fit: BoxFit.cover,
                   imageType: ImageType.square,
                   fallbackIcon: Symbols.person_rounded,
+                  alignment: OptimizedMediaImage.personPortraitAlignment,
                   artworkDim: artworkDim,
                 ),
               ),
             ),
             SizedBox(height: 8 * scale),
-            Text(
-              item.displayTitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13 * scale, fontWeight: FontWeight.w600),
-            ),
-            if (characterName?.isNotEmpty == true)
-              Text(
-                characterName!,
-                maxLines: 1,
+            TvPosterTitle(
+              title: Text(
+                item.displayTitle,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 11 * scale,
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 14 * scale, fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (characterName?.isNotEmpty == true)
+              TvPosterTitle(
+                unfocusedText: characterName!.split(' / ').first,
+                title: Text(
+                  characterName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 12 * scale,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
           ],
@@ -2121,6 +2210,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
                   fit: BoxFit.cover,
                   imageType: ImageType.square,
                   fallbackIcon: Symbols.person_rounded,
+                  alignment: OptimizedMediaImage.personPortraitAlignment,
                   artworkDim: artworkDim,
                 ),
                 RasterizedGradient(
@@ -2189,6 +2279,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
                   fit: BoxFit.cover,
                   imageType: ImageType.square,
                   fallbackIcon: Symbols.person_rounded,
+                  alignment: OptimizedMediaImage.personPortraitAlignment,
                   artworkDim: artworkDim,
                 ),
               ),

@@ -12,14 +12,17 @@ import '../../widgets/setting_tile.dart';
 import '../../widgets/settings_builder.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/settings_workspace_scope.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../widgets/overlay_sheet.dart';
 import '../../widgets/video_controls/sheets/base_video_control_sheet.dart';
 import 'settings_utils.dart';
 
 class SubtitleStylingScreen extends StatelessWidget {
-  const SubtitleStylingScreen({super.key, this.embedded = false, this.onChanged});
+  const SubtitleStylingScreen({super.key, this.embedded = false, this.onChanged, this.accountPreferences});
   final bool embedded;
   final Future<void> Function()? onChanged;
+  final Widget? accountPreferences;
 
   String _assOverrideLabel(SubAssOverride value) {
     return switch (value) {
@@ -53,6 +56,10 @@ class SubtitleStylingScreen extends StatelessWidget {
     // Each backend exposes its own text-subtitle placement preference.
     final exoActive = Platform.isAndroid && SettingsService.instance.read(SettingsService.useExoPlayer);
     final mobilePreview = !embedded && PlatformDetector.isMobile(context);
+    final workspace = SettingsWorkspaceScope.maybeOf(context);
+    final showAdvanced = workspace?.categoryId != 'subtitles' || workspace!.advanced;
+    final sidebarPreview =
+        !embedded && workspace?.categoryId == 'subtitles' && TvSettingsNavigation.maybeOf(context) != null;
     final preview = SettingsBuilder(
       prefs: [
         SettingsService.subtitleFontSize,
@@ -68,21 +75,23 @@ class SubtitleStylingScreen extends StatelessWidget {
       builder: (context) => buildPreview(context, embedded: embedded),
     );
     final children = <Widget>[
-      if (!mobilePreview) ...[preview, const SizedBox(height: 16)],
+      if (accountPreferences != null) SettingsGroup(children: [accountPreferences!]),
+      if (!mobilePreview && !sidebarPreview) ...[preview, const SizedBox(height: 16)],
       SettingsGroup(
         title: t.subtitlingStyling.text,
         compact: embedded,
         children: [
-          SettingSelectionTile<SubAssOverride>(
-            pref: SettingsService.subAssOverride,
-            icon: Symbols.subtitles_rounded,
-            title: t.subtitlingStyling.assOverride,
-            subtitleBuilder: _assOverrideLabel,
-            options: SubAssOverride.values.map((v) => DialogOption(value: v, title: _assOverrideLabel(v))).toList(),
-            onAfterWrite: (_) => onChanged?.call(),
-          ),
+          if (showAdvanced)
+            SettingSelectionTile<SubAssOverride>(
+              pref: SettingsService.subAssOverride,
+              icon: Symbols.subtitles_rounded,
+              title: t.subtitlingStyling.assOverride,
+              subtitleBuilder: _assOverrideLabel,
+              options: SubAssOverride.values.map((v) => DialogOption(value: v, title: _assOverrideLabel(v))).toList(),
+              onAfterWrite: (_) => onChanged?.call(),
+            ),
           // Apple avfoundation VO: screen vs video-resolution basis.
-          if (Platform.isIOS || Platform.isMacOS)
+          if (showAdvanced && (Platform.isIOS || Platform.isMacOS))
             SettingSelectionTile<SubtitleRenderResolution>(
               pref: SettingsService.subtitleRenderResolution,
               icon: Symbols.aspect_ratio_rounded,
@@ -95,7 +104,7 @@ class SubtitleStylingScreen extends StatelessWidget {
             ),
           // Android libass overlay: full or a fractional render scale (perf knob for
           // render-bound low-end TVs; heavy/animated signs raster faster at < 1).
-          if (Platform.isAndroid)
+          if (showAdvanced && Platform.isAndroid)
             SettingSelectionTile<SubtitleRenderResolution>(
               pref: SettingsService.subtitleRenderResolution,
               icon: Symbols.aspect_ratio_rounded,
@@ -224,16 +233,17 @@ class SubtitleStylingScreen extends StatelessWidget {
         appBar: AppBar(title: Text(t.screens.subtitleStyling)),
         body: SafeArea(
           top: false,
-          child: Column(children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .28),
-              child: SingleChildScrollView(child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: preview,
-              )),
-            ),
-            Expanded(child: ListView(children: children)),
-          ]),
+          child: Column(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .28),
+                child: SingleChildScrollView(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: preview),
+                ),
+              ),
+              Expanded(child: ListView(children: children)),
+            ],
+          ),
         ),
       );
     }

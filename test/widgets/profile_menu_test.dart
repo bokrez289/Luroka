@@ -79,7 +79,7 @@ void main() {
   testWidgets('TV profile menu focuses and scrolls through all actions with the remote', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.physicalSize = const Size(960, 540);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     String? selection;
@@ -95,17 +95,14 @@ void main() {
                 body: TextButton(
                   focusNode: triggerFocus,
                   onPressed: () async {
-                    selection = await showAdaptiveAppMenu<String>(
+                    selection = await showTvProfileMenu(
                       context,
-                      position: const Offset(100, 64),
-                      focusFirstItem: true,
-                      entries: buildProfileMenuEntries(
-                        provider: _Profiles(alex, [alex, sam]),
-                        isKids: false,
-                        showDownloads: true,
-                        showWatchTogether: true,
-                        showCustomizeHome: true,
-                      ),
+                      anchor: const Rect.fromLTWH(844, 16, 36, 36),
+                      provider: _Profiles(alex, [alex, sam]),
+                      showDownloads: true,
+                      showWatchTogether: true,
+                      showCustomizeHome: true,
+                      showRefreshHome: true,
                     );
                   },
                   child: const Text('Open'),
@@ -123,6 +120,12 @@ void main() {
     expect(find.byKey(const ValueKey('profile-menu-identity')), findsOneWidget);
     expect(find.text('Alex'), findsOneWidget);
     expect(find.text(t.profiles.active), findsOneWidget);
+    expect(find.text(t.homeLayout.title), findsOneWidget);
+    expect(find.text(t.lurokaWorkspace.refreshHome), findsOneWidget);
+    expect(find.text(t.lurokaWorkspace.homeOptions), findsNothing);
+    expect(find.text(t.family.activity), findsOneWidget);
+    expect(find.text(t.sourceLibraries.title), findsNothing);
+    expect(tester.getTopLeft(find.byKey(const ValueKey('profile-menu-identity'))).dy, greaterThan(52));
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'AppMenuInitialFocus');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
@@ -136,7 +139,13 @@ void main() {
       FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<AppMenuItemTile<String>>()?.item.value,
       'manage_profiles',
     );
-    for (var i = 0; i < 8; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(
+      FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<AppMenuItemTile<String>>()?.item.value,
+      'activity',
+    );
+    for (var i = 0; i < 7; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
     }
@@ -144,7 +153,7 @@ void main() {
       FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<AppMenuItemTile<String>>()?.item.value,
       'logout',
     );
-    expect(tester.getRect(find.byKey(const ValueKey('logout'))).bottom, lessThanOrEqualTo(720));
+    expect(tester.getRect(find.byKey(const ValueKey('logout'))).bottom, lessThanOrEqualTo(540));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(selection, 'logout');

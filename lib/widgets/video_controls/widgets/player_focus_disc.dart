@@ -47,6 +47,7 @@ class PlayerFocusDisc extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showFocus = CardFocusScope.maybeOf(context) ?? false;
+    final tv = PlatformDetector.isTV();
     return AnimatedContainer(
       duration: FocusTheme.getAnimationDuration(context),
       curve: Curves.easeOutCubic,
@@ -57,18 +58,19 @@ class PlayerFocusDisc extends StatelessWidget {
             ? (isActive ? Theme.of(context).colorScheme.primary : _fill)
             : emphasized
             ? Colors.white
-            : PlatformDetector.isTV()
+            : tv
             ? Colors.transparent
             : const Color(0x10ffffff),
         border: Border.all(
-          color: showFocus && PlatformDetector.isTV()
+          color: showFocus && tv
               ? Theme.of(context).colorScheme.primary
               : showFocus || emphasized
               ? Colors.transparent
-              : PlatformDetector.isTV()
+              : tv
               ? Colors.transparent
               : const Color(0x14ffffff),
-          width: showFocus && PlatformDetector.isTV() ? 2 : 1,
+          // Keep the focus outline from resizing the dock as the remote moves.
+          width: tv ? 2 : 1,
         ),
         boxShadow: showFocus ? const [playerFocusShadow] : const [],
       ),

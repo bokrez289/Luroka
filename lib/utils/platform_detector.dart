@@ -79,6 +79,7 @@ class TvDetectionService {
   bool _forceTv = false;
   bool _isAppleTV = false;
   bool _isAutomotive = false;
+  bool _hasAndroidCastSender = false;
   bool _initialized = false;
   List<String> _detectionReasons = const [];
 
@@ -143,6 +144,7 @@ class TvDetectionService {
     try {
       final result = await deviceChannel.invokeMapMethod<dynamic, dynamic>('getTvDetection');
       if (result == null) return null;
+      _hasAndroidCastSender = result['hasCastSender'] == true;
       final reasonsValue = result['reasons'];
       final reasons = reasonsValue is Iterable ? reasonsValue.whereType<String>().toList() : <String>[];
       final isTv = result['isTv'] == true;
@@ -190,6 +192,8 @@ class TvDetectionService {
 
   /// Synchronous Android Automotive OS check (false before initialization).
   static bool isAutomotiveSync() => _debugAutomotiveOverride ?? _singleton.instance?._isAutomotive ?? false;
+
+  static bool get hasAndroidCastSender => _singleton.instance?._hasAndroidCastSender ?? false;
 
   @visibleForTesting
   static void debugSetAppleTVOverride(bool? value) {

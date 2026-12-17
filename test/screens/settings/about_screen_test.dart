@@ -111,6 +111,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text(t.about.versionLabel(version: '2.1.0 (42)')), findsOneWidget);
+    expect(find.text(t.settingsRedesign.aboutFeatures), findsNothing);
+    final versionDetails = find.widgetWithText(ListTile, t.about.versionDetails);
+    tester.widget<ListTile>(versionDetails).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text(t.about.packageLine(package: 'com.bokrez.luroka')), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(t.about.privacyPolicy));
     final tile = find.ancestor(of: find.text(t.about.privacyPolicy), matching: find.byType(ListTile));
     tester.widget<ListTile>(tile).focusNode!.requestFocus();

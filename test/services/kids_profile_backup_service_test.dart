@@ -110,6 +110,16 @@ void main() {
     }
   });
 
+  test('a portable backup with approvals retains the strict mode and exact copies', () async {
+    await kids.setChild(child.id, parentId: 'parent', maxAge: 7, approvedOnly: true);
+    await kids.setTitleApproval(child.id, 'parent', 'server:movie', title: 'Family movie');
+    final raw = KidsProfileBackupService.snapshot(child).encode();
+    expect((jsonDecode(raw) as Map)['version'], 2);
+    final restored = KidsProfileBackup.decode(raw);
+    expect(restored.approvedOnly, isTrue);
+    expect(restored.approvedTitles, {'server:movie': 'Family movie'});
+  });
+
   test('backup survives deletion and restores restrictions under a fresh profile identity', () async {
     final backup = KidsProfileBackup.decode(KidsProfileBackupService.snapshot(child).encode());
     await kids.removeProfile(child.id);

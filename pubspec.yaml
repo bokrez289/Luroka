@@ -1,7 +1,7 @@
 name: luroka
 description: "Luroka, a cinematic media client for Plex, Jellyfin, and Emby"
 publish_to: "none"
-version: 1.2.4+2106
+version: 1.3.2+2132
 
 environment:
   # Dart floor stays 3.12: freezed 3.x emits `final` constructor parameters,
@@ -180,6 +180,7 @@ flutter:
     - assets/luroka.png
     - assets/luroka.png
     - assets/luroka-mark.svg
+    - assets/disney-plus.png
     - assets/luroka_adaptive_foreground.svg
     - assets/plex_chevron.svg
     - assets/jellyfin_icon.svg

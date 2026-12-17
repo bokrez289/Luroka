@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
+import 'package:luroka/media/home_layout.dart';
 import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_library.dart';
 import 'package:luroka/widgets/tv_library_dropdown.dart';
+import 'package:luroka/widgets/tv_library_poster_gallery.dart';
 
 void main() {
   final libraries = List.generate(
@@ -51,15 +53,33 @@ void main() {
     expect(tester.widget<Text>(find.text(title)).maxLines, 2);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('single-server gallery omits the server label', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: TvLibraryDropdown(
-      anchor: const Rect.fromLTWH(100, 0, 100, 50),
-      libraries: const [MediaLibrary(id: '1', backend: MediaBackend.plex, title: 'Movies',
-          kind: MediaKind.movie, serverId: 'server', serverName: 'PC server')],
-      selectedKey: null, loading: false, emptyMessage: 'Empty', onSelected: (_) {}, onClose: () {},
-    ))));
+  testWidgets('single-server Quick Menu omits the server label', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TvLibraryDropdown(
+            anchor: const Rect.fromLTWH(100, 0, 100, 50),
+            libraries: const [
+              MediaLibrary(
+                id: '1',
+                backend: MediaBackend.plex,
+                title: 'Movies',
+                kind: MediaKind.movie,
+                serverId: 'server',
+                serverName: 'PC server',
+              ),
+            ],
+            selectedKey: null,
+            loading: false,
+            emptyMessage: 'Empty',
+            onSelected: (_) {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Movies'), findsOneWidget);
+    expect(find.text('Movies'), findsWidgets);
     expect(find.text('PC server'), findsNothing);
   });
   testWidgets('a selected library below the first gallery page is scrolled into focus', (tester) async {
@@ -100,7 +120,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   for (final size in [const Size(960, 540), const Size(1280, 720)]) {
-    testWidgets('centered library gallery selects and dismisses with remote at $size', (tester) async {
+    testWidgets('anchored Quick Menu selects, filters, and dismisses with remote at $size', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -128,12 +148,15 @@ void main() {
       expect(find.text('Server 0'), findsWidgets);
       expect(find.text('Server 1'), findsWidgets);
       final rect = tester.getRect(find.byKey(const ValueKey('tv_library_dropdown')));
-      expect(rect.center.dx, closeTo(size.width / 2, 1));
+      expect(rect.left, closeTo(410 - rect.width * .16, 1));
       expect(rect.top, closeTo(56, 1));
-      expect(rect.width, lessThanOrEqualTo(680));
+      expect(rect.width, lessThanOrEqualTo(540));
       expect(rect.bottom, lessThanOrEqualTo(size.height - 16));
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(selected, libraries[1].globalKey);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_library_${libraries.first.globalKey}');
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_library_server_null');
@@ -151,4 +174,67 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Cinema Shelf follows directional focus and opens the focused library', (tester) async {
+    String? selected;
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          home: Scaffold(
+            body: TvLibraryDropdown(
+              anchor: const Rect.fromLTWH(300, 10, 100, 36),
+              layout: TvLibraryLayout.cinemaShelf,
+              libraries: libraries,
+              selectedKey: libraries[6].globalKey,
+              loading: false,
+              emptyMessage: 'Empty',
+              onSelected: (key) => selected = key,
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final hero = find.byKey(const ValueKey('tv_library_cinema_title'));
+    expect(tester.widget<Text>(hero).data, 'Library 6');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(hero).data, 'Library 7');
+    expect(find.text('Library 7').hitTestable(), findsNWidgets(2));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(selected, libraries[7].globalKey);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Poster Gallery restores the centered grid and opens the focused library', (tester) async {
+    String? selected;
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          home: Scaffold(
+            body: TvLibraryDropdown(
+              anchor: const Rect.fromLTWH(300, 10, 100, 36),
+              layout: TvLibraryLayout.posterGallery,
+              libraries: libraries,
+              selectedKey: libraries[3].globalKey,
+              loading: false,
+              emptyMessage: 'Empty',
+              onSelected: (key) => selected = key,
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TvLibraryPosterGallery), findsOneWidget);
+    final gallery = tester.getRect(find.byKey(const ValueKey('tv_library_dropdown')));
+    expect(gallery.center.dx, tester.view.physicalSize.width / tester.view.devicePixelRatio / 2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(selected, libraries[4].globalKey);
+    expect(tester.takeException(), isNull);
+  });
 }

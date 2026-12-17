@@ -72,6 +72,8 @@ class SeerrAccountProvider extends ChangeNotifier with DisposableChangeNotifierM
   /// Client for the catalog/request surfaces; null when disconnected.
   SeerrClient? get catalogClient => _catalogClient;
 
+  SeerrClient? catalogClientForProfile(String profileId) => _activeUserUuid == profileId ? _catalogClient : null;
+
   /// Wired once from the provider tree (the registries live above the
   /// profile session subtree).
   void bindPlexTokenSupplier(SeerrPlexTokenSupplier supplier) => _plexTokenSupplier = supplier;

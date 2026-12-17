@@ -136,8 +136,12 @@ void main() {
     expect(find.text(t.lurokaThemes.nocturne), findsOneWidget);
   });
 
-  testWidgets('setup Dark and Light remain selectable without a supporter entitlement', (tester) async {
+  testWidgets('Graphite and Frost keep the original theme IDs and remain free', (tester) async {
     final harness = await _mount(tester, SupporterAvailability.hidden);
+    expect(find.text('Graphite'), findsOneWidget);
+    expect(find.text('Frost'), findsOneWidget);
+    expect(find.text('Electric'), findsOneWidget);
+    expect(find.text('Obsidian'), findsOneWidget);
     for (final mode in [settings.ThemeMode.dark, settings.ThemeMode.light]) {
       await _tapVisible(tester, _tile(mode));
       expect(harness.stored, mode);

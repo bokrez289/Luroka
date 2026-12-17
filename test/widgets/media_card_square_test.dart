@@ -214,7 +214,7 @@ void main() {
     await tester.pumpWidget(
       _TestApp(
         child: MediaCard(
-          item: _item(MediaKind.collection),
+          item: _item(MediaKind.collection).copyWith(thumbPath: '/collection/thumb'),
           width: 200,
           height: 194,
           viewModeOverride: ViewMode.grid,

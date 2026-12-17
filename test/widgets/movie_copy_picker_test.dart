@@ -28,7 +28,7 @@ void main() {
     ) async {
       TvDetectionService.debugSetAppleTVOverride(tv);
       final show = MediaItem.plex(id: 'show', kind: MediaKind.show, title: 'Show', serverId: 'srv', libraryId: 'hd');
-      final state = ValueNotifier(MovieCopySearchState(copies: [show], searching: true));
+      final state = ValueNotifier(MovieCopySearchState(copies: [show, show.copyWith(id: 'second-record')], searching: true));
       addTearDown(state.dispose);
       MediaItem? chosen;
       await tester.pumpWidget(

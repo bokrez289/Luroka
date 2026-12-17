@@ -47,6 +47,7 @@ import 'package:luroka/widgets/dialog_action_button.dart';
 import 'package:luroka/widgets/focusable_list_tile.dart';
 import 'package:luroka/widgets/loading_indicator_box.dart';
 import 'package:luroka/widgets/setting_tile.dart';
+import 'package:luroka/widgets/tv_settings_chrome.dart';
 import 'package:luroka/widgets/tv_settings_hub.dart';
 import 'package:provider/provider.dart';
 
@@ -188,11 +189,12 @@ void main() {
     await _pumpUi(tester);
     final preview = find.byKey(const ValueKey('mobile-mini-home-preview'));
     expect(preview, findsOneWidget);
-    expect(find.text(t.tvSettingsV2.previewPlaceholder), findsOneWidget);
+    final spotlight = find.byKey(const ValueKey('live-home-spotlight'));
+    expect(spotlight, findsOneWidget);
     await SettingsService.instance.write(SettingsService.showHeroSection, false);
     await _pumpUi(tester);
     expect(preview, findsOneWidget);
-    expect(find.text(t.tvSettingsV2.previewPlaceholder), findsNothing);
+    expect(spotlight, findsNothing);
     await tester.tap(find.byKey(const ValueKey('mobile-settings-preview-toggle')));
     await _pumpUi(tester);
     expect(preview, findsNothing);
@@ -266,16 +268,54 @@ void main() {
     tester,
   ) async {
     await initializeDateFormatting('en');
-    TvDetectionService.debugSetAppleTVOverride(true);
-    final harness = await _pumpSettingsScreen(tester, size: const Size(1280, 720));
+    TvDetectionService.debugSetAppleTVOverride(null);
+    await tester.runAsync(() => TvDetectionService.getInstance(forceTv: true));
+    addTearDown(TvDetectionService.debugReset);
+    final harness = await _pumpSettingsScreen(tester, platform: TargetPlatform.android, size: const Size(960, 540));
     addTearDown(() => harness.dispose(tester));
-    expect(tester.widget<TvSettingsHub>(find.byType(TvSettingsHub)).categories.take(5).map((c) => c.id), [
+    expect(tester.widget<TvSettingsHub>(find.byType(TvSettingsHub)).categories.map((c) => c.id), [
       'playback',
       'audio',
+      'subtitles',
       'home',
       'library',
       'appearance',
+      'connections',
+      'household',
+      'backup',
+      'downloads',
+      'general',
+      'about',
     ]);
+    Finder category(String id) => find.byKey(ValueKey('tv-settings-category-$id'));
+    for (final (left, right) in [
+      ('playback', 'connections'),
+      ('audio', 'household'),
+      ('subtitles', 'backup'),
+      ('home', 'downloads'),
+      ('library', 'general'),
+      ('appearance', 'about'),
+    ]) {
+      expect(tester.getRect(category(left)).top, tester.getRect(category(right)).top);
+      expect(tester.getRect(category(left)).right, lessThan(tester.getRect(category(right)).left));
+      expect(category(left).hitTestable(), findsOneWidget);
+      expect(category(right).hitTestable(), findsOneWidget);
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SettingsCategory:playback');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SettingsCategory:connections');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SettingsCategory:audio');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _pumpUi(tester);
+    expect(find.text(t.settings.subtitleStyling), findsNothing);
+    await tester.binding.handlePopRoute();
+    await _pumpUi(tester);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SettingsCategory:audio');
+
     await tester.tap(find.byTooltip(t.lurokaWorkspace.searchSettings));
     await _pumpUi(tester);
     await tester.enterText(find.byType(TextField), 'emby style');
@@ -306,6 +346,86 @@ void main() {
     expect(SettingsService.instance.read(SettingsService.tvSettingsAdvancedMode), isTrue);
     expect(find.text(t.settings.viewMode), findsOneWidget);
     expect(SettingsService.instance.read(SettingsService.viewMode), before);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TV subpages share the header, mode and search with their category', (tester) async {
+    await initializeDateFormatting('en');
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final harness = await _pumpSettingsScreen(tester, size: const Size(960, 540));
+    addTearDown(() => harness.dispose(tester));
+    final title = find.byKey(const ValueKey('tv-settings-page-title')).last;
+    final header = find.byType(TvSettingsHeader).last;
+    String? page() => tester.widget<Text>(title).data;
+
+    await tester.tap(find.byKey(const ValueKey('tv-settings-category-playback')));
+    await _pumpUi(tester);
+    expect(page(), t.tvSettingsV2.playback);
+    expect(
+      tester.getTopLeft(find.text(t.settings.smallSkipDuration)).dx,
+      greaterThan(tester.getTopLeft(find.text(t.settings.autoPlayNextEpisode)).dx),
+    );
+    await tester.tap(find.text(t.settings.advanced));
+    await _pumpUi(tester);
+    final engine = find.text(t.tvSettingsV2.engine);
+    final advanced = tester.getTopLeft(find.text(t.tvSettingsV2.morePlayback));
+    final skipCredits = find.widgetWithText(FocusableListTile, t.settings.skipCreditsMode);
+    final chapters = find.widgetWithText(FocusableSwitchListTile, t.settings.showChapterMarkersOnTimeline);
+    expect(advanced.dy, greaterThan(tester.getBottomLeft(skipCredits).dy));
+    expect(advanced.dy, greaterThan(tester.getBottomLeft(chapters).dy));
+    await tester.ensureVisible(engine);
+    await _pumpUi(tester);
+    await tester.tap(engine);
+    await _pumpUi(tester);
+    expect(page(), t.tvSettingsV2.engine);
+    expect(find.descendant(of: header, matching: find.text(t.tvSettingsV2.playback)), findsOneWidget);
+
+    await tester.tap(find.descendant(of: header, matching: find.text(t.tvSettingsV2.simple)));
+    await _pumpUi(tester);
+    expect(SettingsService.instance.read(SettingsService.tvSettingsAdvancedMode), isFalse);
+    await tester.tap(find.descendant(of: header, matching: find.byTooltip(t.lurokaWorkspace.searchSettings)));
+    await _pumpUi(tester);
+    await tester.enterText(find.byType(TextField), 'captions font size');
+    await _pumpUi(tester);
+    await tester.tap(find.text(t.subtitlingStyling.fontSize));
+    await tester.pumpAndSettle();
+    expect(page(), t.settings.subtitles);
+    expect(find.byKey(const ValueKey('tv-contextual-preview')), findsOneWidget);
+    expect(find.byKey(const ValueKey('subtitle-live-preview')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await _pumpUi(tester);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SettingsCategory:subtitles');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home & Navigation keeps the preview alongside the settings on a 960×540 TV', (tester) async {
+    await initializeDateFormatting('en');
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final harness = await _pumpSettingsScreen(tester, size: const Size(960, 540));
+    addTearDown(() => harness.dispose(tester));
+    await tester.tap(find.byKey(const ValueKey('tv-settings-category-home')));
+    await tester.pumpAndSettle();
+    final spotlight = find.text(t.dashboard.showFeatured);
+    final preview = find.byKey(const ValueKey('tv-contextual-preview'));
+    final sideMenu = find.descendant(of: preview, matching: find.text(t.tvEdgeMenu.both));
+    expect(tester.getTopLeft(preview).dx, greaterThan(tester.getTopLeft(spotlight).dx));
+    expect(sideMenu, findsOneWidget);
+    await SettingsService.instance.write(SettingsService.tvEdgeMenu, false);
+    await tester.pumpAndSettle();
+    expect(sideMenu, findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'settings_preview');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.goBack, physicalKey: PhysicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'settings_preview');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, isNot('settings_preview'));
     expect(tester.takeException(), isNull);
   });
 
@@ -342,7 +462,9 @@ void main() {
       await _pumpUi(tester);
       expect(find.text(t.tvSettingsV2.performance), findsOneWidget);
       expect(SettingsService.instance.read(SettingsService.fireStickMode), before);
-      await tester.tap(find.text(t.tvSettingsV2.libraryCards));
+      await tester.binding.handlePopRoute();
+      await _pumpUi(tester);
+      await tester.tap(find.byKey(const ValueKey('tv-settings-category-library')));
       await _pumpUi(tester);
       expect(find.text(t.tvSettingsV2.posterSize), findsOneWidget);
       expect(find.text(t.tvSettingsV2.libraryPreview), findsOneWidget);
@@ -350,6 +472,16 @@ void main() {
       await _pumpUi(tester);
       expect(find.text(t.tvSettingsV2.libraryCards), findsWidgets);
       expect(SettingsService.instance.read(SettingsService.tvSettingsAdvancedMode), isFalse);
+      await tester.tap(find.byTooltip(t.lurokaWorkspace.searchSettings));
+      await _pumpUi(tester);
+      await tester.enterText(find.byType(TextField), 'captions font size');
+      await _pumpUi(tester);
+      await tester.tap(find.text(t.subtitlingStyling.fontSize));
+      await _pumpUi(tester);
+      expect(find.text(t.subtitlingStyling.fontSize), findsOneWidget);
+      expect(find.text(t.subtitlingStyling.assOverride), findsNothing);
+      expect(SettingsService.instance.read(SettingsService.tvSettingsAdvancedMode), isFalse);
+
       await tester.tap(find.byTooltip(t.lurokaWorkspace.searchSettings));
       await _pumpUi(tester);
       await tester.enterText(find.byType(TextField), t.settings.hardwareDecoding);
@@ -374,8 +506,8 @@ void main() {
       );
       final harness = await _pumpSettingsScreen(tester, size: size);
       addTearDown(() => harness.dispose(tester));
-      final appearance = find.text(t.settings.appearance);
-      await tester.scrollUntilVisible(appearance, 180, scrollable: find.byType(Scrollable).first);
+      final appearance = find.byKey(const ValueKey('tv-settings-category-appearance'));
+      await tester.ensureVisible(appearance);
       await _pumpUi(tester);
       await tester.tap(appearance);
       await _pumpUi(tester);
@@ -391,8 +523,10 @@ void main() {
       await _pumpUi(tester);
       expect(SettingsService.instance.read(SettingsService.themeMode), isNot(old));
       expect(preview, findsOneWidget, reason: 'Selecting a theme leaves the live preview on screen');
-      final about = find.text(t.tvSettingsV2.aboutSupport);
-      await tester.scrollUntilVisible(about, 200, scrollable: find.byType(Scrollable).first);
+      await tester.binding.handlePopRoute();
+      await _pumpUi(tester);
+      final about = find.byKey(const ValueKey('tv-settings-category-about'));
+      await tester.ensureVisible(about);
       await _pumpUi(tester);
       await tester.tap(about);
       await _pumpUi(tester);

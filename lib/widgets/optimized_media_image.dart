@@ -60,6 +60,7 @@ class OptimizedMediaImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+  static const personPortraitAlignment = Alignment(0, -.30);
   final Widget Function(BuildContext, String)? placeholder;
   final Widget Function(BuildContext, String, dynamic)? errorWidget;
   final Duration fadeInDuration;
@@ -307,6 +308,7 @@ class OptimizedMediaImage extends StatelessWidget {
       maxHeight: effectiveHeight,
       pixelRatio: pixelRatio,
       imageType: imageType,
+      cover: fit == BoxFit.contain ? false : null,
     );
 
     if (imageUrl.isEmpty) return (imageUrl, null);
@@ -486,6 +488,7 @@ class ClearLogoImage extends StatelessWidget {
     this.alignment = Alignment.centerLeft,
     this.fadeInDuration = const Duration(milliseconds: 300),
     this.logoToneTarget,
+    this.showFallbackWhileLoading = false,
   });
 
   final MediaServerClient? client;
@@ -515,6 +518,7 @@ class ClearLogoImage extends StatelessWidget {
   /// See [OptimizedMediaImage.logoToneTarget]; heroes pass a target when the
   /// backdrop behind the logo is scrimmed toward a light background.
   final Color? logoToneTarget;
+  final bool showFallbackWhileLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -539,7 +543,7 @@ class ClearLogoImage extends StatelessWidget {
                 // Clear logos render on heroes where a mark's color is part of
                 // its identity: mixed-tone marks stay untouched.
                 logoToneRemapMixed: false,
-                placeholder: (context, _) => const SizedBox.shrink(),
+                placeholder: (context, _) => showFallbackWhileLoading ? fallbackBuilder(context) : const SizedBox.shrink(),
                 // Replaces the image under Align's loose constraints, so it can
                 // take the whole title slot rather than the logo's.
                 errorWidget: (context, _, _) => SizedBox.expand(child: fallbackBuilder(context)),

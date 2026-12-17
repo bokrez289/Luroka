@@ -19,6 +19,7 @@ import '../../widgets/settings_builder.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
 import '../../widgets/settings_workspace_scope.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import 'external_player_screen.dart';
 import 'mpv_config_screen.dart';
 import 'settings_utils.dart';
@@ -27,9 +28,15 @@ import 'subtitle_styling_screen.dart';
 enum PlaybackSettingsView { all, everyday, audio, display, engine, network }
 
 class PlaybackSettingsScreen extends StatelessWidget {
-  const PlaybackSettingsScreen({super.key, this.view = PlaybackSettingsView.all, this.accountPreferences});
+  const PlaybackSettingsScreen({
+    super.key,
+    this.view = PlaybackSettingsView.all,
+    this.accountPreferences,
+    this.separateSubtitles = false,
+  });
   final PlaybackSettingsView view;
   final Widget? accountPreferences;
+  final bool separateSubtitles;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +44,7 @@ class PlaybackSettingsScreen extends StatelessWidget {
     final workspace = SettingsWorkspaceScope.maybeOf(context);
     final workspaceAdvanced = workspace?.categoryId == 'playback' && workspace!.advanced;
     final simpleAudio = workspace?.categoryId == 'audio' && !workspace!.advanced;
+    final tvPlayback = view == PlaybackSettingsView.everyday && TvSettingsNavigation.maybeOf(context) != null;
 
     // Visibility of several Player tiles is pref-reactive; hoisted here so
     // group children can use plain `if`s (a SizedBox.shrink() child would
@@ -71,6 +79,35 @@ class PlaybackSettingsScreen extends StatelessWidget {
         // conversion choices would change nothing.
         final showDvConversionMode = Platform.isAndroid && (exoActive || !svc.read(SettingsService.disableDolbyVision));
 
+        if (tvPlayback) {
+          final autoplay = _autoPlayAndSkipGroup(streamingQuality: true);
+          final timing = SettingsGroup(
+            title: '${t.settings.seekAndTiming} · ${t.settings.behavior}',
+            children: [..._seekAndTimingGroup().children, ..._behaviorGroup(context, isMobile, simple: true).children],
+          );
+          return SettingsPage(
+            title: Text(t.settings.videoPlayback),
+            children: [
+              if (accountPreferences != null)
+                SettingsGroup(title: t.accountPreferences.sectionTitle, children: [accountPreferences!]),
+              LayoutBuilder(
+                builder: (_, bounds) => bounds.maxWidth < 740
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [autoplay, timing])
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: autoplay),
+                          const SizedBox(width: 24),
+                          Expanded(child: timing),
+                        ],
+                      ),
+              ),
+              if (workspaceAdvanced) _advancedPlaybackGroup(),
+              const SizedBox(height: 24),
+            ],
+          );
+        }
+
         return SettingsPage(
           title: Text(t.settings.videoPlayback),
           children: [
@@ -80,12 +117,13 @@ class PlaybackSettingsScreen extends StatelessWidget {
               SettingsGroup(
                 title: t.lurokaPlayer.sound,
                 children: [
-                  SettingNavigationTile(
-                    icon: Symbols.subtitles_rounded,
-                    title: t.settings.subtitleStyling,
-                    subtitle: t.settings.subtitleStylingDescription,
-                    destinationBuilder: (_) => const SubtitleStylingScreen(),
-                  ),
+                  if (!separateSubtitles)
+                    SettingNavigationTile(
+                      icon: Symbols.subtitles_rounded,
+                      title: t.settings.subtitleStyling,
+                      subtitle: t.settings.subtitleStylingDescription,
+                      destinationBuilder: (_) => const SubtitleStylingScreen(),
+                    ),
                   if (!simpleAudio && PlatformDetector.supportsAudioPassthrough()) _audioPassthroughTile(),
                   if (!simpleAudio) _audioChannelLimitTile(exoActive: exoActive),
                   if (!simpleAudio && channelLimit == AudioChannelLimit.stereo) _downmixCenterBoostTile(),
@@ -136,7 +174,12 @@ class PlaybackSettingsScreen extends StatelessWidget {
               ),
 
             if (view == PlaybackSettingsView.everyday)
-              SettingsGroup(title: t.lurokaPlayer.streamPreferences, children: [_defaultQualityTile()]),
+              SettingsGroup(
+                title: PlatformDetector.isTV() && workspace?.categoryId == 'playback'
+                    ? null
+                    : t.lurokaPlayer.streamPreferences,
+                children: [_defaultQualityTile()],
+              ),
             if (view == PlaybackSettingsView.all || view == PlaybackSettingsView.everyday) ...[
               _autoPlayAndSkipGroup(),
               _seekAndTimingGroup(),
@@ -159,27 +202,7 @@ class PlaybackSettingsScreen extends StatelessWidget {
                   if (!exoActive) _mpvConfigTile(),
                 ],
               ),
-            if (workspaceAdvanced)
-              SettingsGroup(
-                title: t.tvSettingsV2.morePlayback,
-                children: [
-                  SettingNavigationTile(
-                    icon: Symbols.tv_rounded,
-                    title: t.tvSettingsV2.screenDisplay,
-                    destinationBuilder: (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.display),
-                  ),
-                  SettingNavigationTile(
-                    icon: Symbols.memory_rounded,
-                    title: t.tvSettingsV2.engine,
-                    destinationBuilder: (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.engine),
-                  ),
-                  SettingNavigationTile(
-                    icon: Symbols.wifi_rounded,
-                    title: t.tvSettingsV2.network,
-                    destinationBuilder: (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.network),
-                  ),
-                ],
-              ),
+            if (workspaceAdvanced) _advancedPlaybackGroup(),
             const SizedBox(height: 24),
           ],
         );
@@ -187,7 +210,29 @@ class PlaybackSettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _seekAndTimingGroup() => SettingsGroup(
+  SettingsGroup _advancedPlaybackGroup() => SettingsGroup(
+    title: t.tvSettingsV2.morePlayback,
+    children: [
+      if (!PlatformDetector.isAppleTV())
+        SettingNavigationTile(
+          icon: Symbols.tv_rounded,
+          title: PlatformDetector.isTV() ? t.settings.videoAndDisplay : t.tvSettingsV2.screenDisplay,
+          destinationBuilder: (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.display),
+        ),
+      SettingNavigationTile(
+        icon: Symbols.memory_rounded,
+        title: t.tvSettingsV2.engine,
+        destinationBuilder: (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.engine),
+      ),
+      SettingNavigationTile(
+        icon: Symbols.wifi_rounded,
+        title: t.tvSettingsV2.network,
+        destinationBuilder: (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.network),
+      ),
+    ],
+  );
+
+  SettingsGroup _seekAndTimingGroup() => SettingsGroup(
     title: t.lurokaPlayer.seekPreferences,
     children: [
       SettingNumberTile(
@@ -223,14 +268,24 @@ class PlaybackSettingsScreen extends StatelessWidget {
         suffixText: t.settings.minutesShort,
       ),
       if (PlatformDetector.isTV())
-        SettingSwitchTile(
+        SettingSelectionTile<PauseScreenMode>(
           pref: SettingsService.cinematicPauseScreen,
           icon: Symbols.pause_circle_rounded,
-          title: t.settings.cinematicPauseScreen,
-          subtitle: t.settings.cinematicPauseScreenDescription,
+          title: t.settings.automaticPauseScreen,
+          subtitleBuilder: (mode) => _pauseModeLabel(mode),
+          options: [
+            for (final mode in PauseScreenMode.values) DialogOption(value: mode, title: _pauseModeLabel(mode)),
+          ],
         ),
     ],
   );
+
+  String _pauseModeLabel(PauseScreenMode mode) => switch (mode) {
+    PauseScreenMode.adaptive => t.settings.pauseAdaptive,
+    PauseScreenMode.cinematic => t.showDetailLayout.cinematic,
+    PauseScreenMode.minimal => t.settings.pauseMinimal,
+    PauseScreenMode.disabled => t.settings.skipMarkerModeOff,
+  };
 
   Widget _rememberPlayerChangesGroup() => SettingsGroup(
     title: t.lurokaPlayer.rememberPreferences,
@@ -277,7 +332,7 @@ class PlaybackSettingsScreen extends StatelessWidget {
     PlayerSettingScope.title => t.settings.playerScopeTitle,
   };
 
-  Widget _behaviorGroup(BuildContext context, bool isMobile, {bool simple = false, bool advancedOnly = false}) =>
+  SettingsGroup _behaviorGroup(BuildContext context, bool isMobile, {bool simple = false, bool advancedOnly = false}) =>
       SettingsGroup(
         title: t.settings.behavior,
         children: [
@@ -345,9 +400,12 @@ class PlaybackSettingsScreen extends StatelessWidget {
     SpecialsOrdering.specialsLast => t.settings.specialsOrderingLast,
   };
 
-  Widget _autoPlayAndSkipGroup() => SettingsGroup(
-    title: t.lurokaPlayer.watchPreferences,
+  Widget _autoPlayAndSkipGroup({bool streamingQuality = false}) => SettingsGroup(
+    title: streamingQuality
+        ? '${t.lurokaPlayer.streamPreferences} · ${t.lurokaPlayer.watchPreferences}'
+        : t.lurokaPlayer.watchPreferences,
     children: [
+      if (streamingQuality) _defaultQualityTile(),
       // Also togglable from the in-player settings sheet; both write the same
       // pref, and this pref gates the play-next prompt.
       if (view != PlaybackSettingsView.engine)

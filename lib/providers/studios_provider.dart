@@ -256,6 +256,23 @@ class StudiosProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     await Future.wait(List.generate(sources.length.clamp(0, 3), (_) => worker()));
   }
 
+  Future<List<MediaItem>> previewStudio(String key, AbortController abort) async {
+    final sources = group(key)?.sources.where(sourceIsVisible).take(3).toList();
+    if (sources == null || sources.isEmpty) return const [];
+    final generation = _generation;
+    final items = <MediaItem>[];
+    await loadPreviewPages(sources, StudioSort.titleAscending, abort, items.addAll);
+    abort.throwIfAborted();
+    if (isDisposed || generation != _generation) return const [];
+    items.sort((a, b) {
+      final byRating = (b.rating ?? 0).compareTo(a.rating ?? 0);
+      return byRating != 0 ? byRating : a.globalKey.compareTo(b.globalKey);
+    });
+    final titles = StudioTitles()..addAll(items.where((item) => item.thumbPath?.trim().isNotEmpty == true));
+    final seen = <(String?, String?)>{};
+    return titles.items.where((item) => seen.add((item.serverId, item.thumbPath))).take(3).toList();
+  }
+
   /// A short dwell avoids fetching every tile during a fast remote sweep.
   /// Only the focused studio is warmed, using the same first pages as browsing.
   void warmStudio(String key) {
@@ -413,7 +430,7 @@ class StudiosProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
 
   Future<void> _load() async {
     await _hidden.ensureInitialized();
-    if (isDisposed) return;
+    if (isDisposed || !_started) return;
     final targets = _targets();
     final signature = Object.hashAll(targets.map((target) => (target.$1.globalKey, target.$2, target.$3)));
     if (_signature == signature) return;

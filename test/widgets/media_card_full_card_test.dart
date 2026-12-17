@@ -21,6 +21,7 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/focusable_media_card.dart';
 import 'package:luroka/widgets/media_card.dart';
 import 'package:luroka/widgets/media_grid_delegate.dart';
+import 'package:luroka/widgets/media_progress_bar.dart';
 import 'package:luroka/widgets/optimized_media_image.dart';
 
 import '../test_helpers/prefs.dart';
@@ -41,6 +42,87 @@ void main() {
 
   tearDown(() {
     TvDetectionService.debugSetAppleTVOverride(null);
+  });
+
+  testWidgets('TV poster caption scrolls only when clipped and focused, without moving the card', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final longFocus = FocusNode();
+    final shortFocus = FocusNode();
+    addTearDown(longFocus.dispose);
+    addTearDown(shortFocus.dispose);
+    const longTitle = 'A television poster title that will not fit on the card';
+    const shortTitle = 'Short';
+    final scroll = find.byKey(const ValueKey('tv-poster-title-scroll'));
+
+    Widget grid({bool reduceMotion = false, bool artworkOnly = false}) => _TestApp(
+      child: InputModeTracker(
+        child: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduceMotion),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (title, focusNode) in [(longTitle, longFocus), (shortTitle, shortFocus)])
+                SizedBox(
+                  width: 140,
+                  height: 236,
+                  child: FocusableMediaCard(
+                    item: testMediaItem(id: title, kind: MediaKind.movie, title: title),
+                    focusNode: focusNode,
+                    viewModeOverride: ViewMode.grid,
+                    fullBleedImage: artworkOnly,
+                    showPosterDetails: !artworkOnly,
+                    disableScale: true,
+                    isOffline: true,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(grid());
+    final posters = find.byType(OptimizedMediaImage);
+    final before = tester.getRect(posters.first);
+    longFocus.requestFocus();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(scroll, findsNothing);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(scroll, findsOneWidget);
+    final firstOffset = tester.widget<Transform>(scroll).transform.getTranslation().x;
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.widget<Transform>(scroll).transform.getTranslation().x, lessThan(firstOffset));
+    expect(tester.getRect(posters.first), before);
+
+    await tester.pump(const Duration(seconds: 60));
+    final endOffset = tester.widget<Transform>(scroll).transform.getTranslation().x;
+    final clip = find.ancestor(of: scroll, matching: find.byType(ClipRect)).first;
+    expect(tester.getTopRight(scroll).dx + endOffset, closeTo(tester.getTopRight(clip).dx, 1));
+    await tester.pump(const Duration(milliseconds: 2900));
+    expect(tester.widget<Transform>(scroll).transform.getTranslation().x, endOffset);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(scroll, findsNothing);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(scroll, findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.widget<Transform>(scroll).transform.getTranslation().x, closeTo(firstOffset, .01));
+
+    shortFocus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(scroll, findsNothing);
+    expect(find.text(longTitle), findsOneWidget);
+
+    await tester.pumpWidget(grid(reduceMotion: true));
+    longFocus.requestFocus();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    expect(scroll, findsNothing);
+
+    await tester.pumpWidget(grid(artworkOnly: true));
+    await tester.pump(const Duration(seconds: 2));
+    expect(scroll, findsNothing);
+    expect(find.text(longTitle), findsNothing);
   });
 
   testWidgets('TV Continue Watching keeps title, remaining time and themed progress aligned', (tester) async {
@@ -91,9 +173,13 @@ void main() {
       contains('2h 9m left'),
     );
     expect(find.text('46 min left'), findsOneWidget);
-    final bars = find.byKey(const ValueKey('tv_continue_progress'));
-    expect(tester.getBottomLeft(bars.first).dy, tester.getBottomLeft(bars.last).dy);
-    expect(tester.widget<LinearProgressIndicator>(bars.first).color, monoTheme(MonoPalette.dark).colorScheme.primary);
+    final bars = find.byType(MediaProgressBar);
+    expect(bars, findsNWidgets(2));
+    for (var index = 0; index < 2; index++) {
+      final bar = bars.at(index);
+      expect(tester.getBottomLeft(bar).dy, tester.getBottomLeft(find.byType(MediaCard).at(index)).dy);
+      expect(tester.getSize(bar).height, 3);
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -133,16 +219,32 @@ void main() {
       kind: MediaKind.episode, title: 'Episode title', grandparentTitle: 'Show title',
       parentIndex: 2, index: 4, durationMs: 3600000, viewOffsetMs: 300000,
     );
-    await tester.pumpWidget(_TestApp(child: SizedBox(width: 200, height: 360, child: MediaCard(
-      item: item, width: 200, height: 290, viewModeOverride: ViewMode.grid,
-      isOffline: true, isInContinueWatching: true, usesContinueWatchingAction: true,
-      episodePosterModeOverride: EpisodePosterMode.seriesPoster,
-    ))));
+    final longTitle = item.copyWith(id: 'long', grandparentTitle: 'A series title that needs two lines of text to fit');
+    final narrow = item.copyWith(id: 'narrow', grandparentTitle: 'Narrow card', parentIndex: 12, index: 24);
+    await tester.pumpWidget(_TestApp(child: SizedBox(height: 360, child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final (episode, width) in [(item, 200.0), (longTitle, 200.0), (narrow, 100.0)])
+        MediaCard(
+          item: episode, width: width, height: 290, viewModeOverride: ViewMode.grid,
+          isOffline: true, isInContinueWatching: true, usesContinueWatchingAction: true,
+          episodePosterModeOverride: EpisodePosterMode.seriesPoster,
+          tvHomeDetails: true,
+        ),
+    ]))));
     expect(find.text('Show title'), findsOneWidget);
-    expect(find.textContaining('S2 E4'), findsOneWidget);
-    expect(find.textContaining('55 min left'), findsOneWidget);
+    expect(find.text('S2E4 · 55 min'), findsNWidgets(2));
+    expect(find.text('S12E24\n55 min'), findsOneWidget);
     expect(find.byKey(const ValueKey('tv_continue_title')), findsNothing);
     expect(tester.getTopLeft(find.text('Show title')).dy, greaterThanOrEqualTo(290));
+    final bars = find.byType(MediaProgressBar);
+    expect(bars, findsNWidgets(3));
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(3));
+    for (var index = 0; index < 3; index++) {
+      final bar = bars.at(index);
+      expect(tester.getBottomLeft(bar).dy, closeTo(tester.getTopLeft(find.byType(MediaCard).at(index)).dy + 293, .01));
+      expect(tester.getSize(bar).height, 3);
+    }
+    final captions = find.byKey(const ValueKey('tv_continue_details_caption'));
+    expect(tester.getTopLeft(captions.first).dy, tester.getTopLeft(captions.last).dy);
     expect(tester.takeException(), isNull);
   });
 
@@ -346,6 +448,82 @@ void main() {
     await tester.pumpWidget(_catalogGridHarness(item));
 
     expect(find.text(t.explore.badge.available), findsOneWidget);
+    expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
+    expect(find.byKey(const ValueKey('media-availability-check')), findsOneWidget);
+  });
+
+  testWidgets('a Seerr poster check distinguishes 4K availability from a partial show', (tester) async {
+    MediaItem show(CatalogServerState state) => CatalogItem(
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.show,
+      title: 'Seerr Show',
+      ids: const CatalogItemIds(tmdb: 1),
+      serverState: state,
+    ).toMediaItem();
+    final check = find.byKey(const ValueKey('media-availability-check'));
+    await tester.pumpWidget(
+      _catalogGridHarness(show(const CatalogServerState(availability: CatalogAvailability.partiallyAvailable))),
+    );
+    expect(check, findsNothing);
+    expect(find.text(t.explore.badge.partiallyAvailable), findsOneWidget);
+
+    await tester.pumpWidget(
+      _catalogGridHarness(show(const CatalogServerState(availability4k: CatalogAvailability.available))),
+    );
+    expect(check, findsOneWidget);
+    expect(find.text(t.explore.badge.availableIn4k), findsOneWidget);
+  });
+
+  testWidgets('Seerr posters hide Processing and preserve meaningful badges', (tester) async {
+    MediaItem card(CatalogServerState state) => CatalogItem(
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.movie,
+      title: 'Seerr Movie',
+      ids: const CatalogItemIds(tmdb: 1),
+      serverState: state,
+    ).toMediaItem();
+
+    await tester.pumpWidget(_catalogGridHarness(card(const CatalogServerState(request: CatalogRequestState.processing))));
+    expect(find.text(t.explore.badge.processing), findsNothing);
+    expect(find.byKey(const Key('catalog-badges')), findsNothing);
+
+    await tester.pumpWidget(_catalogGridHarness(card(const CatalogServerState(
+      availability: CatalogAvailability.available,
+      request: CatalogRequestState.pending,
+      request4k: CatalogRequestState.processing,
+    ))));
+    expect(find.text(t.explore.badge.processing), findsNothing);
+    expect(find.text(t.explore.badge.available), findsOneWidget);
+    expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
+  });
+
+  testWidgets('Discover Seerr posters prioritize verified library availability without duplicating badges', (tester) async {
+    final title = const CatalogItem(
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.show,
+      title: 'Seerr Show',
+      ids: CatalogItemIds(tmdb: 1),
+      serverState: CatalogServerState(
+        availability: CatalogAvailability.available,
+        request4k: CatalogRequestState.pending,
+      ),
+    ).toMediaItem();
+    MediaItem card(bool inLibrary) =>
+        title.copyWith(raw: {...?title.raw, 'lurokaAvailable': inLibrary, 'lurokaCopyCount': inLibrary ? 1 : 0});
+    final check = find.byKey(const ValueKey('media-availability-check'));
+
+    await tester.pumpWidget(_catalogGridHarness(card(true)));
+    expect(check, findsOneWidget);
+    expect(find.text(t.lurokaDiscovery.available), findsOneWidget);
+    expect(find.text(t.seerr.availableInSeerr), findsNothing);
+    expect(find.text(t.explore.badge.available), findsNothing);
+    expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
+
+    await tester.pumpWidget(_catalogGridHarness(card(false)));
+    expect(check, findsNothing);
+    expect(find.text(t.lurokaDiscovery.available), findsNothing);
+    expect(find.text(t.seerr.availableInSeerr), findsOneWidget);
+    expect(find.text(t.explore.badge.available), findsNothing);
     expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
   });
 

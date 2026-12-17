@@ -13,6 +13,8 @@ void main() {
     ThemeMode.lurokaElectric,
     ThemeMode.lurokaMidnight,
     ThemeMode.lurokaNocturne,
+    ThemeMode.lurokaSilverScreen,
+    ThemeMode.lurokaBlackCherry,
   ]) {
     test('${mode.name} persists and has readable TV text and controls', () async {
       final settings = await SettingsService.getInstance();
@@ -25,6 +27,7 @@ void main() {
       double contrast(double a, double b) => ((a > b ? a : b) + .05) / ((a < b ? a : b) + .05);
       expect(contrast(palette.text.computeLuminance(), palette.bg.computeLuminance()), greaterThan(7));
       expect(contrast(palette.textMuted.computeLuminance(), palette.surface.computeLuminance()), greaterThan(4.5));
+      expect(MonoPalette.contrastRatio(palette.accent, palette.surface), greaterThan(4.5));
       expect(
         contrast(theme.colorScheme.onPrimary.computeLuminance(), palette.accent.computeLuminance()),
         greaterThan(4.5),

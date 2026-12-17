@@ -18,6 +18,7 @@ import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/settings_workspace_scope.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../settings/screen_time_screen.dart';
 import 'add_local_profile_screen.dart';
 import 'kids_profile_screen.dart';
@@ -100,12 +101,12 @@ Future<void> showAddFamilyPerson(BuildContext context) async {
       context.read<ActiveProfileProvider>().activeId != owner) {
     return;
   }
-  await Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => choice == _AddPerson.adult
-          ? const AddLocalProfileScreen(offerSwitchAfterCreate: true)
-          : const KidsProfileScreen(),
-    ),
+  await TvSettingsNavigation.push(
+    context,
+    (_) => choice == _AddPerson.adult
+        ? const AddLocalProfileScreen(offerSwitchAfterCreate: true)
+        : const KidsProfileScreen(),
+    choice == _AddPerson.adult ? t.family.adultTeen : t.family.addChild,
   );
 }
 
@@ -117,6 +118,7 @@ class FamilySettingsScreen extends StatefulWidget {
 }
 
 class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
+  final _firstPersonFocus = FocusNode(debugLabel: 'FamilyFirstPerson');
   FamilyParentAccess? _familyAccess;
   String? _activityOwner;
   String? _activityScope;
@@ -132,6 +134,7 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
 
   @override
   void dispose() {
+    _firstPersonFocus.dispose();
     _familyAccess?.dispose();
     KidsProfileService.instance.removeListener(_policyChanged);
     super.dispose();
@@ -202,10 +205,10 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
       final active = context.read<ActiveProfileProvider>();
       final current = active.profiles.where((p) => p.id == profile.id).firstOrNull;
       if (current == null || KidsProfileService.instance.isActiveKids) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ProfileDetailScreen(profile: current, familyAccess: access),
-        ),
+      await TvSettingsNavigation.push(
+        context,
+        (_) => ProfileDetailScreen(profile: current, familyAccess: access),
+        current.displayName,
       );
     } finally {
       if (mounted) {
@@ -239,7 +242,7 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
   }
 
   Future<void> _openActivity() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScreenTimeScreen()));
+    await TvSettingsNavigation.push(context, (_) => const ScreenTimeScreen(), t.family.activity);
     if (!mounted) return;
     _refreshActivity();
   }
@@ -256,7 +259,11 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
     setState(() => _managing = true);
     try {
       if (!await ensureProfileManagementAccess(context, profile) || !mounted || !authorized()) return;
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScreenTimeScreen(profileId: profile.id)));
+      await TvSettingsNavigation.push(
+        context,
+        (_) => ScreenTimeScreen(profileId: profile.id),
+        t.family.namedActivity(name: profile.displayName),
+      );
       if (!mounted) return;
       _refreshActivity();
     } finally {
@@ -279,6 +286,7 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
       builder: (context, _) {
         final kids = KidsProfileService.instance;
         if (kids.isActiveKids) return const KidsSettingsScreen();
+        final tv = PlatformDetector.isTV();
         final profiles = active?.pickerProfiles ?? const <Profile>[];
         final ordered = [
           ...profiles.where((p) => p.id == active?.activeId),
@@ -288,7 +296,7 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
           title: Text(t.family.title),
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: tv ? const EdgeInsets.symmetric(vertical: 4) : const EdgeInsets.all(16),
               child: LayoutBuilder(
                 builder: (context, bounds) {
                   final people = FutureBuilder<Map<String, int>>(
@@ -303,6 +311,8 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                               padding: EdgeInsets.all(24),
                               child: Center(child: CircularProgressIndicator()),
                             )
+                          else if (ordered.isEmpty && tv)
+                            ListTile(title: Text(t.family.emptyPeople))
                           else if (ordered.isEmpty)
                             FocusableListTile(
                               leading: const Icon(Icons.person_add_alt_1_rounded),
@@ -311,8 +321,9 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                               onTap: () => showAddFamilyPerson(context),
                             )
                           else
-                            for (final profile in ordered)
+                            for (final (index, profile) in ordered.indexed)
                               FamilyProfileTile(
+                                focusNode: tv && index == 0 ? _firstPersonFocus : null,
                                 profile: profile,
                                 active: profile.id == active?.activeId,
                                 avatarUrl: active?.avatarUrlFor(profile.id),
@@ -329,16 +340,17 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SettingsGroup(
-                        title: t.family.safety,
+                        title: tv ? t.family.protection : t.family.safety,
                         children: [
-                          SettingSwitchTile(
-                            key: const ValueKey('family-auto-login'),
-                            pref: SettingsService.autoLoginLastProfile,
-                            icon: Icons.login_rounded,
-                            title: t.profileStartup.autoLogin,
-                            subtitle: t.profileStartup.autoLoginHint,
-                          ),
-                          if (!kids.parentPinOptedOut)
+                          if (!tv)
+                            SettingSwitchTile(
+                              key: const ValueKey('family-auto-login'),
+                              pref: SettingsService.autoLoginLastProfile,
+                              icon: Icons.login_rounded,
+                              title: t.profileStartup.autoLogin,
+                              subtitle: t.profileStartup.autoLoginHint,
+                            ),
+                          if (!tv && !kids.parentPinOptedOut)
                             ValueListenableBuilder<bool>(
                               valueListenable: SettingsService.instance.listenable(
                                 SettingsService.kidsAllowExitWithoutParentPin,
@@ -374,14 +386,16 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                                     : t.family.safetyHint,
                               ),
                               trailing: const Icon(Icons.chevron_right_rounded),
-                              onTap: () => Navigator.of(
+                              onTap: () => TvSettingsNavigation.push(
                                 context,
-                              ).push(MaterialPageRoute(builder: (_) => const ParentalControlsScreen())),
+                                (_) => const ParentalControlsScreen(),
+                                t.family.safety,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      if (!tv) const SizedBox(height: 16),
                       SettingsGroup(
                         title: t.family.activity,
                         children: [
@@ -431,7 +445,7 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                       ),
                     ],
                   );
-                  final twoColumns = bounds.maxWidth >= 1000 && MediaQuery.textScalerOf(context).scale(14) / 14 < 1.5;
+                  final twoColumns = bounds.maxWidth >= MediaQuery.textScalerOf(context).scale(tv ? 700 : 1000);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -443,8 +457,9 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                         firstFocus: widget.firstFocus,
                         onSwitch: _switch,
                         onAdd: () => showAddFamilyPerson(context),
+                        onNavigateDown: tv && ordered.isNotEmpty ? _firstPersonFocus.requestFocus : null,
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: tv ? 10 : 24),
                       if (twoColumns)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,8 +474,10 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                         const SizedBox(height: 20),
                         tools,
                       ],
-                      const SizedBox(height: 20),
-                      Text(t.family.localScope, style: Theme.of(context).textTheme.bodySmall),
+                      if (!tv || kids.hasKids) ...[
+                        const SizedBox(height: 16),
+                        Text(t.family.localScope, style: Theme.of(context).textTheme.bodySmall),
+                      ],
                     ],
                   );
                 },
@@ -483,11 +500,13 @@ class FamilyHero extends StatelessWidget {
     required this.onAdd,
     this.firstFocus,
     this.avatarUrlFor,
+    this.onNavigateDown,
   });
   final List<Profile> profiles;
   final String? activeId;
   final String summary;
   final VoidCallback onSwitch, onAdd;
+  final VoidCallback? onNavigateDown;
   final FocusNode? firstFocus;
   final String? Function(String)? avatarUrlFor;
   Widget _avatars(ColorScheme colors) => profiles.isEmpty
@@ -523,17 +542,121 @@ class FamilyHero extends StatelessWidget {
             ],
           ),
         );
-  Widget _heading(BuildContext context) => Column(
+  Widget _heading(BuildContext context, {String? activeName}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(t.family.yourPeople, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+      Text(
+        activeName ?? t.family.yourPeople,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      ),
       const SizedBox(height: 5),
-      Text(summary),
+      Wrap(
+        spacing: 12,
+        runSpacing: 4,
+        children: [
+          if (activeName != null)
+            Text(t.profiles.active, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+          Text(summary),
+        ],
+      ),
     ],
   );
+
+  Widget _actions(double maxWidth) => Wrap(
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: WorkspaceSettingRow(
+          title: t.family.switchProfile,
+          description: t.family.switchHint,
+          settingId: 'family_switch',
+          child: FocusableButton(
+            focusNode: firstFocus,
+            onPressed: onSwitch,
+            onNavigateDown: onNavigateDown,
+            child: FilledButton.icon(
+              onPressed: onSwitch,
+              icon: const Icon(Icons.switch_account_rounded),
+              label: Text(t.family.switchProfile),
+            ),
+          ),
+        ),
+      ),
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: WorkspaceSettingRow(
+          title: t.family.addPerson,
+          description: t.family.addHint,
+          settingId: 'family_add',
+          child: FocusableButton(
+            onPressed: onAdd,
+            onNavigateDown: onNavigateDown,
+            child: OutlinedButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(t.family.addPerson),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    if (PlatformDetector.isTV()) {
+      final active = profiles.where((profile) => profile.id == activeId).firstOrNull;
+      return SettingsGroup(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final identity = Row(
+                  children: [
+                    if (active != null)
+                      ProfileAvatar(
+                        profile: active,
+                        size: 52,
+                        showLockBadge: false,
+                        avatarUrl: avatarUrlFor?.call(active.id),
+                      )
+                    else
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: colors.primary.withValues(alpha: .12),
+                        child: Icon(Icons.people_outline_rounded, color: colors.primary),
+                      ),
+                    const SizedBox(width: 14),
+                    Expanded(child: _heading(context, activeName: active?.displayName)),
+                  ],
+                );
+                return bounds.maxWidth >= MediaQuery.textScalerOf(context).scale(680)
+                    ? Row(
+                        children: [
+                          Expanded(child: identity),
+                          const SizedBox(width: 16),
+                          Flexible(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: _actions(bounds.maxWidth / 2),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [identity, const SizedBox(height: 12), _actions(bounds.maxWidth)],
+                      );
+              },
+            ),
+          ),
+        ],
+      );
+    }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: MediaQuery.disableAnimationsOf(context)
@@ -565,45 +688,7 @@ class FamilyHero extends StatelessWidget {
                 _heading(context),
               ],
               const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: bounds.maxWidth),
-                    child: WorkspaceSettingRow(
-                      title: t.family.switchProfile,
-                      description: t.family.switchHint,
-                      settingId: 'family_switch',
-                      child: FocusableButton(
-                        focusNode: firstFocus,
-                        onPressed: onSwitch,
-                        child: FilledButton.icon(
-                          onPressed: onSwitch,
-                          icon: const Icon(Icons.switch_account_rounded),
-                          label: Text(t.family.switchProfile),
-                        ),
-                      ),
-                    ),
-                  ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: bounds.maxWidth),
-                    child: WorkspaceSettingRow(
-                      title: t.family.addPerson,
-                      description: t.family.addHint,
-                      settingId: 'family_add',
-                      child: FocusableButton(
-                        onPressed: onAdd,
-                        child: OutlinedButton.icon(
-                          onPressed: onAdd,
-                          icon: const Icon(Icons.person_add_alt_1_rounded),
-                          label: Text(t.family.addPerson),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              _actions(bounds.maxWidth),
             ],
           ),
         ),
@@ -620,11 +705,13 @@ class FamilyProfileTile extends StatelessWidget {
     required this.onTap,
     this.avatarUrl,
     this.todayMs,
+    this.focusNode,
   });
   final Profile profile;
   final bool active;
   final VoidCallback? onTap;
   final String? avatarUrl;
+  final FocusNode? focusNode;
 
   /// Watch time recorded today for this person; null (no time yet) hides the
   /// trailing chip.
@@ -635,6 +722,7 @@ class FamilyProfileTile extends StatelessWidget {
     final child = service.isKids(profile.id);
     return FocusableListTile(
       key: ValueKey('family_profile_${profile.id}'),
+      focusNode: focusNode,
       leading: ProfileAvatar(profile: profile, size: 44, showLockBadge: false, avatarUrl: avatarUrl),
       title: Text(profile.displayName, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(

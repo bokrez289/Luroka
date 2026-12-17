@@ -7,7 +7,9 @@ import '../providers/catalog_sources_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../services/catalog/community_ratings.dart';
 import '../utils/formatters.dart';
+import '../utils/platform_detector.dart';
 import 'media_rating_badge.dart';
+import 'tv_poster_title.dart';
 
 class LibraryFocusedInfo extends SliverPersistentHeaderDelegate {
   LibraryFocusedInfo(this.selection, this.fallback);
@@ -102,18 +104,22 @@ class _FocusedMediaInfoState extends State<FocusedMediaInfo> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    final title = Text(
+      item.displayTitle,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
     return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          item.displayTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
+        if (PlatformDetector.isTV())
+          ScrollingTitle(key: ValueKey(item.globalKey), title: title, repeat: true)
+        else
+          title,
         Row(
           children: [
             Text(

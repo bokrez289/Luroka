@@ -27,14 +27,16 @@ Color libraryCoverColor(String key) {
 /// Server covers take precedence; failed/missing covers use a stable collage,
 /// and empty libraries still get an intentional, local piece of category art.
 class LibraryCoverArtwork extends StatelessWidget {
-  const LibraryCoverArtwork({super.key, required this.library, required this.client, this.covers});
+  const LibraryCoverArtwork({super.key, required this.library, required this.client, this.covers, this.cinematic = false});
   final MediaLibrary library;
   final MediaServerClient? client;
   final LibraryCoverService? covers;
+  final bool cinematic;
 
   @override
   Widget build(BuildContext context) {
-    Widget generated() => _GeneratedLibraryCover(library: library, client: client, covers: covers);
+    Widget generated() => _GeneratedLibraryCover(library: library, client: client, covers: covers, cinematic: cinematic);
+    if (cinematic) return generated();
     if (library.imagePath?.isNotEmpty != true || client == null) return generated();
     return OptimizedMediaImage(
       client: client,
@@ -48,10 +50,11 @@ class LibraryCoverArtwork extends StatelessWidget {
 }
 
 class _GeneratedLibraryCover extends StatefulWidget {
-  const _GeneratedLibraryCover({required this.library, required this.client, this.covers});
+  const _GeneratedLibraryCover({required this.library, required this.client, this.covers, required this.cinematic});
   final MediaLibrary library;
   final MediaServerClient? client;
   final LibraryCoverService? covers;
+  final bool cinematic;
   @override
   State<_GeneratedLibraryCover> createState() => _GeneratedLibraryCoverState();
 }
@@ -123,6 +126,7 @@ class _GeneratedLibraryCoverState extends State<_GeneratedLibraryCover> {
     future: _recipe,
     builder: (context, snapshot) {
       final images = snapshot.data?.images ?? const <LibraryCoverImage>[];
+      if (widget.cinematic) return _cinemaPosters(images);
       return _CoverBackdrop(
         library: widget.library,
         child: images.isEmpty
@@ -189,6 +193,70 @@ class _GeneratedLibraryCoverState extends State<_GeneratedLibraryCover> {
       );
     },
   );
+
+  Widget _cinemaPosters(List<LibraryCoverImage> images) {
+    final posters = images.where((image) => image.poster).take(3).toList();
+    final display = posters.isEmpty ? images.take(3).toList() : posters;
+    final accent = libraryCoverColor(widget.library.globalKey);
+    final fallback = widget.library.imagePath;
+    final noMotion = MediaQuery.disableAnimationsOf(context);
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          final height = math.min(bounds.maxHeight * .92, bounds.maxWidth * .43);
+          final count = display.isEmpty && fallback != null && widget.client != null ? 1 : 3;
+          return Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [
+                for (var index = 0; index < count; index++)
+                  Builder(
+                    builder: (context) {
+                      final position = count == 1 ? 0 : const [1, 0, 2][index];
+                      final cardHeight = height * (position == 0 ? 1 : .79);
+                      final path = display.isNotEmpty
+                          ? (position < display.length ? display[position].path : null)
+                          : count == 1 ? fallback : null;
+                      final placeholder = ColoredBox(
+                        color: Color.alphaBlend(accent.withValues(alpha: .18 + .09 * position), const Color(0xff172236)),
+                        child: Icon(
+                          ContentTypeHelper.getLibraryIcon(widget.library.kind.id),
+                          color: accent.withValues(alpha: .7),
+                          size: math.min(37, cardHeight * .36),
+                        ),
+                      );
+                      return SizedBox(
+                        width: cardHeight * 2 / 3,
+                        height: cardHeight,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(7),
+                          child: path == null
+                              ? placeholder
+                              : OptimizedMediaImage(
+                                  key: ValueKey((widget.library.globalKey, path)),
+                                  client: widget.client,
+                                  imagePath: path,
+                                  imageType: count == 1 ? ImageType.art : ImageType.poster,
+                                  fit: BoxFit.cover,
+                                  fadeInDuration: noMotion ? Duration.zero : const Duration(milliseconds: 180),
+                                  placeholder: (_, _) => placeholder,
+                                  errorWidget: (_, _, _) {
+                                    if (count != 1) _artworkFailed();
+                                    return placeholder;
+                                  },
+                                ),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _CoverBackdrop extends StatelessWidget {

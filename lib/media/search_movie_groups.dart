@@ -11,16 +11,40 @@ List<SearchHit> groupSearchMovies(List<SearchHit> hits, Iterable<MediaItem> cand
       !item.isCatalogItem && (item.kind == MediaKind.movie || item.kind == MediaKind.show);
   final groups = MovieCopyGroups([
     ...candidates.where(groupable),
+    for (final hit in hits.whereType<MediaSearchHit>()) ...hit.libraryCopies.where(groupable),
     ...hits.whereType<MediaSearchHit>().map((hit) => hit.item).where(groupable),
   ]);
   final seen = <String>{};
-  return [
-    for (final hit in hits)
-      if (hit is! MediaSearchHit || !groupable(hit.item))
-        hit
-      else if (seen.add(groups.copiesFor(hit.item).first.globalKey))
+  final visible = <SearchHit>[];
+  for (final hit in hits) {
+    if (hit is! MediaSearchHit || !groupable(hit.item)) {
+      visible.add(hit);
+      continue;
+    }
+    final copies = groups.copiesFor(hit.item);
+    if (seen.add(copies.first.globalKey)) {
+      visible.add(
         MediaSearchHit(
-          hit.item.copyWith(raw: {...?hit.item.raw, 'lurokaCopyCount': groups.copiesFor(hit.item).length}),
+          hit.item.copyWith(raw: {...?hit.item.raw, 'lurokaCopyCount': searchLibraryChoices(copies).length}),
+          libraryCopies: hit.item.kind == MediaKind.show ? copies : const [],
         ),
+      );
+    }
+  }
+  return visible;
+}
+
+/// Offer a library once for a grouped show, while retaining every
+/// underlying item for watched counts. Unknown libraries must stay separate.
+List<MediaItem> searchLibraryChoices(List<MediaItem> copies, {MediaItem? preferred}) {
+  final seen = <(String?, String?)>{};
+  return [
+    for (final item in copies)
+      if (seen.add(switch (item.kind == MediaKind.show ? item.libraryGlobalKey : null) {
+        final library? => (library, null),
+        null => (null, item.globalKey),
+      }))
+        if (preferred != null && item.kind == MediaKind.show && item.libraryGlobalKey != null &&
+            item.libraryGlobalKey == preferred.libraryGlobalKey) preferred else item,
   ];
 }

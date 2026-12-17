@@ -39,6 +39,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsHu $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsHu(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$hu tonight = _Translations$tonight$hu._(_root);
 	@override late final _Translations$mobileLibrary$hu mobileLibrary = _Translations$mobileLibrary$hu._(_root);
 	@override late final _Translations$profileStartup$hu profileStartup = _Translations$profileStartup$hu._(_root);
 	@override late final _Translations$subtitleUpload$hu subtitleUpload = _Translations$subtitleUpload$hu._(_root);
@@ -136,6 +137,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$hu matchScreen = _Translations$matchScreen$hu._(_root);
 	@override late final _Translations$serverTasks$hu serverTasks = _Translations$serverTasks$hu._(_root);
 	@override late final _Translations$trakt$hu trakt = _Translations$trakt$hu._(_root);
+	@override late final _Translations$mdblistShelves$hu mdblistShelves = _Translations$mdblistShelves$hu._(_root);
 	@override late final _Translations$seerr$hu seerr = _Translations$seerr$hu._(_root);
 	@override late final _Translations$services$hu services = _Translations$services$hu._(_root);
 	@override late final _Translations$offlineRecovery$hu offlineRecovery = _Translations$offlineRecovery$hu._(_root);
@@ -148,6 +150,40 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$hu tvEdgeMenu = _Translations$tvEdgeMenu$hu._(_root);
 	@override late final _Translations$showDetailLayout$hu showDetailLayout = _Translations$showDetailLayout$hu._(_root);
 	@override late final _Translations$iconStyles$hu iconStyles = _Translations$iconStyles$hu._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$hu extends Translations$tonight$en {
+	_Translations$tonight$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Mit nézzünk ma este?';
+	@override String get shortcut => 'Legfeljebb három még nem látott film a könyvtáraidból.';
+	@override String get length => 'Rendelkezésre álló idő';
+	@override String get anyLength => 'Bármilyen hosszú';
+	@override String minutes({required Object value}) => '${value} perc';
+	@override String upTo({required Object value}) => 'Legfeljebb ${value}';
+	@override String get genres => 'Műfajok';
+	@override String get anyGenre => 'Bármely műfaj';
+	@override String get matchAnyGenre => 'Elég, ha a film az egyik kiválasztott műfajba tartozik.';
+	@override String get noGenres => 'A kiválasztott könyvtárakban nincsenek műfajok megadva.';
+	@override String get genreFailed => 'Nem sikerült betölteni a műfajokat. Zárd be a menüt, és próbáld újra.';
+	@override String get animation => 'Animáció';
+	@override String get includeAnimation => 'Animációkkal együtt';
+	@override String get noAnimation => 'Animáció nélkül';
+	@override String get animationOnly => 'Csak animáció';
+	@override String get shortlist => 'Ma esti válogatás';
+	@override String get more => 'Még három mutatása';
+	@override String get newSample => 'Keress tovább';
+	@override String get noMore => 'Nincs több találat';
+	@override String get noMatches => 'Nincs megfelelő, még nem látott film. Válassz más műfajt vagy több időt.';
+	@override String get noSampleMatches => 'Ebben a mintában nincs találat. Módosítsd a szűrőket, vagy keress tovább.';
+	@override String get unavailable => 'Ezek az ajánlatok már nem érhetők el ezen a profilon.';
+	@override String timeToSpare({required Object duration}) => 'Marad még ${duration}';
+	@override String get details => 'Részletek';
+	@override String get swap => 'Film cseréje';
 }
 
 // Path: mobileLibrary
@@ -189,8 +225,22 @@ class _Translations$subtitleUpload$hu extends Translations$subtitleUpload$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'SRT küldése telefonról (QR)';
+	@override String get deviceHint => 'Emby használatakor a feliratok csak ezen az eszközön lesznek mentve.';
+	@override String get deviceSaved => 'A felirat mentve ezen az eszközön. Nyisd meg újra a videót, és válaszd ki a Feliratok menüben.';
+	@override String get phoneFile => 'Válassz egy legfeljebb 5 MB-os SRT-fájlt.';
+	@override String get phoneReceived => 'A tévé megkapta a fájlt. Az eredményt a tévén láthatod.';
+	@override String get phoneFailed => 'A küldés sikertelen. Ellenőrizd a fájlt, a Wi-Fi-kapcsolatot és a tévén látható QR-kódot.';
 	@override String get chooseFile => 'Feliratfájl feltöltése';
-	@override String get hint => 'Válassza ki a fenti nyelvet, majd töltsön fel egy SRT, ASS, SSA vagy VTT fájlt erre a szerverre.';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => 'Erről az eszközről: SRT, ASS, SSA vagy VTT, legfeljebb 5 MB.';
 	@override String get success => 'Felirat feltöltve a szerverre. Akkor jelenik meg, amikor a szerver frissíti az elemet.';
 	@override String get failed => 'Nem sikerült feltölteni a feliratot. Ellenőrizze a fájl- és szerverengedélyeket.';
 }
@@ -585,10 +635,10 @@ class _Translations$kidsShelf$hu extends Translations$kidsShelf$en {
 	@override String get quietScenery => 'Nyugodt éjszakai táj';
 	@override String get movieShelf => 'Filmidő';
 	@override String get showShelf => 'Találja meg a következő műsorát';
-	@override String get aurora => 'Aurora – mély kékeszöld és lime';
-	@override String get marquee => 'Marquee — bársony és arany';
-	@override String get electric => 'Elektromos - indigó és jég';
-	@override String get midnight => 'Éjfél – acél és borostyán';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => 'Marquee';
+	@override String get electric => 'Elektromos';
+	@override String get midnight => 'Éjfél';
 	@override String get yourShelf => 'A filmes polcod';
 	@override String get all => 'Mindent';
 	@override String get pickSomething => 'mit akarsz nézni?';
@@ -620,6 +670,11 @@ class _Translations$tvSettingsV2$hu extends Translations$tvSettingsV2$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => 'Lejátszás és megjelenés';
+	@override String get accountsSystem => 'Fiókok és rendszer';
+	@override String get audioHint => 'Elsődleges hangnyelv, hangkimenet és hangerő';
+	@override String get backupHint => 'Titkosított biztonsági mentés készítése vagy visszaállítása';
+	@override String get downloadsHint => 'Tárhely és letöltési beállítások';
 	@override String get moreThemes => 'További témák és egyedi színek';
 	@override String get moreThemesHint => 'Nyissa meg az összes elérhető előre beállított beállítást és egyéni témabeállítást.';
 	@override String get previewLive => 'Élő előnézet';
@@ -641,6 +696,7 @@ class _Translations$tvSettingsV2$hu extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'Téma előnézete';
 	@override String get libraryPreview => 'Könyvtár előnézete';
 	@override String get homePreview => 'Kezdőlap előnézete';
+	@override String get homePreviewStyle => 'A kezdőlapi előnézet stílusa';
 	@override String get subtitlePreview => 'Felirat előnézet';
 	@override String get subtitleSample => 'A felirataid így fognak kinézni.';
 	@override String get previewPlaceholder => 'Az Ön alkotása itt jelenik meg';
@@ -806,6 +862,23 @@ class _Translations$kids$hu extends Translations$kids$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'Szerver és fiók';
+	@override String get serverAccountHint => 'Válaszd ki, honnan érje el ez a profil a filmeket és sorozatokat.';
+	@override String get useCurrentAccount => 'A jelenlegi fiókom használata';
+	@override String get currentAccountHint => 'A megtekintési állapot közös lehet a profiloddal.';
+	@override String get differentAccountHint => 'A következő lépésben jelentkezz be, vagy válassz egy mentett kapcsolatot.';
+	@override String get continueToConnection => 'Tovább a csatlakozáshoz';
+	@override String get createProfile => 'Profil létrehozása';
+	@override String get manageConnections => 'Kapcsolatok kezelése';
+	@override String get approvedOnly => 'Csak jóváhagyott címek';
+	@override String get approvedOnlyHint => 'Nyiss meg egy filmet vagy sorozatot, majd válaszd a Továbbiak → Jóváhagyás gyerekeknek lehetőséget. Az életkori és könyvtári szabályok továbbra is érvényesek. Az új listaelemek nem kapnak automatikus jóváhagyást.';
+	@override String get approvedTitles => 'Jóváhagyott címek';
+	@override String get approveForKids => 'Jóváhagyás gyerekeknek';
+	@override String get watchAgain => 'Nézd újra';
+	@override String get myFavorites => 'Kedvenceim';
+	@override String get newEpisodesOfMyShows => 'Sorozataim új epizódjai';
+	@override String get parentList => 'Szülő által választott MDBList';
+	@override String get parentListHint => 'Válassz listát a gyerekek kezdőlapjára. Csak az ebben a profilban engedélyezett címek jelenhetnek meg.';
 	@override String get allLibrariesHint => 'Az új film- és sorozatkönyvtárak is bekerülnek. Kapcsold ki ezt a beállítást, ha konkrét könyvtárakat szeretnél választani.';
 	@override String get appearanceSection => 'Megjelenés';
 	@override String get disableParentPin => 'Szülői PIN kikapcsolása';
@@ -934,6 +1007,9 @@ class _Translations$lurokaDiscovery$hu extends Translations$lurokaDiscovery$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'A Felfedezés fiók nélkül is működik. A heti trendekhez csatlakoztasd a TMDb-t.';
+	@override String get enterKeyManually => 'Kulcs megadása kézzel';
+	@override String get keyHelp => 'Használd a themoviedb.org/settings/api oldalon található API-kulcsot vagy olvasási hozzáférési tokent. Az adat ezen az eszközön lesz tárolva.';
 	@override String get title => 'Felfedezés';
 	@override String get chooseLibraryHint => 'Válasszon könyvtárat a felfedezéshez';
 	@override String get chooseCopyHint => 'Több könyvtárban is elérhető. Válassza ki a kívánt példányt.';
@@ -1069,6 +1145,15 @@ class _Translations$auth$hu extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'A telefon HTTP-t választott. A hálózaton mások olvashatják a TV hozzáférési tokenjét és a médiaforgalmat. Csak megbízható hálózatot használj. A HTTPS használata ajánlott.';
 	@override String get pairingUseHttp => 'HTTP használata';
 	@override String get pairingTvTitle => 'Jellyfin vagy Emby csatlakoztatása telefonnal';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => 'Olvasd be a telefonnal. A meghívó öt perc múlva lejár.';
 	@override String get pairingWaitForPhone => 'Várakozás a telefon csatlakozására…';
 	@override String get pairingComparePhone => 'Hasonlítsd össze ezt a kódot a telefonodon láthatóval:';
@@ -1284,8 +1369,8 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get minutesShort => 'p';
 	@override String durationHint({required Object min, required Object max}) => 'Add meg az időtartamot (${min}-${max})';
 	@override String get systemTheme => 'Rendszer';
-	@override String get lightTheme => 'Világos';
-	@override String get darkTheme => 'Sötét';
+	@override String get lightTheme => 'Dér';
+	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Könyvtársűrűség';
 	@override String get displayScale => 'Kijelző méretezése';
@@ -1362,6 +1447,9 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get rewindOnResume => 'Visszatekerés folytatáskor';
 	@override String secondsUnit({required Object seconds}) => '${seconds} másodperc';
 	@override String get defaultSleepTimer => 'Alapértelmezett elalvási időzítő';
+	@override String get automaticPauseScreen => 'Automatikus szünetképernyő';
+	@override String get pauseAdaptive => 'Adaptív';
+	@override String get pauseMinimal => 'Minimális';
 	@override String get cinematicPauseScreen => 'Mozis szünetképernyő';
 	@override String get cinematicPauseScreenDescription => 'A cím adatainak megjelenítése szünet után a tévén';
 	@override String minutesUnit({required Object minutes}) => '${minutes} perc';
@@ -1757,6 +1845,8 @@ class _Translations$studios$hu extends Translations$studios$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => '${name} felfedezése';
+	@override String get browseStudio => 'Stúdió böngészése';
 	@override String get checkingCopies => 'Más könyvtárak ellenőrzése… Bármikor válasszon egy ismert példányt.';
 	@override String get incompleteCopies => 'Egyes könyvtárakat nem lehetett ellenőrizni. Válasszon egy ismert másolatot, vagy törölje, és próbálkozzon újra.';
 	@override String get partialFavorites => 'Néhány kedvencet nem sikerült betölteni. Az újrapróbálkozáshoz válassza a Frissítés lehetőséget.';
@@ -1854,30 +1944,32 @@ class _Translations$lurokaThemes$hu extends Translations$lurokaThemes$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => 'Patina · mély türkiz és réz';
-	@override String get afterimage => 'Utókép · indigó és neonrózsaszín';
-	@override String get letterpress => 'Magasnyomás · papír és bordó tinta';
+	@override String get patina => 'Patina';
+	@override String get afterimage => 'Utókép';
+	@override String get letterpress => 'Magasnyomás';
 	@override String get title => 'Luroka mozi paletták';
-	@override String get coral => 'Korall · éjkék és naplemente';
-	@override String get ocean => 'Óceán · mélykék és jég';
-	@override String get jade => 'Jade · örökzöld és menta';
-	@override String get amethyst => 'Ametiszt · éjféli ibolya';
-	@override String get darkThemes => 'Sötét mozi témák';
-	@override String get lightThemes => 'Könnyű mozi témák';
+	@override String get coral => 'Korall';
+	@override String get ocean => 'Óceán';
+	@override String get jade => 'Jade';
+	@override String get amethyst => 'Ametiszt';
+	@override String get silverScreen => 'Ezüstvászon';
+	@override String get blackCherry => 'Fekete cseresznye';
+	@override String get darkThemes => 'Sötétedés után';
+	@override String get lightThemes => 'Nappali fény';
 	@override String get moreThemes => 'További témák';
 	@override String get moreThemesDescription => 'Böngésszen további paletták és egyedi színek között';
-	@override String get obsidian => 'Obszidián · tiszta fekete és pezsgő';
-	@override String get nocturne => 'Nocturne · faszén és pezsgő';
-	@override String get burgundy => 'Burgundia · bársonyos bor és rózsa';
-	@override String get slate => 'Pala · grafit és sziklák';
-	@override String get espresso => 'Espresso · kakaó és karamell';
-	@override String get pearl => 'Gyöngy · porcelán és zafír';
-	@override String get linen => 'Vászon · meleg elefántcsont és terrakotta';
-	@override String get sunrise => 'Napkelte · őszibarack és korall';
-	@override String get coastal => 'Tengerparti · köd és óceán kékeszöld';
-	@override String get latte => 'Latte · tejszín és karamell';
-	@override String get sage => 'Zsálya · lágy zöld és eukaliptusz';
-	@override String get lavender => 'Levendula · lila és mély ibolya';
+	@override String get obsidian => 'Obszidián';
+	@override String get nocturne => 'Nocturne';
+	@override String get burgundy => 'Burgundia';
+	@override String get slate => 'Pala';
+	@override String get espresso => 'Espresso';
+	@override String get pearl => 'Gyöngy';
+	@override String get linen => 'Vászon';
+	@override String get sunrise => 'Napkelte';
+	@override String get coastal => 'Tengerparti';
+	@override String get latte => 'Latte';
+	@override String get sage => 'Zsálya';
+	@override String get lavender => 'Levendula';
 }
 
 // Path: customPerformance
@@ -1915,12 +2007,21 @@ class _Translations$homeLayout$hu extends Translations$homeLayout$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => 'A sorozatot később a kezdőlap testreszabásánál állíthatod vissza.';
+	@override String get hideUpcoming => 'Elrejtés a közelgő epizódok közül';
+	@override String get hiddenUpcoming => 'A közelgő epizódok közül elrejtett sorozatok';
+	@override String get noHiddenUpcoming => 'Nincsenek elrejtett sorozatok';
 	@override String get manageStudios => 'Válasszon és rendeljen stúdiókat';
 	@override String get manageStudiosDescription => 'Válassza ki, hogy mely stúdiók jelenjenek meg ehhez a profilhoz, és rendezze a sorrendjüket.';
 	@override String get studioUnavailable => 'Csak a kiválasztott könyvtárakban található stúdiók jelennek meg a Kezdőlapon.';
 	@override String get showAllStudios => 'Az összes stúdió megjelenítése';
 	@override String get hideAllStudios => 'Az összes stúdió elrejtése';
 	@override String get reorderStudio => 'Stúdiórend módosítása';
+	@override String get tvSpotlightStyle => 'Kiemelés stílusa';
+	@override String get immersiveCinema => 'Moziélmény';
+	@override String get livingSpotlight => 'Élő kiemelés';
+	@override String get landscapeCards => 'Fekvő';
+	@override String get posterCards => 'Poszterek';
 	@override String get episodeThumbnails => 'Epizódképek a Megtekintés folytatásában';
 	@override String get episodeThumbnailsDescription => 'Epizódképek megjelenítése sorozatok vagy évadok poszterei helyett a Megtekintés folytatásában és a Következőben.';
 	@override String get spotlightSource => 'Kiemelt tartalom forrása';
@@ -1946,6 +2047,7 @@ class _Translations$homeLayout$hu extends Translations$homeLayout$en {
 	@override String get showRow => 'Sor megjelenítése';
 	@override String get hideRow => 'Sor elrejtése';
 	@override String get moveUp => 'Lépj felfelé';
+	@override String get moveToTop => 'Áthelyezés a legelejére';
 	@override String get moveDown => 'Mozgás lefelé';
 	@override String get pinnedCollections => 'Rögzített gyűjtemények';
 	@override String get pinInstructions => 'Nyissa meg egy gyűjtemény menüjét, és válassza a Pin to Kezdőlap lehetőséget. Válassza ki itt a rögzített gyűjteményt a parancsikon eltávolításához.';
@@ -2399,6 +2501,8 @@ class _Translations$videoControls$hu extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => 'Minőség';
 	@override String get qualityOriginal => 'Eredeti';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbit/s';
+	@override String get subtitleOptions => 'Feliratbeállítások';
 	@override String get transcodeUnavailableFallback => 'A transzkódolás nem érhető el — eredeti minőség lejátszása';
 	@override String get subtitleUnavailableFallback => 'A kiválasztott feliratot nem sikerült betölteni — folytatás felirat nélkül';
 	@override String get pipButton => 'Kép a képben mód';
@@ -2850,6 +2954,12 @@ class _Translations$libraries$hu extends Translations$libraries$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'TV-s könyvtárválasztó';
+	@override String get tvQuickMenu => 'Gyorsmenü';
+	@override String get tvCinemaShelf => 'Mozipolc';
+	@override String get tvPosterGallery => 'Posztergaléria';
+	@override String get tvOpenLibrary => 'Könyvtár megnyitása';
+	@override String tvLibraryPosition({required Object index, required Object total}) => '${index} / ${total}';
 	@override String get title => 'Könyvtárak';
 	@override String get fallbackTitle => 'Könyvtár';
 	@override String get scanLibraryFiles => 'Könyvtárfájlok beolvasása';
@@ -3278,6 +3388,8 @@ class _Translations$music$hu extends Translations$music$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'Klasszikus';
+	@override String get vinylView => 'Bakelit';
 	@override String get goToAlbum => 'Ugrás az albumhoz';
 	@override String get goToArtist => 'Ugrás az előadóhoz';
 	@override String get instantMix => 'Azonnali keverés';
@@ -3843,6 +3955,30 @@ class _Translations$trakt$hu extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Ha egy elemet megtekintettként jelölsz meg a Lurokaben, a Trakt is megtekintettként jelöli.';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$hu extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'Beillesztés telefonról';
+	@override String get pasteOnPhone => 'Illeszd be az MDBList-hivatkozást a telefonod távirányítójába.';
+	@override String get connectFromPhone => 'Nyisd meg a távirányítót a telefonodon, és válaszd ki ezt a tévét. Használd ugyanazt a Wi-Fi-hálózatot.';
+	@override String get scanFromPhone => 'Nyisd meg a távirányítót a telefonodon, és olvasd be ezt a kódot. Használd ugyanazt a Wi-Fi-hálózatot.';
+	@override String get scanTvCode => 'Tévékód beolvasása';
+	@override String get invalidTvCode => 'Ez nem távirányítókód. Olvasd be a tévén látható kódot.';
+	@override String get cameraUnavailable => 'A kamera nem érhető el. Engedélyezd a hozzáférést a telefon beállításaiban.';
+	@override String get title => 'MDBList-sorok';
+	@override String get addLink => 'MDBList-link hozzáadása';
+	@override String get invalidLink => 'Adj meg egy mdblist.com-os listahivatkozást.';
+	@override String get loadFailed => 'Nem sikerült betölteni a listát az MDBListből.';
+	@override String get imdb => 'IMDb-lista használata';
+	@override String get imdbHelp => 'A privát IMDb-listádat exportáld CSV-ként, és importáld az MDBList beállításaiban a külső szolgáltatásokból történő importálásnál. Rendszeres frissítéshez adj hozzá egy nyilvános IMDb-listát a Saját listák → Külső listák alatt. Ezután frissítsd ezt az oldalt.';
+	@override String get importCsv => 'CSV-importálási útmutató';
+	@override String get external => 'Külső listák';
+}
+
 // Path: seerr
 class _Translations$seerr$hu extends Translations$seerr$en {
 	_Translations$seerr$hu._(TranslationsHu root) : this._root = root, super.internal(root);
@@ -3850,6 +3986,41 @@ class _Translations$seerr$hu extends Translations$seerr$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => 'Saját kérésed';
+	@override String get statusApproved => 'Jóváhagyva';
+	@override String get editSeasons => 'Évadok szerkesztése';
+	@override String get cancelRequest => 'Igénylés lemondása';
+	@override String get cancelRequestConfirm => 'Lemondod ezt az igénylést a Seerrben?';
+	@override String get retryRequest => 'Igénylés újrapróbálása';
+	@override String get openInSeerr => 'Megnyitás a Seerrben';
+	@override String get copySeerrLink => 'Hivatkozás másolása';
+	@override String get checkLibrariesAgain => 'Könyvtáraim újbóli ellenőrzése';
+	@override String get cantReachSeerr => 'A Seerr nem érhető el';
+	@override String get requestDeclined => 'Elutasítva';
+	@override String get requestFailedStatus => 'Az igénylés sikertelen';
+	@override String get requestChanged => 'Az igénylés megváltozott a Seerrben. Ellenőrizd az állapotát, majd próbáld újra.';
+	@override String get requestChangeFailed => 'Az igénylés nem frissíthető';
+	@override String get myRequests => 'Igényléseim';
+	@override String get readyToWatch => 'Megnézhető';
+	@override String newReadyRequests({required Object count}) => '${count} új';
+	@override String get clearReady => 'Megtekinthető lista ürítése';
+	@override String get showCleared => 'Eltávolítottak megjelenítése';
+	@override String get restoreCleared => 'Eltávolítottak visszaállítása';
+	@override String get showArchived => 'Archiváltak megjelenítése';
+	@override String get archiveRequest => 'Archiválás';
+	@override String get archiveCompleted => 'Lezárt kérések archiválása';
+	@override String get archiveCompletedConfirm => 'Archiválod a megtekinthető, elutasított és sikertelen kéréseket? Bármikor visszaállíthatod őket.';
+	@override String get restoreRequest => 'Visszaállítás';
+	@override String get awaitingApproval => 'Jóváhagyásra vár';
+	@override String get needsAttention => 'Figyelmet igényel';
+	@override String get availableInSeerr => 'Elérhető a Seerrben';
+	@override String get notInYourLibraries => 'Elérhető a Seerrben · A könyvtáraidban nem található';
+	@override String get requestHistoryFailed => 'Nem sikerült betölteni az igényléseidet';
+	@override String get noMyRequests => 'Nincs megjeleníthető igénylés';
+	@override String get readyNotifications => 'Értesítések az elérhető címekről';
+	@override String get readyNotificationsDenied => 'Engedélyezd a Luroka értesítéseit a telefonod beállításaiban.';
+	@override String get watchNow => 'Megnézem';
+	@override String requestIsReady({required Object title}) => 'Az igénylésed elkészült: ${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Seerr csatlakoztatása';
 	@override String get serverUrl => 'Szerver URL-címe';
@@ -3867,6 +4038,18 @@ class _Translations$seerr$hu extends Translations$seerr$en {
 	@override String get request4k => 'Igénylés 4K-ban';
 	@override String get seasons => 'Évadok';
 	@override String get allSeasons => 'Minden évad';
+	@override String get chooseEpisodes => 'Epizódok kiválasztása';
+	@override String get nextEpisode => 'Következő hiányzó epizód';
+	@override String get nextFiveEpisodes => 'Következő 5 hiányzó epizód';
+	@override String episodeSelectionCount({required Object episodes}) => 'Kiválasztva: ${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => 'Kiválasztva: kb. ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'A kérés több mint ${limit} epizódot tartalmaz. Folytathatod, vagy kiválaszthatsz kevesebbet.';
+	@override String episodesSelected({required Object episodes}) => 'Kiválasztott epizódok: ${episodes}';
+	@override String get requestEpisodes => 'Epizódok kérése';
+	@override String get episodeListFailed => 'Nem sikerült betölteni az évad epizódjait.';
+	@override String get episodeRequestsUnavailable => 'Ez a kiszolgáló nem engedélyezi az egyes epizódok kérését.';
+	@override String get episodeTitleNotMatched => 'A sorozatnak nincs TMDB-azonosítója. Próbáld megkeresni a Seerrben.';
+	@override String seasonEpisode({required Object season, required Object episode}) => '${season}. évad, ${episode}. epizód';
 	@override String get advancedOptions => 'Haladó';
 	@override String get destinationServer => 'Célszerver';
 	@override String get qualityProfile => 'Minőségi profil';
@@ -3882,6 +4065,15 @@ class _Translations$seerr$hu extends Translations$seerr$en {
 	@override String get nothingToRequest => 'Minden elem már elérhető vagy igényelve van.';
 	@override String get statusAvailable => 'Elérhető';
 	@override String get statusPartiallyAvailable => 'Részben elérhető';
+	@override String get notifyMe => 'Értesítést kérek, ha elérhető';
+	@override String get notificationsOn => 'Értesítések bekapcsolva';
+	@override String get alreadyRequested => 'Már igényelték';
+	@override String get monitoring => 'Figyeljük ezt a címet. A Luroka értesít, amikor megjelenik a könyvtáradban.';
+	@override String get watchingAvailability => 'Elérhetőség figyelése';
+	@override String get stopWatching => 'Értesítések kikapcsolása';
+	@override String get requestMissing => 'Hiányzó évadok igénylése';
+	@override String get requestAgain => 'Újbóli igénylés';
+	@override String get watchFailed => 'Nem sikerült frissíteni az értesítéseket.';
 	@override String get statusRequested => 'Igényelve';
 	@override String get statusProcessing => 'Feldolgozás alatt';
 	@override String get statusBlocklisted => 'Tiltólistán';
@@ -3992,6 +4184,7 @@ class _Translations$profileSetupGuide$hu extends Translations$profileSetupGuide$
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => 'Alapbeállítások használata';
 	@override String get tabletSpotlightStyle => 'Kiemelés stílusa táblagépen';
 	@override String get spotlightClassic => 'Klasszikus';
 	@override String get spotlightMarquee => 'Marquee';
@@ -5105,6 +5298,31 @@ class _Translations$services$libraryFilter$hu extends Translations$services$libr
 extension on TranslationsHu {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'Mit nézzünk ma este?',
+			'tonight.shortcut' => 'Legfeljebb három még nem látott film a könyvtáraidból.',
+			'tonight.length' => 'Rendelkezésre álló idő',
+			'tonight.anyLength' => 'Bármilyen hosszú',
+			'tonight.minutes' => ({required Object value}) => '${value} perc',
+			'tonight.upTo' => ({required Object value}) => 'Legfeljebb ${value}',
+			'tonight.genres' => 'Műfajok',
+			'tonight.anyGenre' => 'Bármely műfaj',
+			'tonight.matchAnyGenre' => 'Elég, ha a film az egyik kiválasztott műfajba tartozik.',
+			'tonight.noGenres' => 'A kiválasztott könyvtárakban nincsenek műfajok megadva.',
+			'tonight.genreFailed' => 'Nem sikerült betölteni a műfajokat. Zárd be a menüt, és próbáld újra.',
+			'tonight.animation' => 'Animáció',
+			'tonight.includeAnimation' => 'Animációkkal együtt',
+			'tonight.noAnimation' => 'Animáció nélkül',
+			'tonight.animationOnly' => 'Csak animáció',
+			'tonight.shortlist' => 'Ma esti válogatás',
+			'tonight.more' => 'Még három mutatása',
+			'tonight.newSample' => 'Keress tovább',
+			'tonight.noMore' => 'Nincs több találat',
+			'tonight.noMatches' => 'Nincs megfelelő, még nem látott film. Válassz más műfajt vagy több időt.',
+			'tonight.noSampleMatches' => 'Ebben a mintában nincs találat. Módosítsd a szűrőket, vagy keress tovább.',
+			'tonight.unavailable' => 'Ezek az ajánlatok már nem érhetők el ezen a profilon.',
+			'tonight.timeToSpare' => ({required Object duration}) => 'Marad még ${duration}',
+			'tonight.details' => 'Részletek',
+			'tonight.swap' => 'Film cseréje',
 			'mobileLibrary.pickerSubtitle' => 'Válasszon egy gyűjteményt a felfedezéshez',
 			'mobileLibrary.searchLibraries' => 'Könyvtárak keresése',
 			'mobileLibrary.noLibraries' => 'Nincsenek megfelelő könyvtárak',
@@ -5119,8 +5337,22 @@ extension on TranslationsHu {
 			'profileStartup.allowKidsExitHint' => 'A gyermek szülői PIN nélkül válthat másik profilra. A profil-PIN-ek továbbra is érvényesek.',
 			'profileStartup.chooseKidsConnection' => 'Válasszon másik fiókot vagy szervert',
 			'profileStartup.chooseKidsConnectionHint' => 'Mentés után csatlakoztasson egy külön fiókot, vagy válasszon egy kapcsolatot egy másik profilból.',
+			'subtitleUpload.fromPhone' => 'SRT küldése telefonról (QR)',
+			'subtitleUpload.deviceHint' => 'Emby használatakor a feliratok csak ezen az eszközön lesznek mentve.',
+			'subtitleUpload.deviceSaved' => 'A felirat mentve ezen az eszközön. Nyisd meg újra a videót, és válaszd ki a Feliratok menüben.',
+			'subtitleUpload.phoneFile' => 'Válassz egy legfeljebb 5 MB-os SRT-fájlt.',
+			'subtitleUpload.phoneReceived' => 'A tévé megkapta a fájlt. Az eredményt a tévén láthatod.',
+			'subtitleUpload.phoneFailed' => 'A küldés sikertelen. Ellenőrizd a fájlt, a Wi-Fi-kapcsolatot és a tévén látható QR-kódot.',
 			'subtitleUpload.chooseFile' => 'Feliratfájl feltöltése',
-			'subtitleUpload.hint' => 'Válassza ki a fenti nyelvet, majd töltsön fel egy SRT, ASS, SSA vagy VTT fájlt erre a szerverre.',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => 'Erről az eszközről: SRT, ASS, SSA vagy VTT, legfeljebb 5 MB.',
 			'subtitleUpload.success' => 'Felirat feltöltve a szerverre. Akkor jelenik meg, amikor a szerver frissíti az elemet.',
 			'subtitleUpload.failed' => 'Nem sikerült feltölteni a feliratot. Ellenőrizze a fájl- és szerverengedélyeket.',
 			'personSpotlight.inYourLibraries' => 'a könyvtáraidban',
@@ -5374,10 +5606,10 @@ extension on TranslationsHu {
 			'kidsShelf.quietScenery' => 'Nyugodt éjszakai táj',
 			'kidsShelf.movieShelf' => 'Filmidő',
 			'kidsShelf.showShelf' => 'Találja meg a következő műsorát',
-			'kidsShelf.aurora' => 'Aurora – mély kékeszöld és lime',
-			'kidsShelf.marquee' => 'Marquee — bársony és arany',
-			'kidsShelf.electric' => 'Elektromos - indigó és jég',
-			'kidsShelf.midnight' => 'Éjfél – acél és borostyán',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Marquee',
+			'kidsShelf.electric' => 'Elektromos',
+			'kidsShelf.midnight' => 'Éjfél',
 			'kidsShelf.yourShelf' => 'A filmes polcod',
 			'kidsShelf.all' => 'Mindent',
 			'kidsShelf.pickSomething' => 'mit akarsz nézni?',
@@ -5391,6 +5623,11 @@ extension on TranslationsHu {
 			'kidsHome.everything' => 'Neked',
 			'kidsHome.keepWatching' => 'Nézz tovább',
 			'kidsHome.emptyFilter' => 'Itt még semmi. Próbáld ki Neked, vagy kérd meg a felnőttedet, hogy adjon hozzá valamit, amit szeret.',
+			'tvSettingsV2.watchingAppearance' => 'Lejátszás és megjelenés',
+			'tvSettingsV2.accountsSystem' => 'Fiókok és rendszer',
+			'tvSettingsV2.audioHint' => 'Elsődleges hangnyelv, hangkimenet és hangerő',
+			'tvSettingsV2.backupHint' => 'Titkosított biztonsági mentés készítése vagy visszaállítása',
+			'tvSettingsV2.downloadsHint' => 'Tárhely és letöltési beállítások',
 			'tvSettingsV2.moreThemes' => 'További témák és egyedi színek',
 			'tvSettingsV2.moreThemesHint' => 'Nyissa meg az összes elérhető előre beállított beállítást és egyéni témabeállítást.',
 			'tvSettingsV2.previewLive' => 'Élő előnézet',
@@ -5412,6 +5649,7 @@ extension on TranslationsHu {
 			'tvSettingsV2.themePreview' => 'Téma előnézete',
 			'tvSettingsV2.libraryPreview' => 'Könyvtár előnézete',
 			'tvSettingsV2.homePreview' => 'Kezdőlap előnézete',
+			'tvSettingsV2.homePreviewStyle' => 'A kezdőlapi előnézet stílusa',
 			'tvSettingsV2.subtitlePreview' => 'Felirat előnézet',
 			'tvSettingsV2.subtitleSample' => 'A felirataid így fognak kinézni.',
 			'tvSettingsV2.previewPlaceholder' => 'Az Ön alkotása itt jelenik meg',
@@ -5532,6 +5770,23 @@ extension on TranslationsHu {
 			'detailComposition.mediaInformation' => 'Médiainformációk',
 			'detailComposition.fullFileInformation' => 'Teljes fájlinformáció',
 			'detailComposition.castAndCrew' => 'Szereplők és stáb',
+			'kids.serverAccount' => 'Szerver és fiók',
+			'kids.serverAccountHint' => 'Válaszd ki, honnan érje el ez a profil a filmeket és sorozatokat.',
+			'kids.useCurrentAccount' => 'A jelenlegi fiókom használata',
+			'kids.currentAccountHint' => 'A megtekintési állapot közös lehet a profiloddal.',
+			'kids.differentAccountHint' => 'A következő lépésben jelentkezz be, vagy válassz egy mentett kapcsolatot.',
+			'kids.continueToConnection' => 'Tovább a csatlakozáshoz',
+			'kids.createProfile' => 'Profil létrehozása',
+			'kids.manageConnections' => 'Kapcsolatok kezelése',
+			'kids.approvedOnly' => 'Csak jóváhagyott címek',
+			'kids.approvedOnlyHint' => 'Nyiss meg egy filmet vagy sorozatot, majd válaszd a Továbbiak → Jóváhagyás gyerekeknek lehetőséget. Az életkori és könyvtári szabályok továbbra is érvényesek. Az új listaelemek nem kapnak automatikus jóváhagyást.',
+			'kids.approvedTitles' => 'Jóváhagyott címek',
+			'kids.approveForKids' => 'Jóváhagyás gyerekeknek',
+			'kids.watchAgain' => 'Nézd újra',
+			'kids.myFavorites' => 'Kedvenceim',
+			'kids.newEpisodesOfMyShows' => 'Sorozataim új epizódjai',
+			'kids.parentList' => 'Szülő által választott MDBList',
+			'kids.parentListHint' => 'Válassz listát a gyerekek kezdőlapjára. Csak az ebben a profilban engedélyezett címek jelenhetnek meg.',
 			'kids.allLibrariesHint' => 'Az új film- és sorozatkönyvtárak is bekerülnek. Kapcsold ki ezt a beállítást, ha konkrét könyvtárakat szeretnél választani.',
 			'kids.appearanceSection' => 'Megjelenés',
 			'kids.disableParentPin' => 'Szülői PIN kikapcsolása',
@@ -5555,6 +5810,8 @@ extension on TranslationsHu {
 			'kids.noTimeLimit' => 'Nincs korlátozás',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} perc',
 			'kids.bedtime' => 'Lefekvés',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'A profil használatához ezekben az órákban egy szülő PIN szükséges.',
 			'kids.bedtimeStart' => 'Elkezdődik a lefekvés',
 			'kids.bedtimeEnd' => 'Lefekvés véget ér',
@@ -5617,8 +5874,6 @@ extension on TranslationsHu {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Bagoly',
 			'kids.avatarBear' => 'Medve',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => 'Folytasd a kalandot',
 			'kids.freshStories' => 'Új felfedezésre váró történetek',
 			'kids.yourMovies' => 'Filmes idők kedvencei',
@@ -5653,6 +5908,9 @@ extension on TranslationsHu {
 			'kids.updated' => 'A gyerekek profilja frissítve',
 			'kids.saveFailed' => 'Nem sikerült menteni a szülői felügyeletet. Kérjük, próbálja újra.',
 			'kids.kidsBadge' => 'Gyerekek',
+			'lurokaDiscovery.setupIntro' => 'A Felfedezés fiók nélkül is működik. A heti trendekhez csatlakoztasd a TMDb-t.',
+			'lurokaDiscovery.enterKeyManually' => 'Kulcs megadása kézzel',
+			'lurokaDiscovery.keyHelp' => 'Használd a themoviedb.org/settings/api oldalon található API-kulcsot vagy olvasási hozzáférési tokent. Az adat ezen az eszközön lesz tárolva.',
 			'lurokaDiscovery.title' => 'Felfedezés',
 			'lurokaDiscovery.chooseLibraryHint' => 'Válasszon könyvtárat a felfedezéshez',
 			'lurokaDiscovery.chooseCopyHint' => 'Több könyvtárban is elérhető. Válassza ki a kívánt példányt.',
@@ -5783,6 +6041,15 @@ extension on TranslationsHu {
 			'auth.pairingHttpTvWarning' => 'A telefon HTTP-t választott. A hálózaton mások olvashatják a TV hozzáférési tokenjét és a médiaforgalmat. Csak megbízható hálózatot használj. A HTTPS használata ajánlott.',
 			'auth.pairingUseHttp' => 'HTTP használata',
 			'auth.pairingTvTitle' => 'Jellyfin vagy Emby csatlakoztatása telefonnal',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'Olvasd be a telefonnal. A meghívó öt perc múlva lejár.',
 			'auth.pairingWaitForPhone' => 'Várakozás a telefon csatlakozására…',
 			'auth.pairingComparePhone' => 'Hasonlítsd össze ezt a kódot a telefonodon láthatóval:',
@@ -5963,8 +6230,8 @@ extension on TranslationsHu {
 			'settings.minutesShort' => 'p',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Add meg az időtartamot (${min}-${max})',
 			'settings.systemTheme' => 'Rendszer',
-			'settings.lightTheme' => 'Világos',
-			'settings.darkTheme' => 'Sötét',
+			'settings.lightTheme' => 'Dér',
+			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Könyvtársűrűség',
 			'settings.displayScale' => 'Kijelző méretezése',
@@ -6041,6 +6308,9 @@ extension on TranslationsHu {
 			'settings.rewindOnResume' => 'Visszatekerés folytatáskor',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} másodperc',
 			'settings.defaultSleepTimer' => 'Alapértelmezett elalvási időzítő',
+			'settings.automaticPauseScreen' => 'Automatikus szünetképernyő',
+			'settings.pauseAdaptive' => 'Adaptív',
+			'settings.pauseMinimal' => 'Minimális',
 			'settings.cinematicPauseScreen' => 'Mozis szünetképernyő',
 			'settings.cinematicPauseScreenDescription' => 'A cím adatainak megjelenítése szünet után a tévén',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} perc',
@@ -6054,6 +6324,8 @@ extension on TranslationsHu {
 			'settings.showChapterMarkersOnTimeline' => 'Fejezetjelölők megjelenítése az idősávon',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Az idősáv felosztása a fejezetek határainál',
 			'settings.specialsOrdering' => 'Különkiadások epizódsorrendben',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'A különkiadások helye a sorozat lejátszási sorrendjében',
 			'settings.specialsOrderingServer' => 'Szerver szerinti sorrend',
 			'settings.specialsOrderingAirDate' => 'Adás dátuma szerint közbeszúrva',
@@ -6131,8 +6403,6 @@ extension on TranslationsHu {
 			'settings.introPatternDescription' => 'Reguláris kifejezés az intrójelölők illesztéséhez a fejezetcímekben',
 			'settings.creditsPattern' => 'Stáblistajelölő mintája',
 			'settings.creditsPatternDescription' => 'Reguláris kifejezés a stáblistajelölők illesztéséhez a fejezetcímekben',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => 'Érvénytelen reguláris kifejezés',
 			'settings.regex' => 'Reguláris kifejezés',
 			'settings.downloads' => 'Letöltések',
@@ -6368,6 +6638,8 @@ extension on TranslationsHu {
 			'tvLayout.screenMargins' => 'TV képernyő margók',
 			'tvLayout.screenMarginsDescription' => 'Csökkentse az alkalmazás széleit, ha a tévé levágja a kép egy részét',
 			'tvLayout.screenMarginsDefault' => '0% (alapértelmezett)',
+			'studios.exploreStudio' => ({required Object name}) => '${name} felfedezése',
+			'studios.browseStudio' => 'Stúdió böngészése',
 			'studios.checkingCopies' => 'Más könyvtárak ellenőrzése… Bármikor válasszon egy ismert példányt.',
 			'studios.incompleteCopies' => 'Egyes könyvtárakat nem lehetett ellenőrizni. Válasszon egy ismert másolatot, vagy törölje, és próbálkozzon újra.',
 			'studios.partialFavorites' => 'Néhány kedvencet nem sikerült betölteni. Az újrapróbálkozáshoz válassza a Frissítés lehetőséget.',
@@ -6429,30 +6701,32 @@ extension on TranslationsHu {
 			'referenceDetails.continuing' => 'Folytatás',
 			'referenceDetails.upNext' => 'Legközelebb',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} epizód maradt',
-			'lurokaThemes.patina' => 'Patina · mély türkiz és réz',
-			'lurokaThemes.afterimage' => 'Utókép · indigó és neonrózsaszín',
-			'lurokaThemes.letterpress' => 'Magasnyomás · papír és bordó tinta',
+			'lurokaThemes.patina' => 'Patina',
+			'lurokaThemes.afterimage' => 'Utókép',
+			'lurokaThemes.letterpress' => 'Magasnyomás',
 			'lurokaThemes.title' => 'Luroka mozi paletták',
-			'lurokaThemes.coral' => 'Korall · éjkék és naplemente',
-			'lurokaThemes.ocean' => 'Óceán · mélykék és jég',
-			'lurokaThemes.jade' => 'Jade · örökzöld és menta',
-			'lurokaThemes.amethyst' => 'Ametiszt · éjféli ibolya',
-			'lurokaThemes.darkThemes' => 'Sötét mozi témák',
-			'lurokaThemes.lightThemes' => 'Könnyű mozi témák',
+			'lurokaThemes.coral' => 'Korall',
+			'lurokaThemes.ocean' => 'Óceán',
+			'lurokaThemes.jade' => 'Jade',
+			'lurokaThemes.amethyst' => 'Ametiszt',
+			'lurokaThemes.silverScreen' => 'Ezüstvászon',
+			'lurokaThemes.blackCherry' => 'Fekete cseresznye',
+			'lurokaThemes.darkThemes' => 'Sötétedés után',
+			'lurokaThemes.lightThemes' => 'Nappali fény',
 			'lurokaThemes.moreThemes' => 'További témák',
 			'lurokaThemes.moreThemesDescription' => 'Böngésszen további paletták és egyedi színek között',
-			'lurokaThemes.obsidian' => 'Obszidián · tiszta fekete és pezsgő',
-			'lurokaThemes.nocturne' => 'Nocturne · faszén és pezsgő',
-			'lurokaThemes.burgundy' => 'Burgundia · bársonyos bor és rózsa',
-			'lurokaThemes.slate' => 'Pala · grafit és sziklák',
-			'lurokaThemes.espresso' => 'Espresso · kakaó és karamell',
-			'lurokaThemes.pearl' => 'Gyöngy · porcelán és zafír',
-			'lurokaThemes.linen' => 'Vászon · meleg elefántcsont és terrakotta',
-			'lurokaThemes.sunrise' => 'Napkelte · őszibarack és korall',
-			'lurokaThemes.coastal' => 'Tengerparti · köd és óceán kékeszöld',
-			'lurokaThemes.latte' => 'Latte · tejszín és karamell',
-			'lurokaThemes.sage' => 'Zsálya · lágy zöld és eukaliptusz',
-			'lurokaThemes.lavender' => 'Levendula · lila és mély ibolya',
+			'lurokaThemes.obsidian' => 'Obszidián',
+			'lurokaThemes.nocturne' => 'Nocturne',
+			'lurokaThemes.burgundy' => 'Burgundia',
+			'lurokaThemes.slate' => 'Pala',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Gyöngy',
+			'lurokaThemes.linen' => 'Vászon',
+			'lurokaThemes.sunrise' => 'Napkelte',
+			'lurokaThemes.coastal' => 'Tengerparti',
+			'lurokaThemes.latte' => 'Latte',
+			'lurokaThemes.sage' => 'Zsálya',
+			'lurokaThemes.lavender' => 'Levendula',
 			'customPerformance.title' => 'Teljesítmény és effektusok',
 			'customPerformance.fireStickMode' => 'Alacsony fogyasztású eszköz üzemmód',
 			'customPerformance.description' => 'Használjon csökkentett effektusokat, statikus háttereket, 720p felbontású grafikát és 40 MiB-os képgyorsítótárat. Ha engedélyezve van, ez felülírja a vizuális effektusokat; kikapcsolása visszaállítja a vizuális effektusokat.',
@@ -6472,12 +6746,21 @@ extension on TranslationsHu {
 			'customPerformance.frameBudget' => 'Képkockánkénti költségvetés',
 			'customPerformance.processMemory' => 'Alkalmazás folyamatmemória a minta végén',
 			'customPerformance.noFrames' => 'Nem készült renderelt képkockák rögzítése. Indítson el egy másik mintát, és böngésszen az alkalmazásban.',
+			'homeLayout.upcomingRestoreHint' => 'A sorozatot később a kezdőlap testreszabásánál állíthatod vissza.',
+			'homeLayout.hideUpcoming' => 'Elrejtés a közelgő epizódok közül',
+			'homeLayout.hiddenUpcoming' => 'A közelgő epizódok közül elrejtett sorozatok',
+			'homeLayout.noHiddenUpcoming' => 'Nincsenek elrejtett sorozatok',
 			'homeLayout.manageStudios' => 'Válasszon és rendeljen stúdiókat',
 			'homeLayout.manageStudiosDescription' => 'Válassza ki, hogy mely stúdiók jelenjenek meg ehhez a profilhoz, és rendezze a sorrendjüket.',
 			'homeLayout.studioUnavailable' => 'Csak a kiválasztott könyvtárakban található stúdiók jelennek meg a Kezdőlapon.',
 			'homeLayout.showAllStudios' => 'Az összes stúdió megjelenítése',
 			'homeLayout.hideAllStudios' => 'Az összes stúdió elrejtése',
 			'homeLayout.reorderStudio' => 'Stúdiórend módosítása',
+			'homeLayout.tvSpotlightStyle' => 'Kiemelés stílusa',
+			'homeLayout.immersiveCinema' => 'Moziélmény',
+			'homeLayout.livingSpotlight' => 'Élő kiemelés',
+			'homeLayout.landscapeCards' => 'Fekvő',
+			'homeLayout.posterCards' => 'Poszterek',
 			'homeLayout.episodeThumbnails' => 'Epizódképek a Megtekintés folytatásában',
 			'homeLayout.episodeThumbnailsDescription' => 'Epizódképek megjelenítése sorozatok vagy évadok poszterei helyett a Megtekintés folytatásában és a Következőben.',
 			'homeLayout.spotlightSource' => 'Kiemelt tartalom forrása',
@@ -6503,6 +6786,7 @@ extension on TranslationsHu {
 			'homeLayout.showRow' => 'Sor megjelenítése',
 			'homeLayout.hideRow' => 'Sor elrejtése',
 			'homeLayout.moveUp' => 'Lépj felfelé',
+			'homeLayout.moveToTop' => 'Áthelyezés a legelejére',
 			'homeLayout.moveDown' => 'Mozgás lefelé',
 			'homeLayout.pinnedCollections' => 'Rögzített gyűjtemények',
 			'homeLayout.pinInstructions' => 'Nyissa meg egy gyűjtemény menüjét, és válassza a Pin to Kezdőlap lehetőséget. Válassza ki itt a rögzített gyűjteményt a parancsikon eltávolításához.',
@@ -6554,6 +6838,8 @@ extension on TranslationsHu {
 			'activityStats.hoursTitle' => 'Napszak szerint',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Kategória szerint',
 			'activityStats.kindMovie' => 'Filmek',
 			'activityStats.kindTv' => 'TV',
@@ -6645,8 +6931,6 @@ extension on TranslationsHu {
 			'fileInfo.lyrics' => 'Dalszövegek',
 			'fileInfo.file' => 'Fájl',
 			'fileInfo.attachments' => 'Mellékletek',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => 'Kézbesítés',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '${index}. verzió a(z) ${count} közül',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '${index}. fájl a(z) ${count} közül',
@@ -6871,6 +7155,8 @@ extension on TranslationsHu {
 			'videoControls.qualityColumnHeader' => 'Minőség',
 			'videoControls.qualityOriginal' => 'Eredeti',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbit/s',
+			'videoControls.subtitleOptions' => 'Feliratbeállítások',
 			'videoControls.transcodeUnavailableFallback' => 'A transzkódolás nem érhető el — eredeti minőség lejátszása',
 			'videoControls.subtitleUnavailableFallback' => 'A kiválasztott feliratot nem sikerült betölteni — folytatás felirat nélkül',
 			'videoControls.pipButton' => 'Kép a képben mód',
@@ -7066,6 +7352,8 @@ extension on TranslationsHu {
 			'profiles.sectionTitle' => 'Profilok',
 			'profiles.summarySingle' => 'Adj hozzá profilokat a kezelt felhasználók és a helyi profilok együttes használatához',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · aktív: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profil',
 			'profiles.removeConnectionTitle' => 'Eltávolítod a kapcsolatot?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Eltávolítod ${displayName} hozzáférését a(z) ${connectionLabel} kapcsolathoz. Más profilok megtartják.',
@@ -7159,8 +7447,6 @@ extension on TranslationsHu {
 			'accountPreferences.subtitleModes.noneDescription' => 'Soha ne kapcsolja be magától a feliratokat.',
 			'accountPreferences.subtitleModes.defaultMode' => 'A sáv jelzőinek követése',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Az egyes feliratsávokon tárolt alapértelmezett és kényszerített jelzők használata.',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Mindig engedélyezve',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Feliratsáv bekapcsolása az elsődleges nyelven, ha van ilyen.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Csak kényszerített feliratok',
@@ -7244,6 +7530,12 @@ extension on TranslationsHu {
 			'errors.reasonServerError' => 'a médiaszerver hibát jelzett',
 			'errors.reasonCancelled' => 'a kérés meg lett szakítva',
 			'errors.reasonUnexpected' => 'váratlan hiba történt',
+			'libraries.tvLayoutTitle' => 'TV-s könyvtárválasztó',
+			'libraries.tvQuickMenu' => 'Gyorsmenü',
+			'libraries.tvCinemaShelf' => 'Mozipolc',
+			'libraries.tvPosterGallery' => 'Posztergaléria',
+			'libraries.tvOpenLibrary' => 'Könyvtár megnyitása',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '${index} / ${total}',
 			'libraries.title' => 'Könyvtárak',
 			'libraries.fallbackTitle' => 'Könyvtár',
 			'libraries.scanLibraryFiles' => 'Könyvtárfájlok beolvasása',
@@ -7574,6 +7866,8 @@ extension on TranslationsHu {
 			'explore.detail.alsoKnownAs' => 'Más néven',
 			'explore.detail.studios' => 'Stúdiók',
 			'explore.detail.country' => 'Ország',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => 'Nyelv',
 			'explore.detail.released' => 'Megjelent',
 			'explore.detail.physicalRelease' => 'Lemezes',
@@ -7673,8 +7967,6 @@ extension on TranslationsHu {
 			'liveTv.editRuleAction' => 'Szerkesztés',
 			'liveTv.recordingRuleUpdated' => 'Felvételi szabály frissítve',
 			'liveTv.guideReloadRequested' => 'Műsorújság frissítése kérve',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Nem sikerült frissíteni a műsorújságot',
 			'liveTv.rulesProcessRequested' => 'Szabályok újraértékelése kérve',
 			'liveTv.rulesProcessFailed' => 'Nem sikerült újra kiértékelni a felvételi szabályokat',
@@ -7740,6 +8032,8 @@ extension on TranslationsHu {
 			'playlists.errorAdding' => 'Nem sikerült a lejátszási listához adni',
 			'playlists.errorReordering' => 'Nem sikerült átrendezni a lejátszási lista elemét',
 			'playlists.errorRemoving' => 'Nem sikerült az eltávolítás a lejátszási listáról',
+			'music.classicView' => 'Klasszikus',
+			'music.vinylView' => 'Bakelit',
 			'music.goToAlbum' => 'Ugrás az albumhoz',
 			'music.goToArtist' => 'Ugrás az előadóhoz',
 			'music.instantMix' => 'Azonnali keverés',
@@ -8086,6 +8380,8 @@ extension on TranslationsHu {
 			'companionRemote.pairing.noDevicesHint' => 'Nyisd meg a Lurokat asztali gépen, és használd ugyanazt a Wi-Fi-hálózatot',
 			'companionRemote.pairing.availableDevices' => 'Elérhető eszközök',
 			'companionRemote.pairing.manualConnection' => 'Kézi csatlakozás',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Nem sikerült elindítani a biztonságos kapcsolatot. Először jelentkezz be a Plexbe.',
 			'companionRemote.pairing.validationHostRequired' => 'Add meg a gazdagép címét',
 			'companionRemote.pairing.validationHostFormat' => 'A formátumnak IP:port kell lennie (pl. 192.168.1.100:48632)',
@@ -8187,8 +8483,6 @@ extension on TranslationsHu {
 			'performanceOverlay.displayFps' => 'Kijelző-FPS',
 			'performanceOverlay.avSync' => 'A/V-szinkron',
 			'performanceOverlay.dropped' => 'Eldobva',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU-k',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU-átlag',
 			'performanceOverlay.dvSampleAverage' => 'DV-mintaátlag',
@@ -8327,6 +8621,56 @@ extension on TranslationsHu {
 			'trakt.scrobbleDescription' => 'Lejátszási, szüneteltetési és leállítási események küldése a Traktnak lejátszás közben.',
 			'trakt.watchedSync' => 'Megtekintési állapot szinkronizálása',
 			'trakt.watchedSyncDescription' => 'Ha egy elemet megtekintettként jelölsz meg a Lurokaben, a Trakt is megtekintettként jelöli.',
+			'mdblistShelves.pasteFromPhone' => 'Beillesztés telefonról',
+			'mdblistShelves.pasteOnPhone' => 'Illeszd be az MDBList-hivatkozást a telefonod távirányítójába.',
+			'mdblistShelves.connectFromPhone' => 'Nyisd meg a távirányítót a telefonodon, és válaszd ki ezt a tévét. Használd ugyanazt a Wi-Fi-hálózatot.',
+			'mdblistShelves.scanFromPhone' => 'Nyisd meg a távirányítót a telefonodon, és olvasd be ezt a kódot. Használd ugyanazt a Wi-Fi-hálózatot.',
+			'mdblistShelves.scanTvCode' => 'Tévékód beolvasása',
+			'mdblistShelves.invalidTvCode' => 'Ez nem távirányítókód. Olvasd be a tévén látható kódot.',
+			'mdblistShelves.cameraUnavailable' => 'A kamera nem érhető el. Engedélyezd a hozzáférést a telefon beállításaiban.',
+			'mdblistShelves.title' => 'MDBList-sorok',
+			'mdblistShelves.addLink' => 'MDBList-link hozzáadása',
+			'mdblistShelves.invalidLink' => 'Adj meg egy mdblist.com-os listahivatkozást.',
+			'mdblistShelves.loadFailed' => 'Nem sikerült betölteni a listát az MDBListből.',
+			'mdblistShelves.imdb' => 'IMDb-lista használata',
+			'mdblistShelves.imdbHelp' => 'A privát IMDb-listádat exportáld CSV-ként, és importáld az MDBList beállításaiban a külső szolgáltatásokból történő importálásnál. Rendszeres frissítéshez adj hozzá egy nyilvános IMDb-listát a Saját listák → Külső listák alatt. Ezután frissítsd ezt az oldalt.',
+			'mdblistShelves.importCsv' => 'CSV-importálási útmutató',
+			'mdblistShelves.external' => 'Külső listák',
+			'seerr.yourRequest' => 'Saját kérésed',
+			'seerr.statusApproved' => 'Jóváhagyva',
+			'seerr.editSeasons' => 'Évadok szerkesztése',
+			'seerr.cancelRequest' => 'Igénylés lemondása',
+			'seerr.cancelRequestConfirm' => 'Lemondod ezt az igénylést a Seerrben?',
+			'seerr.retryRequest' => 'Igénylés újrapróbálása',
+			'seerr.openInSeerr' => 'Megnyitás a Seerrben',
+			'seerr.copySeerrLink' => 'Hivatkozás másolása',
+			'seerr.checkLibrariesAgain' => 'Könyvtáraim újbóli ellenőrzése',
+			'seerr.cantReachSeerr' => 'A Seerr nem érhető el',
+			'seerr.requestDeclined' => 'Elutasítva',
+			'seerr.requestFailedStatus' => 'Az igénylés sikertelen',
+			'seerr.requestChanged' => 'Az igénylés megváltozott a Seerrben. Ellenőrizd az állapotát, majd próbáld újra.',
+			'seerr.requestChangeFailed' => 'Az igénylés nem frissíthető',
+			'seerr.myRequests' => 'Igényléseim',
+			'seerr.readyToWatch' => 'Megnézhető',
+			'seerr.newReadyRequests' => ({required Object count}) => '${count} új',
+			'seerr.clearReady' => 'Megtekinthető lista ürítése',
+			'seerr.showCleared' => 'Eltávolítottak megjelenítése',
+			'seerr.restoreCleared' => 'Eltávolítottak visszaállítása',
+			'seerr.showArchived' => 'Archiváltak megjelenítése',
+			'seerr.archiveRequest' => 'Archiválás',
+			'seerr.archiveCompleted' => 'Lezárt kérések archiválása',
+			'seerr.archiveCompletedConfirm' => 'Archiválod a megtekinthető, elutasított és sikertelen kéréseket? Bármikor visszaállíthatod őket.',
+			'seerr.restoreRequest' => 'Visszaállítás',
+			'seerr.awaitingApproval' => 'Jóváhagyásra vár',
+			'seerr.needsAttention' => 'Figyelmet igényel',
+			'seerr.availableInSeerr' => 'Elérhető a Seerrben',
+			'seerr.notInYourLibraries' => 'Elérhető a Seerrben · A könyvtáraidban nem található',
+			'seerr.requestHistoryFailed' => 'Nem sikerült betölteni az igényléseidet',
+			'seerr.noMyRequests' => 'Nincs megjeleníthető igénylés',
+			'seerr.readyNotifications' => 'Értesítések az elérhető címekről',
+			'seerr.readyNotificationsDenied' => 'Engedélyezd a Luroka értesítéseit a telefonod beállításaiban.',
+			'seerr.watchNow' => 'Megnézem',
+			'seerr.requestIsReady' => ({required Object title}) => 'Az igénylésed elkészült: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Seerr csatlakoztatása',
 			'seerr.serverUrl' => 'Szerver URL-címe',
@@ -8344,6 +8688,18 @@ extension on TranslationsHu {
 			'seerr.request4k' => 'Igénylés 4K-ban',
 			'seerr.seasons' => 'Évadok',
 			'seerr.allSeasons' => 'Minden évad',
+			'seerr.chooseEpisodes' => 'Epizódok kiválasztása',
+			'seerr.nextEpisode' => 'Következő hiányzó epizód',
+			'seerr.nextFiveEpisodes' => 'Következő 5 hiányzó epizód',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Kiválasztva: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Kiválasztva: kb. ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'A kérés több mint ${limit} epizódot tartalmaz. Folytathatod, vagy kiválaszthatsz kevesebbet.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Kiválasztott epizódok: ${episodes}',
+			'seerr.requestEpisodes' => 'Epizódok kérése',
+			'seerr.episodeListFailed' => 'Nem sikerült betölteni az évad epizódjait.',
+			'seerr.episodeRequestsUnavailable' => 'Ez a kiszolgáló nem engedélyezi az egyes epizódok kérését.',
+			'seerr.episodeTitleNotMatched' => 'A sorozatnak nincs TMDB-azonosítója. Próbáld megkeresni a Seerrben.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => '${season}. évad, ${episode}. epizód',
 			'seerr.advancedOptions' => 'Haladó',
 			'seerr.destinationServer' => 'Célszerver',
 			'seerr.qualityProfile' => 'Minőségi profil',
@@ -8359,6 +8715,15 @@ extension on TranslationsHu {
 			'seerr.nothingToRequest' => 'Minden elem már elérhető vagy igényelve van.',
 			'seerr.statusAvailable' => 'Elérhető',
 			'seerr.statusPartiallyAvailable' => 'Részben elérhető',
+			'seerr.notifyMe' => 'Értesítést kérek, ha elérhető',
+			'seerr.notificationsOn' => 'Értesítések bekapcsolva',
+			'seerr.alreadyRequested' => 'Már igényelték',
+			'seerr.monitoring' => 'Figyeljük ezt a címet. A Luroka értesít, amikor megjelenik a könyvtáradban.',
+			'seerr.watchingAvailability' => 'Elérhetőség figyelése',
+			'seerr.stopWatching' => 'Értesítések kikapcsolása',
+			'seerr.requestMissing' => 'Hiányzó évadok igénylése',
+			'seerr.requestAgain' => 'Újbóli igénylés',
+			'seerr.watchFailed' => 'Nem sikerült frissíteni az értesítéseket.',
 			'seerr.statusRequested' => 'Igényelve',
 			'seerr.statusProcessing' => 'Feldolgozás alatt',
 			'seerr.statusBlocklisted' => 'Tiltólistán',
@@ -8448,6 +8813,7 @@ extension on TranslationsHu {
 			'profileIntegrations.later' => 'Állítsa be később',
 			'profileIntegrations.manage' => 'Integrációk kezelése',
 			'profileIntegrations.forProfile' => ({required Object name}) => '${name} csatlakozások',
+			'profileSetupGuide.useDefaults' => 'Alapbeállítások használata',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Kiemelés stílusa táblagépen',
 			'profileSetupGuide.spotlightClassic' => 'Klasszikus',
 			'profileSetupGuide.spotlightMarquee' => 'Marquee',
@@ -8528,6 +8894,8 @@ extension on TranslationsHu {
 			'addServer.authResponseIncomplete' => 'A szerver bejelentkezési válasza hiányos volt',
 			'addServer.quickConnectRejected' => 'A szerver elutasította a Quick Connect-kérést',
 			'addServer.quickConnectNotJson' => 'A Quick Connect válasza nem érvényes JSON',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'A Quick Connect válaszából hiányzik a kód vagy a titkos kulcs',
 			'addServer.quickConnectPollRejected' => 'A szerver elutasította a Quick Connect lekérdezését',
 			'addServer.serverTimedOut' => 'A szerver nem válaszolt időben',

@@ -58,4 +58,43 @@ void main() {
     expect(find.text('Connect'), findsOneWidget, reason: 'user must explicitly join');
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('HTTPS Seerr invitation opens the matching phone setup', (tester) async {
+    final id = ServerPairingKeyPair.newSessionId();
+    final key = await ServerPairingKeyPair.create(sessionId: id, isTv: true);
+    final invitation = ServerPairingInvite(
+      sessionId: id,
+      tvPublicKey: key.publicKey,
+      secret: ServerPairingKeyPair.newSessionId(),
+      integration: IntegrationPairingKind.seerr,
+    );
+    final navigator = GlobalKey<NavigatorState>();
+    final profile = _ReadyProfile();
+    addTearDown(profile.dispose);
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ActiveProfileProvider>.value(
+        value: profile,
+        child: MaterialApp(
+          navigatorKey: navigator,
+          home: const Scaffold(body: Text('Home')),
+          builder: (_, child) => PairingLinkHost(navigatorKey: navigator, enabledOverride: true, child: child!),
+        ),
+      ),
+    );
+    final delivery = messenger.handlePlatformMessage(
+      channel.name,
+      const StandardMethodCodec().encodeMethodCall(MethodCall('onInvitation', invitation.toBrowserUri().toString())),
+      (_) {},
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final screen = tester.widget<PhoneServerPairingScreen>(find.byType(PhoneServerPairingScreen));
+    expect(ServerPairingInvite.parse(screen.initialInvitation!).integration, IntegrationPairingKind.seerr);
+    navigator.currentState!.pop();
+    await tester.pumpAndSettle();
+    await delivery;
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

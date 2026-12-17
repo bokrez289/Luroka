@@ -1,6 +1,10 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import '../../../utils/platform_detector.dart';
+import '../../../media/ids.dart';
+import '../../../utils/provider_extensions.dart';
+import '../../optimized_media_image.dart';
+import 'tv_playback_layout.dart';
 import '../../../media/media_source_info.dart';
 import '../../../mpv/models.dart';
 import '../../../i18n/strings.g.dart';
@@ -50,6 +54,8 @@ class TimelineSlider extends StatefulWidget {
   /// Intended for sustained dpad/keyboard seeking where the decoder cannot
   /// keep up with accumulated seeks. Single presses should leave this false.
   final bool showKeyRepeatThumbnail;
+  final String? chapterServerId;
+  final bool hideChapterDetails;
   final bool compact;
 
   const TimelineSlider({
@@ -70,6 +76,8 @@ class TimelineSlider extends StatefulWidget {
     this.enabled = true,
     this.thumbnailDataBuilder,
     this.showKeyRepeatThumbnail = false,
+    this.chapterServerId,
+    this.hideChapterDetails = false,
     this.compact = false,
   });
 
@@ -227,7 +235,7 @@ class _TimelineSliderState extends State<TimelineSlider> {
       return _buildTooltip(sliderWidth, _mousePosition!, time, frame: _hoverFrame);
     }
 
-    if (widget.showKeyRepeatThumbnail && widget.thumbnailDataBuilder != null) {
+    if (widget.showKeyRepeatThumbnail) {
       final fraction = (displayValue / durationMs).clamp(0.0, 1.0);
       final px = _sliderPadding + fraction * trackWidth;
       return _buildTooltip(sliderWidth, px, displayPosition);
@@ -238,6 +246,57 @@ class _TimelineSliderState extends State<TimelineSlider> {
 
   Widget _buildTooltip(double sliderWidth, double pixelX, Duration time, {ScrubFrame? frame}) {
     final resolvedFrame = frame ?? widget.thumbnailDataBuilder?.call(time);
+    if (PlatformDetector.isTV()) {
+      final index = widget.hideChapterDetails ? null : MediaChapter.indexAtPosition(time, widget.chapters);
+      final chapter = index == null ? null : widget.chapters[index];
+      final scale = tvPlaybackScale(context);
+      final width = (216 * scale).clamp(0.0, sliderWidth);
+      final thumb = chapter?.thumb;
+      final client = resolvedFrame == null && thumb != null
+          ? context.tryGetMediaClientForServer(serverIdOrNull(widget.chapterServerId))
+          : null;
+      return Positioned(
+        left: (pixelX - width / 2).clamp(0.0, sliderWidth - width),
+        bottom: 34 * scale,
+        width: width,
+        child: IgnorePointer(
+          child: Container(
+            key: const ValueKey('tv_seek_preview'),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(9)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!widget.hideChapterDetails && resolvedFrame != null)
+                  AspectRatio(
+                    aspectRatio: resolvedFrame.aspectRatio.clamp(1.33, 2.4),
+                    child: _ScrubFrameView(frame: resolvedFrame),
+                  )
+                else if (thumb != null && thumb.isNotEmpty && client != null)
+                  OptimizedMediaImage.thumb(
+                    client: client,
+                    imagePath: thumb,
+                    width: width,
+                    height: width * 9 / 16,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: Text(
+                    [formatDurationTimestamp(time), ?chapter?.label].join(' · '),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14 * scale),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final hasThumbnail = resolvedFrame != null;
 
     final tooltipWidth = hasThumbnail ? _thumbWidth : 64.0;
@@ -303,7 +362,7 @@ class _TimelineSliderState extends State<TimelineSlider> {
         durationMs > 0 &&
         (_dragValue != null ||
             _mousePosition != null ||
-            (widget.showKeyRepeatThumbnail && widget.thumbnailDataBuilder != null));
+            (widget.showKeyRepeatThumbnail && (PlatformDetector.isTV() || widget.thumbnailDataBuilder != null)));
     final isKeyboardMode = InputModeTracker.isKeyboardMode(context);
     final showFocus = _isFocused && isKeyboardMode;
 
@@ -390,16 +449,16 @@ class _TimelineSliderState extends State<TimelineSlider> {
                       padding: .zero,
                       overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
                       tickMarkShape: SliderTickMarkShape.noTickMark,
-                      // D-pad focus swaps the 4x20 handle for a shadowed knob
-                      //; in pointer mode the handle always shows, and
-                      // an unfocused timeline in D-pad mode shows none.
+                      // TV keeps a small playhead even when the transport has focus.
                       thumbShape: widget.compact
                           ? const RoundSliderThumbShape(enabledThumbRadius: 5, disabledThumbRadius: 4)
                           : showFocus
                           ? const _FocusKnobThumbShape()
+                          : PlatformDetector.isTV()
+                          ? const RoundSliderThumbShape(enabledThumbRadius: 6)
                           : null,
                       thumbSize: WidgetStatePropertyAll(
-                        (!isKeyboardMode || _isFocused)
+                        (!isKeyboardMode || _isFocused || PlatformDetector.isTV())
                             ? (widget.compact ? const Size(10, 10) : const Size(4, 20))
                             : Size.zero,
                       ),

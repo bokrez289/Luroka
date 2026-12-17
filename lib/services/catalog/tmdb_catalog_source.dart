@@ -8,6 +8,7 @@ import '../../i18n/strings.g.dart';
 import '../../media/media_kind.dart';
 import '../../media/detail_enrichment.dart';
 import '../../media/media_rating.dart';
+import '../../media/show_episode_state.dart';
 import '../../models/catalog/catalog_cast_member.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../utils/external_ids.dart';
@@ -116,6 +117,34 @@ class TmdbCatalogSource implements CatalogSource, CatalogHubSource, CatalogCommu
     } catch (_) {
       throw StateError(t.lurokaDiscovery.invalidKey);
     }
+  }
+
+  Future<({int tmdbId, ScheduledEpisode? episode})?> fetchNextEpisode(
+    ExternalIds ids, {
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent()) return null;
+    var tmdb = ids.tmdb;
+    final imdb = ids.imdb;
+    if (tmdb == null && imdb != null && RegExp(r'^tt\d+$').hasMatch(imdb)) {
+      final found = await _get('/find/$imdb', {'external_source': 'imdb_id'});
+      if (found['tv_results'] case [{'id': final int id}]) tmdb = id;
+    }
+    if (!isCurrent() || tmdb == null || tmdb <= 0) return null;
+    final details = await _get('/tv/$tmdb');
+    if (!isCurrent() || details['id'] != tmdb) return null;
+    final next = details['next_episode_to_air'];
+    return (
+      tmdbId: tmdb,
+      episode: next is Map
+          ? ScheduledEpisode.fromAirDate(
+              season: next['season_number'],
+              number: next['episode_number'],
+              airDate: next['air_date'],
+              title: next['name'],
+            )
+          : null,
+    );
   }
 
   /// Uses the same credential-safe public cache as discovery. IDs are resolved

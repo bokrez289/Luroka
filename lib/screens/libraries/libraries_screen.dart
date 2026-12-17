@@ -705,6 +705,8 @@ class _LibrariesScreenState extends State<LibrariesScreen>
   /// was empty at startup) it re-runs initialization instead.
   @override
   void refresh() {
+    final storage = context.read<StorageService?>();
+    if (storage != null) storage.availabilityRefresh.value++;
     if (_selectedLibraryGlobalKey == null) {
       _initializeWithLibraries();
       return;

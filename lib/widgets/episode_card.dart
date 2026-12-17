@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'tv_poster_title.dart';
 import 'package:luroka/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../focus/focus_theme.dart';
@@ -61,6 +62,7 @@ class EpisodeCard extends StatefulWidget {
 }
 
 class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<EpisodeCard> {
+  var _tvFocused = false;
   MediaItem _effectiveEpisode(BuildContext context) => context.withFreshWatchState(widget.episode);
 
   Widget _buildEpisodeMetaRow(BuildContext context, MediaItem episode, List<String> qualityLabels) {
@@ -152,6 +154,7 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
         child: FocusableWrapper(
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
+          onFocusChange: PlatformDetector.isTV() ? (focused) => setState(() => _tvFocused = focused) : null,
           enableLongPress: true,
           onNavigateUp: widget.onNavigateUp,
           onSelect: widget.onTap,
@@ -300,13 +303,14 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                           if (!shouldBlur && episode.summary != null && episode.summary!.isNotEmpty) ...[
                             const SizedBox(height: 4),
                             if (PlatformDetector.isTV())
-                              Text(
+                              TvSynopsis(
                                 episode.summary!,
+                                key: ValueKey(episode.globalKey),
+                                enabled: _tvFocused,
                                 style: Theme.of(
                                   context,
                                 ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
                                 maxLines: 3,
-                                overflow: .ellipsis,
                               )
                             else
                               CollapsibleText(

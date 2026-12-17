@@ -13,6 +13,7 @@ import '../mpv/mpv.dart';
 import '../models/transcode_quality_preset.dart';
 import '../providers/download_provider.dart';
 import '../providers/multi_server_provider.dart';
+import '../providers/offline_mode_provider.dart';
 import '../providers/watch_state_store.dart';
 import '../watch_together/providers/watch_together_provider.dart';
 import '../watch_together/models/watch_copy.dart';
@@ -33,7 +34,7 @@ import 'platform_detector.dart';
 import 'download_version_utils.dart';
 import 'media_version_resolver.dart';
 import 'provider_extensions.dart';
-import 'quality_preset_labels.dart';
+import '../widgets/video_controls/sheets/version_quality_sheet.dart';
 import '../i18n/strings.g.dart';
 
 const String kVideoPlayerRouteName = '/video_player';
@@ -565,6 +566,7 @@ Future<bool?> navigateToVideoPlayerWithRefresh(
   SubtitleTrack? preferredSecondarySubtitleTrack,
   int? selectedMediaIndex,
   String? selectedMediaSourceId,
+  TranscodeQualityPreset? selectedQualityPreset,
   bool usePushReplacement = false,
   bool Function()? isLaunchCurrent,
   bool restartBriefProgress = false,
@@ -578,6 +580,7 @@ Future<bool?> navigateToVideoPlayerWithRefresh(
     preferredSecondarySubtitleTrack: preferredSecondarySubtitleTrack,
     selectedMediaIndex: selectedMediaIndex,
     selectedMediaSourceId: selectedMediaSourceId,
+    selectedQualityPreset: selectedQualityPreset,
     usePushReplacement: usePushReplacement,
     isLaunchCurrent: isLaunchCurrent,
     restartBriefProgress: restartBriefProgress,
@@ -590,20 +593,6 @@ Future<bool?> navigateToVideoPlayerWithRefresh(
   }
 
   return result;
-}
-
-/// Sum of [MediaPart.sizeBytes] across all parts of [version]. Returns
-/// null when any part is missing a size (a partial sum would be misleading
-/// for the "Original" row in the quality picker).
-int? _versionSizeBytes(MediaVersion? version) {
-  if (version == null || version.parts.isEmpty) return null;
-  var total = 0;
-  for (final p in version.parts) {
-    final s = p.sizeBytes;
-    if (s == null || s <= 0) return null;
-    total += s;
-  }
-  return total > 0 ? total : null;
 }
 
 /// The shared "Play Version.." flow behind the detail screen's split Play
@@ -639,11 +628,16 @@ Future<bool> promptAndPlayVersion(BuildContext context, MediaItem item) async {
   final selectedVersion = selectedVersionIndex < versions.length ? versions[selectedVersionIndex] : null;
   TranscodeQualityPreset selectedQuality = TranscodeQualityPreset.original;
   if (canTranscode) {
+    final settings = SettingsService.instance;
     final picked = await showQualityPickerDialog(
       context,
-      sourceBitrateKbps: selectedVersion?.bitrate,
-      sourceDurationMs: item.durationMs,
-      sourceSizeBytes: _versionSizeBytes(selectedVersion),
+      source: selectedVersion,
+      selected: TranscodeQualityPreset.resolveStartupDefault(
+        serverSupportsTranscoding: canTranscode,
+        onCellularOnly: context.read<OfflineModeProvider?>()?.isCellularOnly ?? false,
+        cellularDefault: settings.read(SettingsService.cellularQualityPreset),
+        generalDefault: settings.read(SettingsService.defaultQualityPreset),
+      ),
     );
     if (picked == null || !context.mounted) return false;
     selectedQuality = picked;

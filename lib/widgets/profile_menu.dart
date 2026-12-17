@@ -9,7 +9,42 @@ import '../services/kids_profile_service.dart';
 import 'app_icon.dart';
 import 'app_menu.dart';
 
-/// Shared ordering and presentation for the Home and TV-dock profile menus.
+Future<String?> showTvProfileMenu(
+  BuildContext context, {
+  required ActiveProfileProvider provider,
+  required Rect anchor,
+  required bool showDownloads,
+  required bool showWatchTogether,
+  required bool showCustomizeHome,
+  required bool showRefreshHome,
+}) {
+  final entries = buildProfileMenuEntries(
+    provider: provider,
+    isKids: false,
+    showDownloads: showDownloads,
+    showWatchTogether: showWatchTogether,
+    showCustomizeHome: showCustomizeHome,
+    tvDock: true,
+    showRefreshHome: showRefreshHome,
+  );
+  return showAnchoredPanel<String>(
+    context,
+    anchorRect: anchor,
+    anchorAlignment: Directionality.of(context) == TextDirection.ltr
+        ? AppMenuAnchorAlignment.end
+        : AppMenuAnchorAlignment.start,
+    width: 344,
+    builder: (context) => SingleChildScrollView(
+      child: AppMenuList<String>(
+        entries: entries,
+        focusFirstItem: true,
+        onSelected: (value) => Navigator.pop(context, value),
+      ),
+    ),
+  );
+}
+
+/// Shared ordering for the Home and TV-dock profile menus.
 List<AppMenuEntry<String>> buildProfileMenuEntries({
   required ActiveProfileProvider provider,
   required bool isKids,
@@ -17,12 +52,16 @@ List<AppMenuEntry<String>> buildProfileMenuEntries({
   required bool showWatchTogether,
   required bool showCustomizeHome,
   bool showLiveTv = false,
-  bool showHomeOptions = false,
+  bool tvDock = false,
+  bool showRefreshHome = false,
   bool showDirectProfiles = false,
 }) {
   final active = provider.active;
   final kids = KidsProfileService.instance;
-  final canRemoveCurrent = active != null && active.isLocal && !isKids &&
+  final canRemoveCurrent =
+      active != null &&
+      active.isLocal &&
+      !isKids &&
       provider.profiles.any((p) => p.id != active.id && p.isLocal && !kids.isKids(p.id)) &&
       !provider.profiles.any((p) => kids.parentFor(p.id) == active.id);
   final switchable = showDirectProfiles ? provider.pickerProfiles.where((p) => p.id != active?.id) : <Profile>[];
@@ -32,7 +71,7 @@ List<AppMenuEntry<String>> buildProfileMenuEntries({
         estimatedHeight: 76,
         child: _ProfileMenuIdentity(profile: active, avatarUrl: provider.avatarUrlFor(active.id)),
       ),
-    AppMenuHeader<String>(label: t.profiles.sectionTitle),
+    if (!tvDock || active == null) AppMenuHeader<String>(label: t.profiles.sectionTitle),
     AppMenuItem<String>(value: 'switch_profile', icon: Symbols.account_circle_rounded, label: t.family.switchProfile),
     for (final profile in switchable)
       AppMenuItem<String>(
@@ -42,10 +81,14 @@ List<AppMenuEntry<String>> buildProfileMenuEntries({
         trailing: profile.isPinProtected ? const AppIcon(Symbols.lock_rounded, fill: 1, size: 14) : null,
       ),
     if (!isKids)
-      AppMenuItem<String>(value: 'manage_profiles', icon: Symbols.group_rounded, label: t.profiles.manageProfiles),
+      AppMenuItem<String>(
+        value: 'manage_profiles',
+        icon: Symbols.group_rounded,
+        label: tvDock ? t.tvSettingsV2.profilesFamily : t.profiles.manageProfiles,
+      ),
     if (!isKids && active != null)
       AppMenuItem<String>(value: 'activity', icon: Symbols.insights_rounded, label: t.family.activity),
-    AppMenuHeader<String>(label: t.profiles.quickAccess),
+    if (tvDock) const AppMenuDivider<String>() else AppMenuHeader<String>(label: t.profiles.quickAccess),
     AppMenuItem<String>(value: 'settings', icon: Symbols.settings_rounded, label: t.common.settings),
     if (!isKids && showCustomizeHome)
       AppMenuItem<String>(
@@ -53,9 +96,9 @@ List<AppMenuEntry<String>> buildProfileMenuEntries({
         icon: Symbols.dashboard_customize_rounded,
         label: t.homeLayout.title,
       ),
-    if (!isKids && showHomeOptions)
-      AppMenuItem<String>(value: 'home_options', icon: Symbols.tune_rounded, label: t.lurokaWorkspace.homeOptions),
-    if (!isKids && active != null)
+    if (!isKids && showRefreshHome)
+      AppMenuItem<String>(value: 'refresh_home', icon: Symbols.refresh_rounded, label: t.lurokaWorkspace.refreshHome),
+    if (!isKids && !tvDock && active != null)
       AppMenuItem<String>(value: 'sources', icon: Symbols.video_library_rounded, label: t.sourceLibraries.title),
     if (!isKids && showDownloads)
       AppMenuItem<String>(value: 'downloads', icon: Symbols.download_rounded, label: t.navigation.downloads),

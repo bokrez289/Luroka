@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tv_poster_title.dart';
 import '../media/media_item.dart';
 import '../media/media_item_types.dart';
 import '../media/media_server_client.dart';
@@ -90,10 +91,10 @@ class LibraryOverviewPreview extends StatelessWidget {
                         ],
                         const SizedBox(height: 8),
                         Flexible(
-                          child: Text(
+                          child: TvSynopsis(
                             hidden ? t.dashboard.spoilerHidden : item.summary ?? t.dashboard.synopsisUnavailable,
+                            key: ValueKey(item.globalKey),
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 14, height: 1.4, color: colors.onSurface.withValues(alpha: .85)),
                           ),
                         ),

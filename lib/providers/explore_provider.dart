@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../i18n/strings.g.dart';
 import '../media/media_hub.dart';
+import '../media/mdblist_shelf.dart';
 import '../media/ids.dart';
 import '../media/media_item.dart';
 import '../media/catalog_item_ref.dart';
@@ -14,11 +15,13 @@ import '../services/settings_service.dart';
 import '../services/kids_profile_service.dart';
 import '../services/catalog/catalog_library_matcher.dart';
 import '../services/catalog/tmdb_catalog_source.dart';
+import '../services/catalog/mdblist_catalog_source.dart';
 import '../services/catalog/cinemeta_catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/discovery_shelves.dart';
 import '../services/catalog/wikidata_awards_service.dart';
 import 'hidden_libraries_provider.dart';
+import 'home_layout_provider.dart';
 import 'multi_server_provider.dart';
 import '../services/trackers/future_coalescer.dart';
 import '../utils/app_logger.dart';
@@ -70,6 +73,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     this.matcher,
     this.hiddenLibraries,
     this.servers,
+    this.homeLayout,
     this.libraryOnly = false,
     WikidataAwardsService? awards,
   }) : _awards = awards ?? WikidataAwardsService(),
@@ -81,6 +85,8 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     _source?.watchlistChanges.addListener(_onWatchlistChanged);
     hiddenLibraries?.addListener(_availabilityScopeChanged);
     servers?.addOnlineServersListener(_onlineServersChanged);
+    homeLayout?.addListener(_onMdblistShelvesChanged);
+    _mdblistShelfKey = _discoverMdblistShelfKey();
   }
 
   final CatalogSourcesProvider _catalogSources;
@@ -92,6 +98,9 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
   final CatalogLibraryMatcher? matcher;
   final HiddenLibrariesProvider? hiddenLibraries;
   final MultiServerProvider? servers;
+  final HomeLayoutProvider? homeLayout;
+  late List<(String, String)> _mdblistShelfKey;
+  final _pendingSorts = <String, Object>{};
   final bool libraryOnly;
   final Map<String, List<MediaItem>> _libraryCopies = {};
   final Map<String, MediaItem> _previews = {};
@@ -198,7 +207,8 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     final preview = _previews[item.globalKey] ?? item;
     return _catalogArtworkFallback(preview, copies).copyWith(raw: {
       ...?preview.raw,
-      if (copies.isNotEmpty) 'lurokaAvailable': true,
+      if (copies.isNotEmpty || preview.catalogItem?.source == CatalogSourceId.seerr)
+        'lurokaAvailable': copies.isNotEmpty,
       'lurokaCopyCount': copies.length,
     });
   }
@@ -400,7 +410,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
                   size: libraryOnly
                       ? _projectItems([for (final item in page.items) item.toMediaItem()]).length
                       : page.totalResults ?? page.items.length,
-                  more: page.hasMore,
+                  more: page.hasMore || source is MdblistCatalogSource && !libraryOnly,
                 ),
               ),
       for (final providerHub in _providerHubs)
@@ -418,7 +428,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
               size: libraryOnly
                   ? _projectItems([for (final item in providerHub.page.items) item.toMediaItem()]).length
                   : providerHub.page.totalResults ?? providerHub.page.items.length,
-              more: providerHub.page.hasMore,
+              more: providerHub.page.hasMore || source is MdblistCatalogSource,
             ),
           ),
     ];
@@ -509,7 +519,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
         if (_rowEnabled(row))
           () async {
             try {
-              fetched[row] = await source.fetchRow(row, limit: rowLimit);
+              fetched[row] = await _fetchRow(source, row, limit: rowLimit);
               if (libraryOnly) {
                 if (isDisposed || generation != _generation) return;
                 _rows = {..._rows, row: fetched[row]!};
@@ -574,6 +584,16 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
               if (loaded[shelf.id] case final hub?) hub else ..._providerHubs.where((old) => old.id == shelf.id),
           ];
         }()
+      else if (source is MdblistCatalogSource && !libraryOnly)
+        () async {
+          final shelves = homeLayout?.layout.mdblistShelves.where((shelf) => shelf.discover).toList() ?? [];
+          fetchedProviderHubs = await source.fetchListShelves(
+            shelves,
+            limit: rowLimit,
+            sortFor: homeLayout?.mdblistSort,
+            current: () => !isDisposed && generation == _generation,
+          );
+        }()
       else if (hubSource != null)
         () async {
           try {
@@ -609,7 +629,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     // provider hubs that track it — keep the fresher versions.
     if (_watchlistRowFetchedEpoch > mutationEpochAtStart) {
       fetched.remove(CatalogRowId.watchlist);
-      fetchedProviderHubs = null;
+      if (source is! MdblistCatalogSource) fetchedProviderHubs = null;
     }
 
     if (fetched.isEmpty && (fetchedProviderHubs == null || (fetchedProviderHubs!.isEmpty && firstError != null))) {
@@ -643,11 +663,18 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     unawaited(_refreshAvailability());
   }
 
+  Future<CatalogPage> _fetchRow(CatalogSource source, CatalogRowId row, {int page = 1, required int limit}) {
+    if (source is MdblistCatalogSource && row == CatalogRowId.watchlist && !libraryOnly) {
+      return source.fetchList(row.name, page: page, limit: limit, sort: homeLayout?.mdblistSort(row.name));
+    }
+    return source.fetchRow(row, page: page, limit: limit);
+  }
+
   /// Full item list for a fixed row's View All grid.
   Future<List<MediaItem>> loadAllForRow(CatalogRowId row) async {
     final source = _source;
     if (source == null) return const [];
-    return _loadAllPages(row.name, (page) => source.fetchRow(row, page: page, limit: viewAllPageLimit));
+    return _loadAllPages(row.name, (page) => _fetchRow(source, row, page: page, limit: viewAllPageLimit));
   }
 
   /// Full item list for either a fixed row or a provider-defined hub.
@@ -655,6 +682,10 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     if (rowHub.row case final row?) return loadAllForRow(row);
     final source = _source;
     final hubId = rowHub.providerHubId;
+    if (source is MdblistCatalogSource && hubId != null) {
+      final sort = homeLayout?.mdblistSort(hubId);
+      return _loadAllPages(hubId, (page) => source.fetchList(hubId, page: page, limit: viewAllPageLimit, sort: sort));
+    }
     if (customizableShelves && hubId != null) {
       final shelf = discoveryShelves.where((shelf) => shelf.id == hubId).firstOrNull;
       if (shelf != null) {
@@ -669,11 +700,64 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     return _loadAllPages(hubId, (page) => hubSource.fetchHub(hubId, page: page, limit: viewAllPageLimit));
   }
 
+  String? mdblistIdForHub(String hubId) {
+    if (_source is! MdblistCatalogSource || libraryOnly || homeLayout?.profileId == null) return null;
+    final row = rowHubs.where((row) => row.hub.id == hubId).firstOrNull;
+    return row?.providerHubId ?? row?.row?.name;
+  }
+
+  /// Sort before pagination so Discover shows the first titles in View All,
+  /// even when those titles were outside the original 25-item shelf.
+  Future<List<MediaItem>> sortMdblist(String id, MdblistSort? sort) async {
+    final source = _source;
+    final generation = _generation;
+    if (source is! MdblistCatalogSource || libraryOnly || homeLayout?.profileId == null) return const [];
+    final request = _pendingSorts[id] = Object();
+    bool current() => !isDisposed && generation == _generation && _pendingSorts[id] == request;
+    try {
+      final first = await source.fetchList(id, limit: viewAllPageLimit, sort: sort);
+      if (!current()) return const [];
+      await homeLayout!.setMdblistSort(id, sort);
+      // Let any refresh using the old order finish before installing the new page.
+      if (_state == ExploreLoadState.loading) await load();
+      if (!current()) return const [];
+      _replaceMdblistShelf(id, first);
+      return await _loadAllPages(
+        id,
+        (page) => page == 1
+            ? Future.value(first)
+            : source.fetchList(id, page: page, limit: viewAllPageLimit, sort: sort),
+      );
+    } finally {
+      if (_pendingSorts[id] == request) _pendingSorts.remove(id);
+    }
+  }
+
+  void _replaceMdblistShelf(String id, CatalogPage first) {
+    final shelf = CatalogPage(
+      items: first.items.take(rowLimit).toList(),
+      totalResults: first.totalResults,
+      hasMore: first.hasMore || first.items.length > rowLimit,
+    );
+    if (id == MdblistShelf.watchlist.id) {
+      _rows = {..._rows, CatalogRowId.watchlist: shelf};
+    } else {
+      _providerHubs = [
+        for (final hub in _providerHubs)
+          if (hub.id == id) CatalogHub(id: id, title: hub.title, page: shelf, style: hub.style) else hub,
+      ];
+    }
+    _rowsEpoch++;
+    safeNotifyListeners();
+  }
+
   Future<List<MediaItem>> _loadAllPages(String label, Future<CatalogPage> Function(int page) fetchPage) async {
+    final generation = _generation;
     final items = <MediaItem>[];
     var page = 1;
     while (true) {
       final result = await fetchPage(page);
+      if (isDisposed || generation != _generation) return const [];
       items.addAll([for (final item in result.items) item.toMediaItem()]);
       if (!result.hasMore) break;
       if (page >= viewAllMaxPages) {
@@ -683,9 +767,28 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
       page++;
     }
     if (matcher != null) {
-      await _checkAvailability(items);
+      await _checkAvailability(items, current: () => generation == _generation);
     }
-    return _projectItems(items);
+    return isDisposed || generation != _generation ? const [] : _projectItems(items);
+  }
+
+  List<(String, String)> _discoverMdblistShelfKey() => [
+    for (final shelf in homeLayout?.layout.mdblistShelves ?? [])
+      if (shelf.discover) (shelf.id, shelf.name),
+  ];
+
+  void _onMdblistShelvesChanged() {
+    final key = _discoverMdblistShelfKey();
+    if (listEquals(key, _mdblistShelfKey)) return;
+    _mdblistShelfKey = key;
+    if (_source is! MdblistCatalogSource || libraryOnly) return;
+    _generation++;
+    _loadCoalescer.reset();
+    final ids = key.map((entry) => entry.$1).toSet();
+    _providerHubs = _providerHubs.where((hub) => ids.contains(hub.id)).toList();
+    _rowsEpoch++;
+    safeNotifyListeners();
+    unawaited(load());
   }
 
   void _onSourcesChanged() {
@@ -752,6 +855,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     if (source == null || isDisposed) return;
     final generation = _generation;
     final coveredEpoch = _watchlistMutationEpoch;
+    final watchlistSort = source is MdblistCatalogSource ? homeLayout?.mdblistSort('watchlist') : null;
     CatalogPage? fetchedPage;
     List<CatalogHub>? fetchedProviderHubs;
     final CatalogHubSource? hubSource = source is CatalogHubSource ? source as CatalogHubSource : null;
@@ -759,7 +863,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     await Future.wait<void>([
       () async {
         try {
-          fetchedPage = await source.fetchRow(CatalogRowId.watchlist, limit: rowLimit);
+          fetchedPage = await _fetchRow(source, CatalogRowId.watchlist, limit: rowLimit);
         } catch (e) {
           appLogger.w('Explore: watchlist row refresh failed', error: e);
         }
@@ -775,6 +879,10 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     ]);
     providerHubRefreshFailed = hubSource != null && fetchedProviderHubs == null;
     if (isDisposed || generation != _generation) return;
+    if (source is MdblistCatalogSource && watchlistSort != homeLayout?.mdblistSort('watchlist')) {
+      _scheduleWatchlistRefresh();
+      return;
+    }
     if (fetchedPage == null && fetchedProviderHubs == null) return;
 
     if (fetchedPage case final page?) {
@@ -808,6 +916,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
 
   @override
   void dispose() {
+    homeLayout?.removeListener(_onMdblistShelvesChanged);
     hiddenLibraries?.removeListener(_availabilityScopeChanged);
     servers?.removeOnlineServersListener(_onlineServersChanged);
     _catalogSources.removeListener(_onSourcesChanged);

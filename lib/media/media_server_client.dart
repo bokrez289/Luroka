@@ -38,6 +38,10 @@ abstract interface class PreviewMetadataClient {
   Future<MediaItem?> fetchPreviewItem(String id, {required AbortController abort});
 }
 
+abstract interface class PreviewBackdropClient {
+  Future<List<String>> fetchPreviewBackdropPaths(String id, {required AbortController abort});
+}
+
 /// Default number of people [MediaServerClient.searchPeople] returns.
 const int defaultPeopleSearchLimit = 20;
 
@@ -1021,6 +1025,7 @@ abstract interface class SeasonEpisodePagingClient {
 /// multiple libraries. Fetches only the newest real episode, not whole shows.
 abstract interface class LatestEpisodeAddedClient {
   Future<int?> fetchLatestEpisodeAddedAt(String seriesId, {AbortController? abort});
+  Future<List<MediaItem>> fetchRecentlyAddedEpisodes(String seriesId, {required int limit, AbortController? abort});
 }
 
 /// Optional indexed catalog lookup. Null means this server cannot batch ids;

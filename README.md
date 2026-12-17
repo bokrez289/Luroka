@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://luroka.app/assets/readme-luroka-mark.webp" alt="Luroka" width="112" />
+  <img src="assets/luroka.png" alt="Luroka" width="112" />
 </p>
 
 <h1 align="center">Luroka</h1>
@@ -20,7 +20,7 @@
   <a href="https://discord.gg/YerMrFBM5T">Community</a>
 </p>
 
-<p align="center"><sub>Android · Android TV · iPhone · iPad · Apple TV</sub></p>
+<p align="center"><sub>Android · Android TV · Fire TV · Fire tablets · iPhone · iPad · Apple TV</sub></p>
 
 ---
 
@@ -132,24 +132,22 @@ subscription.
 
 ## Platforms
 
-| Screen | Platform | Status |
-| :--- | :--- | :--- |
-| Phone &amp; tablet | Android | Closed testing |
-| TV | Android TV | Closed testing |
-| iPhone &amp; iPad | iOS / iPadOS | Available on the App Store |
-| Apple TV | tvOS | Available on the App Store; TestFlight testing also continues |
+| Devices | Download |
+| :--- | :--- |
+| Android phones, tablets and Android TV | [Google Play](https://play.google.com/store/apps/details?id=com.bokrez.luroka) |
+| iPhone, iPad and Apple TV | [App Store](https://apps.apple.com/app/luroka/id6831179586) |
+| Fire TV and Fire tablets | [Amazon Appstore](https://www.amazon.com/dp/B0HPMXJ8BL) |
 
-Google Play closed testing is expected to continue for a few more days. A public release date has not been confirmed.
+### GitHub downloads
 
-Follow the [website](https://luroka.app) or
-[community](https://discord.gg/YerMrFBM5T) for testing and release updates.
+Open [Releases](https://github.com/bokrez289/Luroka/releases) and expand **Assets**.
 
+- **Android:** Choose `arm64` for 64-bit ARM Android or `arm32` for 32-bit ARM Android. Extract the `.tar.gz` and install the signed APK inside.
+- **iPhone and iPad:** Download the `ios` IPA. **Apple TV:** Download the `tvos` IPA. Both are unsigned and require self-signing and provisioning before installation.
+- **Verification:** Download `SHA256SUMS.txt` and compare the SHA-256 hash of your download with its entry before extracting or signing it.
 
-Compressed Android APK archives (`.tar.gz`) and IPA files are planned for a
-future release; no download links are available here yet. An APK or IPA is an
-installable build, while the repository contains source code to compile yourself.
-Apple installations require an appropriately signed IPA and a supported
-installation method.
+For Android updates, use the same distribution channel as your current installation.
+Store and GitHub builds may use different [signing certificates](docs/update-distribution.md).
 
 ## Getting started
 

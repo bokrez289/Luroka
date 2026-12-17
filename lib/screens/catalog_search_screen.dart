@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../i18n/strings.g.dart';
 import '../media/media_item.dart';
 import '../media/catalog_item_ref.dart';
+import '../models/catalog/catalog_item.dart';
 import '../mixins/debounced_media_search.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/settings_service.dart';
@@ -204,7 +205,7 @@ class _CatalogSearchScreenState extends State<CatalogSearchScreen>
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
           final columns = (constraints.crossAxisExtent / 140).floor().clamp(2, 8);
-          final showDetails = SettingsService.instance.read(SettingsService.posterDetails);
+          final showDetails = widget.source.id == CatalogSourceId.seerr || SettingsService.instance.read(SettingsService.posterDetails);
           return SliverGrid(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,

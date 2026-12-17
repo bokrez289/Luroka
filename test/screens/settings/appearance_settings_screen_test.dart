@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/i18n/strings.g.dart';
+import 'package:luroka/media/home_layout.dart';
 import 'package:luroka/media/icon_style.dart';
 import 'package:luroka/media/show_detail_layout.dart';
 import 'package:luroka/providers/theme_provider.dart';
@@ -12,6 +14,9 @@ import 'package:luroka/services/settings_service.dart' hide ThemeMode;
 import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/services/device_performance.dart';
 import 'package:luroka/widgets/focusable_list_tile.dart';
+import 'package:luroka/widgets/settings_workspace_scope.dart';
+import 'package:luroka/widgets/tv_settings_preview.dart';
+import 'package:luroka/widgets/tv_library_poster_gallery.dart';
 import 'package:luroka/services/settings_service.dart' as settings show ThemeMode;
 import 'package:luroka/services/supporter/supporter_mode.dart';
 import 'package:luroka/services/supporter/supporter_service.dart';
@@ -54,7 +59,7 @@ void main() {
     expect(find.text(t.iconStyles.lucide), findsOneWidget);
   });
 
-  testWidgets('TV show detail layout defaults to cinematic and can be changed', (tester) async {
+  testWidgets('TV show detail layout can be changed from Library & Cards', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     final supporter = SupporterService.forTesting(availability: SupporterAvailability.hidden);
@@ -63,10 +68,13 @@ void main() {
     addTearDown(theme.dispose);
     await tester.pumpWidget(ChangeNotifierProvider<ThemeProvider>.value(value: theme,
       child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-        home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.appearance))));
+        home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.library))));
     await tester.pumpAndSettle();
     expect(SettingsService.instance.read(SettingsService.showDetailLayout), ShowDetailLayout.cinematic);
-    await tester.tap(find.text(t.showDetailLayout.title));
+    final layout = find.text(t.showDetailLayout.title);
+    await tester.ensureVisible(layout);
+    await tester.pumpAndSettle();
+    await tester.tap(layout);
     await tester.pumpAndSettle();
     await tester.tap(find.text(t.showDetailLayout.compact).last);
     await tester.pumpAndSettle();
@@ -104,6 +112,59 @@ void main() {
     await tester.tap(find.descendant(of: tile, matching: find.byType(Switch)));
     await tester.pumpAndSettle();
     expect(SettingsService.instance.read(SettingsService.compactTvLibraryNavigation), isTrue);
+  });
+
+  testWidgets('TV library picker stepper updates the contextual preview and saves immediately', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    final layout = HomeLayoutProvider(storage: storage, profileId: 'picker-test-profile');
+    addTearDown(layout.dispose);
+    final help = ValueNotifier<SettingsHelp?>(null);
+    addTearDown(help.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<HomeLayoutProvider>.value(
+        value: layout,
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: Scaffold(body: Row(children: [
+            Expanded(
+              child: SettingsWorkspaceScope(
+                help: help,
+                categoryId: 'library',
+                advanced: false,
+                settingKeys: {},
+                onRegistered: (_, _, _) {},
+                child: const AppearanceSettingsScreen(section: AppearanceSettingsSection.library),
+              ),
+            ),
+            Expanded(child: TvSettingsPreviewPanel(categoryId: 'library', help: help, pinned: true)),
+          ])),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final stepper = find.ancestor(
+      of: find.text(t.libraries.tvQuickMenu),
+      matching: find.byWidgetPredicate((widget) => widget is Focus && !widget.descendantsAreFocusable),
+    );
+    tester.widget<Focus>(stepper.first).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    expect(help.value?.settingId, 'tvLibraryLayout');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('tv_library_cinema_title')), findsOneWidget);
+    expect(layout.layout.tvLibraryLayout, TvLibraryLayout.cinemaShelf);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.byType(TvLibraryPosterGallery), findsOneWidget);
+    expect(layout.layout.tvLibraryLayout, TvLibraryLayout.posterGallery);
+    await tester.tap(find.text(t.common.fullscreen));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('Customize Home appears before individual Home controls', (tester) async {
@@ -158,10 +219,8 @@ void main() {
     expect(find.text(t.settingsRedesign.livePreview), findsOneWidget);
     await tester.tap(find.text(t.settings.homeScreen).first);
     await tester.pumpAndSettle();
-    expect(find.text(t.settings.homeHeroSize), findsOneWidget);
-    expect(find.text(t.settings.homeHeroSizeSmall), findsOneWidget);
-    expect(find.text(t.settings.homeHeroSizeMedium), findsOneWidget);
-    expect(find.text(t.settings.homeHeroSizeLarge), findsOneWidget);
+    expect(find.text(t.profileSetupGuide.tabletSpotlightStyle), findsOneWidget);
+    expect(find.text(t.settings.homeHeroSize), findsNothing);
     await tester.tap(find.text(t.settings.navigation).first);
     await tester.pumpAndSettle();
     final scrollable = find.byType(Scrollable).first;

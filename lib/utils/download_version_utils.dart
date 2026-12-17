@@ -7,6 +7,7 @@ import '../media/media_version.dart';
 import '../media/episode_collection.dart';
 import '../utils/app_logger.dart';
 import '../utils/dialogs.dart';
+import '../widgets/tv_surface.dart';
 import '../utils/media_version_resolver.dart';
 import '../i18n/strings.g.dart';
 
@@ -84,6 +85,7 @@ Future<DownloadVersionConfig?> resolveDownloadVersion(
 Future<int?> showVersionPickerDialog(BuildContext context, List<MediaVersion> versions, String title) {
   return showOptionPickerDialog<int>(
     context,
+    tvLayout: TvSurfaceLayout.side,
     title: title,
     options: List.generate(
       versions.length,

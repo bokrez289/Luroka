@@ -184,59 +184,127 @@ Future<bool> confirmAndDeleteProfile(
   if (!confirmed || !context.mounted || !(isActionCurrent?.call() ?? true)) return false;
 
   try {
-    await deleteProfile(context, profile);
+    final scope = SessionTeardownScope.of(context);
+    final signOut = <String>{};
+    final links = await scope.profileConnections.listForProfile(profile.id);
+    for (final link in links) {
+      final account = await scope.connections.getPlexAccount(link.connectionId);
+      if (account == null || _usesPlexHomeDirectly(scope, account.id)) continue;
+      final users = await scope.profileConnections.listForConnection(account.id);
+      if (users.any((user) => user.profileId != profile.id)) continue;
+      if (!context.mounted || !(isActionCurrent?.call() ?? true)) return false;
+      if (await showConfirmDialog(
+        context,
+        title: t.profiles.signOutPlexTitle,
+        message: t.profiles.signOutPlexMessage(displayName: account.displayLabel),
+        cancelText: t.common.no,
+        confirmText: t.profiles.signOut,
+        isDestructive: true,
+      )) {
+        signOut.add(account.id);
+      }
+    }
+    if (!context.mounted || !(isActionCurrent?.call() ?? true)) return false;
+    await deleteProfile(context, profile, signOutPlexAccounts: signOut);
     return true;
   } catch (error, stackTrace) {
     appLogger.w('Failed to delete profile ${profile.id}', error: error, stackTrace: stackTrace);
     if (context.mounted) {
-      showErrorDialog(context, t.errors.failedToDeleteProfile(displayName: profile.displayName));
+      await showErrorDialog(context, t.errors.failedToDeleteProfile(displayName: profile.displayName));
     }
     return false;
   }
 }
 
+bool _usesPlexHomeDirectly(SessionTeardownScope scope, String accountId) =>
+    scope.active.active?.parentConnectionId == accountId ||
+    (scope.plexHome.current[accountId]?.any(
+          (user) => scope.storage.getProfileLastUsed(
+            plexHomeProfileId(accountConnectionId: accountId, homeUserUuid: user.uuid),
+          ) != null,
+        ) ??
+        false);
+
 /// Delete a local profile and everything it owns: downloads, sync rules,
 /// downloads' collection membership, queued watch actions, join rows (pruning
 /// now-unreferenced Jellyfin connections), last-used marker, and user-scoped
-/// prefs.
-Future<void> deleteProfile(BuildContext context, Profile profile) async {
+/// prefs. Only sign out of a Plex login if it was approved and is still unused.
+Future<void> deleteProfile(BuildContext context, Profile profile, {Set<String> signOutPlexAccounts = const {}}) async {
   final scope = SessionTeardownScope.of(context);
   final endedOwner = scope.active.activeId == profile.id ? profile.id : null;
   final progress = endedOwner == null ? null : ScopedLoadingDialogController();
-  if (progress != null) {
-    progress.show(scope.navigator.context, builder: (_) => const PopScope(
-      canPop: false,
-      child: Dialog.fullscreen(child: Center(child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [CircularProgressIndicator(), SizedBox(height: 20), Text('Removing profile…')],
-      ))),
-    ));
-    await progress.ready;
-    await WidgetsBinding.instance.endOfFrame;
+  final timer = Stopwatch()..start();
+  final elapsedByStage = <String, int>{};
+  void recordStage(String stage) {
+    elapsedByStage[stage] = timer.elapsedMilliseconds;
+    timer.reset();
   }
-  try {
-    await withEndedProfileSession(scope, endedOwner, () async {
-    await scope.downloads.deleteDownloadsForProfile(profile.id);
-    await scope.database.deleteSyncRulesForProfile(profile.id);
-    await scope.database.deleteDownloadCollectionsForProfile(profile.id);
-    await scope.database.deleteWatchActionsForProfile(profile.id);
-    await scope.database.deleteMusicSessionForProfile(profile.id);
-    await scope.database.deleteScreenTimeForProfile(profile.id);
-    await scope.database.deleteScreenTimeSessionsForProfile(profile.id);
-    await scope.cleanup.removeAllProfileConnections(profile.id);
-    await scope.profileRegistry.remove(profile.id);
-    await ProfileAppearanceService.instance.reset(profile.id);
-    await ProfileAppearanceService.instance.completePersonalization(profile.id);
-    await ProfileAppearanceService.instance.completeSourceSelection(profile.id);
-    await SettingsService.instanceOrNull?.deleteProfileSettings(profile.id);
-    await scope.storage.clearProfileLastUsed(profile.id);
-    await scope.storage.clearUserScopedPreferencesForProfile(profile.id);
 
-    await settleSessionAfterRemoval(scope, endedShelfOwner: endedOwner);
+  try {
+    if (progress != null) {
+      progress.show(
+        scope.navigator.context,
+        builder: (_) => const PopScope(
+          canPop: false,
+          child: Dialog.fullscreen(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [CircularProgressIndicator(), SizedBox(height: 20), Text('Removing profile…')],
+              ),
+            ),
+          ),
+        ),
+      );
+      await progress.ready;
+      await WidgetsBinding.instance.endOfFrame;
+      recordStage('dialog');
+    }
+    await withEndedProfileSession(scope, endedOwner, () async {
+      recordStage('shelf');
+      await scope.downloads.deleteDownloadsForProfile(profile.id);
+      recordStage('downloads');
+      await scope.database.deleteSyncRulesForProfile(profile.id);
+      await scope.database.deleteDownloadCollectionsForProfile(profile.id);
+      await scope.database.deleteWatchActionsForProfile(profile.id);
+      await scope.database.deleteMusicSessionForProfile(profile.id);
+      await scope.database.deleteScreenTimeForProfile(profile.id);
+      await scope.database.deleteScreenTimeSessionsForProfile(profile.id);
+      final allowedSignOuts = signOutPlexAccounts.isEmpty
+          ? signOutPlexAccounts
+          : (await scope.profileConnections.listForProfile(profile.id))
+                .map((link) => link.connectionId)
+                .where(signOutPlexAccounts.contains)
+                .toSet();
+      await scope.cleanup.removeAllProfileConnections(profile.id);
+      await scope.profileRegistry.remove(profile.id);
+      for (final accountId in allowedSignOuts) {
+        if (!_usesPlexHomeDirectly(scope, accountId) && await scope.connections.removeUnlinkedPlexAccount(accountId)) {
+          await scope.storage.clearPlexHomeUsersCache(accountId);
+        }
+      }
+      recordStage('database and connections');
+
+      final settings = SettingsService.instanceOrNull;
+      if (settings == null) {
+        await scope.storage.deleteLocalProfilePreferences(profile.id);
+      } else {
+        await settings.deleteProfileSettings(
+          profile.id,
+          remove: (settingsKey) => scope.storage.deleteLocalProfilePreferences(profile.id, settingsKey: settingsKey),
+        );
+      }
+      recordStage('preferences');
+
+      await settleSessionAfterRemoval(scope, endedShelfOwner: endedOwner);
+      recordStage('session');
     });
     if (progress != null) await WidgetsBinding.instance.endOfFrame;
   } finally {
     await progress?.dismiss();
+    recordStage('finish');
+    final total = elapsedByStage.values.fold(0, (total, stage) => total + stage);
+    appLogger.i('Profile removal took $total ms: $elapsedByStage');
   }
 }
 
@@ -352,7 +420,7 @@ Future<bool> confirmAndSignOutPlexAccount(BuildContext context, {required String
   } catch (e, st) {
     appLogger.w('Plex sign-out failed for $accountConnectionId', error: e, stackTrace: st);
     if (context.mounted) {
-      showErrorDialog(context, t.profiles.signOutFailed);
+      unawaited(showErrorDialog(context, t.profiles.signOutFailed));
     }
     return false;
   }
@@ -409,20 +477,14 @@ Future<void> confirmAndRemoveCurrentProfile(BuildContext context) async {
       active.profiles.any((p) => p.id != profile.id && p.isLocal && !kids.isKids(p.id)) &&
       !active.profiles.any((p) => kids.parentFor(p.id) == profile.id);
   if (!eligible() || !await ensureParentAccess(context) || !context.mounted || !eligible()) return;
-  final confirmed = await showConfirmDialog(
+  await confirmAndDeleteProfile(
     context,
+    profile: profile!,
     title: t.profiles.deleteProfileTitle,
-    message: 'Remove ${profile!.displayName} from this device? This deletes the profile’s local settings, activity and downloads. Other profiles remain.',
+    message: 'Remove ${profile.displayName} from this device? This deletes the profile’s local settings, activity and downloads. Other profiles remain.',
     confirmText: t.profiles.deleteProfileButton,
-    isDestructive: true,
+    isActionCurrent: eligible,
   );
-  if (!confirmed || !context.mounted || !eligible()) return;
-  try {
-    await deleteProfile(context, profile);
-  } catch (error, stackTrace) {
-    appLogger.w('Failed to remove current profile', error: error, stackTrace: stackTrace);
-    if (context.mounted) await showErrorDialog(context, t.errors.failedToDeleteProfile(displayName: profile.displayName));
-  }
 }
 
 /// Full device logout clears profiles, credentials, downloads, and account

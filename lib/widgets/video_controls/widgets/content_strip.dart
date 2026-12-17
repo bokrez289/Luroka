@@ -7,6 +7,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../../focus/dpad_navigator.dart';
+import '../../../focus/focusable_button.dart';
 import '../../../focus/focusable_wrapper.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../media/media_item.dart';
@@ -25,8 +26,12 @@ import '../../../utils/scroll_utils.dart';
 import '../../app_icon.dart';
 import '../../clickable_cursor.dart';
 import '../../optimized_media_image.dart';
+import '../../focusable_list_tile.dart';
+import '../../overlay_sheet.dart';
 import '../../settings_builder.dart';
+import '../sheets/base_video_control_sheet.dart';
 import 'media_selector_thumbnail.dart';
+import 'player_time_rail.dart';
 
 /// Horizontal scrollable strip of chapter/queue items shown on swipe-up.
 class ContentStrip extends StatefulWidget {
@@ -48,6 +53,8 @@ class ContentStrip extends StatefulWidget {
 
   /// Called on any focus activity (to reset auto-hide timer).
   final VoidCallback? onFocusActivity;
+  final String? tvShelfTitle;
+  final bool tvEpisodeShelf;
 
   const ContentStrip({
     super.key,
@@ -62,6 +69,8 @@ class ContentStrip extends StatefulWidget {
     this.useFocusNavigation = false,
     this.onNavigateUp,
     this.onFocusActivity,
+    this.tvShelfTitle,
+    this.tvEpisodeShelf = false,
   });
 
   @override
@@ -84,10 +93,15 @@ class ContentStripState extends State<ContentStrip> {
   final List<FocusNode> _queueFocusNodes = [];
   final _chapterTabFocus = FocusNode(debugLabel: 'ChaptersTab');
   final _queueTabFocus = FocusNode(debugLabel: 'QueueTab');
+  final _shelfBackFocus = FocusNode(debugLabel: 'ShelfBack');
+  final _seasonFocus = FocusNode(debugLabel: 'ShelfSeason');
+  bool _shelfNeedsFocus = true;
+  int? _season;
 
   bool get _hasChapters => widget.chapters.isNotEmpty;
   bool get _hasQueue => widget.showQueueTab && widget.onQueueItemSelected != null;
   bool get _hasBothTabs => _hasChapters && _hasQueue;
+  bool get _tvShelf => widget.tvShelfTitle != null;
 
   @override
   void initState() {
@@ -130,6 +144,8 @@ class ContentStripState extends State<ContentStrip> {
   void dispose() {
     _chapterTabFocus.dispose();
     _queueTabFocus.dispose();
+    _shelfBackFocus.dispose();
+    _seasonFocus.dispose();
     _chapterScrollController.dispose();
     _queueScrollController.dispose();
     for (final node in _chapterFocusNodes) {
@@ -162,13 +178,15 @@ class ContentStripState extends State<ContentStrip> {
     await (widget.onSeekRequested ?? widget.player.seek)(clamped);
     if (mounted) {
       widget.onSeekCompleted?.call(clamped);
+      if (_tvShelf) OverlaySheetController.of(context).close();
     }
   }
 
   int? _getCurrentQueueIndex() {
     try {
       final playbackState = context.read<PlaybackStateProvider>();
-      final items = playbackState.loadedItems;
+      final allItems = playbackState.loadedItems;
+      final items = _season == null ? allItems : allItems.where((item) => item.parentIndex == _season).toList();
       final currentItemID = playbackState.currentPlayQueueItemID;
       final idx = items.indexWhere((item) => playbackState.playQueueItemIdFor(item) == currentItemID);
       return idx >= 0 ? idx : null;
@@ -217,14 +235,27 @@ class ContentStripState extends State<ContentStrip> {
       final target = index + (key == LogicalKeyboardKey.arrowLeft ? -1 : 1);
       if (target >= 0 && target < totalItems) {
         nodes[target].requestFocus();
-        _scrollToFocusedNode(nodes[target]);
+        if (_tvShelf && nodes[target].context == null) {
+          scrollListToIndex(
+            page == _StripTab.chapters ? _chapterScrollController : _queueScrollController,
+            target,
+            itemExtent: _itemWidth(true),
+            animate: false,
+          );
+        } else {
+          _scrollToFocusedNode(nodes[target]);
+        }
         widget.onFocusActivity?.call();
       }
       return KeyEventResult.handled;
     }
 
     if (key == LogicalKeyboardKey.arrowUp) {
-      (page == _StripTab.chapters ? _chapterTabFocus : _queueTabFocus).requestFocus();
+      if (_tvShelf) {
+        (_seasonFocus.context != null ? _seasonFocus : _shelfBackFocus).requestFocus();
+      } else {
+        (page == _StripTab.chapters ? _chapterTabFocus : _queueTabFocus).requestFocus();
+      }
       widget.onFocusActivity?.call();
       return KeyEventResult.handled;
     }
@@ -308,23 +339,104 @@ class ContentStripState extends State<ContentStrip> {
     final isTablet = widget.useFocusNavigation || MediaQuery.sizeOf(context).shortestSide >= 600;
     final stripHeight = isTablet ? 190.0 : 138.0;
     // Add extra height for focus decoration when in focus navigation mode
-    final effectiveStripHeight = widget.useFocusNavigation ? stripHeight + 16.0 : stripHeight;
+    final effectiveStripHeight = _tvShelf
+        ? 145 + MediaQuery.textScalerOf(context).scale(45)
+        : widget.useFocusNavigation
+        ? stripHeight + 16.0
+        : stripHeight;
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: .symmetric(horizontal: widget.useFocusNavigation ? 0 : 16),
+        padding: _tvShelf
+            ? EdgeInsets.fromLTRB(26, 10, 26, 20)
+            : .symmetric(horizontal: widget.useFocusNavigation ? 0 : 16),
         child: Column(
           mainAxisSize: .min,
           children: [
-            _buildTabBar(),
+            _tvShelf ? _buildShelfHeader() : _buildTabBar(),
             const SizedBox(height: 12),
             SizedBox(
               height: effectiveStripHeight,
               child: _activeTab == _StripTab.chapters ? _buildChapterStrip(isTablet) : _buildQueueStrip(isTablet),
             ),
+            if (_tvShelf) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: PlayerTimeRail(player: widget.player),
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildShelfHeader() {
+    final sheet = OverlaySheetController.of(context);
+    final seasons = widget.tvEpisodeShelf
+        ? context
+              .watch<PlaybackStateProvider?>()
+              ?.loadedItems
+              .where((item) => item.isEpisode)
+              .map((item) => item.parentIndex)
+              .nonNulls
+              .toSet()
+              .toList()
+        : null;
+    seasons?.sort();
+    String label(int? number) => number == null ? t.seerr.allSeasons : t.common.seasonNumber(number: number);
+
+    void chooseSeason() => unawaited(
+      sheet.push<void>(
+        builder: (context) => BaseVideoControlSheet(
+          title: t.seerr.seasons,
+          icon: Symbols.video_library_rounded,
+          compactPlayerSurface: true,
+          onBack: sheet.pop,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final number in [null, ...seasons!])
+                FocusableListTile(
+                  title: Text(label(number)),
+                  selected: number == _season,
+                  trailing: number == _season ? const Icon(Symbols.check_rounded) : null,
+                  onTap: () {
+                    setState(() {
+                      _season = number;
+                      _shelfNeedsFocus = true;
+                    });
+                    sheet.pop();
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        spacing: 12,
+        children: [
+          Expanded(child: Text(widget.tvShelfTitle!, style: Theme.of(context).textTheme.titleLarge)),
+          if ((seasons?.length ?? 0) > 1)
+            FocusableButton(
+              focusNode: _seasonFocus,
+              onPressed: chooseSeason,
+              onNavigateDown: requestInitialFocus,
+              child: OutlinedButton(onPressed: chooseSeason, child: Text(label(_season))),
+            ),
+          FocusableButton(
+            focusNode: _shelfBackFocus,
+            onPressed: sheet.pop,
+            onNavigateDown: requestInitialFocus,
+            child: TextButton(onPressed: sheet.pop, child: Text(t.common.back)),
+          ),
+        ],
       ),
     );
   }
@@ -444,7 +556,7 @@ class ContentStripState extends State<ContentStrip> {
   }) {
     _trimItemKeys(keys, itemCount);
 
-    if (autoScrollIndex != null && _lastAutoScrolled[tab] != autoScrollToken) {
+    if (!_tvShelf && autoScrollIndex != null && _lastAutoScrolled[tab] != autoScrollToken) {
       _lastAutoScrolled[tab] = autoScrollToken;
       _autoScrollTo(
         controller,
@@ -457,6 +569,16 @@ class ContentStripState extends State<ContentStrip> {
 
     if (widget.useFocusNavigation) {
       _ensureFocusNodes(nodes, itemCount, focusPrefix);
+    }
+    if (_tvShelf && _shelfNeedsFocus && itemCount > 0) {
+      _shelfNeedsFocus = false;
+      final index = (autoScrollIndex ?? 0).clamp(0, itemCount - 1);
+      _autoScrollTo(controller, keys, index, isTablet: isTablet, isCurrent: () => !_shelfNeedsFocus);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_shelfNeedsFocus && nodes[index].context != null) nodes[index].requestFocus();
+        });
+      });
     }
 
     return ListView.builder(
@@ -547,7 +669,8 @@ class ContentStripState extends State<ContentStrip> {
       pref: SettingsService.hideSpoilers,
       builder: (context, hideSpoilers, _) => Consumer<PlaybackStateProvider>(
         builder: (context, playbackState, _) {
-          final items = playbackState.loadedItems;
+          final allItems = playbackState.loadedItems;
+          final items = _season == null ? allItems : allItems.where((item) => item.parentIndex == _season).toList();
           if (items.isEmpty) {
             return Center(
               child: Text(t.videoControls.noQueueItems, style: const TextStyle(color: Colors.white60)),
@@ -575,12 +698,16 @@ class ContentStripState extends State<ContentStrip> {
                   ? context.tryGetMediaClientForServer(serverIdOrNull(item.serverId))
                   : null;
 
-              void onTap() => widget.onQueueItemSelected?.call(item);
+              void onTap() {
+                if (_tvShelf) OverlaySheetController.of(context).close();
+                widget.onQueueItemSelected?.call(item);
+              }
 
               return (
                 _buildStripItem(
                   key: itemKey,
                   isCurrent: playbackState.playQueueItemIdFor(item) == currentItemID,
+                  showNowPlaying: _tvShelf,
                   isTablet: isTablet,
                   thumbnail: item.thumbPath != null
                       ? _buildStripThumbnail(client: client, imagePath: item.thumbPath, isTablet: isTablet)
@@ -625,11 +752,13 @@ class ContentStripState extends State<ContentStrip> {
     required VoidCallback? onTap,
     bool blurThumbnail = false,
     bool isTablet = false,
+    bool showNowPlaying = false,
   }) {
     final itemWidth = isTablet ? 200.0 : 128.0;
     final thumbHeight = isTablet ? 112.0 : 72.0;
     const titleFontSize = 14.0;
     const subtitleFontSize = 12.0;
+    final accent = Theme.of(context).colorScheme.primary;
 
     final verticalMargin = widget.useFocusNavigation ? 4.0 : 0.0;
     return ClickableCursor(
@@ -641,7 +770,7 @@ class ContentStripState extends State<ContentStrip> {
           margin: .symmetric(horizontal: 6, vertical: verticalMargin),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: isCurrent ? const Color(0x2491baff) : const Color(0x0cffffff),
+            color: isCurrent ? accent.withValues(alpha: .14) : const Color(0x0cffffff),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: isCurrent ? Colors.white : Colors.transparent),
           ),
@@ -649,14 +778,46 @@ class ContentStripState extends State<ContentStrip> {
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
-              MediaSelectorThumbnail(
-                width: itemWidth,
-                height: thumbHeight,
-                thumbnail: thumbnail,
-                isCurrent: isCurrent,
-                borderColor: Colors.white,
-                radius: 10,
-                blurThumbnail: blurThumbnail,
+              Stack(
+                children: [
+                  MediaSelectorThumbnail(
+                    width: itemWidth,
+                    height: thumbHeight,
+                    thumbnail: thumbnail,
+                    isCurrent: isCurrent,
+                    borderColor: _tvShelf ? accent : Colors.white,
+                    radius: 10,
+                    blurThumbnail: blurThumbnail,
+                  ),
+                  if (isCurrent && showNowPlaying)
+                    PositionedDirectional(
+                      top: 8,
+                      start: 8,
+                      end: 8,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: const Color(0xe611121d),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            child: Text(
+                              t.watchTogether.nowPlaying,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: accent,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
               Text(

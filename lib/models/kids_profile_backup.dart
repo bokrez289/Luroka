@@ -22,12 +22,15 @@ class KidsProfileBackup {
     this.dailyWatchMinutes,
     this.bedtimeStart,
     this.bedtimeEnd,
+    this.approvedOnly = false,
+    Map<String, String> approvedTitles = const {},
     List<String> viewingExclusions = const [],
   }) : libraries = libraries == null ? null : Set.unmodifiable(libraries),
-       viewingExclusions = List.unmodifiable(viewingExclusions);
+       viewingExclusions = List.unmodifiable(viewingExclusions),
+       approvedTitles = Map.unmodifiable(approvedTitles);
 
   static const format = 'luroka-kids-profile';
-  static const version = 1;
+  static const version = 2;
   static const maxFileBytes = 2 * 1024 * 1024;
   final String name;
   final int maxAge;
@@ -42,10 +45,12 @@ class KidsProfileBackup {
   final int? bedtimeStart;
   final int? bedtimeEnd;
   final List<String> viewingExclusions;
+  final bool approvedOnly;
+  final Map<String, String> approvedTitles;
 
   String encode() => const JsonEncoder.withIndent('  ').convert({
     'format': format,
-    'version': version,
+    'version': approvedOnly || approvedTitles.isNotEmpty ? version : 1,
     'profile': {
       'name': name,
       'maxAge': maxAge,
@@ -60,6 +65,8 @@ class KidsProfileBackup {
       'bedtimeStart': bedtimeStart,
       'bedtimeEnd': bedtimeEnd,
       'viewingExclusions': viewingExclusions,
+      'approvedOnly': approvedOnly,
+      'approvedTitles': approvedTitles,
     },
   });
 
@@ -70,7 +77,7 @@ class KidsProfileBackup {
     final json = jsonDecode(contents);
     if (json is! Map<String, dynamic> ||
         json['format'] != format ||
-        json['version'] != version ||
+        (json['version'] != 1 && json['version'] != version) ||
         json['profile'] is! Map<String, dynamic>) {
       throw const FormatException('Not a supported kids profile backup');
     }
@@ -81,6 +88,7 @@ class KidsProfileBackup {
     final daily = profile['dailyWatchMinutes'];
     final start = profile['bedtimeStart'];
     final end = profile['bedtimeEnd'];
+    final approvals = profile['approvedTitles'];
     if (name is! String ||
         name.trim().isEmpty ||
         name.length > 4096 ||
@@ -91,6 +99,19 @@ class KidsProfileBackup {
         (profile['atmosphere'] != null && profile['atmosphere'] is! String) ||
         profile['animationOnly'] is! bool ||
         profile['allowUnrated'] is! bool ||
+        (profile['approvedOnly'] != null && profile['approvedOnly'] is! bool) ||
+        (approvals != null &&
+            (approvals is! Map<String, dynamic> ||
+                approvals.length > 1000 ||
+                approvals.entries.any(
+                  (entry) =>
+                      entry.key.indexOf(':') <= 0 ||
+                      entry.key.endsWith(':') ||
+                      entry.key.length > 512 ||
+                      entry.value is! String ||
+                      (entry.value as String).trim().isEmpty ||
+                      (entry.value as String).length > 512,
+                ))) ||
         !KidsAvatarKind.values.any((value) => value.name == avatar) ||
         !profile.containsKey('libraries') ||
         (daily != null && (daily is! int || daily < 1 || daily > 1440)) ||
@@ -123,6 +144,8 @@ class KidsProfileBackup {
       bedtimeStart: start as int?,
       bedtimeEnd: end as int?,
       viewingExclusions: strings(profile['viewingExclusions'], 50000),
+      approvedOnly: profile['approvedOnly'] == true,
+      approvedTitles: approvals is Map<String, dynamic> ? approvals.cast<String, String>() : const {},
     );
   }
 }

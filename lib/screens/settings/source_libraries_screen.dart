@@ -14,6 +14,7 @@ import '../../services/profile_appearance_service.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../focus/focusable_button.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../utils/dialogs.dart';
 import '../../utils/error_dialog.dart';
 import '../profile/parent_access.dart';
@@ -137,9 +138,11 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
     if (owner == null || owner.id != widget.profileId) return;
     final generation = active.identityMutationGeneration;
     final previous = _libraries.map((library) => library.serverId).whereType<String>().toSet();
-    final added = await Navigator.of(
+    final added = await TvSettingsNavigation.push<bool>(
       context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: owner)));
+      (_) => AddConnectionScreen(targetProfile: owner),
+      t.connections.addConnection,
+    );
     if (!mounted || added != true || active.activeId != owner.id || active.identityMutationGeneration != generation) {
       return;
     }
@@ -165,53 +168,76 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
     final rows = await scope.profileConnections.listForProfile(owner.id);
     final connections = await scope.connections.list();
     final linkedIds = rows.map((row) => row.connectionId).toSet();
-    final matching = connections.whereType<JellyfinConnection>().where(
-      (connection) => linkedIds.contains(connection.id) && connection.serverMachineId == serverId,
-    ).toList();
+    final matching = connections
+        .whereType<JellyfinConnection>()
+        .where((connection) => linkedIds.contains(connection.id) && connection.serverMachineId == serverId)
+        .toList();
     if (!mounted || active.activeId != owner.id || active.identityMutationGeneration != generation) return;
     if (matching.isEmpty) {
-      await showErrorDialog(context, 'This server is provided by a Plex account. Manage that account under Servers & Accounts.');
+      await showErrorDialog(
+        context,
+        'This server is provided by a Plex account. Manage that account under Servers & Accounts.',
+      );
       return;
     }
-    final connection = matching.length == 1 ? matching.single : await showScopedDialog<JellyfinConnection>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text('Choose the server account to remove'),
-        content: SizedBox(width: 440, child: SingleChildScrollView(child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [for (final candidate in matching) FocusableListTile(
-            title: Text(candidate.userName),
-            subtitle: Text(candidate.serverName),
-            onTap: () => Navigator.pop(dialog, candidate),
-          )],
-        ))),
-      ),
-    );
-    if (connection == null || !mounted || active.activeId != owner.id || active.identityMutationGeneration != generation) return;
+    final connection = matching.length == 1
+        ? matching.single
+        : await showScopedDialog<JellyfinConnection>(
+            context: context,
+            builder: (dialog) => AlertDialog(
+              title: const Text('Choose the server account to remove'),
+              content: SizedBox(
+                width: 440,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final candidate in matching)
+                        FocusableListTile(
+                          title: Text(candidate.userName),
+                          subtitle: Text(candidate.serverName),
+                          onTap: () => Navigator.pop(dialog, candidate),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+    if (connection == null ||
+        !mounted ||
+        active.activeId != owner.id ||
+        active.identityMutationGeneration != generation)
+      return;
     final confirmed = await showConfirmDialog(
       context,
       title: 'Remove server?',
-      message: 'Remove $serverName from ${owner.displayName}? Downloads owned by this profile for this server may also be removed. Other profiles using it will keep their access.',
+      message:
+          'Remove $serverName from ${owner.displayName}? Downloads owned by this profile for this server may also be removed. Other profiles using it will keep their access.',
       confirmText: 'Remove',
       isDestructive: true,
     );
-    if (!confirmed || !mounted || active.activeId != owner.id || active.identityMutationGeneration != generation) return;
+    if (!confirmed || !mounted || active.activeId != owner.id || active.identityMutationGeneration != generation)
+      return;
     setState(() => _saving = true);
     try {
       await withEndedProfileSession(scope, owner.id, () async {
         final currentLinks = await scope.profileConnections.listForProfile(owner.id);
         final currentConnections = await scope.connections.list();
-        if (scope.active.activeId != owner.id || scope.active.identityMutationGeneration != generation ||
+        if (scope.active.activeId != owner.id ||
+            scope.active.identityMutationGeneration != generation ||
             !currentLinks.any((row) => row.connectionId == connection.id)) {
           throw StateError('Profile or connection changed');
         }
         final retainedIds = currentLinks.map((row) => row.connectionId).toSet()..remove(connection.id);
         if (owner.isPlexHome && owner.parentConnectionId != null) retainedIds.add(owner.parentConnectionId!);
         final retained = currentConnections.where((other) => retainedIds.contains(other.id));
-        final stillReferenced = retained.any((other) => switch (other) {
-          JellyfinConnection(:final serverMachineId) => serverMachineId == serverId,
-          PlexAccountConnection(:final servers) => servers.any((server) => server.clientIdentifier == serverId),
-        });
+        final stillReferenced = retained.any(
+          (other) => switch (other) {
+            JellyfinConnection(:final serverMachineId) => serverMachineId == serverId,
+            PlexAccountConnection(:final servers) => servers.any((server) => server.clientIdentifier == serverId),
+          },
+        );
         if (!stillReferenced) await scope.downloads.releaseDownloadsForProfileServers(owner.id, {serverId});
         await scope.cleanup.removeProfileConnection(profileId: owner.id, connection: connection);
         await scope.hiddenLibraries?.refresh();
@@ -224,10 +250,14 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
       if (!mounted || active.activeId != owner.id) return;
       final remainingLinks = await scope.profileConnections.listForProfile(owner.id);
       final remainingConnections = await scope.connections.list();
-      final stillConnected = remainingConnections.whereType<JellyfinConnection>().any((candidate) =>
-        candidate.serverMachineId == serverId && remainingLinks.any((row) => row.connectionId == candidate.id));
+      final stillConnected = remainingConnections.whereType<JellyfinConnection>().any(
+        (candidate) =>
+            candidate.serverMachineId == serverId && remainingLinks.any((row) => row.connectionId == candidate.id),
+      );
       if (!stillConnected) {
-        _selected.removeAll(_libraries.where((library) => library.serverId == serverId).map((library) => library.globalKey));
+        _selected.removeAll(
+          _libraries.where((library) => library.serverId == serverId).map((library) => library.globalKey),
+        );
       }
       if (!mounted) return;
       await _load();
@@ -345,41 +375,47 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
                               final connection = active.connectionsById[row.connectionId];
                               return connection is JellyfinConnection && connection.serverMachineId == entry.key;
                             });
-                            return Row(children: [
-                              Expanded(child: FocusableCheckboxListTile(
-                              autofocus: false,
-                              value: selected == 0
-                                  ? false
-                                  : selected == entry.value.length
-                                  ? true
-                                  : null,
-                              tristate: true,
-                              title: Text(entry.value.first.serverName ?? entry.key),
-                              subtitle: _preferredServerIds.contains(entry.key) ? const Text('Newly connected') : null,
-                              secondary: const Icon(Icons.dns_rounded),
-                              onChanged: _saving
-                                  ? null
-                                  : (_) => setState(() {
-                                      final keys = entry.value.map((library) => library.globalKey);
-                                      selected == entry.value.length
-                                          ? _selected.removeAll(keys)
-                                          : _selected.addAll(keys);
-                                    }),
-                              )),
-                              if (canRemove)
-                                FocusableButton(
-                                  onPressed: _saving ? null : () => _removeServer(
-                                    entry.key, entry.value.first.serverName ?? entry.key,
-                                  ),
-                                  child: IconButton(
-                                    tooltip: 'Remove server',
-                                    onPressed: _saving ? null : () => _removeServer(
-                                      entry.key, entry.value.first.serverName ?? entry.key,
-                                    ),
-                                    icon: const Icon(Icons.link_off_rounded),
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: FocusableCheckboxListTile(
+                                    autofocus: false,
+                                    value: selected == 0
+                                        ? false
+                                        : selected == entry.value.length
+                                        ? true
+                                        : null,
+                                    tristate: true,
+                                    title: Text(entry.value.first.serverName ?? entry.key),
+                                    subtitle: _preferredServerIds.contains(entry.key)
+                                        ? const Text('Newly connected')
+                                        : null,
+                                    secondary: const Icon(Icons.dns_rounded),
+                                    onChanged: _saving
+                                        ? null
+                                        : (_) => setState(() {
+                                            final keys = entry.value.map((library) => library.globalKey);
+                                            selected == entry.value.length
+                                                ? _selected.removeAll(keys)
+                                                : _selected.addAll(keys);
+                                          }),
                                   ),
                                 ),
-                            ]);
+                                if (canRemove)
+                                  FocusableButton(
+                                    onPressed: _saving
+                                        ? null
+                                        : () => _removeServer(entry.key, entry.value.first.serverName ?? entry.key),
+                                    child: IconButton(
+                                      tooltip: 'Remove server',
+                                      onPressed: _saving
+                                          ? null
+                                          : () => _removeServer(entry.key, entry.value.first.serverName ?? entry.key),
+                                      icon: const Icon(Icons.link_off_rounded),
+                                    ),
+                                  ),
+                              ],
+                            );
                           },
                         ),
                         for (final library in entry.value)
@@ -387,7 +423,8 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
                             padding: const EdgeInsetsDirectional.only(start: 24),
                             child: FocusableCheckboxListTile(
                               key: ValueKey('source-library-${library.globalKey}'),
-                              autofocus: entry.key == groups.keys.first && library.globalKey == entry.value.first.globalKey,
+                              autofocus:
+                                  entry.key == groups.keys.first && library.globalKey == entry.value.first.globalKey,
                               value: _selected.contains(library.globalKey),
                               title: Text(library.title),
                               onChanged: _saving
@@ -404,16 +441,22 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
                       for (final connection in offlineConnections)
                         Row(
                           children: [
-                            Expanded(child: ListTile(
-                              leading: const Icon(Icons.dns_rounded),
-                              title: Text(connection.displayLabel),
-                              subtitle: Text(t.serversAccounts.offline),
-                            )),
+                            Expanded(
+                              child: ListTile(
+                                leading: const Icon(Icons.dns_rounded),
+                                title: Text(connection.displayLabel),
+                                subtitle: Text(t.serversAccounts.offline),
+                              ),
+                            ),
                             FocusableButton(
-                              onPressed: _saving ? null : () => _removeServer(connection.serverMachineId, connection.displayLabel),
+                              onPressed: _saving
+                                  ? null
+                                  : () => _removeServer(connection.serverMachineId, connection.displayLabel),
                               child: IconButton(
                                 tooltip: 'Remove server',
-                                onPressed: _saving ? null : () => _removeServer(connection.serverMachineId, connection.displayLabel),
+                                onPressed: _saving
+                                    ? null
+                                    : () => _removeServer(connection.serverMachineId, connection.displayLabel),
                                 icon: const Icon(Icons.link_off_rounded),
                               ),
                             ),

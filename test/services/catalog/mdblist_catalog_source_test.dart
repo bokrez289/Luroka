@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:luroka/media/mdblist_shelf.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_rating.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
@@ -122,6 +123,109 @@ void main() {
       expect(movie.posterUrl, 'https://image.tmdb.org/matrix.jpg');
       expect(movie.addedAt, DateTime.utc(2026, 1, 3, 12, 34, 56));
       expect(page.items.last.kind, MediaKind.show);
+    });
+
+    test('preserves unified list order and sends the selected direction before paging', () async {
+      for (final (id, key, descending, field, order) in [
+        ('7', 'titleSort', true, 'title', 'desc'),
+        ('external:7', 'year', true, 'released', 'asc'),
+        ('official:movie:popular', 'rating', false, 'score', 'desc'),
+        ('watchlist', 'rating', true, 'score', 'asc'),
+      ]) {
+        handlers.add(
+          (_) => http.Response(
+            jsonEncode({
+              'items': [
+                {'id': 42, 'mediatype': 'show', 'title': 'First', 'rank': 95},
+                {'id': 12, 'mediatype': 'movie', 'title': 'Second', 'rank': 1},
+              ],
+              'pagination': {'has_more': false},
+            }),
+            200,
+          ),
+        );
+        final page = await source.fetchList(id, sort: (key: key, descending: descending), page: 2);
+        expect(page.items.map((item) => item.title), ['First', 'Second']);
+        final query = requests.last.url.queryParameters;
+        expect((query['sort'], query['order'], query['offset']), (field, order, '25'));
+      }
+    });
+
+    test('interleaves legacy split movie and show ranks without reordering a single-type list', () async {
+      final movies = [
+        {'id': 42, 'title': 'First movie', 'rank': 3},
+        {'id': 12, 'title': 'Second movie', 'rank': 2},
+      ];
+      handlers.addAll([
+        (_) => http.Response(jsonEncode({'movies': movies}), 200),
+        (_) => http.Response(
+          jsonEncode({
+            'movies': movies,
+            'shows': [
+              {'id': 14, 'title': 'Show', 'rank': 1},
+            ],
+          }),
+          200,
+        ),
+      ]);
+      expect((await source.fetchList('7')).items.first.title, 'First movie');
+      expect((await source.fetchList('8')).items.first.title, 'Show');
+    });
+
+    test('resolves trusted links and loads personal and IMDb-linked lists with distinct ids', () async {
+      handlers.addAll([
+        (_) => http.Response('[{"id":7,"name":"My movies"},{"id":0,"name":"Invalid"}]', 200),
+        (_) => http.Response('[{"id":7,"name":"IMDb picks","source":"imdb"}]', 200),
+        (_) => http.Response('{"id":3,"name":"Public picks"}', 200),
+        (_) => http.Response(jsonEncode(_watchlistBody()), 200),
+      ]);
+      expect((await source.listChoices()).single.id, '7');
+      expect((await source.listChoices(external: true)).single.id, 'external:7');
+      final linked = await source.resolveListLink('https://www.mdblist.com/lists/alice/best-movies/?sort=rank');
+      expect((linked.id, linked.name), ('3', 'Public picks'));
+      final page = await source.fetchList('external:7', page: 2, limit: 25);
+      expect(page.items.map((item) => item.title), ['The Matrix', 'Severance']);
+      expect(page.hasMore, isFalse);
+      expect(requests.map((request) => request.url.path), [
+        '/lists/user',
+        '/external/lists/user',
+        '/lists/alice/best-movies',
+        '/external/lists/7/items',
+      ]);
+      expect(requests.last.url.queryParameters['offset'], '25');
+      expect(requests.every((request) => request.url.host == 'api.mdblist.com'), isTrue);
+      expect(requests.every((request) => request.headers['authorization'] == 'Bearer access'), isTrue);
+
+      for (final link in [
+        'http://mdblist.com/lists/alice/list',
+        'https://mdblist.com.example/lists/alice/list',
+        'https://mdblist.com/lists/alice/%2Fuser',
+        'https://imdb.com/list/ls123',
+      ]) {
+        expect(MdblistCatalogSource.listLink(link), isNull);
+        await expectLater(source.resolveListLink(link), throwsFormatException);
+      }
+      expect(requests, hasLength(4));
+    });
+
+    test('resolves and reloads the official Most Watched Movies shelf', () async {
+      handlers.addAll([
+        (_) => http.Response('[{"id":0,"slug":"most-watched","name":"Most Watched Movies (Past Year)"}]', 200),
+        (_) => http.Response(jsonEncode({'movies': _watchlistBody()['movies']}), 200),
+      ]);
+      final shelf = await source.resolveListLink('https://mdblist.com/lists/official/movies/most-watched');
+      expect(shelf.name, 'Most Watched Movies (Past Year)');
+      final saved = MdblistShelf.fromJson({...shelf.toJson(), 'home': true})!;
+      expect(saved.id, 'official:movie:most-watched');
+      final page = await source.fetchList(saved.id, page: 2);
+      expect(page.items.single.title, 'The Matrix');
+      expect(requests.map((request) => request.url.path), [
+        '/lists/official/most-watched',
+        '/lists/official/most-watched/items',
+      ]);
+      expect(requests.map((request) => request.url.queryParameters['mediatype']), ['movie', 'movie']);
+      expect(requests.last.url.queryParameters['offset'], '25');
+      expect(MdblistCatalogSource.listLink('https://mdblist.com/lists/official/shows/trending/peeking'), isNull);
     });
 
     test('loads membership and sends add and remove requests', () async {

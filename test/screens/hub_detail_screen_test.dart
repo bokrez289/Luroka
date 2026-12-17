@@ -145,6 +145,44 @@ void main() {
     expect(find.text('Item 449'), findsOneWidget);
   });
 
+  testWidgets('Recently Added groups matching episodes and seasons without counting duplicate copies', (tester) async {
+    final items = [
+      for (final n in [4, 3, 3])
+        testMediaItem(id: 'ep$n', kind: MediaKind.episode, title: 'Chapter $n', grandparentId: 'show',
+          grandparentTitle: 'Series', serverId: 'server_1', parentIndex: 1, index: n)
+          .copyWith(originallyAvailableAt: '2026-12-15'),
+      testMediaItem(id: 'season', kind: MediaKind.season, title: 'Season 1', serverId: 'server_1').copyWith(parentId: 'show'),
+      testMediaItem(id: 'show', kind: MediaKind.show, title: 'Series', serverId: 'server_1'),
+    ];
+    final harness = await _createHarness(items, backend: MediaBackend.plex);
+    await tester.pumpWidget(harness.wrap(
+      HubDetailScreen(hub: MediaHub(id: 'home.recent', title: 'Recently Added', type: 'mixed', items: items)),
+      platform: TargetPlatform.iOS,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(MediaCard), findsOneWidget);
+    expect(find.text('S1 E3–E4'), findsOneWidget);
+    expect(find.text('2 episodes'), findsNothing);
+  });
+
+  testWidgets('series-only posters show the latest import, excluding older episodes', (tester) async {
+    final show = testMediaItem(id: 'show', kind: MediaKind.show, title: 'Series', serverId: 'server_1');
+    final harness = await _createHarness([show], backend: MediaBackend.plex);
+    harness.client.recent = [
+      for (final n in [2, 1])
+        testMediaItem(id: 'ep$n', kind: MediaKind.episode, title: 'Chapter $n', grandparentId: 'show',
+          serverId: 'server_1', parentIndex: 1, index: n).copyWith(addedAt: n * 86400, viewCount: 1),
+    ];
+    await tester.pumpWidget(harness.wrap(
+      HubDetailScreen(hub: MediaHub(id: 'home.recent', title: 'Recently Added', type: 'show', items: [show])),
+      platform: TargetPlatform.iOS,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('S1 E2'), findsOneWidget);
+    expect(find.text('Chapter 2'), findsNothing);
+    expect(find.text('Chapter 1'), findsNothing);
+  });
+
   testWidgets('phone Recently Added episode grid uses series posters', (tester) async {
     final episode = testMediaItem(id: 'ep', kind: MediaKind.episode, title: 'Episode', grandparentId: 'show',
         grandparentTitle: 'Series', serverId: 'server_1');
@@ -157,6 +195,7 @@ void main() {
     await tester.pumpAndSettle();
     final card = tester.widget<MediaCard>(find.byType(MediaCard).first);
     expect(card.episodePosterModeOverride, EpisodePosterMode.seriesPoster);
+    expect(find.text('Episode'), findsNothing);
   });
 
   testWidgets('Plex hub replaces its preview with the full-hub response', (tester) async {
@@ -569,7 +608,10 @@ class _RecordingLogOutput extends LogOutput {
   void output(OutputEvent event) => levels.add(event.level);
 }
 
-class _PagedHubClient implements MediaServerClient {
+class _PagedHubClient implements MediaServerClient, LatestEpisodeAddedClient {
+  List<MediaItem> recent = [];
+  @override
+  Future<List<MediaItem>> fetchRecentlyAddedEpisodes(String seriesId, {required int limit, AbortController? abort}) async => recent;
   _PagedHubClient(this.items, {required this.backend});
 
   final List<MediaItem> items;

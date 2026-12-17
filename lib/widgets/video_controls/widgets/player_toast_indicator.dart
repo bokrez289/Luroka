@@ -8,10 +8,11 @@ import 'transport_feedback_indicator.dart';
 /// VLC-style dark pill shown at top-center of the video player.
 /// Used for rate changes and other transient in-player notifications.
 class PlayerToastIndicator extends StatelessWidget {
-  const PlayerToastIndicator({super.key, required this.icon, required this.text});
+  const PlayerToastIndicator({super.key, required this.icon, required this.text, this.top = 20});
 
   final IconData icon;
   final String text;
+  final double top;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class PlayerToastIndicator extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
           child: Container(
-            margin: const EdgeInsets.only(top: 20),
+            margin: EdgeInsets.only(top: top),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.7),

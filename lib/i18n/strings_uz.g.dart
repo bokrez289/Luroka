@@ -39,6 +39,7 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsUz $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsUz(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$uz tonight = _Translations$tonight$uz._(_root);
 	@override late final _Translations$mobileLibrary$uz mobileLibrary = _Translations$mobileLibrary$uz._(_root);
 	@override late final _Translations$profileStartup$uz profileStartup = _Translations$profileStartup$uz._(_root);
 	@override late final _Translations$subtitleUpload$uz subtitleUpload = _Translations$subtitleUpload$uz._(_root);
@@ -136,6 +137,7 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$uz matchScreen = _Translations$matchScreen$uz._(_root);
 	@override late final _Translations$serverTasks$uz serverTasks = _Translations$serverTasks$uz._(_root);
 	@override late final _Translations$trakt$uz trakt = _Translations$trakt$uz._(_root);
+	@override late final _Translations$mdblistShelves$uz mdblistShelves = _Translations$mdblistShelves$uz._(_root);
 	@override late final _Translations$seerr$uz seerr = _Translations$seerr$uz._(_root);
 	@override late final _Translations$services$uz services = _Translations$services$uz._(_root);
 	@override late final _Translations$offlineRecovery$uz offlineRecovery = _Translations$offlineRecovery$uz._(_root);
@@ -148,6 +150,40 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$uz tvEdgeMenu = _Translations$tvEdgeMenu$uz._(_root);
 	@override late final _Translations$showDetailLayout$uz showDetailLayout = _Translations$showDetailLayout$uz._(_root);
 	@override late final _Translations$iconStyles$uz iconStyles = _Translations$iconStyles$uz._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$uz extends Translations$tonight$en {
+	_Translations$tonight$uz._(TranslationsUz root) : this._root = root, super.internal(root);
+
+	final TranslationsUz _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Bugun kechqurun nima ko‘ramiz?';
+	@override String get shortcut => 'Kutubxonalaringizdan hali ko‘rilmagan uchtagacha film.';
+	@override String get length => 'Ajrata oladigan vaqt';
+	@override String get anyLength => 'Istalgan davomiylik';
+	@override String minutes({required Object value}) => '${value} daq';
+	@override String upTo({required Object value}) => '${value} gacha';
+	@override String get genres => 'Janrlar';
+	@override String get anyGenre => 'Istalgan janr';
+	@override String get matchAnyGenre => 'Film tanlangan janrlardan biriga mos kelsa kifoya.';
+	@override String get noGenres => 'Tanlangan kutubxonalarda janrlar ko‘rsatilmagan.';
+	@override String get genreFailed => 'Janrlar yuklanmadi. Menyuni yoping va qayta urinib ko‘ring.';
+	@override String get animation => 'Animatsiya';
+	@override String get includeAnimation => 'Animatsiya bilan';
+	@override String get noAnimation => 'Animatsiyasiz';
+	@override String get animationOnly => 'Faqat animatsiya';
+	@override String get shortlist => 'Kechki tanlov';
+	@override String get more => 'Yana uchtasini ko‘rsatish';
+	@override String get newSample => 'Yana qidirish';
+	@override String get noMore => 'Boshqa natija yo‘q';
+	@override String get noMatches => 'Mos keladigan ko‘rilmagan film yo‘q. Janrlarni o‘zgartiring yoki ko‘proq vaqt tanlang.';
+	@override String get noSampleMatches => 'Bu tanlamada mos film yo‘q. Filtrlarni o‘zgartiring yoki yana qidiring.';
+	@override String get unavailable => 'Bu takliflar endi ushbu profil uchun mavjud emas.';
+	@override String timeToSpare({required Object duration}) => '${duration} bo‘sh qoladi';
+	@override String get details => 'Tafsilotlar';
+	@override String get swap => 'Bu filmni almashtirish';
 }
 
 // Path: mobileLibrary
@@ -189,8 +225,22 @@ class _Translations$subtitleUpload$uz extends Translations$subtitleUpload$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'SRT faylini telefondan yuborish (QR)';
+	@override String get deviceHint => 'Emby uchun subtitrlar faqat shu qurilmada saqlanadi.';
+	@override String get deviceSaved => 'Subtitr shu qurilmada saqlandi. Videoni qayta oching va uni Subtitrlar menyusidan tanlang.';
+	@override String get phoneFile => 'Hajmi 5 MB dan oshmaydigan SRT faylini tanlang.';
+	@override String get phoneReceived => 'Televizor faylni qabul qildi. Natijani televizorda tekshiring.';
+	@override String get phoneFailed => 'Yuborilmadi. Faylni, Wi-Fi ulanishini va televizordagi QR kodni tekshiring.';
 	@override String get chooseFile => 'Subtitr faylini yuklang';
-	@override String get hint => 'Yuqoridagi tilni tanlang, keyin SRT, ASS, SSA yoki VTT faylini ushbu serverga yuklang.';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => 'Bu qurilmadan: SRT, ASS, SSA yoki VTT, 5 MB gacha.';
 	@override String get success => 'Subtitr serverga yuklandi. Server elementni yangilaganda paydo bo\'ladi.';
 	@override String get failed => 'Subtitrni yuklab bo‘lmadi. Fayl va server ruxsatlarini tekshiring.';
 }
@@ -585,10 +635,10 @@ class _Translations$kidsShelf$uz extends Translations$kidsShelf$en {
 	@override String get quietScenery => 'Sokin tun manzarasi';
 	@override String get movieShelf => 'Kino vaqti';
 	@override String get showShelf => 'Keyingi ko\'rsatuvingizni toping';
-	@override String get aurora => 'Aurora - chuqur choy va ohak';
-	@override String get marquee => 'Marquee - baxmal va oltin';
-	@override String get electric => 'Elektr - indigo va muz';
-	@override String get midnight => 'Yarim tun - po\'lat va amber';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => 'Marquee';
+	@override String get electric => 'Elektr';
+	@override String get midnight => 'Yarim tun';
 	@override String get yourShelf => 'Sizning kino javoningiz';
 	@override String get all => 'Hamma narsa';
 	@override String get pickSomething => 'Nimani tomosha qilishni xohlaysiz?';
@@ -620,6 +670,11 @@ class _Translations$tvSettingsV2$uz extends Translations$tvSettingsV2$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => 'Tomosha va ko‘rinish';
+	@override String get accountsSystem => 'Hisoblar va tizim';
+	@override String get audioHint => 'Afzal audio tili, ovoz chiqishi va balandligi';
+	@override String get backupHint => 'Shifrlangan zaxira nusxasini yarating yoki tiklang';
+	@override String get downloadsHint => 'Xotira va yuklab olish sozlamalari';
 	@override String get moreThemes => 'Koʻproq mavzular va moslashtirilgan ranglar';
 	@override String get moreThemesHint => 'Barcha mavjud sozlamalarni va maxsus mavzu parametrlarini oching.';
 	@override String get previewLive => 'Jonli ko‘rish';
@@ -641,6 +696,7 @@ class _Translations$tvSettingsV2$uz extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'Mavzuni oldindan ko‘rish';
 	@override String get libraryPreview => 'Kutubxonani oldindan ko\'rish';
 	@override String get homePreview => 'Bosh sahifani oldindan ko‘rish';
+	@override String get homePreviewStyle => 'Bosh sahifada oldindan ko‘rish uslubi';
 	@override String get subtitlePreview => 'Subtitrni oldindan ko\'rish';
 	@override String get subtitleSample => 'Subtitrlaringiz shunday ko\'rinadi.';
 	@override String get previewPlaceholder => 'Sizning san\'at asaringiz shu yerda ko\'rinadi';
@@ -806,6 +862,23 @@ class _Translations$kids$uz extends Translations$kids$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'Server va hisob';
+	@override String get serverAccountHint => 'Bu profil film va seriallarni qayerdan tomosha qilishini tanlang.';
+	@override String get useCurrentAccount => 'Joriy hisobimdan foydalanish';
+	@override String get currentAccountHint => 'Tomosha jarayoni profilingiz bilan ulashilishi mumkin.';
+	@override String get differentAccountHint => 'Keyingi bosqichda hisobga kiring yoki saqlangan ulanishni tanlang.';
+	@override String get continueToConnection => 'Ulanishga o‘tish';
+	@override String get createProfile => 'Profil yaratish';
+	@override String get manageConnections => 'Ulanishlarni boshqarish';
+	@override String get approvedOnly => 'Faqat tasdiqlangan asarlar';
+	@override String get approvedOnlyHint => 'Film yoki serialni ochib, Ko‘proq → Bolalar uchun tasdiqlash bandini tanlang. Yosh va kutubxona qoidalari amal qiladi. Ro‘yxatga qo‘shilgan asarlar avtomatik tasdiqlanmaydi.';
+	@override String get approvedTitles => 'Tasdiqlangan asarlar';
+	@override String get approveForKids => 'Bolalar uchun tasdiqlash';
+	@override String get watchAgain => 'Qayta tomosha qilish';
+	@override String get myFavorites => 'Sevimlilarim';
+	@override String get newEpisodesOfMyShows => 'Seriallarimning yangi qismlari';
+	@override String get parentList => 'Ota-ona tanlagan MDBList';
+	@override String get parentListHint => 'Bolalar bosh sahifasi uchun ro‘yxat tanlang. Faqat ushbu profilda ruxsat etilgan asarlar ko‘rsatiladi.';
 	@override String get allLibrariesHint => 'Yangi film va serial kutubxonalari ham qo‘shiladi. Muayyan kutubxonalarni tanlash uchun buni o‘chiring.';
 	@override String get appearanceSection => 'Tashqi ko‘rinish';
 	@override String get disableParentPin => 'Ota-ona PIN kodini o‘chirish';
@@ -934,6 +1007,9 @@ class _Translations$lurokaDiscovery$uz extends Translations$lurokaDiscovery$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'Kashf bo‘limi akkauntsiz ishlaydi. Haftalik trendlar uchun TMDb’ni ulang.';
+	@override String get enterKeyManually => 'Kalitni qo‘lda kiritish';
+	@override String get keyHelp => 'themoviedb.org/settings/api sahifasidagi API kaliti yoki o‘qish tokenidan foydalaning. U shu qurilmada saqlanadi.';
 	@override String get title => 'Kashf qilish';
 	@override String get chooseLibraryHint => 'Tadqiq qilish uchun kutubxonani tanlang';
 	@override String get chooseCopyHint => 'Bir nechta kutubxonalarda mavjud. O\'zingiz yoqtirgan nusxani tanlang.';
@@ -1069,6 +1145,15 @@ class _Translations$auth$uz extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefoningiz HTTP ni tanladi. Ushbu tarmoqdagi odamlar televizoringiz kirish tokeni va media trafigini o‘qishi mumkin. Faqat ishonchli tarmoqdan foydalaning. HTTPS tavsiya etiladi.';
 	@override String get pairingUseHttp => 'HTTP ishlatish';
 	@override String get pairingTvTitle => 'Jellyfin yoki Emby’ni telefoningiz bilan ulang';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => 'Telefoningiz bilan skanerlang. Taklif muddati besh daqiqada tugaydi.';
 	@override String get pairingWaitForPhone => 'Telefoningiz ulanishi kutilmoqda…';
 	@override String get pairingComparePhone => 'Bu kodni telefoningizdagi kod bilan solishtiring:';
@@ -1284,8 +1369,8 @@ class _Translations$settings$uz extends Translations$settings$en {
 	@override String get minutesShort => 'daq';
 	@override String durationHint({required Object min, required Object max}) => 'Vaqtni kiriting (${min}-${max})';
 	@override String get systemTheme => 'Tizim sozlamasi';
-	@override String get lightTheme => 'Yorugʻ';
-	@override String get darkTheme => 'Toʻq';
+	@override String get lightTheme => 'Qirov';
+	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Kutubxona zichligi';
 	@override String get displayScale => 'Ekran miqyosi';
@@ -1362,6 +1447,9 @@ class _Translations$settings$uz extends Translations$settings$en {
 	@override String get rewindOnResume => 'Davom ettirganda orqaga qaytarish';
 	@override String secondsUnit({required Object seconds}) => '${seconds} soniya';
 	@override String get defaultSleepTimer => 'Standart uyqu taymeri';
+	@override String get automaticPauseScreen => 'Avtomatik pauza ekrani';
+	@override String get pauseAdaptive => 'Moslashuvchan';
+	@override String get pauseMinimal => 'Minimal';
 	@override String get cinematicPauseScreen => 'Kinematik pauza ekrani';
 	@override String get cinematicPauseScreenDescription => 'Televizorda pauzadan keyin asar tafsilotlarini ko‘rsatish';
 	@override String minutesUnit({required Object minutes}) => '${minutes} daqiqa';
@@ -1757,6 +1845,8 @@ class _Translations$studios$uz extends Translations$studios$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => '${name} bilan tanishing';
+	@override String get browseStudio => 'Studiyani ko‘rish';
 	@override String get checkingCopies => 'Boshqa kutubxonalar tekshirilmoqda… Istalgan vaqtda maʼlum nusxani tanlang.';
 	@override String get incompleteCopies => 'Ayrim kutubxonalarni tekshirib bo‘lmadi. Ma\'lum nusxani tanlang yoki bekor qiling va qayta urinib ko\'ring.';
 	@override String get partialFavorites => 'Ayrim sevimlilarni yuklab bo‘lmadi. Qayta urinish uchun Yangilashni tanlang.';
@@ -1854,30 +1944,32 @@ class _Translations$lurokaThemes$uz extends Translations$lurokaThemes$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => 'Patina · to‘q moviy-yashil va mis';
-	@override String get afterimage => 'Qoldiq tasvir · indigo va neon pushti';
-	@override String get letterpress => 'Bosmaxona · qog‘oz va to‘q qizil siyoh';
+	@override String get patina => 'Patina';
+	@override String get afterimage => 'Qoldiq tasvir';
+	@override String get letterpress => 'Bosmaxona';
 	@override String get title => 'Luroka kino palitralari';
-	@override String get coral => 'Marjon · yarim tunda ko\'k va quyosh botishi';
-	@override String get ocean => 'Okean · chuqur ko\'k va muz';
-	@override String get jade => 'Jade · doim yashil va yalpiz';
-	@override String get amethyst => 'Ametist · yarim tunda binafsha';
-	@override String get darkThemes => 'Qorong\'u kino mavzular';
-	@override String get lightThemes => 'Engil kino mavzulari';
+	@override String get coral => 'Marjon';
+	@override String get ocean => 'Okean';
+	@override String get jade => 'Jade';
+	@override String get amethyst => 'Ametist';
+	@override String get silverScreen => 'Kumush ekran';
+	@override String get blackCherry => 'Qora gilos';
+	@override String get darkThemes => 'Qorong‘i tushgach';
+	@override String get lightThemes => 'Kunduzgi yorug‘lik';
 	@override String get moreThemes => 'Ko\'proq mavzular';
 	@override String get moreThemesDescription => 'Qo\'shimcha palitralar va maxsus ranglarni ko\'rib chiqing';
-	@override String get obsidian => 'Obsidian · toza qora va shampan';
-	@override String get nocturne => 'Nocturne · ko\'mir va shampan';
-	@override String get burgundy => 'Burgundiya · baxmal vino va atirgul';
-	@override String get slate => 'Shifer · grafit va periwinkle';
-	@override String get espresso => 'Espresso · kakao va karamel';
-	@override String get pearl => 'Marvarid · chinni va sapfir';
-	@override String get linen => 'Zig\'ir mato · issiq fil suyagi va terakota';
-	@override String get sunrise => 'Quyosh chiqishi · shaftoli va marjon';
-	@override String get coastal => 'Sohil · tuman va okean choyi';
-	@override String get latte => 'Latte · qaymoq va karamel';
-	@override String get sage => 'Adaçayı · yumshoq yashil va evkalipt';
-	@override String get lavender => 'Lavanda · lilak va chuqur binafsha';
+	@override String get obsidian => 'Obsidian';
+	@override String get nocturne => 'Nocturne';
+	@override String get burgundy => 'Burgundiya';
+	@override String get slate => 'Shifer';
+	@override String get espresso => 'Espresso';
+	@override String get pearl => 'Marvarid';
+	@override String get linen => 'Zig\'ir mato';
+	@override String get sunrise => 'Quyosh chiqishi';
+	@override String get coastal => 'Sohil';
+	@override String get latte => 'Latte';
+	@override String get sage => 'Adaçayı';
+	@override String get lavender => 'Lavanda';
 }
 
 // Path: customPerformance
@@ -1915,12 +2007,21 @@ class _Translations$homeLayout$uz extends Translations$homeLayout$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => 'Serialni keyin bosh sahifani moslash boʻlimida qaytarishingiz mumkin.';
+	@override String get hideUpcoming => 'Kutilayotgan qismlardan yashirish';
+	@override String get hiddenUpcoming => 'Kutilayotgan qismlardan yashirilgan seriallar';
+	@override String get noHiddenUpcoming => 'Yashirilgan seriallar yoʻq';
 	@override String get manageStudios => 'Studiyalarni tanlang va buyurtma bering';
 	@override String get manageStudiosDescription => 'Ushbu profil uchun qaysi studiyalar paydo bo\'lishini tanlang va ularning tartibini tartibga soling.';
 	@override String get studioUnavailable => 'Faqat siz tanlagan kutubxonalaringizdagi studiyalar Bosh sahifada koʻrinadi.';
 	@override String get showAllStudios => 'Barcha studiyalarni ko\'rsatish';
 	@override String get hideAllStudios => 'Barcha studiyalarni yashirish';
 	@override String get reorderStudio => 'Studiya tartibini o\'zgartirish';
+	@override String get tvSpotlightStyle => 'Tanlanganlar uslubi';
+	@override String get immersiveCinema => 'Kino muhiti';
+	@override String get livingSpotlight => 'Jonli namoyish';
+	@override String get landscapeCards => 'Gorizontal';
+	@override String get posterCards => 'Posterlar';
 	@override String get episodeThumbnails => 'Ko‘rishni davom ettirish bo‘limidagi epizod rasmlari';
 	@override String get episodeThumbnailsDescription => '“Ko‘rishni davom ettirish” va “Keyingisini davom ettirish” bo‘limlarida seriyalar yoki mavsum afishalari o‘rniga epizod rasmlarini ko‘rsating.';
 	@override String get spotlightSource => 'Tavsiya etilgan kontent manbasi';
@@ -1946,6 +2047,7 @@ class _Translations$homeLayout$uz extends Translations$homeLayout$en {
 	@override String get showRow => 'Qatorni ko\'rsatish';
 	@override String get hideRow => 'Qatorni yashirish';
 	@override String get moveUp => 'Yuqoriga siljiting';
+	@override String get moveToTop => 'Eng yuqoriga ko‘chirish';
 	@override String get moveDown => 'Pastga siljiting';
 	@override String get pinnedCollections => 'Qattiqlashtirilgan kolleksiyalar';
 	@override String get pinInstructions => 'To‘plam menyusini oching va Pin to Bosh sahifa-ni tanlang. Yorliqni olib tashlash uchun bu yerda mahkamlangan to‘plamni tanlang.';
@@ -2399,6 +2501,8 @@ class _Translations$videoControls$uz extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => 'Sifat';
 	@override String get qualityOriginal => 'Asl nusxa';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbit/s';
+	@override String get subtitleOptions => 'Subtitr parametrlari';
 	@override String get transcodeUnavailableFallback => 'Qayta kodlash mavjud emas — asl sifatda ijro etiladi';
 	@override String get subtitleUnavailableFallback => 'Tanlangan subtitr yuklanmadi';
 	@override String get pipButton => 'Rasm ichida rasm rejimi';
@@ -2850,6 +2954,12 @@ class _Translations$libraries$uz extends Translations$libraries$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'Televizorda kutubxona tanlash';
+	@override String get tvQuickMenu => 'Tezkor menyu';
+	@override String get tvCinemaShelf => 'Kino javoni';
+	@override String get tvPosterGallery => 'Posterlar galereyasi';
+	@override String get tvOpenLibrary => 'Kutubxonani ochish';
+	@override String tvLibraryPosition({required Object total, required Object index}) => '${total} tadan ${index}';
 	@override String get title => 'Kutubxonalar';
 	@override String get fallbackTitle => 'Kutubxona';
 	@override String get scanLibraryFiles => 'Fayllarni skanerlash';
@@ -3278,6 +3388,8 @@ class _Translations$music$uz extends Translations$music$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'Klassik';
+	@override String get vinylView => 'Vinil';
 	@override String get goToAlbum => 'Albomga oʻtish';
 	@override String get goToArtist => 'Ijrochiga oʻtish';
 	@override String get instantMix => 'Tezkor miks';
@@ -3843,6 +3955,30 @@ class _Translations$trakt$uz extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Luroka-da belgilanganda Trakt-da ham belgilanadi.';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$uz extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$uz._(TranslationsUz root) : this._root = root, super.internal(root);
+
+	final TranslationsUz _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'Telefondan joylash';
+	@override String get pasteOnPhone => 'MDBList havolasini telefoningizdagi pultga joylang.';
+	@override String get connectFromPhone => 'Telefoningizda pultni oching va shu televizorni tanlang. Bir xil Wi-Fi tarmog‘idan foydalaning.';
+	@override String get scanFromPhone => 'Telefoningizda pultni oching va shu kodni skanerlang. Bir xil Wi-Fi tarmog‘idan foydalaning.';
+	@override String get scanTvCode => 'TV kodini skanerlash';
+	@override String get invalidTvCode => 'Bu pult kodi emas. Televizorda ko‘rsatilgan kodni skanerlang.';
+	@override String get cameraUnavailable => 'Kamera ishlamayapti. Telefon sozlamalarida kameraga ruxsat bering.';
+	@override String get title => 'MDBList javonlari';
+	@override String get addLink => 'MDBList havolasini qo‘shish';
+	@override String get invalidLink => 'mdblist.com saytidagi ro‘yxat havolasini kiriting.';
+	@override String get loadFailed => 'Ro‘yxatni MDBList’dan yuklab bo‘lmadi.';
+	@override String get imdb => 'IMDb ro‘yxatidan foydalanish';
+	@override String get imdbHelp => 'IMDb tomosha ro‘yxatini maxfiy saqlash uchun uni CSV qilib eksport qiling va MDBList sozlamalaridagi boshqa xizmatlardan import qilish bo‘limiga yuklang. Muntazam yangilash uchun ochiq IMDb ro‘yxatini Ro‘yxatlarim → Tashqi ro‘yxatlar bo‘limiga qo‘shing. Keyin bu sahifani yangilang.';
+	@override String get importCsv => 'CSV import qilish qo‘llanmasi';
+	@override String get external => 'Tashqi ro‘yxatlar';
+}
+
 // Path: seerr
 class _Translations$seerr$uz extends Translations$seerr$en {
 	_Translations$seerr$uz._(TranslationsUz root) : this._root = root, super.internal(root);
@@ -3850,6 +3986,41 @@ class _Translations$seerr$uz extends Translations$seerr$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => 'So‘rovingiz';
+	@override String get statusApproved => 'Tasdiqlandi';
+	@override String get editSeasons => 'Fasllarni tahrirlash';
+	@override String get cancelRequest => 'So‘rovni bekor qilish';
+	@override String get cancelRequestConfirm => 'Bu so‘rov Seerr’da bekor qilinsinmi?';
+	@override String get retryRequest => 'So‘rovni qayta urinish';
+	@override String get openInSeerr => 'Seerr’da ochish';
+	@override String get copySeerrLink => 'Havoladan nusxa olish';
+	@override String get checkLibrariesAgain => 'Kutubxonalarimni qayta tekshirish';
+	@override String get cantReachSeerr => 'Seerr’ga ulanib bo‘lmadi';
+	@override String get requestDeclined => 'Rad etildi';
+	@override String get requestFailedStatus => 'So‘rov bajarilmadi';
+	@override String get requestChanged => 'So‘rov Seerr’da o‘zgargan. Joriy holatini tekshiring va qayta urinib ko‘ring.';
+	@override String get requestChangeFailed => 'So‘rov yangilanmadi';
+	@override String get myRequests => 'So‘rovlarim';
+	@override String get readyToWatch => 'Ko‘rishga tayyor';
+	@override String newReadyRequests({required Object count}) => '${count} ta yangi';
+	@override String get clearReady => 'Tomosha qilishga tayyor ro‘yxatni tozalash';
+	@override String get showCleared => 'Tozalanganlarni ko‘rsatish';
+	@override String get restoreCleared => 'Tozalanganlarni tiklash';
+	@override String get showArchived => 'Arxivlanganlarni ko‘rsatish';
+	@override String get archiveRequest => 'Arxivlash';
+	@override String get archiveCompleted => 'Yakunlangan so‘rovlarni arxivlash';
+	@override String get archiveCompletedConfirm => 'Tayyor, rad etilgan va bajarilmagan so‘rovlar arxivga ko‘chirilsinmi? Ularni istalgan vaqtda tiklashingiz mumkin.';
+	@override String get restoreRequest => 'Tiklash';
+	@override String get awaitingApproval => 'Tasdiq kutilmoqda';
+	@override String get needsAttention => 'E’tibor talab qiladi';
+	@override String get availableInSeerr => 'Seerr’da mavjud';
+	@override String get notInYourLibraries => 'Seerr’da mavjud · Kutubxonalaringizda topilmadi';
+	@override String get requestHistoryFailed => 'So‘rovlaringiz yuklanmadi';
+	@override String get noMyRequests => 'Ko‘rsatish uchun so‘rov yo‘q';
+	@override String get readyNotifications => 'Ko‘rishga tayyor asarlar haqida bildirishnomalar';
+	@override String get readyNotificationsDenied => 'Telefon sozlamalarida Luroka bildirishnomalariga ruxsat bering.';
+	@override String get watchNow => 'Hozir ko‘rish';
+	@override String requestIsReady({required Object title}) => 'So‘rovingiz tayyor: ${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Seerr ulash';
 	@override String get serverUrl => 'Server URL-i';
@@ -3867,6 +4038,18 @@ class _Translations$seerr$uz extends Translations$seerr$en {
 	@override String get request4k => '4K soʻrov yuborish';
 	@override String get seasons => 'Mavsumlar';
 	@override String get allSeasons => 'Barcha mavsumlar';
+	@override String get chooseEpisodes => 'Qismlarni tanlash';
+	@override String get nextEpisode => 'Keyingi yetishmayotgan qism';
+	@override String get nextFiveEpisodes => 'Keyingi 5 ta yetishmayotgan qism';
+	@override String episodeSelectionCount({required Object episodes}) => 'Tanlangan: ${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => 'Tanlangan: taxminan ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'Bu so‘rov ${limit} tadan ortiq qismni o‘z ichiga oladi. Davom etishingiz yoki kamroq qism tanlashingiz mumkin.';
+	@override String episodesSelected({required Object episodes}) => 'Tanlangan qismlar: ${episodes}';
+	@override String get requestEpisodes => 'Qismlarni so‘rash';
+	@override String get episodeListFailed => 'Bu mavsum qismlarini yuklab bo‘lmadi.';
+	@override String get episodeRequestsUnavailable => 'Bu server alohida qismlarni so‘rashga ruxsat bermaydi.';
+	@override String get episodeTitleNotMatched => 'Bu serialning TMDB identifikatori yo‘q. Uni Seerr qidiruvida topishga urinib ko‘ring.';
+	@override String seasonEpisode({required Object season, required Object episode}) => '${season}-mavsum, ${episode}-qism';
 	@override String get advancedOptions => 'Kengaytirilgan';
 	@override String get destinationServer => 'Moʻljal server';
 	@override String get qualityProfile => 'Sifat profili';
@@ -3882,6 +4065,15 @@ class _Translations$seerr$uz extends Translations$seerr$en {
 	@override String get nothingToRequest => 'Barchasi avvaldan bor yoki soʻralgan.';
 	@override String get statusAvailable => 'Mavjud';
 	@override String get statusPartiallyAvailable => 'Qisman mavjud';
+	@override String get notifyMe => 'Mavjud bo‘lganda xabar berish';
+	@override String get notificationsOn => 'Bildirishnomalar yoqilgan';
+	@override String get alreadyRequested => 'Allaqachon so‘ralgan';
+	@override String get monitoring => 'Bu asar kuzatilmoqda. Kutubxonangizda paydo bo‘lganda Luroka sizga xabar beradi.';
+	@override String get watchingAvailability => 'Mavjudligi kuzatilmoqda';
+	@override String get stopWatching => 'Bildirishnomalarni o‘chirish';
+	@override String get requestMissing => 'Yetishmayotgan fasllarni so‘rash';
+	@override String get requestAgain => 'Qayta so‘rash';
+	@override String get watchFailed => 'Bildirishnomalarni yangilab bo‘lmadi.';
 	@override String get statusRequested => 'Soʻraldi';
 	@override String get statusProcessing => 'Ishlanmoqda';
 	@override String get statusBlocklisted => 'Bloklangan roʻyxatda';
@@ -3992,6 +4184,7 @@ class _Translations$profileSetupGuide$uz extends Translations$profileSetupGuide$
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => 'Standart sozlamalardan foydalanish';
 	@override String get tabletSpotlightStyle => 'Planshetdagi tavsiyalar uslubi';
 	@override String get spotlightClassic => 'Klassik';
 	@override String get spotlightMarquee => 'Marquee';
@@ -5105,6 +5298,31 @@ class _Translations$services$libraryFilter$uz extends Translations$services$libr
 extension on TranslationsUz {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'Bugun kechqurun nima ko‘ramiz?',
+			'tonight.shortcut' => 'Kutubxonalaringizdan hali ko‘rilmagan uchtagacha film.',
+			'tonight.length' => 'Ajrata oladigan vaqt',
+			'tonight.anyLength' => 'Istalgan davomiylik',
+			'tonight.minutes' => ({required Object value}) => '${value} daq',
+			'tonight.upTo' => ({required Object value}) => '${value} gacha',
+			'tonight.genres' => 'Janrlar',
+			'tonight.anyGenre' => 'Istalgan janr',
+			'tonight.matchAnyGenre' => 'Film tanlangan janrlardan biriga mos kelsa kifoya.',
+			'tonight.noGenres' => 'Tanlangan kutubxonalarda janrlar ko‘rsatilmagan.',
+			'tonight.genreFailed' => 'Janrlar yuklanmadi. Menyuni yoping va qayta urinib ko‘ring.',
+			'tonight.animation' => 'Animatsiya',
+			'tonight.includeAnimation' => 'Animatsiya bilan',
+			'tonight.noAnimation' => 'Animatsiyasiz',
+			'tonight.animationOnly' => 'Faqat animatsiya',
+			'tonight.shortlist' => 'Kechki tanlov',
+			'tonight.more' => 'Yana uchtasini ko‘rsatish',
+			'tonight.newSample' => 'Yana qidirish',
+			'tonight.noMore' => 'Boshqa natija yo‘q',
+			'tonight.noMatches' => 'Mos keladigan ko‘rilmagan film yo‘q. Janrlarni o‘zgartiring yoki ko‘proq vaqt tanlang.',
+			'tonight.noSampleMatches' => 'Bu tanlamada mos film yo‘q. Filtrlarni o‘zgartiring yoki yana qidiring.',
+			'tonight.unavailable' => 'Bu takliflar endi ushbu profil uchun mavjud emas.',
+			'tonight.timeToSpare' => ({required Object duration}) => '${duration} bo‘sh qoladi',
+			'tonight.details' => 'Tafsilotlar',
+			'tonight.swap' => 'Bu filmni almashtirish',
 			'mobileLibrary.pickerSubtitle' => 'Tadqiq qilish uchun to\'plamni tanlang',
 			'mobileLibrary.searchLibraries' => 'Kutubxonalarni qidirish',
 			'mobileLibrary.noLibraries' => 'Mos kutubxonalar topilmadi',
@@ -5119,8 +5337,22 @@ extension on TranslationsUz {
 			'profileStartup.allowKidsExitHint' => 'Bola ota-ona PIN-kodisiz boshqa profilga o‘ta oladi. Profil PIN-kodlari avvalgidek amal qiladi.',
 			'profileStartup.chooseKidsConnection' => 'Boshqa hisob yoki serverni tanlang',
 			'profileStartup.chooseKidsConnectionHint' => 'Saqlagandan so\'ng, alohida hisobni ulang yoki boshqa profildan ulanishni tanlang.',
+			'subtitleUpload.fromPhone' => 'SRT faylini telefondan yuborish (QR)',
+			'subtitleUpload.deviceHint' => 'Emby uchun subtitrlar faqat shu qurilmada saqlanadi.',
+			'subtitleUpload.deviceSaved' => 'Subtitr shu qurilmada saqlandi. Videoni qayta oching va uni Subtitrlar menyusidan tanlang.',
+			'subtitleUpload.phoneFile' => 'Hajmi 5 MB dan oshmaydigan SRT faylini tanlang.',
+			'subtitleUpload.phoneReceived' => 'Televizor faylni qabul qildi. Natijani televizorda tekshiring.',
+			'subtitleUpload.phoneFailed' => 'Yuborilmadi. Faylni, Wi-Fi ulanishini va televizordagi QR kodni tekshiring.',
 			'subtitleUpload.chooseFile' => 'Subtitr faylini yuklang',
-			'subtitleUpload.hint' => 'Yuqoridagi tilni tanlang, keyin SRT, ASS, SSA yoki VTT faylini ushbu serverga yuklang.',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => 'Bu qurilmadan: SRT, ASS, SSA yoki VTT, 5 MB gacha.',
 			'subtitleUpload.success' => 'Subtitr serverga yuklandi. Server elementni yangilaganda paydo bo\'ladi.',
 			'subtitleUpload.failed' => 'Subtitrni yuklab bo‘lmadi. Fayl va server ruxsatlarini tekshiring.',
 			'personSpotlight.inYourLibraries' => 'kutubxonalaringizda',
@@ -5374,10 +5606,10 @@ extension on TranslationsUz {
 			'kidsShelf.quietScenery' => 'Sokin tun manzarasi',
 			'kidsShelf.movieShelf' => 'Kino vaqti',
 			'kidsShelf.showShelf' => 'Keyingi ko\'rsatuvingizni toping',
-			'kidsShelf.aurora' => 'Aurora - chuqur choy va ohak',
-			'kidsShelf.marquee' => 'Marquee - baxmal va oltin',
-			'kidsShelf.electric' => 'Elektr - indigo va muz',
-			'kidsShelf.midnight' => 'Yarim tun - po\'lat va amber',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Marquee',
+			'kidsShelf.electric' => 'Elektr',
+			'kidsShelf.midnight' => 'Yarim tun',
 			'kidsShelf.yourShelf' => 'Sizning kino javoningiz',
 			'kidsShelf.all' => 'Hamma narsa',
 			'kidsShelf.pickSomething' => 'Nimani tomosha qilishni xohlaysiz?',
@@ -5391,6 +5623,11 @@ extension on TranslationsUz {
 			'kidsHome.everything' => 'Siz uchun',
 			'kidsHome.keepWatching' => 'Tomosha qilishda davom eting',
 			'kidsHome.emptyFilter' => 'Bu yerda hali hech narsa. Siz uchun sinab ko\'ring yoki kattalaringizdan sizga yoqadigan narsani qo\'shishini so\'rang.',
+			'tvSettingsV2.watchingAppearance' => 'Tomosha va ko‘rinish',
+			'tvSettingsV2.accountsSystem' => 'Hisoblar va tizim',
+			'tvSettingsV2.audioHint' => 'Afzal audio tili, ovoz chiqishi va balandligi',
+			'tvSettingsV2.backupHint' => 'Shifrlangan zaxira nusxasini yarating yoki tiklang',
+			'tvSettingsV2.downloadsHint' => 'Xotira va yuklab olish sozlamalari',
 			'tvSettingsV2.moreThemes' => 'Koʻproq mavzular va moslashtirilgan ranglar',
 			'tvSettingsV2.moreThemesHint' => 'Barcha mavjud sozlamalarni va maxsus mavzu parametrlarini oching.',
 			'tvSettingsV2.previewLive' => 'Jonli ko‘rish',
@@ -5412,6 +5649,7 @@ extension on TranslationsUz {
 			'tvSettingsV2.themePreview' => 'Mavzuni oldindan ko‘rish',
 			'tvSettingsV2.libraryPreview' => 'Kutubxonani oldindan ko\'rish',
 			'tvSettingsV2.homePreview' => 'Bosh sahifani oldindan ko‘rish',
+			'tvSettingsV2.homePreviewStyle' => 'Bosh sahifada oldindan ko‘rish uslubi',
 			'tvSettingsV2.subtitlePreview' => 'Subtitrni oldindan ko\'rish',
 			'tvSettingsV2.subtitleSample' => 'Subtitrlaringiz shunday ko\'rinadi.',
 			'tvSettingsV2.previewPlaceholder' => 'Sizning san\'at asaringiz shu yerda ko\'rinadi',
@@ -5532,6 +5770,23 @@ extension on TranslationsUz {
 			'detailComposition.mediaInformation' => 'OAV ma\'lumotlari',
 			'detailComposition.fullFileInformation' => 'To\'liq fayl ma\'lumotlari',
 			'detailComposition.castAndCrew' => 'Aktyorlar va ekipaj',
+			'kids.serverAccount' => 'Server va hisob',
+			'kids.serverAccountHint' => 'Bu profil film va seriallarni qayerdan tomosha qilishini tanlang.',
+			'kids.useCurrentAccount' => 'Joriy hisobimdan foydalanish',
+			'kids.currentAccountHint' => 'Tomosha jarayoni profilingiz bilan ulashilishi mumkin.',
+			'kids.differentAccountHint' => 'Keyingi bosqichda hisobga kiring yoki saqlangan ulanishni tanlang.',
+			'kids.continueToConnection' => 'Ulanishga o‘tish',
+			'kids.createProfile' => 'Profil yaratish',
+			'kids.manageConnections' => 'Ulanishlarni boshqarish',
+			'kids.approvedOnly' => 'Faqat tasdiqlangan asarlar',
+			'kids.approvedOnlyHint' => 'Film yoki serialni ochib, Ko‘proq → Bolalar uchun tasdiqlash bandini tanlang. Yosh va kutubxona qoidalari amal qiladi. Ro‘yxatga qo‘shilgan asarlar avtomatik tasdiqlanmaydi.',
+			'kids.approvedTitles' => 'Tasdiqlangan asarlar',
+			'kids.approveForKids' => 'Bolalar uchun tasdiqlash',
+			'kids.watchAgain' => 'Qayta tomosha qilish',
+			'kids.myFavorites' => 'Sevimlilarim',
+			'kids.newEpisodesOfMyShows' => 'Seriallarimning yangi qismlari',
+			'kids.parentList' => 'Ota-ona tanlagan MDBList',
+			'kids.parentListHint' => 'Bolalar bosh sahifasi uchun ro‘yxat tanlang. Faqat ushbu profilda ruxsat etilgan asarlar ko‘rsatiladi.',
 			'kids.allLibrariesHint' => 'Yangi film va serial kutubxonalari ham qo‘shiladi. Muayyan kutubxonalarni tanlash uchun buni o‘chiring.',
 			'kids.appearanceSection' => 'Tashqi ko‘rinish',
 			'kids.disableParentPin' => 'Ota-ona PIN kodini o‘chirish',
@@ -5555,6 +5810,8 @@ extension on TranslationsUz {
 			'kids.noTimeLimit' => 'Cheklov yo\'q',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} daqiqa',
 			'kids.bedtime' => 'Uyqu vaqti',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Ushbu soatlarda ushbu profildan foydalanish uchun ota-ona PIN kerak.',
 			'kids.bedtimeStart' => 'Uyqu vaqti boshlanadi',
 			'kids.bedtimeEnd' => 'Uyqu vaqti tugaydi',
@@ -5617,8 +5874,6 @@ extension on TranslationsUz {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Boyqush',
 			'kids.avatarBear' => 'Ayiq',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => 'Sarguzashtni davom ettiring',
 			'kids.freshStories' => 'Yangi kashfiyotlar',
 			'kids.yourMovies' => 'Sevimli filmlar',
@@ -5653,6 +5908,9 @@ extension on TranslationsUz {
 			'kids.updated' => 'Bolalar profili yangilandi',
 			'kids.saveFailed' => 'Ota-ona nazorati saqlanmadi. Iltimos, qayta urinib koʻring.',
 			'kids.kidsBadge' => 'Bolalar',
+			'lurokaDiscovery.setupIntro' => 'Kashf bo‘limi akkauntsiz ishlaydi. Haftalik trendlar uchun TMDb’ni ulang.',
+			'lurokaDiscovery.enterKeyManually' => 'Kalitni qo‘lda kiritish',
+			'lurokaDiscovery.keyHelp' => 'themoviedb.org/settings/api sahifasidagi API kaliti yoki o‘qish tokenidan foydalaning. U shu qurilmada saqlanadi.',
 			'lurokaDiscovery.title' => 'Kashf qilish',
 			'lurokaDiscovery.chooseLibraryHint' => 'Tadqiq qilish uchun kutubxonani tanlang',
 			'lurokaDiscovery.chooseCopyHint' => 'Bir nechta kutubxonalarda mavjud. O\'zingiz yoqtirgan nusxani tanlang.',
@@ -5783,6 +6041,15 @@ extension on TranslationsUz {
 			'auth.pairingHttpTvWarning' => 'Telefoningiz HTTP ni tanladi. Ushbu tarmoqdagi odamlar televizoringiz kirish tokeni va media trafigini o‘qishi mumkin. Faqat ishonchli tarmoqdan foydalaning. HTTPS tavsiya etiladi.',
 			'auth.pairingUseHttp' => 'HTTP ishlatish',
 			'auth.pairingTvTitle' => 'Jellyfin yoki Emby’ni telefoningiz bilan ulang',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'Telefoningiz bilan skanerlang. Taklif muddati besh daqiqada tugaydi.',
 			'auth.pairingWaitForPhone' => 'Telefoningiz ulanishi kutilmoqda…',
 			'auth.pairingComparePhone' => 'Bu kodni telefoningizdagi kod bilan solishtiring:',
@@ -5963,8 +6230,8 @@ extension on TranslationsUz {
 			'settings.minutesShort' => 'daq',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Vaqtni kiriting (${min}-${max})',
 			'settings.systemTheme' => 'Tizim sozlamasi',
-			'settings.lightTheme' => 'Yorugʻ',
-			'settings.darkTheme' => 'Toʻq',
+			'settings.lightTheme' => 'Qirov',
+			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Kutubxona zichligi',
 			'settings.displayScale' => 'Ekran miqyosi',
@@ -6041,6 +6308,9 @@ extension on TranslationsUz {
 			'settings.rewindOnResume' => 'Davom ettirganda orqaga qaytarish',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} soniya',
 			'settings.defaultSleepTimer' => 'Standart uyqu taymeri',
+			'settings.automaticPauseScreen' => 'Avtomatik pauza ekrani',
+			'settings.pauseAdaptive' => 'Moslashuvchan',
+			'settings.pauseMinimal' => 'Minimal',
 			'settings.cinematicPauseScreen' => 'Kinematik pauza ekrani',
 			'settings.cinematicPauseScreenDescription' => 'Televizorda pauzadan keyin asar tafsilotlarini ko‘rsatish',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} daqiqa',
@@ -6054,6 +6324,8 @@ extension on TranslationsUz {
 			'settings.showChapterMarkersOnTimeline' => 'Vaqt shkalasida boʻlim belgilarini koʻrsatish',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Vaqt shkalasini boʻlimlarga boʻlish',
 			'settings.specialsOrdering' => 'Maxsus qismlar epizodlar tartibida',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Maxsus qismlar serialning tomosha qilish tartibida qayerda ijro etiladi',
 			'settings.specialsOrderingServer' => 'Server tartibiga amal qilish',
 			'settings.specialsOrderingAirDate' => 'Efirdagi sana boʻyicha aralashtirish',
@@ -6131,8 +6403,6 @@ extension on TranslationsUz {
 			'settings.introPatternDescription' => 'Boʻlim sarlavhalarida introni topish uchun Regex shabloni',
 			'settings.creditsPattern' => 'Titr belgisi shabloni',
 			'settings.creditsPatternDescription' => 'Boʻlim sarlavhalarida titrlarni topish uchun Regex shabloni',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => 'Notoʻgʻri muntazam ifoda (Regex)',
 			'settings.regex' => 'Muntazam ifoda (Regex)',
 			'settings.downloads' => 'Yuklamalar',
@@ -6368,6 +6638,8 @@ extension on TranslationsUz {
 			'tvLayout.screenMargins' => 'Televizor ekranining chegaralari',
 			'tvLayout.screenMarginsDescription' => 'Agar televizoringiz rasmning bir qismini kesib tashlasa, ilovaning chetlarini kichraytiring',
 			'tvLayout.screenMarginsDefault' => '0% (standart)',
+			'studios.exploreStudio' => ({required Object name}) => '${name} bilan tanishing',
+			'studios.browseStudio' => 'Studiyani ko‘rish',
 			'studios.checkingCopies' => 'Boshqa kutubxonalar tekshirilmoqda… Istalgan vaqtda maʼlum nusxani tanlang.',
 			'studios.incompleteCopies' => 'Ayrim kutubxonalarni tekshirib bo‘lmadi. Ma\'lum nusxani tanlang yoki bekor qiling va qayta urinib ko\'ring.',
 			'studios.partialFavorites' => 'Ayrim sevimlilarni yuklab bo‘lmadi. Qayta urinish uchun Yangilashni tanlang.',
@@ -6429,30 +6701,32 @@ extension on TranslationsUz {
 			'referenceDetails.continuing' => 'Davom etilmoqda',
 			'referenceDetails.upNext' => 'Keyingi',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} qismlari qoldi',
-			'lurokaThemes.patina' => 'Patina · to‘q moviy-yashil va mis',
-			'lurokaThemes.afterimage' => 'Qoldiq tasvir · indigo va neon pushti',
-			'lurokaThemes.letterpress' => 'Bosmaxona · qog‘oz va to‘q qizil siyoh',
+			'lurokaThemes.patina' => 'Patina',
+			'lurokaThemes.afterimage' => 'Qoldiq tasvir',
+			'lurokaThemes.letterpress' => 'Bosmaxona',
 			'lurokaThemes.title' => 'Luroka kino palitralari',
-			'lurokaThemes.coral' => 'Marjon · yarim tunda ko\'k va quyosh botishi',
-			'lurokaThemes.ocean' => 'Okean · chuqur ko\'k va muz',
-			'lurokaThemes.jade' => 'Jade · doim yashil va yalpiz',
-			'lurokaThemes.amethyst' => 'Ametist · yarim tunda binafsha',
-			'lurokaThemes.darkThemes' => 'Qorong\'u kino mavzular',
-			'lurokaThemes.lightThemes' => 'Engil kino mavzulari',
+			'lurokaThemes.coral' => 'Marjon',
+			'lurokaThemes.ocean' => 'Okean',
+			'lurokaThemes.jade' => 'Jade',
+			'lurokaThemes.amethyst' => 'Ametist',
+			'lurokaThemes.silverScreen' => 'Kumush ekran',
+			'lurokaThemes.blackCherry' => 'Qora gilos',
+			'lurokaThemes.darkThemes' => 'Qorong‘i tushgach',
+			'lurokaThemes.lightThemes' => 'Kunduzgi yorug‘lik',
 			'lurokaThemes.moreThemes' => 'Ko\'proq mavzular',
 			'lurokaThemes.moreThemesDescription' => 'Qo\'shimcha palitralar va maxsus ranglarni ko\'rib chiqing',
-			'lurokaThemes.obsidian' => 'Obsidian · toza qora va shampan',
-			'lurokaThemes.nocturne' => 'Nocturne · ko\'mir va shampan',
-			'lurokaThemes.burgundy' => 'Burgundiya · baxmal vino va atirgul',
-			'lurokaThemes.slate' => 'Shifer · grafit va periwinkle',
-			'lurokaThemes.espresso' => 'Espresso · kakao va karamel',
-			'lurokaThemes.pearl' => 'Marvarid · chinni va sapfir',
-			'lurokaThemes.linen' => 'Zig\'ir mato · issiq fil suyagi va terakota',
-			'lurokaThemes.sunrise' => 'Quyosh chiqishi · shaftoli va marjon',
-			'lurokaThemes.coastal' => 'Sohil · tuman va okean choyi',
-			'lurokaThemes.latte' => 'Latte · qaymoq va karamel',
-			'lurokaThemes.sage' => 'Adaçayı · yumshoq yashil va evkalipt',
-			'lurokaThemes.lavender' => 'Lavanda · lilak va chuqur binafsha',
+			'lurokaThemes.obsidian' => 'Obsidian',
+			'lurokaThemes.nocturne' => 'Nocturne',
+			'lurokaThemes.burgundy' => 'Burgundiya',
+			'lurokaThemes.slate' => 'Shifer',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Marvarid',
+			'lurokaThemes.linen' => 'Zig\'ir mato',
+			'lurokaThemes.sunrise' => 'Quyosh chiqishi',
+			'lurokaThemes.coastal' => 'Sohil',
+			'lurokaThemes.latte' => 'Latte',
+			'lurokaThemes.sage' => 'Adaçayı',
+			'lurokaThemes.lavender' => 'Lavanda',
 			'customPerformance.title' => 'Ishlash va effektlar',
 			'customPerformance.fireStickMode' => 'Kam quvvatli qurilma rejimi',
 			'customPerformance.description' => 'Kamaytirilgan effektlar, statik fonlar, 720p gacha bo‘lgan tasvirlar va 40 MiB tasvir keshi ishlatiladi. Yoqilganda bu vizual effektlar sozlamangizni vaqtincha almashtiradi; o‘chirilganda avvalgi sozlamangiz tiklanadi.',
@@ -6472,12 +6746,21 @@ extension on TranslationsUz {
 			'customPerformance.frameBudget' => 'Kadrlar uchun byudjet',
 			'customPerformance.processMemory' => 'Namuna oxirida ilova jarayoni xotirasi',
 			'customPerformance.noFrames' => 'Tasvirlangan kadrlar olinmadi. Boshqa namunani ishga tushiring va ilovani ko\'rib chiqing.',
+			'homeLayout.upcomingRestoreHint' => 'Serialni keyin bosh sahifani moslash boʻlimida qaytarishingiz mumkin.',
+			'homeLayout.hideUpcoming' => 'Kutilayotgan qismlardan yashirish',
+			'homeLayout.hiddenUpcoming' => 'Kutilayotgan qismlardan yashirilgan seriallar',
+			'homeLayout.noHiddenUpcoming' => 'Yashirilgan seriallar yoʻq',
 			'homeLayout.manageStudios' => 'Studiyalarni tanlang va buyurtma bering',
 			'homeLayout.manageStudiosDescription' => 'Ushbu profil uchun qaysi studiyalar paydo bo\'lishini tanlang va ularning tartibini tartibga soling.',
 			'homeLayout.studioUnavailable' => 'Faqat siz tanlagan kutubxonalaringizdagi studiyalar Bosh sahifada koʻrinadi.',
 			'homeLayout.showAllStudios' => 'Barcha studiyalarni ko\'rsatish',
 			'homeLayout.hideAllStudios' => 'Barcha studiyalarni yashirish',
 			'homeLayout.reorderStudio' => 'Studiya tartibini o\'zgartirish',
+			'homeLayout.tvSpotlightStyle' => 'Tanlanganlar uslubi',
+			'homeLayout.immersiveCinema' => 'Kino muhiti',
+			'homeLayout.livingSpotlight' => 'Jonli namoyish',
+			'homeLayout.landscapeCards' => 'Gorizontal',
+			'homeLayout.posterCards' => 'Posterlar',
 			'homeLayout.episodeThumbnails' => 'Ko‘rishni davom ettirish bo‘limidagi epizod rasmlari',
 			'homeLayout.episodeThumbnailsDescription' => '“Ko‘rishni davom ettirish” va “Keyingisini davom ettirish” bo‘limlarida seriyalar yoki mavsum afishalari o‘rniga epizod rasmlarini ko‘rsating.',
 			'homeLayout.spotlightSource' => 'Tavsiya etilgan kontent manbasi',
@@ -6503,6 +6786,7 @@ extension on TranslationsUz {
 			'homeLayout.showRow' => 'Qatorni ko\'rsatish',
 			'homeLayout.hideRow' => 'Qatorni yashirish',
 			'homeLayout.moveUp' => 'Yuqoriga siljiting',
+			'homeLayout.moveToTop' => 'Eng yuqoriga ko‘chirish',
 			'homeLayout.moveDown' => 'Pastga siljiting',
 			'homeLayout.pinnedCollections' => 'Qattiqlashtirilgan kolleksiyalar',
 			'homeLayout.pinInstructions' => 'To‘plam menyusini oching va Pin to Bosh sahifa-ni tanlang. Yorliqni olib tashlash uchun bu yerda mahkamlangan to‘plamni tanlang.',
@@ -6554,6 +6838,8 @@ extension on TranslationsUz {
 			'activityStats.hoursTitle' => 'Kunning vaqti bo\'yicha',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Kategoriya bo\'yicha',
 			'activityStats.kindMovie' => 'Filmlar',
 			'activityStats.kindTv' => 'televizor',
@@ -6645,8 +6931,6 @@ extension on TranslationsUz {
 			'fileInfo.lyrics' => 'Qoʻshiq matni',
 			'fileInfo.file' => 'Fayl',
 			'fileInfo.attachments' => 'Biriktirilgan fayllar',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => 'Yetkazib berish',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => '${index}-versiya (${count} tadan)',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => '${index}-fayl (${count} tadan)',
@@ -6871,6 +7155,8 @@ extension on TranslationsUz {
 			'videoControls.qualityColumnHeader' => 'Sifat',
 			'videoControls.qualityOriginal' => 'Asl nusxa',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbit/s',
+			'videoControls.subtitleOptions' => 'Subtitr parametrlari',
 			'videoControls.transcodeUnavailableFallback' => 'Qayta kodlash mavjud emas — asl sifatda ijro etiladi',
 			'videoControls.subtitleUnavailableFallback' => 'Tanlangan subtitr yuklanmadi',
 			'videoControls.pipButton' => 'Rasm ichida rasm rejimi',
@@ -7066,6 +7352,8 @@ extension on TranslationsUz {
 			'profiles.sectionTitle' => 'Profillar',
 			'profiles.summarySingle' => 'Boshqariladigan foydalanuvchilarni birlashtirish uchun profillar qoʻshing',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · faol: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profil',
 			'profiles.removeConnectionTitle' => 'Ulanish oʻchirilsinmi?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '${displayName} foydalanuvchisining ${connectionLabel} kirish huquqi oʻchiriladi.',
@@ -7159,8 +7447,6 @@ extension on TranslationsUz {
 			'accountPreferences.subtitleModes.noneDescription' => 'Subtitrni hech qachon oʻzi yoqmaydi.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Trek bayroqlariga amal qilish',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Har bir subtitr trekida saqlangan standart va majburiy bayroqlardan foydalanish.',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Har doim yoqilgan',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Mavjud boʻlganda afzal koʻrilgan tildagi subtitr treki yoqiladi.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Faqat majburiy subtitrlar',
@@ -7244,6 +7530,12 @@ extension on TranslationsUz {
 			'errors.reasonServerError' => 'server xatolik haqida xabar berdi',
 			'errors.reasonCancelled' => 'soʻrov bekor qilindi',
 			'errors.reasonUnexpected' => 'kutilmagan xatolik yuz berdi',
+			'libraries.tvLayoutTitle' => 'Televizorda kutubxona tanlash',
+			'libraries.tvQuickMenu' => 'Tezkor menyu',
+			'libraries.tvCinemaShelf' => 'Kino javoni',
+			'libraries.tvPosterGallery' => 'Posterlar galereyasi',
+			'libraries.tvOpenLibrary' => 'Kutubxonani ochish',
+			'libraries.tvLibraryPosition' => ({required Object total, required Object index}) => '${total} tadan ${index}',
 			'libraries.title' => 'Kutubxonalar',
 			'libraries.fallbackTitle' => 'Kutubxona',
 			'libraries.scanLibraryFiles' => 'Fayllarni skanerlash',
@@ -7574,6 +7866,8 @@ extension on TranslationsUz {
 			'explore.detail.alsoKnownAs' => 'Boshqa nomi bilan ham tanilgan',
 			'explore.detail.studios' => 'Studiyalar',
 			'explore.detail.country' => 'Mamlakat',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => 'Til',
 			'explore.detail.released' => 'Chiqarilgan',
 			'explore.detail.physicalRelease' => 'Diskda',
@@ -7673,8 +7967,6 @@ extension on TranslationsUz {
 			'liveTv.editRuleAction' => 'Tahrirlash',
 			'liveTv.recordingRuleUpdated' => 'Yozib olish qoidasi yangilandi',
 			'liveTv.guideReloadRequested' => 'Jadvalni yangilash soʻraldi',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Dasturlar jadvalini yangilab boʻlmadi',
 			'liveTv.rulesProcessRequested' => 'Qoidalarni qayta baholash soʻraldi',
 			'liveTv.rulesProcessFailed' => 'Yozib olish qoidalarini qayta baholab boʻlmadi',
@@ -7740,6 +8032,8 @@ extension on TranslationsUz {
 			'playlists.errorAdding' => 'Roʻyxatga qoʻshib boʻlmadi',
 			'playlists.errorReordering' => 'Qayta tartiblab boʻlmadi',
 			'playlists.errorRemoving' => 'Roʻyxatdan oʻchirib boʻlmadi',
+			'music.classicView' => 'Klassik',
+			'music.vinylView' => 'Vinil',
 			'music.goToAlbum' => 'Albomga oʻtish',
 			'music.goToArtist' => 'Ijrochiga oʻtish',
 			'music.instantMix' => 'Tezkor miks',
@@ -8086,6 +8380,8 @@ extension on TranslationsUz {
 			'companionRemote.pairing.noDevicesHint' => 'Kompyuterda Luroka-ni oching va bir xil Wi-Fi-ga ulaning',
 			'companionRemote.pairing.availableDevices' => 'Mavjud qurilmalar',
 			'companionRemote.pairing.manualConnection' => 'Qoʻlda ulanish',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Xavfsiz ulanish xatoligi. Avval Plex-ga kiring.',
 			'companionRemote.pairing.validationHostRequired' => 'Xost manzilini kiriting',
 			'companionRemote.pairing.validationHostFormat' => 'Format IP:port koʻrinishida boʻlishi kerak',
@@ -8187,8 +8483,6 @@ extension on TranslationsUz {
 			'performanceOverlay.displayFps' => 'Displey FPS',
 			'performanceOverlay.avSync' => 'A/V sinxronlash',
 			'performanceOverlay.dropped' => 'Tushirib qoldirilgan kadrlar',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU-lar',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU Oʻrt.',
 			'performanceOverlay.dvSampleAverage' => 'DV Namuna Oʻrt.',
@@ -8327,6 +8621,56 @@ extension on TranslationsUz {
 			'trakt.scrobbleDescription' => 'Ijro paytida Trakt-ga maʼlumot yuborish.',
 			'trakt.watchedSync' => 'Koʻrish holatini sinxronlash',
 			'trakt.watchedSyncDescription' => 'Luroka-da belgilanganda Trakt-da ham belgilanadi.',
+			'mdblistShelves.pasteFromPhone' => 'Telefondan joylash',
+			'mdblistShelves.pasteOnPhone' => 'MDBList havolasini telefoningizdagi pultga joylang.',
+			'mdblistShelves.connectFromPhone' => 'Telefoningizda pultni oching va shu televizorni tanlang. Bir xil Wi-Fi tarmog‘idan foydalaning.',
+			'mdblistShelves.scanFromPhone' => 'Telefoningizda pultni oching va shu kodni skanerlang. Bir xil Wi-Fi tarmog‘idan foydalaning.',
+			'mdblistShelves.scanTvCode' => 'TV kodini skanerlash',
+			'mdblistShelves.invalidTvCode' => 'Bu pult kodi emas. Televizorda ko‘rsatilgan kodni skanerlang.',
+			'mdblistShelves.cameraUnavailable' => 'Kamera ishlamayapti. Telefon sozlamalarida kameraga ruxsat bering.',
+			'mdblistShelves.title' => 'MDBList javonlari',
+			'mdblistShelves.addLink' => 'MDBList havolasini qo‘shish',
+			'mdblistShelves.invalidLink' => 'mdblist.com saytidagi ro‘yxat havolasini kiriting.',
+			'mdblistShelves.loadFailed' => 'Ro‘yxatni MDBList’dan yuklab bo‘lmadi.',
+			'mdblistShelves.imdb' => 'IMDb ro‘yxatidan foydalanish',
+			'mdblistShelves.imdbHelp' => 'IMDb tomosha ro‘yxatini maxfiy saqlash uchun uni CSV qilib eksport qiling va MDBList sozlamalaridagi boshqa xizmatlardan import qilish bo‘limiga yuklang. Muntazam yangilash uchun ochiq IMDb ro‘yxatini Ro‘yxatlarim → Tashqi ro‘yxatlar bo‘limiga qo‘shing. Keyin bu sahifani yangilang.',
+			'mdblistShelves.importCsv' => 'CSV import qilish qo‘llanmasi',
+			'mdblistShelves.external' => 'Tashqi ro‘yxatlar',
+			'seerr.yourRequest' => 'So‘rovingiz',
+			'seerr.statusApproved' => 'Tasdiqlandi',
+			'seerr.editSeasons' => 'Fasllarni tahrirlash',
+			'seerr.cancelRequest' => 'So‘rovni bekor qilish',
+			'seerr.cancelRequestConfirm' => 'Bu so‘rov Seerr’da bekor qilinsinmi?',
+			'seerr.retryRequest' => 'So‘rovni qayta urinish',
+			'seerr.openInSeerr' => 'Seerr’da ochish',
+			'seerr.copySeerrLink' => 'Havoladan nusxa olish',
+			'seerr.checkLibrariesAgain' => 'Kutubxonalarimni qayta tekshirish',
+			'seerr.cantReachSeerr' => 'Seerr’ga ulanib bo‘lmadi',
+			'seerr.requestDeclined' => 'Rad etildi',
+			'seerr.requestFailedStatus' => 'So‘rov bajarilmadi',
+			'seerr.requestChanged' => 'So‘rov Seerr’da o‘zgargan. Joriy holatini tekshiring va qayta urinib ko‘ring.',
+			'seerr.requestChangeFailed' => 'So‘rov yangilanmadi',
+			'seerr.myRequests' => 'So‘rovlarim',
+			'seerr.readyToWatch' => 'Ko‘rishga tayyor',
+			'seerr.newReadyRequests' => ({required Object count}) => '${count} ta yangi',
+			'seerr.clearReady' => 'Tomosha qilishga tayyor ro‘yxatni tozalash',
+			'seerr.showCleared' => 'Tozalanganlarni ko‘rsatish',
+			'seerr.restoreCleared' => 'Tozalanganlarni tiklash',
+			'seerr.showArchived' => 'Arxivlanganlarni ko‘rsatish',
+			'seerr.archiveRequest' => 'Arxivlash',
+			'seerr.archiveCompleted' => 'Yakunlangan so‘rovlarni arxivlash',
+			'seerr.archiveCompletedConfirm' => 'Tayyor, rad etilgan va bajarilmagan so‘rovlar arxivga ko‘chirilsinmi? Ularni istalgan vaqtda tiklashingiz mumkin.',
+			'seerr.restoreRequest' => 'Tiklash',
+			'seerr.awaitingApproval' => 'Tasdiq kutilmoqda',
+			'seerr.needsAttention' => 'E’tibor talab qiladi',
+			'seerr.availableInSeerr' => 'Seerr’da mavjud',
+			'seerr.notInYourLibraries' => 'Seerr’da mavjud · Kutubxonalaringizda topilmadi',
+			'seerr.requestHistoryFailed' => 'So‘rovlaringiz yuklanmadi',
+			'seerr.noMyRequests' => 'Ko‘rsatish uchun so‘rov yo‘q',
+			'seerr.readyNotifications' => 'Ko‘rishga tayyor asarlar haqida bildirishnomalar',
+			'seerr.readyNotificationsDenied' => 'Telefon sozlamalarida Luroka bildirishnomalariga ruxsat bering.',
+			'seerr.watchNow' => 'Hozir ko‘rish',
+			'seerr.requestIsReady' => ({required Object title}) => 'So‘rovingiz tayyor: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Seerr ulash',
 			'seerr.serverUrl' => 'Server URL-i',
@@ -8344,6 +8688,18 @@ extension on TranslationsUz {
 			'seerr.request4k' => '4K soʻrov yuborish',
 			'seerr.seasons' => 'Mavsumlar',
 			'seerr.allSeasons' => 'Barcha mavsumlar',
+			'seerr.chooseEpisodes' => 'Qismlarni tanlash',
+			'seerr.nextEpisode' => 'Keyingi yetishmayotgan qism',
+			'seerr.nextFiveEpisodes' => 'Keyingi 5 ta yetishmayotgan qism',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Tanlangan: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Tanlangan: taxminan ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'Bu so‘rov ${limit} tadan ortiq qismni o‘z ichiga oladi. Davom etishingiz yoki kamroq qism tanlashingiz mumkin.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Tanlangan qismlar: ${episodes}',
+			'seerr.requestEpisodes' => 'Qismlarni so‘rash',
+			'seerr.episodeListFailed' => 'Bu mavsum qismlarini yuklab bo‘lmadi.',
+			'seerr.episodeRequestsUnavailable' => 'Bu server alohida qismlarni so‘rashga ruxsat bermaydi.',
+			'seerr.episodeTitleNotMatched' => 'Bu serialning TMDB identifikatori yo‘q. Uni Seerr qidiruvida topishga urinib ko‘ring.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => '${season}-mavsum, ${episode}-qism',
 			'seerr.advancedOptions' => 'Kengaytirilgan',
 			'seerr.destinationServer' => 'Moʻljal server',
 			'seerr.qualityProfile' => 'Sifat profili',
@@ -8359,6 +8715,15 @@ extension on TranslationsUz {
 			'seerr.nothingToRequest' => 'Barchasi avvaldan bor yoki soʻralgan.',
 			'seerr.statusAvailable' => 'Mavjud',
 			'seerr.statusPartiallyAvailable' => 'Qisman mavjud',
+			'seerr.notifyMe' => 'Mavjud bo‘lganda xabar berish',
+			'seerr.notificationsOn' => 'Bildirishnomalar yoqilgan',
+			'seerr.alreadyRequested' => 'Allaqachon so‘ralgan',
+			'seerr.monitoring' => 'Bu asar kuzatilmoqda. Kutubxonangizda paydo bo‘lganda Luroka sizga xabar beradi.',
+			'seerr.watchingAvailability' => 'Mavjudligi kuzatilmoqda',
+			'seerr.stopWatching' => 'Bildirishnomalarni o‘chirish',
+			'seerr.requestMissing' => 'Yetishmayotgan fasllarni so‘rash',
+			'seerr.requestAgain' => 'Qayta so‘rash',
+			'seerr.watchFailed' => 'Bildirishnomalarni yangilab bo‘lmadi.',
 			'seerr.statusRequested' => 'Soʻraldi',
 			'seerr.statusProcessing' => 'Ishlanmoqda',
 			'seerr.statusBlocklisted' => 'Bloklangan roʻyxatda',
@@ -8448,6 +8813,7 @@ extension on TranslationsUz {
 			'profileIntegrations.later' => 'Keyinroq sozlang',
 			'profileIntegrations.manage' => 'Integratsiyalarni boshqarish',
 			'profileIntegrations.forProfile' => ({required Object name}) => '${name} uchun ulanishlar',
+			'profileSetupGuide.useDefaults' => 'Standart sozlamalardan foydalanish',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Planshetdagi tavsiyalar uslubi',
 			'profileSetupGuide.spotlightClassic' => 'Klassik',
 			'profileSetupGuide.spotlightMarquee' => 'Marquee',
@@ -8528,6 +8894,8 @@ extension on TranslationsUz {
 			'addServer.authResponseIncomplete' => 'Serverdan kelgan kirish javobi toʻliq emas',
 			'addServer.quickConnectRejected' => 'Quick Connect server tomonidan rad etildi',
 			'addServer.quickConnectNotJson' => 'Quick Connect javobi yaroqli JSON emas',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect javobida kod yoki maxfiy kalit yoʻq',
 			'addServer.quickConnectPollRejected' => 'Quick Connect soʻrovi server tomonidan rad etildi',
 			'addServer.serverTimedOut' => 'Server oʻz vaqtida javob bermadi',

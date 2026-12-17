@@ -63,6 +63,7 @@ class DownloadTreeView extends StatefulWidget {
   final VoidCallback? onNavigateLeft;
   final VoidCallback? onBack;
   final bool suppressAutoFocus;
+  final bool coordinateParentScroll;
 
   /// A notification target to reveal in the tree, with a serial so tapping
   /// the same notification again also reopens its ancestors.
@@ -82,6 +83,7 @@ class DownloadTreeView extends StatefulWidget {
     this.onNavigateLeft,
     this.onBack,
     this.suppressAutoFocus = false,
+    this.coordinateParentScroll = false,
     this.notificationTarget,
   });
 
@@ -147,7 +149,8 @@ class _DownloadTreeViewState extends State<DownloadTreeView> with UnsuppressFocu
       _revealPending = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _priorityKey != target) return;
-        if (_scroll.hasClients) _scroll.jumpTo(0);
+        final scroll = widget.coordinateParentScroll ? PrimaryScrollController.maybeOf(context) : _scroll;
+        if (scroll != null && scroll.hasClients) scroll.jumpTo(0);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final targetContext = _targetRow.currentContext;
           if (mounted && _priorityKey == target && targetContext != null) {
@@ -159,11 +162,15 @@ class _DownloadTreeViewState extends State<DownloadTreeView> with UnsuppressFocu
     final flattenedNodes = _flattenTree(tree);
 
     if (flattenedNodes.isEmpty) {
-      return Center(child: Text(t.downloads.noDownloadsTree));
+      final empty = Center(child: Text(t.downloads.noDownloadsTree));
+      return widget.coordinateParentScroll
+          ? CustomScrollView(primary: true, slivers: [SliverFillRemaining(hasScrollBody: false, child: empty)])
+          : empty;
     }
 
     return ListView.builder(
-      controller: _scroll,
+      controller: widget.coordinateParentScroll ? null : _scroll,
+      primary: widget.coordinateParentScroll ? true : null,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: flattenedNodes.length,
       itemBuilder: (context, index) {

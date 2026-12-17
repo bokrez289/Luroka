@@ -113,42 +113,10 @@ class _LyricsViewState extends State<LyricsView> {
         });
   }
 
-  /// Last line whose startMs <= position (binary search; lines without a
-  /// start offset never become active).
-  int _activeIndexFor(Duration position) {
-    final lines = _lyrics?.lines;
-    if (lines == null || lines.isEmpty) return -1;
-    final ms = position.inMilliseconds;
-    var lo = 0, hi = lines.length - 1, best = -1;
-    while (lo <= hi) {
-      final mid = (lo + hi) >> 1;
-      final start = lines[mid].startMs;
-      if (start == null) {
-        // Rare unsynced holes: scan linearly around them.
-        break;
-      }
-      if (start <= ms) {
-        best = mid;
-        lo = mid + 1;
-      } else {
-        hi = mid - 1;
-      }
-    }
-    if (lo <= hi) {
-      // Fallback linear pass for mixed-sync content.
-      best = -1;
-      for (var i = 0; i < lines.length; i++) {
-        final start = lines[i].startMs;
-        if (start != null && start <= ms) best = i;
-      }
-    }
-    return best;
-  }
-
   void _onPosition(Duration position, {bool animate = true}) {
     final lyrics = _lyrics;
     if (lyrics == null || !lyrics.synced) return;
-    final index = _activeIndexFor(position);
+    final index = lyrics.activeIndexAt(position);
     if (index == _activeIndex) return;
     setState(() {
       _activeIndex = index;

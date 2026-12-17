@@ -313,6 +313,25 @@ void main() {
     expect(explore.availableOnly, isTrue);
     expect(explore.rowHubs, isEmpty);
   });
+
+  test('Seerr Discover rows report whether the scoped library check found a match', () async {
+    final sources = _FakeSourcesProvider();
+    final matcher = _Matcher()..noCopies = true;
+    final explore = ExploreProvider(sources, matcher: matcher);
+    final source = _FakeSource(CatalogSourceId.seerr, rows: const [CatalogRowId.trendingMovies]);
+    addTearDown(explore.dispose);
+    addTearDown(sources.dispose);
+    addTearDown(source.dispose);
+    sources.setActive(source);
+    await _pumpMicrotasks();
+    expect(explore.rowHubs.single.hub.items.single.raw?['lurokaAvailable'], isFalse);
+
+    matcher.noCopies = false;
+    await explore.load();
+    await _pumpMicrotasks();
+    expect(explore.rowHubs.single.hub.items.single.raw?['lurokaAvailable'], isTrue);
+  });
+
   group('ExploreProvider', () {
     late _FakeSourcesProvider sources;
     late ExploreProvider explore;

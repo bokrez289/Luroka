@@ -29,7 +29,7 @@ final class ServerPairingKeyPair {
     return ServerPairingKeyPair._(keyPair, _encode(public.bytes), sessionId, isTv);
   }
 
-  Future<PairingSession> connect(String remotePublicKey, {String? invitationSecret}) async {
+  Future<PairingSession> connect(String remotePublicKey, {String? invitationSecret, String? integrationPurpose}) async {
     final remote = _decode32(remotePublicKey);
     if (remotePublicKey == publicKey || remote.every((byte) => byte == 0)) {
       throw const FormatException('Invalid pairing public key');
@@ -39,7 +39,8 @@ final class ServerPairingKeyPair {
     if (invitationSecret != null) _decode32(invitationSecret);
     final transcript = utf8.encode(
       'luroka-server-pair-v1|$sessionId|$tvKey|$phoneKey'
-      '${invitationSecret == null ? '' : '|qr-secret|$invitationSecret'}',
+      '${invitationSecret == null ? '' : '|qr-secret|$invitationSecret'}'
+      '${integrationPurpose == null ? '' : '|integration|$integrationPurpose'}',
     );
     final shared = await _exchange.sharedSecretKey(
       keyPair: _keyPair,

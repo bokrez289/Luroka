@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:flutter/services.dart';
@@ -17,8 +19,10 @@ import '../sheets/info_sheet.dart';
 import '../sheets/queue_sheet.dart';
 import '../sheets/track_sheet.dart';
 import '../sheets/video_settings_sheet.dart';
+import '../sheets/tv_player_drawer.dart';
 import '../../../utils/track_label_builder.dart';
 import '../video_control_button.dart';
+import 'content_strip.dart';
 
 /// Row of track and chapter control buttons for the video player
 class TrackChapterControls extends StatelessWidget {
@@ -47,6 +51,10 @@ class TrackChapterControls extends StatelessWidget {
   final bool hideChaptersAndQueue;
   final bool showLabels;
   final bool hidePictureInPicture;
+  final ValueChanged<bool>? onCinematicInfoVisibilityChanged;
+  final String? playbackMethodLabel;
+  final ValueChanged<bool>? onTvDrawerChanged;
+  final ValueChanged<bool>? onTvShelfChanged;
 
   const TrackChapterControls({
     super.key,
@@ -64,16 +72,95 @@ class TrackChapterControls extends StatelessWidget {
     this.hideChaptersAndQueue = false,
     this.showLabels = false,
     this.hidePictureInPicture = false,
+    this.onCinematicInfoVisibilityChanged,
+    this.playbackMethodLabel,
+    this.onTvDrawerChanged,
+    this.onTvShelfChanged,
   });
 
-  KeyEventResult _handleButtonKeyEvent(FocusNode _, KeyEvent event, int index, int totalButtons) {
+  bool get _tvVod => PlatformDetector.isTV() && !trackControlsState.isLive;
+
+  void _showTvDrawer(BuildContext context, int index, WidgetBuilder builder) {
+    final size = MediaQuery.sizeOf(context);
+    final direction = Directionality.of(context);
+    final width = tvPlayerDrawerWidth(context);
+    trackControlsState.onCancelAutoHide?.call();
+    onTvDrawerChanged?.call(true);
+    unawaited(
+      OverlaySheetController.of(context)
+          .show<void>(
+            flushToEdge: true,
+            alignment: direction == TextDirection.ltr ? Alignment.centerRight : Alignment.centerLeft,
+            constraints: BoxConstraints.tightFor(width: width, height: size.height),
+            restoreFocusNode: focusNodes?.elementAtOrNull(index),
+            builder: builder,
+          )
+          .whenComplete(() {
+            onTvDrawerChanged?.call(false);
+            trackControlsState.onStartAutoHide?.call();
+          }),
+    );
+  }
+
+  void _showTvShelf(BuildContext context, int index, {required bool episodes}) {
+    final state = trackControlsState;
+    final showEpisodes = episodes && state.metadata?.isEpisode == true;
+    final title = episodes
+        ? (showEpisodes ? t.libraries.groupings.episodes : t.videoControls.queue)
+        : t.videoControls.chapters;
+    state.onCancelAutoHide?.call();
+    onTvShelfChanged?.call(true);
+    unawaited(
+      OverlaySheetController.of(context)
+          .show<void>(
+            flushToEdge: true,
+            backgroundColor: Colors.transparent,
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width,
+              maxHeight: MediaQuery.sizeOf(context).height,
+            ),
+            restoreFocusNode: focusNodes?.elementAtOrNull(index),
+            builder: (_) => DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0xf211121d), Color(0xff11121d)],
+                  stops: [0, .23, .62],
+                ),
+              ),
+              child: ContentStrip(
+                player: player,
+                chapters: episodes ? const [] : chapters,
+                serverId: state.serverId,
+                canControl: state.canControl,
+                showQueueTab: episodes,
+                onQueueItemSelected: state.onQueueItemSelected,
+                onSeekRequested: onSeekRequested,
+                onSeekCompleted: onSeekCompleted,
+                useFocusNavigation: true,
+                tvShelfTitle: title,
+                tvEpisodeShelf: showEpisodes,
+              ),
+            ),
+          )
+          .whenComplete(() {
+            onTvShelfChanged?.call(false);
+            state.onStartAutoHide?.call();
+          }),
+    );
+  }
+
+  KeyEventResult _handleButtonKeyEvent(FocusNode node, KeyEvent event, int index, int totalButtons) {
     if (!event.isActionable) {
       return KeyEventResult.ignored;
     }
 
     final key = event.logicalKey;
+    final context = node.context;
+    final rtl = _tvVod && context != null && Directionality.of(context) == TextDirection.rtl;
 
-    if (key == LogicalKeyboardKey.arrowLeft) {
+    if (key == (rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft)) {
       if (index > 0 && focusNodes != null && focusNodes!.length > index - 1) {
         focusNodes![index - 1].requestFocus();
         return KeyEventResult.handled;
@@ -84,7 +171,7 @@ class TrackChapterControls extends StatelessWidget {
       return KeyEventResult.handled;
     }
 
-    if (key == LogicalKeyboardKey.arrowRight) {
+    if (key == (rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight)) {
       if (index < totalButtons - 1 && focusNodes != null && focusNodes!.length > index + 1) {
         focusNodes![index + 1].requestFocus();
         return KeyEventResult.handled;
@@ -116,15 +203,20 @@ class TrackChapterControls extends StatelessWidget {
     required List<Widget> buttons,
     String? tooltip,
     String? semanticValue,
+    String? displayLabel,
     bool? checked,
     bool isActive = false,
+    bool wrapLabel = false,
   }) {
     return VideoControlButton(
       icon: icon,
       tooltip: tooltip,
       semanticLabel: semanticLabel,
-      label: showLabels ? semanticLabel : null,
+      label: showLabels ? displayLabel ?? semanticLabel : null,
+      iconSize: _tvVod ? 18 : 24,
       autoScroll: showLabels,
+      compact: _tvVod,
+      wrapLabel: wrapLabel || _tvVod,
       semanticValue: semanticValue,
       checked: checked,
       isActive: isActive,
@@ -167,7 +259,7 @@ class TrackChapterControls extends StatelessWidget {
                 isZoomActive;
             return _buildTrackButton(
               buttonIndex: index,
-              icon: Symbols.tune_rounded,
+              icon: _tvVod ? Symbols.more_horiz_rounded : Symbols.tune_rounded,
               isActive: isActive,
               checked: isActive,
               tooltip: t.videoControls.settingsButton,
@@ -175,6 +267,14 @@ class TrackChapterControls extends StatelessWidget {
               semanticLabel: PlatformDetector.isTV() ? t.titlePage.more : t.videoControls.settingsButton,
               buttons: buttons,
               onPressed: () {
+                if (_tvVod) {
+                  _showTvDrawer(
+                    context,
+                    index,
+                    (_) => VideoSettingsSheet(player: player, trackControlsState: state, tvDrawer: true),
+                  );
+                  return;
+                }
                 state.onCancelAutoHide?.call();
                 OverlaySheetController.of(context)
                     .show(
@@ -209,8 +309,17 @@ class TrackChapterControls extends StatelessWidget {
                       ? t.lurokaWorkspace.audioSubtitles
                       : t.videoControls.tracksButton,
                   semanticValue: _selectionSemanticValue(tracks, selection),
+                  wrapLabel: _tvVod,
                   buttons: buttons,
                   onPressed: () {
+                    if (_tvVod) {
+                      _showTvDrawer(
+                        context,
+                        currentIndex,
+                        (_) => TrackSheet(player: player, trackControlsState: state, mode: TrackSheetMode.tvDrawer),
+                      );
+                      return;
+                    }
                     state.onCancelAutoHide?.call();
                     OverlaySheetController.of(context)
                         .show(
@@ -260,6 +369,10 @@ class TrackChapterControls extends StatelessWidget {
               semanticLabel: t.videoControls.chaptersButton,
               buttons: buttons,
               onPressed: () {
+                if (_tvVod) {
+                  _showTvShelf(context, currentIndex, episodes: false);
+                  return;
+                }
                 state.onCancelAutoHide?.call();
                 OverlaySheetController.of(context)
                     .show(
@@ -292,6 +405,10 @@ class TrackChapterControls extends StatelessWidget {
                   : t.videoControls.queue,
               buttons: buttons,
               onPressed: () {
+                if (_tvVod) {
+                  _showTvShelf(context, currentIndex, episodes: true);
+                  return;
+                }
                 state.onCancelAutoHide?.call();
                 OverlaySheetController.of(context)
                     .show(builder: (_) => QueueSheet(onItemSelected: state.onQueueItemSelected!))
@@ -307,6 +424,10 @@ class TrackChapterControls extends StatelessWidget {
               ((state.availableVersions.length > 1 && state.onSwitchVersion != null) ||
                   (state.serverSupportsTranscoding && state.onSwitchQualityPreset != null))) {
             final currentIndex = buttonIndex++;
+            final hasQuality = state.serverSupportsTranscoding && state.onSwitchQualityPreset != null;
+            final label = hasQuality
+                ? qualityBitrateLabel(state.selectedQualityPreset)
+                : t.videoControls.versionColumnHeader;
             buttons.add(
               _buildTrackButton(
                 buttonIndex: currentIndex,
@@ -314,9 +435,23 @@ class TrackChapterControls extends StatelessWidget {
                 semanticLabel: state.serverSupportsTranscoding && state.onSwitchQualityPreset != null
                     ? t.mobileUi.streamingQuality
                     : t.mobileUi.fileVersions,
+                displayLabel: label,
                 semanticValue: _versionQualitySemanticValue(),
                 buttons: buttons,
                 onPressed: () {
+                  if (_tvVod) {
+                    _showTvDrawer(
+                      context,
+                      currentIndex,
+                      (_) => VideoSettingsSheet(
+                        player: player,
+                        trackControlsState: state,
+                        openQuality: true,
+                        tvDrawer: true,
+                      ),
+                    );
+                    return;
+                  }
                   state.onCancelAutoHide?.call();
                   OverlaySheetController.of(context)
                       .show(
@@ -339,16 +474,26 @@ class TrackChapterControls extends StatelessWidget {
                 buttons: buttons,
                 onPressed: () {
                   state.onCancelAutoHide?.call();
+                  final onVisibility = onCinematicInfoVisibilityChanged;
+                  onVisibility?.call(true);
                   OverlaySheetController.of(context)
                       .show(
+                        fullscreen: onVisibility != null,
+                        restoreFocusNode: _tvVod ? focusNodes?.elementAtOrNull(currentIndex) : null,
                         builder: (_) => MediaInfoSheet(
                           item: state.metadata!,
                           player: player,
                           canControl: state.canControl,
                           onPlayPauseRequested: state.onPlayPauseRequested,
+                          cinematic: onVisibility != null,
+                          isLive: state.isLive,
+                          playbackMethodLabel: playbackMethodLabel,
                         ),
                       )
-                      .whenComplete(() => state.onStartAutoHide?.call());
+                      .whenComplete(() {
+                        onVisibility?.call(false);
+                        state.onStartAutoHide?.call();
+                      });
                 },
               ),
             );
@@ -357,7 +502,7 @@ class TrackChapterControls extends StatelessWidget {
           buttons.add(settingsButton(buttonIndex++));
         }
 
-        if (isMobile && state.metadata != null) {
+        if (isMobile && !PlatformDetector.isTV() && state.metadata != null) {
           final currentIndex = buttonIndex++;
           buttons.add(
             _buildTrackButton(
@@ -467,7 +612,7 @@ class TrackChapterControls extends StatelessWidget {
         }
 
         // Fullscreen button (desktop only)
-        if (isDesktop) {
+        if (isDesktop && !PlatformDetector.isTV()) {
           final currentIndex = buttonIndex;
           buttons.add(
             _buildTrackButton(

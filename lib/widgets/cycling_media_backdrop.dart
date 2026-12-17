@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,8 @@ import '../utils/media_image_helper.dart';
 import 'optimized_media_image.dart';
 
 Future<bool> _defaultLocalFileExists(File file) => file.exists();
+
+typedef BackdropArtworkSample = ({Color tint, Color upperTint, Color lowerTint, double brightness, double chroma});
 
 /// Displays server artwork and rotates through multiple backdrops in order.
 ///
@@ -35,6 +38,9 @@ class CyclingMediaBackdrop extends StatefulWidget {
     this.rotationInterval = const Duration(seconds: 10),
     this.fadeDuration = const Duration(milliseconds: 280),
     this.imageType = ImageType.art,
+    this.onArtworkSample,
+    this.landscapeOnly = false,
+    this.onArtworkUnavailable,
   });
 
   final Object? mediaKey;
@@ -60,6 +66,11 @@ class CyclingMediaBackdrop extends StatefulWidget {
   final Duration rotationInterval;
   final Duration fadeDuration;
   final ImageType imageType;
+
+  /// Opts in to a gentle shadow lift and reports the decoded artwork's tones.
+  final ValueChanged<BackdropArtworkSample?>? onArtworkSample;
+  final bool landscapeOnly;
+  final VoidCallback? onArtworkUnavailable;
 
   @override
   State<CyclingMediaBackdrop> createState() => _CyclingMediaBackdropState();
@@ -246,7 +257,7 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
     if (!widget.allowNetwork) return null;
 
     final imageUrl = MediaImageHelper.getOptimizedImageUrl(
-      client: widget.client,
+      client: widget.landscapeOnly && Uri.tryParse(path)?.host == 'images.metahub.space' ? null : widget.client,
       thumbPath: path,
       maxWidth: width,
       maxHeight: height,
@@ -275,16 +286,30 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
     if (path != null && provider == null && !pending) _reportMissingProvider(path);
     final fadeDuration = _disableAnimations ? Duration.zero : DevicePerformance.reducedDuration(widget.fadeDuration);
 
-    return _BackdropArtworkCrossfade(
-      artworkKey: (widget.mediaKey, path),
-      imageErrorKey: path,
-      image: provider,
-      pending: pending,
-      duration: fadeDuration,
-      fit: widget.fit,
-      alignment: widget.alignment,
-      fallbackColor: widget.fallbackColor,
-      onImageError: _handleImageError,
+    Widget artwork([Color? Function(ImageProvider)? shadowLiftFor, bool waitingForFrame = false]) =>
+        _BackdropArtworkCrossfade(
+          artworkKey: (widget.mediaKey, path),
+          imageErrorKey: path,
+          image: provider,
+          pending: pending || waitingForFrame,
+          duration: fadeDuration,
+          fit: widget.fit,
+          alignment: widget.alignment,
+          fallbackColor: widget.fallbackColor,
+          onImageError: _handleImageError,
+          shadowLiftFor: shadowLiftFor,
+        );
+    final onSample = widget.onArtworkSample;
+    if (onSample == null && !widget.landscapeOnly) return artwork();
+    return ArtworkSampler(
+      provider: provider,
+      onSample: onSample,
+      onRejected: widget.landscapeOnly && path != null
+          ? () {
+              if (_currentPath == path) _handleImageError(path);
+            }
+          : null,
+      builder: (liftFor, waiting, _) => artwork(liftFor, waiting),
     );
   }
 
@@ -292,6 +317,11 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
   Widget build(BuildContext context) {
     final path = _currentPath;
     if (path == null) {
+      if (widget.onArtworkUnavailable != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _currentPath == null) widget.onArtworkUnavailable?.call();
+        });
+      }
       return _buildCrossfade(context, null, localResolution: LocalFileResolution.missing);
     }
 
@@ -310,6 +340,186 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
   }
 }
 
+/// Samples the same decoded frame as the backdrop, without another download.
+class ArtworkSampler extends StatefulWidget {
+  const ArtworkSampler({
+    super.key,
+    required this.provider,
+    this.onSample,
+    this.onRejected,
+    this.sampleColors = false,
+    required this.builder,
+  });
+
+  final ImageProvider? provider;
+  final ValueChanged<BackdropArtworkSample?>? onSample;
+  final VoidCallback? onRejected;
+  final bool sampleColors;
+  final Widget Function(Color? Function(ImageProvider), bool waitingForFrame, BackdropArtworkSample?) builder;
+
+  @override
+  State<ArtworkSampler> createState() => _ArtworkSamplerState();
+}
+
+class _ArtworkSamplerState extends State<ArtworkSampler> {
+  final _samples = <ImageProvider, BackdropArtworkSample?>{};
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+  int _revision = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _listen();
+  }
+
+  @override
+  void didUpdateWidget(ArtworkSampler oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.provider != oldWidget.provider) _listen();
+  }
+
+  void _detach() {
+    final listener = _listener;
+    if (listener != null) _stream?.removeListener(listener);
+    _listener = null;
+    _stream = null;
+  }
+
+  void _listen() {
+    _detach();
+    final revision = ++_revision;
+    final provider = widget.provider;
+    void afterFrame(VoidCallback callback) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && revision == _revision) callback();
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
+
+    void publish(BackdropArtworkSample? sample) {
+      if (widget.onSample != null) afterFrame(() => widget.onSample?.call(sample));
+    }
+
+    if (provider == null || _samples.containsKey(provider)) {
+      publish(_samples[provider]);
+      return;
+    }
+    _stream = provider.resolve(createLocalImageConfiguration(context));
+    _listener = ImageStreamListener(
+      (frame, _) {
+        _detach();
+        final onRejected = widget.onRejected;
+        if (onRejected != null && frame.image.width / frame.image.height < 1.25) {
+          frame.dispose();
+          afterFrame(onRejected);
+          return;
+        }
+        void accept(BackdropArtworkSample? sample) {
+          if (!mounted || revision != _revision) return;
+          setState(() {
+            if (_samples.length >= 24) _samples.remove(_samples.keys.first);
+            _samples[provider] = sample;
+          });
+          publish(sample);
+        }
+
+        if (widget.onSample == null && !widget.sampleColors) {
+          frame.dispose();
+          afterFrame(() => accept(null));
+        } else {
+          unawaited(_sampleBackdrop(frame).then(accept));
+        }
+      },
+      onError: (_, _) {
+        _detach();
+        final onRejected = widget.onRejected;
+        if (onRejected != null) afterFrame(onRejected);
+      },
+    );
+    _stream!.addListener(_listener!);
+  }
+
+  @override
+  void dispose() {
+    _detach();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(
+    (provider) {
+      final sample = _samples[provider];
+      if (sample == null || sample.brightness >= .42) return null;
+      // The neutral lift is strongest in the shadows and leaves white unchanged.
+      final lift = ((.42 - sample.brightness) / .34).clamp(0.0, 1.0) * .11;
+      return Colors.white.withValues(alpha: lift);
+    },
+    widget.onRejected != null && widget.provider != null && !_samples.containsKey(widget.provider),
+    _samples[widget.provider],
+  );
+}
+
+Future<BackdropArtworkSample?> _sampleBackdrop(ImageInfo frame) async {
+  const edge = 12;
+  ui.Picture? picture;
+  ui.Image? sample;
+  try {
+    final image = frame.image;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      Rect.fromLTWH(0, 0, edge.toDouble(), edge.toDouble()),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    picture = recorder.endRecording();
+    sample = await picture.toImage(edge, edge);
+    final pixels = await sample.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    if (pixels == null) return null;
+    var red = 0.0, green = 0.0, blue = 0.0, total = 0.0;
+    var brightness = 0.0, chromaTotal = 0.0, alphaTotal = 0.0;
+    final regionColors = [List<double>.filled(4, 0), List<double>.filled(4, 0)];
+    for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+      final r = pixels.getUint8(i), g = pixels.getUint8(i + 1), b = pixels.getUint8(i + 2);
+      final alpha = pixels.getUint8(i + 3);
+      final chroma = (r - g).abs() + (g - b).abs() + (b - r).abs();
+      final weight = (1 + chroma / 64) * alpha;
+      red += r * weight;
+      green += g * weight;
+      blue += b * weight;
+      total += weight;
+      brightness += (.2126 * r + .7152 * g + .0722 * b) * alpha;
+      chromaTotal += chroma * alpha;
+      alphaTotal += alpha;
+      final region = regionColors[i ~/ (edge * edge * 2)];
+      final colorfulWeight = chroma * chroma * alpha;
+      region[0] += r * colorfulWeight;
+      region[1] += g * colorfulWeight;
+      region[2] += b * colorfulWeight;
+      region[3] += colorfulWeight;
+    }
+    if (alphaTotal == 0) return null;
+    final tint = Color.fromARGB(255, (red / total).round(), (green / total).round(), (blue / total).round());
+    Color regionTint(List<double> region) => region[3] == 0 ? tint : Color.fromARGB(
+      255, (region[0] / region[3]).round(), (region[1] / region[3]).round(), (region[2] / region[3]).round(),
+    );
+    return (
+      tint: tint,
+      upperTint: regionTint(regionColors.first),
+      lowerTint: regionTint(regionColors.last),
+      brightness: brightness / (255 * alphaTotal),
+      chroma: chromaTotal / (510 * alphaTotal),
+    );
+  } catch (_) {
+    return null;
+  } finally {
+    sample?.dispose();
+    picture?.dispose();
+    frame.dispose();
+  }
+}
+
 class _BackdropArtworkCrossfade extends StatefulWidget {
   const _BackdropArtworkCrossfade({
     required this.artworkKey,
@@ -321,6 +531,7 @@ class _BackdropArtworkCrossfade extends StatefulWidget {
     required this.alignment,
     required this.fallbackColor,
     required this.onImageError,
+    this.shadowLiftFor,
   });
 
   final Object? artworkKey;
@@ -332,6 +543,7 @@ class _BackdropArtworkCrossfade extends StatefulWidget {
   final Alignment alignment;
   final Color fallbackColor;
   final ValueChanged<Object?> onImageError;
+  final Color? Function(ImageProvider)? shadowLiftFor;
 
   @override
   State<_BackdropArtworkCrossfade> createState() => _BackdropArtworkCrossfadeState();
@@ -446,6 +658,7 @@ class _BackdropArtworkCrossfadeState extends State<_BackdropArtworkCrossfade> wi
 
   Widget _image(ImageProvider provider, Object? imageErrorKey, {Animation<double>? opacity}) {
     final incoming = opacity != null;
+    final shadowLift = widget.shadowLiftFor?.call(provider);
     return Image(
       key: incoming ? ValueKey<ImageProvider>(provider) : null,
       image: provider,
@@ -454,6 +667,8 @@ class _BackdropArtworkCrossfadeState extends State<_BackdropArtworkCrossfade> wi
       alignment: widget.alignment,
       excludeFromSemantics: true,
       gaplessPlayback: true,
+      color: shadowLift,
+      colorBlendMode: shadowLift == null ? null : BlendMode.srcATop,
       opacity: opacity,
       frameBuilder: !incoming
           ? null

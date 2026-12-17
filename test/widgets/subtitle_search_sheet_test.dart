@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:luroka/database/app_database.dart';
@@ -13,7 +14,9 @@ import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/services/plex_api_cache.dart';
 import 'package:luroka/services/jellyfin_api_cache.dart';
 import 'package:luroka/services/file_picker_service.dart';
+import 'package:luroka/services/phone_subtitle_transfer.dart';
 import 'package:luroka/widgets/focusable_list_tile.dart';
+import 'package:luroka/widgets/secure_transfer_qr.dart';
 import 'package:luroka/widgets/video_controls/models/track_controls_state.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/overlay_sheet.dart';
@@ -29,12 +32,21 @@ class _SubtitlePicker implements FilePickerDelegate {
   final String path;
   final int size;
   @override
-  Future<FilePickerResult?> pickFiles({FileType type = FileType.any, List<String>? allowedExtensions, bool withData = false}) async =>
-      FilePickerResult([PlatformFile(name: 'test.srt', path: path, size: size)]);
+  Future<FilePickerResult?> pickFiles({
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    bool withData = false,
+  }) async => FilePickerResult([PlatformFile(name: 'test.srt', path: path, size: size)]);
   @override
   Future<String?> getDirectoryPath({String? dialogTitle}) async => null;
   @override
-  Future<String?> saveFile({String? dialogTitle, String? fileName, dynamic bytes, FileType type = FileType.any, List<String>? allowedExtensions}) async => null;
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    dynamic bytes,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+  }) async => null;
 }
 
 void main() {
@@ -153,36 +165,152 @@ void main() {
     expect(find.text(t.videoControls.noSubtitlesFound), findsNothing);
   });
 
-  testWidgets('Jellyfin subtitle file is uploaded using the selected language', (tester) async {
-    final directory = Directory.systemTemp.createTempSync('luroka-subtitle-test-');
-    final file = File('${directory.path}/test.srt');
-    file.writeAsStringSync('1\n00:00:01,000 --> 00:00:02,000\nHello\n');
-    FilePickerService.setDelegateForTesting(_SubtitlePicker(file.path, file.lengthSync()));
-    addTearDown(() {
-      FilePickerService.setDelegateForTesting(null);
-      directory.deleteSync(recursive: true);
-    });
-    Map<String, dynamic>? uploaded;
-    final client = testJellyfinClient(handler: (request) async {
-      if (request.method == 'POST') {
-        uploaded = jsonDecode(request.body) as Map<String, dynamic>;
-        return http.Response('', 204);
+  for (final checkActivation in [false, true]) {
+    testWidgets('local file uses the chosen language (check activation: $checkActivation)', (tester) async {
+      final directory = Directory.systemTemp.createTempSync('luroka-subtitle-test-');
+      final file = File('${directory.path}/test.srt');
+      file.writeAsStringSync('1\n00:00:01,000 --> 00:00:02,000\nHello\n');
+      FilePickerService.setDelegateForTesting(_SubtitlePicker(file.path, file.lengthSync()));
+      addTearDown(() {
+        FilePickerService.setDelegateForTesting(null);
+        directory.deleteSync(recursive: true);
+      });
+      final uploaded = <Map<String, dynamic>>[];
+      var searches = 0;
+      var activationAttempts = 0;
+      final client = testJellyfinClient(
+        handler: (request) async {
+          if (request.method == 'POST') {
+            uploaded.add(jsonDecode(request.body) as Map<String, dynamic>);
+            return http.Response('', 204);
+          }
+        if (request.url.path.endsWith('/Items/item-1')) {
+            return http.Response(
+              jsonEncode({
+                'Id': 'item-1',
+                'Type': 'Movie',
+                'Name': 'Movie',
+                'MediaSources': [
+                  {'Id': 'source-1', 'MediaStreams': []},
+                ],
+              }),
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          searches++;
+          return http.Response('[]', 200, headers: {'content-type': 'application/json'});
+        },
+      );
+      final provider = testMultiServer(clients: [client]).provider;
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      JellyfinApiCache.initialize(database);
+      addTearDown(database.close);
+      await _pumpSearchSheet(
+        tester,
+        multiServer: provider,
+        ratingKey: 'item-1',
+        serverId: 'srv-1',
+        uploadOnly: true,
+        onDownloadedWithBaseline: checkActivation
+            ? ({required serverId, required ratingKey, required previousSourceIds}) async {
+                activationAttempts++;
+                throw StateError('Server refresh failed');
+              }
+            : null,
+      );
+      expect(find.text(t.subtitleUpload.hint), findsOneWidget);
+      expect(searches, 0);
+      final language = find.text(t.subtitleUpload.language(name: 'English'));
+      expect(language, findsOneWidget);
+      expect(find.text(t.addServer.change), findsOneWidget);
+      if (checkActivation) {
+        await tester.tap(language);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Croatian');
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FocusableListTile, 'Croatian'));
+        await tester.pumpAndSettle();
+        expect(find.text(t.subtitleUpload.language(name: 'Croatian')), findsOneWidget);
       }
-      return http.Response('[]', 200, headers: {'content-type': 'application/json'});
+      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.subtitleUpload.localFile));
+      await tester.runAsync(() async {
+        button.onPressed!();
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+      expect(uploaded.single['Language'], checkActivation ? 'hrv' : 'eng');
+      expect(utf8.decode(base64Decode(uploaded.single['Data'] as String)), contains('Hello'));
+      expect(activationAttempts, checkActivation ? 1 : 0);
+      expect(find.text(checkActivation ? t.subtitleUpload.notApplied : t.subtitleUpload.success), findsOneWidget);
+      expect(find.text(t.subtitleUpload.failed), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SubtitleSearchSheet), findsNothing);
     });
+  }
+
+  testWidgets('TV shows the default language with a renewable phone upload code', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    tester.binding.platformDispatcher.localeTestValue = const Locale('hr');
+    addTearDown(tester.view.reset);
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+    final transfers = (await tester.runAsync(
+      () async => [
+        for (var index = 0; index < 2; index++)
+          await PhoneSubtitleTransfer.open(languageName: 'Croatian', address: InternetAddress.loopbackIPv4),
+      ],
+    ))!;
+    addTearDown(() {
+      for (final transfer in transfers) {
+        transfer.close();
+      }
+    });
+    final selectedLanguages = <String>[];
+    final client = testJellyfinClient(handler: (_) async => http.Response('', 500));
     final provider = testMultiServer(clients: [client]).provider;
-    await _pumpSearchSheet(tester, multiServer: provider, ratingKey: 'item-1', serverId: 'srv-1');
-    final button = tester.widget<TextButton>(find.ancestor(
-      of: find.textContaining(t.subtitleUpload.chooseFile), matching: find.byType(TextButton),
-    ).first);
+    await _pumpSearchSheet(
+      tester,
+      multiServer: provider,
+      serverId: 'srv-1',
+      uploadOnly: true,
+      openPhoneTransfer: (languageName) async {
+        selectedLanguages.add(languageName);
+        return transfers[selectedLanguages.length - 1];
+      },
+    );
+    final language = find.text(t.subtitleUpload.language(name: 'Croatian'));
+    expect(language, findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, t.subtitleUpload.fromPhone));
+    await tester.pumpAndSettle();
+    expect(find.text(t.subtitleUpload.qrInstructions), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: language), findsOneWidget);
+    final code = find.byType(SecureTransferQr);
+    expect(tester.widget<SecureTransferQr>(code).data, transfers.first.url.toString());
+
     await tester.runAsync(() async {
-      button.onPressed!();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      transfers.first.close();
+      await transfers.first.result;
     });
     await tester.pumpAndSettle();
-    expect(uploaded?['Language'], 'eng');
-    expect(utf8.decode(base64Decode(uploaded!['Data'] as String)), contains('Hello'));
-    expect(find.text(t.subtitleUpload.success), findsOneWidget);
+    expect(code, findsNothing);
+    expect(find.text(t.subtitleUpload.qrExpired), findsOneWidget);
+    await tester.tap(find.text(t.subtitleUpload.newQrCode));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SecureTransferQr>(code).data, transfers.last.url.toString());
+    expect(selectedLanguages, ['Croatian', 'Croatian']);
+    await tester.tap(find.text(t.common.cancel));
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(() => transfers.last.result), isNull);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(
+      tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.subtitleUpload.fromPhone)).onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('captures server external tracks before downloading instead of using an offline snapshot', (
@@ -269,6 +397,8 @@ Future<void> _pumpSearchSheet(
   MultiServerProvider? multiServer,
   String ratingKey = '1',
   String serverId = 'server',
+  bool uploadOnly = false,
+  Future<PhoneSubtitleTransfer> Function(String)? openPhoneTransfer,
   Future<SubtitleDownloadApplyOutcome> Function({
     required String serverId,
     required String ratingKey,
@@ -284,9 +414,11 @@ Future<void> _pumpSearchSheet(
           body: ElevatedButton(
             onPressed: () => OverlaySheetController.of(context).show<void>(
               builder: (_) => SubtitleSearchSheet(
+                uploadOnly: uploadOnly,
                 ratingKey: ratingKey,
                 serverId: serverId,
                 onSubtitleDownloadedWithBaseline: onDownloadedWithBaseline,
+                openPhoneTransfer: openPhoneTransfer,
               ),
             ),
             child: const Text('Open'),

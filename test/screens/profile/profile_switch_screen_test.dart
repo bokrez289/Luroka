@@ -21,7 +21,6 @@ import 'package:luroka/profiles/profile_connection.dart';
 import 'package:luroka/profiles/profile_connection_registry.dart';
 import 'package:luroka/profiles/profile_registry.dart';
 import 'package:luroka/screens/profile/pin_entry_dialog.dart';
-import 'package:luroka/screens/settings/screen_time_screen.dart';
 import 'package:luroka/screens/profile/profile_detail_screen.dart';
 import 'package:luroka/screens/profile/profile_switch_screen.dart';
 import 'package:luroka/services/storage_service.dart';
@@ -478,6 +477,7 @@ void main() {
     expect(find.text('Charlie'), findsNothing);
     expect(find.text('Dana'), findsNothing);
     final showOthers = find.byKey(const ValueKey('show-other-plex-home-profiles'));
+    await tester.scrollUntilVisible(showOthers, 160);
     await tester.ensureVisible(showOthers);
     await tester.tap(showOthers);
     await tester.pumpAndSettle();
@@ -682,32 +682,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   });
 
-  testWidgets('offers a viewing-activity shortcut that opens the stats screen', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1000, 2000);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-    await _pumpPicker(
-      tester,
-      profiles: [Profile.local(id: 'local-owner', displayName: 'Owner', createdAt: DateTime(2026, 1, 1))],
-      connections: const [],
-      activeProfileId: 'local-owner',
-    );
+  for (final (isTv, size) in [(false, const Size(390, 844)), (true, const Size(960, 540))]) {
+    testWidgets('${isTv ? 'TV' : 'phone'} picker keeps profile actions below the grid', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(isTv);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await _pumpPicker(
+        tester,
+        profiles: [Profile.local(id: 'local-owner', displayName: 'Owner', createdAt: DateTime(2026, 1, 1))],
+        connections: const [],
+        activeProfileId: 'local-owner',
+      );
 
-    expect(find.text(t.family.activity), findsOneWidget);
-    await tester.tap(find.text(t.family.activity));
-    await tester.pumpAndSettle();
-    expect(find.byType(ScreenTimeScreen), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 100));
-  });
+      final add = find.text(t.household.addProfile);
+      await tester.ensureVisible(add);
+      await tester.pumpAndSettle();
+      expect(add.hitTestable(), findsOneWidget);
+      expect(tester.getTopLeft(add).dy, greaterThan(tester.getBottomLeft(_tileFor('Owner')).dy));
+      expect(find.text(t.kids.addProfile), findsOneWidget);
+      expect(find.text(t.family.activity), findsNothing);
+      expect(find.text(t.watchTogether.title), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 100));
+    });
+  }
 
-  testWidgets('hides the viewing-activity shortcut during a kids session', (tester) async {
+  testWidgets('kids can switch profiles without adult actions in the picker', (tester) async {
     final service = KidsProfileService.instance;
     await service.initialize();
     await service.setParentPin('1234');
     await service.setChild('local-child', parentId: 'local-owner', maxAge: 7);
-    service.selectProfile('local-child');
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1000, 2000);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -719,9 +727,13 @@ void main() {
         Profile.local(id: 'local-child', displayName: 'Emma', createdAt: DateTime(2026, 1, 2)),
       ],
       connections: const [],
+      activeProfileId: 'local-child',
     );
 
     expect(find.text(t.family.activity), findsNothing);
+    expect(find.text(t.watchTogether.title), findsNothing);
+    expect(find.text(t.household.addProfile), findsNothing);
+    expect(find.text(t.kids.addProfile), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));
   });

@@ -5,15 +5,13 @@ import '../services/kids_profile_service.dart';
 import '../theme/kids_style.dart';
 
 /// Exposes the focus state of an enclosing focus wrapper to a descendant
-/// [CardFocusBorder] that draws the focus border itself.
+/// that draws the focus border or reveals a clipped caption.
 ///
 /// The shared focus chrome ([buildFocusChrome]) inserts this instead of painting
 /// a border when `delegateFocusBorder` is set, so cards can
 /// put the border on the exact rect the design highlights (the poster image,
-/// not the card-plus-captions rect — issue). Only the [CardFocusBorder]
-/// element registers a dependency, so a focus flip rebuilds just that border
-/// box: a stable `child:` card subtree (e.g. the TV rail's MediaCard) is not
-/// rebuilt.
+/// not the card-plus-captions rect). Only focus-sensitive leaves register a
+/// dependency, so a focus flip does not rebuild the whole card subtree.
 class CardFocusScope extends InheritedWidget {
   const CardFocusScope({super.key, required this.showFocus, required super.child});
 

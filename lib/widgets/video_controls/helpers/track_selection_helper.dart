@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../utils/track_label_builder.dart';
 import '../../../widgets/focusable_list_tile.dart';
+import '../sheets/player_quick_choice.dart';
 
 class TrackSelectionHelper {
   static Widget buildOffTile({
@@ -15,6 +16,7 @@ class TrackSelectionHelper {
     VoidCallback? onLongPress,
     VoidCallback? onSecondaryTap,
     Widget? badge,
+    bool quickTile = false,
   }) {
     return _buildSelectableTile(
       context: context,
@@ -26,6 +28,7 @@ class TrackSelectionHelper {
       onLongPress: onLongPress,
       onSecondaryTap: onSecondaryTap,
       badge: badge,
+      quickTile: quickTile,
     );
   }
 
@@ -39,6 +42,7 @@ class TrackSelectionHelper {
     VoidCallback? onLongPress,
     VoidCallback? onSecondaryTap,
     Widget? badge,
+    bool quickTile = false,
   }) {
     return _buildSelectableTile(
       context: context,
@@ -51,6 +55,7 @@ class TrackSelectionHelper {
       onLongPress: onLongPress,
       onSecondaryTap: onSecondaryTap,
       badge: badge,
+      quickTile: quickTile,
     );
   }
 
@@ -80,6 +85,7 @@ class TrackSelectionHelper {
     VoidCallback? onLongPress,
     VoidCallback? onSecondaryTap,
     Widget? badge,
+    required bool quickTile,
   }) {
     final primaryColor = Theme.of(context).colorScheme.primary;
     Widget? trailing;
@@ -89,41 +95,53 @@ class TrackSelectionHelper {
       trailing = AppIcon(Symbols.check_rounded, fill: 1, color: primaryColor);
     }
 
-    Widget tile = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      child: Material(
-        color: isSelected ? primaryColor.withValues(alpha: .12) : Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: FocusableListTile(
-          key: key,
-          focusNode: focusNode,
-          selected: isSelected,
-          title: Text(
-            label,
-            style: TextStyle(color: isSelected ? primaryColor : null),
-            maxLines: 1,
-            overflow: .ellipsis,
-          ),
-          subtitle: secondaryLabel == null
-              ? null
-              : Text(
-                  secondaryLabel,
-                  style: TextStyle(
-                    color: isSelected
-                        ? primaryColor.withValues(alpha: 0.7)
-                        : Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
+    Widget tile = quickTile
+        ? PlayerQuickChoice(
+            key: key,
+            label: label,
+            detail: secondaryLabel,
+            selected: isSelected,
+            indicator: badge,
+            onTap: onTap,
+            onLongPress: onLongPress,
+          )
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            child: Material(
+              color: isSelected
+                  ? primaryColor.withValues(alpha: .12)
+                  : Theme.of(context).colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(12),
+              clipBehavior: Clip.antiAlias,
+              child: FocusableListTile(
+                key: key,
+                focusNode: focusNode,
+                selected: isSelected,
+                title: Text(
+                  label,
+                  style: TextStyle(color: isSelected ? primaryColor : null),
                   maxLines: 1,
                   overflow: .ellipsis,
                 ),
-          trailing: trailing,
-          onTap: onTap,
-          onLongPress: onLongPress,
-        ),
-      ),
-    );
+                subtitle: secondaryLabel == null
+                    ? null
+                    : Text(
+                        secondaryLabel,
+                        style: TextStyle(
+                          color: isSelected
+                              ? primaryColor.withValues(alpha: 0.7)
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                        maxLines: 1,
+                        overflow: .ellipsis,
+                      ),
+                trailing: trailing,
+                onTap: onTap,
+                onLongPress: onLongPress,
+              ),
+            ),
+          );
 
     if (onSecondaryTap != null) {
       tile = GestureDetector(onSecondaryTap: onSecondaryTap, child: tile);

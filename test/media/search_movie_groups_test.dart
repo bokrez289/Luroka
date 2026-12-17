@@ -54,4 +54,19 @@ void main() {
     expect(result.whereType<MediaSearchHit>().map((hit) => hit.item.id), ['uhd', 'other', 'movie']);
     expect((result.first as MediaSearchHit).item.raw?['lurokaCopyCount'], 2);
   });
+
+  test('Search offers a show library once and keeps its records for watched status', () {
+    final show = testMediaItem(
+      id: 'one', kind: MediaKind.show, title: 'Chicago Med', year: 2015, serverId: 'server', libraryId: 'tv',
+    );
+    final duplicate = show.copyWith(id: 'two');
+    final anotherLibrary = show.copyWith(id: 'three', libraryId: 'tv-4k');
+    final items = [show, duplicate, anotherLibrary];
+    final hit = groupSearchMovies([MediaSearchHit(duplicate)], items).single as MediaSearchHit;
+    expect(hit.libraryCopies.map((item) => item.id), ['one', 'two', 'three']);
+    expect(hit.item.raw?['lurokaCopyCount'], 2);
+    final regrouped = groupSearchMovies([hit], []).single as MediaSearchHit;
+    expect(regrouped.libraryCopies.map((item) => item.id), ['one', 'two', 'three']);
+    expect(searchLibraryChoices(items, preferred: duplicate).map((item) => item.id), ['two', 'three']);
+  });
 }

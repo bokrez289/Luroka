@@ -214,6 +214,7 @@ class ExoPlayerCore(private val activity: Activity) :
    */
   @Volatile private var assVideoLatencyFrames = 0
   private var subtitlePositionPercent: Int = 100
+  private var subtitleChromePositionLimit: Int = 100
   private var subtitleFontSize: Float = 55f
   private var subtitleAnchorToScreen: Boolean = false
   private var lastSubtitleCues: List<Cue> = emptyList()
@@ -1120,7 +1121,9 @@ class ExoPlayerCore(private val activity: Activity) :
     val textCues = cues.filter { it.bitmap == null }
     val bitmapCues = cues.filter { it.bitmap != null }
     updateBitmapSubtitlePlaneAspect(bitmapCues)
-    val outgoing = SubtitleCueLayout.layout(textCues, subtitlePositionPercent, subtitleFontSize)
+    val outgoing = SubtitleCueLayout.layout(
+      textCues, minOf(subtitlePositionPercent, subtitleChromePositionLimit), subtitleFontSize
+    )
     subtitleView?.setCues(outgoing)
     bitmapSubtitleView?.setCues(bitmapCues)
   }
@@ -3683,6 +3686,11 @@ class ExoPlayerCore(private val activity: Activity) :
 
   fun setSubtitleDelay(seconds: Double) {
     subtitleDelayUs.set((seconds * 1_000_000).toLong())
+  }
+
+  fun setSubtitleChromePositionLimit(limit: Int) {
+    subtitleChromePositionLimit = limit
+    if (lastSubtitleCues.isNotEmpty()) renderSubtitleCues(lastSubtitleCues)
   }
 
   fun setAssVideoLatencyFrames(frames: Int) {

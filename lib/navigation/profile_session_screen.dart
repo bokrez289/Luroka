@@ -25,8 +25,11 @@ import '../providers/libraries_provider.dart';
 import '../providers/multi_server_provider.dart';
 import '../providers/playback_state_provider.dart';
 import '../providers/seerr_account_provider.dart';
+import '../providers/seerr_requests_provider.dart';
+import '../screens/seerr_requests_screen.dart';
 import '../providers/trackers_provider.dart';
 import '../providers/watch_state_store.dart';
+import '../providers/grouped_show_watch_state.dart';
 import '../database/app_database.dart';
 import '../screens/main_screen.dart';
 import '../screens/profile/profile_integrations_welcome_screen.dart';
@@ -34,6 +37,7 @@ import '../screens/profile/profile_setup_guide_screen.dart';
 import '../screens/settings/source_libraries_screen.dart';
 import '../screens/video_player_screen.dart';
 import '../services/api_cache.dart';
+import '../services/upcoming_episodes_loader.dart';
 import '../services/agent_control_service.dart';
 import '../services/catalog/catalog_library_matcher.dart';
 import '../services/music/music_playback_service.dart';
@@ -165,6 +169,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
           key: ValueKey<String?>('profile-session:$activeId'),
           child: MultiProvider(
             providers: [
+              ChangeNotifierProvider(create: (_) => HomeShowSchedules()),
               Provider(create: (_) => WikidataAwardsService(), dispose: (_, awards) => awards.dispose()),
               Provider(
                 create: (context) =>
@@ -253,18 +258,38 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                 ),
                 lazy: true,
               ),
+              ChangeNotifierProvider(
+                create: (context) => GroupedShowWatchState(
+                  context.read<MultiServerProvider>(),
+                  context.read<LibrariesProvider>(),
+                  context.read<HiddenLibrariesProvider>(),
+                  context.read<WatchStateStore>(),
+                ),
+              ),
               Provider(
                 create: (context) => CatalogLibraryMatcher(
                   context.read<MultiServerProvider>(),
                   hiddenLibraries: context.read<HiddenLibrariesProvider>(),
                 ),
                 dispose: (_, matcher) => matcher.dispose(),
-                lazy: true,
-              ),
+                 lazy: true,
+               ),
               ChangeNotifierProvider(
-                create: (context) => HomeLayoutProvider(storage: context.read<StorageService>(), profileId: activeId),
+                create: (context) => SeerrRequestsProvider(
+                  activeId,
+                  context.read<SeerrAccountProvider>(),
+                  context.read<ActiveProfileProvider>(),
+                  context.read<MultiServerProvider>(),
+                  context.read<HiddenLibrariesProvider>(),
+                  context.read<CatalogLibraryMatcher>(),
+                  context.read<StorageService>(),
+                ),
+              ),
+               ChangeNotifierProvider(
+                 create: (context) => HomeLayoutProvider(storage: context.read<StorageService>(), profileId: activeId),
               ),
               ChangeNotifierProvider(create: (_) => HomeFavoritesSnapshot()),
+              ChangeNotifierProvider(create: (_) => TvFavoriteReadyNotices()),
               ChangeNotifierProvider(
                 create: (context) => ExploreProvider(
                   context.read<CatalogSourcesProvider>(),
@@ -275,6 +300,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                   matcher: context.read<CatalogLibraryMatcher>(),
                   hiddenLibraries: context.read<HiddenLibrariesProvider>(),
                   servers: context.read<MultiServerProvider>(),
+                  homeLayout: context.read<HomeLayoutProvider>(),
                 ),
                 lazy: true,
               ),
@@ -513,6 +539,7 @@ class _ProfileSessionNavigatorState extends State<_ProfileSessionNavigator> {
                     ),
                     const Positioned.fill(child: MusicMiniPlayerOverlay()),
                     FavoriteAvailabilityMonitor(profileId: widget.profileId, navigatorKey: _navigatorKey),
+                    SeerrRequestNotices(messengerKey: _mainScaffoldMessengerKey, navigatorKey: _navigatorKey),
                   ],
                 ),
               ),

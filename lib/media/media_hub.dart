@@ -47,6 +47,11 @@ class MediaHub {
   /// True for hubs that represent the user's resumable Continue Watching row.
   bool get isContinueWatchingHub => _anySemanticKey(_isContinueWatchingKey);
 
+  bool get isRecentlyAddedHub {
+    final key = (identifier ?? id).toLowerCase();
+    return key.contains('recentlyadded') || RegExp(r'(^|[./_\-])recent$').hasMatch(key);
+  }
+
   /// True when selecting an item should honor the Continue Watching action
   /// preference. This is intentionally broader than [isContinueWatchingHub]:
   /// backend "Next Up" rows should use the same activation preference without

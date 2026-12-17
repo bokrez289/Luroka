@@ -25,6 +25,7 @@ import '../../utils/platform_detector.dart';
 import '../../utils/provider_extensions.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_bar_back_button.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../focus/focusable_button.dart';
 import '../../focus/key_event_utils.dart';
 import '../../widgets/optimized_media_image.dart';
@@ -134,7 +135,10 @@ class _ScreenTimeScreenState extends State<ScreenTimeScreen> {
     super.initState();
     KidsProfileService.instance.addListener(_policyChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && PlatformDetector.isTV() && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      if (mounted &&
+          PlatformDetector.isTV() &&
+          (ModalRoute.of(context)?.isCurrent ?? true) &&
+          context.getInheritedWidgetOfExactType<TvSettingsNavigation>()?.subpage != true) {
         _backFocus.requestFocus();
       }
     });
@@ -372,17 +376,21 @@ class _ScreenTimeScreenState extends State<ScreenTimeScreen> {
     final isTv = PlatformDetector.isTV();
     final service = context.watch<ScreenTimeService?>();
     final theme = Theme.of(context);
+    final subpage = TvSettingsNavigation.maybeOf(context)?.subpage == true;
 
     return Focus(
       canRequestFocus: false,
       onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(t.family.activity),
-          leading: isTv ? AppBarBackButton(style: BackButtonStyle.plain, focusNode: _backFocus) : null,
-          backgroundColor: theme.scaffoldBackgroundColor,
-          elevation: 0,
-        ),
+        backgroundColor: subpage ? Colors.transparent : null,
+        appBar: subpage
+            ? null
+            : AppBar(
+                title: Text(t.family.activity),
+                leading: isTv ? AppBarBackButton(style: BackButtonStyle.plain, focusNode: _backFocus) : null,
+                backgroundColor: theme.scaffoldBackgroundColor,
+                elevation: 0,
+              ),
         body: ListenableBuilder(
           listenable: KidsProfileService.instance,
           builder: (context, _) => !_allowed(active, service, widget.profileId ?? service?.profileId)
@@ -974,11 +982,13 @@ class _ScreenTimeScreenState extends State<ScreenTimeScreen> {
           entries: data.titles,
           artworkFor: (entry) {
             final row = _artworkFor(entry, data);
-            return row == null ? null : (
-              client: _clientFor(row.serverKey),
-              path: row.thumbPath,
-              episodeId: entry.kind == ScreenTimeMediaKind.episode ? row.itemKey : null,
-            );
+            return row == null
+                ? null
+                : (
+                    client: _clientFor(row.serverKey),
+                    path: row.thumbPath,
+                    episodeId: entry.kind == ScreenTimeMediaKind.episode ? row.itemKey : null,
+                  );
           },
           onOpenFor: (entry) {
             final row = _sessionFor(entry, data);

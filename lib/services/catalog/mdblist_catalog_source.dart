@@ -1,13 +1,16 @@
+import '../../i18n/strings.g.dart';
+import '../../media/mdblist_shelf.dart';
 import '../../media/media_kind.dart';
 import '../../media/media_rating.dart';
 import '../../models/catalog/catalog_item.dart';
 import '../../utils/external_ids.dart';
 import '../../utils/json_utils.dart';
+import '../../utils/app_logger.dart';
 import '../trackers/mdblist/mdblist_client.dart';
 import 'catalog_source.dart';
 import 'catalog_watchlist_machinery.dart';
 
-/// Raw watchlist envelope shared by the row and membership projections.
+/// Raw watchlist envelope for membership checks.
 typedef _WatchlistEnvelope = ({Object? movies, Object? shows, Map<Object?, Object?> pageData, int limit});
 
 /// MDBList watchlist/search adapter. The tracker owns [_client].
@@ -54,12 +57,140 @@ class MdblistCatalogSource with CatalogWatchlistMachinery implements CatalogSour
   @override
   Future<CatalogPage> fetchRow(CatalogRowId row, {int page = 1, int limit = 25}) async {
     if (row != CatalogRowId.watchlist) throw ArgumentError('MDBList does not serve ${row.name}');
-    final envelope = await _fetchWatchlistEnvelope(page, limit);
-    final items = [..._itemsFrom(envelope.movies, MediaKind.movie), ..._itemsFrom(envelope.shows, MediaKind.show)];
-    final totalMovies = flexibleInt(envelope.pageData['total_movies']);
-    final totalShows = flexibleInt(envelope.pageData['total_shows']);
-    final total = totalMovies == null && totalShows == null ? null : (totalMovies ?? 0) + (totalShows ?? 0);
-    return CatalogPage(items: items, hasMore: _hasMore(envelope, items.length), totalResults: total);
+    return fetchList(MdblistShelf.watchlist.id, page: page, limit: limit);
+  }
+
+  Future<List<MdblistShelf>> listChoices({bool external = false}) async => [
+    for (final entry in await _client.getLists(external: external)) ?_shelfFor(entry, external: external),
+  ];
+
+  static ({String owner, String slug, String? mediaType})? listLink(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        !const {'mdblist.com', 'www.mdblist.com'}.contains(uri.host) ||
+        uri.userInfo.isNotEmpty ||
+        uri.port != 443) {
+      return null;
+    }
+    final segments = uri.pathSegments;
+    final parts = segments.isNotEmpty && segments.last.isEmpty ? segments.take(segments.length - 1).toList() : segments;
+    final validSegment = RegExp(r'^[A-Za-z0-9_][A-Za-z0-9_.-]{0,149}$');
+    if (parts.length == 4 && parts[0] == 'lists' && parts[1] == 'official') {
+      final mediaType = const {'movies': 'movie', 'shows': 'show'}[parts[2]];
+      if (mediaType == null || !MdblistShelf.isValidId('official:$mediaType:${parts[3]}')) return null;
+      return (owner: 'official', slug: parts[3], mediaType: mediaType);
+    }
+    if (parts.length != 3 || parts.first != 'lists' || !parts.skip(1).every(validSegment.hasMatch)) return null;
+    return (owner: parts[1], slug: parts[2], mediaType: null);
+  }
+
+  Future<MdblistShelf> resolveListLink(String link) async {
+    final parts = listLink(link);
+    if (parts == null) throw const FormatException('Expected an MDBList list link');
+    final mediaType = parts.mediaType;
+    if (mediaType != null) {
+      final name = _string((await _client.getOfficialList(parts.slug, mediaType))['name'])?.trim();
+      if (name == null || name.isEmpty) throw const FormatException('Invalid MDBList official list metadata');
+      return MdblistShelf('official:$mediaType:${parts.slug}', name);
+    }
+    final shelf = _shelfFor(await _client.getList(parts.owner, parts.slug));
+    if (shelf == null) throw const FormatException('Invalid MDBList list metadata');
+    return shelf;
+  }
+
+  static MdblistShelf? _shelfFor(Map<String, dynamic> entry, {bool external = false}) {
+    final number = flexibleInt(entry['id']);
+    final name = _string(entry['name'])?.trim();
+    final id = '${external ? 'external:' : ''}$number';
+    if (name == null || name.isEmpty || !MdblistShelf.isValidId(id)) return null;
+    return MdblistShelf(id, name);
+  }
+
+  static String shelfTitle(MdblistShelf shelf) =>
+      shelf.id == MdblistShelf.watchlist.id ? t.explore.rows.watchlist : shelf.name;
+
+  Future<CatalogPage> fetchList(String id, {int page = 1, int limit = 25, MdblistSort? sort}) async {
+    if (limit < 1) limit = 1;
+    final response = await _client.getListItems(
+      id,
+      limit: limit,
+      offset: page > 1 ? (page - 1) * limit : 0,
+      sort: sort,
+    );
+    final unified = response['items'] ?? response['unified'];
+    final rows = <(Map<String, dynamic>, MediaKind)>[
+      if (unified is List) ...[
+        for (final entry in flexibleMapList(unified))
+          if (_kindFor(entry['mediatype'] ?? entry['type']) case final kind?) (entry, kind),
+      ] else ...[
+        for (final entry in flexibleMapList(response['movies'])) (entry, MediaKind.movie),
+        for (final entry in flexibleMapList(response['shows'])) (entry, MediaKind.show),
+      ],
+    ];
+    // Older split responses need ranks to interleave movies and shows. Never
+    // re-sort a unified response: rank can differ from the list's chosen order.
+    final splitMixed = unified is! List && rows.isNotEmpty && rows.first.$2 != rows.last.$2;
+    final ordered = rows.indexed.toList();
+    if (splitMixed && sort == null) {
+      ordered.sort((a, b) {
+        final rankA = flexibleInt(a.$2.$1['rank']) ?? 0x7fffffff;
+        final rankB = flexibleInt(b.$2.$1['rank']) ?? 0x7fffffff;
+        return rankA == rankB ? a.$1.compareTo(b.$1) : rankA.compareTo(rankB);
+      });
+    }
+    final pagination = response['pagination'];
+    final pageData = pagination is Map ? pagination : const <Object?, Object?>{};
+    final movies = flexibleInt(pageData['total_movies']);
+    final shows = flexibleInt(pageData['total_shows']);
+    return CatalogPage(
+      items: [for (final (_, (entry, kind)) in ordered) ?_itemFor(entry, kind)],
+      totalResults: movies == null && shows == null ? null : (movies ?? 0) + (shows ?? 0),
+      hasMore:
+          flexibleBoolNullable(pageData['has_more']) ??
+          (pageData['next_cursor'] != null ||
+              response['next_cursor'] != null ||
+              (unified is List ? unified.length : rows.length) >= limit),
+    );
+  }
+
+  Future<List<CatalogItem>> fetchKidsShelf(MdblistShelf shelf, {required bool Function() current}) async {
+    final items = <CatalogItem>[];
+    // shortcut: the child shelf uses the first 100 list entries; add paging
+    // if families need larger lists on Kids Home.
+    for (var page = 1; page <= 4 && current(); page++) {
+      final result = await fetchList(shelf.id, page: page);
+      if (!current()) return const [];
+      items.addAll(result.items);
+      if (!result.hasMore) break;
+    }
+    return items;
+  }
+
+  Future<List<CatalogHub>> fetchListShelves(
+    List<MdblistShelf> shelves, {
+    required int limit,
+    MdblistSort? Function(String id)? sortFor,
+    bool Function()? current,
+  }) async {
+    final loaded = <String, CatalogHub>{};
+    var next = 0;
+    Future<void> worker() async {
+      while (next < shelves.length && (current?.call() ?? true)) {
+        final shelf = shelves[next++];
+        try {
+          final page = await fetchList(shelf.id, limit: limit, sort: sortFor?.call(shelf.id));
+          if (current?.call() ?? true) {
+            loaded[shelf.id] = CatalogHub(id: shelf.id, title: shelfTitle(shelf), page: page);
+          }
+        } catch (error) {
+          appLogger.w('Could not load MDBList shelf', error: error);
+        }
+      }
+    }
+
+    await Future.wait(List.generate(shelves.length.clamp(0, 3), (_) => worker()));
+    return [for (final shelf in shelves) ?loaded[shelf.id]];
   }
 
   Future<_WatchlistEnvelope> _fetchWatchlistEnvelope(int page, int limit) async {
@@ -161,10 +292,6 @@ class MdblistCatalogSource with CatalogWatchlistMachinery implements CatalogSour
       await _client.removeFromWatchlist(body);
     }
   }
-
-  List<CatalogItem> _itemsFrom(Object? value, MediaKind kind) => [
-    for (final entry in flexibleMapList(value)) ?_itemFor(entry, kind),
-  ];
 
   List<List<String>> _membershipFrom(Object? value, MediaKind kind) {
     final groups = <List<String>>[];

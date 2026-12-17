@@ -10,11 +10,13 @@ import '../../focus/focusable_button.dart';
 import '../../i18n/strings.g.dart';
 import '../../utils/dialogs.dart';
 import '../../utils/error_dialog.dart';
+import '../../utils/platform_detector.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/bottom_sheet_page_scaffold.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/loading_indicator_box.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
 import '../models/watch_copy.dart';
 import '../providers/watch_together_provider.dart';
 import '../services/watch_deep_link.dart';
@@ -164,6 +166,7 @@ Future<T?> showWatchPage<T>(BuildContext context, Widget Function(bool nested) b
   final nested = _sheetIsOpen(context);
   return OverlaySheetController.pushAdaptive<T>(
     context,
+    tvLayout: TvSurfaceLayout.workspace,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (_) => builder(nested),
@@ -249,48 +252,47 @@ Future<void> shareRoomInvite(BuildContext context, String rawCode) async {
 /// opens Luroka and joins the room.
 Future<void> showWatchQrCode(BuildContext context, String rawCode) {
   final formatted = owp.formatCode(rawCode);
-  return OverlaySheetController.showAdaptive<void>(
-    context,
-    builder: (_) => WatchSheetPage(
-      title: t.watchTogether.qrShare,
-      nested: false,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Center(
-                child: SizedBox.square(
-                  dimension: 220,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: QrImageView(
-                      data: WatchTogetherDeepLink(code: rawCode).uri(),
-                      size: 220,
-                      version: QrVersions.auto,
-                      backgroundColor: Colors.white,
-                    ),
+  Widget page(bool nested) => WatchSheetPage(
+    title: t.watchTogether.qrShare,
+    nested: nested,
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Center(
+              child: SizedBox.square(
+                dimension: 220,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: QrImageView(
+                    data: WatchTogetherDeepLink(code: rawCode).uri(),
+                    size: 220,
+                    version: QrVersions.auto,
+                    backgroundColor: Colors.white,
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                formatted,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 3,
-                ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              formatted,
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 3,
               ),
-              const SizedBox(height: 8),
-              Text(t.watchTogether.qrHint, textAlign: TextAlign.center),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            Text(t.watchTogether.qrHint, textAlign: TextAlign.center),
+          ],
         ),
-      ],
-    ),
+      ),
+    ],
   );
+  if (PlatformDetector.isTV()) return showWatchPage<void>(context, page);
+  return OverlaySheetController.showAdaptive<void>(context, builder: (_) => page(false));
 }
 
 /// The room code, copy and share, and who runs the room.

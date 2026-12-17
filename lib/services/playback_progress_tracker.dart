@@ -70,6 +70,10 @@ class PlaybackProgressTracker {
   /// un-scrobble the primary item.
   final Future<void> Function()? onScrobbled;
 
+  /// Local completion is independent of whether the server accepted a report.
+  final Future<void> Function()? onCompleted;
+  bool _completionRecorded = false;
+
   /// Invoked on every paused progress tick. The player wires this to the
   /// Plex transcoder keepalive ping (`/video/:/transcode/universal/ping`) —
   /// timeline reports alone historically have not been enough to stop PMS
@@ -225,6 +229,7 @@ class PlaybackProgressTracker {
     this.playSessionId,
     this.mediaInfo,
     this.onScrobbled,
+    this.onCompleted,
     this.onPausedKeepalive,
     this.canReportPlayback,
     this.hasRenderedPlayback,
@@ -445,6 +450,19 @@ class PlaybackProgressTracker {
       // Don't send progress if no duration (not ready)
       if (duration.inMilliseconds == 0) {
         return;
+      }
+
+      final completion = onCompleted;
+      if (completion != null && !_completionRecorded && canCommitStoppedProgress &&
+          isWatchedProgress(positionMs: position.inMilliseconds, durationMs: duration.inMilliseconds,
+            threshold: client?.watchedThreshold ?? 0.9)) {
+        _completionRecorded = true;
+        try {
+          await completion();
+        } catch (error) {
+          _completionRecorded = false;
+          appLogger.w('Could not save local playback completion', error: error);
+        }
       }
 
       if (isOffline) {

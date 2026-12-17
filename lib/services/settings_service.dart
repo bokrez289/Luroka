@@ -84,9 +84,13 @@ enum ThemeMode {
   lurokaLatte,
   lurokaPatina,
   lurokaAfterimage,
-  lurokaLetterpress;
+  lurokaLetterpress,
+  lurokaSilverScreen,
+  lurokaBlackCherry;
 
   static const cinemaDark = [
+    lurokaSilverScreen,
+    lurokaBlackCherry,
     lurokaPatina,
     lurokaAfterimage,
     lurokaAurora,
@@ -120,6 +124,8 @@ enum ThemeMode {
     lurokaCoral,
     dark,
     lurokaObsidian,
+    lurokaSilverScreen,
+    lurokaBlackCherry,
     lurokaElectric,
     lurokaPatina,
     lurokaAfterimage,
@@ -160,6 +166,8 @@ enum ThemeMode {
     lurokaPatina ||
     lurokaAfterimage ||
     lurokaLetterpress ||
+    lurokaSilverScreen ||
+    lurokaBlackCherry ||
     velvetHour => false,
     ember || glacier || forest || plum || paper || custom => true,
   };
@@ -232,6 +240,8 @@ enum SpecialsOrdering {
   /// Specials strictly after the regular seasons on every surface.
   specialsLast,
 }
+
+enum PauseScreenMode { adaptive, cinematic, minimal, disabled }
 
 /// What the player does when playback enters an intro or credits marker.
 /// One pref per marker kind.
@@ -781,18 +791,25 @@ class SettingsService extends BaseSharedPreferencesService {
   );
   static const viewMode = EnumPref<ViewMode>('view_mode', values: ViewMode.values, defaultValue: ViewMode.grid);
   static const iconStyle = EnumPref<AppIconStyle>(
-    'luroka_icon_style', values: AppIconStyle.values, defaultValue: AppIconStyle.current,
+    'luroka_icon_style',
+    values: AppIconStyle.values,
+    defaultValue: AppIconStyle.current,
   );
   static const showDetailLayout = EnumPref<ShowDetailLayout>(
-    'luroka_show_detail_layout', values: ShowDetailLayout.values, defaultValue: ShowDetailLayout.cinematic,
+    'luroka_show_detail_layout',
+    values: ShowDetailLayout.values,
+    defaultValue: ShowDetailLayout.cinematic,
   );
   static const seekTimeSmall = IntPref('seek_time_small', defaultValue: 10);
   static const seekTimeLarge = IntPref('seek_time_large', defaultValue: 30);
   static const rewindOnResume = IntPref('rewind_on_resume');
   static const showHeroSection = BoolPref('show_hero_section', defaultValue: true);
+  static const cinematicTvHomePreview = BoolPref('luroka_cinematic_tv_home_preview', defaultValue: true);
 
   /// Continue Watching / Next Up artwork, independently of other episode cards.
-  static const homeEpisodeThumbnails = BoolPref('luroka_home_episode_thumbnails');
+  static const tvLivingSpotlight = BoolPref('luroka_tv_living_spotlight');
+  static const homeEpisodeThumbnails = BoolPref('luroka_home_episode_thumbnails', defaultValueProvider: PlatformDetector.isTV);
+  static const tvNextUpLandscape = BoolPref('luroka_tv_next_up_landscape', defaultValue: true);
   static const showThemeMusic = BoolPref('show_theme_music', defaultValue: true);
   static const homePosterSize = IntPref('luroka_home_poster_size', defaultValue: 3);
   static const homeHeroSize = EnumPref<HomeHeroSize>(
@@ -814,7 +831,14 @@ class SettingsService extends BaseSharedPreferencesService {
   static const groupLibrariesByServer = BoolPref('group_libraries_by_server', defaultValue: true);
   static const compactTvLibraryNavigation = BoolPref('compact_tv_library_navigation', defaultValue: false);
   static const sleepTimerDuration = IntPref('sleep_timer_duration', defaultValue: 30);
-  static const cinematicPauseScreen = BoolPref('cinematic_pause_screen', defaultValue: true);
+  static const cinematicPauseScreen = LegacyBoolEnumPref<PauseScreenMode>(
+    'tv_pause_screen_mode',
+    legacyKey: 'cinematic_pause_screen',
+    values: PauseScreenMode.values,
+    defaultValue: PauseScreenMode.adaptive,
+    legacyTrue: PauseScreenMode.adaptive,
+    legacyFalse: PauseScreenMode.disabled,
+  );
   static const audioSyncOffset = IntPref('audio_sync_offset');
   static const subtitleSyncOffset = IntPref('subtitle_sync_offset');
   static const subtitleSearchLanguage = NullableStringPref('subtitle_search_language');
@@ -868,6 +892,7 @@ class SettingsService extends BaseSharedPreferencesService {
   /// the old key. Shared by the typed migration, reset, and the portable
   /// settings codec.
   static const Map<String, LegacyBoolEnumPref<Enum>> legacyBoolPrefs = {
+    'cinematic_pause_screen': cinematicPauseScreen,
     _legacyAutoSkipIntroKey: skipIntroMode,
     _legacyAutoSkipCreditsKey: skipCreditsMode,
     _legacyAudioDownmixKey: audioChannelLimit,
@@ -953,6 +978,7 @@ class SettingsService extends BaseSharedPreferencesService {
   /// [volume] so desktop music listening levels don't drag video loudness
   /// around.
   static const musicVolume = DoublePref('music_volume', defaultValue: 100.0);
+  static const musicVinylView = BoolPref('music_vinyl_view');
 
   /// Restore the last music session parked-paused on launch.
   static const resumeMusicOnLaunch = BoolPref('resume_music_on_launch', defaultValue: true);
@@ -1315,7 +1341,10 @@ class SettingsService extends BaseSharedPreferencesService {
     showRemainingEpisodes.key,
     showThemeMusic.key,
     showHeroSection.key,
+    cinematicTvHomePreview.key,
     homeEpisodeThumbnails.key,
+    tvNextUpLandscape.key,
+    tvLivingSpotlight.key,
     homeHeroSize.key,
     homePosterSize.key,
     tvFullCardLayout.key,
@@ -1434,6 +1463,7 @@ class SettingsService extends BaseSharedPreferencesService {
   static final Set<String> additionalProfileSettingKeys = {
     volume.key,
     musicVolume.key,
+    musicVinylView.key,
     resumeMusicOnLaunch.key,
     audioSyncOffset.key,
     subtitleSyncOffset.key,
@@ -1529,7 +1559,8 @@ class SettingsService extends BaseSharedPreferencesService {
     if (_settingsProfileId != null) TvDetectionService.setForceTVSync(read(forceTvMode));
   }
 
-  Future<void> deleteProfileSettings(String profileId) => _profileSettings.delete(profileId);
+  Future<void> deleteProfileSettings(String profileId, {Future<void> Function(String key)? remove}) =>
+      _profileSettings.delete(profileId, remove: remove);
 
   /// Commit the guide's appearance choices in one profile-owned write.
   /// Null values leave the existing choice untouched.
@@ -1542,9 +1573,12 @@ class SettingsService extends BaseSharedPreferencesService {
     bool? playThemeMusic,
     bool? showSpotlight,
     bool? cinematicSpotlight,
+    bool? cinematicHomePreview,
     bool? marqueeSpotlight,
     bool? tonightPicks,
     bool? showEpisodeThumbnails,
+    bool? nextUpLandscape,
+    bool? livingSpotlight,
     ShowDetailLayout? showLayout,
   }) async {
     if (!_profileSettingsEnabled || _settingsProfileId != profileId) {
@@ -1558,9 +1592,12 @@ class SettingsService extends BaseSharedPreferencesService {
       showThemeMusic.key: ?playThemeMusic,
       showHeroSection.key: ?showSpotlight,
       phoneCinematicSpotlight.key: ?cinematicSpotlight,
+      cinematicTvHomePreview.key: ?cinematicHomePreview,
       tabletMarquee.key: ?marqueeSpotlight,
       tabletTonightPicks.key: ?tonightPicks,
       homeEpisodeThumbnails.key: ?showEpisodeThumbnails,
+      tvNextUpLandscape.key: ?nextUpLandscape,
+      tvLivingSpotlight.key: ?livingSpotlight,
       if (showLayout != null) showDetailLayout.key: showLayout.name,
     };
     if (changes.isEmpty) return;
@@ -1653,16 +1690,12 @@ class SettingsService extends BaseSharedPreferencesService {
   Future<void> onInit() async {
     _assertCredentialsReadable();
 
-    const legacyRecentRoomsKey = 'watch_together_recent_rooms';
-    await prefs.remove(legacyRecentRoomsKey);
-    // One-way move to the mpv default: the pre-`android_use_exoplayer` pick is
-    // dropped rather than carried over, and nothing reads the old key.
-    await prefs.remove(_legacyUseExoPlayerKey);
+    // These keys are retired; a missing key needs no platform write at startup.
+    for (final key in ['watch_together_recent_rooms', _legacyUseExoPlayerKey, _legacyCustomRelayUrlKey]) {
+      if (prefs.containsKey(key)) await prefs.remove(key);
+    }
     await _resetGlobalsOfKeyedPlayerScopes();
 
-    // The custom relay of Luroka's former Watch Together protocol: no Open
-    // Watch Party relay answers there.
-    await prefs.remove(_legacyCustomRelayUrlKey);
     final storedRelay = readNullableString(watchPartyRelayUrl.key);
     if (storedRelay == null) return;
     final base = canonicalRelayBaseUrl(storedRelay);
@@ -1988,7 +2021,10 @@ class SettingsService extends BaseSharedPreferencesService {
     seekTimeSmall,
     seekTimeLarge,
     showHeroSection,
+    cinematicTvHomePreview,
     homeEpisodeThumbnails,
+    tvNextUpLandscape,
+    tvLivingSpotlight,
     showThemeMusic,
     catalogEpisodeInfo,
     homeHeroSize,
@@ -2024,6 +2060,7 @@ class SettingsService extends BaseSharedPreferencesService {
     disableDolbyVision,
     hdrSdrConversion,
     musicVolume,
+    musicVinylView,
     resumeMusicOnLaunch,
     autoPlayNextEpisode,
     showEarlyNextEpisode,
