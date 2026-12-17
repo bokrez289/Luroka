@@ -272,7 +272,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           }
           final added = await Navigator.of(
             context,
-          ).push<bool>(MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: child)));
+          ).push<bool>(MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: child, onboarding: true)));
           if (added != true ||
               !mounted ||
               active.activeId != parent.id ||
@@ -490,7 +490,6 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (_service.isActiveKids) return const KidsSettingsScreen();
-    final theme = Theme.of(context);
     final tv = PlatformDetector.isTV();
     final editing = widget.profile != null;
     return PopScope(
@@ -510,6 +509,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
         });
       },
       child: FocusedScrollScaffold(
+        studio: !editing && widget.backup == null,
         title: Text(
           widget.backup != null
               ? t.kids.restoreProfile
@@ -557,7 +557,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                       return SettingsSurfaceScope(
                         largeTargets: false,
                         focusOutline: tv,
-                        child: _buildForm(context, theme, split: split),
+                        child: _buildForm(context, Theme.of(context), split: split),
                       );
                     },
                   ),
@@ -935,6 +935,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
             : PopScope(
                 canPop: !_saving,
                 child: FocusedScrollScaffold(
+                  studio: widget.profile == null && widget.backup == null,
                   title: Text(title),
                   slivers: [
                     SliverPadding(

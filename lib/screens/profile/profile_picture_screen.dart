@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../focus/focusable_button.dart';
 import '../../focus/focusable_wrapper.dart';
+import '../../focus/key_event_utils.dart';
 import '../../i18n/strings.g.dart';
 import '../../profiles/profile.dart';
 import '../../profiles/active_profile_provider.dart';
@@ -12,14 +13,17 @@ import '../../services/profile_appearance_service.dart';
 import '../../utils/platform_detector.dart';
 import '../../utils/error_dialog.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
+import '../../widgets/onboarding_scaffold.dart';
 import '../../widgets/profile_avatar_artwork.dart';
+import '../../widgets/studio_profile.dart';
 import '../../widgets/tv_settings_chrome.dart';
 import 'kids_settings_screen.dart';
 import 'parent_access.dart';
 
 class ProfilePictureScreen extends StatefulWidget {
-  const ProfilePictureScreen({super.key, required this.profile});
+  const ProfilePictureScreen({super.key, required this.profile, this.creating = false});
   final Profile profile;
+  final bool creating;
   @override
   State<ProfilePictureScreen> createState() => _ProfilePictureScreenState();
 }
@@ -71,6 +75,7 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
   @override
   Widget build(BuildContext context) {
     if (KidsProfileService.instance.isActiveKids) return const KidsSettingsScreen();
+    if (widget.creating) return _creationPicker(context);
     final serverAvatar = context.watch<ActiveProfileProvider?>()?.avatarUrlFor(widget.profile.id);
     if (PlatformDetector.isTV()) return _tvPicker(context, serverAvatar);
     return FocusedScrollScaffold(
@@ -215,6 +220,66 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _creationPicker(BuildContext context) {
+    final tv = PlatformDetector.isTV();
+    final selected = _appearance.presetFor(widget.profile.id);
+    final done = _busy ? null : () => Navigator.of(context).maybePop();
+    return PopScope(
+      canPop: !_busy,
+      child: Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+        child: OnboardingScaffold(
+          title: t.household.changePicture,
+          description: tv ? t.household.avatarGallery : t.household.pictureHint,
+          onBack: done,
+          preview: StudioProfilePreview(profile: widget.profile, name: widget.profile.displayName),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StudioAvatarGrid(selected: selected, nodes: _presetFocus, below: _resetFocus, onSelect: _change),
+              const SizedBox(height: 12),
+              if (!tv) ...[
+                OutlinedButton.icon(
+                  key: const ValueKey('profile-choose-photo'),
+                  onPressed: _busy ? null : () => _change(null, photo: true),
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(t.household.choosePhoto),
+                ),
+                Text(t.household.photoHint, style: const TextStyle(fontSize: 13, color: Color(0xffc7cfe1))),
+              ],
+              FocusableButton(
+                focusNode: _resetFocus,
+                unfocusedOpacity: 1,
+                onNavigateUp: () => _presetFocus[selected ?? profileAvatarGallery.first]!.requestFocus(),
+                onPressed: _busy ? null : () => _change(null),
+                child: TextButton(
+                  key: const ValueKey('profile-picture-reset'),
+                  onPressed: _busy ? null : () => _change(null),
+                  child: Text(t.household.serverPicture),
+                ),
+              ),
+              const SizedBox(height: 8),
+              FocusableButton(
+                focusNode: _closeFocus,
+                unfocusedOpacity: 1,
+                borderRadius: 12,
+                onPressed: done,
+                child: FilledButton.icon(
+                  key: const ValueKey('profile-picture-done'),
+                  onPressed: done,
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  iconAlignment: IconAlignment.end,
+                  label: Text(t.profiles.continueButton),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

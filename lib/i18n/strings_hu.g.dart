@@ -35,7 +35,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsHu _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsHu $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsHu(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$hu extends Translations$onboarding$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Privát Luroka QR-kód';
+	@override String get serverType => 'Szerver típusa';
+	@override String get signInAndSend => 'Bejelentkezés és küldés';
+	@override String get connectionSent => 'Kapcsolat elküldve. Fejezd be a beállítást a tévén.';
+	@override String get usePhoneServer => 'Szerver használata erről a telefonról';
+	@override String get tvSession => 'Add meg a jelszavad, hogy külön munkamenet induljon a tévén.';
+	@override String get chooseLibraries => 'Könyvtárak kiválasztása';
+	@override String get deferAll => 'Ha később választasz, az összes nem rejtett, elérhető könyvtár látható lesz.';
+	@override String get deferSelection => 'Ha később választasz, az új könyvtárak nem kerülnek automatikusan a mentett kijelölésbe.';
+	@override String get scanHint => 'Olvass be egy QR-kódot a telefonodon a Lurokával.';
+	@override String nearbyHint({required Object product}) => 'Keress ${product}-szervereket a hálózatodon.';
+	@override String get manualHint => 'Adj meg egy URL-t vagy IP-címet.';
+	@override String get displaySound => 'Kép és hang';
+	@override String get sideMenu => 'Oldalsó menü megjelenítése';
+	@override String progress({required Object step, required Object total}) => '${step}. lépés / ${total}';
+	@override String get restoreBackup => 'Biztonsági mentés visszaállítása';
+	@override String get method => 'Hogyan szeretnél csatlakozni?';
+	@override String get nearby => 'Helyi szerver keresése';
+	@override String get noNearby => 'Nem található közeli szerver.';
+	@override String get removeServer => 'Szerver eltávolítása';
+	@override String get removeTitle => 'Eltávolítod a szervert?';
+	@override String removeMessage({required Object server, required Object profile}) => 'Eltávolítod a(z) ${server} szervert a(z) ${profile} profilból? A profil erről a szerverről származó letöltései is törlődhetnek. Más profilok hozzáférése megmarad.';
+	@override String get newServer => 'Újonnan csatlakoztatva';
 	@override String get connectStep => '01 · Csatlakozás';
 	@override String get connectTitle => 'Üdvözöljük a Luroka oldalon';
-	@override String get connectHint => 'Jelentkezzen be, hogy ide hozza könyvtárait.';
+	@override String get connectHint => 'A kezdéshez válassz médiaszervert.';
 	@override String get serverAddressHint => 'Adja meg a szerver címét, vagy válasszon egy, a hálózaton található szervert.';
 	@override String get serverSignInHint => 'Használja szerver felhasználónevét és jelszavát a könyvtárak csatlakoztatásához.';
 	@override String get serverAddressTitle => 'Szerver címe';
@@ -765,7 +788,7 @@ class _Translations$onboarding$hu extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Válassza ki azt a Plex felhasználót, akinek a könyvtárait használni szeretné. Legközelebb beállítja a Luroka profilt.';
 	@override String get chooseService => 'Válassza ki szolgáltatását';
 	@override String get profileStep => '02 · Az Ön profilja';
-	@override String get profileTitle => 'Érezd magad otthon.';
+	@override String get profileTitle => 'Hozd létre a profilodat';
 	@override String get profileHint => 'Válasszon nevet és avatárt a Luroka profiljához. A csatlakoztatott fiók változatlan marad.';
 	@override String get readyStep => '03 · Megtekintésre kész';
 	@override String get readyTitle => 'Még egy kicsit te.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$hu extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'A telefon HTTP-t választott. A hálózaton mások olvashatják a TV hozzáférési tokenjét és a médiaforgalmat. Csak megbízható hálózatot használj. A HTTPS használata ajánlott.';
 	@override String get pairingUseHttp => 'HTTP használata';
 	@override String get pairingTvTitle => 'Jellyfin vagy Emby csatlakoztatása telefonnal';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => 'A(z) ${name} beállítása telefonnal';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'A telefonodon nyisd meg a Luroka beállításait → ${section} → ${scan}. A kód öt perc múlva lejár.';
+	@override String get pairingPhoneIntro => 'Állíts be médiaszervert vagy integrációt a távirányítón való gépelés nélkül. Olvasd be a tévén látható kódot, és hasonlítsd össze a számokat.';
+	@override String get pairingIntegrationHint => 'A beállításokat a tévéd számára titkosítottuk. Ellenőrizd őket, és fejezd be a beállítást a tévén.';
+	@override String get pairingFinishOnTv => 'Kapcsolat elküldve. Fejezd be a beállítást a tévén.';
+	@override String get pairingUsernameOrEmail => 'Felhasználónév vagy e-mail-cím';
+	@override String get pairingSeerrOptional => 'Ha csak az URL-t küldenéd el, hagyd üresen mindkét bejelentkezési mezőt.';
+	@override String get pairingIntegrationInvalid => 'Ellenőrizd a mezőket, és próbáld újra.';
+	@override String get pairingSeerrHttpWarning => 'A tévé titkosítatlan kapcsolaton küldi el a Seerr-jelszavadat. Csak megbízható hálózaton folytasd.';
 	@override String get pairingScanInvitation => 'Olvasd be a telefonnal. A meghívó öt perc múlva lejár.';
 	@override String get pairingWaitForPhone => 'Várakozás a telefon csatlakozására…';
 	@override String get pairingComparePhone => 'Hasonlítsd össze ezt a kódot a telefonodon láthatóval:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$hu extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Mozis kiemelés telefonon';
 	@override String get phoneSpotlightCinematic => 'Fekvő kép a ráhelyezett címmel';
 	@override String get phoneSpotlightClassic => 'Klasszikus plakátkártya';
-	@override String get title => 'Tedd sajátoddá profilodat';
+	@override String get title => 'Profil beállítása';
 	@override String get description => 'Válassza ki, hogy a Luroka hogyan nézzen ki és érezzen ezt a profilt ezen az eszközön. Később mindent módosíthat a Beállításokban.';
-	@override String get appearanceStep => '1 / 2 · Megjelenés';
-	@override String get homeStep => '2/2 · A kezdőképernyő';
+	@override String get appearanceStep => 'Megjelenés';
+	@override String get homeStep => 'A kezdőképernyő';
 	@override String get preview => 'Előnézet';
 	@override String get previewTitle => 'Az Ön Otthona';
 	@override String get previewPoster => 'Plakát';
@@ -5393,8 +5416,8 @@ extension on TranslationsHu {
 			'family.yourPeople' => 'A te néped',
 			'family.manageHint' => 'Kezelheti az embereket, a gyerekek biztonságát és a megtekintési tevékenységet ezen az eszközön.',
 			'family.people' => 'Emberek',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} személy', other: '${n} emberek', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} gyerek', other: '${n} gyerekek', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} személy', other: '${n} emberek', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} gyerek', other: '${n} gyerekek', ),
 			'family.you' => 'Te',
 			'family.adult' => 'Felnőtt',
 			'family.child' => 'Gyermek',
@@ -5689,9 +5712,32 @@ extension on TranslationsHu {
 			'settingsRedesign.updateReady' => 'Letöltés ellenőrizve. Telepítésre kész.',
 			'settingsRedesign.releaseNotes' => 'Kiadási megjegyzések',
 			'settingsRedesign.invalidFeed' => 'Adjon meg egy érvényes HTTPS-frissítési hírcsatorna-címet.',
+			'onboarding.privateQr' => 'Privát Luroka QR-kód',
+			'onboarding.serverType' => 'Szerver típusa',
+			'onboarding.signInAndSend' => 'Bejelentkezés és küldés',
+			'onboarding.connectionSent' => 'Kapcsolat elküldve. Fejezd be a beállítást a tévén.',
+			'onboarding.usePhoneServer' => 'Szerver használata erről a telefonról',
+			'onboarding.tvSession' => 'Add meg a jelszavad, hogy külön munkamenet induljon a tévén.',
+			'onboarding.chooseLibraries' => 'Könyvtárak kiválasztása',
+			'onboarding.deferAll' => 'Ha később választasz, az összes nem rejtett, elérhető könyvtár látható lesz.',
+			'onboarding.deferSelection' => 'Ha később választasz, az új könyvtárak nem kerülnek automatikusan a mentett kijelölésbe.',
+			'onboarding.scanHint' => 'Olvass be egy QR-kódot a telefonodon a Lurokával.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Keress ${product}-szervereket a hálózatodon.',
+			'onboarding.manualHint' => 'Adj meg egy URL-t vagy IP-címet.',
+			'onboarding.displaySound' => 'Kép és hang',
+			'onboarding.sideMenu' => 'Oldalsó menü megjelenítése',
+			'onboarding.progress' => ({required Object step, required Object total}) => '${step}. lépés / ${total}',
+			'onboarding.restoreBackup' => 'Biztonsági mentés visszaállítása',
+			'onboarding.method' => 'Hogyan szeretnél csatlakozni?',
+			'onboarding.nearby' => 'Helyi szerver keresése',
+			'onboarding.noNearby' => 'Nem található közeli szerver.',
+			'onboarding.removeServer' => 'Szerver eltávolítása',
+			'onboarding.removeTitle' => 'Eltávolítod a szervert?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => 'Eltávolítod a(z) ${server} szervert a(z) ${profile} profilból? A profil erről a szerverről származó letöltései is törlődhetnek. Más profilok hozzáférése megmarad.',
+			'onboarding.newServer' => 'Újonnan csatlakoztatva',
 			'onboarding.connectStep' => '01 · Csatlakozás',
 			'onboarding.connectTitle' => 'Üdvözöljük a Luroka oldalon',
-			'onboarding.connectHint' => 'Jelentkezzen be, hogy ide hozza könyvtárait.',
+			'onboarding.connectHint' => 'A kezdéshez válassz médiaszervert.',
 			'onboarding.serverAddressHint' => 'Adja meg a szerver címét, vagy válasszon egy, a hálózaton található szervert.',
 			'onboarding.serverSignInHint' => 'Használja szerver felhasználónevét és jelszavát a könyvtárak csatlakoztatásához.',
 			'onboarding.serverAddressTitle' => 'Szerver címe',
@@ -5700,7 +5746,7 @@ extension on TranslationsHu {
 			'onboarding.plexHomeHint' => 'Válassza ki azt a Plex felhasználót, akinek a könyvtárait használni szeretné. Legközelebb beállítja a Luroka profilt.',
 			'onboarding.chooseService' => 'Válassza ki szolgáltatását',
 			'onboarding.profileStep' => '02 · Az Ön profilja',
-			'onboarding.profileTitle' => 'Érezd magad otthon.',
+			'onboarding.profileTitle' => 'Hozd létre a profilodat',
 			'onboarding.profileHint' => 'Válasszon nevet és avatárt a Luroka profiljához. A csatlakoztatott fiók változatlan marad.',
 			'onboarding.readyStep' => '03 · Megtekintésre kész',
 			'onboarding.readyTitle' => 'Még egy kicsit te.',
@@ -5787,6 +5833,8 @@ extension on TranslationsHu {
 			'kids.newEpisodesOfMyShows' => 'Sorozataim új epizódjai',
 			'kids.parentList' => 'Szülő által választott MDBList',
 			'kids.parentListHint' => 'Válassz listát a gyerekek kezdőlapjára. Csak az ebben a profilban engedélyezett címek jelenhetnek meg.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Az új film- és sorozatkönyvtárak is bekerülnek. Kapcsold ki ezt a beállítást, ha konkrét könyvtárakat szeretnél választani.',
 			'kids.appearanceSection' => 'Megjelenés',
 			'kids.disableParentPin' => 'Szülői PIN kikapcsolása',
@@ -5810,8 +5858,6 @@ extension on TranslationsHu {
 			'kids.noTimeLimit' => 'Nincs korlátozás',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} perc',
 			'kids.bedtime' => 'Lefekvés',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'A profil használatához ezekben az órákban egy szülő PIN szükséges.',
 			'kids.bedtimeStart' => 'Elkezdődik a lefekvés',
 			'kids.bedtimeEnd' => 'Lefekvés véget ér',
@@ -6041,15 +6087,15 @@ extension on TranslationsHu {
 			'auth.pairingHttpTvWarning' => 'A telefon HTTP-t választott. A hálózaton mások olvashatják a TV hozzáférési tokenjét és a médiaforgalmat. Csak megbízható hálózatot használj. A HTTPS használata ajánlott.',
 			'auth.pairingUseHttp' => 'HTTP használata',
 			'auth.pairingTvTitle' => 'Jellyfin vagy Emby csatlakoztatása telefonnal',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'A(z) ${name} beállítása telefonnal',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'A telefonodon nyisd meg a Luroka beállításait → ${section} → ${scan}. A kód öt perc múlva lejár.',
+			'auth.pairingPhoneIntro' => 'Állíts be médiaszervert vagy integrációt a távirányítón való gépelés nélkül. Olvasd be a tévén látható kódot, és hasonlítsd össze a számokat.',
+			'auth.pairingIntegrationHint' => 'A beállításokat a tévéd számára titkosítottuk. Ellenőrizd őket, és fejezd be a beállítást a tévén.',
+			'auth.pairingFinishOnTv' => 'Kapcsolat elküldve. Fejezd be a beállítást a tévén.',
+			'auth.pairingUsernameOrEmail' => 'Felhasználónév vagy e-mail-cím',
+			'auth.pairingSeerrOptional' => 'Ha csak az URL-t küldenéd el, hagyd üresen mindkét bejelentkezési mezőt.',
+			'auth.pairingIntegrationInvalid' => 'Ellenőrizd a mezőket, és próbáld újra.',
+			'auth.pairingSeerrHttpWarning' => 'A tévé titkosítatlan kapcsolaton küldi el a Seerr-jelszavadat. Csak megbízható hálózaton folytasd.',
 			'auth.pairingScanInvitation' => 'Olvasd be a telefonnal. A meghívó öt perc múlva lejár.',
 			'auth.pairingWaitForPhone' => 'Várakozás a telefon csatlakozására…',
 			'auth.pairingComparePhone' => 'Hasonlítsd össze ezt a kódot a telefonodon láthatóval:',
@@ -6301,6 +6347,8 @@ extension on TranslationsHu {
 			'settings.videoCodecsDescription' => 'A nem bejelölt kodekeket a szerver átkódolja',
 			'settings.videoCodecsAlwaysAccepted' => 'Mindig elfogadva',
 			'settings.musicQualityTitle' => 'Zene minősége',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Feliratok stílusa',
 			'settings.subtitleStylingDescription' => 'Feliratok megjelenésének testreszabása',
 			'settings.smallSkipDuration' => 'Kis ugrás időtartama',
@@ -6324,8 +6372,6 @@ extension on TranslationsHu {
 			'settings.showChapterMarkersOnTimeline' => 'Fejezetjelölők megjelenítése az idősávon',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Az idősáv felosztása a fejezetek határainál',
 			'settings.specialsOrdering' => 'Különkiadások epizódsorrendben',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'A különkiadások helye a sorozat lejátszási sorrendjében',
 			'settings.specialsOrderingServer' => 'Szerver szerinti sorrend',
 			'settings.specialsOrderingAirDate' => 'Adás dátuma szerint közbeszúrva',
@@ -6815,6 +6861,8 @@ extension on TranslationsHu {
 			'screenTime.hours' => ({required Object count}) => '${count} óra',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} óra ${minutes} min',
 			'activityStats.title' => 'Statisztikák megtekintése',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Időszak',
 			'activityStats.last7Days' => '7 nap',
 			'activityStats.last30Days' => '30 nap',
@@ -6825,7 +6873,7 @@ extension on TranslationsHu {
 			'activityStats.heroDailyAverage' => 'Napi átlag',
 			'activityStats.consistency' => 'Következetesség',
 			'activityStats.currentStreak' => 'Aktuális sorozat',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} nap', other: '${n} nap', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} nap', other: '${n} nap', ),
 			'activityStats.longestStreak' => 'Leghosszabb sorozat',
 			'activityStats.bestDay' => 'A legjobb nap',
 			'activityStats.bestWeek' => 'A legjobb hét',
@@ -6838,8 +6886,6 @@ extension on TranslationsHu {
 			'activityStats.hoursTitle' => 'Napszak szerint',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Kategória szerint',
 			'activityStats.kindMovie' => 'Filmek',
 			'activityStats.kindTv' => 'TV',
@@ -7060,9 +7106,9 @@ extension on TranslationsHu {
 			'mediaMenu.deleteAnyway' => 'Törlés mindenképp',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Véglegesen töröljük a(z) ${title} elemet a szerverről?',
 			'mediaMenu.deleteMultipleWarning' => 'Ez magában foglalja az összes epizódot és azok fájljait.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez törli az összes (${n}) epizódot benne és a hozzá tartozó fájlt.', other: 'Ez törli az összes (${n}) epizódot benne és a fájljaikat.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez az elem ${n} fájlban van tárolva, amely törlésre kerül.', other: 'Ez az elem ${n} fájlban van tárolva, és mindegyik törlésre kerül.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', other: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez törli az összes (${n}) epizódot benne és a hozzá tartozó fájlt.', other: 'Ez törli az összes (${n}) epizódot benne és a fájljaikat.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez az elem ${n} fájlban van tárolva, amely törlésre kerül.', other: 'Ez az elem ${n} fájlban van tárolva, és mindegyik törlésre kerül.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', other: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'A Luroka nem tudta ellenőrizni, mely fájlokat távolítja el ez, ezért a fent nevezett elemnél többet is törölhet. Szakítsa meg és próbálja újra, vagy töröljön mindenképp.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'A szerver nem szolgáltatott fájladatokat ehhez az elemhez, ezért a Luroka nem tudja ellenőrizni, mely fájlokat távolít el. A fent nevezett elemnél többet is törölhet.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Médiaelem sikeresen törölve',
@@ -7212,7 +7258,7 @@ extension on TranslationsHu {
 			'messages.markedAsWatchedOffline' => 'Megjelölve megtekintettként (szinkronizálás online állapotban)',
 			'messages.markedAsUnwatchedOffline' => 'Megjelölve nem megtekintettként (szinkronizálás online állapotban)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatikusan eltávolítva: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} megtekintett letöltés automatikusan eltávolítva', other: '${n} megtekintett letöltés automatikusan eltávolítva', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} megtekintett letöltés automatikusan eltávolítva', other: '${n} megtekintett letöltés automatikusan eltávolítva', ),
 			'messages.removedFromContinueWatching' => 'Eltávolítva a folytatásból',
 			'messages.errorLoading' => ({required Object error}) => 'Hiba: ${error}',
 			'messages.searchPartialResults' => 'Néhány médiaszervert nem sikerült keresni. Az elérhető találatok megjelenítése.',
@@ -7329,6 +7375,8 @@ extension on TranslationsHu {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# megjegyzés',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Sor hozzáadása',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Sor eltávolítása',
 			'mpvConfig.embeddedVoHint' => 'A vo, gpu-context és gpu-api beállítások Linuxon figyelmen kívül maradnak: a beágyazott videó mindig a vo=libmpv-n keresztül jelenik meg a videósíkon, a gpu-next (amelyre az ArtCNN-hez hasonló compute shadereknek szükségük van) pedig nem futhat beágyazva.',
 			'dialog.confirmAction' => 'Művelet megerősítése',
@@ -7352,8 +7400,6 @@ extension on TranslationsHu {
 			'profiles.sectionTitle' => 'Profilok',
 			'profiles.summarySingle' => 'Adj hozzá profilokat a kezelt felhasználók és a helyi profilok együttes használatához',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · aktív: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profil',
 			'profiles.removeConnectionTitle' => 'Eltávolítod a kapcsolatot?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Eltávolítod ${displayName} hozzáférését a(z) ${connectionLabel} kapcsolathoz. Más profilok megtartják.',
@@ -7505,7 +7551,7 @@ extension on TranslationsHu {
 			'discover.tvShow' => 'TV-sorozat',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} perc van hátra',
 			'discover.moreLikeThis' => 'Hasonló tartalmak',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} cím', other: '${n} cím', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} cím', other: '${n} cím', ),
 			'discover.person.born' => 'Született',
 			'discover.person.died' => 'Meghalt',
 			'discover.person.birthplace' => 'Születési hely',
@@ -7768,7 +7814,7 @@ extension on TranslationsHu {
 			'explore.status.ended' => 'Befejeződött',
 			'explore.status.canceled' => 'Törölve',
 			'explore.status.upcoming' => 'Közelgő',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} epizód', other: '${n} epizód', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} epizód', other: '${n} epizód', ),
 			'explore.cast' => 'Szereplők',
 			'explore.characters' => 'Karakterek',
 			'explore.addToWatchlist' => 'Hozzáadás a Néznivalókhoz',
@@ -7780,7 +7826,7 @@ extension on TranslationsHu {
 			'explore.notInLibrary' => 'Nincs a könyvtáradban',
 			'explore.inTheseLibraries' => 'Ezekben a könyvtárakban',
 			'explore.checkingLibrary' => 'Könyvtár ellenőrzése...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Nem sikerült ${n} szervert ellenőrizni', other: 'Nem sikerült ${n} szervert ellenőrizni', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Nem sikerült ${n} szervert ellenőrizni', other: 'Nem sikerült ${n} szervert ellenőrizni', ),
 			'explore.emptyTitle' => 'Még nincs itt semmi',
 			'explore.emptyMessage' => ({required Object source}) => 'A(z) ${source} forrásból származó sorok itt fognak megjelenni, amint van tartalmuk.',
 			'explore.searchHint' => ({required Object source}) => 'Keresés itt: ${source}',
@@ -7817,7 +7863,7 @@ extension on TranslationsHu {
 			'explore.stats.planning' => ({required Object n}) => '${n} tervezi megnézni',
 			'explore.stats.favorited' => ({required Object n}) => '${n} kedvenc',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} felhagyott vele',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} hozzászólás', other: '${n} hozzászólás', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} hozzászólás', other: '${n} hozzászólás', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} szavazat',
 			'explore.stats.watching' => ({required Object n}) => '${n} nézi',
 			'explore.stats.completed' => ({required Object n}) => '${n} befejezte',
@@ -7843,6 +7889,8 @@ extension on TranslationsHu {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Játék',
 			'explore.sourceMaterial.webComic' => 'Webképregény',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Zene',
 			'explore.sourceMaterial.otherMedia' => 'Egyéb',
 			'explore.creditRole.actor' => 'színész',
@@ -7866,8 +7914,6 @@ extension on TranslationsHu {
 			'explore.detail.alsoKnownAs' => 'Más néven',
 			'explore.detail.studios' => 'Stúdiók',
 			'explore.detail.country' => 'Ország',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Nyelv',
 			'explore.detail.released' => 'Megjelent',
 			'explore.detail.physicalRelease' => 'Lemezes',
@@ -7886,14 +7932,14 @@ extension on TranslationsHu {
 			'explore.detail.crew' => 'Stáb',
 			'explore.detail.ratings' => 'Értékelések',
 			'explore.detail.schedule' => 'Műsorrend',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} felhasználó ajánlja', other: '${n} felhasználó ajánlja', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} felhasználó ajánlja', other: '${n} felhasználó ajánlja', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Ajánlotta: ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Kedvencek közt: ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} még nem került adásba',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'A nézők ${percent}-a ajánlja',
 			'explore.detail.relatedTitles' => 'Kapcsolódó címek',
 			'explore.detail.background' => 'Háttér',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} találat', other: '${n} találat', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} találat', other: '${n} találat', ),
 			'liveTv.title' => 'Élő TV',
 			'liveTv.guide' => 'Műsorújság',
 			'liveTv.noChannels' => 'Nincsenek elérhető csatornák',
@@ -8040,7 +8086,7 @@ extension on TranslationsHu {
 			'music.playNext' => 'Következő lejátszása',
 			'music.addToQueue' => 'Hozzáadás a lejátszási sorhoz',
 			'music.discNumber' => ({required Object n}) => '${n}. lemez',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} zeneszám', other: '${n} zeneszám', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} zeneszám', other: '${n} zeneszám', ),
 			'music.nowPlaying' => 'Most szól',
 			'music.playingFrom' => ({required Object title}) => 'Lejátszás innen: ${title}',
 			'music.queue' => 'Lejátszási sor',
@@ -8136,7 +8182,7 @@ extension on TranslationsHu {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Résztvevők',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} résztvevő', other: '${n} résztvevők', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} résztvevő', other: '${n} résztvevők', ),
 			'watchTogether.hostBadge' => 'HÁZIGAZDA',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Ön)',
 			'watchTogether.playerIdle' => 'Tétlen',
@@ -8357,6 +8403,8 @@ extension on TranslationsHu {
 			'shaders.shaderImportFailed' => 'Nem sikerült a shader importálása',
 			'shaders.deleteShader' => 'Shader törlése',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Törlöd a következőt: "${name}"?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Kísérőtávirányító',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Csatlakoztatva a következőhöz: ${name}',
 			'companionRemote.unknownDevice' => 'Ismeretlen eszköz',
@@ -8380,8 +8428,6 @@ extension on TranslationsHu {
 			'companionRemote.pairing.noDevicesHint' => 'Nyisd meg a Lurokat asztali gépen, és használd ugyanazt a Wi-Fi-hálózatot',
 			'companionRemote.pairing.availableDevices' => 'Elérhető eszközök',
 			'companionRemote.pairing.manualConnection' => 'Kézi csatlakozás',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Nem sikerült elindítani a biztonságos kapcsolatot. Először jelentkezz be a Plexbe.',
 			'companionRemote.pairing.validationHostRequired' => 'Add meg a gazdagép címét',
 			'companionRemote.pairing.validationHostFormat' => 'A formátumnak IP:port kell lennie (pl. 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsHu {
 			'profileSetupGuide.phoneSpotlight' => 'Mozis kiemelés telefonon',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Fekvő kép a ráhelyezett címmel',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klasszikus plakátkártya',
-			'profileSetupGuide.title' => 'Tedd sajátoddá profilodat',
+			'profileSetupGuide.title' => 'Profil beállítása',
 			'profileSetupGuide.description' => 'Válassza ki, hogy a Luroka hogyan nézzen ki és érezzen ezt a profilt ezen az eszközön. Később mindent módosíthat a Beállításokban.',
-			'profileSetupGuide.appearanceStep' => '1 / 2 · Megjelenés',
-			'profileSetupGuide.homeStep' => '2/2 · A kezdőképernyő',
+			'profileSetupGuide.appearanceStep' => 'Megjelenés',
+			'profileSetupGuide.homeStep' => 'A kezdőképernyő',
 			'profileSetupGuide.preview' => 'Előnézet',
 			'profileSetupGuide.previewTitle' => 'Az Ön Otthona',
 			'profileSetupGuide.previewPoster' => 'Plakát',
@@ -8871,6 +8917,8 @@ extension on TranslationsHu {
 			'addServer.password' => 'Jelszó',
 			'addServer.signIn' => 'Bejelentkezés',
 			'addServer.change' => 'Módosítás',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Kötelező',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Nem sikerült elérni a szervert: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'A bejelentkezés nem sikerült: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsHu {
 			'addServer.authResponseIncomplete' => 'A szerver bejelentkezési válasza hiányos volt',
 			'addServer.quickConnectRejected' => 'A szerver elutasította a Quick Connect-kérést',
 			'addServer.quickConnectNotJson' => 'A Quick Connect válasza nem érvényes JSON',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'A Quick Connect válaszából hiányzik a kód vagy a titkos kulcs',
 			'addServer.quickConnectPollRejected' => 'A szerver elutasította a Quick Connect lekérdezését',
 			'addServer.serverTimedOut' => 'A szerver nem válaszolt időben',

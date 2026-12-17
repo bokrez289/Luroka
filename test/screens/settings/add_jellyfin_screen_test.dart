@@ -11,6 +11,7 @@ import 'package:luroka/connection/connection.dart';
 import 'package:luroka/connection/connection_registry.dart';
 import 'package:luroka/database/app_database.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
+import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/ids.dart';
 import 'package:luroka/media/media_browser_dialect.dart';
 import 'package:luroka/profiles/active_profile_binder.dart';
@@ -271,7 +272,7 @@ class _RouteHarness {
     );
   }
 
-  Widget app({required bool quickConnect, required ValueChanged<Future<bool?>> onRoute}) {
+  Widget app({required bool quickConnect, required ValueChanged<Future<bool?>> onRoute, bool onboarding = false}) {
     return MultiProvider(
       providers: [
         Provider<AppDatabase>.value(value: db),
@@ -290,6 +291,7 @@ class _RouteHarness {
               Navigator.of(context).push<bool>(
                 MaterialPageRoute(
                   builder: (_) => AddJellyfinScreen(
+                    onboarding: onboarding,
                     authServiceFactory: () => _successfulAuthService(quickConnect: quickConnect),
                     localDiscoveryFactory: _noLocalServers,
                   ),
@@ -344,6 +346,62 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(null);
     TvDetectionService.setForceTVSync(false);
     PlatformDetector.debugSetIsDesktopOSOverride(null);
+  });
+
+  testWidgets('onboarding shows connection methods before opening a TV keyboard', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: _testApp(
+          AddJellyfinScreen(
+            onboarding: true,
+            dialect: MediaBrowserDialect.emby,
+            localDiscoveryFactory: _noLocalServers,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text(t.onboarding.noNearby), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:FindServer');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:Url');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:Https');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>)).value, 'http');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddJellyfin:Url');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'example.org'));
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 232);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'example.org');
+    expect(tester.getBottomLeft(find.text(t.profiles.continueButton)).dy, lessThan(308));
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text(t.onboarding.method), findsOneWidget);
   });
 
   testWidgets('autofocuses the server URL field', (tester) async {
@@ -990,8 +1048,12 @@ void main() {
     final harness = await _RouteHarness.create();
     await tester.runAsync(() => CredentialVault.protect('opaque-vault-warmup'));
     late Future<bool?> routeResult;
-    await tester.pumpWidget(harness.app(quickConnect: false, onRoute: (result) => routeResult = result));
+    await tester.pumpWidget(
+      harness.app(quickConnect: false, onboarding: true, onRoute: (result) => routeResult = result),
+    );
     await tester.tap(find.text('Open route'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.onboarding.serverAddressTitle));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'https://media.invalid');

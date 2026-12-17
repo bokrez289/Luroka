@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:luroka/connection/connection_registry.dart';
@@ -19,6 +20,7 @@ import 'package:luroka/profiles/profile_connection_registry.dart';
 import 'package:luroka/profiles/profile_registry.dart';
 import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/screens/settings/source_libraries_screen.dart';
+import 'package:luroka/widgets/onboarding_scaffold.dart';
 import 'package:luroka/screens/settings/add_connection_screen.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/services/storage_service.dart';
@@ -287,6 +289,9 @@ void main() {
       await tester.tap(find.text('Open sources'));
       await tester.pumpAndSettle();
       final serverB = find.text('Server b');
+      expect(find.byType(StudioSurface), findsOneWidget);
+      expect(find.byKey(const ValueKey('source-libraries-later')), findsNothing);
+      expect(find.text(t.common.save).hitTestable(), findsOneWidget);
       expect(find.text('${t.kids.libraryCount(count: 4)} / 4'), findsOneWidget);
       expect(find.byKey(const ValueKey('source-library-a:movie')), findsOneWidget);
       await Scrollable.ensureVisible(tester.element(serverB), alignment: .3);
@@ -303,6 +308,19 @@ void main() {
         find.ancestor(of: find.text('movie b'), matching: find.byType(CheckboxListTile)),
       );
       expect(b.value, isFalse);
+      await tester.ensureVisible(serverB);
+      await tester.tap(serverB);
+      await tester.pumpAndSettle();
+      expect(find.text('${t.kids.libraryCount(count: 4)} / 4'), findsOneWidget);
+      if (tv) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonB);
+      } else {
+        await tester.ensureVisible(find.byType(BackButton));
+        await tester.tap(find.byType(BackButton));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Open sources'), findsOneWidget);
+      expect(storage.getSelectedSourceLibraries(profileId: 'alex'), {'a:movie', 'a:show'});
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });

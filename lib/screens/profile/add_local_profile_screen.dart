@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../focus/focusable_button.dart';
+import '../../focus/key_event_utils.dart';
 import '../../i18n/strings.g.dart';
 import '../../mixins/controller_disposer_mixin.dart';
 import '../../profiles/profile.dart';
 import '../../profiles/profile_activation.dart';
 import '../../profiles/profile_registry.dart';
 import '../../utils/error_dialog.dart';
-import '../../widgets/app_icon.dart';
-import '../../widgets/focused_scroll_scaffold.dart';
+import '../../utils/platform_detector.dart';
+import '../../widgets/onboarding_scaffold.dart';
+import '../../widgets/studio_profile.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../settings/add_connection_screen.dart';
 import 'pin_entry_dialog.dart';
 import 'pin_status_row.dart';
@@ -49,6 +51,16 @@ class _AddLocalProfileScreenState extends State<AddLocalProfileScreen> with Cont
   bool _saving = false;
   Profile? _createdProfile;
   bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (PlatformDetector.isTV()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _nameFocus.requestFocus();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -95,14 +107,18 @@ class _AddLocalProfileScreenState extends State<AddLocalProfileScreen> with Cont
 
       if (!mounted) return;
       if (isNew) {
-        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfilePictureScreen(profile: profile)));
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => ProfilePictureScreen(profile: profile, creating: true)));
       }
       if (!mounted) return;
       // Drop the user into the connection picker so they end up with at least
       // one connection. The picker offers both new sign-ins and borrowing from
       // existing profiles — empty borrow lists no longer trap the user.
       final navigator = Navigator.of(context);
-      await navigator.push(MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: profile)));
+      await navigator.push(
+        MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: profile, onboarding: true)),
+      );
       if (!mounted) return;
       final links = await context.read<ProfileConnectionRegistry>().listForProfile(profile.id);
       if (!mounted) return;
@@ -147,108 +163,107 @@ class _AddLocalProfileScreenState extends State<AddLocalProfileScreen> with Cont
   @override
   Widget build(BuildContext context) {
     if (KidsProfileService.instance.isActiveKids) return const KidsSettingsScreen();
-    final theme = Theme.of(context);
-    if (_ready) {
-      return FocusedScrollScaffold(
-        title: Text(t.profileSetupGuide.createdTitle),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.all(24),
-            sliver: SliverList.list(
-              children: [
-                Text(t.profileSetupGuide.createdDescription, style: theme.textTheme.bodyLarge),
-                const SizedBox(height: 24),
-                FocusableButton(
-                  autofocus: true,
-                  focusNode: _switchFocus,
-                  onPressed: _saving ? null : _switchToCreated,
-                  child: FilledButton(
-                    key: const ValueKey('profile-created-switch'),
-                    onPressed: _saving ? null : _switchToCreated,
-                    child: Text(t.profileSetupGuide.switchProfile),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                FocusableButton(
-                  onPressed: _saving ? null : () => Navigator.of(context).pop(true),
-                  child: OutlinedButton(
-                    key: const ValueKey('profile-created-stay'),
-                    onPressed: _saving ? null : () => Navigator.of(context).pop(true),
-                    child: Text(t.profileSetupGuide.stayHere),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-    return FocusedScrollScaffold(
-      title: Text(t.profiles.newProfile),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              Text(t.household.addHint),
-              const SizedBox(height: 12),
-              Text(t.household.sharedHint),
-              const SizedBox(height: 24),
-              Text(t.profiles.profileNameLabel, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
-              ProfileNameField(
-                controller: _nameController,
-                focusNode: _nameFocus,
-                hintText: t.profiles.profileNameHint,
-                onChanged: () => setState(() {}),
-                onNavigateDown: () => (_pinHash == null ? _setPinFocus : _continueFocus).requestFocus(),
-              ),
-              const SizedBox(height: 24),
-              Text(t.profiles.pinProtectionOptional, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
-              Text(
-                t.profiles.pinExplain,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 12),
-              if (_pinHash == null)
-                FocusableButton(
-                  focusNode: _setPinFocus,
-                  useBackgroundFocus: true,
-                  onPressed: _setPin,
-                  child: OutlinedButton.icon(
-                    onPressed: _setPin,
-                    icon: const AppIcon(Symbols.lock_outline_rounded, fill: 1),
-                    label: Text(t.profiles.setPin),
-                  ),
-                )
-              else
-                PinStatusRow(onChange: _setPin, onRemove: _clearPin),
-              const SizedBox(height: 32),
-              FocusableButton(
-                focusNode: _continueFocus,
-                useBackgroundFocus: true,
-                onPressed: _saving || _nameController.text.trim().isEmpty ? null : _saveAndContinue,
-                onNavigateUp: () => (_pinHash == null ? _setPinFocus : _nameFocus).requestFocus(),
-                child: FilledButton(
-                  onPressed: _saving || _nameController.text.trim().isEmpty ? null : _saveAndContinue,
-                  child: Text(t.profiles.continueButton),
-                ),
-              ),
-              const SizedBox(height: 8),
-              FocusableButton(
-                focusNode: _cancelFocus,
-                useBackgroundFocus: true,
-                onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                child: TextButton(
-                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: Text(t.common.cancel),
-                ),
-              ),
-            ]),
-          ),
+    final name = _nameController.text.trim();
+    final subpage = TvSettingsNavigation.maybeOf(context)?.subpage == true;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 740 && size.width >= size.height;
+    final sharedHint = Text(
+      t.household.sharedHint,
+      style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xffc7cfe1)),
+      textAlign: wide ? TextAlign.center : TextAlign.start,
+    );
+    final save = _saving || name.isEmpty ? null : _saveAndContinue;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+      child: OnboardingScaffold(
+        subpage: subpage,
+        onBack: Navigator.canPop(context) ? () => Navigator.maybePop(context) : null,
+        title: _ready ? t.profileSetupGuide.createdTitle : t.profiles.newProfile,
+        description: _ready ? t.profileSetupGuide.createdDescription : t.household.addHint,
+        preview: Column(
+          children: [
+            StudioProfilePreview(name: name, profile: _createdProfile, showName: _ready),
+            if (!_ready && wide) Padding(padding: const EdgeInsets.fromLTRB(26, 18, 12, 0), child: sharedHint),
+          ],
         ),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _ready
+              ? [
+                  FocusableButton(
+                    autofocus: true,
+                    focusNode: _switchFocus,
+                    unfocusedOpacity: 1,
+                    borderRadius: 12,
+                    onPressed: _saving ? null : _switchToCreated,
+                    child: FilledButton(
+                      key: const ValueKey('profile-created-switch'),
+                      onPressed: _saving ? null : _switchToCreated,
+                      child: Text(t.profileSetupGuide.switchProfile),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FocusableButton(
+                    unfocusedOpacity: 1,
+                    onPressed: _saving ? null : () => Navigator.of(context).pop(true),
+                    child: OutlinedButton(
+                      key: const ValueKey('profile-created-stay'),
+                      onPressed: _saving ? null : () => Navigator.of(context).pop(true),
+                      child: Text(t.profileSetupGuide.stayHere),
+                    ),
+                  ),
+                ]
+              : [
+                  Text(t.profiles.profileNameLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  ProfileNameField(
+                    controller: _nameController,
+                    focusNode: _nameFocus,
+                    hintText: t.profiles.profileNameHint,
+                    onChanged: () => setState(() {}),
+                    onNavigateDown: _setPinFocus.requestFocus,
+                  ),
+                  const SizedBox(height: 16),
+                  if (_pinHash == null)
+                    StudioChoice(
+                      focusNode: _setPinFocus,
+                      leading: const Icon(Icons.lock_outline_rounded),
+                      label: t.profiles.pinProtectionOptional,
+                      hint: t.profiles.pinExplain,
+                      onPressed: _saving ? null : _setPin,
+                    )
+                  else
+                    PinStatusRow(changeFocusNode: _setPinFocus, onChange: _setPin, onRemove: _clearPin),
+                  if (!wide) ...[const SizedBox(height: 14), sharedHint],
+                  const SizedBox(height: 18),
+                  FocusableButton(
+                    focusNode: _continueFocus,
+                    unfocusedOpacity: 1,
+                    borderRadius: 12,
+                    onPressed: save,
+                    onNavigateUp: _setPinFocus.requestFocus,
+                    child: FilledButton.icon(
+                      onPressed: save,
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      iconAlignment: IconAlignment.end,
+                      label: Text(t.profiles.continueButton),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  FocusableButton(
+                    focusNode: _cancelFocus,
+                    unfocusedOpacity: 1,
+                    useBackgroundFocus: true,
+                    onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                    child: TextButton(
+                      onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                      child: Text(t.common.cancel),
+                    ),
+                  ),
+                ],
+        ),
+      ),
     );
   }
 }

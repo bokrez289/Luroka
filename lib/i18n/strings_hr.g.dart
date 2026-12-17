@@ -35,7 +35,7 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsHr _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsHr $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsHr(meta: meta ?? this.$meta);
 
 	// Translations
@@ -756,9 +756,32 @@ class _Translations$onboarding$hr extends Translations$onboarding$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Privatni QR kod za Luroku';
+	@override String get serverType => 'Vrsta poslužitelja';
+	@override String get signInAndSend => 'Prijavi se i pošalji';
+	@override String get connectionSent => 'Veza je poslana. Dovršite postavljanje na televizoru.';
+	@override String get usePhoneServer => 'Upotrijebi poslužitelj s ovog telefona';
+	@override String get tvSession => 'Unesite lozinku za pokretanje zasebne sesije na televizoru.';
+	@override String get chooseLibraries => 'Odaberi biblioteke';
+	@override String get deferAll => 'Ako odaberete kasnije, prikazat će se sve dostupne biblioteke koje nisu skrivene.';
+	@override String get deferSelection => 'Ako odaberete kasnije, nove biblioteke neće se automatski dodati spremljenom odabiru.';
+	@override String get scanHint => 'Skenirajte QR kod aplikacijom Luroka na telefonu.';
+	@override String nearbyHint({required Object product}) => 'Potražite poslužitelje ${product} u svojoj mreži.';
+	@override String get manualHint => 'Unesite URL ili IP adresu.';
+	@override String get displaySound => 'Prikaz i zvuk';
+	@override String get sideMenu => 'Prikaži bočni izbornik';
+	@override String progress({required Object step, required Object total}) => 'Korak ${step} od ${total}';
+	@override String get restoreBackup => 'Vrati sigurnosnu kopiju';
+	@override String get method => 'Kako se želite povezati?';
+	@override String get nearby => 'Pronađi lokalni poslužitelj';
+	@override String get noNearby => 'Nema poslužitelja u blizini.';
+	@override String get removeServer => 'Ukloni poslužitelj';
+	@override String get removeTitle => 'Ukloniti poslužitelj?';
+	@override String removeMessage({required Object server, required Object profile}) => 'Ukloniti ${server} iz profila ${profile}? Mogu se ukloniti i preuzimanja ovog profila s tog poslužitelja. Ostali profili zadržavaju pristup.';
+	@override String get newServer => 'Upravo povezano';
 	@override String get connectStep => '01 · Poveži se';
 	@override String get connectTitle => 'Dobro došli u Luroku';
-	@override String get connectHint => 'Prijavite se kako biste povezali svoje biblioteke.';
+	@override String get connectHint => 'Za početak odaberite medijski poslužitelj.';
 	@override String get serverAddressHint => 'Unesite adresu poslužitelja ili odaberite poslužitelj pronađen na vašoj mreži.';
 	@override String get serverSignInHint => 'Unesite korisničko ime i lozinku za poslužitelj da biste povezali biblioteke.';
 	@override String get serverAddressTitle => 'Adresa poslužitelja';
@@ -767,7 +790,7 @@ class _Translations$onboarding$hr extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Odaberite Plex korisnika čije biblioteke želite koristiti. Zatim ćete postaviti svoj profil u aplikaciji Luroka.';
 	@override String get chooseService => 'Odaberite svoju uslugu';
 	@override String get profileStep => '02 · Vaš profil';
-	@override String get profileTitle => 'Dobro došli.';
+	@override String get profileTitle => 'Izradite svoj profil';
 	@override String get profileHint => 'Odaberite ime i avatar za svoj Luroka profil. Vaš povezani račun ostaje isti.';
 	@override String get readyStep => '03 · Spremno za gledanje';
 	@override String get readyTitle => 'Još samo malo.';
@@ -4238,10 +4261,10 @@ class _Translations$profileSetupGuide$hr extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Filmski istaknuti sadržaj na telefonu';
 	@override String get phoneSpotlightCinematic => 'Vodoravna slika s naslovom preko nje';
 	@override String get phoneSpotlightClassic => 'Klasična kartica s plakatom';
-	@override String get title => 'Prilagodite svoj profil';
+	@override String get title => 'Postavljanje profila';
 	@override String get description => 'Odaberite kako će Luroka izgledati na ovom profilu i uređaju. Sve kasnije možete promijeniti u Postavkama.';
-	@override String get appearanceStep => '1 od 2 · Izgled';
-	@override String get homeStep => '2 od 2 · Vaš početni zaslon';
+	@override String get appearanceStep => 'Izgled';
+	@override String get homeStep => 'Vaš početni zaslon';
 	@override String get preview => 'Pregled';
 	@override String get previewTitle => 'Vaša početna stranica';
 	@override String get previewPoster => 'Poster';
@@ -5408,8 +5431,8 @@ extension on TranslationsHr {
 			'family.yourPeople' => 'Članovi kućanstva',
 			'family.manageHint' => 'Upravljajte osobama, sigurnošću djece i aktivnostima gledanja na ovom uređaju.',
 			'family.people' => 'Ljudi',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} osoba', few: '${n} osobe', other: '${n} osoba', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dijete', few: '${n} djece', other: '${n} djece', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} osoba', few: '${n} osobe', other: '${n} osoba', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dijete', few: '${n} djece', other: '${n} djece', ),
 			'family.you' => 'Vi',
 			'family.adult' => 'Odrasli',
 			'family.child' => 'Dijete',
@@ -5704,9 +5727,32 @@ extension on TranslationsHr {
 			'settingsRedesign.updateReady' => 'Preuzimanje je provjereno. Spremno za instalaciju.',
 			'settingsRedesign.releaseNotes' => 'Napomene o izdanju',
 			'settingsRedesign.invalidFeed' => 'Unesite valjanu HTTPS adresu feeda ažuriranja.',
+			'onboarding.privateQr' => 'Privatni QR kod za Luroku',
+			'onboarding.serverType' => 'Vrsta poslužitelja',
+			'onboarding.signInAndSend' => 'Prijavi se i pošalji',
+			'onboarding.connectionSent' => 'Veza je poslana. Dovršite postavljanje na televizoru.',
+			'onboarding.usePhoneServer' => 'Upotrijebi poslužitelj s ovog telefona',
+			'onboarding.tvSession' => 'Unesite lozinku za pokretanje zasebne sesije na televizoru.',
+			'onboarding.chooseLibraries' => 'Odaberi biblioteke',
+			'onboarding.deferAll' => 'Ako odaberete kasnije, prikazat će se sve dostupne biblioteke koje nisu skrivene.',
+			'onboarding.deferSelection' => 'Ako odaberete kasnije, nove biblioteke neće se automatski dodati spremljenom odabiru.',
+			'onboarding.scanHint' => 'Skenirajte QR kod aplikacijom Luroka na telefonu.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Potražite poslužitelje ${product} u svojoj mreži.',
+			'onboarding.manualHint' => 'Unesite URL ili IP adresu.',
+			'onboarding.displaySound' => 'Prikaz i zvuk',
+			'onboarding.sideMenu' => 'Prikaži bočni izbornik',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Korak ${step} od ${total}',
+			'onboarding.restoreBackup' => 'Vrati sigurnosnu kopiju',
+			'onboarding.method' => 'Kako se želite povezati?',
+			'onboarding.nearby' => 'Pronađi lokalni poslužitelj',
+			'onboarding.noNearby' => 'Nema poslužitelja u blizini.',
+			'onboarding.removeServer' => 'Ukloni poslužitelj',
+			'onboarding.removeTitle' => 'Ukloniti poslužitelj?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => 'Ukloniti ${server} iz profila ${profile}? Mogu se ukloniti i preuzimanja ovog profila s tog poslužitelja. Ostali profili zadržavaju pristup.',
+			'onboarding.newServer' => 'Upravo povezano',
 			'onboarding.connectStep' => '01 · Poveži se',
 			'onboarding.connectTitle' => 'Dobro došli u Luroku',
-			'onboarding.connectHint' => 'Prijavite se kako biste povezali svoje biblioteke.',
+			'onboarding.connectHint' => 'Za početak odaberite medijski poslužitelj.',
 			'onboarding.serverAddressHint' => 'Unesite adresu poslužitelja ili odaberite poslužitelj pronađen na vašoj mreži.',
 			'onboarding.serverSignInHint' => 'Unesite korisničko ime i lozinku za poslužitelj da biste povezali biblioteke.',
 			'onboarding.serverAddressTitle' => 'Adresa poslužitelja',
@@ -5715,7 +5761,7 @@ extension on TranslationsHr {
 			'onboarding.plexHomeHint' => 'Odaberite Plex korisnika čije biblioteke želite koristiti. Zatim ćete postaviti svoj profil u aplikaciji Luroka.',
 			'onboarding.chooseService' => 'Odaberite svoju uslugu',
 			'onboarding.profileStep' => '02 · Vaš profil',
-			'onboarding.profileTitle' => 'Dobro došli.',
+			'onboarding.profileTitle' => 'Izradite svoj profil',
 			'onboarding.profileHint' => 'Odaberite ime i avatar za svoj Luroka profil. Vaš povezani račun ostaje isti.',
 			'onboarding.readyStep' => '03 · Spremno za gledanje',
 			'onboarding.readyTitle' => 'Još samo malo.',
@@ -5802,6 +5848,8 @@ extension on TranslationsHr {
 			'kids.newEpisodesOfMyShows' => 'Nove epizode mojih serija',
 			'kids.parentList' => 'MDBList po izboru roditelja',
 			'kids.parentListHint' => 'Odaberite popis za dječju početnu stranicu. Prikazuju se samo naslovi dopušteni za ovaj profil.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Uključit će se i nove zbirke filmova i serija. Isključite ovu opciju za odabir određenih zbirki.',
 			'kids.appearanceSection' => 'Izgled',
 			'kids.disableParentPin' => 'Isključi roditeljski PIN',
@@ -5825,8 +5873,6 @@ extension on TranslationsHr {
 			'kids.noTimeLimit' => 'Bez ograničenja',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minuta',
 			'kids.bedtime' => 'Vrijeme za spavanje',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Za korištenje profila tijekom ovih sati potreban je roditeljski PIN.',
 			'kids.bedtimeStart' => 'Početak vremena za spavanje',
 			'kids.bedtimeEnd' => 'Kraj vremena za spavanje',
@@ -6316,6 +6362,8 @@ extension on TranslationsHr {
 			'settings.videoCodecsDescription' => 'Poslužitelj će pretvoriti videokodeke koje niste označili.',
 			'settings.videoCodecsAlwaysAccepted' => 'Uvijek prihvati',
 			'settings.musicQualityTitle' => 'Glazbena kvaliteta',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Stil titlova',
 			'settings.subtitleStylingDescription' => 'Prilagodi izgled titlova.',
 			'settings.smallSkipDuration' => 'Kratki pomak pri premotavanju',
@@ -6339,8 +6387,6 @@ extension on TranslationsHr {
 			'settings.showChapterMarkersOnTimeline' => 'Prikaži oznake poglavlja na traci za premotavanje',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Podijeli traku za premotavanje prema granicama poglavlja.',
 			'settings.specialsOrdering' => 'Položaj specijalnih epizoda',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Određuje gdje se specijalne epizode prikazuju u redoslijedu gledanja serije.',
 			'settings.specialsOrderingServer' => 'Prema redoslijedu poslužitelja',
 			'settings.specialsOrderingAirDate' => 'Umetni prema datumu emitiranja',
@@ -6830,6 +6876,8 @@ extension on TranslationsHr {
 			'screenTime.hours' => ({required Object count}) => '${count} h',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} h ${minutes} min',
 			'activityStats.title' => 'Statistika gledanja',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Razdoblje',
 			'activityStats.last7Days' => '7 dana',
 			'activityStats.last30Days' => '30 dana',
@@ -6840,7 +6888,7 @@ extension on TranslationsHr {
 			'activityStats.heroDailyAverage' => 'Dnevni prosjek',
 			'activityStats.consistency' => 'Dosljednost',
 			'activityStats.currentStreak' => 'Trenutačni niz',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dan', few: '${n} dana', other: '${n} dana', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dan', few: '${n} dana', other: '${n} dana', ),
 			'activityStats.longestStreak' => 'Najduži niz',
 			'activityStats.bestDay' => 'Najbolji dan',
 			'activityStats.bestWeek' => 'Najbolji tjedan',
@@ -6853,8 +6901,6 @@ extension on TranslationsHr {
 			'activityStats.hoursTitle' => 'Po satu dana',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Po kategoriji',
 			'activityStats.kindMovie' => 'Filmovi',
 			'activityStats.kindTv' => 'TV',
@@ -7075,9 +7121,9 @@ extension on TranslationsHr {
 			'mediaMenu.deleteAnyway' => 'Svejedno izbriši',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Trajno izbrisati ${title} s poslužitelja?',
 			'mediaMenu.deleteMultipleWarning' => 'Ovo uključuje sve epizode i njihove datoteke.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Time će se izbrisati ${n} epizoda i njezina datoteka.', few: 'Time će se izbrisati ${n} epizode i njihove datoteke.', other: 'Time će se izbrisati svih ${n} epizoda i njihove datoteke.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Ova je stavka pohranjena u ${n} datoteci koja će biti izbrisana.', few: 'Ova je stavka pohranjena u ${n} datotekama i sve će biti izbrisane.', other: 'Ova je stavka pohranjena u ${n} datoteka i sve će biti izbrisane.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Još je ${n} epizoda pohranjena u istoj datoteci i također će biti izbrisana:', few: 'Još ${n} epizode pohranjene su u istoj datoteci i također će biti izbrisane:', other: 'Još ${n} epizoda pohranjeno je u istoj datoteci i također će biti izbrisano:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Time će se izbrisati ${n} epizoda i njezina datoteka.', few: 'Time će se izbrisati ${n} epizode i njihove datoteke.', other: 'Time će se izbrisati svih ${n} epizoda i njihove datoteke.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Ova je stavka pohranjena u ${n} datoteci koja će biti izbrisana.', few: 'Ova je stavka pohranjena u ${n} datotekama i sve će biti izbrisane.', other: 'Ova je stavka pohranjena u ${n} datoteka i sve će biti izbrisane.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Još je ${n} epizoda pohranjena u istoj datoteci i također će biti izbrisana:', few: 'Još ${n} epizode pohranjene su u istoj datoteci i također će biti izbrisane:', other: 'Još ${n} epizoda pohranjeno je u istoj datoteci i također će biti izbrisano:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Aplikacija Luroka nije mogla provjeriti koje će se datoteke izbrisati, pa bi moglo biti obrisano više od gore navedene stavke. Odustani i pokušaj ponovno ili svejedno izbriši.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Poslužitelj nije poslao podatke o datoteci pa Luroka ne može provjeriti što će se izbrisati. Moglo bi biti obrisano više od gore navedenih stavki.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Medijska stavka uspješno izbrisana',
@@ -7227,7 +7273,7 @@ extension on TranslationsHr {
 			'messages.markedAsWatchedOffline' => 'Označeno kao pogledano (sinkronizirat će se kad se povežete)',
 			'messages.markedAsUnwatchedOffline' => 'Označeno kao nepogledano (sinkronizirat će se kad se povežete)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatski uklonjeno: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Automatski uklonjeno ${n} gledano preuzimanje', few: 'Automatski uklonjena ${n} pogledana preuzimanja', other: 'Automatski uklonjeno ${n} pogledanih preuzimanja', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Automatski uklonjeno ${n} gledano preuzimanje', few: 'Automatski uklonjena ${n} pogledana preuzimanja', other: 'Automatski uklonjeno ${n} pogledanih preuzimanja', ),
 			'messages.removedFromContinueWatching' => 'Uklonjeno iz retka Nastavi gledati',
 			'messages.errorLoading' => ({required Object error}) => 'Pogreška: ${error}',
 			'messages.searchPartialResults' => 'Neke medijske poslužitelje nije bilo moguće pretražiti. Prikaz dostupnih rezultata.',
@@ -7344,6 +7390,8 @@ extension on TranslationsHr {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# komentar',
 			'mpvConfig.lineHint' => 'opcija=vrijednost',
 			'mpvConfig.addLine' => 'Dodaj liniju',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Ukloni liniju',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-kontekst i gpu-api zanemaruju se na Linuxu: ugrađeni video uvijek se renderira kroz vo=libmpv na video ravnini, a gpu-next (koji izračunavaju shadere poput ArtCNN-a) ne može pokrenuti ugrađen.',
 			'dialog.confirmAction' => 'Potvrdi radnju',
@@ -7367,8 +7415,6 @@ extension on TranslationsHr {
 			'profiles.sectionTitle' => 'Profili',
 			'profiles.summarySingle' => 'Dodajte profile da biste objedinili upravljane korisnike i lokalne profile.',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => 'Profila: ${count} · aktivni profil: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => 'Broj profila: ${count}',
 			'profiles.removeConnectionTitle' => 'Ukloniti vezu?',
 			'profiles.removeConnectionMessage' => ({required Object connectionLabel, required Object displayName}) => 'Ukloniti vezu ${connectionLabel} iz profila ${displayName}? Ostali profili zadržat će je.',
@@ -7520,7 +7566,7 @@ extension on TranslationsHr {
 			'discover.tvShow' => 'TV serija',
 			'discover.minutesLeft' => ({required Object minutes}) => 'Preostalo ${minutes} min',
 			'discover.moreLikeThis' => 'Slični naslovi',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} naslov', few: '${n} naslova', other: '${n} naslova', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} naslov', few: '${n} naslova', other: '${n} naslova', ),
 			'discover.person.born' => 'Rođenje',
 			'discover.person.died' => 'Smrt',
 			'discover.person.birthplace' => 'Mjesto rođenja',
@@ -7783,7 +7829,7 @@ extension on TranslationsHr {
 			'explore.status.ended' => 'Završeno',
 			'explore.status.canceled' => 'Otkazano',
 			'explore.status.upcoming' => 'Nadolazeće',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} epizoda', few: '${n} epizode', other: '${n} epizoda', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} epizoda', few: '${n} epizode', other: '${n} epizoda', ),
 			'explore.cast' => 'Glumačka postava',
 			'explore.characters' => 'Likovi',
 			'explore.addToWatchlist' => 'Dodaj na popis za gledanje',
@@ -7795,7 +7841,7 @@ extension on TranslationsHr {
 			'explore.notInLibrary' => 'Nije u vašoj biblioteci',
 			'explore.inTheseLibraries' => 'U ovim bibliotekama',
 			'explore.checkingLibrary' => 'Provjera vaše biblioteke...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Nije moguće provjeriti ${n} poslužitelj', few: 'Nije moguće provjeriti ${n} poslužitelja', other: 'Nije moguće provjeriti ${n} poslužitelja', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Nije moguće provjeriti ${n} poslužitelj', few: 'Nije moguće provjeriti ${n} poslužitelja', other: 'Nije moguće provjeriti ${n} poslužitelja', ),
 			'explore.emptyTitle' => 'Ovdje još nema ništa',
 			'explore.emptyMessage' => ({required Object source}) => 'Redci iz ${source} pojavit će se ovdje kad budu sadržavali naslove.',
 			'explore.searchHint' => ({required Object source}) => 'Traži ${source}',
@@ -7832,7 +7878,7 @@ extension on TranslationsHr {
 			'explore.stats.planning' => ({required Object n}) => 'Planira gledati: ${n}',
 			'explore.stats.favorited' => ({required Object n}) => 'Dodano među favorite: ${n}',
 			'explore.stats.dropRate' => ({required Object percent}) => 'Odustalo je ${percent} korisnika',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} komentar', few: '${n} komentara', other: '${n} komentara', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} komentar', few: '${n} komentara', other: '${n} komentara', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} glasova',
 			'explore.stats.watching' => ({required Object n}) => 'Gleda: ${n}',
 			'explore.stats.completed' => ({required Object n}) => 'Pogledalo do kraja: ${n}',
@@ -7858,6 +7904,8 @@ extension on TranslationsHr {
 			'explore.sourceMaterial.visualNovel' => 'Vizualni roman',
 			'explore.sourceMaterial.game' => 'Videoigra',
 			'explore.sourceMaterial.webComic' => 'Web strip',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Glazba',
 			'explore.sourceMaterial.otherMedia' => 'Ostali mediji',
 			'explore.creditRole.actor' => 'Glumac',
@@ -7881,8 +7929,6 @@ extension on TranslationsHr {
 			'explore.detail.alsoKnownAs' => 'Također poznat kao',
 			'explore.detail.studios' => 'Studiji',
 			'explore.detail.country' => 'Država',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Jezik',
 			'explore.detail.released' => 'Datum izlaska',
 			'explore.detail.physicalRelease' => 'Na disku',
@@ -7901,14 +7947,14 @@ extension on TranslationsHr {
 			'explore.detail.crew' => 'Filmska ekipa',
 			'explore.detail.ratings' => 'Ocjene',
 			'explore.detail.schedule' => 'Raspored',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Preporučuje ${n} korisnik', few: 'Preporučuju ${n} korisnika', other: 'Preporučuje ${n} korisnika', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Preporučuje ${n} korisnik', few: 'Preporučuju ${n} korisnika', other: 'Preporučuje ${n} korisnika', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Preporučuje ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} je dodao među favorite',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => 'Neemitiranih epizoda: ${n}',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Preporučuju ${percent} % gledatelja',
 			'explore.detail.relatedTitles' => 'Povezani naslovi',
 			'explore.detail.background' => 'Pozadina',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} rezultat', few: '${n} rezultata', other: '${n} rezultata', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} rezultat', few: '${n} rezultata', other: '${n} rezultata', ),
 			'liveTv.title' => 'TV uživo',
 			'liveTv.guide' => 'TV vodič',
 			'liveTv.noChannels' => 'Nema dostupnih kanala',
@@ -8055,7 +8101,7 @@ extension on TranslationsHr {
 			'music.playNext' => 'Reproduciraj sljedeću pjesmu',
 			'music.addToQueue' => 'Dodaj u red čekanja',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} pjesma', few: '${n} pjesme', other: '${n} pjesama', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} pjesma', few: '${n} pjesme', other: '${n} pjesama', ),
 			'music.nowPlaying' => 'Trenutačno se reproducira',
 			'music.playingFrom' => ({required Object title}) => 'Reproducira se iz albuma ${title}',
 			'music.queue' => 'Red čekanja',
@@ -8151,7 +8197,7 @@ extension on TranslationsHr {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Sudionici',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} sudionik', few: '${n} sudionika', other: '${n} sudionika', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} sudionik', few: '${n} sudionika', other: '${n} sudionika', ),
 			'watchTogether.hostBadge' => 'DOMAĆIN',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Vi)',
 			'watchTogether.playerIdle' => 'Neaktivan',
@@ -8372,6 +8418,8 @@ extension on TranslationsHr {
 			'shaders.shaderImportFailed' => 'Uvoz shadera nije uspio.',
 			'shaders.deleteShader' => 'Izbriši shader',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Izbrisati "${name}"?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Daljinski upravljač',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Povezano s uređajem ${name}',
 			'companionRemote.unknownDevice' => 'Nepoznati uređaj',
@@ -8395,8 +8443,6 @@ extension on TranslationsHr {
 			'companionRemote.pairing.noDevicesHint' => 'Otvorite Luroku na računalu i povežite se na istu Wi-Fi mrežu.',
 			'companionRemote.pairing.availableDevices' => 'Dostupni uređaji',
 			'companionRemote.pairing.manualConnection' => 'Ručno povezivanje',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Nije moguće pokrenuti sigurnu vezu. Prvo se prijavite na Plex.',
 			'companionRemote.pairing.validationHostRequired' => 'Unesite adresu glavnog uređaja.',
 			'companionRemote.pairing.validationHostFormat' => 'Unesite adresu u obliku IP:port (npr. 192.168.1.100:48632).',
@@ -8851,10 +8897,10 @@ extension on TranslationsHr {
 			'profileSetupGuide.phoneSpotlight' => 'Filmski istaknuti sadržaj na telefonu',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Vodoravna slika s naslovom preko nje',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klasična kartica s plakatom',
-			'profileSetupGuide.title' => 'Prilagodite svoj profil',
+			'profileSetupGuide.title' => 'Postavljanje profila',
 			'profileSetupGuide.description' => 'Odaberite kako će Luroka izgledati na ovom profilu i uređaju. Sve kasnije možete promijeniti u Postavkama.',
-			'profileSetupGuide.appearanceStep' => '1 od 2 · Izgled',
-			'profileSetupGuide.homeStep' => '2 od 2 · Vaš početni zaslon',
+			'profileSetupGuide.appearanceStep' => 'Izgled',
+			'profileSetupGuide.homeStep' => 'Vaš početni zaslon',
 			'profileSetupGuide.preview' => 'Pregled',
 			'profileSetupGuide.previewTitle' => 'Vaša početna stranica',
 			'profileSetupGuide.previewPoster' => 'Poster',
@@ -8886,6 +8932,8 @@ extension on TranslationsHr {
 			'animeFavorites.include' => 'Anime',
 			'animeFavorites.exclude' => 'Nije anime',
 			'animeFavorites.automaticIncluded' => 'Automatski · Anime',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.automaticExcluded' => 'Automatski · Nije anime',
 			'animeFavorites.noLibraries' => 'Nema dostupnih povezanih biblioteka.',
 			'animeFavorites.noTitles' => 'Nema dostupnih omiljenih filmova ili serija.',
@@ -8909,8 +8957,6 @@ extension on TranslationsHr {
 			'addServer.pinExpired' => 'PIN je istekao prije prijave. Molimo pokušajte ponovo.',
 			'addServer.failedToRegisterAccount' => ({required Object error}) => 'Neuspješna registracija računa: ${error}',
 			'addServer.enterMediaBrowserUrlError' => ({required Object product}) => 'Unesite URL svog ${product} poslužitelja',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.addConnectionTitle' => 'Dodaj vezu',
 			'addServer.addConnectionTitleScoped' => ({required Object name}) => 'Dodaj u ${name}',
 			'addServer.signInWithPlexCard' => 'Prijavite se pomoću Plex',

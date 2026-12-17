@@ -13,7 +13,9 @@ import '../../services/storage_service.dart';
 import '../../services/profile_appearance_service.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../focus/focusable_button.dart';
-import '../../widgets/focused_scroll_scaffold.dart';
+import '../../focus/key_event_utils.dart';
+import '../../widgets/onboarding_scaffold.dart';
+import '../../widgets/settings_surface.dart';
 import '../../widgets/tv_settings_chrome.dart';
 import '../../utils/dialogs.dart';
 import '../../utils/error_dialog.dart';
@@ -140,7 +142,7 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
     final previous = _libraries.map((library) => library.serverId).whereType<String>().toSet();
     final added = await TvSettingsNavigation.push<bool>(
       context,
-      (_) => AddConnectionScreen(targetProfile: owner),
+      (_) => AddConnectionScreen(targetProfile: owner, onboarding: widget.firstRun),
       t.connections.addConnection,
     );
     if (!mounted || added != true || active.activeId != owner.id || active.identityMutationGeneration != generation) {
@@ -174,10 +176,7 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
         .toList();
     if (!mounted || active.activeId != owner.id || active.identityMutationGeneration != generation) return;
     if (matching.isEmpty) {
-      await showErrorDialog(
-        context,
-        'This server is provided by a Plex account. Manage that account under Servers & Accounts.',
-      );
+      await showErrorDialog(context, 'Plex · ${t.serversAccounts.title}');
       return;
     }
     final connection = matching.length == 1
@@ -185,7 +184,7 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
         : await showScopedDialog<JellyfinConnection>(
             context: context,
             builder: (dialog) => AlertDialog(
-              title: const Text('Choose the server account to remove'),
+              title: Text(t.onboarding.removeServer),
               content: SizedBox(
                 width: 440,
                 child: SingleChildScrollView(
@@ -207,18 +206,19 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
     if (connection == null ||
         !mounted ||
         active.activeId != owner.id ||
-        active.identityMutationGeneration != generation)
+        active.identityMutationGeneration != generation) {
       return;
+    }
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Remove server?',
-      message:
-          'Remove $serverName from ${owner.displayName}? Downloads owned by this profile for this server may also be removed. Other profiles using it will keep their access.',
-      confirmText: 'Remove',
+      title: t.onboarding.removeTitle,
+      message: t.onboarding.removeMessage(server: serverName, profile: owner.displayName),
+      confirmText: t.profiles.removeConnection,
       isDestructive: true,
     );
-    if (!confirmed || !mounted || active.activeId != owner.id || active.identityMutationGeneration != generation)
+    if (!confirmed || !mounted || active.activeId != owner.id || active.identityMutationGeneration != generation) {
       return;
+    }
     setState(() => _saving = true);
     try {
       await withEndedProfileSession(scope, owner.id, () async {
@@ -262,7 +262,7 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
       if (!mounted) return;
       await _load();
     } catch (_) {
-      if (mounted) await showErrorDialog(context, 'Could not remove the server. Please try again.');
+      if (mounted) await showErrorDialog(context, t.settings.saveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -284,197 +284,275 @@ class _SourceLibrariesScreenState extends State<SourceLibrariesScreen> {
         if (active.connectionsById[row.connectionId] case final JellyfinConnection connection)
           if (!groups.containsKey(connection.serverMachineId)) connection,
     ];
-    return FocusedScrollScaffold(
-      title: Text(t.sourceLibraries.title),
-      bottomBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FocusableButton(
-                onPressed: _loading || _saving || _selected.isEmpty ? null : _save,
-                child: FilledButton.icon(
-                  onPressed: _loading || _saving || _selected.isEmpty ? null : _save,
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(widget.firstRun ? t.profiles.continueButton : t.common.save),
+    final add = FocusableButton(
+      autofocus: !widget.firstRun && !_loading && _libraries.isEmpty,
+      unfocusedOpacity: 1,
+      onPressed: _loading || _saving ? null : _addServer,
+      child: OutlinedButton.icon(
+        key: const ValueKey('source-libraries-add-server'),
+        onPressed: _loading || _saving ? null : _addServer,
+        icon: const Icon(Icons.add_link_rounded),
+        label: Text(t.connections.addConnection),
+      ),
+    );
+    final save = _loading || _saving || _selected.isEmpty ? null : _save;
+    final confirm = FocusableButton(
+      key: ValueKey(_loading),
+      autofocus: widget.firstRun && save != null,
+      unfocusedOpacity: 1,
+      borderRadius: 12,
+      onPressed: save,
+      child: FilledButton.icon(
+        onPressed: save,
+        icon: Icon(widget.firstRun ? Icons.arrow_forward_rounded : Icons.check_rounded),
+        label: Text(widget.firstRun ? t.profiles.continueButton : t.common.save),
+      ),
+    );
+    final selection = Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_loading)
+            const Center(child: CircularProgressIndicator())
+          else ...[
+            if (_libraries.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  '${t.kids.libraryCount(count: _selected.length)} / ${_libraries.length}',
+                  key: const ValueKey('source-libraries-selection-count'),
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              if (widget.firstRun)
-                FocusableButton(
-                  autofocus: _libraries.isEmpty,
-                  onPressed: _saving ? null : _chooseLater,
-                  child: TextButton(
-                    key: const ValueKey('source-libraries-later'),
-                    onPressed: _saving ? null : _chooseLater,
-                    child: Text(t.profileSetupGuide.chooseLater),
+            if (_partial) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.sourceLibraries.partial)),
+            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (_libraries.isEmpty && _error == null) Text(t.libraries.noLibrariesFound),
+            if (_libraries.isNotEmpty && _selected.isEmpty)
+              Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.sourceLibraries.chooseOne)),
+            for (final entry in groups.entries) ...[
+              Builder(
+                builder: (context) {
+                  final selected = entry.value.where((library) => _selected.contains(library.globalKey)).length;
+                  final active = context.read<ActiveProfileProvider>();
+                  final linked = active.connectionsByProfile[widget.profileId] ?? const [];
+                  final canRemove = linked.any((row) {
+                    final connection = active.connectionsById[row.connectionId];
+                    return connection is JellyfinConnection && connection.serverMachineId == entry.key;
+                  });
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: FocusableCheckboxListTile(
+                          autofocus: false,
+                          value: selected == 0
+                              ? false
+                              : selected == entry.value.length
+                              ? true
+                              : null,
+                          tristate: true,
+                          title: Text(entry.value.first.serverName ?? entry.key),
+                          subtitle: _preferredServerIds.contains(entry.key) ? Text(t.onboarding.newServer) : null,
+                          secondary: const Icon(Icons.dns_rounded),
+                          onChanged: _saving
+                              ? null
+                              : (_) => setState(() {
+                                  final keys = entry.value.map((library) => library.globalKey);
+                                  selected == entry.value.length ? _selected.removeAll(keys) : _selected.addAll(keys);
+                                }),
+                        ),
+                      ),
+                      if (canRemove)
+                        FocusableButton(
+                          onPressed: _saving
+                              ? null
+                              : () => _removeServer(entry.key, entry.value.first.serverName ?? entry.key),
+                          child: IconButton(
+                            tooltip: t.onboarding.removeServer,
+                            onPressed: _saving
+                                ? null
+                                : () => _removeServer(entry.key, entry.value.first.serverName ?? entry.key),
+                            icon: const Icon(Icons.link_off_rounded),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              for (final library in entry.value)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 24),
+                  child: FocusableCheckboxListTile(
+                    key: ValueKey('source-library-${library.globalKey}'),
+                    autofocus:
+                        !widget.firstRun &&
+                        entry.key == groups.keys.first &&
+                        library.globalKey == entry.value.first.globalKey,
+                    value: _selected.contains(library.globalKey),
+                    title: Text(library.title),
+                    onChanged: _saving
+                        ? null
+                        : (checked) => setState(() {
+                            checked == true ? _selected.add(library.globalKey) : _selected.remove(library.globalKey);
+                          }),
                   ),
                 ),
+              const Divider(),
             ],
+            for (final connection in offlineConnections)
+              Row(
+                children: [
+                  Expanded(
+                    child: ListTile(
+                      leading: const Icon(Icons.dns_rounded),
+                      title: Text(connection.displayLabel),
+                      subtitle: Text(t.serversAccounts.offline),
+                    ),
+                  ),
+                  FocusableButton(
+                    onPressed: _saving
+                        ? null
+                        : () => _removeServer(connection.serverMachineId, connection.displayLabel),
+                    child: IconButton(
+                      tooltip: t.onboarding.removeServer,
+                      onPressed: _saving
+                          ? null
+                          : () => _removeServer(connection.serverMachineId, connection.displayLabel),
+                      icon: const Icon(Icons.link_off_rounded),
+                    ),
+                  ),
+                ],
+              ),
+            TextButton.icon(
+              onPressed: _saving ? null : _load,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(t.common.refresh),
+            ),
+          ],
+        ],
+      ),
+    );
+    final subpage = TvSettingsNavigation.maybeOf(context)?.subpage == true;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+      child: StudioSurface(
+        soft: true,
+        child: SettingsSurfaceScope(
+          largeTargets: false,
+          focusOutline: true,
+          child: LayoutBuilder(
+            builder: (context, bounds) {
+              final wide = bounds.maxWidth >= 780 && bounds.maxWidth > bounds.maxHeight;
+              final theme = Theme.of(context);
+              final intro = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.sourceLibraries.title,
+                    style: TextStyle(fontSize: wide ? 33 : 26, height: 1.15, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(t.sourceLibraries.description, style: theme.textTheme.bodyLarge),
+                  const SizedBox(height: 10),
+                  Text(
+                    t.profileSetupGuide.libraryScope,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xffc7cfe1)),
+                  ),
+                  const SizedBox(height: 18),
+                  add,
+                ],
+              );
+              final choices = Card(
+                margin: EdgeInsets.zero,
+                color: const Color(0xf2212a3e),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: const BorderSide(color: Colors.white12),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(wide ? 16 : 10),
+                  child: ListTileTheme.merge(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                    minTileHeight: 42,
+                    child: selection,
+                  ),
+                ),
+              );
+              final actions = Wrap(
+                spacing: 16,
+                runSpacing: 6,
+                alignment: widget.firstRun ? WrapAlignment.spaceBetween : WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (widget.firstRun)
+                    FocusableButton(
+                      key: ValueKey(_loading),
+                      autofocus: !_loading && _selected.isEmpty,
+                      unfocusedOpacity: 1,
+                      onPressed: _saving ? null : _chooseLater,
+                      child: TextButton(
+                        key: const ValueKey('source-libraries-later'),
+                        onPressed: _saving ? null : _chooseLater,
+                        child: Text(t.profileSetupGuide.chooseLater),
+                      ),
+                    ),
+                  SizedBox(width: wide ? 210 : null, child: confirm),
+                ],
+              );
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1340),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: subpage
+                          ? 8
+                          : wide
+                          ? bounds.maxWidth * .05
+                          : 18,
+                      vertical: wide ? 20 : 12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (!subpage) ...[
+                                  StudioHeader(onBack: () => Navigator.maybePop(context)),
+                                  SizedBox(height: wide ? 30 : 14),
+                                ],
+                                if (wide)
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(flex: 4, child: intro),
+                                      const SizedBox(width: 44),
+                                      Expanded(flex: 5, child: choices),
+                                    ],
+                                  )
+                                else ...[
+                                  intro,
+                                  const SizedBox(height: 18),
+                                  choices,
+                                ],
+                                const SizedBox(height: 14),
+                                if (bounds.maxHeight < 410) actions,
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (bounds.maxHeight >= 410) ...[const Divider(height: 22), actions],
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.all(24),
-          sliver: SliverToBoxAdapter(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(t.sourceLibraries.description, style: Theme.of(context).textTheme.bodyLarge),
-                    const SizedBox(height: 8),
-                    Text(t.profileSetupGuide.libraryScope, style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 16),
-                    Text(t.connections.addConnectionSubtitleNoProfile, style: Theme.of(context).textTheme.bodyMedium),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: FocusableButton(
-                        onPressed: _loading || _saving ? null : _addServer,
-                        child: OutlinedButton.icon(
-                          key: const ValueKey('source-libraries-add-server'),
-                          onPressed: _loading || _saving ? null : _addServer,
-                          icon: const Icon(Icons.add_link_rounded),
-                          label: Text(t.connections.addConnection),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    if (_loading)
-                      const Center(child: CircularProgressIndicator())
-                    else ...[
-                      if (_libraries.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(
-                            '${t.kids.libraryCount(count: _selected.length)} / ${_libraries.length}',
-                            key: const ValueKey('source-libraries-selection-count'),
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                      if (_partial)
-                        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.sourceLibraries.partial)),
-                      if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      if (_libraries.isEmpty && _error == null) Text(t.libraries.noLibrariesFound),
-                      if (_libraries.isNotEmpty && _selected.isEmpty)
-                        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.sourceLibraries.chooseOne)),
-                      for (final entry in groups.entries) ...[
-                        Builder(
-                          builder: (context) {
-                            final selected = entry.value
-                                .where((library) => _selected.contains(library.globalKey))
-                                .length;
-                            final active = context.read<ActiveProfileProvider>();
-                            final linked = active.connectionsByProfile[widget.profileId] ?? const [];
-                            final canRemove = linked.any((row) {
-                              final connection = active.connectionsById[row.connectionId];
-                              return connection is JellyfinConnection && connection.serverMachineId == entry.key;
-                            });
-                            return Row(
-                              children: [
-                                Expanded(
-                                  child: FocusableCheckboxListTile(
-                                    autofocus: false,
-                                    value: selected == 0
-                                        ? false
-                                        : selected == entry.value.length
-                                        ? true
-                                        : null,
-                                    tristate: true,
-                                    title: Text(entry.value.first.serverName ?? entry.key),
-                                    subtitle: _preferredServerIds.contains(entry.key)
-                                        ? const Text('Newly connected')
-                                        : null,
-                                    secondary: const Icon(Icons.dns_rounded),
-                                    onChanged: _saving
-                                        ? null
-                                        : (_) => setState(() {
-                                            final keys = entry.value.map((library) => library.globalKey);
-                                            selected == entry.value.length
-                                                ? _selected.removeAll(keys)
-                                                : _selected.addAll(keys);
-                                          }),
-                                  ),
-                                ),
-                                if (canRemove)
-                                  FocusableButton(
-                                    onPressed: _saving
-                                        ? null
-                                        : () => _removeServer(entry.key, entry.value.first.serverName ?? entry.key),
-                                    child: IconButton(
-                                      tooltip: 'Remove server',
-                                      onPressed: _saving
-                                          ? null
-                                          : () => _removeServer(entry.key, entry.value.first.serverName ?? entry.key),
-                                      icon: const Icon(Icons.link_off_rounded),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
-                        ),
-                        for (final library in entry.value)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(start: 24),
-                            child: FocusableCheckboxListTile(
-                              key: ValueKey('source-library-${library.globalKey}'),
-                              autofocus:
-                                  entry.key == groups.keys.first && library.globalKey == entry.value.first.globalKey,
-                              value: _selected.contains(library.globalKey),
-                              title: Text(library.title),
-                              onChanged: _saving
-                                  ? null
-                                  : (checked) => setState(() {
-                                      checked == true
-                                          ? _selected.add(library.globalKey)
-                                          : _selected.remove(library.globalKey);
-                                    }),
-                            ),
-                          ),
-                        const Divider(),
-                      ],
-                      for (final connection in offlineConnections)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ListTile(
-                                leading: const Icon(Icons.dns_rounded),
-                                title: Text(connection.displayLabel),
-                                subtitle: Text(t.serversAccounts.offline),
-                              ),
-                            ),
-                            FocusableButton(
-                              onPressed: _saving
-                                  ? null
-                                  : () => _removeServer(connection.serverMachineId, connection.displayLabel),
-                              child: IconButton(
-                                tooltip: 'Remove server',
-                                onPressed: _saving
-                                    ? null
-                                    : () => _removeServer(connection.serverMachineId, connection.displayLabel),
-                                icon: const Icon(Icons.link_off_rounded),
-                              ),
-                            ),
-                          ],
-                        ),
-                      TextButton.icon(
-                        onPressed: _saving ? null : _load,
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: Text(t.common.refresh),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 

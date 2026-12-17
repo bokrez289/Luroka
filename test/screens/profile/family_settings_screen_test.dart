@@ -171,6 +171,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
   });
 
+  testWidgets('TV Add person opens the adult name field and Back keeps the current profile', (tester) async {
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final value = await stack(tester, people: [alex]);
+    await pump(tester, value);
+    await tester.tap(find.text(t.family.addPerson));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AddLocalProfile:Name');
+    await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonB);
+    await tester.pumpAndSettle();
+    expect(find.text(t.family.addPerson), findsOneWidget);
+    expect(value.active.activeId, alex.id);
+    expect(value.active.profiles, hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('TV remote enters People and navigates profile rows without switching identity', (tester) async {
     tester.view.physicalSize = const Size(960, 540);
     tester.view.devicePixelRatio = 1;

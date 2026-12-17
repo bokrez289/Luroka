@@ -35,7 +35,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsTr _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsTr $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsTr(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$tr extends Translations$onboarding$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Özel Luroka QR kodu';
+	@override String get serverType => 'Sunucu türü';
+	@override String get signInAndSend => 'Oturum aç ve gönder';
+	@override String get connectionSent => 'Bağlantı gönderildi. Kurulumu TV’nizde tamamlayın.';
+	@override String get usePhoneServer => 'Bu telefondaki bir sunucuyu kullan';
+	@override String get tvSession => 'TV için ayrı bir oturum oluşturmak üzere parolanızı girin.';
+	@override String get chooseLibraries => 'Kitaplıkları seç';
+	@override String get deferAll => 'Daha sonra seçerseniz gizlenmemiş tüm erişilebilir kitaplıklar görünür.';
+	@override String get deferSelection => 'Daha sonra seçerseniz yeni kitaplıklar kayıtlı seçiminize otomatik olarak eklenmez.';
+	@override String get scanHint => 'Telefonunuzdaki Luroka ile QR kodunu tarayın.';
+	@override String nearbyHint({required Object product}) => 'Ağınızda ${product} sunucularını arayın.';
+	@override String get manualHint => 'URL veya IP adresi girin.';
+	@override String get displaySound => 'Görüntü ve ses';
+	@override String get sideMenu => 'Yan menüyü göster';
+	@override String progress({required Object step, required Object total}) => 'Adım ${step} / ${total}';
+	@override String get restoreBackup => 'Yedeği geri yükle';
+	@override String get method => 'Nasıl bağlanmak istersiniz?';
+	@override String get nearby => 'Yerel sunucu bul';
+	@override String get noNearby => 'Yakında sunucu bulunamadı.';
+	@override String get removeServer => 'Sunucuyu kaldır';
+	@override String get removeTitle => 'Sunucu kaldırılsın mı?';
+	@override String removeMessage({required Object server, required Object profile}) => '${server} sunucusu ${profile} profilinden kaldırılsın mı? Bu profilin sunucudan indirdiği dosyalar da silinebilir. Diğer profiller erişimlerini korur.';
+	@override String get newServer => 'Yeni bağlandı';
 	@override String get connectStep => '01 · Bağlan';
 	@override String get connectTitle => 'Luroka\'ya hoş geldiniz';
-	@override String get connectHint => 'Kitaplıklarınızı buraya getirmek için oturum açın.';
+	@override String get connectHint => 'Başlamak için bir medya sunucusu seçin.';
 	@override String get serverAddressHint => 'Sunucu adresinizi girin veya ağınızda bulunan bir sunucuyu seçin.';
 	@override String get serverSignInHint => 'Kütüphanelerinize bağlanmak için sunucu kullanıcı adınızı ve şifrenizi kullanın.';
 	@override String get serverAddressTitle => 'Sunucu adresi';
@@ -765,7 +788,7 @@ class _Translations$onboarding$tr extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Kitaplıklarını kullanmak istediğiniz Plex kullanıcısını seçin. Daha sonra Luroka profilinizi oluşturacaksınız.';
 	@override String get chooseService => 'Hizmetinizi seçin';
 	@override String get profileStep => '02 · Profiliniz';
-	@override String get profileTitle => 'Kendinizi evinizdeymiş gibi hissedin.';
+	@override String get profileTitle => 'Profilinizi oluşturun';
 	@override String get profileHint => 'Luroka profiliniz için bir ad ve avatar seçin. Bağlı hesabınız aynı kalır.';
 	@override String get readyStep => '03 · İzlemeye hazır';
 	@override String get readyTitle => 'Biraz daha sen.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$tr extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefonunuz HTTP seçti. Bu ağdaki kişiler TV erişim belirtecinizi ve medya trafiğinizi okuyabilir. Yalnızca güvendiğiniz bir ağ kullanın. HTTPS önerilir.';
 	@override String get pairingUseHttp => 'HTTP kullan';
 	@override String get pairingTvTitle => 'Telefonunuzla Jellyfin veya Emby\'yi bağlayın';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => '${name} hizmetini telefonla kurun';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'Telefonunuzda Luroka Ayarları → ${section} → ${scan} yolunu açın. Kodun süresi beş dakika sonra dolar.';
+	@override String get pairingPhoneIntro => 'Kumandayla yazmadan medya sunucusu veya entegrasyon kurun. TV’deki kodu tarayın ve sayıları karşılaştırın.';
+	@override String get pairingIntegrationHint => 'Bu ayarlar TV’niz için şifrelendi. TV’de kontrol edip kurulumu tamamlayın.';
+	@override String get pairingFinishOnTv => 'Bağlantı gönderildi. Kurulumu TV’nizde tamamlayın.';
+	@override String get pairingUsernameOrEmail => 'Kullanıcı adı veya e-posta';
+	@override String get pairingSeerrOptional => 'Yalnızca URL göndermek için her iki oturum açma alanını boş bırakın.';
+	@override String get pairingIntegrationInvalid => 'Alanları kontrol edip tekrar deneyin.';
+	@override String get pairingSeerrHttpWarning => 'TV’niz Seerr parolanızı şifrelenmemiş bir bağlantı üzerinden gönderecek. Yalnızca güvendiğiniz bir ağda devam edin.';
 	@override String get pairingScanInvitation => 'Telefonunuzla tarayın. Davetin süresi beş dakika içinde dolar.';
 	@override String get pairingWaitForPhone => 'Telefonunuzun bağlanması bekleniyor…';
 	@override String get pairingComparePhone => 'Bu kodu telefonunuzdaki kodla karşılaştırın:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$tr extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Telefonda sinematik vitrin';
 	@override String get phoneSpotlightCinematic => 'Üzerinde başlık bulunan yatay görsel';
 	@override String get phoneSpotlightClassic => 'Klasik afiş kartı';
-	@override String get title => 'Profilinizi kendinize ait yapın';
+	@override String get title => 'Profil kurulumu';
 	@override String get description => 'Luroka\'nun bu cihazda bu profil için nasıl görüneceğini ve nasıl hissettireceğini seçin. Her şeyi daha sonra Ayarlar\'dan değiştirebilirsiniz.';
-	@override String get appearanceStep => '1 / 2 · Görünüm';
-	@override String get homeStep => '2 / 2 · Ana ekranınız';
+	@override String get appearanceStep => 'Görünüm';
+	@override String get homeStep => 'Ana ekranınız';
 	@override String get preview => 'Önizleme';
 	@override String get previewTitle => 'Eviniz';
 	@override String get previewPoster => 'Poster';
@@ -5393,8 +5416,8 @@ extension on TranslationsTr {
 			'family.yourPeople' => 'İnsanlarınız',
 			'family.manageHint' => 'Bu cihazdaki kişileri, çocukların güvenliğini ve izleme etkinliğini yönetin.',
 			'family.people' => 'İnsanlar',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kişi', other: '${n} kişi', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} alt çocuğu', other: '${n} çocuklar', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kişi', other: '${n} kişi', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} alt çocuğu', other: '${n} çocuklar', ),
 			'family.you' => 'sen',
 			'family.adult' => 'Yetişkin',
 			'family.child' => 'Çocuk',
@@ -5689,9 +5712,32 @@ extension on TranslationsTr {
 			'settingsRedesign.updateReady' => 'İndirme doğrulandı. Kuruluma hazır.',
 			'settingsRedesign.releaseNotes' => 'Sürüm notları',
 			'settingsRedesign.invalidFeed' => 'Geçerli bir HTTPS güncelleme akışı adresi girin.',
+			'onboarding.privateQr' => 'Özel Luroka QR kodu',
+			'onboarding.serverType' => 'Sunucu türü',
+			'onboarding.signInAndSend' => 'Oturum aç ve gönder',
+			'onboarding.connectionSent' => 'Bağlantı gönderildi. Kurulumu TV’nizde tamamlayın.',
+			'onboarding.usePhoneServer' => 'Bu telefondaki bir sunucuyu kullan',
+			'onboarding.tvSession' => 'TV için ayrı bir oturum oluşturmak üzere parolanızı girin.',
+			'onboarding.chooseLibraries' => 'Kitaplıkları seç',
+			'onboarding.deferAll' => 'Daha sonra seçerseniz gizlenmemiş tüm erişilebilir kitaplıklar görünür.',
+			'onboarding.deferSelection' => 'Daha sonra seçerseniz yeni kitaplıklar kayıtlı seçiminize otomatik olarak eklenmez.',
+			'onboarding.scanHint' => 'Telefonunuzdaki Luroka ile QR kodunu tarayın.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Ağınızda ${product} sunucularını arayın.',
+			'onboarding.manualHint' => 'URL veya IP adresi girin.',
+			'onboarding.displaySound' => 'Görüntü ve ses',
+			'onboarding.sideMenu' => 'Yan menüyü göster',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Adım ${step} / ${total}',
+			'onboarding.restoreBackup' => 'Yedeği geri yükle',
+			'onboarding.method' => 'Nasıl bağlanmak istersiniz?',
+			'onboarding.nearby' => 'Yerel sunucu bul',
+			'onboarding.noNearby' => 'Yakında sunucu bulunamadı.',
+			'onboarding.removeServer' => 'Sunucuyu kaldır',
+			'onboarding.removeTitle' => 'Sunucu kaldırılsın mı?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => '${server} sunucusu ${profile} profilinden kaldırılsın mı? Bu profilin sunucudan indirdiği dosyalar da silinebilir. Diğer profiller erişimlerini korur.',
+			'onboarding.newServer' => 'Yeni bağlandı',
 			'onboarding.connectStep' => '01 · Bağlan',
 			'onboarding.connectTitle' => 'Luroka\'ya hoş geldiniz',
-			'onboarding.connectHint' => 'Kitaplıklarınızı buraya getirmek için oturum açın.',
+			'onboarding.connectHint' => 'Başlamak için bir medya sunucusu seçin.',
 			'onboarding.serverAddressHint' => 'Sunucu adresinizi girin veya ağınızda bulunan bir sunucuyu seçin.',
 			'onboarding.serverSignInHint' => 'Kütüphanelerinize bağlanmak için sunucu kullanıcı adınızı ve şifrenizi kullanın.',
 			'onboarding.serverAddressTitle' => 'Sunucu adresi',
@@ -5700,7 +5746,7 @@ extension on TranslationsTr {
 			'onboarding.plexHomeHint' => 'Kitaplıklarını kullanmak istediğiniz Plex kullanıcısını seçin. Daha sonra Luroka profilinizi oluşturacaksınız.',
 			'onboarding.chooseService' => 'Hizmetinizi seçin',
 			'onboarding.profileStep' => '02 · Profiliniz',
-			'onboarding.profileTitle' => 'Kendinizi evinizdeymiş gibi hissedin.',
+			'onboarding.profileTitle' => 'Profilinizi oluşturun',
 			'onboarding.profileHint' => 'Luroka profiliniz için bir ad ve avatar seçin. Bağlı hesabınız aynı kalır.',
 			'onboarding.readyStep' => '03 · İzlemeye hazır',
 			'onboarding.readyTitle' => 'Biraz daha sen.',
@@ -5787,6 +5833,8 @@ extension on TranslationsTr {
 			'kids.newEpisodesOfMyShows' => 'Dizilerimin yeni bölümleri',
 			'kids.parentList' => 'Ebeveynin seçtiği MDBList',
 			'kids.parentListHint' => 'Çocuk ana ekranı için bir liste seçin. Yalnızca bu profilin izin verdiği içerikler gösterilir.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Yeni film ve dizi kitaplıkları da dahil edilir. Belirli kitaplıkları seçmek için bunu kapatın.',
 			'kids.appearanceSection' => 'Görünüm',
 			'kids.disableParentPin' => 'Ebeveyn PIN\'ini kapat',
@@ -5810,8 +5858,6 @@ extension on TranslationsTr {
 			'kids.noTimeLimit' => 'Sınır yok',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} dakika',
 			'kids.bedtime' => 'Yatma zamanı',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Bu profili bu saatlerde kullanmak için bir ebeveyn PIN gereklidir.',
 			'kids.bedtimeStart' => 'Uyku vakti başlıyor',
 			'kids.bedtimeEnd' => 'Yatma zamanı sona eriyor',
@@ -6041,15 +6087,15 @@ extension on TranslationsTr {
 			'auth.pairingHttpTvWarning' => 'Telefonunuz HTTP seçti. Bu ağdaki kişiler TV erişim belirtecinizi ve medya trafiğinizi okuyabilir. Yalnızca güvendiğiniz bir ağ kullanın. HTTPS önerilir.',
 			'auth.pairingUseHttp' => 'HTTP kullan',
 			'auth.pairingTvTitle' => 'Telefonunuzla Jellyfin veya Emby\'yi bağlayın',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => '${name} hizmetini telefonla kurun',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'Telefonunuzda Luroka Ayarları → ${section} → ${scan} yolunu açın. Kodun süresi beş dakika sonra dolar.',
+			'auth.pairingPhoneIntro' => 'Kumandayla yazmadan medya sunucusu veya entegrasyon kurun. TV’deki kodu tarayın ve sayıları karşılaştırın.',
+			'auth.pairingIntegrationHint' => 'Bu ayarlar TV’niz için şifrelendi. TV’de kontrol edip kurulumu tamamlayın.',
+			'auth.pairingFinishOnTv' => 'Bağlantı gönderildi. Kurulumu TV’nizde tamamlayın.',
+			'auth.pairingUsernameOrEmail' => 'Kullanıcı adı veya e-posta',
+			'auth.pairingSeerrOptional' => 'Yalnızca URL göndermek için her iki oturum açma alanını boş bırakın.',
+			'auth.pairingIntegrationInvalid' => 'Alanları kontrol edip tekrar deneyin.',
+			'auth.pairingSeerrHttpWarning' => 'TV’niz Seerr parolanızı şifrelenmemiş bir bağlantı üzerinden gönderecek. Yalnızca güvendiğiniz bir ağda devam edin.',
 			'auth.pairingScanInvitation' => 'Telefonunuzla tarayın. Davetin süresi beş dakika içinde dolar.',
 			'auth.pairingWaitForPhone' => 'Telefonunuzun bağlanması bekleniyor…',
 			'auth.pairingComparePhone' => 'Bu kodu telefonunuzdaki kodla karşılaştırın:',
@@ -6301,6 +6347,8 @@ extension on TranslationsTr {
 			'settings.videoCodecsDescription' => 'İşaretlenmemiş codec\'lerin kodunu sunucu dönüştürür',
 			'settings.videoCodecsAlwaysAccepted' => 'Her zaman kabul edilir',
 			'settings.musicQualityTitle' => 'Müzik Kalitesi',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Altyazı Biçimlendirmesi',
 			'settings.subtitleStylingDescription' => 'Altyazı görünümünü özelleştirin',
 			'settings.smallSkipDuration' => 'Küçük Atlama Süresi',
@@ -6324,8 +6372,6 @@ extension on TranslationsTr {
 			'settings.showChapterMarkersOnTimeline' => 'Zaman çubuğunda kısım işaretçilerini göster',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Zaman çubuğunu kısım sınırlarına göre böl',
 			'settings.specialsOrdering' => 'Özel bölümler bölüm sırasına göre',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Özel bölümlerin dizinin izleme sırasındaki yeri',
 			'settings.specialsOrderingServer' => 'Sunucu sırasını izle',
 			'settings.specialsOrderingAirDate' => 'Yayın tarihine göre araya ekle',
@@ -6815,6 +6861,8 @@ extension on TranslationsTr {
 			'screenTime.hours' => ({required Object count}) => '${count} saat',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} saat ${minutes} dk.',
 			'activityStats.title' => 'İstatistikleri görüntüleme',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Dönem',
 			'activityStats.last7Days' => '7 gün',
 			'activityStats.last30Days' => '30 gün',
@@ -6825,7 +6873,7 @@ extension on TranslationsTr {
 			'activityStats.heroDailyAverage' => 'Günlük ortalama',
 			'activityStats.consistency' => 'Tutarlılık',
 			'activityStats.currentStreak' => 'Mevcut seri',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} gün', other: '${n} gün', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} gün', other: '${n} gün', ),
 			'activityStats.longestStreak' => 'En uzun seri',
 			'activityStats.bestDay' => 'En iyi gün',
 			'activityStats.bestWeek' => 'En iyi hafta',
@@ -6838,8 +6886,6 @@ extension on TranslationsTr {
 			'activityStats.hoursTitle' => 'Günün saatine göre',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Kategoriye göre',
 			'activityStats.kindMovie' => 'Filmler',
 			'activityStats.kindTv' => 'televizyon',
@@ -7060,9 +7106,9 @@ extension on TranslationsTr {
 			'mediaMenu.deleteAnyway' => 'Yine de Sil',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} sunucunuzdan kalıcı olarak silinsin mi?',
 			'mediaMenu.deleteMultipleWarning' => 'Bu işlem tüm bölümleri ve dosyalarını içerir.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu, içindeki ${n} bölümü ve dosyasını siler.', other: 'Bu, içindeki ${n} bölümü ve dosyalarını siler.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu öge ${n} dosya olarak saklanıyor ve silinecek.', other: 'Bu öge ${n} dosyaya bölünmüş olarak saklanıyor ve hepsi silinecek.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başka bölüm aynı dosyada saklanıyor ve o da silinecek:', other: '${n} başka bölüm aynı dosyada saklanıyor ve onlar da silinecek:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu, içindeki ${n} bölümü ve dosyasını siler.', other: 'Bu, içindeki ${n} bölümü ve dosyalarını siler.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu öge ${n} dosya olarak saklanıyor ve silinecek.', other: 'Bu öge ${n} dosyaya bölünmüş olarak saklanıyor ve hepsi silinecek.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başka bölüm aynı dosyada saklanıyor ve o da silinecek:', other: '${n} başka bölüm aynı dosyada saklanıyor ve onlar da silinecek:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka bunun hangi dosyaları sileceğini kontrol edemedi, bu yüzden yukarıda adı geçen ögeden daha fazlasını silebilir. İptal edip tekrar deneyin veya yine de silin.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Sunucunuz bu öge için dosya ayrıntıları sağlamadı, bu yüzden Luroka bunun hangi dosyaları sileceğini kontrol edemiyor. Yukarıda adı geçen ögeden daha fazlasını silebilir.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Medya ögesi başarıyla silindi',
@@ -7212,7 +7258,7 @@ extension on TranslationsTr {
 			'messages.markedAsWatchedOffline' => 'İzlendi olarak işaretlendi (çevrimiçi olunca senkronize edilecek)',
 			'messages.markedAsUnwatchedOffline' => 'İzlenmedi olarak işaretlendi (çevrimiçi olunca senkronize edilecek)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Otomatik kaldırıldı: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'İzlenen ${n} indirme otomatik kaldırıldı', other: 'İzlenen ${n} indirme otomatik kaldırıldı', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'İzlenen ${n} indirme otomatik kaldırıldı', other: 'İzlenen ${n} indirme otomatik kaldırıldı', ),
 			'messages.removedFromContinueWatching' => 'İzlemeye Devam Et\'ten kaldırıldı',
 			'messages.errorLoading' => ({required Object error}) => 'Hata: ${error}',
 			'messages.searchPartialResults' => 'Bazı medya sunucularında arama yapılamadı. Kullanılabilir sonuçlar gösteriliyor.',
@@ -7329,6 +7375,8 @@ extension on TranslationsTr {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# yorum',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Satır Ekle',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Satırı Kaldır',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context ve gpu-api Linux\'ta yok sayılır: gömülü video her zaman video düzleminde vo=libmpv üzerinden işlenir ve gpu-next (ArtCNN gibi compute shader\'ların ihtiyaç duyduğu) gömülü olarak çalışamaz.',
 			'dialog.confirmAction' => 'Eylemi Onayla',
@@ -7352,8 +7400,6 @@ extension on TranslationsTr {
 			'profiles.sectionTitle' => 'Profiller',
 			'profiles.summarySingle' => 'Yönetilen kullanıcıları ve yerel kimlikleri karıştırmak için profiller ekleyin',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · aktif: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profil',
 			'profiles.removeConnectionTitle' => 'Bağlantı kaldırılsın mı?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '${displayName} kullanıcısının ${connectionLabel} erişimi kaldırılacak. Diğer profiller bunu tutar.',
@@ -7505,7 +7551,7 @@ extension on TranslationsTr {
 			'discover.tvShow' => 'TV Dizisi',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} dk kaldı',
 			'discover.moreLikeThis' => 'Buna Benzerler',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başlık', other: '${n} başlık', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başlık', other: '${n} başlık', ),
 			'discover.person.born' => 'Doğmuş',
 			'discover.person.died' => 'Öldü',
 			'discover.person.birthplace' => 'Doğum yeri',
@@ -7768,7 +7814,7 @@ extension on TranslationsTr {
 			'explore.status.ended' => 'Bitti',
 			'explore.status.canceled' => 'İptal Edildi',
 			'explore.status.upcoming' => 'Gelecek',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} bölüm', other: '${n} bölüm', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} bölüm', other: '${n} bölüm', ),
 			'explore.cast' => 'Oyuncular',
 			'explore.characters' => 'Karakterler',
 			'explore.addToWatchlist' => 'İzleme Listesine Ekle',
@@ -7780,7 +7826,7 @@ extension on TranslationsTr {
 			'explore.notInLibrary' => 'Kitaplığınızda yok',
 			'explore.inTheseLibraries' => 'Bu kitaplıklarda var',
 			'explore.checkingLibrary' => 'Kitaplığınız kontrol ediliyor...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sunucu kontrol edilemedi', other: '${n} sunucu kontrol edilemedi', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sunucu kontrol edilemedi', other: '${n} sunucu kontrol edilemedi', ),
 			'explore.emptyTitle' => 'Henüz burada bir şey yok',
 			'explore.emptyMessage' => ({required Object source}) => '${source} kaynağındaki satırlar içerik bulunduğunda burada görünecektir.',
 			'explore.searchHint' => ({required Object source}) => '${source} üzerinde ara',
@@ -7817,7 +7863,7 @@ extension on TranslationsTr {
 			'explore.stats.planning' => ({required Object n}) => '${n} izlemeyi planlıyor',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favori',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} bıraktı',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} yorum', other: '${n} yorum', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} yorum', other: '${n} yorum', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} oy',
 			'explore.stats.watching' => ({required Object n}) => '${n} izliyor',
 			'explore.stats.completed' => ({required Object n}) => '${n} tamamladı',
@@ -7843,6 +7889,8 @@ extension on TranslationsTr {
 			'explore.sourceMaterial.visualNovel' => 'Görsel roman',
 			'explore.sourceMaterial.game' => 'Oyun',
 			'explore.sourceMaterial.webComic' => 'Web çizgi romanı',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Müzik',
 			'explore.sourceMaterial.otherMedia' => 'Diğer',
 			'explore.creditRole.actor' => 'Aktör',
@@ -7866,8 +7914,6 @@ extension on TranslationsTr {
 			'explore.detail.alsoKnownAs' => 'Ayrıca bilinen adlar',
 			'explore.detail.studios' => 'Stüdyolar',
 			'explore.detail.country' => 'Ülke',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Dil',
 			'explore.detail.released' => 'Yayınlanma',
 			'explore.detail.physicalRelease' => 'Diskte',
@@ -7886,14 +7932,14 @@ extension on TranslationsTr {
 			'explore.detail.crew' => 'Ekip',
 			'explore.detail.ratings' => 'Puanlar',
 			'explore.detail.schedule' => 'Yayın takvimi',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kullanıcı önerdi', other: '${n} kullanıcı önerdi', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kullanıcı önerdi', other: '${n} kullanıcı önerdi', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} tarafından önerildi',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} tarafından favorilendi',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} henüz yayınlanmadı',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'İzleyicilerin ${percent} tarafından önerildi',
 			'explore.detail.relatedTitles' => 'İlgili yapımlar',
 			'explore.detail.background' => 'Arka plan',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sonuç', other: '${n} sonuç', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sonuç', other: '${n} sonuç', ),
 			'liveTv.title' => 'Canlı TV',
 			'liveTv.guide' => 'Rehber',
 			'liveTv.noChannels' => 'Kullanılabilir kanal yok',
@@ -8040,7 +8086,7 @@ extension on TranslationsTr {
 			'music.playNext' => 'Sonrakini oynat',
 			'music.addToQueue' => 'Kuyruğa ekle',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} parça', other: '${n} parça', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} parça', other: '${n} parça', ),
 			'music.nowPlaying' => 'Şimdi Oynatılıyor',
 			'music.playingFrom' => ({required Object title}) => '${title} kaynağından oynatılıyor',
 			'music.queue' => 'Kuyruk',
@@ -8136,7 +8182,7 @@ extension on TranslationsTr {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 sn',
 			'watchTogether.participants' => 'Katılımcılar',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} katılımcısı', other: '${n} katılımcıları', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} katılımcısı', other: '${n} katılımcıları', ),
 			'watchTogether.hostBadge' => 'KURUCU',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Siz)',
 			'watchTogether.playerIdle' => 'Boşta',
@@ -8357,6 +8403,8 @@ extension on TranslationsTr {
 			'shaders.shaderImportFailed' => 'Gölgelendirici içe aktarılamadı',
 			'shaders.deleteShader' => 'Gölgelendiriciyi Sil',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" silinsin mi?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Yardımcı Kumanda',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name} cihazına bağlandı',
 			'companionRemote.unknownDevice' => 'Bilinmeyen Cihaz',
@@ -8380,8 +8428,6 @@ extension on TranslationsTr {
 			'companionRemote.pairing.noDevicesHint' => 'Masaüstünde Luroka\'yi açın ve aynı Wi-Fi ağını kullanın',
 			'companionRemote.pairing.availableDevices' => 'Kullanılabilir Cihazlar',
 			'companionRemote.pairing.manualConnection' => 'Manuel Bağlantı',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Güvenli bağlantı başlatılamadı. Önce Plex\'e giriş yapın.',
 			'companionRemote.pairing.validationHostRequired' => 'Lütfen ana bilgisayar adresini girin',
 			'companionRemote.pairing.validationHostFormat' => 'Biçim IP:port şeklinde olmalıdır (ör. 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsTr {
 			'profileSetupGuide.phoneSpotlight' => 'Telefonda sinematik vitrin',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Üzerinde başlık bulunan yatay görsel',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klasik afiş kartı',
-			'profileSetupGuide.title' => 'Profilinizi kendinize ait yapın',
+			'profileSetupGuide.title' => 'Profil kurulumu',
 			'profileSetupGuide.description' => 'Luroka\'nun bu cihazda bu profil için nasıl görüneceğini ve nasıl hissettireceğini seçin. Her şeyi daha sonra Ayarlar\'dan değiştirebilirsiniz.',
-			'profileSetupGuide.appearanceStep' => '1 / 2 · Görünüm',
-			'profileSetupGuide.homeStep' => '2 / 2 · Ana ekranınız',
+			'profileSetupGuide.appearanceStep' => 'Görünüm',
+			'profileSetupGuide.homeStep' => 'Ana ekranınız',
 			'profileSetupGuide.preview' => 'Önizleme',
 			'profileSetupGuide.previewTitle' => 'Eviniz',
 			'profileSetupGuide.previewPoster' => 'Poster',
@@ -8871,6 +8917,8 @@ extension on TranslationsTr {
 			'addServer.password' => 'Şifre',
 			'addServer.signIn' => 'Giriş Yap',
 			'addServer.change' => 'Değiştir',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Gerekli',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Sunucuya ulaşılamadı: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Giriş başarısız: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsTr {
 			'addServer.authResponseIncomplete' => 'Sunucudan gelen oturum açma yanıtı eksikti',
 			'addServer.quickConnectRejected' => 'Quick Connect sunucu tarafından reddedildi',
 			'addServer.quickConnectNotJson' => 'Quick Connect yanıtı geçerli bir JSON değildi',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect yanıtında kod veya gizli anahtar eksik',
 			'addServer.quickConnectPollRejected' => 'Quick Connect yoklaması sunucu tarafından reddedildi',
 			'addServer.serverTimedOut' => 'Sunucu zamanında yanıt vermedi',

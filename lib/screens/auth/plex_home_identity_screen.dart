@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../connection/connection.dart';
-import '../../focus/focusable_button.dart';
+import '../../widgets/onboarding_scaffold.dart';
 import '../../focus/key_event_utils.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/plex/plex_home_user.dart';
@@ -78,7 +78,6 @@ class _PlexHomeIdentityScreenState extends State<PlexHomeIdentityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Focus(
       canRequestFocus: false,
       onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
@@ -91,30 +90,22 @@ class _PlexHomeIdentityScreenState extends State<PlexHomeIdentityScreen> {
             for (final (index, user) in widget.users.indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: FocusableButton(
+                child: StudioChoice(
                   autofocus: index == 0,
-                  borderRadius: 16,
                   onPressed: _pending == null ? () => _select(user) : null,
-                  child: Material(
-                    color: colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(16),
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      leading: ProfileAvatar(
-                        profile: Profile.virtualPlexHome(connectionId: widget.account.id, homeUser: user),
-                        size: 44,
-                      ),
-                      title: Text(user.displayName),
-                      trailing: _pending == user.uuid
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Icon(user.protected ? Icons.lock_outline_rounded : Icons.chevron_right_rounded),
-                      onTap: _pending == null ? () => _select(user) : null,
-                    ),
+                  label: user.displayName,
+                  trailing: _pending == user.uuid
+                      ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                      : user.protected
+                      ? const Icon(Icons.lock_outline_rounded)
+                      : null,
+                  leading: ProfileAvatar(
+                    profile: Profile.virtualPlexHome(connectionId: widget.account.id, homeUser: user),
+                    size: 36,
                   ),
                 ),
               ),
-            if (_error != null) Text(_error!, style: TextStyle(color: colors.error)),
+            if (_error != null) Text(_error!, style: const TextStyle(color: Color(0xffffb4ab))),
           ],
         ),
       ),

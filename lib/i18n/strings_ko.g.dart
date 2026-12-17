@@ -35,7 +35,7 @@ class TranslationsKo extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsKo _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsKo $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsKo(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$ko extends Translations$onboarding$en {
 	final TranslationsKo _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Luroka 비공개 QR 코드';
+	@override String get serverType => '서버 유형';
+	@override String get signInAndSend => '로그인 후 전송';
+	@override String get connectionSent => '연결 정보를 전송했습니다. TV에서 설정을 완료하세요.';
+	@override String get usePhoneServer => '이 휴대폰의 서버 사용';
+	@override String get tvSession => 'TV용 세션을 별도로 만들려면 비밀번호를 입력하세요.';
+	@override String get chooseLibraries => '라이브러리 선택';
+	@override String get deferAll => '나중에 선택하면 접근 가능한 라이브러리 중 숨기지 않은 항목이 표시됩니다.';
+	@override String get deferSelection => '나중에 선택하면 새 라이브러리가 저장된 선택 항목에 자동으로 추가되지 않습니다.';
+	@override String get scanHint => '휴대폰의 Luroka 앱으로 QR 코드를 스캔하세요.';
+	@override String nearbyHint({required Object product}) => '네트워크에서 ${product} 서버를 찾습니다.';
+	@override String get manualHint => 'URL 또는 IP 주소를 입력하세요.';
+	@override String get displaySound => '화면 및 소리';
+	@override String get sideMenu => '사이드 메뉴 표시';
+	@override String progress({required Object step, required Object total}) => '단계 ${step} / ${total}';
+	@override String get restoreBackup => '백업 복원';
+	@override String get method => '어떻게 연결하시겠어요?';
+	@override String get nearby => '로컬 서버 찾기';
+	@override String get noNearby => '주변에 서버가 없습니다.';
+	@override String get removeServer => '서버 제거';
+	@override String get removeTitle => '서버를 제거할까요?';
+	@override String removeMessage({required Object profile, required Object server}) => '${profile} 프로필에서 ${server} 서버를 제거할까요? 이 프로필에서 해당 서버로부터 다운로드한 파일도 삭제될 수 있습니다. 다른 프로필은 계속 이용할 수 있습니다.';
+	@override String get newServer => '새로 연결됨';
 	@override String get connectStep => '01 · 연결';
 	@override String get connectTitle => 'Luroka에 오신 것을 환영합니다.';
-	@override String get connectHint => '라이브러리를 여기로 가져오려면 로그인하세요.';
+	@override String get connectHint => '시작하려면 미디어 서버를 선택하세요.';
 	@override String get serverAddressHint => '서버 주소를 입력하거나 네트워크에 있는 서버를 선택하세요.';
 	@override String get serverSignInHint => '서버 사용자 이름과 비밀번호를 사용하여 라이브러리를 연결하세요.';
 	@override String get serverAddressTitle => '서버 주소';
@@ -765,7 +788,7 @@ class _Translations$onboarding$ko extends Translations$onboarding$en {
 	@override String get plexHomeHint => '사용하려는 라이브러리가 있는 Plex 사용자를 선택하십시오. 다음에는 Luroka 프로필을 설정합니다.';
 	@override String get chooseService => '서비스를 선택하세요';
 	@override String get profileStep => '02 · 귀하의 프로필';
-	@override String get profileTitle => '집처럼 편안하게 지내세요.';
+	@override String get profileTitle => '프로필 만들기';
 	@override String get profileHint => 'Luroka 프로필의 이름과 아바타를 선택하세요. 연결된 계정은 동일하게 유지됩니다.';
 	@override String get readyStep => '03 · 시청 준비 완료';
 	@override String get readyTitle => '조금 더 당신.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$ko extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => '휴대전화에서 HTTP를 선택했습니다. 이 네트워크의 다른 사람이 TV 액세스 토큰과 미디어 트래픽을 읽을 수 있습니다. 신뢰할 수 있는 네트워크에서만 사용하세요. HTTPS를 권장합니다.';
 	@override String get pairingUseHttp => 'HTTP 사용';
 	@override String get pairingTvTitle => '휴대전화로 Jellyfin 또는 Emby 연결';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => '휴대폰으로 ${name} 설정';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => '휴대폰에서 Luroka 설정 → ${section} → ${scan} 항목을 여세요. 코드는 5분 후에 만료됩니다.';
+	@override String get pairingPhoneIntro => '리모컨으로 입력하지 않고 미디어 서버 또는 연동 서비스를 설정하세요. TV의 코드를 스캔하고 숫자를 비교하세요.';
+	@override String get pairingIntegrationHint => '설정이 TV용으로 암호화되었습니다. TV에서 확인하고 설정을 완료하세요.';
+	@override String get pairingFinishOnTv => '연결 정보를 전송했습니다. TV에서 설정을 완료하세요.';
+	@override String get pairingUsernameOrEmail => '사용자 이름 또는 이메일';
+	@override String get pairingSeerrOptional => 'URL만 전송하려면 로그인 입력란 두 개를 모두 비워 두세요.';
+	@override String get pairingIntegrationInvalid => '입력 내용을 확인하고 다시 시도하세요.';
+	@override String get pairingSeerrHttpWarning => 'TV에서 암호화되지 않은 연결로 Seerr 비밀번호를 전송합니다. 신뢰할 수 있는 네트워크에서만 계속하세요.';
 	@override String get pairingScanInvitation => '휴대전화로 스캔하세요. 초대는 5분 후 만료됩니다.';
 	@override String get pairingWaitForPhone => '휴대전화 연결을 기다리는 중…';
 	@override String get pairingComparePhone => '이 코드를 휴대전화의 코드와 비교하세요:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$ko extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => '휴대전화 시네마틱 스포트라이트';
 	@override String get phoneSpotlightCinematic => '제목이 겹쳐 표시되는 가로 이미지';
 	@override String get phoneSpotlightClassic => '클래식 포스터 카드';
-	@override String get title => '프로필을 나만의 것으로 만드세요';
+	@override String get title => '프로필 설정';
 	@override String get description => '이 장치에서 이 프로필에 대한 Luroka의 모양과 느낌을 선택하세요. 나중에 설정에서 모든 내용을 변경할 수 있습니다.';
-	@override String get appearanceStep => '1/2 · 화면 스타일';
-	@override String get homeStep => '2/2 · 홈 화면';
+	@override String get appearanceStep => '화면 스타일';
+	@override String get homeStep => '홈 화면';
 	@override String get preview => '미리보기';
 	@override String get previewTitle => '당신의 집';
 	@override String get previewPoster => '포스터';
@@ -5393,8 +5416,8 @@ extension on TranslationsKo {
 			'family.yourPeople' => '당신의 사람들',
 			'family.manageHint' => '이 기기에서 사람과 어린이의 안전, 시청 활동을 관리하세요.',
 			'family.people' => '사람',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사람', other: '${n} 명', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 자식', other: '${n} 키즈', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사람', other: '${n} 명', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 자식', other: '${n} 키즈', ),
 			'family.you' => '당신',
 			'family.adult' => '성인',
 			'family.child' => '어린이',
@@ -5689,9 +5712,32 @@ extension on TranslationsKo {
 			'settingsRedesign.updateReady' => '다운로드가 확인되었습니다. 설치 준비가 완료되었습니다.',
 			'settingsRedesign.releaseNotes' => '릴리스 노트',
 			'settingsRedesign.invalidFeed' => '유효한 HTTPS 업데이트 피드 주소를 입력하세요.',
+			'onboarding.privateQr' => 'Luroka 비공개 QR 코드',
+			'onboarding.serverType' => '서버 유형',
+			'onboarding.signInAndSend' => '로그인 후 전송',
+			'onboarding.connectionSent' => '연결 정보를 전송했습니다. TV에서 설정을 완료하세요.',
+			'onboarding.usePhoneServer' => '이 휴대폰의 서버 사용',
+			'onboarding.tvSession' => 'TV용 세션을 별도로 만들려면 비밀번호를 입력하세요.',
+			'onboarding.chooseLibraries' => '라이브러리 선택',
+			'onboarding.deferAll' => '나중에 선택하면 접근 가능한 라이브러리 중 숨기지 않은 항목이 표시됩니다.',
+			'onboarding.deferSelection' => '나중에 선택하면 새 라이브러리가 저장된 선택 항목에 자동으로 추가되지 않습니다.',
+			'onboarding.scanHint' => '휴대폰의 Luroka 앱으로 QR 코드를 스캔하세요.',
+			'onboarding.nearbyHint' => ({required Object product}) => '네트워크에서 ${product} 서버를 찾습니다.',
+			'onboarding.manualHint' => 'URL 또는 IP 주소를 입력하세요.',
+			'onboarding.displaySound' => '화면 및 소리',
+			'onboarding.sideMenu' => '사이드 메뉴 표시',
+			'onboarding.progress' => ({required Object step, required Object total}) => '단계 ${step} / ${total}',
+			'onboarding.restoreBackup' => '백업 복원',
+			'onboarding.method' => '어떻게 연결하시겠어요?',
+			'onboarding.nearby' => '로컬 서버 찾기',
+			'onboarding.noNearby' => '주변에 서버가 없습니다.',
+			'onboarding.removeServer' => '서버 제거',
+			'onboarding.removeTitle' => '서버를 제거할까요?',
+			'onboarding.removeMessage' => ({required Object profile, required Object server}) => '${profile} 프로필에서 ${server} 서버를 제거할까요? 이 프로필에서 해당 서버로부터 다운로드한 파일도 삭제될 수 있습니다. 다른 프로필은 계속 이용할 수 있습니다.',
+			'onboarding.newServer' => '새로 연결됨',
 			'onboarding.connectStep' => '01 · 연결',
 			'onboarding.connectTitle' => 'Luroka에 오신 것을 환영합니다.',
-			'onboarding.connectHint' => '라이브러리를 여기로 가져오려면 로그인하세요.',
+			'onboarding.connectHint' => '시작하려면 미디어 서버를 선택하세요.',
 			'onboarding.serverAddressHint' => '서버 주소를 입력하거나 네트워크에 있는 서버를 선택하세요.',
 			'onboarding.serverSignInHint' => '서버 사용자 이름과 비밀번호를 사용하여 라이브러리를 연결하세요.',
 			'onboarding.serverAddressTitle' => '서버 주소',
@@ -5700,7 +5746,7 @@ extension on TranslationsKo {
 			'onboarding.plexHomeHint' => '사용하려는 라이브러리가 있는 Plex 사용자를 선택하십시오. 다음에는 Luroka 프로필을 설정합니다.',
 			'onboarding.chooseService' => '서비스를 선택하세요',
 			'onboarding.profileStep' => '02 · 귀하의 프로필',
-			'onboarding.profileTitle' => '집처럼 편안하게 지내세요.',
+			'onboarding.profileTitle' => '프로필 만들기',
 			'onboarding.profileHint' => 'Luroka 프로필의 이름과 아바타를 선택하세요. 연결된 계정은 동일하게 유지됩니다.',
 			'onboarding.readyStep' => '03 · 시청 준비 완료',
 			'onboarding.readyTitle' => '조금 더 당신.',
@@ -5787,6 +5833,8 @@ extension on TranslationsKo {
 			'kids.newEpisodesOfMyShows' => '즐겨찾는 시리즈의 새 에피소드',
 			'kids.parentList' => '부모님이 고른 MDBList',
 			'kids.parentListHint' => '키즈 홈에 표시할 목록을 선택하세요. 이 프로필에서 허용된 작품만 표시됩니다.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => '새 영화 및 TV 프로그램 라이브러리도 포함됩니다. 특정 라이브러리를 선택하려면 이 옵션을 끄세요.',
 			'kids.appearanceSection' => '화면 꾸미기',
 			'kids.disableParentPin' => '부모 PIN 끄기',
@@ -5810,8 +5858,6 @@ extension on TranslationsKo {
 			'kids.noTimeLimit' => '제한 없음',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes}분',
 			'kids.bedtime' => '취침 시간',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => '이 시간에 프로필을 사용하려면 부모 PIN이 필요합니다.',
 			'kids.bedtimeStart' => '취침 시간 시작',
 			'kids.bedtimeEnd' => '취침 시간 종료',
@@ -6041,15 +6087,15 @@ extension on TranslationsKo {
 			'auth.pairingHttpTvWarning' => '휴대전화에서 HTTP를 선택했습니다. 이 네트워크의 다른 사람이 TV 액세스 토큰과 미디어 트래픽을 읽을 수 있습니다. 신뢰할 수 있는 네트워크에서만 사용하세요. HTTPS를 권장합니다.',
 			'auth.pairingUseHttp' => 'HTTP 사용',
 			'auth.pairingTvTitle' => '휴대전화로 Jellyfin 또는 Emby 연결',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => '휴대폰으로 ${name} 설정',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => '휴대폰에서 Luroka 설정 → ${section} → ${scan} 항목을 여세요. 코드는 5분 후에 만료됩니다.',
+			'auth.pairingPhoneIntro' => '리모컨으로 입력하지 않고 미디어 서버 또는 연동 서비스를 설정하세요. TV의 코드를 스캔하고 숫자를 비교하세요.',
+			'auth.pairingIntegrationHint' => '설정이 TV용으로 암호화되었습니다. TV에서 확인하고 설정을 완료하세요.',
+			'auth.pairingFinishOnTv' => '연결 정보를 전송했습니다. TV에서 설정을 완료하세요.',
+			'auth.pairingUsernameOrEmail' => '사용자 이름 또는 이메일',
+			'auth.pairingSeerrOptional' => 'URL만 전송하려면 로그인 입력란 두 개를 모두 비워 두세요.',
+			'auth.pairingIntegrationInvalid' => '입력 내용을 확인하고 다시 시도하세요.',
+			'auth.pairingSeerrHttpWarning' => 'TV에서 암호화되지 않은 연결로 Seerr 비밀번호를 전송합니다. 신뢰할 수 있는 네트워크에서만 계속하세요.',
 			'auth.pairingScanInvitation' => '휴대전화로 스캔하세요. 초대는 5분 후 만료됩니다.',
 			'auth.pairingWaitForPhone' => '휴대전화 연결을 기다리는 중…',
 			'auth.pairingComparePhone' => '이 코드를 휴대전화의 코드와 비교하세요:',
@@ -6301,6 +6347,8 @@ extension on TranslationsKo {
 			'settings.videoCodecsDescription' => '선택 해제한 코덱은 서버가 트랜스코딩합니다',
 			'settings.videoCodecsAlwaysAccepted' => '항상 허용',
 			'settings.musicQualityTitle' => '음악 음질',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => '자막 스타일',
 			'settings.subtitleStylingDescription' => '자막 모양을 사용자 지정합니다',
 			'settings.smallSkipDuration' => '짧은 건너뛰기 시간',
@@ -6324,8 +6372,6 @@ extension on TranslationsKo {
 			'settings.showChapterMarkersOnTimeline' => '탐색 막대에 챕터 마커 표시',
 			'settings.showChapterMarkersOnTimelineDescription' => '챕터 경계에서 탐색 막대 구분',
 			'settings.specialsOrdering' => '에피소드 순서로 스페셜 표시',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => '시리즈 시청 순서에서 스페셜이 재생되는 위치',
 			'settings.specialsOrderingServer' => '서버 순서 따르기',
 			'settings.specialsOrderingAirDate' => '방영일 순서로 삽입',
@@ -6815,6 +6861,8 @@ extension on TranslationsKo {
 			'screenTime.hours' => ({required Object count}) => '${count}시간',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours}시간 ${minutes}분',
 			'activityStats.title' => '통계 보기',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => '기간',
 			'activityStats.last7Days' => '7일',
 			'activityStats.last30Days' => '30일',
@@ -6825,7 +6873,7 @@ extension on TranslationsKo {
 			'activityStats.heroDailyAverage' => '일일 평균',
 			'activityStats.consistency' => '일관성',
 			'activityStats.currentStreak' => '현재 연속',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n}​일', other: '${n}일', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n}​일', other: '${n}일', ),
 			'activityStats.longestStreak' => '최장 연속 행진',
 			'activityStats.bestDay' => '최고의 날',
 			'activityStats.bestWeek' => '최고의 주',
@@ -6838,8 +6886,6 @@ extension on TranslationsKo {
 			'activityStats.hoursTitle' => '시간대별',
 			'activityStats.amLabel' => '오전',
 			'activityStats.pmLabel' => '오후',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => '카테고리별',
 			'activityStats.kindMovie' => '영화',
 			'activityStats.kindTv' => 'TV',
@@ -7060,9 +7106,9 @@ extension on TranslationsKo {
 			'mediaMenu.deleteAnyway' => '그래도 삭제',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '서버에서 ${title}을(를) 영구 삭제할까요?',
 			'mediaMenu.deleteMultipleWarning' => '모든 에피소드와 파일이 포함됩니다.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이렇게 하면 포함된 모든 ${n} 에피소드와 해당 파일이 삭제됩니다.', other: '포함된 에피소드 ${n}개와 해당 파일이 모두 삭제됩니다.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이 항목은 ${n} 파일로 저장되며 삭제됩니다.', other: '이 항목은 파일 ${n}개에 걸쳐 저장되어 있으며, 모든 파일이 삭제됩니다.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 다른 에피소드도 동일한 파일에 저장되며 삭제됩니다.', other: '같은 파일에 저장된 다른 에피소드 ${n}개도 함께 삭제됩니다:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이렇게 하면 포함된 모든 ${n} 에피소드와 해당 파일이 삭제됩니다.', other: '포함된 에피소드 ${n}개와 해당 파일이 모두 삭제됩니다.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이 항목은 ${n} 파일로 저장되며 삭제됩니다.', other: '이 항목은 파일 ${n}개에 걸쳐 저장되어 있으며, 모든 파일이 삭제됩니다.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 다른 에피소드도 동일한 파일에 저장되며 삭제됩니다.', other: '같은 파일에 저장된 다른 에피소드 ${n}개도 함께 삭제됩니다:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka가 어떤 파일이 삭제될지 확인하지 못해 위 항목보다 더 많은 파일이 삭제될 수 있습니다. 취소하고 다시 시도하거나 그래도 삭제하세요.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '서버가 이 항목의 파일 정보를 제공하지 않아 Luroka가 어떤 파일이 삭제될지 확인할 수 없습니다. 위 항목보다 더 많은 파일이 삭제될 수 있습니다.',
 			'mediaMenu.mediaDeletedSuccessfully' => '미디어 항목이 성공적으로 삭제되었습니다',
@@ -7212,7 +7258,7 @@ extension on TranslationsKo {
 			'messages.markedAsWatchedOffline' => '시청 완료로 표시됨 (연결 시 동기화됨)',
 			'messages.markedAsUnwatchedOffline' => '미시청으로 표시됨 (연결 시 동기화됨)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => '자동 삭제됨: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '자동 제거된 ${n} 시청 다운로드', other: '시청한 다운로드 ${n}개를 자동 삭제했습니다', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '자동 제거된 ${n} 시청 다운로드', other: '시청한 다운로드 ${n}개를 자동 삭제했습니다', ),
 			'messages.removedFromContinueWatching' => '계속 시청 목록에서 제거됨',
 			'messages.errorLoading' => ({required Object error}) => '오류: ${error}',
 			'messages.searchPartialResults' => '일부 미디어 서버를 검색하지 못했습니다. 사용 가능한 결과만 표시합니다.',
@@ -7329,6 +7375,8 @@ extension on TranslationsKo {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => '줄 추가',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => '줄 제거',
 			'mpvConfig.embeddedVoHint' => 'Linux에서는 vo, gpu-context, gpu-api가 무시됩니다. 내장 동영상은 항상 비디오 평면에서 vo=libmpv로 렌더링되며, gpu-next(ArtCNN 같은 컴퓨트 셰이더에 필요)는 내장 방식으로 실행할 수 없습니다.',
 			'dialog.confirmAction' => '작업 확인',
@@ -7352,8 +7400,6 @@ extension on TranslationsKo {
 			'profiles.sectionTitle' => '프로필',
 			'profiles.summarySingle' => '관리되는 사용자와 로컬 ID를 혼합하려면 프로필을 추가하세요',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count}개 프로필 · 활성: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count}개 프로필',
 			'profiles.removeConnectionTitle' => '연결을 제거하시겠습니까?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '${displayName}의 ${connectionLabel} 접근 권한을 제거합니다. 다른 프로필에는 유지됩니다.',
@@ -7505,7 +7551,7 @@ extension on TranslationsKo {
 			'discover.tvShow' => 'TV 시리즈',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes}분 남음',
 			'discover.moreLikeThis' => '비슷한 콘텐츠',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 제목', other: '${n}개 타이틀', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 제목', other: '${n}개 타이틀', ),
 			'discover.person.born' => '태어난',
 			'discover.person.died' => '사망',
 			'discover.person.birthplace' => '출생지',
@@ -7768,7 +7814,7 @@ extension on TranslationsKo {
 			'explore.status.ended' => '종영',
 			'explore.status.canceled' => '취소됨',
 			'explore.status.upcoming' => '방영 예정',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 에피소드', other: '${n}화', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 에피소드', other: '${n}화', ),
 			'explore.cast' => '출연진',
 			'explore.characters' => '캐릭터',
 			'explore.addToWatchlist' => '관심 목록에 추가',
@@ -7780,7 +7826,7 @@ extension on TranslationsKo {
 			'explore.notInLibrary' => '라이브러리에 없음',
 			'explore.inTheseLibraries' => '이 라이브러리에 있음',
 			'explore.checkingLibrary' => '라이브러리 확인 중...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 서버를 확인할 수 없습니다.', other: '서버 ${n}개를 확인할 수 없습니다', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 서버를 확인할 수 없습니다.', other: '서버 ${n}개를 확인할 수 없습니다', ),
 			'explore.emptyTitle' => '아직 아무것도 없습니다',
 			'explore.emptyMessage' => ({required Object source}) => '${source}에 콘텐츠가 추가되면 여기에 표시됩니다.',
 			'explore.searchHint' => ({required Object source}) => '${source}에서 검색',
@@ -7817,7 +7863,7 @@ extension on TranslationsKo {
 			'explore.stats.planning' => ({required Object n}) => '${n}명 볼 예정',
 			'explore.stats.favorited' => ({required Object n}) => '즐겨찾기 ${n}명',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} 하차',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 댓글', other: '댓글 ${n}개', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 댓글', other: '댓글 ${n}개', ),
 			'explore.stats.votes' => ({required Object n}) => '투표 ${n}개',
 			'explore.stats.watching' => ({required Object n}) => '시청 중 ${n}명',
 			'explore.stats.completed' => ({required Object n}) => '완료 ${n}명',
@@ -7843,6 +7889,8 @@ extension on TranslationsKo {
 			'explore.sourceMaterial.visualNovel' => '비주얼 노벨',
 			'explore.sourceMaterial.game' => '게임',
 			'explore.sourceMaterial.webComic' => '웹툰',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => '음악',
 			'explore.sourceMaterial.otherMedia' => '기타',
 			'explore.creditRole.actor' => '배우',
@@ -7866,8 +7914,6 @@ extension on TranslationsKo {
 			'explore.detail.alsoKnownAs' => '다른 이름',
 			'explore.detail.studios' => '스튜디오',
 			'explore.detail.country' => '국가',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => '언어',
 			'explore.detail.released' => '출시일',
 			'explore.detail.physicalRelease' => '디스크 출시',
@@ -7886,14 +7932,14 @@ extension on TranslationsKo {
 			'explore.detail.crew' => '제작진',
 			'explore.detail.ratings' => '평점',
 			'explore.detail.schedule' => '방영 일정',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사용자가 추천함', other: '사용자 ${n}명이 추천', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사용자가 추천함', other: '사용자 ${n}명이 추천', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} 추천',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} 즐겨찾기',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '미방영 ${n}개',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => '시청자의 ${percent} 추천',
 			'explore.detail.relatedTitles' => '관련 작품',
 			'explore.detail.background' => '배경',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 결과', other: '결과 ${n}개', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 결과', other: '결과 ${n}개', ),
 			'liveTv.title' => '실시간 TV',
 			'liveTv.guide' => '편성표',
 			'liveTv.noChannels' => '사용 가능한 채널이 없습니다',
@@ -8040,7 +8086,7 @@ extension on TranslationsKo {
 			'music.playNext' => '다음에 재생',
 			'music.addToQueue' => '대기열에 추가',
 			'music.discNumber' => ({required Object n}) => '디스크 ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 트랙', other: '${n}곡', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 트랙', other: '${n}곡', ),
 			'music.nowPlaying' => '재생 중',
 			'music.playingFrom' => ({required Object title}) => '${title}에서 재생 중',
 			'music.queue' => '재생 대기열',
@@ -8136,7 +8182,7 @@ extension on TranslationsKo {
 			'watchTogether.offsetPlusTenth' => '+100ms',
 			'watchTogether.offsetPlusSecond' => '+1초',
 			'watchTogether.participants' => '참가자',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 참가자', other: '${n} 참가자', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 참가자', other: '${n} 참가자', ),
 			'watchTogether.hostBadge' => '호스트',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (당신)',
 			'watchTogether.playerIdle' => '유휴',
@@ -8357,6 +8403,8 @@ extension on TranslationsKo {
 			'shaders.shaderImportFailed' => '셰이더 가져오기 실패',
 			'shaders.deleteShader' => '셰이더 삭제',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}"을(를) 삭제하시겠습니까?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => '컴패니언 리모컨',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name}에 연결됨',
 			'companionRemote.unknownDevice' => '알 수 없는 기기',
@@ -8380,8 +8428,6 @@ extension on TranslationsKo {
 			'companionRemote.pairing.noDevicesHint' => '데스크톱에서 Luroka를 열고 같은 Wi-Fi를 사용하세요',
 			'companionRemote.pairing.availableDevices' => '사용 가능한 기기',
 			'companionRemote.pairing.manualConnection' => '수동 연결',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => '보안 연결을 시작할 수 없습니다. 먼저 Plex에 로그인하세요.',
 			'companionRemote.pairing.validationHostRequired' => '호스트 주소를 입력하세요',
 			'companionRemote.pairing.validationHostFormat' => '형식은 IP:포트여야 합니다 (예: 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsKo {
 			'profileSetupGuide.phoneSpotlight' => '휴대전화 시네마틱 스포트라이트',
 			'profileSetupGuide.phoneSpotlightCinematic' => '제목이 겹쳐 표시되는 가로 이미지',
 			'profileSetupGuide.phoneSpotlightClassic' => '클래식 포스터 카드',
-			'profileSetupGuide.title' => '프로필을 나만의 것으로 만드세요',
+			'profileSetupGuide.title' => '프로필 설정',
 			'profileSetupGuide.description' => '이 장치에서 이 프로필에 대한 Luroka의 모양과 느낌을 선택하세요. 나중에 설정에서 모든 내용을 변경할 수 있습니다.',
-			'profileSetupGuide.appearanceStep' => '1/2 · 화면 스타일',
-			'profileSetupGuide.homeStep' => '2/2 · 홈 화면',
+			'profileSetupGuide.appearanceStep' => '화면 스타일',
+			'profileSetupGuide.homeStep' => '홈 화면',
 			'profileSetupGuide.preview' => '미리보기',
 			'profileSetupGuide.previewTitle' => '당신의 집',
 			'profileSetupGuide.previewPoster' => '포스터',
@@ -8871,6 +8917,8 @@ extension on TranslationsKo {
 			'addServer.password' => '비밀번호',
 			'addServer.signIn' => '로그인',
 			'addServer.change' => '변경',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => '필수',
 			'addServer.couldNotReachServer' => ({required Object error}) => '서버에 연결할 수 없습니다: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => '로그인 실패: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsKo {
 			'addServer.authResponseIncomplete' => '서버의 로그인 응답이 불완전합니다',
 			'addServer.quickConnectRejected' => '서버에서 Quick Connect를 거부했습니다',
 			'addServer.quickConnectNotJson' => 'Quick Connect 응답이 유효한 JSON이 아닙니다',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect 응답에 코드 또는 비밀 키가 없습니다',
 			'addServer.quickConnectPollRejected' => '서버에서 Quick Connect 폴링을 거부했습니다',
 			'addServer.serverTimedOut' => '서버가 제시간에 응답하지 않았습니다',

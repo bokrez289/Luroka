@@ -225,9 +225,13 @@ class _PlexPinAuthFlowState extends State<PlexPinAuthFlow> {
     final theme = Theme.of(context);
 
     if (_isPolling) {
-      final isDesktop = MediaQuery.sizeOf(context).width > 700;
       if (_useQr && _qrAuthUrl != null) {
-        return _buildQr(theme, isDesktop ? 300 : 200);
+        final size = MediaQuery.sizeOf(context);
+        final tv = PlatformDetector.isTV();
+        final qrSize = tv
+            ? (size.height - 360).clamp(144.0, 300.0)
+            : (size.height * .4).clamp(166.0, size.width > 700 ? 300.0 : 210.0);
+        return _buildQr(theme, qrSize, gap: tv ? 10 : 24);
       }
       return _buildBrowserWaiting(theme);
     }
@@ -268,7 +272,7 @@ class _PlexPinAuthFlowState extends State<PlexPinAuthFlow> {
     );
   }
 
-  Widget _buildQr(ThemeData theme, double qrSize) {
+  Widget _buildQr(ThemeData theme, double qrSize, {required double gap}) {
     return Column(
       mainAxisSize: .min,
       children: [
@@ -277,7 +281,7 @@ class _PlexPinAuthFlowState extends State<PlexPinAuthFlow> {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: gap),
         Center(
           // Tight SizedBox so ancestors that measure intrinsics (e.g.
           // SliverFillRemaining with hasScrollBody: false) never recurse into
@@ -295,7 +299,7 @@ class _PlexPinAuthFlowState extends State<PlexPinAuthFlow> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: gap),
         _buildRetryCancelRow(),
         if (_errorMessage != null) ...[
           const SizedBox(height: 12),
@@ -335,10 +339,12 @@ class _PlexPinAuthFlowState extends State<PlexPinAuthFlow> {
   }
 
   Widget _buildRetryCancelRow() {
-    return Row(
-      mainAxisAlignment: .center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         FocusableButton(
+          autofocus: PlatformDetector.isTV(),
           onPressed: _retry,
           child: OutlinedButton(
             onPressed: _retry,

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../focus/focusable_button.dart';
+import '../../focus/key_event_utils.dart';
+import '../../widgets/connection_setup_scaffold.dart';
+import '../../widgets/onboarding_scaffold.dart';
 import '../../i18n/strings.g.dart';
 import '../../profiles/active_profile_provider.dart';
 import '../../profiles/profile.dart';
@@ -54,41 +57,38 @@ Future<void> showAddFamilyPerson(BuildContext context) async {
   final kids = KidsProfileService.instance;
   if (kids.isActiveKids) return;
   final owner = context.read<ActiveProfileProvider>().activeId;
-  Widget choices(BuildContext context) => SafeArea(
-    child: SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+  final choice = await TvSettingsNavigation.push<_AddPerson>(
+    context,
+    (context) => Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+      child: ConnectionSetupScaffold(
+        title: t.family.addPerson,
+        description: t.family.addHint,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(t.family.addPerson, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            FocusableListTile(
+            StudioChoice(
               autofocus: true,
               leading: const Icon(Icons.person_outline_rounded),
-              title: Text(t.family.adultTeen),
-              subtitle: Text(t.family.adultHint),
-              onTap: () => Navigator.pop(context, _AddPerson.adult),
+              label: t.family.adultTeen,
+              hint: t.family.adultHint,
+              onPressed: () => Navigator.pop(context, _AddPerson.adult),
             ),
             const SizedBox(height: 12),
-            FocusableListTile(
+            StudioChoice(
               leading: const Icon(Icons.child_care_rounded),
-              title: Text(t.family.child),
-              subtitle: Text(t.family.childHint),
-              onTap: () => Navigator.pop(context, _AddPerson.child),
+              label: t.family.child,
+              hint: t.family.childHint,
+              onPressed: () => Navigator.pop(context, _AddPerson.child),
             ),
           ],
         ),
       ),
     ),
+    t.family.addPerson,
   );
-  final choice = PlatformDetector.isTV()
-      ? await showDialog<_AddPerson>(
-          context: context,
-          builder: (context) => Dialog(child: SizedBox(width: 540, child: choices(context))),
-        )
-      : await showModalBottomSheet<_AddPerson>(context: context, isScrollControlled: true, builder: choices);
   if (!context.mounted ||
       choice == null ||
       kids.isActiveKids ||

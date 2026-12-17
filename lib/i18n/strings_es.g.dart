@@ -35,7 +35,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsEs _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsEs $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsEs(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$es extends Translations$onboarding$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Código QR privado de Luroka';
+	@override String get serverType => 'Tipo de servidor';
+	@override String get signInAndSend => 'Iniciar sesión y enviar';
+	@override String get connectionSent => 'Conexión enviada. Termina la configuración en el televisor.';
+	@override String get usePhoneServer => 'Usar un servidor de este móvil';
+	@override String get tvSession => 'Introduce tu contraseña para crear una sesión independiente en el televisor.';
+	@override String get chooseLibraries => 'Elegir bibliotecas';
+	@override String get deferAll => 'Si eliges más tarde, se mostrarán las bibliotecas accesibles que no estén ocultas.';
+	@override String get deferSelection => 'Si eliges más tarde, las bibliotecas nuevas no se añadirán automáticamente a tu selección guardada.';
+	@override String get scanHint => 'Escanea un código QR con Luroka en tu móvil.';
+	@override String nearbyHint({required Object product}) => 'Busca servidores ${product} en tu red.';
+	@override String get manualHint => 'Introduce una URL o dirección IP.';
+	@override String get displaySound => 'Pantalla y sonido';
+	@override String get sideMenu => 'Mostrar menú lateral';
+	@override String progress({required Object step, required Object total}) => 'Paso ${step} de ${total}';
+	@override String get restoreBackup => 'Restaurar copia de seguridad';
+	@override String get method => '¿Cómo quieres conectarte?';
+	@override String get nearby => 'Buscar un servidor local';
+	@override String get noNearby => 'No se encontraron servidores cercanos.';
+	@override String get removeServer => 'Quitar servidor';
+	@override String get removeTitle => '¿Quitar servidor?';
+	@override String removeMessage({required Object server, required Object profile}) => '¿Quitar ${server} del perfil ${profile}? También podrían eliminarse las descargas de este perfil desde ese servidor. Los demás perfiles conservarán el acceso.';
+	@override String get newServer => 'Recién conectado';
 	@override String get connectStep => '01 · Conectar';
 	@override String get connectTitle => 'Bienvenido a Luroka';
-	@override String get connectHint => 'Inicia sesión para traer tus bibliotecas aquí.';
+	@override String get connectHint => 'Elige un servidor multimedia para empezar.';
 	@override String get serverAddressHint => 'Introduce la dirección de tu servidor o elige un servidor detectado en tu red.';
 	@override String get serverSignInHint => 'Usa el usuario y la contraseña de tu servidor para conectar tus bibliotecas.';
 	@override String get serverAddressTitle => 'Dirección del servidor';
@@ -765,7 +788,7 @@ class _Translations$onboarding$es extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Selecciona el usuario de Plex cuyas bibliotecas quieres usar. Después configurarás tu perfil de Luroka.';
 	@override String get chooseService => 'Elige tu servicio';
 	@override String get profileStep => '02 · Tu perfil';
-	@override String get profileTitle => 'Siéntete como en casa.';
+	@override String get profileTitle => 'Crea tu perfil';
 	@override String get profileHint => 'Elige un nombre y un avatar para tu perfil de Luroka. Tu cuenta conectada sigue siendo la misma.';
 	@override String get readyStep => '03 · Listo para ver';
 	@override String get readyTitle => 'Un poco más de ti.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$es extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Tu teléfono ha seleccionado HTTP. Las personas de esta red podrían leer el token de acceso del televisor y el tráfico multimedia. Usa solo una red de confianza. Se recomienda HTTPS.';
 	@override String get pairingUseHttp => 'Usar HTTP';
 	@override String get pairingTvTitle => 'Conecta Jellyfin o Emby con tu teléfono';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => 'Configura ${name} con tu móvil';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'En tu móvil, abre Ajustes de Luroka → ${section} → ${scan}. El código caduca en cinco minutos.';
+	@override String get pairingPhoneIntro => 'Configura un servidor multimedia o una integración sin escribir con el mando. Escanea el código del televisor y compara los números.';
+	@override String get pairingIntegrationHint => 'Estos ajustes están cifrados para tu televisor. Revísalos y termina la configuración allí.';
+	@override String get pairingFinishOnTv => 'Conexión enviada. Termina la configuración en el televisor.';
+	@override String get pairingUsernameOrEmail => 'Usuario o correo electrónico';
+	@override String get pairingSeerrOptional => 'Deja en blanco ambos campos de acceso para enviar solo la URL.';
+	@override String get pairingIntegrationInvalid => 'Revisa los campos e inténtalo de nuevo.';
+	@override String get pairingSeerrHttpWarning => 'Tu televisor enviará la contraseña de Seerr por una conexión sin cifrar. Continúa solo en una red de confianza.';
 	@override String get pairingScanInvitation => 'Escanea con tu teléfono. La invitación caduca en cinco minutos.';
 	@override String get pairingWaitForPhone => 'Esperando a que se conecte tu teléfono…';
 	@override String get pairingComparePhone => 'Compara este código con el de tu teléfono:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$es extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Destacado cinematográfico en el teléfono';
 	@override String get phoneSpotlightCinematic => 'Imagen horizontal con el título superpuesto';
 	@override String get phoneSpotlightClassic => 'Tarjeta de póster clásica';
-	@override String get title => 'Haz tuyo tu perfil';
+	@override String get title => 'Configuración del perfil';
 	@override String get description => 'Elija cómo se ve y se siente Luroka para este perfil en este dispositivo. Puedes cambiar todo más tarde en Configuración.';
-	@override String get appearanceStep => '1 de 2 · Apariencia';
-	@override String get homeStep => '2 de 2 · Tu pantalla de inicio';
+	@override String get appearanceStep => 'Apariencia';
+	@override String get homeStep => 'Tu pantalla de inicio';
 	@override String get preview => 'Vista previa';
 	@override String get previewTitle => 'Tu hogar';
 	@override String get previewPoster => 'Póster';
@@ -5393,8 +5416,8 @@ extension on TranslationsEs {
 			'family.yourPeople' => 'Tu gente',
 			'family.manageHint' => 'Gestiona personas, la seguridad infantil y la actividad de visionado en este dispositivo.',
 			'family.people' => 'Personas',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} persona', other: '${n} personas', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} niño', other: '${n} niños', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} persona', other: '${n} personas', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} niño', other: '${n} niños', ),
 			'family.you' => 'Tú',
 			'family.adult' => 'Adulto',
 			'family.child' => 'Niño',
@@ -5689,9 +5712,32 @@ extension on TranslationsEs {
 			'settingsRedesign.updateReady' => 'Descarga verificada. Lista para instalar.',
 			'settingsRedesign.releaseNotes' => 'Notas de la versión',
 			'settingsRedesign.invalidFeed' => 'Introduce una dirección HTTPS válida del feed de actualizaciones.',
+			'onboarding.privateQr' => 'Código QR privado de Luroka',
+			'onboarding.serverType' => 'Tipo de servidor',
+			'onboarding.signInAndSend' => 'Iniciar sesión y enviar',
+			'onboarding.connectionSent' => 'Conexión enviada. Termina la configuración en el televisor.',
+			'onboarding.usePhoneServer' => 'Usar un servidor de este móvil',
+			'onboarding.tvSession' => 'Introduce tu contraseña para crear una sesión independiente en el televisor.',
+			'onboarding.chooseLibraries' => 'Elegir bibliotecas',
+			'onboarding.deferAll' => 'Si eliges más tarde, se mostrarán las bibliotecas accesibles que no estén ocultas.',
+			'onboarding.deferSelection' => 'Si eliges más tarde, las bibliotecas nuevas no se añadirán automáticamente a tu selección guardada.',
+			'onboarding.scanHint' => 'Escanea un código QR con Luroka en tu móvil.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Busca servidores ${product} en tu red.',
+			'onboarding.manualHint' => 'Introduce una URL o dirección IP.',
+			'onboarding.displaySound' => 'Pantalla y sonido',
+			'onboarding.sideMenu' => 'Mostrar menú lateral',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Paso ${step} de ${total}',
+			'onboarding.restoreBackup' => 'Restaurar copia de seguridad',
+			'onboarding.method' => '¿Cómo quieres conectarte?',
+			'onboarding.nearby' => 'Buscar un servidor local',
+			'onboarding.noNearby' => 'No se encontraron servidores cercanos.',
+			'onboarding.removeServer' => 'Quitar servidor',
+			'onboarding.removeTitle' => '¿Quitar servidor?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => '¿Quitar ${server} del perfil ${profile}? También podrían eliminarse las descargas de este perfil desde ese servidor. Los demás perfiles conservarán el acceso.',
+			'onboarding.newServer' => 'Recién conectado',
 			'onboarding.connectStep' => '01 · Conectar',
 			'onboarding.connectTitle' => 'Bienvenido a Luroka',
-			'onboarding.connectHint' => 'Inicia sesión para traer tus bibliotecas aquí.',
+			'onboarding.connectHint' => 'Elige un servidor multimedia para empezar.',
 			'onboarding.serverAddressHint' => 'Introduce la dirección de tu servidor o elige un servidor detectado en tu red.',
 			'onboarding.serverSignInHint' => 'Usa el usuario y la contraseña de tu servidor para conectar tus bibliotecas.',
 			'onboarding.serverAddressTitle' => 'Dirección del servidor',
@@ -5700,7 +5746,7 @@ extension on TranslationsEs {
 			'onboarding.plexHomeHint' => 'Selecciona el usuario de Plex cuyas bibliotecas quieres usar. Después configurarás tu perfil de Luroka.',
 			'onboarding.chooseService' => 'Elige tu servicio',
 			'onboarding.profileStep' => '02 · Tu perfil',
-			'onboarding.profileTitle' => 'Siéntete como en casa.',
+			'onboarding.profileTitle' => 'Crea tu perfil',
 			'onboarding.profileHint' => 'Elige un nombre y un avatar para tu perfil de Luroka. Tu cuenta conectada sigue siendo la misma.',
 			'onboarding.readyStep' => '03 · Listo para ver',
 			'onboarding.readyTitle' => 'Un poco más de ti.',
@@ -5787,6 +5833,8 @@ extension on TranslationsEs {
 			'kids.newEpisodesOfMyShows' => 'Nuevos episodios de mis series',
 			'kids.parentList' => 'Lista de MDBList elegida por los padres',
 			'kids.parentListHint' => 'Elige una lista para el inicio infantil. Solo se mostrarán los títulos permitidos en este perfil.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'También se incluirán las nuevas bibliotecas de películas y series. Desactiva esta opción para elegir bibliotecas específicas.',
 			'kids.appearanceSection' => 'Apariencia',
 			'kids.disableParentPin' => 'Desactivar el PIN parental',
@@ -5810,8 +5858,6 @@ extension on TranslationsEs {
 			'kids.noTimeLimit' => 'Sin límite',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minutos',
 			'kids.bedtime' => 'Hora de dormir',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Se necesita el PIN parental para usar este perfil durante estas horas.',
 			'kids.bedtimeStart' => 'Comienza la hora de dormir',
 			'kids.bedtimeEnd' => 'La hora de dormir termina',
@@ -6041,15 +6087,15 @@ extension on TranslationsEs {
 			'auth.pairingHttpTvWarning' => 'Tu teléfono ha seleccionado HTTP. Las personas de esta red podrían leer el token de acceso del televisor y el tráfico multimedia. Usa solo una red de confianza. Se recomienda HTTPS.',
 			'auth.pairingUseHttp' => 'Usar HTTP',
 			'auth.pairingTvTitle' => 'Conecta Jellyfin o Emby con tu teléfono',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Configura ${name} con tu móvil',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'En tu móvil, abre Ajustes de Luroka → ${section} → ${scan}. El código caduca en cinco minutos.',
+			'auth.pairingPhoneIntro' => 'Configura un servidor multimedia o una integración sin escribir con el mando. Escanea el código del televisor y compara los números.',
+			'auth.pairingIntegrationHint' => 'Estos ajustes están cifrados para tu televisor. Revísalos y termina la configuración allí.',
+			'auth.pairingFinishOnTv' => 'Conexión enviada. Termina la configuración en el televisor.',
+			'auth.pairingUsernameOrEmail' => 'Usuario o correo electrónico',
+			'auth.pairingSeerrOptional' => 'Deja en blanco ambos campos de acceso para enviar solo la URL.',
+			'auth.pairingIntegrationInvalid' => 'Revisa los campos e inténtalo de nuevo.',
+			'auth.pairingSeerrHttpWarning' => 'Tu televisor enviará la contraseña de Seerr por una conexión sin cifrar. Continúa solo en una red de confianza.',
 			'auth.pairingScanInvitation' => 'Escanea con tu teléfono. La invitación caduca en cinco minutos.',
 			'auth.pairingWaitForPhone' => 'Esperando a que se conecte tu teléfono…',
 			'auth.pairingComparePhone' => 'Compara este código con el de tu teléfono:',
@@ -6301,6 +6347,8 @@ extension on TranslationsEs {
 			'settings.videoCodecsDescription' => 'El servidor transcodifica los códecs no marcados',
 			'settings.videoCodecsAlwaysAccepted' => 'Siempre aceptado',
 			'settings.musicQualityTitle' => 'Calidad de música',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Estilo de subtítulos',
 			'settings.subtitleStylingDescription' => 'Personalizar la apariencia de los subtítulos',
 			'settings.smallSkipDuration' => 'Salto pequeño',
@@ -6324,8 +6372,6 @@ extension on TranslationsEs {
 			'settings.showChapterMarkersOnTimeline' => 'Mostrar marcadores de capítulos en la barra de progreso',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Dividir la barra de progreso en los límites de capítulos',
 			'settings.specialsOrdering' => 'Especiales en orden de episodios',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Dónde se reproducen los especiales en el orden de visualización de una serie',
 			'settings.specialsOrderingServer' => 'Seguir orden del servidor',
 			'settings.specialsOrderingAirDate' => 'Intercalar por fecha de emisión',
@@ -6815,6 +6861,8 @@ extension on TranslationsEs {
 			'screenTime.hours' => ({required Object count}) => '${count} h',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} h ${minutes} min',
 			'activityStats.title' => 'Estadísticas de visionado',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Período',
 			'activityStats.last7Days' => '7 días',
 			'activityStats.last30Days' => '30 días',
@@ -6825,7 +6873,7 @@ extension on TranslationsEs {
 			'activityStats.heroDailyAverage' => 'Media diaria',
 			'activityStats.consistency' => 'Constancia',
 			'activityStats.currentStreak' => 'Racha actual',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} día', other: '${n} días', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} día', other: '${n} días', ),
 			'activityStats.longestStreak' => 'Racha más larga',
 			'activityStats.bestDay' => 'Mejor día',
 			'activityStats.bestWeek' => 'Mejor semana',
@@ -6838,8 +6886,6 @@ extension on TranslationsEs {
 			'activityStats.hoursTitle' => 'Por hora del día',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Por categoría',
 			'activityStats.kindMovie' => 'Películas',
 			'activityStats.kindTv' => 'TV',
@@ -7060,9 +7106,9 @@ extension on TranslationsEs {
 			'mediaMenu.deleteAnyway' => 'Eliminar de todos modos',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '¿Eliminar definitivamente ${title} de tu servidor?',
 			'mediaMenu.deleteMultipleWarning' => 'Esto incluye todos los episodios y sus archivos.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se eliminará ${n} episodio de este elemento junto con su archivo.', other: 'Esto elimina los ${n} episodios que contiene y sus archivos.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Este elemento se almacena en ${n} archivo, que se eliminará.', other: 'Este elemento se almacena en ${n} archivos, y todos se eliminarán.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} episodio más se almacena en el mismo archivo y también se eliminará:', other: '${n} episodios más se almacenan en el mismo archivo y también se eliminarán:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se eliminará ${n} episodio de este elemento junto con su archivo.', other: 'Esto elimina los ${n} episodios que contiene y sus archivos.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Este elemento se almacena en ${n} archivo, que se eliminará.', other: 'Este elemento se almacena en ${n} archivos, y todos se eliminarán.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} episodio más se almacena en el mismo archivo y también se eliminará:', other: '${n} episodios más se almacenan en el mismo archivo y también se eliminarán:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka no pudo comprobar qué archivos se eliminarán, por lo que podría borrar más de lo indicado arriba. Cancela y vuelve a intentarlo, o elimina de todos modos.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Tu servidor no proporcionó los detalles del archivo de este elemento, por lo que Luroka no puede comprobar qué archivos se eliminarán. Podría borrar más de lo indicado arriba.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Elemento multimedia eliminado con éxito',
@@ -7212,7 +7258,7 @@ extension on TranslationsEs {
 			'messages.markedAsWatchedOffline' => 'Marcado como visto (se sincronizará al estar en línea)',
 			'messages.markedAsUnwatchedOffline' => 'Marcado como no visto (se sincronizará al estar en línea)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Eliminado automáticamente: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se eliminó automáticamente ${n} descarga vista', other: 'Se eliminaron automáticamente ${n} descargas vistas', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Se eliminó automáticamente ${n} descarga vista', other: 'Se eliminaron automáticamente ${n} descargas vistas', ),
 			'messages.removedFromContinueWatching' => 'Eliminado de Seguir Viendo',
 			'messages.errorLoading' => ({required Object error}) => 'Error: ${error}',
 			'messages.searchPartialResults' => 'Algunos servidores de medios no se pudieron buscar. Se muestran los resultados disponibles.',
@@ -7329,6 +7375,8 @@ extension on TranslationsEs {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Añadir línea',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Eliminar línea',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context y gpu-api se ignoran en Linux: el vídeo integrado siempre se renderiza mediante vo=libmpv en el plano de vídeo, y gpu-next (que los shaders de cómputo como ArtCNN necesitan) no puede ejecutarse integrado.',
 			'dialog.confirmAction' => 'Confirmar acción',
@@ -7352,8 +7400,6 @@ extension on TranslationsEs {
 			'profiles.sectionTitle' => 'Perfiles',
 			'profiles.summarySingle' => 'Añade perfiles para mezclar usuarios gestionados e identidades locales',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} perfiles · activo: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} perfiles',
 			'profiles.removeConnectionTitle' => '¿Eliminar conexión?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Eliminar el acceso de ${displayName} a ${connectionLabel}. Los demás perfiles lo conservan.',
@@ -7505,7 +7551,7 @@ extension on TranslationsEs {
 			'discover.tvShow' => 'Serie de TV',
 			'discover.minutesLeft' => ({required Object minutes}) => 'quedan ${minutes} min',
 			'discover.moreLikeThis' => 'Más contenido similar',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} título', other: '${n} títulos', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} título', other: '${n} títulos', ),
 			'discover.person.born' => 'Nacimiento',
 			'discover.person.died' => 'Fallecimiento',
 			'discover.person.birthplace' => 'Lugar de nacimiento',
@@ -7768,7 +7814,7 @@ extension on TranslationsEs {
 			'explore.status.ended' => 'Finalizada',
 			'explore.status.canceled' => 'Cancelada',
 			'explore.status.upcoming' => 'Próximamente',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} episodio', other: '${n} episodios', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} episodio', other: '${n} episodios', ),
 			'explore.cast' => 'Reparto',
 			'explore.characters' => 'Personajes',
 			'explore.addToWatchlist' => 'Añadir a la lista de seguimiento',
@@ -7780,7 +7826,7 @@ extension on TranslationsEs {
 			'explore.notInLibrary' => 'No está en tu biblioteca',
 			'explore.inTheseLibraries' => 'En estas bibliotecas',
 			'explore.checkingLibrary' => 'Comprobando tu biblioteca...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'No se pudo comprobar ${n} servidor', other: 'No se pudo comprobar ${n} servidores', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'No se pudo comprobar ${n} servidor', other: 'No se pudo comprobar ${n} servidores', ),
 			'explore.emptyTitle' => 'Aquí no hay nada todavía',
 			'explore.emptyMessage' => ({required Object source}) => 'Las filas de ${source} aparecerán aquí cuando tengan contenido.',
 			'explore.searchHint' => ({required Object source}) => 'Buscar en ${source}',
@@ -7817,7 +7863,7 @@ extension on TranslationsEs {
 			'explore.stats.planning' => ({required Object n}) => '${n} tienen previsto verlo',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favoritos',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} lo abandonaron',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} comentario', other: '${n} comentarios', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} comentario', other: '${n} comentarios', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} votos',
 			'explore.stats.watching' => ({required Object n}) => '${n} lo están viendo',
 			'explore.stats.completed' => ({required Object n}) => '${n} lo completaron',
@@ -7843,6 +7889,8 @@ extension on TranslationsEs {
 			'explore.sourceMaterial.visualNovel' => 'Novela visual',
 			'explore.sourceMaterial.game' => 'Juego',
 			'explore.sourceMaterial.webComic' => 'Cómic web',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Música',
 			'explore.sourceMaterial.otherMedia' => 'Otro',
 			'explore.creditRole.actor' => 'Actor',
@@ -7866,8 +7914,6 @@ extension on TranslationsEs {
 			'explore.detail.alsoKnownAs' => 'También conocido como',
 			'explore.detail.studios' => 'Estudios',
 			'explore.detail.country' => 'País',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Idioma',
 			'explore.detail.released' => 'Estrenada',
 			'explore.detail.physicalRelease' => 'En disco',
@@ -7886,14 +7932,14 @@ extension on TranslationsEs {
 			'explore.detail.crew' => 'Equipo',
 			'explore.detail.ratings' => 'Valoraciones',
 			'explore.detail.schedule' => 'Programación',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Recomendada por ${n} usuario', other: 'Recomendada por ${n} usuarios', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Recomendada por ${n} usuario', other: 'Recomendada por ${n} usuarios', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Recomendada por ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Marcada como favorita por ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} sin estrenar',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Recomendada por el ${percent} de los espectadores',
 			'explore.detail.relatedTitles' => 'Títulos relacionados',
 			'explore.detail.background' => 'Antecedentes',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} resultado', other: '${n} resultados', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} resultado', other: '${n} resultados', ),
 			'liveTv.title' => 'TV en vivo',
 			'liveTv.guide' => 'Guía',
 			'liveTv.noChannels' => 'No hay canales disponibles',
@@ -8040,7 +8086,7 @@ extension on TranslationsEs {
 			'music.playNext' => 'Reproducir a continuación',
 			'music.addToQueue' => 'Añadir a la cola',
 			'music.discNumber' => ({required Object n}) => 'Disco ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} canción', other: '${n} canciones', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} canción', other: '${n} canciones', ),
 			'music.nowPlaying' => 'Reproduciendo ahora',
 			'music.playingFrom' => ({required Object title}) => 'Reproduciendo desde ${title}',
 			'music.queue' => 'Cola',
@@ -8136,7 +8182,7 @@ extension on TranslationsEs {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Participantes',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} participante', other: '${n} participantes', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} participante', other: '${n} participantes', ),
 			'watchTogether.hostBadge' => 'ANFITRIÓN',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Tú)',
 			'watchTogether.playerIdle' => 'Inactivo',
@@ -8357,6 +8403,8 @@ extension on TranslationsEs {
 			'shaders.shaderImportFailed' => 'Error al importar shader',
 			'shaders.deleteShader' => 'Eliminar shader',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '¿Eliminar "${name}"?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Control remoto',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Conectado a ${name}',
 			'companionRemote.unknownDevice' => 'Dispositivo desconocido',
@@ -8380,8 +8428,6 @@ extension on TranslationsEs {
 			'companionRemote.pairing.noDevicesHint' => 'Abre Luroka en tu equipo y usa la misma red WiFi',
 			'companionRemote.pairing.availableDevices' => 'Dispositivos disponibles',
 			'companionRemote.pairing.manualConnection' => 'Conexión manual',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'No se pudo iniciar la conexión segura. Inicia sesión en Plex primero.',
 			'companionRemote.pairing.validationHostRequired' => 'Introduce la dirección del host',
 			'companionRemote.pairing.validationHostFormat' => 'El formato debe ser IP:puerto (p. ej., 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsEs {
 			'profileSetupGuide.phoneSpotlight' => 'Destacado cinematográfico en el teléfono',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Imagen horizontal con el título superpuesto',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Tarjeta de póster clásica',
-			'profileSetupGuide.title' => 'Haz tuyo tu perfil',
+			'profileSetupGuide.title' => 'Configuración del perfil',
 			'profileSetupGuide.description' => 'Elija cómo se ve y se siente Luroka para este perfil en este dispositivo. Puedes cambiar todo más tarde en Configuración.',
-			'profileSetupGuide.appearanceStep' => '1 de 2 · Apariencia',
-			'profileSetupGuide.homeStep' => '2 de 2 · Tu pantalla de inicio',
+			'profileSetupGuide.appearanceStep' => 'Apariencia',
+			'profileSetupGuide.homeStep' => 'Tu pantalla de inicio',
 			'profileSetupGuide.preview' => 'Vista previa',
 			'profileSetupGuide.previewTitle' => 'Tu hogar',
 			'profileSetupGuide.previewPoster' => 'Póster',
@@ -8871,6 +8917,8 @@ extension on TranslationsEs {
 			'addServer.password' => 'Contraseña',
 			'addServer.signIn' => 'Iniciar sesión',
 			'addServer.change' => 'Cambiar',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Obligatorio',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'No se pudo conectar con el servidor: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Error al iniciar sesión: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsEs {
 			'addServer.authResponseIncomplete' => 'La respuesta de inicio de sesión del servidor estaba incompleta',
 			'addServer.quickConnectRejected' => 'Quick Connect fue rechazado por el servidor',
 			'addServer.quickConnectNotJson' => 'La respuesta de Quick Connect no era un JSON válido',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'La respuesta de Quick Connect no incluye el código o el secreto',
 			'addServer.quickConnectPollRejected' => 'El servidor rechazó el sondeo de Quick Connect',
 			'addServer.serverTimedOut' => 'El servidor no respondió a tiempo',

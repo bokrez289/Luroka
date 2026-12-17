@@ -35,7 +35,7 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsSv _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsSv $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsSv(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$sv extends Translations$onboarding$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Privat QR-kod för Luroka';
+	@override String get serverType => 'Servertyp';
+	@override String get signInAndSend => 'Logga in och skicka';
+	@override String get connectionSent => 'Anslutningen har skickats. Slutför inställningen på tv:n.';
+	@override String get usePhoneServer => 'Använd en server från den här telefonen';
+	@override String get tvSession => 'Ange ditt lösenord för att skapa en separat tv-session.';
+	@override String get chooseLibraries => 'Välj bibliotek';
+	@override String get deferAll => 'Om du väljer senare visas alla tillgängliga bibliotek som inte är dolda.';
+	@override String get deferSelection => 'Om du väljer senare läggs nya bibliotek inte till automatiskt i ditt sparade urval.';
+	@override String get scanHint => 'Skanna en QR-kod med Luroka på telefonen.';
+	@override String nearbyHint({required Object product}) => 'Sök efter ${product}-servrar i ditt nätverk.';
+	@override String get manualHint => 'Ange en URL eller IP-adress.';
+	@override String get displaySound => 'Bild och ljud';
+	@override String get sideMenu => 'Visa sidomeny';
+	@override String progress({required Object step, required Object total}) => 'Steg ${step} av ${total}';
+	@override String get restoreBackup => 'Återställ säkerhetskopia';
+	@override String get method => 'Hur vill du ansluta?';
+	@override String get nearby => 'Hitta en lokal server';
+	@override String get noNearby => 'Inga servrar hittades i närheten.';
+	@override String get removeServer => 'Ta bort server';
+	@override String get removeTitle => 'Ta bort servern?';
+	@override String removeMessage({required Object server, required Object profile}) => 'Ta bort ${server} från ${profile}? Profilens hämtningar från servern kan också tas bort. Andra profiler behåller sin åtkomst.';
+	@override String get newServer => 'Nyligen ansluten';
 	@override String get connectStep => '01 · Anslut';
 	@override String get connectTitle => 'Välkommen till Luroka';
-	@override String get connectHint => 'Logga in för att ta med dina bibliotek hit.';
+	@override String get connectHint => 'Välj en medieserver för att komma igång.';
 	@override String get serverAddressHint => 'Ange din serveradress eller välj en server som finns i ditt nätverk.';
 	@override String get serverSignInHint => 'Använd ditt serveranvändarnamn och lösenord för att ansluta dina bibliotek.';
 	@override String get serverAddressTitle => 'Serveradress';
@@ -765,7 +788,7 @@ class _Translations$onboarding$sv extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Välj den Plex-användare vars bibliotek du vill använda. Du kommer att konfigurera din Luroka-profil härnäst.';
 	@override String get chooseService => 'Välj din tjänst';
 	@override String get profileStep => '02 · Din profil';
-	@override String get profileTitle => 'Känn dig som hemma.';
+	@override String get profileTitle => 'Skapa din profil';
 	@override String get profileHint => 'Välj ett namn och en avatar för din Luroka-profil. Ditt anslutna konto förblir detsamma.';
 	@override String get readyStep => '03 · Redo att titta på';
 	@override String get readyTitle => 'Lite mer du.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$sv extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefonen valde HTTP. Andra i nätverket kan eventuellt läsa TV:ns åtkomsttoken och medietrafik. Använd bara ett nätverk du litar på. HTTPS rekommenderas.';
 	@override String get pairingUseHttp => 'Använd HTTP';
 	@override String get pairingTvTitle => 'Anslut Jellyfin eller Emby med telefonen';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => 'Konfigurera ${name} med telefonen';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'Öppna Lurokas inställningar på telefonen → ${section} → ${scan}. Koden går ut om fem minuter.';
+	@override String get pairingPhoneIntro => 'Konfigurera en medieserver eller integration utan att skriva med fjärrkontrollen. Skanna koden på tv:n och jämför siffrorna.';
+	@override String get pairingIntegrationHint => 'Inställningarna är krypterade för din tv. Granska dem och slutför inställningen där.';
+	@override String get pairingFinishOnTv => 'Anslutningen har skickats. Slutför inställningen på tv:n.';
+	@override String get pairingUsernameOrEmail => 'Användarnamn eller e-post';
+	@override String get pairingSeerrOptional => 'Lämna båda inloggningsfälten tomma om du bara vill skicka webbadressen.';
+	@override String get pairingIntegrationInvalid => 'Kontrollera fälten och försök igen.';
+	@override String get pairingSeerrHttpWarning => 'Din tv skickar ditt Seerr-lösenord via en okrypterad anslutning. Fortsätt bara på ett nätverk som du litar på.';
 	@override String get pairingScanInvitation => 'Skanna med telefonen. Inbjudan går ut om fem minuter.';
 	@override String get pairingWaitForPhone => 'Väntar på att telefonen ska ansluta…';
 	@override String get pairingComparePhone => 'Jämför den här koden med den på telefonen:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$sv extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Filmisk spotlight på telefon';
 	@override String get phoneSpotlightCinematic => 'Liggande bild med titeln ovanpå';
 	@override String get phoneSpotlightClassic => 'Klassiskt affischkort';
-	@override String get title => 'Gör din profil till din';
+	@override String get title => 'Profilinställningar';
 	@override String get description => 'Välj hur Luroka ser ut och känns för den här profilen på den här enheten. Du kan ändra allt senare i Inställningar.';
-	@override String get appearanceStep => '1 av 2 · Utseende';
-	@override String get homeStep => '2 av 2 · Din startskärm';
+	@override String get appearanceStep => 'Utseende';
+	@override String get homeStep => 'Din startskärm';
 	@override String get preview => 'Förhandsgranska';
 	@override String get previewTitle => 'Ditt hem';
 	@override String get previewPoster => 'Affisch';
@@ -5393,8 +5416,8 @@ extension on TranslationsSv {
 			'family.yourPeople' => 'Ditt folk',
 			'family.manageHint' => 'Hantera människor, barns säkerhet och visningsaktivitet på den här enheten.',
 			'family.people' => 'Människor',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} person', other: '${n} människor', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} barn', other: '${n} barn', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} person', other: '${n} människor', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} barn', other: '${n} barn', ),
 			'family.you' => 'Du',
 			'family.adult' => 'Vuxen',
 			'family.child' => 'Barn',
@@ -5689,9 +5712,32 @@ extension on TranslationsSv {
 			'settingsRedesign.updateReady' => 'Nedladdning verifierad. Klar att installera.',
 			'settingsRedesign.releaseNotes' => 'Versionsinformation',
 			'settingsRedesign.invalidFeed' => 'Ange en giltig HTTPS-uppdateringsadress.',
+			'onboarding.privateQr' => 'Privat QR-kod för Luroka',
+			'onboarding.serverType' => 'Servertyp',
+			'onboarding.signInAndSend' => 'Logga in och skicka',
+			'onboarding.connectionSent' => 'Anslutningen har skickats. Slutför inställningen på tv:n.',
+			'onboarding.usePhoneServer' => 'Använd en server från den här telefonen',
+			'onboarding.tvSession' => 'Ange ditt lösenord för att skapa en separat tv-session.',
+			'onboarding.chooseLibraries' => 'Välj bibliotek',
+			'onboarding.deferAll' => 'Om du väljer senare visas alla tillgängliga bibliotek som inte är dolda.',
+			'onboarding.deferSelection' => 'Om du väljer senare läggs nya bibliotek inte till automatiskt i ditt sparade urval.',
+			'onboarding.scanHint' => 'Skanna en QR-kod med Luroka på telefonen.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Sök efter ${product}-servrar i ditt nätverk.',
+			'onboarding.manualHint' => 'Ange en URL eller IP-adress.',
+			'onboarding.displaySound' => 'Bild och ljud',
+			'onboarding.sideMenu' => 'Visa sidomeny',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Steg ${step} av ${total}',
+			'onboarding.restoreBackup' => 'Återställ säkerhetskopia',
+			'onboarding.method' => 'Hur vill du ansluta?',
+			'onboarding.nearby' => 'Hitta en lokal server',
+			'onboarding.noNearby' => 'Inga servrar hittades i närheten.',
+			'onboarding.removeServer' => 'Ta bort server',
+			'onboarding.removeTitle' => 'Ta bort servern?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => 'Ta bort ${server} från ${profile}? Profilens hämtningar från servern kan också tas bort. Andra profiler behåller sin åtkomst.',
+			'onboarding.newServer' => 'Nyligen ansluten',
 			'onboarding.connectStep' => '01 · Anslut',
 			'onboarding.connectTitle' => 'Välkommen till Luroka',
-			'onboarding.connectHint' => 'Logga in för att ta med dina bibliotek hit.',
+			'onboarding.connectHint' => 'Välj en medieserver för att komma igång.',
 			'onboarding.serverAddressHint' => 'Ange din serveradress eller välj en server som finns i ditt nätverk.',
 			'onboarding.serverSignInHint' => 'Använd ditt serveranvändarnamn och lösenord för att ansluta dina bibliotek.',
 			'onboarding.serverAddressTitle' => 'Serveradress',
@@ -5700,7 +5746,7 @@ extension on TranslationsSv {
 			'onboarding.plexHomeHint' => 'Välj den Plex-användare vars bibliotek du vill använda. Du kommer att konfigurera din Luroka-profil härnäst.',
 			'onboarding.chooseService' => 'Välj din tjänst',
 			'onboarding.profileStep' => '02 · Din profil',
-			'onboarding.profileTitle' => 'Känn dig som hemma.',
+			'onboarding.profileTitle' => 'Skapa din profil',
 			'onboarding.profileHint' => 'Välj ett namn och en avatar för din Luroka-profil. Ditt anslutna konto förblir detsamma.',
 			'onboarding.readyStep' => '03 · Redo att titta på',
 			'onboarding.readyTitle' => 'Lite mer du.',
@@ -5787,6 +5833,8 @@ extension on TranslationsSv {
 			'kids.newEpisodesOfMyShows' => 'Nya avsnitt av mina serier',
 			'kids.parentList' => 'MDBList vald av en förälder',
 			'kids.parentListHint' => 'Välj en lista för barnens startsida. Bara titlar som tillåts för den här profilen visas.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Nya film- och seriebibliotek inkluderas också. Stäng av detta för att välja specifika bibliotek.',
 			'kids.appearanceSection' => 'Utseende',
 			'kids.disableParentPin' => 'Stäng av föräldra-PIN',
@@ -5810,8 +5858,6 @@ extension on TranslationsSv {
 			'kids.noTimeLimit' => 'Ingen gräns',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minuter',
 			'kids.bedtime' => 'Sovdags',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'En förälders PIN-kod krävs för att använda profilen under den här tiden.',
 			'kids.bedtimeStart' => 'Läggdags börjar',
 			'kids.bedtimeEnd' => 'Sängtiden slutar',
@@ -6041,15 +6087,15 @@ extension on TranslationsSv {
 			'auth.pairingHttpTvWarning' => 'Telefonen valde HTTP. Andra i nätverket kan eventuellt läsa TV:ns åtkomsttoken och medietrafik. Använd bara ett nätverk du litar på. HTTPS rekommenderas.',
 			'auth.pairingUseHttp' => 'Använd HTTP',
 			'auth.pairingTvTitle' => 'Anslut Jellyfin eller Emby med telefonen',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Konfigurera ${name} med telefonen',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'Öppna Lurokas inställningar på telefonen → ${section} → ${scan}. Koden går ut om fem minuter.',
+			'auth.pairingPhoneIntro' => 'Konfigurera en medieserver eller integration utan att skriva med fjärrkontrollen. Skanna koden på tv:n och jämför siffrorna.',
+			'auth.pairingIntegrationHint' => 'Inställningarna är krypterade för din tv. Granska dem och slutför inställningen där.',
+			'auth.pairingFinishOnTv' => 'Anslutningen har skickats. Slutför inställningen på tv:n.',
+			'auth.pairingUsernameOrEmail' => 'Användarnamn eller e-post',
+			'auth.pairingSeerrOptional' => 'Lämna båda inloggningsfälten tomma om du bara vill skicka webbadressen.',
+			'auth.pairingIntegrationInvalid' => 'Kontrollera fälten och försök igen.',
+			'auth.pairingSeerrHttpWarning' => 'Din tv skickar ditt Seerr-lösenord via en okrypterad anslutning. Fortsätt bara på ett nätverk som du litar på.',
 			'auth.pairingScanInvitation' => 'Skanna med telefonen. Inbjudan går ut om fem minuter.',
 			'auth.pairingWaitForPhone' => 'Väntar på att telefonen ska ansluta…',
 			'auth.pairingComparePhone' => 'Jämför den här koden med den på telefonen:',
@@ -6301,6 +6347,8 @@ extension on TranslationsSv {
 			'settings.videoCodecsDescription' => 'Kodekar utan bock transkodas av servern',
 			'settings.videoCodecsAlwaysAccepted' => 'Accepteras alltid',
 			'settings.musicQualityTitle' => 'Musikkvalitet',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Utseende för undertexter',
 			'settings.subtitleStylingDescription' => 'Anpassa undertexternas utseende',
 			'settings.smallSkipDuration' => 'Litet hoppsteg',
@@ -6324,8 +6372,6 @@ extension on TranslationsSv {
 			'settings.showChapterMarkersOnTimeline' => 'Visa kapitelmarkörer på tidslinjen',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Dela upp tidslinjen vid kapitelgränser',
 			'settings.specialsOrdering' => 'Specialavsnitt i episodordning',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Var specialavsnitt spelas upp i seriens visningsordning',
 			'settings.specialsOrderingServer' => 'Följ serverordningen',
 			'settings.specialsOrderingAirDate' => 'Infoga efter sändningsdatum',
@@ -6815,6 +6861,8 @@ extension on TranslationsSv {
 			'screenTime.hours' => ({required Object count}) => '${count} hr',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} tim ${minutes} min',
 			'activityStats.title' => 'Visa statistik',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Period',
 			'activityStats.last7Days' => '7 dagar',
 			'activityStats.last30Days' => '30 dagar',
@@ -6825,7 +6873,7 @@ extension on TranslationsSv {
 			'activityStats.heroDailyAverage' => 'Dagligt genomsnitt',
 			'activityStats.consistency' => 'Konsekvens',
 			'activityStats.currentStreak' => 'Nuvarande rad',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} dag', other: '${n} dagar', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} dag', other: '${n} dagar', ),
 			'activityStats.longestStreak' => 'Längsta rad',
 			'activityStats.bestDay' => 'Bästa dagen',
 			'activityStats.bestWeek' => 'Bästa veckan',
@@ -6838,8 +6886,6 @@ extension on TranslationsSv {
 			'activityStats.hoursTitle' => 'Efter tid på dygnet',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Efter kategori',
 			'activityStats.kindMovie' => 'Filmer',
 			'activityStats.kindTv' => 'TV',
@@ -7060,9 +7106,9 @@ extension on TranslationsSv {
 			'mediaMenu.deleteAnyway' => 'Ta bort ändå',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Ta bort ${title} permanent från servern?',
 			'mediaMenu.deleteMultipleWarning' => 'Detta omfattar alla avsnitt och deras filer.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Detta tar bort ${n} avsnitt i den, och dess fil.', other: 'Detta tar bort alla ${n} avsnitt i den, och deras filer.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Detta objekt lagras som ${n} fil, som kommer att tas bort.', other: 'Detta objekt lagras i ${n} filer, och alla kommer att tas bort.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} annat avsnitt lagras i samma fil och kommer också att tas bort:', other: '${n} andra avsnitt lagras i samma fil och kommer också att tas bort:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Detta tar bort ${n} avsnitt i den, och dess fil.', other: 'Detta tar bort alla ${n} avsnitt i den, och deras filer.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Detta objekt lagras som ${n} fil, som kommer att tas bort.', other: 'Detta objekt lagras i ${n} filer, och alla kommer att tas bort.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} annat avsnitt lagras i samma fil och kommer också att tas bort:', other: '${n} andra avsnitt lagras i samma fil och kommer också att tas bort:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka kunde inte kontrollera vilka filer detta tar bort, så det kan ta bort mer än objektet ovan. Avbryt och försök igen, eller ta bort ändå.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Din server tillhandahöll inte filinformation för detta objekt, så Luroka kan inte kontrollera vilka filer detta tar bort. Det kan ta bort mer än objektet ovan.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Medieobjektet har tagits bort',
@@ -7212,7 +7258,7 @@ extension on TranslationsSv {
 			'messages.markedAsWatchedOffline' => 'Markerad som sedd (synkroniseras när online)',
 			'messages.markedAsUnwatchedOffline' => 'Markerad som osedd (synkroniseras när online)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatiskt borttagen: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Tog automatiskt bort ${n} sedd nedladdning', other: 'Tog automatiskt bort ${n} sedda nedladdningar', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Tog automatiskt bort ${n} sedd nedladdning', other: 'Tog automatiskt bort ${n} sedda nedladdningar', ),
 			'messages.removedFromContinueWatching' => 'Borttagen från Fortsätt titta',
 			'messages.errorLoading' => ({required Object error}) => 'Fel: ${error}',
 			'messages.searchPartialResults' => 'Vissa mediaservrar kunde inte sökas. Visar tillgängliga resultat.',
@@ -7329,6 +7375,8 @@ extension on TranslationsSv {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Lägg till rad',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Ta bort rad',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context och gpu-api ignoreras på Linux: inbäddad video renderas alltid via vo=libmpv på videoplanet, och gpu-next (som compute-shaders som ArtCNN behöver) kan inte köras inbäddat.',
 			'dialog.confirmAction' => 'Bekräfta åtgärd',
@@ -7352,8 +7400,6 @@ extension on TranslationsSv {
 			'profiles.sectionTitle' => 'Profiler',
 			'profiles.summarySingle' => 'Lägg till profiler för att kombinera hanterade användare och lokala identiteter',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profiler · aktiv: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profiler',
 			'profiles.removeConnectionTitle' => 'Ta bort anslutningen?',
 			'profiles.removeConnectionMessage' => ({required Object connectionLabel, required Object displayName}) => 'Ta bort åtkomsten till ${connectionLabel} för ${displayName}. Andra profiler behåller den.',
@@ -7505,7 +7551,7 @@ extension on TranslationsSv {
 			'discover.tvShow' => 'TV-serie',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} min kvar',
 			'discover.moreLikeThis' => 'Mer liknande innehåll',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} titel', other: '${n} titlar', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} titel', other: '${n} titlar', ),
 			'discover.person.born' => 'Född',
 			'discover.person.died' => 'dog',
 			'discover.person.birthplace' => 'Födelseplats',
@@ -7768,7 +7814,7 @@ extension on TranslationsSv {
 			'explore.status.ended' => 'Avslutad',
 			'explore.status.canceled' => 'Nedlagd',
 			'explore.status.upcoming' => 'Kommande',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} avsnitt', other: '${n} avsnitt', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} avsnitt', other: '${n} avsnitt', ),
 			'explore.cast' => 'Rollbesättning',
 			'explore.characters' => 'Karaktärer',
 			'explore.addToWatchlist' => 'Lägg till i bevakningslista',
@@ -7780,7 +7826,7 @@ extension on TranslationsSv {
 			'explore.notInLibrary' => 'Finns inte i ditt bibliotek',
 			'explore.inTheseLibraries' => 'I dessa bibliotek',
 			'explore.checkingLibrary' => 'Kontrollerar ditt bibliotek...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Kunde inte kontrollera ${n} server', other: 'Kunde inte kontrollera ${n} servrar', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Kunde inte kontrollera ${n} server', other: 'Kunde inte kontrollera ${n} servrar', ),
 			'explore.emptyTitle' => 'Inget här ännu',
 			'explore.emptyMessage' => ({required Object source}) => 'Rader från ${source} visas här när de har innehåll.',
 			'explore.searchHint' => ({required Object source}) => 'Sök i ${source}',
@@ -7817,7 +7863,7 @@ extension on TranslationsSv {
 			'explore.stats.planning' => ({required Object n}) => '${n} planerar att titta',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favoriter',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} hoppade av',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} kommentar', other: '${n} kommentarer', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} kommentar', other: '${n} kommentarer', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} röster',
 			'explore.stats.watching' => ({required Object n}) => '${n} tittar på den',
 			'explore.stats.completed' => ({required Object n}) => '${n} avslutade',
@@ -7843,6 +7889,8 @@ extension on TranslationsSv {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Spel',
 			'explore.sourceMaterial.webComic' => 'Webbserie',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musik',
 			'explore.sourceMaterial.otherMedia' => 'Annat',
 			'explore.creditRole.actor' => 'Skådespelare',
@@ -7866,8 +7914,6 @@ extension on TranslationsSv {
 			'explore.detail.alsoKnownAs' => 'Även känd som',
 			'explore.detail.studios' => 'Studior',
 			'explore.detail.country' => 'Land',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Språk',
 			'explore.detail.released' => 'Släppt',
 			'explore.detail.physicalRelease' => 'På skiva',
@@ -7886,14 +7932,14 @@ extension on TranslationsSv {
 			'explore.detail.crew' => 'Besättning',
 			'explore.detail.ratings' => 'Betyg',
 			'explore.detail.schedule' => 'Schema',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Rekommenderad av ${n} användare', other: 'Rekommenderad av ${n} användare', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: 'Rekommenderad av ${n} användare', other: 'Rekommenderad av ${n} användare', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Rekommenderad av ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favoritmarkerad av ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} inte sända ännu',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Rekommenderad av ${percent} av tittarna',
 			'explore.detail.relatedTitles' => 'Relaterade titlar',
 			'explore.detail.background' => 'Bakgrund',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} resultat', other: '${n} resultat', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} resultat', other: '${n} resultat', ),
 			'liveTv.title' => 'Live-TV',
 			'liveTv.guide' => 'Programguide',
 			'liveTv.noChannels' => 'Inga kanaler tillgängliga',
@@ -8040,7 +8086,7 @@ extension on TranslationsSv {
 			'music.playNext' => 'Spela härnäst',
 			'music.addToQueue' => 'Lägg till i kö',
 			'music.discNumber' => ({required Object n}) => 'Skiva ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} låt', other: '${n} låtar', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n} låt', other: '${n} låtar', ),
 			'music.nowPlaying' => 'Spelas nu',
 			'music.playingFrom' => ({required Object title}) => 'Spelar från ${title}',
 			'music.queue' => 'Kö',
@@ -8136,7 +8182,7 @@ extension on TranslationsSv {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Deltagare',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n}-deltagare', other: '${n} deltagare', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('sv'))(n, one: '${n}-deltagare', other: '${n} deltagare', ),
 			'watchTogether.hostBadge' => 'VÄRD',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Du)',
 			'watchTogether.playerIdle' => 'Inaktiv',
@@ -8357,6 +8403,8 @@ extension on TranslationsSv {
 			'shaders.shaderImportFailed' => 'Det gick inte att importera shadern',
 			'shaders.deleteShader' => 'Ta bort shader',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Ta bort "${name}"?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Fjärrkontroll',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Ansluten till ${name}',
 			'companionRemote.unknownDevice' => 'Okänd enhet',
@@ -8380,8 +8428,6 @@ extension on TranslationsSv {
 			'companionRemote.pairing.noDevicesHint' => 'Öppna Luroka på datorn och använd samma wifi',
 			'companionRemote.pairing.availableDevices' => 'Tillgängliga enheter',
 			'companionRemote.pairing.manualConnection' => 'Manuell anslutning',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Kunde inte starta säker anslutning. Logga in på Plex först.',
 			'companionRemote.pairing.validationHostRequired' => 'Ange värdadress',
 			'companionRemote.pairing.validationHostFormat' => 'Formatet måste vara IP:port (t.ex. 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsSv {
 			'profileSetupGuide.phoneSpotlight' => 'Filmisk spotlight på telefon',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Liggande bild med titeln ovanpå',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klassiskt affischkort',
-			'profileSetupGuide.title' => 'Gör din profil till din',
+			'profileSetupGuide.title' => 'Profilinställningar',
 			'profileSetupGuide.description' => 'Välj hur Luroka ser ut och känns för den här profilen på den här enheten. Du kan ändra allt senare i Inställningar.',
-			'profileSetupGuide.appearanceStep' => '1 av 2 · Utseende',
-			'profileSetupGuide.homeStep' => '2 av 2 · Din startskärm',
+			'profileSetupGuide.appearanceStep' => 'Utseende',
+			'profileSetupGuide.homeStep' => 'Din startskärm',
 			'profileSetupGuide.preview' => 'Förhandsgranska',
 			'profileSetupGuide.previewTitle' => 'Ditt hem',
 			'profileSetupGuide.previewPoster' => 'Affisch',
@@ -8871,6 +8917,8 @@ extension on TranslationsSv {
 			'addServer.password' => 'Lösenord',
 			'addServer.signIn' => 'Logga in',
 			'addServer.change' => 'Ändra',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Krävs',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Kunde inte nå servern: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Det gick inte att logga in: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsSv {
 			'addServer.authResponseIncomplete' => 'Inloggningssvaret från servern var ofullständigt',
 			'addServer.quickConnectRejected' => 'Quick Connect avvisades av servern',
 			'addServer.quickConnectNotJson' => 'Quick Connect-svaret var inte ett giltigt JSON-svar',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect-svaret saknar en kod eller hemlig nyckel',
 			'addServer.quickConnectPollRejected' => 'Servern avvisade avsökningen för Quick Connect',
 			'addServer.serverTimedOut' => 'Servern svarade inte i tid',

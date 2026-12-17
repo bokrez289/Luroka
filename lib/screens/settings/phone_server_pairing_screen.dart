@@ -16,6 +16,7 @@ import '../../services/pairing_phone_auth.dart';
 import '../../services/secure_server_pairing_client.dart';
 import '../../services/cloud_backup_recovery.dart';
 import '../../services/seerr/seerr_auth_service.dart';
+import '../../widgets/connection_setup_scaffold.dart';
 import '../secure_transfer_qr_scanner.dart';
 
 /// Experimental phone half of server pairing. The invitation can be pasted
@@ -148,11 +149,12 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
       }
       _invite.clear();
       setState(() {
+        _backend = invitation.serverDialect.id;
         _recoveryTransfer = invitation.recovery;
         _attempt = attempt;
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'Invitation invalid, expired, or unavailable. Try a new code.');
+      if (mounted) setState(() => _error = t.auth.pairingExpired);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -167,7 +169,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
     ];
     if (clients.isEmpty) return const [];
     return [
-      const Text('Use a server from this phone'),
+      Text(t.onboarding.usePhoneServer),
       for (final client in clients)
         ListTile(
           leading: const Icon(Icons.dns_outlined),
@@ -182,7 +184,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
                   _backend = client.connection.dialect.name;
                 }),
         ),
-      const Text('Enter your password to create a separate TV session.'),
+      Text(t.onboarding.tvSession),
       const SizedBox(height: 12),
     ];
   }
@@ -200,7 +202,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
     final input = _server.text.trim();
     final server = Uri.tryParse(input.contains('://') ? input : '$_scheme://$input');
     if (server == null || !const {'http', 'https'}.contains(server.scheme) || server.host.isEmpty) {
-      setState(() => _error = 'Enter a valid HTTP or HTTPS server address.');
+      setState(() => _error = t.addServer.enterMediaBrowserUrlError(product: _backend == 'emby' ? 'Emby' : 'Jellyfin'));
       return;
     }
     if (server.scheme == 'http') {
@@ -243,9 +245,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
       if (mounted) {
         setState(() {
           _terminal = sending;
-          _error = sending
-              ? 'Pairing could not be completed. Cancel and start a new pairing.'
-              : 'Could not sign in. Check the server and try again.';
+          _error = sending ? t.auth.pairingExpired : t.auth.pairingIntegrationInvalid;
         });
       }
     } finally {
@@ -266,12 +266,12 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
       _recovery.clear();
       if (_requireAuthorization()) _completeTransfer();
     } on FormatException {
-      if (mounted) setState(() => _error = 'Enter a valid recovery code.');
+      if (mounted) setState(() => _error = t.auth.cloudCodeInvalid);
     } catch (_) {
       if (mounted) {
         setState(() {
           _terminal = true;
-          _error = 'Transfer failed. Start again on your TV.';
+          _error = t.auth.pairingExpired;
         });
       }
     } finally {
@@ -343,13 +343,13 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
       );
       if (!mounted) return;
       if (servers.isEmpty) {
-        setState(() => _error = 'No servers found. Enter the server address manually.');
+        setState(() => _error = '${t.onboarding.noNearby} ${t.onboarding.manualHint}');
         return;
       }
       final selected = await showDialog<String>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: const Text('Choose a server'),
+          title: Text(t.addServer.localMediaBrowserServers(product: dialect.productName)),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -376,7 +376,7 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not discover servers. Enter the address manually.');
+      if (mounted) setState(() => _error = '${t.onboarding.noNearby} ${t.onboarding.manualHint}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -417,221 +417,183 @@ class _PhoneServerPairingScreenState extends State<PhoneServerPairingScreen> {
   Widget build(BuildContext context) {
     final attempt = _attempt;
     final integration = attempt?.integration;
-    return Scaffold(
-      appBar: AppBar(title: Text(_recoveryTransfer ? t.auth.restoreCloudBackup : t.auth.connectTv)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    margin: const EdgeInsets.only(bottom: 24),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          _recoveryTransfer ? Icons.settings_backup_restore_rounded : Icons.connected_tv_rounded,
-                          size: 40,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _recoveryTransfer
-                              ? t.auth.restoreCloudBackup
-                              : integration == null
-                              ? 'A little help for your big screen'
-                              : t.auth.pairingIntegrationTitle(name: integration.displayName),
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _recoveryTransfer
-                              ? t.auth.pairingRecoveryInstructions
-                              : integration == null
-                              ? t.auth.pairingPhoneIntro
-                              : t.auth.pairingIntegrationHint,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_busy) const LinearProgressIndicator(),
-                  if (_sent)
-                    Text(
-                      _recoveryTransfer
-                          ? t.auth.recoverySent
-                          : integration == null
-                          ? 'Connection sent. Finish setup on your TV.'
-                          : t.auth.pairingFinishOnTv,
-                    )
-                  else if (attempt == null) ...[
-                    Text(t.auth.pairingScanOrPaste),
-                    OutlinedButton.icon(
-                      onPressed: _busy ? null : _scan,
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: Text(t.auth.pairingScanTv),
-                    ),
-                    TextField(
-                      controller: _invite,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(labelText: t.auth.pairingTvInvitation),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(onPressed: _busy ? null : _join, child: Text(t.common.connect)),
-                  ] else if (!_confirmed) ...[
-                    Text(t.auth.pairingCheckTvCode(code: attempt.checkCode)),
-                    const SizedBox(height: 16),
-                    FilledButton(onPressed: _busy ? null : _confirm, child: Text(t.auth.pairingCodesMatch)),
-                  ] else if (_recoveryTransfer) ...[
-                    Text(t.auth.pairingRecoveryInstructions),
-                    TextField(
-                      controller: _recovery,
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(labelText: t.auth.recoveryCodeLabel),
-                    ),
-                    TextButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              final code = await scanSecureTransferQr(context, SecureTransferQrKind.recovery);
-                              if (mounted && code != null) _recovery.text = code;
-                            },
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: Text(t.auth.recoveryCodeScan),
-                    ),
-                    FilledButton(
-                      onPressed: _busy || _terminal ? null : _sendRecovery,
-                      child: Text(t.auth.pairingSendTv),
-                    ),
-                  ] else if (integration != null) ...[
-                    if (integration == IntegrationPairingKind.seerr) ...[
-                      TextField(
-                        controller: _server,
-                        keyboardType: TextInputType.url,
-                        enabled: !_busy && !_terminal,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        decoration: InputDecoration(
-                          labelText: t.seerr.serverUrl,
-                          hintText: 'https://seerr.example.com',
-                        ),
-                      ),
-                      TextField(
-                        controller: _username,
-                        enabled: !_busy && !_terminal,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        decoration: InputDecoration(labelText: t.auth.pairingUsernameOrEmail),
-                      ),
-                    ],
-                    TextField(
-                      controller: _password,
-                      enabled: !_busy && !_terminal,
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: integration == IntegrationPairingKind.tmdb
-                            ? t.lurokaDiscovery.apiKey
-                            : t.addServer.password,
-                      ),
-                    ),
-                    if (integration == IntegrationPairingKind.seerr)
-                      Text(t.auth.pairingSeerrOptional, style: Theme.of(context).textTheme.bodySmall),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: _busy || _terminal ? null : () => unawaited(_sendIntegration(attempt, integration)),
-                      child: Text(t.auth.pairingSendTv),
-                    ),
-                  ] else ...[
-                    ..._savedServerChoices(),
-                    Text(t.auth.pairingServerLoginHint),
-                    const SizedBox(height: 12),
-                    const Text('Server type'),
-                    const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'emby', label: Text('Emby')),
-                        ButtonSegment(value: 'jellyfin', label: Text('Jellyfin')),
-                      ],
-                      selected: {_backend},
-                      onSelectionChanged: _busy ? null : (values) => setState(() => _backend = values.single),
-                    ),
-                    TextButton.icon(
-                      onPressed: _busy ? null : _findServers,
-                      icon: const Icon(Icons.travel_explore),
-                      label: const Text('Find servers on this network'),
-                    ),
-                    const SizedBox(height: 16),
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'https', label: Text('HTTPS'), icon: Icon(Icons.lock_outline)),
-                        ButtonSegment(value: 'http', label: Text('HTTP'), icon: Icon(Icons.lock_open)),
-                      ],
-                      selected: {_scheme},
-                      onSelectionChanged: _busy
-                          ? null
-                          : (values) => setState(() {
-                              _scheme = values.single;
-                              final uri = Uri.tryParse(_server.text.trim());
-                              if (uri != null && uri.hasScheme) _server.text = uri.replace(scheme: _scheme).toString();
-                            }),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _server,
-                      onChanged: (value) {
-                        final scheme = Uri.tryParse(value.trim())?.scheme;
-                        if (scheme == 'http' || scheme == 'https') setState(() => _scheme = scheme!);
-                      },
-                      keyboardType: TextInputType.url,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                        labelText: t.seerr.serverUrl,
-                        hintText: 'media.example.com',
-                        border: const OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: _username,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(labelText: t.addServer.username),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: _password,
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(labelText: t.addServer.password),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: _busy || _terminal ? null : _authenticateAndSend,
-                      child: const Text('Sign in and send'),
-                    ),
-                  ],
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ],
-                ],
+    return ConnectionSetupScaffold(
+      title: _recoveryTransfer
+          ? t.auth.restoreCloudBackup
+          : integration == null
+          ? t.auth.connectTv
+          : t.auth.pairingIntegrationTitle(name: integration.displayName),
+      description: _recoveryTransfer
+          ? t.auth.pairingRecoveryInstructions
+          : integration == null
+          ? t.auth.pairingPhoneIntro
+          : t.auth.pairingIntegrationHint,
+      emblem: Icon(_recoveryTransfer ? Icons.settings_backup_restore_rounded : Icons.connected_tv_rounded, size: 32),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_busy) const LinearProgressIndicator(),
+            if (_sent)
+              Text(
+                _recoveryTransfer
+                    ? t.auth.recoverySent
+                    : integration == null
+                    ? t.onboarding.connectionSent
+                    : t.auth.pairingFinishOnTv,
+              )
+            else if (attempt == null) ...[
+              Text(t.auth.pairingScanOrPaste),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _scan,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(t.auth.pairingScanTv),
               ),
-            ),
-          ),
+              TextField(
+                controller: _invite,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(labelText: t.auth.pairingTvInvitation),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _busy ? null : _join, child: Text(t.common.connect)),
+            ] else if (!_confirmed) ...[
+              Text(t.auth.pairingCheckTvCode(code: attempt.checkCode)),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _busy ? null : _confirm, child: Text(t.auth.pairingCodesMatch)),
+            ] else if (_recoveryTransfer) ...[
+              Text(t.auth.pairingRecoveryInstructions),
+              TextField(
+                controller: _recovery,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(labelText: t.auth.recoveryCodeLabel),
+              ),
+              TextButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        final code = await scanSecureTransferQr(context, SecureTransferQrKind.recovery);
+                        if (mounted && code != null) _recovery.text = code;
+                      },
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(t.auth.recoveryCodeScan),
+              ),
+              FilledButton(onPressed: _busy || _terminal ? null : _sendRecovery, child: Text(t.auth.pairingSendTv)),
+            ] else if (integration != null) ...[
+              if (integration == IntegrationPairingKind.seerr) ...[
+                TextField(
+                  controller: _server,
+                  keyboardType: TextInputType.url,
+                  enabled: !_busy && !_terminal,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(labelText: t.seerr.serverUrl, hintText: 'https://seerr.example.com'),
+                ),
+                TextField(
+                  controller: _username,
+                  enabled: !_busy && !_terminal,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(labelText: t.auth.pairingUsernameOrEmail),
+                ),
+              ],
+              TextField(
+                controller: _password,
+                enabled: !_busy && !_terminal,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  labelText: integration == IntegrationPairingKind.tmdb
+                      ? t.lurokaDiscovery.apiKey
+                      : t.addServer.password,
+                ),
+              ),
+              if (integration == IntegrationPairingKind.seerr)
+                Text(t.auth.pairingSeerrOptional, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _busy || _terminal ? null : () => unawaited(_sendIntegration(attempt, integration)),
+                child: Text(t.auth.pairingSendTv),
+              ),
+            ] else ...[
+              ..._savedServerChoices(),
+              Text(t.auth.pairingServerLoginHint),
+              const SizedBox(height: 12),
+              Text(t.onboarding.serverType),
+              const SizedBox(height: 8),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'emby', label: Text('Emby')),
+                  ButtonSegment(value: 'jellyfin', label: Text('Jellyfin')),
+                ],
+                selected: {_backend},
+                onSelectionChanged: _busy ? null : (values) => setState(() => _backend = values.single),
+              ),
+              TextButton.icon(
+                onPressed: _busy ? null : _findServers,
+                icon: const Icon(Icons.travel_explore),
+                label: Text(t.onboarding.nearby),
+              ),
+              const SizedBox(height: 16),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'https', label: Text('HTTPS'), icon: Icon(Icons.lock_outline)),
+                  ButtonSegment(value: 'http', label: Text('HTTP'), icon: Icon(Icons.lock_open)),
+                ],
+                selected: {_scheme},
+                onSelectionChanged: _busy
+                    ? null
+                    : (values) => setState(() {
+                        _scheme = values.single;
+                        final uri = Uri.tryParse(_server.text.trim());
+                        if (uri != null && uri.hasScheme) _server.text = uri.replace(scheme: _scheme).toString();
+                      }),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _server,
+                onChanged: (value) {
+                  final scheme = Uri.tryParse(value.trim())?.scheme;
+                  if (scheme == 'http' || scheme == 'https') setState(() => _scheme = scheme!);
+                },
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  labelText: t.seerr.serverUrl,
+                  hintText: 'media.example.com',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _username,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(labelText: t.addServer.username),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _password,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(labelText: t.addServer.password),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _busy || _terminal ? null : _authenticateAndSend,
+                child: Text(t.onboarding.signInAndSend),
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          ],
         ),
       ),
     );

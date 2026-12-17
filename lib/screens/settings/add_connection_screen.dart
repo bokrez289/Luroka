@@ -19,6 +19,9 @@ import '../../utils/dialogs.dart';
 import '../../widgets/backend_badge.dart';
 import '../../widgets/dialog_action_button.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
+import '../../widgets/connection_setup_scaffold.dart';
+import '../../widgets/onboarding_scaffold.dart';
+import '../../widgets/studio_profile.dart';
 import '../../widgets/tv_settings_chrome.dart';
 import '../profile/borrow_connection_screen.dart';
 import 'add_jellyfin_screen.dart';
@@ -44,7 +47,13 @@ class AddConnectionScreen extends StatelessWidget {
   /// Onboarding and the library picker itself have their own continuation.
   final bool offerLibrarySelection;
 
-  const AddConnectionScreen({super.key, this.targetProfile, this.offerLibrarySelection = false});
+  final bool onboarding;
+  const AddConnectionScreen({
+    super.key,
+    this.onboarding = false,
+    this.targetProfile,
+    this.offerLibrarySelection = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +65,7 @@ class AddConnectionScreen extends StatelessWidget {
         backend: MediaBackend.plex,
         title: t.addServer.signInWithPlexCard,
         subtitle: scoped ? t.addServer.signInWithPlexCardSubtitleScoped : t.addServer.signInWithPlexCardSubtitle,
-        builder: (_) => AddPlexAccountScreen(targetProfile: targetProfile),
+        builder: (_) => AddPlexAccountScreen(onboarding: onboarding, targetProfile: targetProfile),
       ),
       _BackendOption(
         backend: MediaBackend.jellyfin,
@@ -67,7 +76,8 @@ class AddConnectionScreen extends StatelessWidget {
                 name: targetProfile!.displayName,
               )
             : t.addServer.connectToMediaBrowserCardSubtitle,
-        builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: jellyfinDialect),
+        builder: (_) =>
+            AddJellyfinScreen(onboarding: onboarding, targetProfile: targetProfile, dialect: jellyfinDialect),
       ),
       _BackendOption(
         backend: MediaBackend.emby,
@@ -78,13 +88,13 @@ class AddConnectionScreen extends StatelessWidget {
                 name: targetProfile!.displayName,
               )
             : t.addServer.connectToMediaBrowserCardSubtitle,
-        builder: (_) => AddJellyfinScreen(targetProfile: targetProfile, dialect: embyDialect),
+        builder: (_) => AddJellyfinScreen(onboarding: onboarding, targetProfile: targetProfile, dialect: embyDialect),
       ),
       if (serverPairingEnabled && !PlatformDetector.isTV() && !KidsProfileService.instance.isActiveKids)
         _BackendOption(
           backend: null,
-          title: 'Connect a TV',
-          subtitle: 'Use this phone to sign in on a TV',
+          title: t.auth.connectTv,
+          subtitle: t.auth.pairingPhoneIntro,
           builder: (_) => const PhoneServerPairingScreen(),
         ),
       if (scoped)
@@ -92,16 +102,111 @@ class AddConnectionScreen extends StatelessWidget {
           backend: null,
           title: t.addServer.borrowFromAnotherProfile,
           subtitle: t.addServer.borrowFromAnotherProfileSubtitle,
-          builder: (_) => BorrowConnectionScreen(targetProfile: targetProfile!, popOnSuccess: true),
+          builder: (_) =>
+              BorrowConnectionScreen(targetProfile: targetProfile!, popOnSuccess: true, onboarding: onboarding),
         ),
     ];
+    Future<void> open(int i) async {
+      final active = offerLibrarySelection ? context.read<ActiveProfileProvider?>() : null;
+      final ownerId = active?.activeId;
+      final generation = active?.identityMutationGeneration;
+      final servers = offerLibrarySelection ? context.read<MultiServerProvider?>() : null;
+      final previousServers = servers?.expectedServerIds.toSet() ?? <String>{};
+      final added = await TvSettingsNavigation.push<bool>(context, options[i].builder, options[i].title);
+      if (added == true && context.mounted) {
+        if (offerLibrarySelection &&
+            options[i].backend != null &&
+            active != null &&
+            ownerId != null &&
+            active.activeId == ownerId &&
+            active.identityMutationGeneration == generation &&
+            (targetProfile == null || targetProfile!.id == ownerId)) {
+          final storage = await StorageService.getInstance();
+          if (!context.mounted || active.activeId != ownerId || active.identityMutationGeneration != generation) {
+            return;
+          }
+          final selected = storage.getSelectedSourceLibraries(profileId: ownerId);
+          final newServers = servers?.expectedServerIds.toSet().difference(previousServers) ?? <String>{};
+          final serverName = newServers.length == 1
+              ? servers?.getClientForServer(ServerId(newServers.single))?.serverName
+              : null;
+          final choose =
+              await showScopedDialog<bool>(
+                context: context,
+                builder: (dialog) => AlertDialog(
+                  title: Text(
+                    serverName?.isNotEmpty == true ? '${t.onboarding.connected} · $serverName' : t.onboarding.connected,
+                  ),
+                  content: Text(
+                    '${t.sourceLibraries.description}\n\n${selected == null ? t.onboarding.deferAll : t.onboarding.deferSelection}',
+                  ),
+                  actions: [
+                    DialogActionButton(
+                      label: t.profileSetupGuide.chooseLater,
+                      onPressed: () => Navigator.pop(dialog, false),
+                    ),
+                    DialogActionButton(
+                      label: t.onboarding.chooseLibraries,
+                      isPrimary: true,
+                      autofocus: true,
+                      onPressed: () => Navigator.pop(dialog, true),
+                    ),
+                  ],
+                ),
+              ) ??
+              false;
+          if (!context.mounted || active.activeId != ownerId || active.identityMutationGeneration != generation) {
+            return;
+          }
+          if (choose) {
+            await TvSettingsNavigation.push<bool>(
+              context,
+              (_) => SourceLibrariesScreen(profileId: ownerId, preferredServerIds: newServers),
+              t.sourceLibraries.title,
+            );
+          }
+          if (!context.mounted || active.activeId != ownerId || active.identityMutationGeneration != generation) {
+            return;
+          }
+        }
+        Navigator.of(context).pop(true);
+      }
+    }
+
+    final title = scoped
+        ? t.addServer.addConnectionTitleScoped(name: targetProfile!.displayName)
+        : t.addServer.addConnectionTitle;
+    if (onboarding) {
+      final size = MediaQuery.sizeOf(context);
+      return ConnectionSetupScaffold(
+        title: title,
+        description: t.onboarding.chooseService,
+        preview: scoped && size.width >= 740 && size.width >= size.height
+            ? StudioProfilePreview(profile: targetProfile, name: targetProfile!.displayName)
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, option) in options.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: StudioChoice(
+                  label: option.title,
+                  hint: option.subtitle,
+                  autofocus: i == 0,
+                  leading: option.backend == null
+                      ? Icon(option.title == t.auth.connectTv ? Icons.tv_rounded : Icons.share_rounded)
+                      : BackendBadge(backend: option.backend!, size: 23, color: Colors.white),
+                  onPressed: () => open(i),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
     final tokensRef = tokens(context);
     return FocusedScrollScaffold(
-      title: Text(
-        scoped
-            ? t.addServer.addConnectionTitleScoped(name: targetProfile!.displayName)
-            : t.addServer.addConnectionTitle,
-      ),
+      title: Text(title),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.all(16),
@@ -116,78 +221,7 @@ class AddConnectionScreen extends StatelessWidget {
                       : const AppIcon(Symbols.share_rounded, fill: 1, size: 28),
                   title: options[i].title,
                   subtitle: options[i].subtitle,
-                  onTap: () async {
-                    final active = offerLibrarySelection ? context.read<ActiveProfileProvider?>() : null;
-                    final ownerId = active?.activeId;
-                    final generation = active?.identityMutationGeneration;
-                    final servers = offerLibrarySelection ? context.read<MultiServerProvider?>() : null;
-                    final previousServers = servers?.expectedServerIds.toSet() ?? <String>{};
-                    final added = await TvSettingsNavigation.push<bool>(context, options[i].builder, options[i].title);
-                    if (added == true && context.mounted) {
-                      if (offerLibrarySelection &&
-                          options[i].backend != null &&
-                          active != null &&
-                          ownerId != null &&
-                          active.activeId == ownerId &&
-                          active.identityMutationGeneration == generation &&
-                          (targetProfile == null || targetProfile!.id == ownerId)) {
-                        final storage = await StorageService.getInstance();
-                        if (!context.mounted ||
-                            active.activeId != ownerId ||
-                            active.identityMutationGeneration != generation) {
-                          return;
-                        }
-                        final selected = storage.getSelectedSourceLibraries(profileId: ownerId);
-                        final newServers = servers?.expectedServerIds.toSet().difference(previousServers) ?? <String>{};
-                        final serverName = newServers.length == 1
-                            ? servers?.getClientForServer(ServerId(newServers.single))?.serverName
-                            : null;
-                        final choose =
-                            await showScopedDialog<bool>(
-                              context: context,
-                              builder: (dialog) => AlertDialog(
-                                title: Text(
-                                  serverName?.isNotEmpty == true ? '$serverName connected' : t.onboarding.connected,
-                                ),
-                                content: Text(
-                                  '${t.sourceLibraries.description}\n\n${selected == null ? 'Unless hidden, accessible libraries are visible if you choose later.' : 'New libraries are not automatically included in your saved selection if you choose later.'}',
-                                ),
-                                actions: [
-                                  DialogActionButton(
-                                    label: t.profileSetupGuide.chooseLater,
-                                    onPressed: () => Navigator.pop(dialog, false),
-                                  ),
-                                  DialogActionButton(
-                                    label: 'Choose libraries',
-                                    isPrimary: true,
-                                    autofocus: true,
-                                    onPressed: () => Navigator.pop(dialog, true),
-                                  ),
-                                ],
-                              ),
-                            ) ??
-                            false;
-                        if (!context.mounted ||
-                            active.activeId != ownerId ||
-                            active.identityMutationGeneration != generation) {
-                          return;
-                        }
-                        if (choose) {
-                          await TvSettingsNavigation.push<bool>(
-                            context,
-                            (_) => SourceLibrariesScreen(profileId: ownerId, preferredServerIds: newServers),
-                            t.sourceLibraries.title,
-                          );
-                        }
-                        if (!context.mounted ||
-                            active.activeId != ownerId ||
-                            active.identityMutationGeneration != generation) {
-                          return;
-                        }
-                      }
-                      Navigator.of(context).pop(true);
-                    }
-                  },
+                  onTap: () => open(i),
                 ),
               ],
             ]),

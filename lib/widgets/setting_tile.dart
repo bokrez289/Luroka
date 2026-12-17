@@ -484,8 +484,10 @@ class SettingStepper<T> extends StatefulWidget {
     required this.onChanged,
     this.subtitle,
     this.focusNode,
+    this.compact = false,
   });
 
+  final bool compact;
   final String? settingId;
   final IconData icon;
   final String title;
@@ -530,6 +532,7 @@ class _SettingStepperState<T> extends State<SettingStepper<T>> {
     description: widget.subtitle ?? '',
     child: FocusableButton(
       focusNode: widget.focusNode,
+      unfocusedOpacity: widget.compact ? 1 : .6,
       borderRadius: 12,
       onNavigateLeft: () => _change(-1),
       onNavigateRight: () => _change(1),
@@ -539,15 +542,19 @@ class _SettingStepperState<T> extends State<SettingStepper<T>> {
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: PlatformDetector.isTV() && MediaQuery.sizeOf(context).width < 1200 ? 10 : 16,
+            horizontal: widget.compact ? 6 : 16,
+            vertical: widget.compact
+                ? 4
+                : PlatformDetector.isTV() && MediaQuery.sizeOf(context).width < 1200
+                ? 10
+                : 16,
           ),
           child: LayoutBuilder(
             builder: (context, bounds) {
-              final smallTv = PlatformDetector.isTV() && MediaQuery.sizeOf(context).width < 1200;
+              final smallTv = widget.compact || (PlatformDetector.isTV() && MediaQuery.sizeOf(context).width < 1200);
               final inline = bounds.maxWidth >= (smallTv ? 270 : 400);
               final label = Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: widget.compact ? 5 : 8),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(100),
@@ -570,13 +577,18 @@ class _SettingStepperState<T> extends State<SettingStepper<T>> {
               );
               return Row(
                 children: [
-                  AppIcon(widget.icon, size: 24, color: ListTileTheme.of(context).iconColor),
-                  const SizedBox(width: 16),
+                  AppIcon(widget.icon, size: widget.compact ? 20 : 24, color: ListTileTheme.of(context).iconColor),
+                  SizedBox(width: widget.compact ? 10 : 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.title, style: settingsOptionTitleStyle(context)),
+                        Text(
+                          widget.title,
+                          style: widget.compact
+                              ? Theme.of(context).textTheme.titleSmall
+                              : settingsOptionTitleStyle(context),
+                        ),
                         if (widget.subtitle != null)
                           Text(widget.subtitle!, style: Theme.of(context).textTheme.bodySmall),
                         if (!inline) ...[const SizedBox(height: 8), SizedBox(width: 180, child: label)],

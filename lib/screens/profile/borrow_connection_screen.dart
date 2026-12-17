@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../connection/connection.dart';
 import '../../connection/connection_registry.dart';
 import '../../focus/focusable_wrapper.dart';
+import '../../focus/key_event_utils.dart';
 import '../../i18n/strings.g.dart';
 import '../../profiles/active_profile_binder.dart';
 import '../../profiles/plex_home_service.dart';
@@ -25,6 +26,9 @@ import '../../widgets/app_icon.dart';
 import '../../widgets/backend_badge.dart';
 import '../../widgets/loading_indicator_box.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
+import '../../widgets/onboarding_scaffold.dart';
+import '../../widgets/studio_profile.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../libraries/state_messages.dart';
 import 'pin_entry_dialog.dart';
 
@@ -44,7 +48,13 @@ class BorrowConnectionScreen extends StatefulWidget {
   final Profile targetProfile;
   final bool popOnSuccess;
 
-  const BorrowConnectionScreen({super.key, required this.targetProfile, this.popOnSuccess = false});
+  const BorrowConnectionScreen({
+    super.key,
+    required this.targetProfile,
+    this.popOnSuccess = false,
+    this.onboarding = false,
+  });
+  final bool onboarding;
 
   @override
   State<BorrowConnectionScreen> createState() => _BorrowConnectionScreenState();
@@ -177,6 +187,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     return FutureBuilder<List<_BorrowCandidate>>(
       future: _candidatesFuture,
       builder: (context, snapshot) {
+        final title = t.profiles.borrowAddTo(displayName: widget.targetProfile.displayName);
         late final Widget candidateSliver;
         if (snapshot.connectionState != ConnectionState.done) {
           candidateSliver = LoadingIndicatorBox.sliver;
@@ -198,6 +209,38 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
                 subtitle: t.profiles.borrowEmptySubtitle,
                 icon: Symbols.share_rounded,
                 iconSize: 48,
+              ),
+            );
+          } else if (widget.onboarding) {
+            return Focus(
+              canRequestFocus: false,
+              onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+              child: OnboardingScaffold(
+                title: title,
+                description: t.profiles.borrowExplain,
+                subpage: TvSettingsNavigation.maybeOf(context)?.subpage == true,
+                onBack: () => Navigator.maybePop(context),
+                preview: StudioProfilePreview(profile: widget.targetProfile, name: widget.targetProfile.displayName),
+                child: Column(
+                  children: [
+                    for (final (index, cand) in candidates.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: StudioChoice(
+                          autofocus: index == 0,
+                          leading: BackendBadge(backend: cand.connection.backend, size: 25, color: Colors.white),
+                          label: cand.connectionLabel,
+                          hint: [
+                            t.profiles.borrowFromProfile(displayName: cand.source.displayName),
+                            if (cand.connection is PlexAccountConnection)
+                              t.profiles.connectionAs(displayName: cand.source.displayName),
+                          ].join(' · '),
+                          trailing: Icon(cand.source.isPinProtected ? Icons.lock_outline_rounded : Icons.add_rounded),
+                          onPressed: _busy ? null : () => _borrow(cand),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             );
           } else {
@@ -229,12 +272,16 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
         }
 
         return FocusedScrollScaffold(
-          title: Text(t.profiles.borrowAddTo(displayName: widget.targetProfile.displayName)),
+          studio: widget.onboarding,
+          title: Text(title),
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               sliver: SliverToBoxAdapter(
-                child: Text(t.profiles.borrowExplain, style: Theme.of(context).textTheme.bodySmall),
+                child: Text(
+                  t.profiles.borrowExplain,
+                  style: widget.onboarding ? null : Theme.of(context).textTheme.bodySmall,
+                ),
               ),
             ),
             candidateSliver,
@@ -260,7 +307,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
       // dies in the unawaited caller and the user gets no feedback.
       appLogger.w('Borrow failed', error: e, stackTrace: st);
       if (mounted) {
-        showErrorDialog(context, t.profiles.borrowFailed);
+        unawaited(showErrorDialog(context, t.profiles.borrowFailed));
       }
     } finally {
       if (mounted) {
@@ -289,7 +336,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
       if (pin == null) return false;
       if (!verifyProfilePin(cand.source, pin)) {
         if (!mounted) return false;
-        showErrorDialog(context, t.profiles.incorrectPin);
+        unawaited(showErrorDialog(context, t.profiles.incorrectPin));
         return false;
       }
       return true;
@@ -304,7 +351,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     final promptForPin = dialogPinPrompt(context, cand.source.displayName);
     final parent = await context.read<ConnectionRegistry>().getPlexAccount(parentId);
     if (parent == null) {
-      if (mounted) showErrorDialog(context, t.profiles.sourceProfileMissingParentAccount);
+      if (mounted) unawaited(showErrorDialog(context, t.profiles.sourceProfileMissingParentAccount));
       return false;
     }
     final result = await mintPlexHomeUserToken(
@@ -316,7 +363,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     );
     if (!result.succeeded) {
       if (result.status == PlexHomeSwitchStatus.failed && mounted) {
-        showErrorDialog(context, t.profiles.failedToVerifyPin);
+        unawaited(showErrorDialog(context, t.profiles.failedToVerifyPin));
       }
       return false;
     }
@@ -337,7 +384,7 @@ class _BorrowConnectionScreenState extends State<BorrowConnectionScreen> {
     );
     if (!result.succeeded) {
       if (result.status == PlexHomeSwitchStatus.failed && mounted) {
-        showErrorDialog(context, t.profiles.borrowFailed);
+        unawaited(showErrorDialog(context, t.profiles.borrowFailed));
       }
       return;
     }
@@ -411,9 +458,11 @@ class _BorrowTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Text(
-                        t.profiles.borrowFromProfile(displayName: candidate.source.displayName),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      Flexible(
+                        child: Text(
+                          t.profiles.borrowFromProfile(displayName: candidate.source.displayName),
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
                       ),
                       if (candidate.source.isPinProtected) ...[
                         const SizedBox(width: 6),

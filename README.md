@@ -140,7 +140,7 @@ subscription.
 
 ### GitHub downloads
 
-Open [Releases](https://github.com/bokrez289/Luroka/releases) and expand **Assets**.
+Open the [latest release](https://github.com/bokrez289/Luroka/releases/latest) and expand **Assets**.
 
 - **Android:** Choose `arm64` for 64-bit ARM Android or `arm32` for 32-bit ARM Android. Extract the `.tar.gz` and install the signed APK inside.
 - **iPhone and iPad:** Download the `ios` IPA. **Apple TV:** Download the `tvos` IPA. Both are unsigned and require self-signing and provisioning before installation.

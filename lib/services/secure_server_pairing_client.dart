@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
+import '../media/media_browser_dialect.dart';
 import 'secure_server_pairing_crypto.dart';
 import 'cloud_backup_recovery.dart';
 
@@ -30,6 +31,14 @@ final class ServerPairingInvite {
   final bool recovery;
   final String? secret;
   final IntegrationPairingKind? integration;
+
+  // Keep the deployed v3.s browser and native link formats. Only the public
+  // routing ID is tagged; the QR secret, auth tokens and keys stay random.
+  static const _embyTag = 'Lrk1E_';
+  MediaBrowserDialect get serverDialect =>
+      !recovery && integration == null && secret != null && sessionId.startsWith(_embyTag)
+      ? MediaBrowserDialect.emby
+      : MediaBrowserDialect.jellyfin;
 
   String get _fragment => secret == null
       ? '${recovery ? 'v2' : 'v1'}.$sessionId.$tvPublicKey'
@@ -94,8 +103,10 @@ final class ServerPairingClient {
   static const _timeout = Duration(seconds: 20);
   static const _maxResponse = 64 * 1024;
 
-  Future<TvPairingAttempt> createTvAttempt({IntegrationPairingKind? integration}) async {
-    final id = ServerPairingKeyPair.newSessionId();
+  Future<TvPairingAttempt> createTvAttempt({IntegrationPairingKind? integration, MediaBrowserDialect? dialect}) async {
+    final randomId = ServerPairingKeyPair.newSessionId();
+    final tag = dialect == MediaBrowserDialect.emby ? ServerPairingInvite._embyTag : 'Lrk1J_';
+    final id = dialect == null ? randomId : tag + randomId.substring(tag.length);
     final auth = ServerPairingKeyPair.newSessionId();
     final keys = await ServerPairingKeyPair.create(sessionId: id, isTv: true);
     final response = await _request('POST', '/v1/pairings', id, auth, {'publicKey': keys.publicKey});

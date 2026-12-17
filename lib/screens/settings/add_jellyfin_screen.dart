@@ -31,6 +31,7 @@ import '../../utils/app_logger.dart';
 import '../../utils/device_identity.dart';
 import '../../utils/platform_detector.dart';
 import '../../widgets/connection_setup_scaffold.dart';
+import '../../widgets/onboarding_scaffold.dart';
 import '../../widgets/backend_badge.dart';
 import '../../focus/key_event_utils.dart';
 import '../../widgets/loading_indicator_box.dart';
@@ -113,6 +114,7 @@ class AddJellyfinScreen extends StatefulWidget {
   /// profile (typical for the global Connections screen entry point).
   final Profile? targetProfile;
   final MediaBrowserDialect dialect;
+  final bool onboarding;
   final FutureOr<JellyfinConnectionAuthService> Function()? _authServiceFactory;
   final FutureOr<List<DiscoveredJellyfinServer>> Function()? _localDiscoveryFactory;
 
@@ -120,6 +122,7 @@ class AddJellyfinScreen extends StatefulWidget {
     super.key,
     this.targetProfile,
     this.dialect = MediaBrowserDialect.jellyfin,
+    this.onboarding = false,
     @visibleForTesting this._authServiceFactory,
     @visibleForTesting this._localDiscoveryFactory,
   });
@@ -158,11 +161,14 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
   bool _quickConnectEnabled = false;
   String _scheme = 'https';
   int _localDiscoveryAttemptId = 0;
+  bool _manual = false;
+  bool _nearby = false;
+  bool get _choosing => widget.onboarding && !_manual && _serverInfo == null;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_discoverLocalServers());
+    if (!widget.onboarding) unawaited(_discoverLocalServers());
   }
 
   @override
@@ -352,13 +358,10 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
     final connection = await showTvServerPairing(context, widget.dialect);
     if (!mounted || connection == null) return;
     if (active.activeId != owner || active.identityMutationGeneration != generation) {
-      setErrorText('Profile changed. Start pairing again.');
+      setErrorText(t.auth.pairingProfileChanged);
       return;
     }
-    await runAsync<void>(
-      () => _persistAndExit(connection),
-      errorMapper: (_) => 'Could not save the paired connection.',
-    );
+    await runAsync<void>(() => _persistAndExit(connection), errorMapper: (_) => t.household.saveFailed);
   }
 
   Future<void> _startQuickConnect() async {
@@ -534,59 +537,247 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final accent = widget.dialect == MediaBrowserDialect.emby ? const Color(0xff52b54b) : const Color(0xff9b7bda);
-    return Focus(
-      canRequestFocus: false,
-      onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
-      child: ConnectionSetupScaffold(
-        title: t.addServer.addMediaBrowserTitle(product: widget.dialect.productName),
-        description: _serverInfo == null ? t.onboarding.serverAddressHint : t.onboarding.serverSignInHint,
-        emblem: Container(
-          width: 64,
-          height: 64,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(18)),
-          child: BackendBadge(backend: widget.dialect.backend, size: 36, color: accent),
-        ),
-        child: Container(
-          padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: colors.outlineVariant.withValues(alpha: .5)),
-          ),
-          child: widget.dialect.supportsQuickConnect && quickConnectCode != null
-              ? QuickConnectCodePanel(
-                  code: quickConnectCode!,
-                  cancelFocusNode: _cancelQuickConnectFocus,
-                  onCancel: cancelQuickConnect,
-                  errorText: errorText,
-                )
-              : Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        _serverInfo == null ? t.onboarding.serverAddressTitle : t.onboarding.serverAccountTitle,
-                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+    final returnToMethods = widget.onboarding && (_manual || _nearby || _serverInfo != null);
+    return PopScope(
+      canPop: !returnToMethods,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped || busy || !returnToMethods) return;
+        if (quickConnectCode != null) {
+          cancelQuickConnect();
+          return;
+        }
+        setErrorText(null);
+        setState(() {
+          _usernameController.clear();
+          _passwordController.clear();
+          _clearResolvedServer();
+          _manual = _nearby = false;
+        });
+      },
+      child: Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+        child: ConnectionSetupScaffold(
+          title: t.addServer.addMediaBrowserTitle(product: widget.dialect.productName),
+          wideForm: widget.onboarding && _manual && _serverInfo == null,
+          description: _choosing
+              ? t.onboarding.method
+              : _serverInfo != null
+              ? t.onboarding.serverSignInHint
+              : widget.onboarding
+              ? ''
+              : t.onboarding.serverAddressHint,
+          emblem: BackendBadge(backend: widget.dialect.backend, size: 32, color: accent),
+          child: Builder(
+            builder: (context) {
+              final theme = Theme.of(context);
+              if (_choosing) return _methods(theme);
+              return widget.dialect.supportsQuickConnect && quickConnectCode != null
+                  ? QuickConnectCodePanel(
+                      code: quickConnectCode!,
+                      cancelFocusNode: _cancelQuickConnectFocus,
+                      onCancel: cancelQuickConnect,
+                      errorText: errorText,
+                    )
+                  : Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (MediaQuery.viewInsetsOf(context).bottom == 0 &&
+                              (!widget.onboarding || _serverInfo != null)) ...[
+                            Text(
+                              _serverInfo == null ? t.onboarding.serverAddressTitle : t.onboarding.serverAccountTitle,
+                              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          ..._buildBodyChildren(theme),
+                        ],
                       ),
-                      const SizedBox(height: 20),
-                      ..._buildBodyChildren(theme),
-                    ],
-                  ),
-                ),
+                    );
+            },
+          ),
         ),
       ),
     );
   }
 
+  Widget _methods(ThemeData theme) {
+    final pair = serverPairingEnabled && PlatformDetector.isTV();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (pair && !_nearby) ...[
+          StudioChoice(
+            label: t.auth.setUpWithPhone,
+            hint: t.onboarding.scanHint,
+            leading: const Icon(Icons.qr_code_rounded),
+            autofocus: true,
+            onPressed: busy ? null : _pairWithPhone,
+          ),
+          const SizedBox(height: 14),
+        ],
+        StudioChoice(
+          label: _nearby ? t.common.refresh : t.onboarding.nearby,
+          hint: _nearby ? null : t.onboarding.nearbyHint(product: widget.dialect.productName),
+          leading: const Icon(Icons.wifi_rounded),
+          autofocus: !pair,
+          focusNode: _pairFocus,
+          onPressed: busy || (_nearby && _isDiscoveringLocalServers)
+              ? null
+              : () async {
+                  setErrorText(null);
+                  setState(() {
+                    _nearby = true;
+                    _isDiscoveringLocalServers = true;
+                  });
+                  await _discoverLocalServers();
+                  if (mounted && _nearby && _choosing && PlatformDetector.isTV()) {
+                    requestFocusAfterFrame(
+                      _localServers.isEmpty ? _findServerFocus : _discoveredServerFocusNodes[_localServers.first.id]!,
+                    );
+                  }
+                },
+        ),
+        if (_nearby) ...[
+          ..._buildLocalDiscoverySection(theme),
+          if (!_isDiscoveringLocalServers && _localServers.isEmpty)
+            Padding(padding: const EdgeInsets.only(top: 16), child: Text(t.onboarding.noNearby)),
+        ],
+        const SizedBox(height: 14),
+        StudioChoice(
+          label: t.onboarding.serverAddressTitle,
+          hint: t.onboarding.manualHint,
+          leading: const Icon(Icons.link_rounded),
+          focusNode: _findServerFocus,
+          onPressed: busy
+              ? null
+              : () {
+                  setErrorText(null);
+                  setState(() {
+                    _manual = true;
+                    _nearby = false;
+                  });
+                  if (PlatformDetector.isTV()) requestFocusAfterFrame(_urlFocus);
+                },
+        ),
+        if (busy) const Center(child: CircularProgressIndicator()),
+        ...buildInlineError(theme),
+      ],
+    );
+  }
+
   List<Widget> _buildBodyChildren(ThemeData theme) {
+    final inline =
+        widget.onboarding &&
+        _serverInfo == null &&
+        MediaQuery.sizeOf(context).width >= 740 &&
+        MediaQuery.orientationOf(context) == Orientation.landscape &&
+        MediaQuery.textScalerOf(context).scale(14) <= 18;
+    final submit = FocusableButton(
+      focusNode: _findServerFocus,
+      unfocusedOpacity: 1,
+      borderRadius: 12,
+      onNavigateUp: widget.onboarding ? () => _urlFocus.requestFocus() : _focusLastDiscoveredServerOrUrl,
+      onNavigateLeft: inline ? () => _urlFocus.requestFocus() : null,
+      onPressed: busy ? null : _probe,
+      child: FilledButton.icon(
+        onPressed: busy ? null : _probe,
+        iconAlignment: IconAlignment.end,
+        icon: busy ? const LoadingIndicatorBox() : const Icon(Icons.arrow_forward_rounded),
+        label: Text(t.profiles.continueButton),
+      ),
+    );
+    final address = FocusableTextFormField(
+      controller: _urlController,
+      focusNode: _urlFocus,
+      // URL entry uses the native single-line IME even when pasted addresses wrap.
+      tvTextInputPresentation: TvTextInputPresentation.platform,
+      autofocus: true,
+      tvTextInputAutoOpenBehavior: deferredUrlFieldAutoOpen,
+      keyboardType: TextInputType.url,
+      minLines: 1,
+      maxLines: 4,
+      autocorrect: false,
+      enableSuggestions: false,
+      enabled: !busy,
+      onChanged: (_) {
+        if (_serverInfo == null && _serverEndpoint == null && !_quickConnectEnabled) return;
+        setState(() {
+          _manual = widget.onboarding;
+          _clearResolvedServer();
+        });
+      },
+      onNavigateLeft: inline ? () => _httpsFocus.requestFocus() : null,
+      onNavigateRight: inline ? () => _findServerFocus.requestFocus() : null,
+      onNavigateUp: _serverInfo == null && !busy
+          ? () => (inline || _scheme == 'https' ? _httpsFocus : _httpFocus).requestFocus()
+          : null,
+      onNavigateDown: _serverInfo == null
+          ? widget.onboarding
+                ? () => _findServerFocus.requestFocus()
+                : _focusFirstDiscoveredServerOrFind
+          : () => _changeServerFocus.requestFocus(),
+      textInputAction: TextInputAction.go,
+      onFieldSubmitted: busy ? null : (_) => _probe(),
+      decoration: InputDecoration(
+        labelText: inline ? t.onboarding.serverAddressTitle : t.addServer.serverUrls,
+        filled: inline ? true : null,
+        fillColor: inline ? const Color(0xff20293d) : null,
+        focusedBorder: inline
+            ? OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xffff9878), width: 2),
+              )
+            : null,
+        hintText: widget.dialect.exampleBaseUrl.replaceFirst(RegExp(r'^https?://'), ''),
+        helperText: !inline && _serverInfo == null ? t.addServer.serverUrlsHelper : null,
+        helperMaxLines: 8,
+        errorMaxLines: 8,
+        prefixIcon: inline ? null : const AppIcon(Symbols.link_rounded, fill: 1),
+      ),
+      validator: (_) => _enteredUrls().isEmpty ? t.addServer.required : null,
+    );
+    if (inline) {
+      return [
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Material(
+              color: theme.colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(12),
+              child: DropdownButton<String>(
+                focusNode: _httpsFocus,
+                value: _scheme,
+                underline: const SizedBox.shrink(),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                items: [
+                  for (final protocol in ['https', 'http'])
+                    DropdownMenuItem(value: protocol, child: Text('$protocol://')),
+                ],
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value != null) setState(() => _scheme = value);
+                      },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: address),
+            const SizedBox(width: 14),
+            Flexible(child: submit),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(t.addServer.serverUrlsHelper, style: theme.textTheme.bodyMedium),
+        ...buildInlineError(theme),
+      ];
+    }
     return [
       if (_serverInfo == null) ...[
-        if (serverPairingEnabled && PlatformDetector.isTV()) ...[
+        if (!widget.onboarding && serverPairingEnabled && PlatformDetector.isTV()) ...[
           FocusableButton(
             focusNode: _pairFocus,
             onNavigateDown: () => _httpsFocus.requestFocus(),
@@ -612,7 +803,9 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
                 descendantsAreFocusable: false,
                 onNavigateLeft: scheme == 'http' ? () => _httpsFocus.requestFocus() : null,
                 onNavigateRight: scheme == 'https' ? () => _httpFocus.requestFocus() : null,
-                onNavigateUp: serverPairingEnabled && PlatformDetector.isTV() ? _pairFocus.requestFocus : null,
+                onNavigateUp: !widget.onboarding && serverPairingEnabled && PlatformDetector.isTV()
+                    ? _pairFocus.requestFocus
+                    : null,
                 onNavigateDown: () => _urlFocus.requestFocus(),
                 onSelect: busy ? null : () => setState(() => _scheme = scheme),
                 child: ChoiceChip(
@@ -626,60 +819,11 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
         ),
         const SizedBox(height: 12),
       ],
-      FocusableTextFormField(
-        controller: _urlController,
-        focusNode: _urlFocus,
-        // Native on every TV: on Apple TV `automatic` would route this
-        // wrap-to-4-lines field to the Flutter overlay, but it is logically
-        // single-line URL input the system keyboard handles.
-        tvTextInputPresentation: TvTextInputPresentation.platform,
-        autofocus: true,
-        tvTextInputAutoOpenBehavior: deferredUrlFieldAutoOpen,
-        keyboardType: TextInputType.url,
-        minLines: 1,
-        maxLines: 4,
-        autocorrect: false,
-        enableSuggestions: false,
-        enabled: !busy,
-        onChanged: (_) {
-          if (_serverInfo == null && _serverEndpoint == null && !_quickConnectEnabled) return;
-          setState(() {
-            _clearResolvedServer();
-          });
-        },
-        onNavigateUp: _serverInfo == null && !busy
-            ? () => (_scheme == 'https' ? _httpsFocus : _httpFocus).requestFocus()
-            : null,
-        onNavigateDown: _serverInfo == null
-            ? _focusFirstDiscoveredServerOrFind
-            : () => _changeServerFocus.requestFocus(),
-        textInputAction: TextInputAction.go,
-        onFieldSubmitted: busy ? null : (_) => _probe(),
-        decoration: InputDecoration(
-          labelText: t.addServer.serverUrls,
-          // URL example — intentionally not localized.
-          hintText: widget.dialect.exampleBaseUrl.replaceFirst(RegExp(r'^https?://'), ''),
-          helperText: _serverInfo == null ? t.addServer.serverUrlsHelper : null,
-          helperMaxLines: 8,
-          errorMaxLines: 8,
-          prefixIcon: const AppIcon(Symbols.link_rounded, fill: 1),
-        ),
-        validator: (_) => _enteredUrls().isEmpty ? t.addServer.required : null,
-      ),
+      address,
       if (_serverInfo == null) ...[
-        ..._buildLocalDiscoverySection(theme),
+        if (!widget.onboarding) ..._buildLocalDiscoverySection(theme),
         const SizedBox(height: 16),
-        FocusableButton(
-          focusNode: _findServerFocus,
-          useBackgroundFocus: true,
-          onNavigateUp: _focusLastDiscoveredServerOrUrl,
-          onPressed: busy ? null : _probe,
-          child: FilledButton.icon(
-            onPressed: busy ? null : _probe,
-            icon: busy ? const LoadingIndicatorBox() : const Icon(Icons.arrow_forward_rounded),
-            label: Text(t.profiles.continueButton),
-          ),
-        ),
+        submit,
       ] else ...[
         const SizedBox(height: 16),
         _buildServerCard(theme),
@@ -767,23 +911,25 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
               ],
             ),
           ),
-          FocusableButton(
-            focusNode: _changeServerFocus,
-            useBackgroundFocus: true,
-            onNavigateUp: () => _urlFocus.requestFocus(),
-            onNavigateDown: () => _usernameFocus.requestFocus(),
-            onPressed: busy
-                ? null
-                : () => setState(() {
-                    _clearResolvedServer();
-                  }),
-            child: TextButton(
+          Flexible(
+            child: FocusableButton(
+              focusNode: _changeServerFocus,
+              useBackgroundFocus: true,
+              onNavigateUp: () => _urlFocus.requestFocus(),
+              onNavigateDown: () => _usernameFocus.requestFocus(),
               onPressed: busy
                   ? null
                   : () => setState(() {
                       _clearResolvedServer();
                     }),
-              child: Text(t.addServer.change),
+              child: TextButton(
+                onPressed: busy
+                    ? null
+                    : () => setState(() {
+                        _clearResolvedServer();
+                      }),
+                child: Text(t.addServer.change),
+              ),
             ),
           ),
         ],
@@ -828,7 +974,7 @@ class _AddJellyfinScreenState extends State<AddJellyfinScreen>
           onNavigateUp: () {
             final index = _localServers.indexOf(server);
             if (index <= 0) {
-              _urlFocus.requestFocus();
+              (widget.onboarding ? _pairFocus : _urlFocus).requestFocus();
               return;
             }
             _discoveredServerFocusNodes[_localServers[index - 1].id]?.requestFocus();

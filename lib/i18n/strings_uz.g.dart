@@ -35,7 +35,7 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsUz _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsUz $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsUz(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$uz extends Translations$onboarding$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Maxfiy Luroka QR kodi';
+	@override String get serverType => 'Server turi';
+	@override String get signInAndSend => 'Kirish va yuborish';
+	@override String get connectionSent => 'Ulanish yuborildi. Sozlashni televizorda yakunlang.';
+	@override String get usePhoneServer => 'Ushbu telefondagi serverdan foydalanish';
+	@override String get tvSession => 'Televizor uchun alohida seans yaratish uchun parolingizni kiriting.';
+	@override String get chooseLibraries => 'Kutubxonalarni tanlash';
+	@override String get deferAll => 'Keyinroq tanlasangiz, foydalanishingiz mumkin boʻlgan yashirilmagan kutubxonalar koʻrinadi.';
+	@override String get deferSelection => 'Keyinroq tanlasangiz, yangi kutubxonalar saqlangan tanlovingizga avtomatik qoʻshilmaydi.';
+	@override String get scanHint => 'Telefoningizdagi Luroka orqali QR kodni skanerlang.';
+	@override String nearbyHint({required Object product}) => 'Tarmogʻingizdan ${product} serverlarini qidiring.';
+	@override String get manualHint => 'URL yoki IP manzilni kiriting.';
+	@override String get displaySound => 'Ekran va ovoz';
+	@override String get sideMenu => 'Yon menyuni koʻrsatish';
+	@override String progress({required Object step, required Object total}) => '${step} / ${total}-qadam';
+	@override String get restoreBackup => 'Zaxira nusxasini tiklash';
+	@override String get method => 'Qanday ulanmoqchisiz?';
+	@override String get nearby => 'Mahalliy serverni topish';
+	@override String get noNearby => 'Yaqin atrofda server topilmadi.';
+	@override String get removeServer => 'Serverni olib tashlash';
+	@override String get removeTitle => 'Server olib tashlansinmi?';
+	@override String removeMessage({required Object profile, required Object server}) => '${profile} profilidan ${server} serveri olib tashlansinmi? Ushbu profil shu serverdan yuklab olgan fayllar ham oʻchirilishi mumkin. Boshqa profillar kirish huquqini saqlab qoladi.';
+	@override String get newServer => 'Yangi ulangan';
 	@override String get connectStep => '01 · Ulanish';
 	@override String get connectTitle => 'Luroka ga xush kelibsiz';
-	@override String get connectHint => 'Kutubxonalaringizni bu yerga olib kelish uchun tizimga kiring.';
+	@override String get connectHint => 'Boshlash uchun media serverni tanlang.';
 	@override String get serverAddressHint => 'Server manzilingizni kiriting yoki tarmog\'ingizda topilgan serverni tanlang.';
 	@override String get serverSignInHint => 'Kutubxonalarni ulash uchun server foydalanuvchi nomi va parolidan foydalaning.';
 	@override String get serverAddressTitle => 'Server manzili';
@@ -765,7 +788,7 @@ class _Translations$onboarding$uz extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Kutubxonalaridan foydalanmoqchi bo\'lgan Plex foydalanuvchisini tanlang. Keyinchalik Luroka profilingizni o\'rnatasiz.';
 	@override String get chooseService => 'Xizmatingizni tanlang';
 	@override String get profileStep => '02 · Sizning profilingiz';
-	@override String get profileTitle => 'O\'zingizni uyda qiling.';
+	@override String get profileTitle => 'Profilingizni yarating';
 	@override String get profileHint => 'Luroka profilingiz uchun ism va avatarni tanlang. Bog\'langan hisobingiz o\'zgarishsiz qoladi.';
 	@override String get readyStep => '03 · Tomosha qilishga tayyor';
 	@override String get readyTitle => 'Bir oz ko\'proq siz.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$uz extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefoningiz HTTP ni tanladi. Ushbu tarmoqdagi odamlar televizoringiz kirish tokeni va media trafigini o‘qishi mumkin. Faqat ishonchli tarmoqdan foydalaning. HTTPS tavsiya etiladi.';
 	@override String get pairingUseHttp => 'HTTP ishlatish';
 	@override String get pairingTvTitle => 'Jellyfin yoki Emby’ni telefoningiz bilan ulang';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => '${name} xizmatini telefon orqali sozlang';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'Telefonda Luroka sozlamalarini oching → ${section} → ${scan}. Kod besh daqiqadan soʻng eskiradi.';
+	@override String get pairingPhoneIntro => 'Pultda yozmasdan media server yoki integratsiyani sozlang. Televizordagi kodni skanerlang va raqamlarni solishtiring.';
+	@override String get pairingIntegrationHint => 'Sozlamalar televizoringiz uchun shifrlangan. Ularni televizorda tekshirib, sozlashni yakunlang.';
+	@override String get pairingFinishOnTv => 'Ulanish yuborildi. Sozlashni televizorda yakunlang.';
+	@override String get pairingUsernameOrEmail => 'Foydalanuvchi nomi yoki elektron pochta';
+	@override String get pairingSeerrOptional => 'Faqat URL yuborish uchun ikkala kirish maydonini ham boʻsh qoldiring.';
+	@override String get pairingIntegrationInvalid => 'Maydonlarni tekshirib, qayta urining.';
+	@override String get pairingSeerrHttpWarning => 'Televizor Seerr parolingizni shifrlanmagan ulanish orqali yuboradi. Faqat ishonchli tarmoqda davom eting.';
 	@override String get pairingScanInvitation => 'Telefoningiz bilan skanerlang. Taklif muddati besh daqiqada tugaydi.';
 	@override String get pairingWaitForPhone => 'Telefoningiz ulanishi kutilmoqda…';
 	@override String get pairingComparePhone => 'Bu kodni telefoningizdagi kod bilan solishtiring:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$uz extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Telefondagi kinematik tavsiyalar';
 	@override String get phoneSpotlightCinematic => 'Ustiga sarlavha joylashtirilgan gorizontal tasvir';
 	@override String get phoneSpotlightClassic => 'Klassik poster kartasi';
-	@override String get title => 'Profilingizni o\'zingizniki qiling';
+	@override String get title => 'Profilni sozlash';
 	@override String get description => 'Luroka ushbu qurilmadagi ushbu profil qanday ko‘rinishini va his qilishini tanlang. Hammasini keyinroq Sozlamalar orqali o‘zgartirishingiz mumkin.';
-	@override String get appearanceStep => '1 / 2 · Ko‘rinish';
-	@override String get homeStep => '2 / 2 · Asosiy ekraningiz';
+	@override String get appearanceStep => 'Ko‘rinish';
+	@override String get homeStep => 'Asosiy ekraningiz';
 	@override String get preview => 'Ko‘rib chiqish';
 	@override String get previewTitle => 'Sizning uyingiz';
 	@override String get previewPoster => 'Plakat';
@@ -5393,8 +5416,8 @@ extension on TranslationsUz {
 			'family.yourPeople' => 'Sizning xalqingiz',
 			'family.manageHint' => 'Ushbu qurilmada odamlar, bolalar xavfsizligi va koʻrish harakatlarini boshqaring.',
 			'family.people' => 'Odamlar',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} odam', other: '${n} odamlar', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} bola', other: '${n} bolalar', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} odam', other: '${n} odamlar', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} bola', other: '${n} bolalar', ),
 			'family.you' => 'Siz',
 			'family.adult' => 'Voyaga etgan',
 			'family.child' => 'Bola',
@@ -5689,9 +5712,32 @@ extension on TranslationsUz {
 			'settingsRedesign.updateReady' => 'Yuklab olish tasdiqlangan. Oʻrnatishga tayyor.',
 			'settingsRedesign.releaseNotes' => 'Chiqarish qaydlari',
 			'settingsRedesign.invalidFeed' => 'Yaroqli HTTPS yangilanish tasma manzilini kiriting.',
+			'onboarding.privateQr' => 'Maxfiy Luroka QR kodi',
+			'onboarding.serverType' => 'Server turi',
+			'onboarding.signInAndSend' => 'Kirish va yuborish',
+			'onboarding.connectionSent' => 'Ulanish yuborildi. Sozlashni televizorda yakunlang.',
+			'onboarding.usePhoneServer' => 'Ushbu telefondagi serverdan foydalanish',
+			'onboarding.tvSession' => 'Televizor uchun alohida seans yaratish uchun parolingizni kiriting.',
+			'onboarding.chooseLibraries' => 'Kutubxonalarni tanlash',
+			'onboarding.deferAll' => 'Keyinroq tanlasangiz, foydalanishingiz mumkin boʻlgan yashirilmagan kutubxonalar koʻrinadi.',
+			'onboarding.deferSelection' => 'Keyinroq tanlasangiz, yangi kutubxonalar saqlangan tanlovingizga avtomatik qoʻshilmaydi.',
+			'onboarding.scanHint' => 'Telefoningizdagi Luroka orqali QR kodni skanerlang.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Tarmogʻingizdan ${product} serverlarini qidiring.',
+			'onboarding.manualHint' => 'URL yoki IP manzilni kiriting.',
+			'onboarding.displaySound' => 'Ekran va ovoz',
+			'onboarding.sideMenu' => 'Yon menyuni koʻrsatish',
+			'onboarding.progress' => ({required Object step, required Object total}) => '${step} / ${total}-qadam',
+			'onboarding.restoreBackup' => 'Zaxira nusxasini tiklash',
+			'onboarding.method' => 'Qanday ulanmoqchisiz?',
+			'onboarding.nearby' => 'Mahalliy serverni topish',
+			'onboarding.noNearby' => 'Yaqin atrofda server topilmadi.',
+			'onboarding.removeServer' => 'Serverni olib tashlash',
+			'onboarding.removeTitle' => 'Server olib tashlansinmi?',
+			'onboarding.removeMessage' => ({required Object profile, required Object server}) => '${profile} profilidan ${server} serveri olib tashlansinmi? Ushbu profil shu serverdan yuklab olgan fayllar ham oʻchirilishi mumkin. Boshqa profillar kirish huquqini saqlab qoladi.',
+			'onboarding.newServer' => 'Yangi ulangan',
 			'onboarding.connectStep' => '01 · Ulanish',
 			'onboarding.connectTitle' => 'Luroka ga xush kelibsiz',
-			'onboarding.connectHint' => 'Kutubxonalaringizni bu yerga olib kelish uchun tizimga kiring.',
+			'onboarding.connectHint' => 'Boshlash uchun media serverni tanlang.',
 			'onboarding.serverAddressHint' => 'Server manzilingizni kiriting yoki tarmog\'ingizda topilgan serverni tanlang.',
 			'onboarding.serverSignInHint' => 'Kutubxonalarni ulash uchun server foydalanuvchi nomi va parolidan foydalaning.',
 			'onboarding.serverAddressTitle' => 'Server manzili',
@@ -5700,7 +5746,7 @@ extension on TranslationsUz {
 			'onboarding.plexHomeHint' => 'Kutubxonalaridan foydalanmoqchi bo\'lgan Plex foydalanuvchisini tanlang. Keyinchalik Luroka profilingizni o\'rnatasiz.',
 			'onboarding.chooseService' => 'Xizmatingizni tanlang',
 			'onboarding.profileStep' => '02 · Sizning profilingiz',
-			'onboarding.profileTitle' => 'O\'zingizni uyda qiling.',
+			'onboarding.profileTitle' => 'Profilingizni yarating',
 			'onboarding.profileHint' => 'Luroka profilingiz uchun ism va avatarni tanlang. Bog\'langan hisobingiz o\'zgarishsiz qoladi.',
 			'onboarding.readyStep' => '03 · Tomosha qilishga tayyor',
 			'onboarding.readyTitle' => 'Bir oz ko\'proq siz.',
@@ -5787,6 +5833,8 @@ extension on TranslationsUz {
 			'kids.newEpisodesOfMyShows' => 'Seriallarimning yangi qismlari',
 			'kids.parentList' => 'Ota-ona tanlagan MDBList',
 			'kids.parentListHint' => 'Bolalar bosh sahifasi uchun ro‘yxat tanlang. Faqat ushbu profilda ruxsat etilgan asarlar ko‘rsatiladi.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Yangi film va serial kutubxonalari ham qo‘shiladi. Muayyan kutubxonalarni tanlash uchun buni o‘chiring.',
 			'kids.appearanceSection' => 'Tashqi ko‘rinish',
 			'kids.disableParentPin' => 'Ota-ona PIN kodini o‘chirish',
@@ -5810,8 +5858,6 @@ extension on TranslationsUz {
 			'kids.noTimeLimit' => 'Cheklov yo\'q',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} daqiqa',
 			'kids.bedtime' => 'Uyqu vaqti',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Ushbu soatlarda ushbu profildan foydalanish uchun ota-ona PIN kerak.',
 			'kids.bedtimeStart' => 'Uyqu vaqti boshlanadi',
 			'kids.bedtimeEnd' => 'Uyqu vaqti tugaydi',
@@ -6041,15 +6087,15 @@ extension on TranslationsUz {
 			'auth.pairingHttpTvWarning' => 'Telefoningiz HTTP ni tanladi. Ushbu tarmoqdagi odamlar televizoringiz kirish tokeni va media trafigini o‘qishi mumkin. Faqat ishonchli tarmoqdan foydalaning. HTTPS tavsiya etiladi.',
 			'auth.pairingUseHttp' => 'HTTP ishlatish',
 			'auth.pairingTvTitle' => 'Jellyfin yoki Emby’ni telefoningiz bilan ulang',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => '${name} xizmatini telefon orqali sozlang',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'Telefonda Luroka sozlamalarini oching → ${section} → ${scan}. Kod besh daqiqadan soʻng eskiradi.',
+			'auth.pairingPhoneIntro' => 'Pultda yozmasdan media server yoki integratsiyani sozlang. Televizordagi kodni skanerlang va raqamlarni solishtiring.',
+			'auth.pairingIntegrationHint' => 'Sozlamalar televizoringiz uchun shifrlangan. Ularni televizorda tekshirib, sozlashni yakunlang.',
+			'auth.pairingFinishOnTv' => 'Ulanish yuborildi. Sozlashni televizorda yakunlang.',
+			'auth.pairingUsernameOrEmail' => 'Foydalanuvchi nomi yoki elektron pochta',
+			'auth.pairingSeerrOptional' => 'Faqat URL yuborish uchun ikkala kirish maydonini ham boʻsh qoldiring.',
+			'auth.pairingIntegrationInvalid' => 'Maydonlarni tekshirib, qayta urining.',
+			'auth.pairingSeerrHttpWarning' => 'Televizor Seerr parolingizni shifrlanmagan ulanish orqali yuboradi. Faqat ishonchli tarmoqda davom eting.',
 			'auth.pairingScanInvitation' => 'Telefoningiz bilan skanerlang. Taklif muddati besh daqiqada tugaydi.',
 			'auth.pairingWaitForPhone' => 'Telefoningiz ulanishi kutilmoqda…',
 			'auth.pairingComparePhone' => 'Bu kodni telefoningizdagi kod bilan solishtiring:',
@@ -6301,6 +6347,8 @@ extension on TranslationsUz {
 			'settings.videoCodecsDescription' => 'Belgilanmagan kodeklarni server qayta kodlaydi',
 			'settings.videoCodecsAlwaysAccepted' => 'Har doim qabul qilinadi',
 			'settings.musicQualityTitle' => 'Musiqa sifati',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Subtitr sozlamalari',
 			'settings.subtitleStylingDescription' => 'Subtitrlar koʻrinishini moslashtiring',
 			'settings.smallSkipDuration' => 'Kichik oʻtkazish vaqti',
@@ -6324,8 +6372,6 @@ extension on TranslationsUz {
 			'settings.showChapterMarkersOnTimeline' => 'Vaqt shkalasida boʻlim belgilarini koʻrsatish',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Vaqt shkalasini boʻlimlarga boʻlish',
 			'settings.specialsOrdering' => 'Maxsus qismlar epizodlar tartibida',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Maxsus qismlar serialning tomosha qilish tartibida qayerda ijro etiladi',
 			'settings.specialsOrderingServer' => 'Server tartibiga amal qilish',
 			'settings.specialsOrderingAirDate' => 'Efirdagi sana boʻyicha aralashtirish',
@@ -6815,6 +6861,8 @@ extension on TranslationsUz {
 			'screenTime.hours' => ({required Object count}) => '${count} soat',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} soat ${minutes} min',
 			'activityStats.title' => 'Statistikani ko\'rish',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Davr',
 			'activityStats.last7Days' => '7 kun',
 			'activityStats.last30Days' => '30 kun',
@@ -6825,7 +6873,7 @@ extension on TranslationsUz {
 			'activityStats.heroDailyAverage' => 'Kunlik o\'rtacha',
 			'activityStats.consistency' => 'Muvofiqlik',
 			'activityStats.currentStreak' => 'Joriy chiziq',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} kun', other: '${n} kun', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} kun', other: '${n} kun', ),
 			'activityStats.longestStreak' => 'Eng uzun chiziq',
 			'activityStats.bestDay' => 'Eng yaxshi kun',
 			'activityStats.bestWeek' => 'Eng yaxshi hafta',
@@ -6838,8 +6886,6 @@ extension on TranslationsUz {
 			'activityStats.hoursTitle' => 'Kunning vaqti bo\'yicha',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Kategoriya bo\'yicha',
 			'activityStats.kindMovie' => 'Filmlar',
 			'activityStats.kindTv' => 'televizor',
@@ -7060,9 +7106,9 @@ extension on TranslationsUz {
 			'mediaMenu.deleteAnyway' => 'Baribir oʻchirish',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} serveringizdan butunlay oʻchirilsinmi?',
 			'mediaMenu.deleteMultipleWarning' => 'Bu barcha qismlar va fayllarga taʼsir qiladi.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Bu undagi barcha ${n} qismni va uning faylini oʻchiradi.', other: 'Bu undagi barcha ${n} qismni va ularning fayllarini oʻchiradi.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Bu element ${n} fayl shaklida saqlanadi va u oʻchiriladi.', other: 'Bu element ${n} faylda saqlanadi va ularning barchasi oʻchiriladi.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Xuddi shu faylda yana ${n} qism saqlanadi va u ham oʻchiriladi:', other: 'Xuddi shu faylda yana ${n} qism saqlanadi va ular ham oʻchiriladi:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Bu undagi barcha ${n} qismni va uning faylini oʻchiradi.', other: 'Bu undagi barcha ${n} qismni va ularning fayllarini oʻchiradi.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Bu element ${n} fayl shaklida saqlanadi va u oʻchiriladi.', other: 'Bu element ${n} faylda saqlanadi va ularning barchasi oʻchiriladi.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Xuddi shu faylda yana ${n} qism saqlanadi va u ham oʻchiriladi:', other: 'Xuddi shu faylda yana ${n} qism saqlanadi va ular ham oʻchiriladi:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka qaysi fayllar olib tashlanishini tekshira olmadi, shuning uchun u yuqorida koʻrsatilgan elementdan koʻproq narsani oʻchirishi mumkin. Bekor qilib qaytadan urining yoki baribir oʻchiring.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Serveringiz ushbu element uchun fayl tafsilotlarini taqdim etmadi, shuning uchun Luroka qaysi fayllar olib tashlanishini tekshira olmaydi. U yuqorida koʻrsatilgan elementdan koʻproq narsani oʻchirishi mumkin.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media elementi muvaffaqiyatli oʻchirildi',
@@ -7212,7 +7258,7 @@ extension on TranslationsUz {
 			'messages.markedAsWatchedOffline' => 'Koʻrilgan deb belgilandi (tarmoqqa ulanganda sinxronlanadi)',
 			'messages.markedAsUnwatchedOffline' => 'Koʻrilmagan deb belgilandi (tarmoqqa ulanganda sinxronlanadi)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Avtomatik oʻchirildi: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Koʻrilgan ${n} yuklama avtomatik oʻchirildi', other: 'Koʻrilgan ${n} yuklama avtomatik oʻchirildi', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: 'Koʻrilgan ${n} yuklama avtomatik oʻchirildi', other: 'Koʻrilgan ${n} yuklama avtomatik oʻchirildi', ),
 			'messages.removedFromContinueWatching' => '"Tomoshani davom ettirish"dan oʻchirildi',
 			'messages.errorLoading' => ({required Object error}) => 'Xatolik: ${error}',
 			'messages.searchPartialResults' => 'Baʼzi media serverlarda qidiruv amalga oshmadi. Mavjud natijalar koʻrsatilmoqda.',
@@ -7329,6 +7375,8 @@ extension on TranslationsUz {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# izoh',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Qator qoʻshish',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Qatorni oʻchirish',
 			'mpvConfig.embeddedVoHint' => 'Linux-da vo, gpu-context va gpu-api e\'tiborga olinmaydi: ichki video har doim video tekisligida vo=libmpv orqali ko\'rsatiladi va gpu-next (ArtCNN kabi compute shaderlar uchun zarur) ichki rejimda ishlay olmaydi.',
 			'dialog.confirmAction' => 'Harakatni tasdiqlash',
@@ -7352,8 +7400,6 @@ extension on TranslationsUz {
 			'profiles.sectionTitle' => 'Profillar',
 			'profiles.summarySingle' => 'Boshqariladigan foydalanuvchilarni birlashtirish uchun profillar qoʻshing',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · faol: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profil',
 			'profiles.removeConnectionTitle' => 'Ulanish oʻchirilsinmi?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '${displayName} foydalanuvchisining ${connectionLabel} kirish huquqi oʻchiriladi.',
@@ -7505,7 +7551,7 @@ extension on TranslationsUz {
 			'discover.tvShow' => 'TV Shou',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} daq qoldi',
 			'discover.moreLikeThis' => 'Oʻxshashlar',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ta nom', other: '${n} ta nom', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ta nom', other: '${n} ta nom', ),
 			'discover.person.born' => 'Tug\'ilgan',
 			'discover.person.died' => 'O\'lgan',
 			'discover.person.birthplace' => 'Tug\'ilgan joyi',
@@ -7768,7 +7814,7 @@ extension on TranslationsUz {
 			'explore.status.ended' => 'Tugallandi',
 			'explore.status.canceled' => 'Bekor qilindi',
 			'explore.status.upcoming' => 'Kutilmoqda',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} qism', other: '${n} qism', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} qism', other: '${n} qism', ),
 			'explore.cast' => 'Aktyorlar',
 			'explore.characters' => 'Qahramonlar',
 			'explore.addToWatchlist' => 'Tomosha roʻyxatiga qoʻshish',
@@ -7780,7 +7826,7 @@ extension on TranslationsUz {
 			'explore.notInLibrary' => 'Kutubxonangizda yoʻq',
 			'explore.inTheseLibraries' => 'Ushbu kutubxonalarda bor',
 			'explore.checkingLibrary' => 'Kutubxona tekshirilmoqda...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} serverni tekshirib boʻlmadi', other: '${n} serverni tekshirib boʻlmadi', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} serverni tekshirib boʻlmadi', other: '${n} serverni tekshirib boʻlmadi', ),
 			'explore.emptyTitle' => 'Hali bu yerda hech narsa yoʻq',
 			'explore.emptyMessage' => ({required Object source}) => '${source} manbasidan olingan qatorlar bu yerda koʻrinadi.',
 			'explore.searchHint' => ({required Object source}) => '${source} ichidan qidirish',
@@ -7817,7 +7863,7 @@ extension on TranslationsUz {
 			'explore.stats.planning' => ({required Object n}) => '${n} kishi tomosha qilishni rejalashtirmoqda',
 			'explore.stats.favorited' => ({required Object n}) => '${n} ta tanlangan',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} tomosha qilishni toʻxtatgan',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ta izoh', other: '${n} ta izoh', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ta izoh', other: '${n} ta izoh', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} ta ovoz',
 			'explore.stats.watching' => ({required Object n}) => '${n} kishi tomosha qilmoqda',
 			'explore.stats.completed' => ({required Object n}) => '${n} kishi yakunlagan',
@@ -7843,6 +7889,8 @@ extension on TranslationsUz {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Oʻyin',
 			'explore.sourceMaterial.webComic' => 'Veb-komiks',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musiqa',
 			'explore.sourceMaterial.otherMedia' => 'Boshqa',
 			'explore.creditRole.actor' => 'Aktyor',
@@ -7866,8 +7914,6 @@ extension on TranslationsUz {
 			'explore.detail.alsoKnownAs' => 'Boshqa nomi bilan ham tanilgan',
 			'explore.detail.studios' => 'Studiyalar',
 			'explore.detail.country' => 'Mamlakat',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Til',
 			'explore.detail.released' => 'Chiqarilgan',
 			'explore.detail.physicalRelease' => 'Diskda',
@@ -7886,14 +7932,14 @@ extension on TranslationsUz {
 			'explore.detail.crew' => 'Jamoa',
 			'explore.detail.ratings' => 'Baholar',
 			'explore.detail.schedule' => 'Jadval',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} foydalanuvchi tavsiya qilgan', other: '${n} foydalanuvchi tavsiya qilgan', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} foydalanuvchi tavsiya qilgan', other: '${n} foydalanuvchi tavsiya qilgan', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} tavsiya qilgan',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} tanlanganlarga qoʻshgan',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} hali efirga chiqmagan',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Tomoshabinlarning ${percent} tavsiya qilgan',
 			'explore.detail.relatedTitles' => 'Bogʻliq nomlar',
 			'explore.detail.background' => 'Orqa fon',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ta natija', other: '${n} ta natija', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ta natija', other: '${n} ta natija', ),
 			'liveTv.title' => 'Jonli TV',
 			'liveTv.guide' => 'Dasturlar jadvali',
 			'liveTv.noChannels' => 'Mavjud kanallar yoʻq',
@@ -8040,7 +8086,7 @@ extension on TranslationsUz {
 			'music.playNext' => 'Keyingisini ijro etish',
 			'music.addToQueue' => 'Navbatga qoʻshish',
 			'music.discNumber' => ({required Object n}) => '${n}-disk',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} tarona', other: '${n} tarona', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} tarona', other: '${n} tarona', ),
 			'music.nowPlaying' => 'Hozir ijro etilmoqda',
 			'music.playingFrom' => ({required Object title}) => '${title} manbasidan',
 			'music.queue' => 'Navbat',
@@ -8136,7 +8182,7 @@ extension on TranslationsUz {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Ishtirokchilar',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ishtirokchisi', other: '${n} ishtirokchilari', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('uz'))(n, one: '${n} ishtirokchisi', other: '${n} ishtirokchilari', ),
 			'watchTogether.hostBadge' => 'TASHKILOTCHI',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (siz)',
 			'watchTogether.playerIdle' => 'Bo\'sh',
@@ -8357,6 +8403,8 @@ extension on TranslationsUz {
 			'shaders.shaderImportFailed' => 'Sheyderni import qilib boʻlmadi',
 			'shaders.deleteShader' => 'Sheyderni oʻchirish',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" oʻchirilsinmi?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Yordamchi pult',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name} qurilmasiga ulandi',
 			'companionRemote.unknownDevice' => 'Nomaʼlum qurilma',
@@ -8380,8 +8428,6 @@ extension on TranslationsUz {
 			'companionRemote.pairing.noDevicesHint' => 'Kompyuterda Luroka-ni oching va bir xil Wi-Fi-ga ulaning',
 			'companionRemote.pairing.availableDevices' => 'Mavjud qurilmalar',
 			'companionRemote.pairing.manualConnection' => 'Qoʻlda ulanish',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Xavfsiz ulanish xatoligi. Avval Plex-ga kiring.',
 			'companionRemote.pairing.validationHostRequired' => 'Xost manzilini kiriting',
 			'companionRemote.pairing.validationHostFormat' => 'Format IP:port koʻrinishida boʻlishi kerak',
@@ -8821,10 +8867,10 @@ extension on TranslationsUz {
 			'profileSetupGuide.phoneSpotlight' => 'Telefondagi kinematik tavsiyalar',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Ustiga sarlavha joylashtirilgan gorizontal tasvir',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klassik poster kartasi',
-			'profileSetupGuide.title' => 'Profilingizni o\'zingizniki qiling',
+			'profileSetupGuide.title' => 'Profilni sozlash',
 			'profileSetupGuide.description' => 'Luroka ushbu qurilmadagi ushbu profil qanday ko‘rinishini va his qilishini tanlang. Hammasini keyinroq Sozlamalar orqali o‘zgartirishingiz mumkin.',
-			'profileSetupGuide.appearanceStep' => '1 / 2 · Ko‘rinish',
-			'profileSetupGuide.homeStep' => '2 / 2 · Asosiy ekraningiz',
+			'profileSetupGuide.appearanceStep' => 'Ko‘rinish',
+			'profileSetupGuide.homeStep' => 'Asosiy ekraningiz',
 			'profileSetupGuide.preview' => 'Ko‘rib chiqish',
 			'profileSetupGuide.previewTitle' => 'Sizning uyingiz',
 			'profileSetupGuide.previewPoster' => 'Plakat',
@@ -8871,6 +8917,8 @@ extension on TranslationsUz {
 			'addServer.password' => 'Parol',
 			'addServer.signIn' => 'Kirish',
 			'addServer.change' => 'Oʻzgartirish',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Talab qilinadi',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Serverga ulanib boʻlmadi: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Kirish xatoligi: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsUz {
 			'addServer.authResponseIncomplete' => 'Serverdan kelgan kirish javobi toʻliq emas',
 			'addServer.quickConnectRejected' => 'Quick Connect server tomonidan rad etildi',
 			'addServer.quickConnectNotJson' => 'Quick Connect javobi yaroqli JSON emas',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect javobida kod yoki maxfiy kalit yoʻq',
 			'addServer.quickConnectPollRejected' => 'Quick Connect soʻrovi server tomonidan rad etildi',
 			'addServer.serverTimedOut' => 'Server oʻz vaqtida javob bermadi',

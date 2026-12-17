@@ -35,7 +35,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsNl _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsNl $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsNl(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$nl extends Translations$onboarding$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Privé-QR-code voor Luroka';
+	@override String get serverType => 'Servertype';
+	@override String get signInAndSend => 'Inloggen en verzenden';
+	@override String get connectionSent => 'Verbinding verzonden. Rond de installatie op je tv af.';
+	@override String get usePhoneServer => 'Een server van deze telefoon gebruiken';
+	@override String get tvSession => 'Voer je wachtwoord in om een aparte tv-sessie te starten.';
+	@override String get chooseLibraries => 'Bibliotheken kiezen';
+	@override String get deferAll => 'Als je later kiest, zie je alle toegankelijke bibliotheken die niet verborgen zijn.';
+	@override String get deferSelection => 'Als je later kiest, worden nieuwe bibliotheken niet automatisch aan je opgeslagen selectie toegevoegd.';
+	@override String get scanHint => 'Scan een QR-code met Luroka op je telefoon.';
+	@override String nearbyHint({required Object product}) => 'Zoek naar ${product}-servers in je netwerk.';
+	@override String get manualHint => 'Voer een URL of IP-adres in.';
+	@override String get displaySound => 'Beeld en geluid';
+	@override String get sideMenu => 'Zijmenu tonen';
+	@override String progress({required Object step, required Object total}) => 'Stap ${step} van ${total}';
+	@override String get restoreBackup => 'Back-up herstellen';
+	@override String get method => 'Hoe wil je verbinding maken?';
+	@override String get nearby => 'Lokale server zoeken';
+	@override String get noNearby => 'Geen servers in de buurt gevonden.';
+	@override String get removeServer => 'Server verwijderen';
+	@override String get removeTitle => 'Server verwijderen?';
+	@override String removeMessage({required Object server, required Object profile}) => '${server} uit het profiel ${profile} verwijderen? Ook de downloads van dit profiel van die server kunnen worden verwijderd. Andere profielen behouden toegang.';
+	@override String get newServer => 'Zojuist verbonden';
 	@override String get connectStep => '01 · Verbinden';
 	@override String get connectTitle => 'Welkom bij Luroka';
-	@override String get connectHint => 'Meld u aan om uw bibliotheken hier te plaatsen.';
+	@override String get connectHint => 'Kies een mediaserver om te beginnen.';
 	@override String get serverAddressHint => 'Voer uw serveradres in of kies een server in uw netwerk.';
 	@override String get serverSignInHint => 'Gebruik de gebruikersnaam en het wachtwoord van uw server om verbinding te maken met uw bibliotheken.';
 	@override String get serverAddressTitle => 'Serveradres';
@@ -765,7 +788,7 @@ class _Translations$onboarding$nl extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Selecteer de Plex-gebruiker wiens bibliotheken u wilt gebruiken. Vervolgens stelt u uw Luroka-profiel in.';
 	@override String get chooseService => 'Kies uw dienst';
 	@override String get profileStep => '02 · Jouw profiel';
-	@override String get profileTitle => 'Doe alsof u thuis bent.';
+	@override String get profileTitle => 'Maak je profiel aan';
 	@override String get profileHint => 'Kies een naam en een avatar voor uw Luroka-profiel. Uw gekoppelde account blijft hetzelfde.';
 	@override String get readyStep => '03 · Klaar om te kijken';
 	@override String get readyTitle => 'Een beetje meer jij.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$nl extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Je telefoon heeft HTTP gekozen. Mensen op dit netwerk kunnen mogelijk het toegangstoken van je tv en het mediaverkeer lezen. Gebruik alleen een vertrouwd netwerk. HTTPS wordt aanbevolen.';
 	@override String get pairingUseHttp => 'HTTP gebruiken';
 	@override String get pairingTvTitle => 'Jellyfin of Emby verbinden met je telefoon';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => 'Stel ${name} in met je telefoon';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'Open op je telefoon de instellingen van Luroka → ${section} → ${scan}. De code verloopt over vijf minuten.';
+	@override String get pairingPhoneIntro => 'Stel een mediaserver of integratie in zonder met de afstandsbediening te typen. Scan de code op de tv en vergelijk de cijfers.';
+	@override String get pairingIntegrationHint => 'Deze instellingen zijn versleuteld voor je tv. Controleer ze en rond de installatie af op de tv.';
+	@override String get pairingFinishOnTv => 'Verbinding verzonden. Rond de installatie op je tv af.';
+	@override String get pairingUsernameOrEmail => 'Gebruikersnaam of e-mailadres';
+	@override String get pairingSeerrOptional => 'Laat beide aanmeldvelden leeg als je alleen de URL wilt verzenden.';
+	@override String get pairingIntegrationInvalid => 'Controleer de velden en probeer het opnieuw.';
+	@override String get pairingSeerrHttpWarning => 'Je tv stuurt je Seerr-wachtwoord via een onversleutelde verbinding. Ga alleen verder op een netwerk dat je vertrouwt.';
 	@override String get pairingScanInvitation => 'Scan met je telefoon. De uitnodiging verloopt over vijf minuten.';
 	@override String get pairingWaitForPhone => 'Wachten tot je telefoon verbinding maakt…';
 	@override String get pairingComparePhone => 'Vergelijk deze code met die op je telefoon:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$nl extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Filmische Spotlight op telefoon';
 	@override String get phoneSpotlightCinematic => 'Liggende afbeelding met de titel eroverheen';
 	@override String get phoneSpotlightClassic => 'Klassieke posterkaart';
-	@override String get title => 'Maak uw profiel van u';
+	@override String get title => 'Profiel instellen';
 	@override String get description => 'Kies hoe Luroka eruitziet en aanvoelt voor dit profiel op dit apparaat. Je kunt alles later wijzigen in Instellingen.';
-	@override String get appearanceStep => '1 van 2 · Uiterlijk';
-	@override String get homeStep => '2 van 2 · Je startscherm';
+	@override String get appearanceStep => 'Uiterlijk';
+	@override String get homeStep => 'Je startscherm';
 	@override String get preview => 'Voorbeeld';
 	@override String get previewTitle => 'Jouw huis';
 	@override String get previewPoster => 'Affiche';
@@ -5393,8 +5416,8 @@ extension on TranslationsNl {
 			'family.yourPeople' => 'Jouw mensen',
 			'family.manageHint' => 'Beheer mensen, de veiligheid van kinderen en kijkactiviteiten op dit apparaat.',
 			'family.people' => 'Mensen',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} persoon', other: '${n} mensen', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} kind', other: '${n} kinderen', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} persoon', other: '${n} mensen', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} kind', other: '${n} kinderen', ),
 			'family.you' => 'Jij',
 			'family.adult' => 'Volwassene',
 			'family.child' => 'Kind',
@@ -5689,9 +5712,32 @@ extension on TranslationsNl {
 			'settingsRedesign.updateReady' => 'Geverifieerd downloaden. Klaar om te installeren.',
 			'settingsRedesign.releaseNotes' => 'Release-opmerkingen',
 			'settingsRedesign.invalidFeed' => 'Voer een geldig HTTPS-updatefeedadres in.',
+			'onboarding.privateQr' => 'Privé-QR-code voor Luroka',
+			'onboarding.serverType' => 'Servertype',
+			'onboarding.signInAndSend' => 'Inloggen en verzenden',
+			'onboarding.connectionSent' => 'Verbinding verzonden. Rond de installatie op je tv af.',
+			'onboarding.usePhoneServer' => 'Een server van deze telefoon gebruiken',
+			'onboarding.tvSession' => 'Voer je wachtwoord in om een aparte tv-sessie te starten.',
+			'onboarding.chooseLibraries' => 'Bibliotheken kiezen',
+			'onboarding.deferAll' => 'Als je later kiest, zie je alle toegankelijke bibliotheken die niet verborgen zijn.',
+			'onboarding.deferSelection' => 'Als je later kiest, worden nieuwe bibliotheken niet automatisch aan je opgeslagen selectie toegevoegd.',
+			'onboarding.scanHint' => 'Scan een QR-code met Luroka op je telefoon.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Zoek naar ${product}-servers in je netwerk.',
+			'onboarding.manualHint' => 'Voer een URL of IP-adres in.',
+			'onboarding.displaySound' => 'Beeld en geluid',
+			'onboarding.sideMenu' => 'Zijmenu tonen',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Stap ${step} van ${total}',
+			'onboarding.restoreBackup' => 'Back-up herstellen',
+			'onboarding.method' => 'Hoe wil je verbinding maken?',
+			'onboarding.nearby' => 'Lokale server zoeken',
+			'onboarding.noNearby' => 'Geen servers in de buurt gevonden.',
+			'onboarding.removeServer' => 'Server verwijderen',
+			'onboarding.removeTitle' => 'Server verwijderen?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => '${server} uit het profiel ${profile} verwijderen? Ook de downloads van dit profiel van die server kunnen worden verwijderd. Andere profielen behouden toegang.',
+			'onboarding.newServer' => 'Zojuist verbonden',
 			'onboarding.connectStep' => '01 · Verbinden',
 			'onboarding.connectTitle' => 'Welkom bij Luroka',
-			'onboarding.connectHint' => 'Meld u aan om uw bibliotheken hier te plaatsen.',
+			'onboarding.connectHint' => 'Kies een mediaserver om te beginnen.',
 			'onboarding.serverAddressHint' => 'Voer uw serveradres in of kies een server in uw netwerk.',
 			'onboarding.serverSignInHint' => 'Gebruik de gebruikersnaam en het wachtwoord van uw server om verbinding te maken met uw bibliotheken.',
 			'onboarding.serverAddressTitle' => 'Serveradres',
@@ -5700,7 +5746,7 @@ extension on TranslationsNl {
 			'onboarding.plexHomeHint' => 'Selecteer de Plex-gebruiker wiens bibliotheken u wilt gebruiken. Vervolgens stelt u uw Luroka-profiel in.',
 			'onboarding.chooseService' => 'Kies uw dienst',
 			'onboarding.profileStep' => '02 · Jouw profiel',
-			'onboarding.profileTitle' => 'Doe alsof u thuis bent.',
+			'onboarding.profileTitle' => 'Maak je profiel aan',
 			'onboarding.profileHint' => 'Kies een naam en een avatar voor uw Luroka-profiel. Uw gekoppelde account blijft hetzelfde.',
 			'onboarding.readyStep' => '03 · Klaar om te kijken',
 			'onboarding.readyTitle' => 'Een beetje meer jij.',
@@ -5787,6 +5833,8 @@ extension on TranslationsNl {
 			'kids.newEpisodesOfMyShows' => 'Nieuwe afleveringen van mijn series',
 			'kids.parentList' => 'MDBList gekozen door ouders',
 			'kids.parentListHint' => 'Kies een lijst voor de startpagina voor kinderen. Alleen titels die dit profiel toestaat, worden getoond.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Nieuwe film- en seriebibliotheken worden ook opgenomen. Schakel dit uit om specifieke bibliotheken te kiezen.',
 			'kids.appearanceSection' => 'Uiterlijk',
 			'kids.disableParentPin' => 'Ouderpincode uitschakelen',
@@ -5810,8 +5858,6 @@ extension on TranslationsNl {
 			'kids.noTimeLimit' => 'Geen limiet',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minuten',
 			'kids.bedtime' => 'Bedtijd',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Om dit profiel tijdens deze uren te gebruiken, is de pincode van een ouder nodig.',
 			'kids.bedtimeStart' => 'Bedtijd begint',
 			'kids.bedtimeEnd' => 'Bedtijd is voorbij',
@@ -6041,15 +6087,15 @@ extension on TranslationsNl {
 			'auth.pairingHttpTvWarning' => 'Je telefoon heeft HTTP gekozen. Mensen op dit netwerk kunnen mogelijk het toegangstoken van je tv en het mediaverkeer lezen. Gebruik alleen een vertrouwd netwerk. HTTPS wordt aanbevolen.',
 			'auth.pairingUseHttp' => 'HTTP gebruiken',
 			'auth.pairingTvTitle' => 'Jellyfin of Emby verbinden met je telefoon',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Stel ${name} in met je telefoon',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'Open op je telefoon de instellingen van Luroka → ${section} → ${scan}. De code verloopt over vijf minuten.',
+			'auth.pairingPhoneIntro' => 'Stel een mediaserver of integratie in zonder met de afstandsbediening te typen. Scan de code op de tv en vergelijk de cijfers.',
+			'auth.pairingIntegrationHint' => 'Deze instellingen zijn versleuteld voor je tv. Controleer ze en rond de installatie af op de tv.',
+			'auth.pairingFinishOnTv' => 'Verbinding verzonden. Rond de installatie op je tv af.',
+			'auth.pairingUsernameOrEmail' => 'Gebruikersnaam of e-mailadres',
+			'auth.pairingSeerrOptional' => 'Laat beide aanmeldvelden leeg als je alleen de URL wilt verzenden.',
+			'auth.pairingIntegrationInvalid' => 'Controleer de velden en probeer het opnieuw.',
+			'auth.pairingSeerrHttpWarning' => 'Je tv stuurt je Seerr-wachtwoord via een onversleutelde verbinding. Ga alleen verder op een netwerk dat je vertrouwt.',
 			'auth.pairingScanInvitation' => 'Scan met je telefoon. De uitnodiging verloopt over vijf minuten.',
 			'auth.pairingWaitForPhone' => 'Wachten tot je telefoon verbinding maakt…',
 			'auth.pairingComparePhone' => 'Vergelijk deze code met die op je telefoon:',
@@ -6301,6 +6347,8 @@ extension on TranslationsNl {
 			'settings.videoCodecsDescription' => 'Niet-aangevinkte codecs worden door de server getranscodeerd',
 			'settings.videoCodecsAlwaysAccepted' => 'Altijd geaccepteerd',
 			'settings.musicQualityTitle' => 'Muziekkwaliteit',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Ondertitelopmaak',
 			'settings.subtitleStylingDescription' => 'Pas de weergave van ondertitels aan',
 			'settings.smallSkipDuration' => 'Korte sprong',
@@ -6324,8 +6372,6 @@ extension on TranslationsNl {
 			'settings.showChapterMarkersOnTimeline' => 'Hoofdstukmarkeringen op tijdlijn tonen',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Verdeel de tijdlijn bij hoofdstukgrenzen',
 			'settings.specialsOrdering' => 'Specials in afleveringsvolgorde',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Waar specials worden afgespeeld in de kijkvolgorde van een serie',
 			'settings.specialsOrderingServer' => 'Servervolgorde volgen',
 			'settings.specialsOrderingAirDate' => 'Op uitzenddatum invoegen',
@@ -6815,6 +6861,8 @@ extension on TranslationsNl {
 			'screenTime.hours' => ({required Object count}) => '${count} uur',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} uur ${minutes} min',
 			'activityStats.title' => 'Statistieken bekijken',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Periode',
 			'activityStats.last7Days' => '7 dagen',
 			'activityStats.last30Days' => '30 dagen',
@@ -6825,7 +6873,7 @@ extension on TranslationsNl {
 			'activityStats.heroDailyAverage' => 'Dagelijks gemiddelde',
 			'activityStats.consistency' => 'Consistentie',
 			'activityStats.currentStreak' => 'Huidige reeks',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} dag', other: '${n} dagen', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} dag', other: '${n} dagen', ),
 			'activityStats.longestStreak' => 'Langste reeks',
 			'activityStats.bestDay' => 'Beste dag',
 			'activityStats.bestWeek' => 'Beste week',
@@ -6838,8 +6886,6 @@ extension on TranslationsNl {
 			'activityStats.hoursTitle' => 'Op tijdstip van de dag',
 			'activityStats.amLabel' => 'BEN',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Per categorie',
 			'activityStats.kindMovie' => 'Films',
 			'activityStats.kindTv' => 'Televisie',
@@ -7060,9 +7106,9 @@ extension on TranslationsNl {
 			'mediaMenu.deleteAnyway' => 'Toch verwijderen',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} definitief van je server verwijderen?',
 			'mediaMenu.deleteMultipleWarning' => 'Dit omvat alle afleveringen en hun bestanden.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Hiermee wordt de ${n} aflevering erin verwijderd, inclusief het bestand.', other: 'Hiermee worden alle ${n} afleveringen erin verwijderd, inclusief hun bestanden.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Dit item wordt opgeslagen als ${n} bestand, dat wordt verwijderd.', other: 'Dit item wordt opgeslagen over ${n} bestanden, en ze worden allemaal verwijderd.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} andere aflevering staat in hetzelfde bestand en wordt ook verwijderd:', other: '${n} andere afleveringen staan in hetzelfde bestand en worden ook verwijderd:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Hiermee wordt de ${n} aflevering erin verwijderd, inclusief het bestand.', other: 'Hiermee worden alle ${n} afleveringen erin verwijderd, inclusief hun bestanden.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Dit item wordt opgeslagen als ${n} bestand, dat wordt verwijderd.', other: 'Dit item wordt opgeslagen over ${n} bestanden, en ze worden allemaal verwijderd.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} andere aflevering staat in hetzelfde bestand en wordt ook verwijderd:', other: '${n} andere afleveringen staan in hetzelfde bestand en worden ook verwijderd:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka kon niet controleren welke bestanden hiermee worden verwijderd, dus het kan meer verwijderen dan het hierboven genoemde item. Annuleer en probeer het opnieuw, of verwijder toch.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Je server heeft geen bestandsgegevens voor dit item verstrekt, dus Luroka kan niet controleren welke bestanden hiermee worden verwijderd. Het kan meer verwijderen dan het hierboven genoemde item.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media-item succesvol verwijderd',
@@ -7212,7 +7258,7 @@ extension on TranslationsNl {
 			'messages.markedAsWatchedOffline' => 'Gemarkeerd als bekeken (wordt gesynchroniseerd zodra je online bent)',
 			'messages.markedAsUnwatchedOffline' => 'Gemarkeerd als ongekeken (wordt gesynchroniseerd zodra je online bent)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatisch verwijderd: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Automatisch ${n} bekeken download verwijderd', other: 'Automatisch ${n} bekeken downloads verwijderd', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Automatisch ${n} bekeken download verwijderd', other: 'Automatisch ${n} bekeken downloads verwijderd', ),
 			'messages.removedFromContinueWatching' => 'Verwijderd uit \'Doorgaan met kijken\'',
 			'messages.errorLoading' => ({required Object error}) => 'Fout: ${error}',
 			'messages.searchPartialResults' => 'Sommige mediaservers konden niet worden doorzocht. Beschikbare resultaten worden getoond.',
@@ -7329,6 +7375,8 @@ extension on TranslationsNl {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Regel toevoegen',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Regel verwijderen',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context en gpu-api worden genegeerd op Linux: ingebedde video wordt altijd weergegeven via vo=libmpv op het videovlak, en gpu-next (nodig voor compute-shaders zoals ArtCNN) kan niet ingebed draaien.',
 			'dialog.confirmAction' => 'Bevestig actie',
@@ -7352,8 +7400,6 @@ extension on TranslationsNl {
 			'profiles.sectionTitle' => 'Profielen',
 			'profiles.summarySingle' => 'Voeg profielen toe om beheerde gebruikers en lokale identiteiten te combineren',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profielen · actief: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profielen',
 			'profiles.removeConnectionTitle' => 'Verbinding verwijderen?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Verwijder de toegang van ${displayName} tot ${connectionLabel}. Andere profielen behouden deze toegang.',
@@ -7505,7 +7551,7 @@ extension on TranslationsNl {
 			'discover.tvShow' => 'Tv-serie',
 			'discover.minutesLeft' => ({required Object minutes}) => 'nog ${minutes} min',
 			'discover.moreLikeThis' => 'Meer zoals dit',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} titel', other: '${n} titels', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} titel', other: '${n} titels', ),
 			'discover.person.born' => 'Geboren',
 			'discover.person.died' => 'Overleden',
 			'discover.person.birthplace' => 'Geboorteplaats',
@@ -7768,7 +7814,7 @@ extension on TranslationsNl {
 			'explore.status.ended' => 'Afgelopen',
 			'explore.status.canceled' => 'Geannuleerd',
 			'explore.status.upcoming' => 'Binnenkort',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} aflevering', other: '${n} afleveringen', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} aflevering', other: '${n} afleveringen', ),
 			'explore.cast' => 'Acteurs',
 			'explore.characters' => 'Personages',
 			'explore.addToWatchlist' => 'Toevoegen aan kijklijst',
@@ -7780,7 +7826,7 @@ extension on TranslationsNl {
 			'explore.notInLibrary' => 'Niet in je bibliotheek',
 			'explore.inTheseLibraries' => 'In deze bibliotheken',
 			'explore.checkingLibrary' => 'Je bibliotheek controleren...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Kon ${n} server niet controleren', other: 'Kon ${n} servers niet controleren', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Kon ${n} server niet controleren', other: 'Kon ${n} servers niet controleren', ),
 			'explore.emptyTitle' => 'Hier is nog niets',
 			'explore.emptyMessage' => ({required Object source}) => 'Rijen van ${source} verschijnen hier zodra ze inhoud hebben.',
 			'explore.searchHint' => ({required Object source}) => 'Zoeken in ${source}',
@@ -7817,7 +7863,7 @@ extension on TranslationsNl {
 			'explore.stats.planning' => ({required Object n}) => '${n} van plan om te kijken',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favorieten',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} is ermee gestopt',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} reactie', other: '${n} reacties', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} reactie', other: '${n} reacties', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} stemmen',
 			'explore.stats.watching' => ({required Object n}) => '${n} kijken ernaar',
 			'explore.stats.completed' => ({required Object n}) => '${n} afgerond',
@@ -7843,6 +7889,8 @@ extension on TranslationsNl {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Game',
 			'explore.sourceMaterial.webComic' => 'Webcomic',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Muziek',
 			'explore.sourceMaterial.otherMedia' => 'Anders',
 			'explore.creditRole.actor' => 'Acteur',
@@ -7866,8 +7914,6 @@ extension on TranslationsNl {
 			'explore.detail.alsoKnownAs' => 'Ook bekend als',
 			'explore.detail.studios' => 'Studio\'s',
 			'explore.detail.country' => 'Land',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Taal',
 			'explore.detail.released' => 'Uitgebracht',
 			'explore.detail.physicalRelease' => 'Op schijf',
@@ -7886,14 +7932,14 @@ extension on TranslationsNl {
 			'explore.detail.crew' => 'Crew',
 			'explore.detail.ratings' => 'Beoordelingen',
 			'explore.detail.schedule' => 'Uitzendschema',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Aanbevolen door ${n} gebruiker', other: 'Aanbevolen door ${n} gebruikers', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Aanbevolen door ${n} gebruiker', other: 'Aanbevolen door ${n} gebruikers', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Aanbevolen door ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favoriet bij ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} nog niet uitgezonden',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Aanbevolen door ${percent} van de kijkers',
 			'explore.detail.relatedTitles' => 'Gerelateerde titels',
 			'explore.detail.background' => 'Achtergrond',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} resultaat', other: '${n} resultaten', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} resultaat', other: '${n} resultaten', ),
 			'liveTv.title' => 'Live-tv',
 			'liveTv.guide' => 'Gids',
 			'liveTv.noChannels' => 'Geen zenders beschikbaar',
@@ -8040,7 +8086,7 @@ extension on TranslationsNl {
 			'music.playNext' => 'Hierna afspelen',
 			'music.addToQueue' => 'Toevoegen aan wachtrij',
 			'music.discNumber' => ({required Object n}) => 'Schijf ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} nummer', other: '${n} nummers', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} nummer', other: '${n} nummers', ),
 			'music.nowPlaying' => 'Nu afspelen',
 			'music.playingFrom' => ({required Object title}) => 'Afspelen vanaf ${title}',
 			'music.queue' => 'Wachtrij',
@@ -8136,7 +8182,7 @@ extension on TranslationsNl {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 sec',
 			'watchTogether.participants' => 'Deelnemers',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} deelnemer', other: '${n}-deelnemers', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} deelnemer', other: '${n}-deelnemers', ),
 			'watchTogether.hostBadge' => 'HOST',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (jij)',
 			'watchTogether.playerIdle' => 'Inactief',
@@ -8357,6 +8403,8 @@ extension on TranslationsNl {
 			'shaders.shaderImportFailed' => 'Shader importeren mislukt',
 			'shaders.deleteShader' => 'Shader verwijderen',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" verwijderen?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Afstandsbediening',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Verbonden met ${name}',
 			'companionRemote.unknownDevice' => 'Onbekend apparaat',
@@ -8380,8 +8428,6 @@ extension on TranslationsNl {
 			'companionRemote.pairing.noDevicesHint' => 'Open Luroka op je desktop en gebruik op beide apparaten dezelfde wifi',
 			'companionRemote.pairing.availableDevices' => 'Beschikbare apparaten',
 			'companionRemote.pairing.manualConnection' => 'Handmatige verbinding',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Kon beveiligde verbinding niet starten. Log eerst in bij Plex.',
 			'companionRemote.pairing.validationHostRequired' => 'Voer het hostadres in',
 			'companionRemote.pairing.validationHostFormat' => 'Formaat moet IP:poort zijn (bijv. 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsNl {
 			'profileSetupGuide.phoneSpotlight' => 'Filmische Spotlight op telefoon',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Liggende afbeelding met de titel eroverheen',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klassieke posterkaart',
-			'profileSetupGuide.title' => 'Maak uw profiel van u',
+			'profileSetupGuide.title' => 'Profiel instellen',
 			'profileSetupGuide.description' => 'Kies hoe Luroka eruitziet en aanvoelt voor dit profiel op dit apparaat. Je kunt alles later wijzigen in Instellingen.',
-			'profileSetupGuide.appearanceStep' => '1 van 2 · Uiterlijk',
-			'profileSetupGuide.homeStep' => '2 van 2 · Je startscherm',
+			'profileSetupGuide.appearanceStep' => 'Uiterlijk',
+			'profileSetupGuide.homeStep' => 'Je startscherm',
 			'profileSetupGuide.preview' => 'Voorbeeld',
 			'profileSetupGuide.previewTitle' => 'Jouw huis',
 			'profileSetupGuide.previewPoster' => 'Affiche',
@@ -8871,6 +8917,8 @@ extension on TranslationsNl {
 			'addServer.password' => 'Wachtwoord',
 			'addServer.signIn' => 'Inloggen',
 			'addServer.change' => 'Wijzigen',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Vereist',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Kon de server niet bereiken: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Inloggen mislukt: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsNl {
 			'addServer.authResponseIncomplete' => 'Het aanmeldingsantwoord van de server was onvolledig',
 			'addServer.quickConnectRejected' => 'Quick Connect is door de server geweigerd',
 			'addServer.quickConnectNotJson' => 'Het Quick Connect-antwoord was geen geldige JSON',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'In het Quick Connect-antwoord ontbreekt een code of geheim',
 			'addServer.quickConnectPollRejected' => 'Quick Connect-polling is door de server geweigerd',
 			'addServer.serverTimedOut' => 'De server heeft niet op tijd gereageerd',

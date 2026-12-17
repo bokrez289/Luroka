@@ -1589,14 +1589,83 @@ class Translations$onboarding$en {
 
 	// Translations
 
+	/// en: 'Private Luroka QR code'
+	String get privateQr => 'Private Luroka QR code';
+
+	/// en: 'Server type'
+	String get serverType => 'Server type';
+
+	/// en: 'Sign in and send'
+	String get signInAndSend => 'Sign in and send';
+
+	/// en: 'Connection sent. Finish setup on your TV.'
+	String get connectionSent => 'Connection sent. Finish setup on your TV.';
+
+	/// en: 'Use a server from this phone'
+	String get usePhoneServer => 'Use a server from this phone';
+
+	/// en: 'Enter your password to create a separate TV session.'
+	String get tvSession => 'Enter your password to create a separate TV session.';
+
+	/// en: 'Choose libraries'
+	String get chooseLibraries => 'Choose libraries';
+
+	/// en: 'Unless hidden, accessible libraries are visible if you choose later.'
+	String get deferAll => 'Unless hidden, accessible libraries are visible if you choose later.';
+
+	/// en: 'New libraries are not automatically included in your saved selection if you choose later.'
+	String get deferSelection => 'New libraries are not automatically included in your saved selection if you choose later.';
+
+	/// en: 'Scan a QR code with Luroka on your phone.'
+	String get scanHint => 'Scan a QR code with Luroka on your phone.';
+
+	/// en: 'Look for $product servers on your network.'
+	String nearbyHint({required Object product}) => 'Look for ${product} servers on your network.';
+
+	/// en: 'Enter a URL or IP address.'
+	String get manualHint => 'Enter a URL or IP address.';
+
+	/// en: 'Display & sound'
+	String get displaySound => 'Display & sound';
+
+	/// en: 'Show side menu'
+	String get sideMenu => 'Show side menu';
+
+	/// en: 'Step $step of $total'
+	String progress({required Object step, required Object total}) => 'Step ${step} of ${total}';
+
+	/// en: 'Restore backup'
+	String get restoreBackup => 'Restore backup';
+
+	/// en: 'How would you like to connect?'
+	String get method => 'How would you like to connect?';
+
+	/// en: 'Find a local server'
+	String get nearby => 'Find a local server';
+
+	/// en: 'No nearby servers found.'
+	String get noNearby => 'No nearby servers found.';
+
+	/// en: 'Remove server'
+	String get removeServer => 'Remove server';
+
+	/// en: 'Remove server?'
+	String get removeTitle => 'Remove server?';
+
+	/// en: 'Remove $server from $profile? This may also remove this profile’s downloads from that server. Other profiles keep their access.'
+	String removeMessage({required Object server, required Object profile}) => 'Remove ${server} from ${profile}? This may also remove this profile’s downloads from that server. Other profiles keep their access.';
+
+	/// en: 'Newly connected'
+	String get newServer => 'Newly connected';
+
 	/// en: '01 · Connect'
 	String get connectStep => '01 · Connect';
 
 	/// en: 'Welcome to Luroka'
 	String get connectTitle => 'Welcome to Luroka';
 
-	/// en: 'Sign in to bring your libraries here.'
-	String get connectHint => 'Sign in to bring your libraries here.';
+	/// en: 'Choose a media server to get started.'
+	String get connectHint => 'Choose a media server to get started.';
 
 	/// en: 'Enter your server address, or choose a server found on your network.'
 	String get serverAddressHint => 'Enter your server address, or choose a server found on your network.';
@@ -1622,8 +1691,8 @@ class Translations$onboarding$en {
 	/// en: '02 · Your profile'
 	String get profileStep => '02 · Your profile';
 
-	/// en: 'Make yourself at home.'
-	String get profileTitle => 'Make yourself at home.';
+	/// en: 'Create your profile'
+	String get profileTitle => 'Create your profile';
 
 	/// en: 'Choose a name and an avatar for your Luroka profile. Your connected account stays the same.'
 	String get profileHint => 'Choose a name and an avatar for your Luroka profile. Your connected account stays the same.';
@@ -10356,17 +10425,17 @@ class Translations$profileSetupGuide$en {
 	/// en: 'Classic poster card'
 	String get phoneSpotlightClassic => 'Classic poster card';
 
-	/// en: 'Make your profile yours'
-	String get title => 'Make your profile yours';
+	/// en: 'Profile setup'
+	String get title => 'Profile setup';
 
 	/// en: 'Choose how Luroka looks and feels for this profile on this device. You can change everything later in Settings.'
 	String get description => 'Choose how Luroka looks and feels for this profile on this device. You can change everything later in Settings.';
 
-	/// en: '1 of 2 · Look and feel'
-	String get appearanceStep => '1 of 2 · Look and feel';
+	/// en: 'Look and feel'
+	String get appearanceStep => 'Look and feel';
 
-	/// en: '2 of 2 · Your Home screen'
-	String get homeStep => '2 of 2 · Your Home screen';
+	/// en: 'Your Home screen'
+	String get homeStep => 'Your Home screen';
 
 	/// en: 'Preview'
 	String get preview => 'Preview';
@@ -12679,8 +12748,8 @@ extension on Translations {
 			'family.yourPeople' => 'Your people',
 			'family.manageHint' => 'Manage people, kids’ safety and viewing activity on this device.',
 			'family.people' => 'People',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} person', other: '${n} people', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} child', other: '${n} kids', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} person', other: '${n} people', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} child', other: '${n} kids', ),
 			'family.you' => 'You',
 			'family.adult' => 'Adult',
 			'family.child' => 'Child',
@@ -12975,9 +13044,32 @@ extension on Translations {
 			'settingsRedesign.updateReady' => 'Download verified. Ready to install.',
 			'settingsRedesign.releaseNotes' => 'Release notes',
 			'settingsRedesign.invalidFeed' => 'Enter a valid HTTPS update feed address.',
+			'onboarding.privateQr' => 'Private Luroka QR code',
+			'onboarding.serverType' => 'Server type',
+			'onboarding.signInAndSend' => 'Sign in and send',
+			'onboarding.connectionSent' => 'Connection sent. Finish setup on your TV.',
+			'onboarding.usePhoneServer' => 'Use a server from this phone',
+			'onboarding.tvSession' => 'Enter your password to create a separate TV session.',
+			'onboarding.chooseLibraries' => 'Choose libraries',
+			'onboarding.deferAll' => 'Unless hidden, accessible libraries are visible if you choose later.',
+			'onboarding.deferSelection' => 'New libraries are not automatically included in your saved selection if you choose later.',
+			'onboarding.scanHint' => 'Scan a QR code with Luroka on your phone.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Look for ${product} servers on your network.',
+			'onboarding.manualHint' => 'Enter a URL or IP address.',
+			'onboarding.displaySound' => 'Display & sound',
+			'onboarding.sideMenu' => 'Show side menu',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Step ${step} of ${total}',
+			'onboarding.restoreBackup' => 'Restore backup',
+			'onboarding.method' => 'How would you like to connect?',
+			'onboarding.nearby' => 'Find a local server',
+			'onboarding.noNearby' => 'No nearby servers found.',
+			'onboarding.removeServer' => 'Remove server',
+			'onboarding.removeTitle' => 'Remove server?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => 'Remove ${server} from ${profile}? This may also remove this profile’s downloads from that server. Other profiles keep their access.',
+			'onboarding.newServer' => 'Newly connected',
 			'onboarding.connectStep' => '01 · Connect',
 			'onboarding.connectTitle' => 'Welcome to Luroka',
-			'onboarding.connectHint' => 'Sign in to bring your libraries here.',
+			'onboarding.connectHint' => 'Choose a media server to get started.',
 			'onboarding.serverAddressHint' => 'Enter your server address, or choose a server found on your network.',
 			'onboarding.serverSignInHint' => 'Use your server username and password to connect your libraries.',
 			'onboarding.serverAddressTitle' => 'Server address',
@@ -12986,7 +13078,7 @@ extension on Translations {
 			'onboarding.plexHomeHint' => 'Select the Plex user whose libraries you want to use. You’ll set up your Luroka profile next.',
 			'onboarding.chooseService' => 'Choose your service',
 			'onboarding.profileStep' => '02 · Your profile',
-			'onboarding.profileTitle' => 'Make yourself at home.',
+			'onboarding.profileTitle' => 'Create your profile',
 			'onboarding.profileHint' => 'Choose a name and an avatar for your Luroka profile. Your connected account stays the same.',
 			'onboarding.readyStep' => '03 · Ready to watch',
 			'onboarding.readyTitle' => 'A little more you.',
@@ -13062,6 +13154,8 @@ extension on Translations {
 			'kids.currentAccountHint' => 'Watch progress may be shared with your profile.',
 			'kids.differentAccountHint' => 'Sign in or choose a saved connection in the next step.',
 			'kids.continueToConnection' => 'Continue to connection',
+			_ => null,
+		} ?? switch (path) {
 			'kids.createProfile' => 'Create profile',
 			'kids.manageConnections' => 'Manage connections',
 			'kids.approvedOnly' => 'Only approved titles',
@@ -13085,8 +13179,6 @@ extension on Translations {
 			'kids.timeLimitReached' => 'Watch time is over for today',
 			'kids.bedtimeReached' => 'It is bedtime',
 			'kids.timeLimitParentHint' => 'Ask a parent to enter their PIN to continue for this session.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.parentUnlock' => 'Parent unlock',
 			'kids.backupProfile' => 'Back up kids profile',
 			'kids.backupExplain' => 'Back up this profile’s saved name, character, restrictions, appearance and local viewing exclusions. Parent PINs, server logins, downloads and server playback progress are not included.',
@@ -13576,6 +13668,8 @@ extension on Translations {
 			'settings.hardwareDecodingDescription' => 'Use hardware acceleration when available',
 			'settings.playbackBuffer' => 'Playback Buffer',
 			'settings.playbackBufferAuto' => 'Auto (Recommended)',
+			_ => null,
+		} ?? switch (path) {
 			'settings.playbackBufferLarge' => 'Large',
 			'settings.playbackBufferExtraLarge' => 'Extra Large',
 			'settings.playbackBufferDescription' => 'Buffer more ahead to guard against unstable connections.',
@@ -13599,8 +13693,6 @@ extension on Translations {
 			'settings.automaticPauseScreen' => 'Automatic pause screen',
 			'settings.pauseAdaptive' => 'Adaptive',
 			'settings.pauseMinimal' => 'Minimal',
-			_ => null,
-		} ?? switch (path) {
 			'settings.cinematicPauseScreen' => 'Cinematic pause screen',
 			'settings.cinematicPauseScreenDescription' => 'Show title details after pausing on TV',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minutes',
@@ -14090,6 +14182,8 @@ extension on Translations {
 			'homeLayout.reset' => 'Restore default rows',
 			'homeLayout.resetDescription' => 'Restore the original row order and show all rows for this profile? Your pinned collections will be kept.',
 			'homeLayout.saveFailed' => 'Could not save your home layout. Please try again.',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.emptyHint' => 'Rows may be hidden. Open Personalize Home to show them again.',
 			'screenTime.title' => 'Screen Time',
 			'screenTime.description' => 'See time spent watching video on this profile',
@@ -14111,10 +14205,8 @@ extension on Translations {
 			'activityStats.heroDailyAverage' => 'Daily average',
 			'activityStats.consistency' => 'Consistency',
 			'activityStats.currentStreak' => 'Current streak',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day', other: '${n} days', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day', other: '${n} days', ),
 			'activityStats.longestStreak' => 'Longest streak',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.bestDay' => 'Best day',
 			'activityStats.bestWeek' => 'Best week',
 			'activityStats.trendTitle' => 'Watch time',
@@ -14347,9 +14439,9 @@ extension on Translations {
 			'mediaMenu.deleteAnyway' => 'Delete anyway',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Permanently delete ${title} from your server?',
 			'mediaMenu.deleteMultipleWarning' => 'This includes all episodes and their files.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This deletes all ${n} episode in it, and its file.', other: 'This deletes all ${n} episodes in it, and their files.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This item is stored as ${n} file, which will be deleted.', other: 'This item is stored across ${n} files, and all of them will be deleted.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} other episode is stored in the same file and will be deleted too:', other: '${n} other episodes are stored in the same file and will be deleted too:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This deletes all ${n} episode in it, and its file.', other: 'This deletes all ${n} episodes in it, and their files.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This item is stored as ${n} file, which will be deleted.', other: 'This item is stored across ${n} files, and all of them will be deleted.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} other episode is stored in the same file and will be deleted too:', other: '${n} other episodes are stored in the same file and will be deleted too:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Your server did not provide file details for this item, so Luroka cannot check which files this will remove. It may delete more than the item named above.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media item deleted successfully',
@@ -14498,7 +14590,7 @@ extension on Translations {
 			'messages.markedAsWatchedOffline' => 'Marked as watched (will sync when online)',
 			'messages.markedAsUnwatchedOffline' => 'Marked as unwatched (will sync when online)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Auto-removed: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Auto-removed ${n} watched download', other: 'Auto-removed ${n} watched downloads', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Auto-removed ${n} watched download', other: 'Auto-removed ${n} watched downloads', ),
 			'messages.removedFromContinueWatching' => 'Removed from Continue Watching',
 			'messages.errorLoading' => ({required Object error}) => 'Error: ${error}',
 			'messages.searchPartialResults' => 'Some media servers could not be searched. Showing available results.',
@@ -14604,6 +14696,8 @@ extension on Translations {
 			'mpvConfig.presets' => 'Presets',
 			'mpvConfig.noPresets' => 'No saved presets',
 			'mpvConfig.saveAsPreset' => 'Save as Preset...',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.presetName' => 'Preset Name',
 			'mpvConfig.presetNameHint' => 'Enter a name for this preset',
 			'mpvConfig.loadPreset' => 'Load',
@@ -14627,8 +14721,6 @@ extension on Translations {
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remove ${displayName}. Connections aren\'t affected.',
 			'profiles.active' => 'Active',
 			'profiles.manage' => 'Manage',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.delete' => 'Delete',
 			'profiles.signOut' => 'Sign out',
 			'profiles.signOutPlexTitle' => 'Sign out of Plex?',
@@ -14791,7 +14883,7 @@ extension on Translations {
 			'discover.tvShow' => 'TV Show',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} min left',
 			'discover.moreLikeThis' => 'More Like This',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} title', other: '${n} titles', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} title', other: '${n} titles', ),
 			'discover.person.born' => 'Born',
 			'discover.person.died' => 'Died',
 			'discover.person.birthplace' => 'Birthplace',
@@ -15054,7 +15146,7 @@ extension on Translations {
 			'explore.status.ended' => 'Ended',
 			'explore.status.canceled' => 'Canceled',
 			'explore.status.upcoming' => 'Upcoming',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} episode', other: '${n} episodes', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} episode', other: '${n} episodes', ),
 			'explore.cast' => 'Cast',
 			'explore.characters' => 'Characters',
 			'explore.addToWatchlist' => 'Add to Watchlist',
@@ -15066,7 +15158,7 @@ extension on Translations {
 			'explore.notInLibrary' => 'Not in your library',
 			'explore.inTheseLibraries' => 'In these libraries',
 			'explore.checkingLibrary' => 'Checking your library...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Couldn\'t check ${n} server', other: 'Couldn\'t check ${n} servers', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Couldn\'t check ${n} server', other: 'Couldn\'t check ${n} servers', ),
 			'explore.emptyTitle' => 'Nothing here yet',
 			'explore.emptyMessage' => ({required Object source}) => 'Rows from ${source} will appear here once they have content.',
 			'explore.searchHint' => ({required Object source}) => 'Search ${source}',
@@ -15103,7 +15195,7 @@ extension on Translations {
 			'explore.stats.planning' => ({required Object n}) => '${n} planning to watch',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favorites',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} dropped it',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} comment', other: '${n} comments', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} comment', other: '${n} comments', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} votes',
 			'explore.stats.watching' => ({required Object n}) => '${n} watching it',
 			'explore.stats.completed' => ({required Object n}) => '${n} completed',
@@ -15118,6 +15210,8 @@ extension on Translations {
 			'explore.format.tvShort' => 'TV Short',
 			'explore.format.movie' => 'Movie',
 			'explore.format.special' => 'Special',
+			_ => null,
+		} ?? switch (path) {
 			'explore.format.ova' => 'OVA',
 			'explore.format.ona' => 'ONA',
 			'explore.format.music' => 'Music',
@@ -15141,8 +15235,6 @@ extension on Translations {
 			'explore.relation.sequel' => 'Sequel',
 			'explore.relation.sideStory' => 'Side story',
 			'explore.relation.spinOff' => 'Spin-off',
-			_ => null,
-		} ?? switch (path) {
 			'explore.relation.alternativeVersion' => 'Alternative version',
 			'explore.relation.summary' => 'Summary',
 			'explore.relation.parentStory' => 'Parent story',
@@ -15172,14 +15264,14 @@ extension on Translations {
 			'explore.detail.crew' => 'Crew',
 			'explore.detail.ratings' => 'Ratings',
 			'explore.detail.schedule' => 'Schedule',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Recommended by ${n} user', other: 'Recommended by ${n} users', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Recommended by ${n} user', other: 'Recommended by ${n} users', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Recommended by ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favorited by ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} not aired yet',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Recommended by ${percent} of viewers',
 			'explore.detail.relatedTitles' => 'Related titles',
 			'explore.detail.background' => 'Background',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} result', other: '${n} results', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} result', other: '${n} results', ),
 			'liveTv.title' => 'Live TV',
 			'liveTv.guide' => 'Guide',
 			'liveTv.noChannels' => 'No channels available',
@@ -15326,7 +15418,7 @@ extension on Translations {
 			'music.playNext' => 'Play next',
 			'music.addToQueue' => 'Add to queue',
 			'music.discNumber' => ({required Object n}) => 'Disc ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} track', other: '${n} tracks', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} track', other: '${n} tracks', ),
 			'music.nowPlaying' => 'Now Playing',
 			'music.playingFrom' => ({required Object title}) => 'Playing from ${title}',
 			'music.queue' => 'Queue',
@@ -15422,7 +15514,7 @@ extension on Translations {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Participants',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} participant', other: '${n} participants', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} participant', other: '${n} participants', ),
 			'watchTogether.hostBadge' => 'HOST',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (You)',
 			'watchTogether.playerIdle' => 'Idle',
@@ -15632,6 +15724,8 @@ extension on Translations {
 			'shaders.noShaderDescription' => 'No video enhancement',
 			'shaders.nvscalerDescription' => 'NVIDIA image scaling for sharper video',
 			'shaders.artcnnVariantNeutral' => 'Neutral',
+			_ => null,
+		} ?? switch (path) {
 			'shaders.artcnnVariantDenoise' => 'Denoise',
 			'shaders.artcnnVariantDenoiseSharpen' => 'Denoise + Sharpen',
 			'shaders.qualityFast' => 'Fast',
@@ -15655,8 +15749,6 @@ extension on Translations {
 			'companionRemote.session.serverStoppedDescription' => 'Start the server to allow mobile devices to connect',
 			'companionRemote.session.usePhoneToControl' => 'Use your mobile device to control this app',
 			'companionRemote.session.startServer' => 'Start Server',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.session.stopServer' => 'Stop Server',
 			'companionRemote.session.minimize' => 'Minimize',
 			'companionRemote.session.manualAddressHint' => 'Manual connection address:',
@@ -16122,10 +16214,10 @@ extension on Translations {
 			'profileSetupGuide.phoneSpotlight' => 'Cinematic phone spotlight',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Landscape artwork with the title overlaid',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Classic poster card',
-			'profileSetupGuide.title' => 'Make your profile yours',
+			'profileSetupGuide.title' => 'Profile setup',
 			'profileSetupGuide.description' => 'Choose how Luroka looks and feels for this profile on this device. You can change everything later in Settings.',
-			'profileSetupGuide.appearanceStep' => '1 of 2 · Look and feel',
-			'profileSetupGuide.homeStep' => '2 of 2 · Your Home screen',
+			'profileSetupGuide.appearanceStep' => 'Look and feel',
+			'profileSetupGuide.homeStep' => 'Your Home screen',
 			'profileSetupGuide.preview' => 'Preview',
 			'profileSetupGuide.previewTitle' => 'Your Home',
 			'profileSetupGuide.previewPoster' => 'Poster',
@@ -16146,6 +16238,8 @@ extension on Translations {
 			'profileSetupGuide.createdDescription' => 'Your new profile is ready. Its owner can personalize it the first time they open it.',
 			'profileSetupGuide.switchProfile' => 'Switch to this profile',
 			'profileSetupGuide.stayHere' => 'Stay on current profile',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.filter' => 'Anime',
 			'animeFavorites.manage' => 'Manage anime',
 			'animeFavorites.description' => 'Automatic detection uses anime library names and available anime tags or IDs. Choose libraries and correct individual favorites. Choices are saved on this device for your profile.',
@@ -16169,8 +16263,6 @@ extension on Translations {
 			'addServer.searchingLocalMediaBrowserServers' => ({required Object product}) => 'Looking for local ${product} servers...',
 			'addServer.localMediaBrowserServers' => ({required Object product}) => 'Saved and nearby ${product} servers',
 			'addServer.username' => 'Username',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.password' => 'Password',
 			'addServer.signIn' => 'Sign in',
 			'addServer.change' => 'Change',
