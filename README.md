@@ -49,27 +49,27 @@ collection easier to explore and more enjoyable to watch.
 <p align="center"><strong>In your hands</strong></p>
 
 <p align="center">
-  <img src="https://luroka.app/assets/readme-iphone-home.webp" alt="Luroka home on iPhone" width="24%" />
-  <img src="https://luroka.app/assets/readme-iphone-favorites.webp" alt="Favorite titles on iPhone" width="24%" />
-  <img src="https://luroka.app/assets/readme-iphone-library.webp" alt="Movie library on iPhone" width="24%" />
-  <img src="https://luroka.app/assets/readme-iphone-profiles.webp" alt="Profile selection on iPhone" width="24%" />
+  <img src="https://luroka.app/assets/studio/home.webp" alt="Favorites and recently added movies on iPhone" width="24%" />
+  <img src="https://luroka.app/assets/studio/library.webp" alt="Browsing the movie library on iPhone" width="24%" />
+  <img src="https://luroka.app/assets/studio/downloads.webp" alt="Movies downloaded for offline viewing on iPhone" width="24%" />
+  <img src="https://luroka.app/assets/studio/profiles.webp" alt="Kids and grown-up profiles on iPhone" width="24%" />
 </p>
 
 <p align="center"><strong>Room to explore</strong></p>
 
 <p align="center">
-  <img src="https://luroka.app/assets/readme-ipad-home.webp" alt="Luroka home on iPad" width="49%" />
-  <img src="https://luroka.app/assets/readme-ipad-watch-together.webp" alt="Watch Together room on iPad" width="49%" />
+  <img src="https://luroka.app/assets/studio/tablet.webp" alt="Featured movie and library shelves on iPad" width="49%" />
+  <img src="https://luroka.app/assets/studio/cast.webp" alt="An actor’s other movies in your library on iPad" width="49%" />
 </p>
 
 <p align="center"><strong>At home on TV</strong></p>
 
 <p align="center">
-  <img src="https://luroka.app/assets/readme-tv-library.webp" alt="Movie library on Apple TV" width="49%" />
-  <img src="https://luroka.app/assets/readme-tv-kids.webp" alt="Kids profile on Apple TV" width="49%" />
+  <img src="https://luroka.app/assets/studio/tv.webp" alt="Home spotlight and recently added movies on Apple TV" width="49%" />
+  <img src="https://luroka.app/assets/studio/kids.webp" alt="Kids home screen and movie shelf on Apple TV" width="49%" />
 </p>
 
-<p align="center"><sub>App screens in illustrative frames. Media shown is not included with Luroka.</sub></p>
+<p align="center"><sub>Captured on iPhone, iPad and Apple TV simulators. Media shown is not included with Luroka.</sub></p>
 
 ## Your libraries, beautifully together
 
