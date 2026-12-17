@@ -106,6 +106,27 @@ void main() {
     expect(tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard)).first.fullBleedImage, isFalse);
   });
 
+  testWidgets('phone list fits long titles, synopses, and library labels at larger text sizes', (tester) async {
+    await SettingsService.instance.write(SettingsService.libraryDensity, 5);
+    final title = items.first.copyWith(
+      title: 'A very long title that wraps across two lines on a phone',
+      summary: List.filled(12, 'A synopsis that helps choose what to watch.').join(' '),
+      libraryTitle: 'Movies',
+    );
+    final data = ValueNotifier([title]);
+    addTearDown(data.dispose);
+    await mount(tester, size: const Size(360, 800), textScale: 1.4, data: data);
+
+    await tester.tap(find.byTooltip(t.settings.listView));
+    await tester.pumpAndSettle();
+
+    final card = find.byType(FocusableMediaCard);
+    final library = find.descendant(of: card, matching: find.text('Movies'));
+    expect(library, findsOneWidget);
+    expect(tester.getBottomLeft(library).dy, lessThan(tester.getBottomLeft(card).dy));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('watched filter is saved per profile and restored when returning', (tester) async {
     final storage = await StorageService.getInstance();
     await storage.setActiveProfileId('first');

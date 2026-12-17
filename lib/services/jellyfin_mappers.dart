@@ -119,7 +119,8 @@ class JellyfinImageAbsolutizer {
       // endpoint and need the same absolutize+api_key treatment, otherwise
       // they get routed through Plex's photo proxy and 404.
       roles: item.roles
-          ?.map((r) => MediaRole(id: r.id, tag: r.tag, role: r.role, thumbPath: absolutize(r.thumbPath)))
+          ?.map((r) => MediaRole(id: r.id, tag: r.tag, role: r.role, thumbPath: absolutize(r.thumbPath),
+              startMs: r.startMs, endMs: r.endMs))
           .toList(),
     );
   }
@@ -519,6 +520,8 @@ class JellyfinMappers {
             tag: entry['Name'] as String? ?? '',
             role: entry['Role'] as String?,
             thumbPath: _personImage(entry),
+            startMs: entry['StartPositionTicks'] is int ? (entry['StartPositionTicks'] as int) ~/ 10000 : null,
+            endMs: entry['EndPositionTicks'] is int ? (entry['EndPositionTicks'] as int) ~/ 10000 : null,
           ),
         );
       }

@@ -8,8 +8,10 @@ import 'package:provider/provider.dart';
 import '../../i18n/strings.g.dart';
 import '../../navigation/navigation_tabs.dart';
 import '../../profiles/active_profile_provider.dart';
+import '../../services/ready_to_watch_notifications.dart';
 import '../../services/settings_service.dart';
 import '../../services/settings_mutation_service.dart';
+import '../../utils/error_dialog.dart';
 import '../../utils/platform_detector.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/focusable_list_tile.dart';
@@ -33,6 +35,27 @@ class GeneralSettingsScreen extends StatelessWidget {
       title: Text(t.settings.general),
       children: [
         SettingsGroup(title: t.settings.languageAndRegion, children: [_languageSelector(context)]),
+
+        if (ReadyToWatchNotifications.supported)
+          SettingsGroup(
+            children: [
+              ListenableBuilder(
+                listenable: ReadyToWatchNotifications.preference,
+                builder: (context, _) => FocusableSwitchListTile(
+                  title: Text(t.seerr.readyNotifications),
+                  secondary: const AppIcon(Symbols.notifications_rounded),
+                  value: ReadyToWatchNotifications.enabled,
+                  onChanged: (enabled) async {
+                    if (enabled == ReadyToWatchNotifications.enabled) return;
+                    final changed = await ReadyToWatchNotifications.toggle();
+                    if (!changed && context.mounted) {
+                      await showErrorDialog(context, t.seerr.readyNotificationsDenied);
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
 
         SettingsGroup(
           title: t.settings.startup,

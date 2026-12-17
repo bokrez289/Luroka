@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:luroka/media/ids.dart';
 import 'package:luroka/media/library_change_event.dart';
 import 'package:luroka/media/media_browser_dialect.dart';
 import 'package:luroka/services/library_events/library_event_socket.dart';
 import 'package:luroka/services/library_events/media_browser_library_event_socket.dart';
 import 'package:luroka/services/library_events/plex_library_event_socket.dart';
+
+import '../../test_helpers/backend_client_fixtures.dart';
 
 /// Ephemeral loopback websocket server standing in for a media server's
 /// notification endpoint. Real protocol boundary, torn down unconditionally.
@@ -548,7 +551,7 @@ void main() {
       expect(events, isEmpty);
     });
 
-    test('Emby registers capabilities before every connect; Jellyfin never does', () async {
+    test('Emby registers capabilities before every connect', () async {
       final server = await startServer();
       var registrations = 0;
       final emby = mediaBrowserSocket(
@@ -566,15 +569,47 @@ void main() {
       // A drop re-registers on the reconnect attempt.
       await first.close();
       await _waitFor(() => registrations >= 2);
-      emby.dispose();
-
-      final jellyfinServer = await startServer();
-      var jellyfinRegistrations = 0;
-      final jellyfin = mediaBrowserSocket(jellyfinServer, registerCapabilities: () async => jellyfinRegistrations++);
-      jellyfin.start();
-      await jellyfinServer.nextConnection();
-      expect(jellyfinRegistrations, 0);
     });
+
+    test('Jellyfin connects and receives changes even if the icon registration fails', () async {
+      final server = await startServer();
+      final registration = Completer<void>();
+      final jellyfin = mediaBrowserSocket(server, registerCapabilities: () => registration.future);
+      final event = jellyfin.events.first;
+      jellyfin.start();
+      final socket = await server.nextConnection().timeout(const Duration(seconds: 5));
+      registration.completeError(StateError('Server rejected the logo'));
+      server.send(socket, _libraryChangedFrame);
+      expect((await event.timeout(const Duration(seconds: 5))).itemsAdded, isTrue);
+    });
+
+    for (final dialect in MediaBrowserDialect.values) {
+      test('${dialect.name} registers the Luroka icon on the device session', () async {
+        final server = await startServer();
+        final request = Completer<http.Request>();
+        final client = testJellyfinClient(
+          connection: testJellyfinConnection(baseUrl: server.baseUrl, dialect: dialect),
+          handler: (incoming) async {
+            request.complete(incoming);
+            return http.Response('', 204);
+          },
+        );
+        addTearDown(client.close);
+        final channel = track(client.createLibraryEventChannel()!);
+        channel.start();
+        await server.nextConnection().timeout(const Duration(seconds: 5));
+        final registration = await request.future.timeout(const Duration(seconds: 5));
+        expect(registration.method, 'POST');
+        expect(registration.url.path, '/Sessions/Capabilities/Full');
+        expect(jsonDecode(registration.body), {
+          'IconUrl': 'https://luroka.app/assets/luroka-mark.svg',
+          'PlayableMediaTypes': ['Video', 'Audio'],
+          'SupportedCommands': <String>[],
+          'SupportsMediaControl': false,
+          'SupportsSync': false,
+        });
+      });
+    }
 
     test('a failing capabilities registration retries and then connects', () async {
       final server = await startServer();

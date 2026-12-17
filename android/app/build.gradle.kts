@@ -23,6 +23,7 @@ val lurokaDistribution = (project.findProperty("dart-defines") as? String)
   ?.lastOrNull { it.startsWith("LUROKA_DISTRIBUTION=") }
   ?.substringAfter("=")
 val isPlayDistribution = lurokaDistribution == "play" || lurokaDistribution == "store"
+val releaseCastEnabled = lurokaDistribution == "play"
 
 @Suppress("UNCHECKED_CAST")
 val verifySha256 = extra["verifySha256"] as (File, String, String) -> Unit
@@ -321,6 +322,7 @@ android {
 
   defaultConfig {
     applicationId = "com.bokrez.luroka"
+    buildConfigField("boolean", "CAST_SENDER", "false")
     minSdk = 25 // Fire OS 6.x (API 25); the mpv-android AAR shares the same floor
     targetSdk = flutter.targetSdkVersion
     versionCode = flutter.versionCode
@@ -368,7 +370,12 @@ android {
   }
 
   buildTypes {
+    debug {
+      buildConfigField("boolean", "CAST_SENDER", "true")
+    }
+
     release {
+      buildConfigField("boolean", "CAST_SENDER", releaseCastEnabled.toString())
       // A release must be signed. Missing key.properties now fails signing
       // validation instead of silently producing an uninstallable unsigned APK.
       signingConfig = signingConfigs.getByName("release")
@@ -395,6 +402,7 @@ android {
     // makes the Flutter plugin treat it as debug mode, so it uses debug Dart artifacts.
     create("minified") {
       initWith(getByName("release"))
+      buildConfigField("boolean", "CAST_SENDER", "false")
       isDebuggable = true
       // Resource shrinking is orthogonal to the reachability this variant guards and
       // would only slow the instrumentation build down.
@@ -436,10 +444,22 @@ android {
   }
 
   sourceSets {
-    if (isPlayDistribution) {
+    getByName("debug") {
+      java.srcDir("src/cast/kotlin")
+      res.srcDir("src/cast/res")
+    }
+    if (releaseCastEnabled) {
+      getByName("release") {
+        java.srcDir("src/cast/kotlin")
+        res.srcDir("src/cast/res")
+      }
+    }
+    if (releaseCastEnabled) {
       // A higher-priority release overlay removes even a permission added by a
       // dependency. Ordinary sideload builds retain the main manifest entry.
       getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
+    } else if (isPlayDistribution) {
+      getByName("release").manifest.srcFile("src/store/AndroidManifest.xml")
     }
     getByName("main") {
       // PROJECT-scope jniLibs merge ahead of subprojects/AARs, so dependency
@@ -539,6 +559,14 @@ dependencies {
   // Cronet for HTTP/2 multiplexing + better connection management
   implementation("androidx.media3:media3-datasource-cronet:$media3Version")
   implementation("org.chromium.net:cronet-embedded:143.7445.0")
+
+  // Cast 23.0.0 pulls in MediaRouter built for API 37; this app compiles with API 36.
+  debugImplementation("com.google.android.gms:play-services-cast-framework:22.3.0")
+  debugImplementation("androidx.appcompat:appcompat:1.7.1")
+  if (releaseCastEnabled) {
+    releaseImplementation("com.google.android.gms:play-services-cast-framework:22.3.0")
+    releaseImplementation("androidx.appcompat:appcompat:1.7.1")
+  }
 
   // Keeping libass in-project lets its static core share the app's native
   // packaging rules.

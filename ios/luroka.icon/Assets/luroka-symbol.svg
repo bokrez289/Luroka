@@ -1,15 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="lumora-stem" x1="286" y1="228" x2="700" y2="782" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FF766F"/>
-      <stop offset="0.55" stop-color="#FF987B"/>
-      <stop offset="1" stop-color="#FFC395"/>
+    <linearGradient id="depth" x1="205" y1="865" x2="739" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E04720"/>
+      <stop offset=".55" stop-color="#D2391A"/>
+      <stop offset="1" stop-color="#F5612C"/>
     </linearGradient>
-    <linearGradient id="lumora-beam" x1="480" y1="244" x2="766" y2="630" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFAC89"/>
-      <stop offset="1" stop-color="#FFE2B8"/>
+    <linearGradient id="stem" x1="286" y1="228" x2="700" y2="782" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF5835"/>
+      <stop offset=".55" stop-color="#FF6B39"/>
+      <stop offset="1" stop-color="#FF9750"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="480" y1="244" x2="766" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8040"/>
+      <stop offset="1" stop-color="#FFB967"/>
     </linearGradient>
   </defs>
-  <path fill="url(#lumora-stem)" d="M318 228 C300 228 286 242 286 260 L286 630 C286 726 342 782 438 782 L706 782 C728 782 746 764 746 742 L746 698 C746 676 728 658 706 658 L446 658 C424 658 410 644 410 622 L410 260 C410 242 396 228 378 228 Z"/>
-  <path fill="url(#lumora-beam)" d="M506 244 C494 236 480 244 480 258 L480 366 C480 374 484 382 492 386 L642 476 L492 566 C484 570 480 578 480 586 L480 618 C480 634 498 642 510 632 L760 492 C772 484 772 468 760 460 Z"/>
+  <g transform="translate(-122 -139) scale(1.23)">
+    <path fill="url(#depth)" d="M290 244 L271 276 Q264 287 264 300 L264 670 C264 766 320 822 416 822 L684 822 Q708 822 720 802 L742 761 L691 709 L388 705 L388 273 Z"/>
+    <path transform="translate(0 26) scale(1 .9)" fill="url(#depth)" d="M482 250 L462 286 Q458 292 458 298 L458 406 Q458 420 470 426 L602 505 L484 574 L462 615 Q458 621 458 626 L458 658 Q458 681 488 672 L738 532 Q743 529 747 523 L766 486 L706 440 Z"/>
+    <path fill="url(#stem)" stroke="#FF956B" stroke-width="2" d="M318 228 C300 228 286 242 286 260 L286 630 C286 726 342 782 438 782 L706 782 C728 782 746 764 746 742 L746 698 C746 676 728 658 706 658 L446 658 C424 658 410 644 410 622 L410 260 C410 242 396 228 378 228 Z"/>
+    <path transform="translate(0 26) scale(1 .9)" fill="url(#beam)" stroke="#FFC580" stroke-width="2" d="M506 244 C494 236 480 244 480 258 L480 366 C480 374 484 382 492 386 L642 476 L492 566 C484 570 480 578 480 586 L480 618 C480 634 498 642 510 632 L760 492 C772 484 772 468 760 460 Z"/>
+  </g>
 </svg>

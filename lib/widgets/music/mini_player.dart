@@ -13,14 +13,13 @@ import '../../mixins/context_menu_tap_mixin.dart';
 import '../../services/music/music_playback_service.dart';
 import '../../theme/mono_motion.dart';
 import '../../theme/mono_tokens.dart';
-import '../../utils/media_image_helper.dart';
 import '../../utils/music_navigation.dart';
 import '../../utils/platform_detector.dart';
 import '../../utils/provider_extensions.dart';
 import '../../utils/video_player_navigation.dart';
 import '../media_context_menu.dart';
-import '../optimized_media_image.dart';
 import '../overlay_sheet.dart';
+import 'music_cover.dart';
 
 /// Suppresses the mini-player while the top PAGE route of the profile
 /// navigator is a full-screen playback surface (the video player or the
@@ -328,16 +327,11 @@ class _MiniPlayerCardState extends State<_MiniPlayerCard> with ContextMenuTapMix
                         borderRadius: tk.radiusLg,
                         child: Row(
                           children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(tk.radiusSm),
-                              child: OptimizedMediaImage(
-                                client: client,
-                                imagePath: widget.track.thumbPath,
-                                imageType: ImageType.square,
-                                width: 48,
-                                height: 48,
-                                fallbackIcon: Symbols.music_note_rounded,
-                              ),
+                            MusicCover(
+                              key: const ValueKey('mini-player-cover'),
+                              track: widget.track,
+                              client: client,
+                              size: 48,
                             ),
                             const SizedBox(width: 10),
                             Expanded(

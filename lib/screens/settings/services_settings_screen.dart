@@ -7,17 +7,23 @@ import '../../models/catalog/catalog_item.dart';
 import '../../providers/seerr_account_provider.dart';
 import '../../providers/catalog_sources_provider.dart';
 import '../../profiles/active_profile_provider.dart';
-import 'tmdb_settings_screen.dart';
+import '../../services/kids_profile_service.dart';
+import '../../utils/platform_detector.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/catalog_source_logo.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
+import '../secure_transfer_qr_scanner.dart';
+import 'phone_server_pairing_screen.dart';
 import 'seerr_connect_screen.dart';
 import 'seerr_settings_screen.dart';
 import 'tracker_service_info.dart';
 import 'integration_presentation.dart';
 import 'tracker_integration_screen.dart';
+import 'tmdb_settings_screen.dart';
+import 'tv_server_pairing_dialog.dart' show serverPairingEnabled;
 
 /// Unified hub for all connected services: the watch-progress trackers
 /// (Trakt, MyAnimeList, AniList, Simkl) and the Seerr request server. Each
@@ -61,6 +67,23 @@ class ServicesSettingsScreen extends StatelessWidget {
             SettingsGroup(
               title: t.services.discoverySection,
               children: [
+                if (serverPairingEnabled &&
+                    PlatformDetector.isMobile(context) &&
+                    !KidsProfileService.instance.isActiveKids)
+                  FocusableListTile(
+                    leading: const AppIcon(Symbols.qr_code_scanner_rounded),
+                    title: Text(t.auth.pairingScanTv),
+                    subtitle: Text(t.auth.setUpWithPhone),
+                    onTap: () async {
+                      final invitation = await scanSecureTransferQr(context, SecureTransferQrKind.pairing);
+                      if (invitation == null || !context.mounted) return;
+                      await Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => PhoneServerPairingScreen(initialInvitation: Uri.parse(invitation)),
+                        ),
+                      );
+                    },
+                  ),
                 _seerr(),
                 Consumer<CatalogSourcesProvider>(
                   builder: (context, sources, _) => _ServiceHubRow(
@@ -69,8 +92,11 @@ class ServicesSettingsScreen extends StatelessWidget {
                     description: integrationDescription(CatalogSourceId.tmdb),
                     connected: sources.tmdbSource != null,
                     username: null,
-                    onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TmdbSettingsScreen())),
+                    onTap: () => TvSettingsNavigation.push<void>(
+                      context,
+                      (_) => const TmdbSettingsScreen(),
+                      t.lurokaDiscovery.tmdbSettings,
+                    ),
                   ),
                 ),
               ],
@@ -94,11 +120,10 @@ class ServicesSettingsScreen extends StatelessWidget {
       connected: account.isConnected,
       username: account.isConnected ? account.displayName : null,
       onTap: () {
-        Navigator.push(
+        TvSettingsNavigation.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => account.isConnected ? const SeerrSettingsScreen() : const SeerrConnectScreen(),
-          ),
+          (_) => account.isConnected ? const SeerrSettingsScreen() : const SeerrConnectScreen(),
+          t.services.names.seerr,
         );
       },
     ),
@@ -122,7 +147,7 @@ class _TrackerHubRow extends StatelessWidget {
       connected: connected,
       username: connected ? info.username(context) : null,
       onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => TrackerIntegrationScreen(info: info)));
+        TvSettingsNavigation.push(context, (_) => TrackerIntegrationScreen(info: info), info.displayName);
       },
     );
   }

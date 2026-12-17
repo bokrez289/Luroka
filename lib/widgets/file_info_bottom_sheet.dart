@@ -8,9 +8,13 @@ import '../media/media_file_info.dart';
 import '../theme/mono_tokens.dart';
 import '../utils/formatters.dart';
 import '../utils/scroll_utils.dart';
+import '../utils/platform_detector.dart';
 import 'app_icon.dart';
 import 'bottom_sheet_page_scaffold.dart';
 import 'stat_chip.dart';
+import 'video_controls/sheets/tv_player_drawer.dart';
+
+enum _FileInfoTab { overview, video, audio, subtitles, files }
 
 /// Full technical breakdown of an item's files.
 ///
@@ -50,6 +54,57 @@ class _FileInfoBottomSheetState extends State<FileInfoBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final versions = widget.fileInfo.versions;
+    if (PlatformDetector.isTV()) {
+      final tabs = [
+        _FileInfoTab.overview,
+        for (final (tab, kind) in const [
+          (_FileInfoTab.video, MediaStreamKind.video),
+          (_FileInfoTab.audio, MediaStreamKind.audio),
+          (_FileInfoTab.subtitles, MediaStreamKind.subtitle),
+        ])
+          if (versions.any((version) => version.parts.any((part) => part.streams.any((stream) => stream.kind == kind))))
+            tab,
+        if (versions.any((version) => version.parts.isNotEmpty || version.attachments.isNotEmpty)) _FileInfoTab.files,
+      ];
+      return TvPlayerDrawer(
+        title: t.fileInfo.title,
+        onBack: widget.onBack,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 880),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              Expanded(
+                child: TvPlayerDrawerTabs(
+                  autofocus: true,
+                  labels: [
+                    for (final tab in tabs)
+                      switch (tab) {
+                        _FileInfoTab.overview => t.fileInfo.overview,
+                        _FileInfoTab.video => t.fileInfo.video,
+                        _FileInfoTab.audio => t.fileInfo.audio,
+                        _FileInfoTab.subtitles => t.fileInfo.subtitles,
+                        _FileInfoTab.files => t.fileInfo.file,
+                      },
+                  ],
+                  pages: [for (final tab in tabs) _buildList(versions, tab: tab)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return BottomSheetPageScaffold(
       title: t.fileInfo.title,
       icon: Symbols.info_rounded,
@@ -58,22 +113,27 @@ class _FileInfoBottomSheetState extends State<FileInfoBottomSheet> {
       // Flat sheet: the tonal cards do the separating, so the header
       // keeps no rule under it.
       showHeaderBorder: false,
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          if (widget.title.isNotEmpty) _ItemHeadline(title: widget.title, versions: versions),
-          for (var index = 0; index < versions.length; index++)
-            _VersionBlock(
-              version: versions[index],
-              index: index,
-              versionCount: versions.length,
-              isLast: index == versions.length - 1,
-            ),
-        ],
-      ),
+      child: _buildList(versions),
     );
   }
+
+  Widget _buildList(List<MediaFileVersion> versions, {_FileInfoTab? tab}) => ListView(
+    key: ValueKey(tab),
+    shrinkWrap: tab == null,
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    children: [
+      if (tab == null && widget.title.isNotEmpty) _ItemHeadline(title: widget.title, versions: versions),
+      if (tab == _FileInfoTab.overview) _ItemHeadline(title: '', versions: versions),
+      for (var index = 0; index < versions.length; index++)
+        _VersionBlock(
+          version: versions[index],
+          index: index,
+          versionCount: versions.length,
+          isLast: index == versions.length - 1,
+          tab: tab,
+        ),
+    ],
+  );
 }
 
 /// Item title plus the at-a-glance chips people actually came for.
@@ -88,14 +148,15 @@ class _ItemHeadline extends StatelessWidget {
     final theme = Theme.of(context);
     final version = versions.isEmpty ? null : versions.first;
     final chips = version == null ? const <String>[] : _summaryChips(version);
+    if (title.isEmpty && chips.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          if (title.isNotEmpty) Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
           if (chips.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            if (title.isNotEmpty) const SizedBox(height: 10),
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -119,8 +180,8 @@ class _ItemHeadline extends StatelessWidget {
       if (version.container != null) version.container!.toUpperCase(),
       if (version.resolutionFormatted != null) version.resolutionFormatted!,
       if (video?.videoRange.label != null && video!.videoRange != MediaVideoRange.sdr) video.videoRange.label!,
-      if (version.videoCodec != null) version.videoCodec!.toUpperCase(),
-      if (audio?.codec != null) audio!.codec!.toUpperCase(),
+      if ((version.videoCodec ?? video?.codec) case final codec?) codec.toUpperCase(),
+      if ((version.audioCodec ?? audio?.codec) case final codec?) codec.toUpperCase(),
       if (audio?.spatialFormatLabel != null) audio!.spatialFormatLabel!,
       if (version.totalFileSizeFormatted != null) version.totalFileSizeFormatted!,
       if (version.durationFormatted != null) version.durationFormatted!,
@@ -144,8 +205,15 @@ class _VersionBlock extends StatelessWidget {
   final int index;
   final int versionCount;
   final bool isLast;
+  final _FileInfoTab? tab;
 
-  const _VersionBlock({required this.version, required this.index, required this.versionCount, required this.isLast});
+  const _VersionBlock({
+    required this.version,
+    required this.index,
+    required this.versionCount,
+    required this.isLast,
+    this.tab,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -181,10 +249,12 @@ class _VersionBlock extends StatelessWidget {
             ),
           ),
         ],
-        _InfoSection(title: t.fileInfo.overview, icon: Symbols.movie_info_rounded, fields: _overviewFields(version)),
-        for (var partIndex = 0; partIndex < version.parts.length; partIndex++)
-          _PartBlock(part: version.parts[partIndex], index: partIndex, partCount: version.parts.length),
-        if (version.attachments.isNotEmpty)
+        if (tab == null || tab == _FileInfoTab.overview)
+          _InfoSection(title: t.fileInfo.overview, icon: Symbols.movie_info_rounded, fields: _overviewFields(version)),
+        if (tab != _FileInfoTab.overview)
+          for (var partIndex = 0; partIndex < version.parts.length; partIndex++)
+            _PartBlock(part: version.parts[partIndex], index: partIndex, partCount: version.parts.length, tab: tab),
+        if ((tab == null || tab == _FileInfoTab.files) && version.attachments.isNotEmpty)
           _InfoSection(
             title: t.fileInfo.attachments,
             icon: Symbols.attach_file_rounded,
@@ -200,11 +270,12 @@ class _VersionBlock extends StatelessWidget {
                 ),
             ],
           ),
-        _InfoSection(
-          title: t.fileInfo.delivery,
-          icon: Symbols.cell_tower_rounded,
-          fields: _deliveryFields(context, version),
-        ),
+        if (tab == null || tab == _FileInfoTab.overview)
+          _InfoSection(
+            title: t.fileInfo.delivery,
+            icon: Symbols.cell_tower_rounded,
+            fields: _deliveryFields(context, version),
+          ),
         if (!isLast) const SizedBox(height: 20),
       ],
     );
@@ -285,8 +356,9 @@ class _PartBlock extends StatelessWidget {
   final MediaFilePart part;
   final int index;
   final int partCount;
+  final _FileInfoTab? tab;
 
-  const _PartBlock({required this.part, required this.index, required this.partCount});
+  const _PartBlock({required this.part, required this.index, required this.partCount, this.tab});
 
   /// Video first, then audio, subtitles, images, data — reading order.
   static const _kindOrder = [
@@ -301,19 +373,36 @@ class _PartBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final streamSections = tab != null && tab != _FileInfoTab.files;
+    final visibleKinds = switch (tab) {
+      _FileInfoTab.video => const [MediaStreamKind.video],
+      _FileInfoTab.audio => const [MediaStreamKind.audio],
+      _FileInfoTab.subtitles => const [MediaStreamKind.subtitle],
+      _FileInfoTab.files => _kindOrder.skip(3),
+      _ => _kindOrder,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _InfoSection(
-          title: partCount > 1 ? t.fileInfo.fileCounter(index: index + 1, count: partCount) : t.fileInfo.file,
-          icon: Symbols.description_rounded,
-          fields: _fileFields(),
-          leading: part.filePath == null ? null : _PathRow(path: part.filePath!),
-        ),
-        for (final kind in _kindOrder)
+        if (streamSections && partCount > 1 && part.streams.any((stream) => visibleKinds.contains(stream.kind)))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              t.fileInfo.fileCounter(index: index + 1, count: partCount),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+        if (tab == null || tab == _FileInfoTab.files)
+          _InfoSection(
+            title: partCount > 1 ? t.fileInfo.fileCounter(index: index + 1, count: partCount) : t.fileInfo.file,
+            icon: Symbols.description_rounded,
+            fields: _fileFields(),
+            leading: part.filePath == null ? null : _PathRow(path: part.filePath!),
+          ),
+        for (final kind in visibleKinds)
           if (part.streamsOfKind(kind).isNotEmpty)
             _StreamGroup(kind: kind, streams: part.streamsOfKind(kind).toList(growable: false)),
-        if (part.streams.isEmpty)
+        if (tab == null && part.streams.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
@@ -351,14 +440,21 @@ class _PartBlock extends StatelessWidget {
 }
 
 /// Full-width, monospace, copyable — a path is the one value people extract.
-class _PathRow extends StatelessWidget {
+class _PathRow extends StatefulWidget {
   final String path;
 
   const _PathRow({required this.path});
 
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: path));
-    if (!context.mounted) return;
+  @override
+  State<_PathRow> createState() => _PathRowState();
+}
+
+class _PathRowState extends State<_PathRow> {
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.path));
+    if (mounted) setState(() => _copied = true);
   }
 
   @override
@@ -368,13 +464,13 @@ class _PathRow extends StatelessWidget {
       semanticLabel: t.fileInfo.copyPath,
       useBackgroundFocus: true,
       disableScale: true,
-      onSelect: () => _copy(context),
+      onSelect: _copy,
       // GestureDetector, not InkWell: the sheet renders inside an
       // OverlaySheetHost with no guarantee of an ink-capable Material, and
       // FocusableWrapper already draws the focus affordance.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => _copy(context),
+        onTap: _copy,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
@@ -389,7 +485,18 @@ class _PathRow extends StatelessWidget {
                       style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 2),
-                    Text(path, style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace', height: 1.35)),
+                    Text(
+                      widget.path,
+                      style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace', height: 1.35),
+                    ),
+                    if (PlatformDetector.isTV() || _copied)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _copied ? t.fileInfo.pathCopied : t.fileInfo.copyPath,
+                          style: TextStyle(color: theme.colorScheme.primary),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -709,6 +816,7 @@ class _FocusableFieldState extends State<_FocusableField> {
   }
 
   void _onFocusChange() {
+    if (PlatformDetector.isTV()) setState(() {});
     if (_focusNode.hasFocus) scrollContextToCenter(context);
   }
 
@@ -718,8 +826,14 @@ class _FocusableFieldState extends State<_FocusableField> {
     final field = widget.field;
     return Focus(
       focusNode: _focusNode,
-      child: Padding(
+      child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: PlatformDetector.isTV() && _focusNode.hasFocus
+            ? BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: .14),
+                borderRadius: BorderRadius.circular(8),
+              )
+            : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

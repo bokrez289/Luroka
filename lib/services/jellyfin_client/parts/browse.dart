@@ -354,19 +354,23 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     LibraryQuery query, {
     AbortController? abort,
     void Function(int count)? onRawCount,
+    bool fromSeries = false,
   }) async {
     final fields = switch (query.kind) {
       MediaKind.album => _musicAlbumRowFields,
       MediaKind.track => _musicTrackRowFields,
+      MediaKind.movie when query.includeMovieIdentity => '$_browseFields,Genres,ProviderIds',
       // Studio grids need card metadata and overview, not per-series recursive
       // episode counts. Those counts add a DB query per show on Jellyfin.
       MediaKind.movie || MediaKind.show when query.filters.any((filter) => filter.field == 'studio') =>
         '$_hubRowFields,OriginalTitle,SortName,ProviderIds',
+      MediaKind.show when query.includeMovieIdentity => '$_browseFields,ProviderIds',
       _ => _browseFields,
     };
     final translator = JellyfinLibraryQueryTranslator(userId: connection.userId, parentId: libraryId, fields: fields);
     final params = translator.toQueryParameters(query);
-    if (KidsProfileService.instance.isActiveKids && !KidsProfileService.instance.allowUnrated) {
+    if (fromSeries) params.addAll(_excludeVirtualItemsQuery);
+    if (!fromSeries && KidsProfileService.instance.isActiveKids && !KidsProfileService.instance.allowUnrated) {
       final allowed = KidsProfileService.instance.allowedRatingValues;
       final previous = params['OfficialRatings']?.toString();
       final values = previous == null ? allowed : previous.split('|').where(allowed.contains).toList();
@@ -404,7 +408,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     final data = response.data;
     final items = _itemsArray(data);
     onRawCount?.call(items.length);
-    await _prepareKidsRows(items, parentId: libraryId, scopedLibrary: true);
+    await _prepareKidsRows(items, parentId: libraryId, scopedLibrary: !fromSeries);
     final rawTotal = data is Map<String, dynamic> ? data['TotalRecordCount'] : null;
     // /Artists/AlbumArtists reports TotalRecordCount=0 when NameStartsWith /
     // NameLessThan are set (server-side counting quirk, observed on 10.11);
@@ -1139,17 +1143,22 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
   }
 
   @override
-  Future<int?> fetchLatestEpisodeAddedAt(String seriesId, {AbortController? abort}) async {
+  Future<int?> fetchLatestEpisodeAddedAt(String seriesId, {AbortController? abort}) async =>
+      (await fetchRecentlyAddedEpisodes(seriesId, limit: 1, abort: abort)).firstOrNull?.addedAt;
+
+  @override
+  Future<List<MediaItem>> fetchRecentlyAddedEpisodes(String seriesId, {required int limit, AbortController? abort}) async {
     final page = await _fetchLibraryContent(
       seriesId,
-      const LibraryQuery(
+      LibraryQuery(
         kind: MediaKind.episode,
-        limit: 1,
-        sort: LibrarySort(field: 'addedAt'),
+        limit: limit,
+        sort: const LibrarySort(field: 'addedAt'),
       ),
       abort: abort,
+      fromSeries: true,
     );
-    return page.items.firstOrNull?.addedAt;
+    return page.items;
   }
 
   Future<LibraryPage<MediaItem>> fetchSeasonEpisodesPage(

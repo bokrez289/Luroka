@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate Luroka artwork (requires Pillow and CairoSVG).
 
-The editable master is assets/branding/lumora-symbol.svg. Use --artwork-only
+The Studio master is ios/luroka.icon/Assets/luroka-symbol.svg. Use --artwork-only
 for branding updates, or run without flags before `dart run slang` after
 importing upstream translations to also normalize translated product copy.
 Keys, URLs, storage identifiers and explicit upstream attribution are preserved.
@@ -15,11 +15,13 @@ import re
 import xml.etree.ElementTree as ET
 
 import cairosvg
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "android/app/src/main/res"
 SYMBOL = ROOT / "assets/branding/lumora-symbol.svg"
+STUDIO_SYMBOL = ROOT / 'ios/luroka.icon/Assets/luroka-symbol.svg'
+ADAPTIVE_SCALE = .67
 
 
 def symbol_svg(*, tight=False, color=None):
@@ -60,12 +62,12 @@ def logo(size, *, rounded=True):
 
 
 def tv_banner():
-    banner = Image.new('RGB', (1280, 720), '#10182B')
-    mark = render(symbol_svg(tight=True), 350)
-    banner.paste(mark, (120, 185), mark)
+    banner = Image.new('RGB', (1280, 720), '#FFF8F1')
+    mark = render(STUDIO_SYMBOL.read_text(), 525)
+    banner.paste(mark, (378, 15), mark)
     draw = ImageDraw.Draw(banner)
-    font = ImageFont.truetype(str(ROOT / 'assets/fonts/Inter-SemiBold.ttf'), 120)
-    draw.text((510, 355), 'Luroka', font=font, fill='#F5F5FA', anchor='lm')
+    font = ImageFont.truetype(str(ROOT / 'assets/fonts/Inter-Bold.ttf'), 124)
+    draw.text((640, 563), 'Luroka', font=font, fill='#10182B', anchor='mm')
     return banner
 
 
@@ -105,13 +107,14 @@ def android_mark(*, monochrome=False, splash=False):
     into the foreground: launchers provide the mask and background layer.
     """
     ns = {'svg': 'http://www.w3.org/2000/svg'}
-    source = ET.fromstring(symbol_svg())
+    source = ET.parse(STUDIO_SYMBOL)
     gradients = {node.attrib['id']: node for node in source.findall('.//svg:linearGradient', ns)}
     paths = []
-    for node in source.findall('svg:path', ns):
+    for node in source.findall('svg:g/svg:path', ns):
         data = node.attrib['d']
         if monochrome:
-            paths.append(f'    <path android:fillColor="#FFFFFF" android:pathData="{data}" />')
+            path = f'    <path android:fillColor="#FFFFFF" android:pathData="{data}" />'
+            paths.append(android_transform(node, path))
             continue
         gradient = gradients[node.attrib['fill'][5:-1]]
         stops = gradient.findall('svg:stop', ns)
@@ -119,24 +122,34 @@ def android_mark(*, monochrome=False, splash=False):
             f'          <item android:offset="{stop.attrib.get("offset", "0")}" android:color="{stop.attrib["stop-color"]}" />'
             for stop in stops
         )
-        paths.append(f'''    <path android:pathData="{data}">
+        paths.append(android_transform(node, f'''    <path android:pathData="{data}">
       <aapt:attr name="android:fillColor">
         <gradient android:type="linear" android:startX="{gradient.attrib['x1']}" android:startY="{gradient.attrib['y1']}"
             android:endX="{gradient.attrib['x2']}" android:endY="{gradient.attrib['y2']}">
 {items}
         </gradient>
       </aapt:attr>
-    </path>''')
+    </path>'''))
     dimension = 288 if splash else 108
+    group = source.find('svg:g', ns)
+    x, y, scale = map(float, re.fullmatch(r'translate\(([-.\d]+) ([-.\d]+)\) scale\(([\d.]+)\)', group.attrib['transform']).groups())
+    inset = ADAPTIVE_SCALE
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Generated from assets/branding/lumora-symbol.svg. -->
+<!-- Generated from ios/luroka.icon/Assets/luroka-symbol.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="{dimension}dp" android:height="{dimension}dp" android:viewportWidth="1024" android:viewportHeight="1024">
-  <group android:scaleX="0.8" android:scaleY="0.8" android:translateX="102.4" android:translateY="102.4">
+  <group android:scaleX="{scale*inset:.4f}" android:scaleY="{scale*inset:.4f}" android:translateX="{512+(x-512)*inset:.2f}" android:translateY="{512+(y-512)*inset:.2f}">
 {chr(10).join(paths)}
   </group>
 </vector>
 '''
+
+
+def android_transform(node, path):
+    if 'transform' not in node.attrib:
+        return path
+    y, scale = re.fullmatch(r'translate\(0 ([-.\d]+)\) scale\(1 ([.\d]+)\)', node.attrib['transform']).groups()
+    return f'    <group android:translateY="{y}" android:scaleY="{scale}">\n{path}\n    </group>'
 
 
 def write(path, text):
@@ -144,46 +157,33 @@ def write(path, text):
     path.write_text(text)
 
 
-def apple_icons():
-    for platform in ['ios', 'macos']:
-        folder = ROOT / platform / ('luroka.icon' if platform == 'ios' else 'plezy.icon')
-        symbol_name = 'luroka-symbol.svg' if platform == 'ios' else 'lumora-symbol.svg'
-        write(folder / 'Assets' / symbol_name, symbol_svg())
-        path = folder / 'icon.json'
-        data = json.loads(path.read_text())
-        data['fill'] = {'solid': 'srgb:0.06275,0.09412,0.16863,1.00000'}
-        for group in data['groups']:
-            group['specular'] = False
-            group['shadow'] = {'kind': 'neutral', 'opacity': 0.12}
-            for layer in group['layers']:
-                layer['image-name'] = symbol_name
-                layer['name'] = 'Luroka'
-                layer['glass'] = False
-                layer['position'] = {'scale': 1, 'translation-in-points': [0, 0]}
-        write(path, json.dumps(data, indent=2) + '\n')
+def studio_layers(width, height, background):
+    svg = STUDIO_SYMBOL.read_text()
+    front = Image.new('RGBA', (width, height))
+    front.alpha_composite(render(svg, height), ((width - height) // 2, 0))
+    shadow = Image.new('RGBA', front.size, '#631E1A')
+    mask = front.getchannel('A').filter(ImageFilter.GaussianBlur(height * .032))
+    shadow.putalpha(mask.point(lambda v: v * .2))
+    middle = Image.new('RGBA', front.size)
+    middle.alpha_composite(shadow, (0, round(height * .024)))
+    return {'Back': Image.new('RGBA', front.size, background), 'Middle': middle, 'Front': front}
 
-    # Keep existing asset-catalog names and image dimensions: Xcode's primary
-    # icon and top-shelf references remain intact, including parallax layers.
+
+def studio_icons():
+    previews = ROOT / 'assets/app_icons/previews'
+    for name, color in [('ios', '#FFF8F1'), ('ios-dark', '#10182B'), ('tvos', '#FFF8F1')]:
+        layers = studio_layers(1024, 1024, color)
+        tile = Image.alpha_composite(layers['Back'], layers['Middle'])
+        tile.alpha_composite(layers['Front'])
+        tile.resize((216, 216), Image.Resampling.LANCZOS).save(previews / f'default-{name}.webp', quality=95)
+
+    # Top Shelf is separate campaign artwork, not a resized launcher banner.
     assets = ROOT / 'tvos/Runner/Assets.xcassets/AppIcon.brandassets'
-    for path in assets.rglob('*.png'):
+    for path in assets.glob('*.imagestack/Back.imagestacklayer/Content.imageset/*.png'):
         with Image.open(path) as current:
             width, height = current.size
-        if 'Top Shelf Image' in str(path):
-            banner = tv_banner()
-            scale = min(width / banner.width, height / banner.height)
-            fitted = banner.resize((round(banner.width * scale), round(banner.height * scale)), Image.Resampling.LANCZOS)
-            image = Image.new('RGB', (width, height), '#10182B')
-            image.paste(fitted, ((width - fitted.width) // 2, (height - fitted.height) // 2))
-            image.save(path)
-            continue
-        image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
-        if path.name.startswith('Back'):
-            image.paste('#10182B', (0, 0, width, height))
-        elif path.name.startswith('Front'):
-            size = round(height * 0.72)
-            mark = render(symbol_svg(tight=True), size)
-            image.paste(mark, ((width - size) // 2, (height - size) // 2), mark)
-        image.save(path)
+        for layer, image in studio_layers(width, height, '#FFF8F1').items():
+            image.save(path.parents[2] / f'{layer}.imagestacklayer/Content.imageset' / path.name.replace('Back', layer))
 
 
 def generate_artwork():
@@ -194,6 +194,18 @@ def generate_artwork():
     write(ROOT / 'assets/branding/lumora-monochrome.svg', symbol_svg(tight=True, color='#172238'))
     logo(1024, rounded=False).convert('RGB').save(ROOT / 'assets/branding/lumora-icon-square.png')
     preview(ROOT / 'assets/branding/lumora-brand-board.png')
+    android_icons()
+    studio_icons()
+
+
+def android_icons():
+    layers = studio_layers(1024, 1024, '#FFF8F1')
+    master = Image.alpha_composite(layers['Back'], layers['Middle'])
+    master.alpha_composite(layers['Front'])
+    mask = Image.new('L', master.size)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1023, 1023), radius=224, fill=255)
+    master.putalpha(mask)
+    master.save(ROOT / 'assets/luroka.png')
     for density, size in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
         destination = RES / f'mipmap-{density}'
         destination.mkdir(parents=True, exist_ok=True)
@@ -207,7 +219,7 @@ def generate_artwork():
     render(symbol_svg(tight=True, color='#FFFFFF'), 96).save(RES / 'drawable-xxxhdpi/ic_stat_notification.png')
     write(RES / 'drawable/lumora_icon_background.xml', '''<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="#10182B" />
+  <solid android:color="#FFF8F1" />
 </shape>
 ''')
     adaptive = '''<?xml version="1.0" encoding="utf-8"?>
@@ -223,18 +235,13 @@ def generate_artwork():
     banner = tv_banner()
     banner.save(ROOT / 'assets/branding/lumora-tv-banner.png')
     banner.resize((320, 180), Image.Resampling.LANCZOS).save(RES / 'drawable/tv_banner_custom.png')
-    for density in ['xhdpi', 'xxxhdpi']:
+    for density, width in [('xhdpi', 320), ('xxhdpi', 480), ('xxxhdpi', 1280)]:
         destination = RES / f'drawable-{density}'
         destination.mkdir(parents=True, exist_ok=True)
-        size = (320, 180) if density == 'xhdpi' else (1280, 720)
+        size = (width, width * 9 // 16)
         banner.resize(size, Image.Resampling.LANCZOS).save(destination / 'tv_banner.png')
     previews = ROOT / 'assets/app_icons/previews'
-    for name in ['default-androidtv', 'default-tvos']:
-        # A centered mark reads correctly inside the picker's square tiles.
-        master.resize((216, 216), Image.Resampling.LANCZOS).save(previews / f'{name}.webp', quality=95)
-
-    apple_icons()
-    master.save(ROOT / 'windows/runner/resources/app_icon.ico', sizes=[(size, size) for size in [16, 24, 32, 48, 64, 128, 256]])
+    banner.crop((280, 0, 1000, 720)).resize((216, 216), Image.Resampling.LANCZOS).save(previews / 'default-androidtv.webp', quality=95)
 
 
 def check_artwork():
@@ -249,31 +256,28 @@ def check_artwork():
             assert image.size == (size, size), f'Wrong launcher dimensions: {density}'
     with Image.open(RES / 'drawable/tv_banner_custom.png') as banner:
         assert banner.size == (320, 180)
-    with Image.open(ROOT / 'windows/runner/resources/app_icon.ico') as icon:
-        assert {(16, 16), (32, 32), (48, 48), (256, 256)} <= icon.info['sizes']
 
     # Adaptive icons may be circular. The complete mark must fit Android's
-    # 61%-diameter safe circle after the foreground's 0.8 inset transform.
-    alpha = render(symbol_svg(), 1024).getchannel('A')
+    # 61%-diameter safe circle after the foreground inset.
+    alpha = render(STUDIO_SYMBOL.read_text(), 1024).getchannel('A')
     pixels = alpha.load()
     for y in range(1024):
         for x in range(1024):
             if pixels[x, y] > 128:
-                assert (0.8 * (x - 512)) ** 2 + (0.8 * (y - 512)) ** 2 <= (1024 * 0.305) ** 2, 'Adaptive mark clips its safe circle'
-    android_ns = '{http://schemas.android.com/apk/res/android}'
-    svg_ns = {'svg': 'http://www.w3.org/2000/svg'}
-    expected = [node.attrib['d'] for node in ET.fromstring(symbol_svg()).findall('svg:path', svg_ns)]
-    for name in ['lumora_icon_foreground', 'lumora_icon_monochrome', 'splash_icon_custom']:
-        root = ET.parse(RES / f'drawable/{name}.xml').getroot()
-        assert [node.attrib[f'{android_ns}pathData'] for node in root.iter('path')] == expected, f'Stale native vector: {name}'
-    for platform in ['ios', 'macos']:
-        folder = ROOT / platform / ('luroka.icon' if platform == 'ios' else 'plezy.icon')
-        data = json.loads((folder / 'icon.json').read_text())
-        for group in data['groups']:
-            for layer in group['layers']:
-                assert (folder / 'Assets' / layer['image-name']).read_text() == symbol_svg()
-                assert layer['position']['scale'] == 1
-    print('Luroka artwork verified: vector consistency, adaptive safe area, opaque store export, launcher sizes, Apple assets, and Windows ICO.')
+                assert ADAPTIVE_SCALE**2 * ((x - 512)**2 + (y - 512)**2) <= (1024 * .305)**2, 'Adaptive mark clips its safe circle'
+    for name, vector in [('lumora_icon_foreground', android_mark()),
+                         ('lumora_icon_monochrome', android_mark(monochrome=True)),
+                         ('splash_icon_custom', android_mark(splash=True))]:
+        assert (RES / f'drawable/{name}.xml').read_text() == vector, f'Stale native vector: {name}'
+    data = json.loads((ROOT / 'ios/luroka.icon/icon.json').read_text())
+    assert {f.get('appearance') for f in data['fill-specializations']} == {None, 'dark'}
+    x0, y0, x1, y1 = alpha.getbbox()
+    assert min(x0, y0, 1024-x1, 1024-y1) >= 120, 'Studio mark clips the icon mask'
+    for group in data['groups']:
+        for layer in group['layers']:
+            assert layer['image-name'] == STUDIO_SYMBOL.name
+            assert layer['position']['scale'] == 1
+    print('Luroka artwork verified: vector consistency, adaptive safe area, opaque store export, launcher sizes and iOS icon.')
 
 
 def main():

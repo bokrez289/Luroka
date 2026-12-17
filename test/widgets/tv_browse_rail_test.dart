@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/focus/dpad_navigator.dart';
+import 'package:luroka/focus/card_focus_scope.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/database/app_database.dart';
 import 'package:luroka/i18n/strings.g.dart';
@@ -676,6 +677,160 @@ void main() {
     await tester.pump();
     expect(find.text('Actor Name'), findsOneWidget);
     expect(find.text('Character Name'), findsOneWidget);
+  });
+
+  testWidgets('TV detail cast scrolls only clipped captions on the focused portrait', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final serverManager = MultiServerManager();
+    addTearDown(serverManager.dispose);
+    final key = GlobalKey<TvBrowseRailState>();
+    final reduceMotion = ValueNotifier(false);
+    addTearDown(reduceMotion.dispose);
+    const role = 'Homer Simpson / Abraham Simpson / Barney Gumble / Groundskeeper Willie';
+    final hub = MediaHub(
+      id: 'detail_actors',
+      title: 'Cast & Crew',
+      type: 'person',
+      size: 2,
+      items: [
+        testMediaItem(id: 'actor_1', kind: MediaKind.unknown, title: 'Dan Castellaneta', parentTitle: role),
+        testMediaItem(id: 'actor_2', kind: MediaKind.unknown, title: 'Julie Kavner', parentTitle: 'Marge'),
+      ],
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider<MultiServerProvider>(
+        create: (_) => testMultiServerProvider(serverManager),
+        child: InputModeTracker(
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.lurokaAmethyst),
+            builder: (context, child) => ValueListenableBuilder(
+              valueListenable: reduceMotion,
+              builder: (context, reduced, _) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+                child: child!,
+              ),
+            ),
+            home: Scaffold(
+              body: TvBrowseRail(
+                key: key,
+                focusMemory: focusMemory,
+                hubs: [hub],
+                iconForHub: (_, _) => Icons.person_rounded,
+                pageHeader: const SizedBox.shrink(),
+                tallPosterScale: .72,
+                cinemaArtworkForHub: (_) => true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = find.byKey(const ValueKey('tv-poster-title-scroll'));
+    final portraits = find.byType(ClipOval);
+    final portraitSize = tester.getSize(portraits.first);
+    expect(portraitSize.width, greaterThan(70));
+    expect(find.text('Homer Simpson'), findsOneWidget);
+    expect(find.text(role), findsNothing);
+    expect(scroll, findsNothing);
+
+    key.currentState!.requestFocus();
+    await tester.pump();
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    expect(CardFocusScope.maybeOf(tester.element(find.text(role))), isTrue);
+    await tester.pump(const Duration(seconds: 2));
+    expect(scroll, findsOneWidget);
+    expect(tester.widget<Transform>(scroll).transform.getTranslation().x, lessThan(0));
+    expect(tester.getSize(portraits.first), portraitSize);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(scroll, findsNothing);
+    expect(find.text('Homer Simpson'), findsOneWidget);
+
+    reduceMotion.value = true;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(scroll, findsNothing);
+    expect(find.text(role), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TV chapters without thumbnails use compact tiles and retain remote activation', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final serverManager = MultiServerManager();
+    addTearDown(serverManager.dispose);
+    final key = GlobalKey<TvBrowseRailState>();
+    final chapter = testMediaItem(
+      id: 'intro',
+      kind: MediaKind.clip,
+      title: 'Intro Start',
+    ).copyWith(raw: {'detailChapterStart': 159000});
+    final picturedChapter = chapter.copyWith(id: 'scene', title: 'Scene 2', thumbPath: '/chapter-thumbnail');
+    final thumbnails = ValueNotifier(false);
+    addTearDown(thumbnails.dispose);
+    String? activated;
+    await tester.pumpWidget(
+      ChangeNotifierProvider<MultiServerProvider>(
+        create: (_) => testMultiServerProvider(serverManager),
+        child: InputModeTracker(
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.light),
+            home: Scaffold(
+              body: ValueListenableBuilder(
+                valueListenable: thumbnails,
+                builder: (context, mixed, _) => TvBrowseRail(
+                  key: key,
+                  focusMemory: focusMemory,
+                  hubs: [
+                    MediaHub(
+                      id: 'detail_chapters',
+                      title: 'Chapters',
+                      type: 'clip',
+                      items: [chapter, if (mixed) picturedChapter],
+                    ),
+                  ],
+                  iconForHub: (_, _) => Icons.movie_rounded,
+                  pageHeader: const SizedBox.shrink(),
+                  cinemaArtworkForHub: (_) => true,
+                  onActivateItem: (_, item) {
+                    activated = item.id;
+                    return true;
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('tv-text-chapter-intro'));
+    expect(find.descendant(of: tile, matching: find.text('2:39')), findsOneWidget);
+    final compact = tester.getSize(tile);
+    expect(compact.height, lessThan(80));
+    expect(find.byType(MediaCard), findsNothing);
+    key.currentState!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(activated, chapter.id);
+
+    thumbnails.value = true;
+    await tester.pumpAndSettle();
+    expect(tester.getSize(tile).height, compact.height);
+    expect(tester.getSize(find.byType(MediaCard)).height, greaterThan(compact.height));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(activated, picturedChapter.id);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('full card focus adds outside ring, local glow, and card image scale', (tester) async {

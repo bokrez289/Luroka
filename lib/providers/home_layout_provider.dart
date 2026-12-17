@@ -7,6 +7,7 @@ import '../media/media_hub.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/home_progress.dart';
+import '../media/mdblist_shelf.dart';
 import '../utils/global_key_utils.dart';
 import '../utils/watch_state_notifier.dart';
 import '../mixins/disposable_change_notifier_mixin.dart';
@@ -84,6 +85,45 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
     return current.copyWith(hidden: keys, shown: shown);
   });
 
+  MdblistSort? mdblistSort(String id) {
+    if (profileId == null) return null;
+    final saved = _storage.getLibraryPreferenceOverride(
+      'explore:mdblist:$id',
+      LibraryPreference.sort,
+      profileId: profileId!,
+    );
+    if (saved case {'key': final String key, 'descending': final bool descending}) {
+      if (const {'titleSort', 'year', 'rating'}.contains(key)) return (key: key, descending: descending);
+    }
+    return null;
+  }
+
+  Future<void> setMdblistSort(String id, MdblistSort? sort) async {
+    if (isDisposed || profileId == null || !MdblistShelf.isValidId(id)) return;
+    final section = 'explore:mdblist:$id';
+    if (sort == null) {
+      await _storage.resetLibraryPreference(section, LibraryPreference.sort, profileId: profileId!);
+    } else {
+      await _storage.saveLibrarySort(section, sort.key, descending: sort.descending, profileId: profileId);
+    }
+  }
+
+  Future<void> setMdblistShelf(MdblistShelf shelf) => _mutate((current) {
+    if (!MdblistShelf.isValidId(shelf.id) || shelf.name.trim().isEmpty) return current;
+    final shelves = {for (final saved in current.mdblistShelves) saved.id: saved};
+    final wasOnHome = shelves[shelf.id]?.home == true;
+    if (shelf.home || shelf.discover) {
+      shelves[shelf.id] = shelf;
+    } else {
+      shelves.remove(shelf.id);
+    }
+    final key = homeRowKey(MediaHub(id: shelf.homeRowId, title: '', type: 'mixed', items: const []));
+    return current.copyWith(
+      mdblistShelves: shelves.values,
+      hidden: !wasOnHome && shelf.home ? current.hidden.difference({key}) : current.hidden,
+    );
+  });
+
   HomeLayout _withSplitProgress(HomeLayout current, bool? split) {
     if (split != true || current.order.contains(homeNextUpKey)) {
       return current.copyWith(splitContinueWatching: split);
@@ -102,20 +142,44 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
   Future<void> setUpcomingEpisodes({bool? enabled, UpcomingEpisodesSource? source}) =>
       _mutate((current) => current.copyWith(upcomingEpisodesEnabled: enabled, upcomingEpisodesSource: source));
 
-  Future<void> setGuideChoices({HomeSpotlightSource? spotlight, bool? splitProgress, Iterable<String>? studioOrder,
+  Future<void> setUpcomingHidden(String key, {String? title, List<String> identityKeys = const []}) => _mutate((current) {
+    final hidden = {...current.hiddenUpcoming};
+    final aliases = {...current.hiddenUpcomingAliases};
+    if (title == null) {
+      hidden.remove(key);
+      aliases.remove(key);
+    } else {
+      hidden[key] = title;
+      if (identityKeys.isNotEmpty) aliases[key] = identityKeys;
+    }
+    return current.copyWith(hiddenUpcoming: hidden, hiddenUpcomingAliases: aliases);
+  });
+
+  Future<void> setTonightEnabled(bool enabled) => _mutate((current) => current.copyWith(tonightEnabled: enabled));
+
+  Future<void> setTvLibraryLayout(TvLibraryLayout layout) =>
+      _mutate((current) => current.copyWith(tvLibraryLayout: layout));
+
+  Future<void> setGuideChoices({HomeSpotlightSource? spotlight, bool? splitProgress, TvLibraryLayout? tvLibraryLayout,
+    Iterable<String>? studioOrder,
     Iterable<String>? hiddenStudios}) => _mutate(
     (current) => _withSplitProgress(current, splitProgress).copyWith(
-      spotlightSource: spotlight, studioOrder: studioOrder, hiddenStudios: hiddenStudios),
+      spotlightSource: spotlight, tvLibraryLayout: tvLibraryLayout, studioOrder: studioOrder, hiddenStudios: hiddenStudios),
   );
 
   Future<void> setStudios({required Iterable<String> order, required Iterable<String> hidden}) =>
       _mutate((current) => current.copyWith(studioOrder: order, hiddenStudios: hidden));
 
-  Future<void> moveRow(List<MediaHub> availableRows, String key, int offset) => _mutate((current) {
+  Future<void> moveRow(List<MediaHub> availableRows, String key, int offset) =>
+      _moveRow(availableRows, key, (from) => from + offset);
+
+  Future<void> moveRowToTop(List<MediaHub> availableRows, String key) => _moveRow(availableRows, key, (_) => 0);
+
+  Future<void> _moveRow(List<MediaHub> availableRows, String key, int Function(int) destination) => _mutate((current) {
     final keys = current.arrange(availableRows, includeHidden: true).map(homeRowKey).toSet().toList();
     final from = keys.indexOf(key);
-    final to = from + offset;
-    if (from < 0 || to < 0 || to >= keys.length) return current;
+    final to = destination(from);
+    if (from < 0 || to < 0 || to >= keys.length || from == to) return current;
     keys.insert(to, keys.removeAt(from));
     // Preserve rows from temporarily disconnected servers for their return.
     return current.copyWith(order: [...keys, ...current.order.where((key) => !keys.contains(key))]);

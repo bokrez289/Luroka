@@ -13,7 +13,20 @@ class MediaRole {
   final String? role;
   final String? thumbPath;
 
-  const MediaRole({this.id, required this.tag, this.role, this.thumbPath});
+  final int? startMs;
+  final int? endMs;
+
+  const MediaRole({this.id, required this.tag, this.role, this.thumbPath, this.startMs, this.endMs});
+
+  bool appearsAt(Duration position) {
+    final start = startMs;
+    final end = endMs;
+    return start != null &&
+        end != null &&
+        start >= 0 &&
+        start <= position.inMilliseconds &&
+        position.inMilliseconds < end;
+  }
 
   factory MediaRole.fromJson(Map<String, dynamic> json) => _$MediaRoleFromJson(json);
 

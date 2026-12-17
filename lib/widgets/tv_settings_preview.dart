@@ -10,6 +10,8 @@ import 'settings_preview_thumbnail.dart';
 import 'expanded_settings_preview.dart';
 import 'settings_builder.dart';
 import 'settings_workspace_scope.dart';
+import 'tv_library_dropdown.dart';
+import 'tv_library_layout_preview.dart';
 import '../focus/focusable_button.dart';
 
 /// Informational only: no controls or second, disconnected theme selection.
@@ -20,11 +22,13 @@ class TvSettingsPreviewPanel extends StatelessWidget {
     required this.help,
     this.previewFocus,
     this.onReturn,
+    this.pinned = false,
   });
   final String categoryId;
   final ValueListenable<SettingsHelp?> help;
   final FocusNode? previewFocus;
   final VoidCallback? onReturn;
+  final bool pinned;
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +39,14 @@ class TvSettingsPreviewPanel extends StatelessWidget {
         final homeArtwork = categoryId == 'library' && focused?.title == t.homeLayout.episodeThumbnails;
         final library = categoryId == 'library' && !homeArtwork;
         final home = categoryId == 'home' || homeArtwork;
+        final showBrowsePreview = home && focused?.settingId == SettingsService.cinematicTvHomePreview.key;
+        final picker = library && focused?.settingId == tvLibraryLayoutSettingId;
         final theme = categoryId == 'appearance';
-        final subtitle = categoryId == 'audio' && focused?.title == t.settings.subtitleStyling;
-        final title = library
+        final subtitle =
+            categoryId == 'subtitles' || (categoryId == 'audio' && focused?.title == t.settings.subtitleStyling);
+        final title = picker
+            ? t.libraries.tvLayoutTitle
+            : library
             ? t.tvSettingsV2.libraryPreview
             : home
             ? t.tvSettingsV2.homePreview
@@ -46,6 +55,85 @@ class TvSettingsPreviewPanel extends StatelessWidget {
             : subtitle
             ? t.tvSettingsV2.subtitlePreview
             : (focused?.title ?? '');
+        final preview = picker
+            ? const TvLibraryLayoutPreview()
+            : library
+            ? const LibrarySettingsPreview(embedded: true)
+            : subtitle
+            ? const _SubtitlePreview()
+            : LiveHomePreview(
+                previewKey: const ValueKey('tv-mini-home-preview'),
+                showNavigation: true,
+                focusedSetting: focused?.settingId,
+                showBrowsePreview: showBrowsePreview,
+              );
+        void open() => showExpandedSettingsPreview(
+          context,
+          subtitle ? const _SubtitlePreview(embedded: false) : preview,
+          viewportPreview: picker
+              ? (height) => TvLibraryLayoutPreview(viewportHeight: height, interactive: true)
+              : null,
+          interactive: picker,
+        );
+        if (pinned && (library || home || theme || subtitle)) {
+          final isLtr = Directionality.of(context) == TextDirection.ltr;
+          return SingleChildScrollView(
+            key: const ValueKey('tv-contextual-preview'),
+            primary: false,
+            padding: const EdgeInsets.only(top: 14, bottom: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 10),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: colors.outlineVariant),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.visibility_outlined, size: 18, color: colors.primary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(t.tvSettingsV2.previewLive, style: TextStyle(color: colors.primary)),
+                            ),
+                            FocusableButton(
+                              focusNode: previewFocus,
+                              onPressed: open,
+                              onNavigateLeft: isLtr ? onReturn : null,
+                              onNavigateRight: isLtr ? null : onReturn,
+                              onNavigateDown: onReturn,
+                              child: OutlinedButton.icon(
+                                onPressed: open,
+                                icon: const Icon(Icons.open_in_full_rounded, size: 16),
+                                label: Text(t.common.fullscreen),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (subtitle)
+                          preview
+                        else
+                          AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: SettingsPreviewThumbnail(preview: preview, interactive: false),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
         return Container(
           key: const ValueKey('tv-contextual-preview'),
           margin: const EdgeInsets.only(left: 12, bottom: 16),
@@ -73,17 +161,11 @@ class TvSettingsPreviewPanel extends StatelessWidget {
                     ),
                     if (library || home || theme)
                       FocusableButton(
-                        onPressed: () => showExpandedSettingsPreview(
-                          context,
-                          library ? const LibrarySettingsPreview(embedded: true) : const LiveHomePreview(),
-                        ),
+                        onPressed: open,
                         child: IconButton(
                           tooltip: t.common.fullscreen,
                           icon: const Icon(Icons.open_in_full_rounded),
-                          onPressed: () => showExpandedSettingsPreview(
-                            context,
-                            library ? const LibrarySettingsPreview(embedded: true) : const LiveHomePreview(),
-                          ),
+                          onPressed: open,
                         ),
                       ),
                   ],
@@ -103,14 +185,20 @@ class TvSettingsPreviewPanel extends StatelessWidget {
                   AspectRatio(
                     aspectRatio: 16 / 9,
                     child: SettingsPreviewThumbnail(
-                      preview: const LibrarySettingsPreview(embedded: true),
+                      preview: preview,
+                      onExpand: open,
                       focusNode: previewFocus,
                       onNavigateLeft: onReturn,
                       onNavigateDown: onReturn,
                     ),
                   )
                 else if (home || theme)
-                  MiniHomePreview(focusNode: previewFocus, onReturn: onReturn)
+                  MiniHomePreview(
+                    focusedSetting: focused?.settingId,
+                    focusNode: previewFocus,
+                    onReturn: onReturn,
+                    showBrowsePreview: showBrowsePreview,
+                  )
                 else if (subtitle)
                   const _SubtitlePreview()
                 else
@@ -128,14 +216,26 @@ class TvSettingsPreviewPanel extends StatelessWidget {
 }
 
 class MiniHomePreview extends StatelessWidget {
-  const MiniHomePreview({super.key, this.focusNode, this.onReturn});
+  const MiniHomePreview({
+    super.key,
+    this.focusedSetting,
+    this.focusNode,
+    this.onReturn,
+    this.showBrowsePreview = false,
+  });
   final FocusNode? focusNode;
   final VoidCallback? onReturn;
+  final bool showBrowsePreview;
+  final String? focusedSetting;
   @override
   Widget build(BuildContext context) => AspectRatio(
     aspectRatio: 16 / 9,
     child: SettingsPreviewThumbnail(
-      preview: const LiveHomePreview(previewKey: ValueKey('tv-mini-home-preview')),
+      preview: LiveHomePreview(
+        previewKey: const ValueKey('tv-mini-home-preview'),
+        focusedSetting: focusedSetting,
+        showBrowsePreview: showBrowsePreview,
+      ),
       focusNode: focusNode,
       onNavigateLeft: onReturn,
       onNavigateDown: onReturn,
@@ -144,7 +244,8 @@ class MiniHomePreview extends StatelessWidget {
 }
 
 class _SubtitlePreview extends StatelessWidget {
-  const _SubtitlePreview();
+  const _SubtitlePreview({this.embedded = true});
+  final bool embedded;
   @override
   Widget build(BuildContext context) => SettingsBuilder(
     prefs: [
@@ -158,6 +259,6 @@ class _SubtitlePreview extends StatelessWidget {
       SettingsService.subtitleItalic,
       SettingsService.subtitlePosition,
     ],
-    builder: (context) => SubtitleStylingScreen.buildPreview(context, embedded: true),
+    builder: (context) => SubtitleStylingScreen.buildPreview(context, embedded: embedded),
   );
 }

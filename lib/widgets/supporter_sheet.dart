@@ -14,6 +14,7 @@ import 'app_icon.dart';
 import 'bottom_sheet_header.dart';
 import 'loading_indicator_box.dart';
 import 'overlay_sheet.dart';
+import 'tv_surface.dart';
 
 /// Opens the Supporter purchase sheet: perks, price, Buy and Restore Purchases.
 ///
@@ -29,6 +30,7 @@ Future<void> showSupporterSheet(BuildContext context) async {
   unawaited(supporter.loadProduct());
   await OverlaySheetController.showAdaptive<void>(
     context,
+    tvLayout: TvSurfaceLayout.workspace,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => SupporterSheet(supporter: supporter),

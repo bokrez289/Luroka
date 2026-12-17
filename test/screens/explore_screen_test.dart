@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/i18n/strings.g.dart';
+import 'package:luroka/providers/seerr_requests_provider.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/models/catalog/catalog_metadata.dart';
@@ -156,6 +157,19 @@ class _FakeCatalogSourcesProvider extends CatalogSourcesProvider {
   }
 }
 
+class _RequestConnection extends ChangeNotifier implements SeerrRequestsProvider {
+  @override
+  bool connected = false;
+
+  void connect(bool value) {
+    connected = value;
+    notifyListeners();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<_FakeCatalogSourcesProvider> _pumpExplore(
   WidgetTester tester, {
   int? traktItemId = 1,
@@ -164,10 +178,12 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   CatalogItem? traktItem,
   int? traktTotalResults,
   CatalogHubStyle? plexHubStyle,
+  SeerrRequestsProvider? requests,
+  Size? tabletSize,
 }) async {
   if (tv != null) TvDetectionService.debugSetAppleTVOverride(tv);
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(1280, 720);
+  tester.view.physicalSize = tabletSize ?? const Size(1280, 720);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
 
@@ -208,8 +224,14 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
         providers: [
           ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
           ChangeNotifierProvider<ExploreProvider>.value(value: explore),
+          if (requests != null) ChangeNotifierProvider<SeerrRequestsProvider>.value(value: requests),
         ],
-        child: MaterialApp(theme: monoTheme(MonoPalette.dark), home: const ExploreScreen()),
+        child: MaterialApp(
+          theme: tabletSize == null
+              ? monoTheme(MonoPalette.dark)
+              : monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.iOS),
+          home: const ExploreScreen(),
+        ),
       ),
     ),
   );
@@ -240,6 +262,37 @@ void main() {
   tearDown(() {
     TvDetectionService.debugSetAppleTVOverride(null);
   });
+
+  for (final tv in [false, true]) {
+    testWidgets('My Requests appears only with a profile Seerr connection (TV: $tv)', (tester) async {
+      final requests = _RequestConnection();
+      addTearDown(requests.dispose);
+      await _pumpExplore(tester, tv: tv, requests: requests);
+      final action = find.byTooltip(t.seerr.myRequests);
+      expect(action, findsNothing);
+      requests.connect(true);
+      await tester.pumpAndSettle();
+      expect(action, findsOneWidget);
+      requests.connect(false);
+      await tester.pumpAndSettle();
+      expect(action, findsNothing);
+    });
+  }
+
+  for (final size in [const Size(768, 1024), const Size(1024, 768)]) {
+    testWidgets('tablet Discovery keeps a reachable source switcher below the title at $size', (tester) async {
+      final sources = await _pumpExplore(tester, tv: false, tabletSize: size);
+      final title = find.text(t.lurokaDiscovery.title);
+      final switcher = find.byTooltip(t.explore.selectSource);
+      expect(tester.getRect(switcher).top, greaterThan(tester.getRect(title).bottom));
+      await tester.tap(switcher);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('MyAnimeList'));
+      await tester.pumpAndSettle();
+      expect(sources.activeSource?.id, CatalogSourceId.mal);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('TV source switcher is reachable from the browse rail and changes source', (tester) async {
     final sources = await _pumpExplore(tester);

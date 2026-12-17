@@ -553,6 +553,8 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
   static final VideoPlayerActiveRouteGuard _activeRouteGuard = VideoPlayerActiveRouteGuard();
 
   static String? get activeGlobalKey => _activeRouteGuard.activeGlobalKey;
+  static final _playbackActive = ValueNotifier(false);
+  static ValueListenable<bool> get playbackActive => _playbackActive;
 
   static bool isNavigationActive(VideoPlayerLaunchIdentity identity) => _activeRouteGuard.blocks(identity);
 
@@ -1448,6 +1450,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
         routeKind: widget.isLive ? VideoPlayerRouteKind.liveTv : VideoPlayerRouteKind.vod,
       ),
     );
+    _playbackActive.value = true;
     _effectiveSelectedMediaIndex = widget.selectedMediaIndex;
     _requestedMediaSourceId = widget.selectedMediaSourceId;
 
@@ -2599,6 +2602,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
           .then((_) => playerToDispose.dispose(preserveDisplayMode: isReplacingWithVideo));
     }
     if (_activeRouteGuard.clear(this)) {
+      _playbackActive.value = false;
       unawaited(AndroidExitDiagnostics.markUiState(AndroidUiState.mainScreen));
     }
     super.dispose();
@@ -3126,7 +3130,14 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
           // so it doesn't fight timeline scrubbing.
           canPop: false,
           onOpenChanged: (open) {
-            if (open || !PlatformDetector.isTV()) return;
+            if (!PlatformDetector.isTV()) return;
+            if (open) {
+              _chromeController.hold(PlayerChromeHold.playerSheet);
+              return;
+            }
+            _chromeController.release(PlayerChromeHold.playerSheet);
+            final sheetContext = _overlayChildKey.currentContext;
+            if (sheetContext != null && OverlaySheetController.of(sheetContext).restoresFocusOnClose) return;
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted || ModalRoute.of(context)?.isCurrent != true || !_isPlayerInitialized) return;
               _chromeController.show(focusPlayPause: true);

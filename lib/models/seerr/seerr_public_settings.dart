@@ -28,6 +28,12 @@ class SeerrPublicSettings {
   /// Whether users may request individual seasons rather than whole shows.
   final bool partialRequestsEnabled;
 
+  /// SeerrNG publishes this key even when episode availability tracking is off.
+  final bool? trackEpisodeAvailability;
+  final bool enableSpecialEpisodes;
+
+  bool get supportsEpisodeRequests => partialRequestsEnabled && trackEpisodeAvailability != null;
+
   /// The admin's "Enable Image Caching": the web UI then loads TMDB artwork
   /// through the instance's `/imageproxy` route instead of from TMDB.
   final bool cacheImages;
@@ -45,6 +51,8 @@ class SeerrPublicSettings {
     this.movie4kEnabled = false,
     this.series4kEnabled = false,
     this.partialRequestsEnabled = true,
+    this.trackEpisodeAvailability,
+    this.enableSpecialEpisodes = false,
     this.cacheImages = false,
     this.youtubeUrl,
   });

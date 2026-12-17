@@ -39,6 +39,7 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsSv $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsSv(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$sv tonight = _Translations$tonight$sv._(_root);
 	@override late final _Translations$mobileLibrary$sv mobileLibrary = _Translations$mobileLibrary$sv._(_root);
 	@override late final _Translations$profileStartup$sv profileStartup = _Translations$profileStartup$sv._(_root);
 	@override late final _Translations$subtitleUpload$sv subtitleUpload = _Translations$subtitleUpload$sv._(_root);
@@ -136,6 +137,7 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$sv matchScreen = _Translations$matchScreen$sv._(_root);
 	@override late final _Translations$serverTasks$sv serverTasks = _Translations$serverTasks$sv._(_root);
 	@override late final _Translations$trakt$sv trakt = _Translations$trakt$sv._(_root);
+	@override late final _Translations$mdblistShelves$sv mdblistShelves = _Translations$mdblistShelves$sv._(_root);
 	@override late final _Translations$seerr$sv seerr = _Translations$seerr$sv._(_root);
 	@override late final _Translations$services$sv services = _Translations$services$sv._(_root);
 	@override late final _Translations$offlineRecovery$sv offlineRecovery = _Translations$offlineRecovery$sv._(_root);
@@ -148,6 +150,40 @@ class TranslationsSv extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$sv tvEdgeMenu = _Translations$tvEdgeMenu$sv._(_root);
 	@override late final _Translations$showDetailLayout$sv showDetailLayout = _Translations$showDetailLayout$sv._(_root);
 	@override late final _Translations$iconStyles$sv iconStyles = _Translations$iconStyles$sv._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$sv extends Translations$tonight$en {
+	_Translations$tonight$sv._(TranslationsSv root) : this._root = root, super.internal(root);
+
+	final TranslationsSv _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Vad ska vi se ikväll?';
+	@override String get shortcut => 'Upp till tre osedda filmer från dina bibliotek.';
+	@override String get length => 'Tid tillgänglig';
+	@override String get anyLength => 'Alla längder';
+	@override String minutes({required Object value}) => '${value} min';
+	@override String upTo({required Object value}) => 'Upp till ${value}';
+	@override String get genres => 'Genrer';
+	@override String get anyGenre => 'Alla genrer';
+	@override String get matchAnyGenre => 'En film behöver bara matcha en av de valda genrerna.';
+	@override String get noGenres => 'Inga genrer finns i de valda biblioteken.';
+	@override String get genreFailed => 'Det gick inte att läsa in genrerna. Stäng menyn och försök igen.';
+	@override String get animation => 'Animation';
+	@override String get includeAnimation => 'Med animerad film';
+	@override String get noAnimation => 'Utan animerad film';
+	@override String get animationOnly => 'Bara animerad film';
+	@override String get shortlist => 'Kvällens urval';
+	@override String get more => 'Visa tre till';
+	@override String get newSample => 'Sök efter fler';
+	@override String get noMore => 'Inga fler träffar';
+	@override String get noMatches => 'Inga osedda filmer matchar. Byt genrer eller välj mer tid.';
+	@override String get noSampleMatches => 'Inga träffar i det här urvalet. Ändra filtren eller sök igen.';
+	@override String get unavailable => 'De här förslagen är inte längre tillgängliga för profilen.';
+	@override String timeToSpare({required Object duration}) => '${duration} över';
+	@override String get details => 'Detaljer';
+	@override String get swap => 'Byt ut den här filmen';
 }
 
 // Path: mobileLibrary
@@ -189,8 +225,22 @@ class _Translations$subtitleUpload$sv extends Translations$subtitleUpload$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'Skicka SRT från telefonen (QR)';
+	@override String get deviceHint => 'För Emby sparas undertexter endast på den här enheten.';
+	@override String get deviceSaved => 'Undertexten har sparats på den här enheten. Öppna videon igen och välj den under Undertexter.';
+	@override String get phoneFile => 'Välj en SRT-fil (högst 5 MB).';
+	@override String get phoneReceived => 'TV:n har tagit emot filen. Se resultatet på TV:n.';
+	@override String get phoneFailed => 'Det gick inte att skicka filen. Kontrollera filen, Wi-Fi-anslutningen och QR-koden på TV:n.';
 	@override String get chooseFile => 'Ladda upp undertextfil';
-	@override String get hint => 'Välj språket ovan och ladda sedan upp en SRT, ASS, SSA eller VTT-fil till denna server.';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => 'Från den här enheten: SRT, ASS, SSA eller VTT, upp till 5 MB.';
 	@override String get success => 'Undertext laddad upp till servern. Det visas när servern uppdaterar objektet.';
 	@override String get failed => 'Det gick inte att ladda upp undertexten. Kontrollera fil- och serverbehörigheterna.';
 }
@@ -585,10 +635,10 @@ class _Translations$kidsShelf$sv extends Translations$kidsShelf$en {
 	@override String get quietScenery => 'Lugnt nattlandskap';
 	@override String get movieShelf => 'Filmtid';
 	@override String get showShelf => 'Hitta din nästa show';
-	@override String get aurora => 'Aurora — djup kricka och lime';
-	@override String get marquee => 'Marquee - sammet & guld';
-	@override String get electric => 'Elektrisk — indigo & is';
-	@override String get midnight => 'Midnatt — stål & bärnsten';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => 'Marquee';
+	@override String get electric => 'Elektrisk';
+	@override String get midnight => 'Midnatt';
 	@override String get yourShelf => 'Din filmhylla';
 	@override String get all => 'Allt';
 	@override String get pickSomething => 'Vad vill du se?';
@@ -620,6 +670,11 @@ class _Translations$tvSettingsV2$sv extends Translations$tvSettingsV2$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => 'Uppspelning och utseende';
+	@override String get accountsSystem => 'Konton och system';
+	@override String get audioHint => 'Föredraget ljudspråk, ljudutgång och volym';
+	@override String get backupHint => 'Skapa eller återställ en krypterad säkerhetskopia';
+	@override String get downloadsHint => 'Lagring och nedladdningsinställningar';
 	@override String get moreThemes => 'Fler teman och anpassade färger';
 	@override String get moreThemesHint => 'Öppna alla tillgängliga förinställningar och anpassade temaalternativ.';
 	@override String get previewLive => 'Live förhandsvisning';
@@ -641,6 +696,7 @@ class _Translations$tvSettingsV2$sv extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'Förhandsgranskning av tema';
 	@override String get libraryPreview => 'Förhandsvisning av bibliotek';
 	@override String get homePreview => 'Hem förhandsvisning';
+	@override String get homePreviewStyle => 'Förhandsvisningsstil på startskärmen';
 	@override String get subtitlePreview => 'Förhandsvisning av undertexter';
 	@override String get subtitleSample => 'Dina undertexter kommer att se ut så här.';
 	@override String get previewPlaceholder => 'Ditt konstverk visas här';
@@ -806,6 +862,23 @@ class _Translations$kids$sv extends Translations$kids$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'Server och konto';
+	@override String get serverAccountHint => 'Välj varifrån den här profilen ska hämta filmer och serier.';
+	@override String get useCurrentAccount => 'Använd mitt nuvarande konto';
+	@override String get currentAccountHint => 'Visningsförloppet kan delas med din profil.';
+	@override String get differentAccountHint => 'Logga in eller välj en sparad anslutning i nästa steg.';
+	@override String get continueToConnection => 'Fortsätt till anslutning';
+	@override String get createProfile => 'Skapa profil';
+	@override String get manageConnections => 'Hantera anslutningar';
+	@override String get approvedOnly => 'Bara godkända titlar';
+	@override String get approvedOnlyHint => 'Öppna en film eller serie och välj Mer → Godkänn för barn. Ålders- och biblioteksreglerna gäller fortfarande. Nya titlar i listor godkänns inte automatiskt.';
+	@override String get approvedTitles => 'Godkända titlar';
+	@override String get approveForKids => 'Godkänn för barn';
+	@override String get watchAgain => 'Se igen';
+	@override String get myFavorites => 'Mina favoriter';
+	@override String get newEpisodesOfMyShows => 'Nya avsnitt av mina serier';
+	@override String get parentList => 'MDBList vald av en förälder';
+	@override String get parentListHint => 'Välj en lista för barnens startsida. Bara titlar som tillåts för den här profilen visas.';
 	@override String get allLibrariesHint => 'Nya film- och seriebibliotek inkluderas också. Stäng av detta för att välja specifika bibliotek.';
 	@override String get appearanceSection => 'Utseende';
 	@override String get disableParentPin => 'Stäng av föräldra-PIN';
@@ -934,6 +1007,9 @@ class _Translations$lurokaDiscovery$sv extends Translations$lurokaDiscovery$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'Upptäck fungerar utan konto. Anslut TMDb för att se veckans trender.';
+	@override String get enterKeyManually => 'Ange nyckeln manuellt';
+	@override String get keyHelp => 'Använd en API-nyckel eller en läsåtkomsttoken från themoviedb.org/settings/api. Den sparas på den här enheten.';
 	@override String get title => 'Upptäck';
 	@override String get chooseLibraryHint => 'Välj ett bibliotek att utforska';
 	@override String get chooseCopyHint => 'Finns i flera bibliotek. Välj önskat exemplar.';
@@ -1069,6 +1145,15 @@ class _Translations$auth$sv extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefonen valde HTTP. Andra i nätverket kan eventuellt läsa TV:ns åtkomsttoken och medietrafik. Använd bara ett nätverk du litar på. HTTPS rekommenderas.';
 	@override String get pairingUseHttp => 'Använd HTTP';
 	@override String get pairingTvTitle => 'Anslut Jellyfin eller Emby med telefonen';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => 'Skanna med telefonen. Inbjudan går ut om fem minuter.';
 	@override String get pairingWaitForPhone => 'Väntar på att telefonen ska ansluta…';
 	@override String get pairingComparePhone => 'Jämför den här koden med den på telefonen:';
@@ -1284,8 +1369,8 @@ class _Translations$settings$sv extends Translations$settings$en {
 	@override String get minutesShort => 'm';
 	@override String durationHint({required Object min, required Object max}) => 'Ange tid (${min}-${max})';
 	@override String get systemTheme => 'System';
-	@override String get lightTheme => 'Ljust';
-	@override String get darkTheme => 'Mörkt';
+	@override String get lightTheme => 'Frost';
+	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Biblioteksdensitet';
 	@override String get displayScale => 'Skalning';
@@ -1362,6 +1447,9 @@ class _Translations$settings$sv extends Translations$settings$en {
 	@override String get rewindOnResume => 'Spola tillbaka vid återupptagning';
 	@override String secondsUnit({required Object seconds}) => '${seconds} sekunder';
 	@override String get defaultSleepTimer => 'Förvald insomningstimer';
+	@override String get automaticPauseScreen => 'Automatisk pausskärm';
+	@override String get pauseAdaptive => 'Adaptiv';
+	@override String get pauseMinimal => 'Minimal';
 	@override String get cinematicPauseScreen => 'Filmisk pausskärm';
 	@override String get cinematicPauseScreenDescription => 'Visa titelinformation efter paus på tv';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minuter';
@@ -1757,6 +1845,8 @@ class _Translations$studios$sv extends Translations$studios$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => 'Utforska ${name}';
+	@override String get browseStudio => 'Bläddra i studion';
 	@override String get checkingCopies => 'Kontrollerar andra bibliotek... Välj en känd kopia när som helst.';
 	@override String get incompleteCopies => 'Vissa bibliotek kunde inte kontrolleras. Välj en känd kopia eller avbryt och försök igen.';
 	@override String get partialFavorites => 'Vissa favoriter kunde inte laddas. Välj Uppdatera för att försöka igen.';
@@ -1854,30 +1944,32 @@ class _Translations$lurokaThemes$sv extends Translations$lurokaThemes$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => 'Patina · djup blågrön och koppar';
-	@override String get afterimage => 'Efterbild · indigo och neonrosa';
-	@override String get letterpress => 'Boktryck · papper och vinrött bläck';
+	@override String get patina => 'Patina';
+	@override String get afterimage => 'Efterbild';
+	@override String get letterpress => 'Boktryck';
 	@override String get title => 'Luroka biopaletter';
-	@override String get coral => 'Korall · midnattsblå & solnedgång';
-	@override String get ocean => 'Hav · djupblått & is';
-	@override String get jade => 'Jade · vintergrön & mint';
-	@override String get amethyst => 'Ametist · midnattsviol';
-	@override String get darkThemes => 'Mörka bioteman';
-	@override String get lightThemes => 'Lätta bioteman';
+	@override String get coral => 'Korall';
+	@override String get ocean => 'Hav';
+	@override String get jade => 'Jade';
+	@override String get amethyst => 'Ametist';
+	@override String get silverScreen => 'Silverduken';
+	@override String get blackCherry => 'Svart körsbär';
+	@override String get darkThemes => 'Efter mörkrets inbrott';
+	@override String get lightThemes => 'Dagsljus';
 	@override String get moreThemes => 'Fler teman';
 	@override String get moreThemesDescription => 'Bläddra bland ytterligare paletter och anpassade färger';
-	@override String get obsidian => 'Obsidian · ren svart & champagne';
-	@override String get nocturne => 'Nocturne · kol & champagne';
-	@override String get burgundy => 'Bourgogne · sammetsvin & ros';
-	@override String get slate => 'Skiffer · grafit & snäcka';
-	@override String get espresso => 'Espresso · kakao & kola';
-	@override String get pearl => 'Pärla · porslin & safir';
-	@override String get linen => 'Linne · varmt elfenben & terrakotta';
-	@override String get sunrise => 'Soluppgång · persika & korall';
-	@override String get coastal => 'Kustnära · dimma & havskricka';
-	@override String get latte => 'Latte · grädde & kola';
-	@override String get sage => 'Salvia · mjuk grön & eukalyptus';
-	@override String get lavender => 'Lavendel · lila & djup violett';
+	@override String get obsidian => 'Obsidian';
+	@override String get nocturne => 'Nocturne';
+	@override String get burgundy => 'Bourgogne';
+	@override String get slate => 'Skiffer';
+	@override String get espresso => 'Espresso';
+	@override String get pearl => 'Pärla';
+	@override String get linen => 'Linne';
+	@override String get sunrise => 'Soluppgång';
+	@override String get coastal => 'Kustnära';
+	@override String get latte => 'Latte';
+	@override String get sage => 'Salvia';
+	@override String get lavender => 'Lavendel';
 }
 
 // Path: customPerformance
@@ -1915,12 +2007,21 @@ class _Translations$homeLayout$sv extends Translations$homeLayout$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => 'Du kan visa serien igen under Anpassa startsidan.';
+	@override String get hideUpcoming => 'Dölj från kommande avsnitt';
+	@override String get hiddenUpcoming => 'Serier dolda från kommande avsnitt';
+	@override String get noHiddenUpcoming => 'Inga dolda serier';
 	@override String get manageStudios => 'Välj och beställ studios';
 	@override String get manageStudiosDescription => 'Välj vilka studior som ska visas för den här profilen och ordna deras ordning.';
 	@override String get studioUnavailable => 'Endast studior som finns i dina valda bibliotek visas på Home.';
 	@override String get showAllStudios => 'Visa alla studior';
 	@override String get hideAllStudios => 'Göm alla studior';
 	@override String get reorderStudio => 'Ändra studioordning';
+	@override String get tvSpotlightStyle => 'Spotlight-stil';
+	@override String get immersiveCinema => 'Bioupplevelse';
+	@override String get livingSpotlight => 'Levande Spotlight';
+	@override String get landscapeCards => 'Liggande';
+	@override String get posterCards => 'Affischer';
 	@override String get episodeThumbnails => 'Avsnittsbilder i Fortsätt titta';
 	@override String get episodeThumbnailsDescription => 'Visa avsnittsbilder istället för serie- eller säsongsaffischer i Fortsätt titta och Nästa.';
 	@override String get spotlightSource => 'Källa för utvalt innehåll';
@@ -1946,6 +2047,7 @@ class _Translations$homeLayout$sv extends Translations$homeLayout$en {
 	@override String get showRow => 'Visa rad';
 	@override String get hideRow => 'Göm rad';
 	@override String get moveUp => 'Flytta uppåt';
+	@override String get moveToTop => 'Flytta längst upp';
 	@override String get moveDown => 'Flytta ner';
 	@override String get pinnedCollections => 'Fästa samlingar';
 	@override String get pinInstructions => 'Öppna en samlings meny och välj Pin till Hem. Välj en fäst samling här för att ta bort genvägen.';
@@ -2399,6 +2501,8 @@ class _Translations$videoControls$sv extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => 'Kvalitet';
 	@override String get qualityOriginal => 'Original';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbit/s';
+	@override String get subtitleOptions => 'Alternativ för undertexter';
 	@override String get transcodeUnavailableFallback => 'Transkodning otillgänglig — spelar upp i originalkvalitet';
 	@override String get subtitleUnavailableFallback => 'De valda undertexterna kunde inte läsas in — uppspelningen fortsätter utan undertexter';
 	@override String get pipButton => 'Bild-i-bild-läge';
@@ -2850,6 +2954,12 @@ class _Translations$libraries$sv extends Translations$libraries$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'Biblioteksväljare på TV';
+	@override String get tvQuickMenu => 'Snabbmeny';
+	@override String get tvCinemaShelf => 'Biohylla';
+	@override String get tvPosterGallery => 'Affischgalleri';
+	@override String get tvOpenLibrary => 'Öppna bibliotek';
+	@override String tvLibraryPosition({required Object index, required Object total}) => '${index} av ${total}';
 	@override String get title => 'Bibliotek';
 	@override String get fallbackTitle => 'Bibliotek';
 	@override String get scanLibraryFiles => 'Skanna biblioteksfiler';
@@ -3278,6 +3388,8 @@ class _Translations$music$sv extends Translations$music$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'Klassiskt';
+	@override String get vinylView => 'Vinyl';
 	@override String get goToAlbum => 'Gå till album';
 	@override String get goToArtist => 'Gå till artist';
 	@override String get instantMix => 'Snabbmix';
@@ -3843,6 +3955,30 @@ class _Translations$trakt$sv extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'När du markerar objekt som sedda i Luroka markeras de även som sedda på Trakt.';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$sv extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$sv._(TranslationsSv root) : this._root = root, super.internal(root);
+
+	final TranslationsSv _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'Klistra in från telefonen';
+	@override String get pasteOnPhone => 'Klistra in din MDBList-länk i fjärrkontrollen på telefonen.';
+	@override String get connectFromPhone => 'Öppna fjärrkontrollen på telefonen och välj den här tv:n. Använd samma Wi-Fi-nätverk.';
+	@override String get scanFromPhone => 'Öppna fjärrkontrollen på telefonen och skanna den här koden. Använd samma Wi-Fi-nätverk.';
+	@override String get scanTvCode => 'Skanna tv-koden';
+	@override String get invalidTvCode => 'Det här är ingen fjärrkontrollkod. Skanna koden som visas på tv:n.';
+	@override String get cameraUnavailable => 'Kameran är inte tillgänglig. Tillåt kameraåtkomst i telefonens inställningar.';
+	@override String get title => 'MDBList-rader';
+	@override String get addLink => 'Lägg till MDBList-länk';
+	@override String get invalidLink => 'Ange en listlänk från mdblist.com.';
+	@override String get loadFailed => 'Det gick inte att läsa in listan från MDBList.';
+	@override String get imdb => 'Använd en IMDb-lista';
+	@override String get imdbHelp => 'Exportera din privata IMDb-bevakningslista som CSV och importera den via Inställningar → Tredjepartsimport i MDBList. För regelbundna uppdateringar lägger du till en offentlig IMDb-lista under Mina listor → Externa listor. Uppdatera sedan den här sidan.';
+	@override String get importCsv => 'Guide för CSV-import';
+	@override String get external => 'Externa listor';
+}
+
 // Path: seerr
 class _Translations$seerr$sv extends Translations$seerr$en {
 	_Translations$seerr$sv._(TranslationsSv root) : this._root = root, super.internal(root);
@@ -3850,6 +3986,41 @@ class _Translations$seerr$sv extends Translations$seerr$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => 'Din begäran';
+	@override String get statusApproved => 'Godkänd';
+	@override String get editSeasons => 'Redigera säsonger';
+	@override String get cancelRequest => 'Avbryt förfrågan';
+	@override String get cancelRequestConfirm => 'Avbryta den här förfrågan i Seerr?';
+	@override String get retryRequest => 'Försök igen';
+	@override String get openInSeerr => 'Öppna i Seerr';
+	@override String get copySeerrLink => 'Kopiera länk';
+	@override String get checkLibrariesAgain => 'Kontrollera mina bibliotek igen';
+	@override String get cantReachSeerr => 'Det går inte att nå Seerr';
+	@override String get requestDeclined => 'Nekad';
+	@override String get requestFailedStatus => 'Förfrågan misslyckades';
+	@override String get requestChanged => 'Förfrågan ändrades i Seerr. Kontrollera statusen och försök igen.';
+	@override String get requestChangeFailed => 'Det gick inte att uppdatera förfrågan';
+	@override String get myRequests => 'Mina förfrågningar';
+	@override String get readyToWatch => 'Redo att titta på';
+	@override String newReadyRequests({required Object count}) => '${count} nya';
+	@override String get clearReady => 'Rensa listan Klar att titta på';
+	@override String get showCleared => 'Visa borttagna';
+	@override String get restoreCleared => 'Återställ borttagna';
+	@override String get showArchived => 'Visa arkiverade';
+	@override String get archiveRequest => 'Arkivera';
+	@override String get archiveCompleted => 'Arkivera avslutade förfrågningar';
+	@override String get archiveCompletedConfirm => 'Flytta klara, avvisade och misslyckade förfrågningar till arkivet? Du kan återställa dem när som helst.';
+	@override String get restoreRequest => 'Återställ';
+	@override String get awaitingApproval => 'Väntar på godkännande';
+	@override String get needsAttention => 'Kräver uppmärksamhet';
+	@override String get availableInSeerr => 'Tillgänglig i Seerr';
+	@override String get notInYourLibraries => 'Tillgänglig i Seerr · Hittades inte i dina bibliotek';
+	@override String get requestHistoryFailed => 'Det gick inte att läsa in dina förfrågningar';
+	@override String get noMyRequests => 'Inga förfrågningar att visa';
+	@override String get readyNotifications => 'Aviseringar om titlar som är klara att se';
+	@override String get readyNotificationsDenied => 'Tillåt aviseringar från Luroka i telefonens inställningar.';
+	@override String get watchNow => 'Titta nu';
+	@override String requestIsReady({required Object title}) => 'Din förfrågan är klar: ${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Anslut Seerr';
 	@override String get serverUrl => 'Server-URL';
@@ -3867,6 +4038,18 @@ class _Translations$seerr$sv extends Translations$seerr$en {
 	@override String get request4k => 'Begär i 4K';
 	@override String get seasons => 'Säsonger';
 	@override String get allSeasons => 'Alla säsonger';
+	@override String get chooseEpisodes => 'Välj avsnitt';
+	@override String get nextEpisode => 'Nästa saknade avsnitt';
+	@override String get nextFiveEpisodes => 'Nästa 5 saknade avsnitt';
+	@override String episodeSelectionCount({required Object episodes}) => 'Valt: ${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => 'Valt: cirka ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'Begäran omfattar fler än ${limit} avsnitt. Du kan fortsätta eller välja färre.';
+	@override String episodesSelected({required Object episodes}) => 'Valda avsnitt: ${episodes}';
+	@override String get requestEpisodes => 'Begär avsnitt';
+	@override String get episodeListFailed => 'Det gick inte att läsa in avsnitten för den här säsongen.';
+	@override String get episodeRequestsUnavailable => 'Den här servern tillåter inte förfrågningar om enskilda avsnitt.';
+	@override String get episodeTitleNotMatched => 'Serien saknar TMDB-ID. Försök hitta den med sökningen i Seerr.';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'Säsong ${season}, avsnitt ${episode}';
 	@override String get advancedOptions => 'Avancerat';
 	@override String get destinationServer => 'Målserver';
 	@override String get qualityProfile => 'Kvalitetsprofil';
@@ -3882,6 +4065,15 @@ class _Translations$seerr$sv extends Translations$seerr$en {
 	@override String get nothingToRequest => 'Allt är redan tillgängligt eller begärt.';
 	@override String get statusAvailable => 'Tillgänglig';
 	@override String get statusPartiallyAvailable => 'Delvis tillgänglig';
+	@override String get notifyMe => 'Meddela mig när den är tillgänglig';
+	@override String get notificationsOn => 'Aviseringar på';
+	@override String get alreadyRequested => 'Redan begärd';
+	@override String get monitoring => 'Den här titeln bevakas. Du får ett meddelande i Luroka när den dyker upp i ditt bibliotek.';
+	@override String get watchingAvailability => 'Bevakar tillgänglighet';
+	@override String get stopWatching => 'Stäng av aviseringar';
+	@override String get requestMissing => 'Begär saknade säsonger';
+	@override String get requestAgain => 'Begär igen';
+	@override String get watchFailed => 'Det gick inte att uppdatera aviseringarna.';
 	@override String get statusRequested => 'Begärd';
 	@override String get statusProcessing => 'Bearbetas';
 	@override String get statusBlocklisted => 'På blockeringslistan';
@@ -3992,6 +4184,7 @@ class _Translations$profileSetupGuide$sv extends Translations$profileSetupGuide$
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => 'Använd standardinställningar';
 	@override String get tabletSpotlightStyle => 'Spotlight-stil på surfplatta';
 	@override String get spotlightClassic => 'Klassisk';
 	@override String get spotlightMarquee => 'Marquee';
@@ -5105,6 +5298,31 @@ class _Translations$services$libraryFilter$sv extends Translations$services$libr
 extension on TranslationsSv {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'Vad ska vi se ikväll?',
+			'tonight.shortcut' => 'Upp till tre osedda filmer från dina bibliotek.',
+			'tonight.length' => 'Tid tillgänglig',
+			'tonight.anyLength' => 'Alla längder',
+			'tonight.minutes' => ({required Object value}) => '${value} min',
+			'tonight.upTo' => ({required Object value}) => 'Upp till ${value}',
+			'tonight.genres' => 'Genrer',
+			'tonight.anyGenre' => 'Alla genrer',
+			'tonight.matchAnyGenre' => 'En film behöver bara matcha en av de valda genrerna.',
+			'tonight.noGenres' => 'Inga genrer finns i de valda biblioteken.',
+			'tonight.genreFailed' => 'Det gick inte att läsa in genrerna. Stäng menyn och försök igen.',
+			'tonight.animation' => 'Animation',
+			'tonight.includeAnimation' => 'Med animerad film',
+			'tonight.noAnimation' => 'Utan animerad film',
+			'tonight.animationOnly' => 'Bara animerad film',
+			'tonight.shortlist' => 'Kvällens urval',
+			'tonight.more' => 'Visa tre till',
+			'tonight.newSample' => 'Sök efter fler',
+			'tonight.noMore' => 'Inga fler träffar',
+			'tonight.noMatches' => 'Inga osedda filmer matchar. Byt genrer eller välj mer tid.',
+			'tonight.noSampleMatches' => 'Inga träffar i det här urvalet. Ändra filtren eller sök igen.',
+			'tonight.unavailable' => 'De här förslagen är inte längre tillgängliga för profilen.',
+			'tonight.timeToSpare' => ({required Object duration}) => '${duration} över',
+			'tonight.details' => 'Detaljer',
+			'tonight.swap' => 'Byt ut den här filmen',
 			'mobileLibrary.pickerSubtitle' => 'Välj en samling att utforska',
 			'mobileLibrary.searchLibraries' => 'Sök i bibliotek',
 			'mobileLibrary.noLibraries' => 'Inga matchande bibliotek',
@@ -5119,8 +5337,22 @@ extension on TranslationsSv {
 			'profileStartup.allowKidsExitHint' => 'Barnet kan byta till en annan profil utan föräldra-PIN. Profil-PIN gäller fortfarande.',
 			'profileStartup.chooseKidsConnection' => 'Välj ett annat konto eller server',
 			'profileStartup.chooseKidsConnectionHint' => 'När du har sparat ansluter du ett separat konto eller väljer en anslutning från en annan profil.',
+			'subtitleUpload.fromPhone' => 'Skicka SRT från telefonen (QR)',
+			'subtitleUpload.deviceHint' => 'För Emby sparas undertexter endast på den här enheten.',
+			'subtitleUpload.deviceSaved' => 'Undertexten har sparats på den här enheten. Öppna videon igen och välj den under Undertexter.',
+			'subtitleUpload.phoneFile' => 'Välj en SRT-fil (högst 5 MB).',
+			'subtitleUpload.phoneReceived' => 'TV:n har tagit emot filen. Se resultatet på TV:n.',
+			'subtitleUpload.phoneFailed' => 'Det gick inte att skicka filen. Kontrollera filen, Wi-Fi-anslutningen och QR-koden på TV:n.',
 			'subtitleUpload.chooseFile' => 'Ladda upp undertextfil',
-			'subtitleUpload.hint' => 'Välj språket ovan och ladda sedan upp en SRT, ASS, SSA eller VTT-fil till denna server.',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => 'Från den här enheten: SRT, ASS, SSA eller VTT, upp till 5 MB.',
 			'subtitleUpload.success' => 'Undertext laddad upp till servern. Det visas när servern uppdaterar objektet.',
 			'subtitleUpload.failed' => 'Det gick inte att ladda upp undertexten. Kontrollera fil- och serverbehörigheterna.',
 			'personSpotlight.inYourLibraries' => 'i dina bibliotek',
@@ -5374,10 +5606,10 @@ extension on TranslationsSv {
 			'kidsShelf.quietScenery' => 'Lugnt nattlandskap',
 			'kidsShelf.movieShelf' => 'Filmtid',
 			'kidsShelf.showShelf' => 'Hitta din nästa show',
-			'kidsShelf.aurora' => 'Aurora — djup kricka och lime',
-			'kidsShelf.marquee' => 'Marquee - sammet & guld',
-			'kidsShelf.electric' => 'Elektrisk — indigo & is',
-			'kidsShelf.midnight' => 'Midnatt — stål & bärnsten',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Marquee',
+			'kidsShelf.electric' => 'Elektrisk',
+			'kidsShelf.midnight' => 'Midnatt',
 			'kidsShelf.yourShelf' => 'Din filmhylla',
 			'kidsShelf.all' => 'Allt',
 			'kidsShelf.pickSomething' => 'Vad vill du se?',
@@ -5391,6 +5623,11 @@ extension on TranslationsSv {
 			'kidsHome.everything' => 'För dig',
 			'kidsHome.keepWatching' => 'Fortsätt titta',
 			'kidsHome.emptyFilter' => 'Inget här ännu. Prova för dig, eller be din vuxna att lägga till något du älskar.',
+			'tvSettingsV2.watchingAppearance' => 'Uppspelning och utseende',
+			'tvSettingsV2.accountsSystem' => 'Konton och system',
+			'tvSettingsV2.audioHint' => 'Föredraget ljudspråk, ljudutgång och volym',
+			'tvSettingsV2.backupHint' => 'Skapa eller återställ en krypterad säkerhetskopia',
+			'tvSettingsV2.downloadsHint' => 'Lagring och nedladdningsinställningar',
 			'tvSettingsV2.moreThemes' => 'Fler teman och anpassade färger',
 			'tvSettingsV2.moreThemesHint' => 'Öppna alla tillgängliga förinställningar och anpassade temaalternativ.',
 			'tvSettingsV2.previewLive' => 'Live förhandsvisning',
@@ -5412,6 +5649,7 @@ extension on TranslationsSv {
 			'tvSettingsV2.themePreview' => 'Förhandsgranskning av tema',
 			'tvSettingsV2.libraryPreview' => 'Förhandsvisning av bibliotek',
 			'tvSettingsV2.homePreview' => 'Hem förhandsvisning',
+			'tvSettingsV2.homePreviewStyle' => 'Förhandsvisningsstil på startskärmen',
 			'tvSettingsV2.subtitlePreview' => 'Förhandsvisning av undertexter',
 			'tvSettingsV2.subtitleSample' => 'Dina undertexter kommer att se ut så här.',
 			'tvSettingsV2.previewPlaceholder' => 'Ditt konstverk visas här',
@@ -5532,6 +5770,23 @@ extension on TranslationsSv {
 			'detailComposition.mediaInformation' => 'Medieinformation',
 			'detailComposition.fullFileInformation' => 'Fullständig filinformation',
 			'detailComposition.castAndCrew' => 'Cast & Crew',
+			'kids.serverAccount' => 'Server och konto',
+			'kids.serverAccountHint' => 'Välj varifrån den här profilen ska hämta filmer och serier.',
+			'kids.useCurrentAccount' => 'Använd mitt nuvarande konto',
+			'kids.currentAccountHint' => 'Visningsförloppet kan delas med din profil.',
+			'kids.differentAccountHint' => 'Logga in eller välj en sparad anslutning i nästa steg.',
+			'kids.continueToConnection' => 'Fortsätt till anslutning',
+			'kids.createProfile' => 'Skapa profil',
+			'kids.manageConnections' => 'Hantera anslutningar',
+			'kids.approvedOnly' => 'Bara godkända titlar',
+			'kids.approvedOnlyHint' => 'Öppna en film eller serie och välj Mer → Godkänn för barn. Ålders- och biblioteksreglerna gäller fortfarande. Nya titlar i listor godkänns inte automatiskt.',
+			'kids.approvedTitles' => 'Godkända titlar',
+			'kids.approveForKids' => 'Godkänn för barn',
+			'kids.watchAgain' => 'Se igen',
+			'kids.myFavorites' => 'Mina favoriter',
+			'kids.newEpisodesOfMyShows' => 'Nya avsnitt av mina serier',
+			'kids.parentList' => 'MDBList vald av en förälder',
+			'kids.parentListHint' => 'Välj en lista för barnens startsida. Bara titlar som tillåts för den här profilen visas.',
 			'kids.allLibrariesHint' => 'Nya film- och seriebibliotek inkluderas också. Stäng av detta för att välja specifika bibliotek.',
 			'kids.appearanceSection' => 'Utseende',
 			'kids.disableParentPin' => 'Stäng av föräldra-PIN',
@@ -5555,6 +5810,8 @@ extension on TranslationsSv {
 			'kids.noTimeLimit' => 'Ingen gräns',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minuter',
 			'kids.bedtime' => 'Sovdags',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'En förälders PIN-kod krävs för att använda profilen under den här tiden.',
 			'kids.bedtimeStart' => 'Läggdags börjar',
 			'kids.bedtimeEnd' => 'Sängtiden slutar',
@@ -5617,8 +5874,6 @@ extension on TranslationsSv {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Uggla',
 			'kids.avatarBear' => 'Björn',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => 'Fortsätt äventyret',
 			'kids.freshStories' => 'Nya berättelser att upptäcka',
 			'kids.yourMovies' => 'Favoriter vid filmtid',
@@ -5653,6 +5908,9 @@ extension on TranslationsSv {
 			'kids.updated' => 'Barnprofilen uppdaterad',
 			'kids.saveFailed' => 'Det gick inte att spara föräldrakontroll. Försök igen.',
 			'kids.kidsBadge' => 'Barn',
+			'lurokaDiscovery.setupIntro' => 'Upptäck fungerar utan konto. Anslut TMDb för att se veckans trender.',
+			'lurokaDiscovery.enterKeyManually' => 'Ange nyckeln manuellt',
+			'lurokaDiscovery.keyHelp' => 'Använd en API-nyckel eller en läsåtkomsttoken från themoviedb.org/settings/api. Den sparas på den här enheten.',
 			'lurokaDiscovery.title' => 'Upptäck',
 			'lurokaDiscovery.chooseLibraryHint' => 'Välj ett bibliotek att utforska',
 			'lurokaDiscovery.chooseCopyHint' => 'Finns i flera bibliotek. Välj önskat exemplar.',
@@ -5783,6 +6041,15 @@ extension on TranslationsSv {
 			'auth.pairingHttpTvWarning' => 'Telefonen valde HTTP. Andra i nätverket kan eventuellt läsa TV:ns åtkomsttoken och medietrafik. Använd bara ett nätverk du litar på. HTTPS rekommenderas.',
 			'auth.pairingUseHttp' => 'Använd HTTP',
 			'auth.pairingTvTitle' => 'Anslut Jellyfin eller Emby med telefonen',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'Skanna med telefonen. Inbjudan går ut om fem minuter.',
 			'auth.pairingWaitForPhone' => 'Väntar på att telefonen ska ansluta…',
 			'auth.pairingComparePhone' => 'Jämför den här koden med den på telefonen:',
@@ -5963,8 +6230,8 @@ extension on TranslationsSv {
 			'settings.minutesShort' => 'm',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Ange tid (${min}-${max})',
 			'settings.systemTheme' => 'System',
-			'settings.lightTheme' => 'Ljust',
-			'settings.darkTheme' => 'Mörkt',
+			'settings.lightTheme' => 'Frost',
+			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Biblioteksdensitet',
 			'settings.displayScale' => 'Skalning',
@@ -6041,6 +6308,9 @@ extension on TranslationsSv {
 			'settings.rewindOnResume' => 'Spola tillbaka vid återupptagning',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} sekunder',
 			'settings.defaultSleepTimer' => 'Förvald insomningstimer',
+			'settings.automaticPauseScreen' => 'Automatisk pausskärm',
+			'settings.pauseAdaptive' => 'Adaptiv',
+			'settings.pauseMinimal' => 'Minimal',
 			'settings.cinematicPauseScreen' => 'Filmisk pausskärm',
 			'settings.cinematicPauseScreenDescription' => 'Visa titelinformation efter paus på tv',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minuter',
@@ -6054,6 +6324,8 @@ extension on TranslationsSv {
 			'settings.showChapterMarkersOnTimeline' => 'Visa kapitelmarkörer på tidslinjen',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Dela upp tidslinjen vid kapitelgränser',
 			'settings.specialsOrdering' => 'Specialavsnitt i episodordning',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Var specialavsnitt spelas upp i seriens visningsordning',
 			'settings.specialsOrderingServer' => 'Följ serverordningen',
 			'settings.specialsOrderingAirDate' => 'Infoga efter sändningsdatum',
@@ -6131,8 +6403,6 @@ extension on TranslationsSv {
 			'settings.introPatternDescription' => 'Reguljärt uttryck för att matcha intromarkörer i kapiteltitlar',
 			'settings.creditsPattern' => 'Eftertextmarkörsmönster',
 			'settings.creditsPatternDescription' => 'Reguljärt uttryck för att matcha eftertextmarkörer i kapiteltitlar',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => 'Ogiltigt reguljärt uttryck',
 			'settings.regex' => 'Reguljärt uttryck',
 			'settings.downloads' => 'Nedladdningar',
@@ -6368,6 +6638,8 @@ extension on TranslationsSv {
 			'tvLayout.screenMargins' => 'TV-skärmens marginaler',
 			'tvLayout.screenMarginsDescription' => 'Krymp appens kanter om din TV skär av en del av bilden',
 			'tvLayout.screenMarginsDefault' => '0 % (standard)',
+			'studios.exploreStudio' => ({required Object name}) => 'Utforska ${name}',
+			'studios.browseStudio' => 'Bläddra i studion',
 			'studios.checkingCopies' => 'Kontrollerar andra bibliotek... Välj en känd kopia när som helst.',
 			'studios.incompleteCopies' => 'Vissa bibliotek kunde inte kontrolleras. Välj en känd kopia eller avbryt och försök igen.',
 			'studios.partialFavorites' => 'Vissa favoriter kunde inte laddas. Välj Uppdatera för att försöka igen.',
@@ -6429,30 +6701,32 @@ extension on TranslationsSv {
 			'referenceDetails.continuing' => 'Fortsätter',
 			'referenceDetails.upNext' => 'Nästa',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} avsnitt kvar',
-			'lurokaThemes.patina' => 'Patina · djup blågrön och koppar',
-			'lurokaThemes.afterimage' => 'Efterbild · indigo och neonrosa',
-			'lurokaThemes.letterpress' => 'Boktryck · papper och vinrött bläck',
+			'lurokaThemes.patina' => 'Patina',
+			'lurokaThemes.afterimage' => 'Efterbild',
+			'lurokaThemes.letterpress' => 'Boktryck',
 			'lurokaThemes.title' => 'Luroka biopaletter',
-			'lurokaThemes.coral' => 'Korall · midnattsblå & solnedgång',
-			'lurokaThemes.ocean' => 'Hav · djupblått & is',
-			'lurokaThemes.jade' => 'Jade · vintergrön & mint',
-			'lurokaThemes.amethyst' => 'Ametist · midnattsviol',
-			'lurokaThemes.darkThemes' => 'Mörka bioteman',
-			'lurokaThemes.lightThemes' => 'Lätta bioteman',
+			'lurokaThemes.coral' => 'Korall',
+			'lurokaThemes.ocean' => 'Hav',
+			'lurokaThemes.jade' => 'Jade',
+			'lurokaThemes.amethyst' => 'Ametist',
+			'lurokaThemes.silverScreen' => 'Silverduken',
+			'lurokaThemes.blackCherry' => 'Svart körsbär',
+			'lurokaThemes.darkThemes' => 'Efter mörkrets inbrott',
+			'lurokaThemes.lightThemes' => 'Dagsljus',
 			'lurokaThemes.moreThemes' => 'Fler teman',
 			'lurokaThemes.moreThemesDescription' => 'Bläddra bland ytterligare paletter och anpassade färger',
-			'lurokaThemes.obsidian' => 'Obsidian · ren svart & champagne',
-			'lurokaThemes.nocturne' => 'Nocturne · kol & champagne',
-			'lurokaThemes.burgundy' => 'Bourgogne · sammetsvin & ros',
-			'lurokaThemes.slate' => 'Skiffer · grafit & snäcka',
-			'lurokaThemes.espresso' => 'Espresso · kakao & kola',
-			'lurokaThemes.pearl' => 'Pärla · porslin & safir',
-			'lurokaThemes.linen' => 'Linne · varmt elfenben & terrakotta',
-			'lurokaThemes.sunrise' => 'Soluppgång · persika & korall',
-			'lurokaThemes.coastal' => 'Kustnära · dimma & havskricka',
-			'lurokaThemes.latte' => 'Latte · grädde & kola',
-			'lurokaThemes.sage' => 'Salvia · mjuk grön & eukalyptus',
-			'lurokaThemes.lavender' => 'Lavendel · lila & djup violett',
+			'lurokaThemes.obsidian' => 'Obsidian',
+			'lurokaThemes.nocturne' => 'Nocturne',
+			'lurokaThemes.burgundy' => 'Bourgogne',
+			'lurokaThemes.slate' => 'Skiffer',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Pärla',
+			'lurokaThemes.linen' => 'Linne',
+			'lurokaThemes.sunrise' => 'Soluppgång',
+			'lurokaThemes.coastal' => 'Kustnära',
+			'lurokaThemes.latte' => 'Latte',
+			'lurokaThemes.sage' => 'Salvia',
+			'lurokaThemes.lavender' => 'Lavendel',
 			'customPerformance.title' => 'Prestanda & effekter',
 			'customPerformance.fireStickMode' => 'Lågströmsenhetsläge',
 			'customPerformance.description' => 'Använd reducerade effekter, statiska bakgrunder, konstverk som begränsas till 720p och en 40 MiB bildcache. När det är aktiverat åsidosätter detta visuella effekter; om du stänger av den återställs dina inställningar för visuella effekter.',
@@ -6472,12 +6746,21 @@ extension on TranslationsSv {
 			'customPerformance.frameBudget' => 'Budget per ram',
 			'customPerformance.processMemory' => 'Appens processminne vid provänden',
 			'customPerformance.noFrames' => 'Inga renderade ramar fångades. Starta ett nytt prov och bläddra i appen.',
+			'homeLayout.upcomingRestoreHint' => 'Du kan visa serien igen under Anpassa startsidan.',
+			'homeLayout.hideUpcoming' => 'Dölj från kommande avsnitt',
+			'homeLayout.hiddenUpcoming' => 'Serier dolda från kommande avsnitt',
+			'homeLayout.noHiddenUpcoming' => 'Inga dolda serier',
 			'homeLayout.manageStudios' => 'Välj och beställ studios',
 			'homeLayout.manageStudiosDescription' => 'Välj vilka studior som ska visas för den här profilen och ordna deras ordning.',
 			'homeLayout.studioUnavailable' => 'Endast studior som finns i dina valda bibliotek visas på Home.',
 			'homeLayout.showAllStudios' => 'Visa alla studior',
 			'homeLayout.hideAllStudios' => 'Göm alla studior',
 			'homeLayout.reorderStudio' => 'Ändra studioordning',
+			'homeLayout.tvSpotlightStyle' => 'Spotlight-stil',
+			'homeLayout.immersiveCinema' => 'Bioupplevelse',
+			'homeLayout.livingSpotlight' => 'Levande Spotlight',
+			'homeLayout.landscapeCards' => 'Liggande',
+			'homeLayout.posterCards' => 'Affischer',
 			'homeLayout.episodeThumbnails' => 'Avsnittsbilder i Fortsätt titta',
 			'homeLayout.episodeThumbnailsDescription' => 'Visa avsnittsbilder istället för serie- eller säsongsaffischer i Fortsätt titta och Nästa.',
 			'homeLayout.spotlightSource' => 'Källa för utvalt innehåll',
@@ -6503,6 +6786,7 @@ extension on TranslationsSv {
 			'homeLayout.showRow' => 'Visa rad',
 			'homeLayout.hideRow' => 'Göm rad',
 			'homeLayout.moveUp' => 'Flytta uppåt',
+			'homeLayout.moveToTop' => 'Flytta längst upp',
 			'homeLayout.moveDown' => 'Flytta ner',
 			'homeLayout.pinnedCollections' => 'Fästa samlingar',
 			'homeLayout.pinInstructions' => 'Öppna en samlings meny och välj Pin till Hem. Välj en fäst samling här för att ta bort genvägen.',
@@ -6554,6 +6838,8 @@ extension on TranslationsSv {
 			'activityStats.hoursTitle' => 'Efter tid på dygnet',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Efter kategori',
 			'activityStats.kindMovie' => 'Filmer',
 			'activityStats.kindTv' => 'TV',
@@ -6645,8 +6931,6 @@ extension on TranslationsSv {
 			'fileInfo.lyrics' => 'Sångtexter',
 			'fileInfo.file' => 'Fil',
 			'fileInfo.attachments' => 'Bilagor',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => 'Leverans',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Version ${index} av ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Fil ${index} av ${count}',
@@ -6871,6 +7155,8 @@ extension on TranslationsSv {
 			'videoControls.qualityColumnHeader' => 'Kvalitet',
 			'videoControls.qualityOriginal' => 'Original',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbit/s',
+			'videoControls.subtitleOptions' => 'Alternativ för undertexter',
 			'videoControls.transcodeUnavailableFallback' => 'Transkodning otillgänglig — spelar upp i originalkvalitet',
 			'videoControls.subtitleUnavailableFallback' => 'De valda undertexterna kunde inte läsas in — uppspelningen fortsätter utan undertexter',
 			'videoControls.pipButton' => 'Bild-i-bild-läge',
@@ -7066,6 +7352,8 @@ extension on TranslationsSv {
 			'profiles.sectionTitle' => 'Profiler',
 			'profiles.summarySingle' => 'Lägg till profiler för att kombinera hanterade användare och lokala identiteter',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profiler · aktiv: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profiler',
 			'profiles.removeConnectionTitle' => 'Ta bort anslutningen?',
 			'profiles.removeConnectionMessage' => ({required Object connectionLabel, required Object displayName}) => 'Ta bort åtkomsten till ${connectionLabel} för ${displayName}. Andra profiler behåller den.',
@@ -7159,8 +7447,6 @@ extension on TranslationsSv {
 			'accountPreferences.subtitleModes.noneDescription' => 'Slår aldrig på undertexter av sig själv.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Följ spårens flaggor',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Använd de standard- och forcerade flaggor som lagras på varje undertextspår.',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Alltid aktiverad',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Slå på ett undertextspår på det föredragna språket när ett sådant finns.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Endast forcerade undertexter',
@@ -7244,6 +7530,12 @@ extension on TranslationsSv {
 			'errors.reasonServerError' => 'servern rapporterade ett fel',
 			'errors.reasonCancelled' => 'begäran avbröts',
 			'errors.reasonUnexpected' => 'ett oväntat fel uppstod',
+			'libraries.tvLayoutTitle' => 'Biblioteksväljare på TV',
+			'libraries.tvQuickMenu' => 'Snabbmeny',
+			'libraries.tvCinemaShelf' => 'Biohylla',
+			'libraries.tvPosterGallery' => 'Affischgalleri',
+			'libraries.tvOpenLibrary' => 'Öppna bibliotek',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '${index} av ${total}',
 			'libraries.title' => 'Bibliotek',
 			'libraries.fallbackTitle' => 'Bibliotek',
 			'libraries.scanLibraryFiles' => 'Skanna biblioteksfiler',
@@ -7574,6 +7866,8 @@ extension on TranslationsSv {
 			'explore.detail.alsoKnownAs' => 'Även känd som',
 			'explore.detail.studios' => 'Studior',
 			'explore.detail.country' => 'Land',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => 'Språk',
 			'explore.detail.released' => 'Släppt',
 			'explore.detail.physicalRelease' => 'På skiva',
@@ -7673,8 +7967,6 @@ extension on TranslationsSv {
 			'liveTv.editRuleAction' => 'Redigera',
 			'liveTv.recordingRuleUpdated' => 'Inspelningsregel uppdaterad',
 			'liveTv.guideReloadRequested' => 'Uppdatering av programguiden har begärts',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Programguiden kunde inte uppdateras',
 			'liveTv.rulesProcessRequested' => 'Ny regelutvärdering har begärts',
 			'liveTv.rulesProcessFailed' => 'Inspelningsreglerna kunde inte köras om',
@@ -7740,6 +8032,8 @@ extension on TranslationsSv {
 			'playlists.errorAdding' => 'Det gick inte att lägga till objektet i spellistan',
 			'playlists.errorReordering' => 'Det gick inte att flytta objektet i spellistan',
 			'playlists.errorRemoving' => 'Det gick inte att ta bort objektet från spellistan',
+			'music.classicView' => 'Klassiskt',
+			'music.vinylView' => 'Vinyl',
 			'music.goToAlbum' => 'Gå till album',
 			'music.goToArtist' => 'Gå till artist',
 			'music.instantMix' => 'Snabbmix',
@@ -8086,6 +8380,8 @@ extension on TranslationsSv {
 			'companionRemote.pairing.noDevicesHint' => 'Öppna Luroka på datorn och använd samma wifi',
 			'companionRemote.pairing.availableDevices' => 'Tillgängliga enheter',
 			'companionRemote.pairing.manualConnection' => 'Manuell anslutning',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Kunde inte starta säker anslutning. Logga in på Plex först.',
 			'companionRemote.pairing.validationHostRequired' => 'Ange värdadress',
 			'companionRemote.pairing.validationHostFormat' => 'Formatet måste vara IP:port (t.ex. 192.168.1.100:48632)',
@@ -8187,8 +8483,6 @@ extension on TranslationsSv {
 			'performanceOverlay.displayFps' => 'Skärm-FPS',
 			'performanceOverlay.avSync' => 'A/V-synk',
 			'performanceOverlay.dropped' => 'Tappade bildrutor',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV-RPU:er',
 			'performanceOverlay.dvRpuAverage' => 'DV-RPU, genomsnitt',
 			'performanceOverlay.dvSampleAverage' => 'DV-sampling, genomsnitt',
@@ -8327,6 +8621,56 @@ extension on TranslationsSv {
 			'trakt.scrobbleDescription' => 'Skicka händelser för uppspelning, paus och stopp till Trakt under uppspelningen.',
 			'trakt.watchedSync' => 'Synkronisera seddstatus',
 			'trakt.watchedSyncDescription' => 'När du markerar objekt som sedda i Luroka markeras de även som sedda på Trakt.',
+			'mdblistShelves.pasteFromPhone' => 'Klistra in från telefonen',
+			'mdblistShelves.pasteOnPhone' => 'Klistra in din MDBList-länk i fjärrkontrollen på telefonen.',
+			'mdblistShelves.connectFromPhone' => 'Öppna fjärrkontrollen på telefonen och välj den här tv:n. Använd samma Wi-Fi-nätverk.',
+			'mdblistShelves.scanFromPhone' => 'Öppna fjärrkontrollen på telefonen och skanna den här koden. Använd samma Wi-Fi-nätverk.',
+			'mdblistShelves.scanTvCode' => 'Skanna tv-koden',
+			'mdblistShelves.invalidTvCode' => 'Det här är ingen fjärrkontrollkod. Skanna koden som visas på tv:n.',
+			'mdblistShelves.cameraUnavailable' => 'Kameran är inte tillgänglig. Tillåt kameraåtkomst i telefonens inställningar.',
+			'mdblistShelves.title' => 'MDBList-rader',
+			'mdblistShelves.addLink' => 'Lägg till MDBList-länk',
+			'mdblistShelves.invalidLink' => 'Ange en listlänk från mdblist.com.',
+			'mdblistShelves.loadFailed' => 'Det gick inte att läsa in listan från MDBList.',
+			'mdblistShelves.imdb' => 'Använd en IMDb-lista',
+			'mdblistShelves.imdbHelp' => 'Exportera din privata IMDb-bevakningslista som CSV och importera den via Inställningar → Tredjepartsimport i MDBList. För regelbundna uppdateringar lägger du till en offentlig IMDb-lista under Mina listor → Externa listor. Uppdatera sedan den här sidan.',
+			'mdblistShelves.importCsv' => 'Guide för CSV-import',
+			'mdblistShelves.external' => 'Externa listor',
+			'seerr.yourRequest' => 'Din begäran',
+			'seerr.statusApproved' => 'Godkänd',
+			'seerr.editSeasons' => 'Redigera säsonger',
+			'seerr.cancelRequest' => 'Avbryt förfrågan',
+			'seerr.cancelRequestConfirm' => 'Avbryta den här förfrågan i Seerr?',
+			'seerr.retryRequest' => 'Försök igen',
+			'seerr.openInSeerr' => 'Öppna i Seerr',
+			'seerr.copySeerrLink' => 'Kopiera länk',
+			'seerr.checkLibrariesAgain' => 'Kontrollera mina bibliotek igen',
+			'seerr.cantReachSeerr' => 'Det går inte att nå Seerr',
+			'seerr.requestDeclined' => 'Nekad',
+			'seerr.requestFailedStatus' => 'Förfrågan misslyckades',
+			'seerr.requestChanged' => 'Förfrågan ändrades i Seerr. Kontrollera statusen och försök igen.',
+			'seerr.requestChangeFailed' => 'Det gick inte att uppdatera förfrågan',
+			'seerr.myRequests' => 'Mina förfrågningar',
+			'seerr.readyToWatch' => 'Redo att titta på',
+			'seerr.newReadyRequests' => ({required Object count}) => '${count} nya',
+			'seerr.clearReady' => 'Rensa listan Klar att titta på',
+			'seerr.showCleared' => 'Visa borttagna',
+			'seerr.restoreCleared' => 'Återställ borttagna',
+			'seerr.showArchived' => 'Visa arkiverade',
+			'seerr.archiveRequest' => 'Arkivera',
+			'seerr.archiveCompleted' => 'Arkivera avslutade förfrågningar',
+			'seerr.archiveCompletedConfirm' => 'Flytta klara, avvisade och misslyckade förfrågningar till arkivet? Du kan återställa dem när som helst.',
+			'seerr.restoreRequest' => 'Återställ',
+			'seerr.awaitingApproval' => 'Väntar på godkännande',
+			'seerr.needsAttention' => 'Kräver uppmärksamhet',
+			'seerr.availableInSeerr' => 'Tillgänglig i Seerr',
+			'seerr.notInYourLibraries' => 'Tillgänglig i Seerr · Hittades inte i dina bibliotek',
+			'seerr.requestHistoryFailed' => 'Det gick inte att läsa in dina förfrågningar',
+			'seerr.noMyRequests' => 'Inga förfrågningar att visa',
+			'seerr.readyNotifications' => 'Aviseringar om titlar som är klara att se',
+			'seerr.readyNotificationsDenied' => 'Tillåt aviseringar från Luroka i telefonens inställningar.',
+			'seerr.watchNow' => 'Titta nu',
+			'seerr.requestIsReady' => ({required Object title}) => 'Din förfrågan är klar: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Anslut Seerr',
 			'seerr.serverUrl' => 'Server-URL',
@@ -8344,6 +8688,18 @@ extension on TranslationsSv {
 			'seerr.request4k' => 'Begär i 4K',
 			'seerr.seasons' => 'Säsonger',
 			'seerr.allSeasons' => 'Alla säsonger',
+			'seerr.chooseEpisodes' => 'Välj avsnitt',
+			'seerr.nextEpisode' => 'Nästa saknade avsnitt',
+			'seerr.nextFiveEpisodes' => 'Nästa 5 saknade avsnitt',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Valt: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Valt: cirka ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'Begäran omfattar fler än ${limit} avsnitt. Du kan fortsätta eller välja färre.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Valda avsnitt: ${episodes}',
+			'seerr.requestEpisodes' => 'Begär avsnitt',
+			'seerr.episodeListFailed' => 'Det gick inte att läsa in avsnitten för den här säsongen.',
+			'seerr.episodeRequestsUnavailable' => 'Den här servern tillåter inte förfrågningar om enskilda avsnitt.',
+			'seerr.episodeTitleNotMatched' => 'Serien saknar TMDB-ID. Försök hitta den med sökningen i Seerr.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => 'Säsong ${season}, avsnitt ${episode}',
 			'seerr.advancedOptions' => 'Avancerat',
 			'seerr.destinationServer' => 'Målserver',
 			'seerr.qualityProfile' => 'Kvalitetsprofil',
@@ -8359,6 +8715,15 @@ extension on TranslationsSv {
 			'seerr.nothingToRequest' => 'Allt är redan tillgängligt eller begärt.',
 			'seerr.statusAvailable' => 'Tillgänglig',
 			'seerr.statusPartiallyAvailable' => 'Delvis tillgänglig',
+			'seerr.notifyMe' => 'Meddela mig när den är tillgänglig',
+			'seerr.notificationsOn' => 'Aviseringar på',
+			'seerr.alreadyRequested' => 'Redan begärd',
+			'seerr.monitoring' => 'Den här titeln bevakas. Du får ett meddelande i Luroka när den dyker upp i ditt bibliotek.',
+			'seerr.watchingAvailability' => 'Bevakar tillgänglighet',
+			'seerr.stopWatching' => 'Stäng av aviseringar',
+			'seerr.requestMissing' => 'Begär saknade säsonger',
+			'seerr.requestAgain' => 'Begär igen',
+			'seerr.watchFailed' => 'Det gick inte att uppdatera aviseringarna.',
 			'seerr.statusRequested' => 'Begärd',
 			'seerr.statusProcessing' => 'Bearbetas',
 			'seerr.statusBlocklisted' => 'På blockeringslistan',
@@ -8448,6 +8813,7 @@ extension on TranslationsSv {
 			'profileIntegrations.later' => 'Ställ in senare',
 			'profileIntegrations.manage' => 'Hantera integrationer',
 			'profileIntegrations.forProfile' => ({required Object name}) => 'Anslutningar för ${name}',
+			'profileSetupGuide.useDefaults' => 'Använd standardinställningar',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Spotlight-stil på surfplatta',
 			'profileSetupGuide.spotlightClassic' => 'Klassisk',
 			'profileSetupGuide.spotlightMarquee' => 'Marquee',
@@ -8528,6 +8894,8 @@ extension on TranslationsSv {
 			'addServer.authResponseIncomplete' => 'Inloggningssvaret från servern var ofullständigt',
 			'addServer.quickConnectRejected' => 'Quick Connect avvisades av servern',
 			'addServer.quickConnectNotJson' => 'Quick Connect-svaret var inte ett giltigt JSON-svar',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect-svaret saknar en kod eller hemlig nyckel',
 			'addServer.quickConnectPollRejected' => 'Servern avvisade avsökningen för Quick Connect',
 			'addServer.serverTimedOut' => 'Servern svarade inte i tid',

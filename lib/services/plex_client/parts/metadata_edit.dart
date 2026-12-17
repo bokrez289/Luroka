@@ -136,12 +136,22 @@ mixin _PlexMetadataEditMethods on _PlexClientInternals {
     return result;
   }
 
-  Future<List<Map<String, dynamic>>> getAvailableArtwork(String ratingKey, String element) async {
+  Future<List<Map<String, dynamic>>> getAvailableArtwork(
+    String ratingKey,
+    String element, {
+    AbortController? abort,
+  }) async {
     try {
-      final response = await _getWithFailover('/library/metadata/$ratingKey/$element');
+      final response = await _getWithFailover(
+        '/library/metadata/${Uri.encodeComponent(ratingKey)}/$element',
+        abort: abort,
+        timeout: abort == null ? null : const Duration(seconds: 8),
+        allowEndpointFailover: abort == null,
+      );
       final metadata = _getMediaContainer(response)?['Metadata'];
-      return metadata is List ? metadata.cast<Map<String, dynamic>>() : const [];
+      return metadata is List ? metadata.whereType<Map<String, dynamic>>().toList() : const [];
     } catch (e) {
+      if (abort != null) rethrow;
       appLogger.e('Failed to get available artwork', error: e);
       return [];
     }

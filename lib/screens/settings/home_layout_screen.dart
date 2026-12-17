@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
+import '../../focus/key_event_utils.dart';
+import '../../focus/input_mode_tracker.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/home_layout.dart';
 import '../../media/home_catalog_rows.dart';
@@ -12,6 +14,7 @@ import '../../providers/home_layout_provider.dart';
 import '../../providers/studios_provider.dart';
 import '../../utils/dialogs.dart';
 import '../../utils/error_dialog.dart';
+import '../../utils/scroll_utils.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_menu.dart';
 import '../../widgets/focusable_list_tile.dart';
@@ -21,16 +24,16 @@ import '../../widgets/settings_section.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/mobile_settings_preview.dart';
 import '../../widgets/tv_settings_preview.dart';
-import '../../widgets/expanded_settings_preview.dart';
-import '../../widgets/live_home_preview.dart';
 import '../../utils/platform_detector.dart';
 import '../../widgets/settings_workspace_scope.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../services/settings_service.dart';
 import '../../services/kids_profile_service.dart';
 import 'settings_utils.dart';
 import 'source_libraries_screen.dart';
 import 'studio_preferences_screen.dart';
 import '../../profiles/active_profile_provider.dart';
+import '../mdblist_shelves_screen.dart';
 
 /// Row actions use the same focusable menu on touch and D-pad. Reordering
 /// doesn't rely on dragging, which is unavailable on a Fire Stick remote.
@@ -43,7 +46,15 @@ class HomeLayoutScreen extends StatefulWidget {
 }
 
 class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
+  final _firstShelfFocus = FocusNode(debugLabel: 'home-first-shelf');
   bool _saving = false;
+  bool _rowsExpanded = false;
+
+  @override
+  void dispose() {
+    _firstShelfFocus.dispose();
+    super.dispose();
+  }
 
   Future<void> _save(Future<void> Function() operation) async {
     if (_saving) return;
@@ -73,7 +84,10 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
           icon: hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded,
           label: hidden ? t.homeLayout.showRow : t.homeLayout.hideRow,
         ),
-        if (index > 0) AppMenuItem(value: 'up', icon: Symbols.arrow_upward_rounded, label: t.homeLayout.moveUp),
+        if (index > 0) ...[
+          AppMenuItem(value: 'top', icon: Icons.vertical_align_top_rounded, label: t.homeLayout.moveToTop),
+          AppMenuItem(value: 'up', icon: Symbols.arrow_upward_rounded, label: t.homeLayout.moveUp),
+        ],
         if (index < rows.length - 1)
           AppMenuItem(value: 'down', icon: Symbols.arrow_downward_rounded, label: t.homeLayout.moveDown),
       ],
@@ -82,11 +96,22 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
     await _save(
       () => switch (action) {
         'visibility' => provider.setHidden(key, !hidden),
+        'top' => provider.moveRowToTop(rows, key),
         'up' => provider.moveRow(rows, key, -1),
         'down' => provider.moveRow(rows, key, 1),
         _ => Future.value(),
       },
     );
+    if (action == 'top' && mounted && provider.layout.order.firstOrNull == key) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+        if (InputModeTracker.currentMode == InputMode.keyboard) {
+          _firstShelfFocus.requestFocus();
+        } else {
+          scrollContextToCenter(_firstShelfFocus.context);
+        }
+      });
+    }
   }
 
   Future<void> _reset() async {
@@ -112,7 +137,12 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
       focusFirstItem: true,
       entries: [
         AppMenuItem(value: false, label: t.homeLayout.progressCombined, selected: !current),
-        AppMenuItem(value: true, label: t.homeLayout.progressSeparate, selected: current),
+        AppMenuItem(
+          value: true,
+          label: t.homeLayout.progressSeparate,
+          subtitle: PlatformDetector.isTV() ? t.homeLayout.progressDescription : null,
+          selected: current,
+        ),
       ],
     );
     if (mounted && selected != null && selected != current) {
@@ -123,25 +153,58 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
   Future<void> _editUpcoming() async {
     final provider = context.read<HomeLayoutProvider>();
     final layout = provider.layout;
-    final selected = await showAdaptiveAppMenu<String>(context,
+    final selected = await showAdaptiveAppMenu<String>(
+      context,
       title: t.homeLayout.upcomingEpisodes,
       position: Offset(MediaQuery.sizeOf(context).width / 2, MediaQuery.sizeOf(context).height / 3),
       focusFirstItem: true,
       entries: [
+        if (PlatformDetector.isTV()) AppMenuHeader(child: Text(t.homeLayout.upcomingHint, maxLines: 4)),
         AppMenuItem(value: 'off', label: t.homeLayout.upcomingOff, selected: !layout.upcomingEpisodesEnabled),
         for (final source in UpcomingEpisodesSource.values)
-          AppMenuItem(value: source.name, selected: layout.upcomingEpisodesEnabled && layout.upcomingEpisodesSource == source,
+          AppMenuItem(
+            value: source.name,
+            selected: layout.upcomingEpisodesEnabled && layout.upcomingEpisodesSource == source,
             label: switch (source) {
               UpcomingEpisodesSource.favorites => t.homeLayout.upcomingFavorites,
               UpcomingEpisodesSource.previouslyWatched => t.homeLayout.upcomingWatched,
               UpcomingEpisodesSource.both => t.homeLayout.upcomingBoth,
               UpcomingEpisodesSource.watchedFavorites => t.homeLayout.upcomingWatchedFavorites,
-            }),
-      ]);
+            },
+          ),
+      ],
+    );
     if (!mounted || selected == null) return;
-    await _save(() => selected == 'off' ? provider.setUpcomingEpisodes(enabled: false)
-        : provider.setUpcomingEpisodes(enabled: true,
-          source: UpcomingEpisodesSource.values.firstWhere((value) => value.name == selected)));
+    await _save(
+      () => selected == 'off'
+          ? provider.setUpcomingEpisodes(enabled: false)
+          : provider.setUpcomingEpisodes(
+              enabled: true,
+              source: UpcomingEpisodesSource.values.firstWhere((value) => value.name == selected),
+            ),
+    );
+  }
+
+  Future<void> _editHiddenUpcoming() async {
+    final provider = context.read<HomeLayoutProvider>();
+    final hidden = provider.layout.hiddenUpcoming;
+    final key = await showAdaptiveAppMenu<String>(
+      context,
+      title: t.homeLayout.hiddenUpcoming,
+      focusFirstItem: true,
+      position: MediaQuery.sizeOf(context).center(Offset.zero),
+      entries: [
+        if (hidden.isEmpty) ...[
+          AppMenuHeader(label: t.homeLayout.noHiddenUpcoming),
+          AppMenuItem(value: '', label: t.common.close),
+        ],
+        for (final entry in hidden.entries)
+          AppMenuItem(value: entry.key, label: '${t.seerr.restoreRequest} · ${entry.value}'),
+      ],
+    );
+    if (mounted && key != null && hidden.containsKey(key)) {
+      await _save(() => provider.setUpcomingHidden(key));
+    }
   }
 
   String _spotlightSourceLabel(HomeSpotlightSource source) => switch (source) {
@@ -181,14 +244,16 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tv = PlatformDetector.isTV();
+    final workspace = SettingsWorkspaceScope.maybeOf(context);
     final provider = context.watch<HomeLayoutProvider>();
     final discover = context.watch<DiscoverProvider>();
     final catalogs = context.watch<CatalogSourcesProvider?>();
     final available = buildHomeRows(
       hubs: [
         ...discover.hubs,
-        if (!KidsProfileService.instance.isActiveKids)
-          ...homeCatalogChoices(catalogs?.discoverySource),
+        if (!KidsProfileService.instance.isActiveKids) ...homeCatalogChoices(catalogs?.discoverySource),
+        if (!KidsProfileService.instance.isActiveKids) ...homeMdblistChoices(provider.layout),
       ],
       onDeck: discover.onDeck,
       pins: provider.layout.pins,
@@ -206,88 +271,77 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
     // Duplicate server rows share presentation preferences; edit each identity once.
     final seen = <String>{};
     final uniqueRows = rows.where((row) => seen.add(homeRowKey(row))).toList();
-    return SettingsPage(
-      title: Text(t.homeLayout.title),
-      previewHeader: SettingsWorkspaceScope.maybeOf(context) == null
-          ? PlatformDetector.isTV()
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: IconButton(
-                          tooltip: t.common.fullscreen,
-                          icon: const Icon(Icons.open_in_full_rounded),
-                          onPressed: () => showExpandedSettingsPreview(context, const LiveHomePreview()),
-                        ),
-                      ),
-                      const MiniHomePreview(),
-                    ],
-                  )
-                : const MobileSettingsPreviewFrame(categoryId: 'home')
-          : null,
-      children: [
-        if (!KidsProfileService.instance.isActiveKids)
-          SettingNavigationTile(
-            key: const ValueKey('home-upcoming-episodes'),
-            icon: Symbols.event_upcoming_rounded,
-            title: t.homeLayout.upcomingEpisodes,
-            subtitle: provider.layout.upcomingEpisodesEnabled
-                ? switch (provider.layout.upcomingEpisodesSource) {
-                    UpcomingEpisodesSource.favorites => t.homeLayout.upcomingFavorites,
-                    UpcomingEpisodesSource.previouslyWatched => t.homeLayout.upcomingWatched,
-                    UpcomingEpisodesSource.both => t.homeLayout.upcomingBoth,
-                    UpcomingEpisodesSource.watchedFavorites => t.homeLayout.upcomingWatchedFavorites,
-                  }
-                : t.homeLayout.upcomingOff,
-            onTap: _saving ? () {} : _editUpcoming,
-          ),
-        if (!KidsProfileService.instance.isActiveKids)
-          Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(t.homeLayout.upcomingHint, style: Theme.of(context).textTheme.bodySmall)),
+    final homeOptions = <Widget>[
+      if (!KidsProfileService.instance.isActiveKids)
         SettingNavigationTile(
-          icon: Symbols.movie_rounded,
-          title: t.homeLayout.manageStudios,
-          subtitle: t.homeLayout.manageStudiosDescription,
-          destinationBuilder: (_) => const StudioPreferencesScreen(),
+          key: const ValueKey('home-upcoming-episodes'),
+          icon: Symbols.event_upcoming_rounded,
+          title: t.homeLayout.upcomingEpisodes,
+          subtitle: provider.layout.upcomingEpisodesEnabled
+              ? switch (provider.layout.upcomingEpisodesSource) {
+                  UpcomingEpisodesSource.favorites => t.homeLayout.upcomingFavorites,
+                  UpcomingEpisodesSource.previouslyWatched => t.homeLayout.upcomingWatched,
+                  UpcomingEpisodesSource.both => t.homeLayout.upcomingBoth,
+                  UpcomingEpisodesSource.watchedFavorites => t.homeLayout.upcomingWatchedFavorites,
+                }
+              : t.homeLayout.upcomingOff,
+          onTap: _saving ? () {} : _editUpcoming,
         ),
+      if (!tv && !KidsProfileService.instance.isActiveKids)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(t.homeLayout.upcomingHint, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      if (!KidsProfileService.instance.isActiveKids && provider.layout.upcomingEpisodesEnabled)
         SettingNavigationTile(
-          icon: Symbols.video_library_rounded,
-          title: t.sourceLibraries.title,
-          subtitle: t.sourceLibraries.description,
-          onTap: () {
-            final id = context.read<ActiveProfileProvider>().activeId;
-            if (id != null) {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => SourceLibrariesScreen(profileId: id)));
-            }
-          },
+          key: const ValueKey('home-hidden-upcoming-shows'),
+          icon: Symbols.visibility_off_rounded,
+          title: t.homeLayout.hiddenUpcoming,
+          onTap: _saving ? () {} : _editHiddenUpcoming,
         ),
-        SettingNavigationTile(
-          key: const ValueKey('home-progress-layout'),
-          icon: Symbols.view_agenda_rounded,
-          title: t.homeLayout.progressLayout,
-          subtitle: provider.layout.splitContinueWatching
-              ? t.homeLayout.progressSeparate
-              : t.homeLayout.progressCombined,
-          onTap: _saving ? () {} : _editProgressLayout,
-        ),
+      SettingNavigationTile(
+        icon: Symbols.movie_rounded,
+        title: t.homeLayout.manageStudios,
+        subtitle: tv ? null : t.homeLayout.manageStudiosDescription,
+        destinationBuilder: (_) => const StudioPreferencesScreen(),
+      ),
+      SettingNavigationTile(
+        icon: Symbols.video_library_rounded,
+        title: t.sourceLibraries.title,
+        subtitle: tv ? null : t.sourceLibraries.description,
+        onTap: () {
+          final id = context.read<ActiveProfileProvider>().activeId;
+          if (id != null) {
+            TvSettingsNavigation.push(context, (_) => SourceLibrariesScreen(profileId: id), t.sourceLibraries.title);
+          }
+        },
+      ),
+      SettingNavigationTile(
+        key: const ValueKey('home-progress-layout'),
+        icon: Symbols.view_agenda_rounded,
+        title: t.homeLayout.progressLayout,
+        subtitle: provider.layout.splitContinueWatching ? t.homeLayout.progressSeparate : t.homeLayout.progressCombined,
+        onTap: _saving ? () {} : _editProgressLayout,
+      ),
+      if (!tv)
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
           child: Text(t.homeLayout.progressDescription, style: Theme.of(context).textTheme.bodySmall),
         ),
-        if (!KidsProfileService.instance.isActiveKids)
-          SettingNavigationTile(
-            key: const ValueKey('home-spotlight-source'),
-            icon: Symbols.view_carousel_rounded,
-            title: t.homeLayout.spotlightSource,
-            subtitle: _spotlightSourceLabel(provider.layout.spotlightSource),
-            onTap: _saving ? () {} : _editSpotlightSource,
-          ),
-        if (!KidsProfileService.instance.isActiveKids)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(t.homeLayout.spotlightSourceDescription, style: Theme.of(context).textTheme.bodySmall),
-          ),
+      if (!KidsProfileService.instance.isActiveKids)
+        SettingNavigationTile(
+          key: const ValueKey('home-spotlight-source'),
+          icon: Symbols.view_carousel_rounded,
+          title: t.homeLayout.spotlightSource,
+          subtitle: _spotlightSourceLabel(provider.layout.spotlightSource),
+          onTap: _saving ? () {} : _editSpotlightSource,
+        ),
+      if (!tv && !KidsProfileService.instance.isActiveKids)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(t.homeLayout.spotlightSourceDescription, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      if (!tv || widget.includeSpotlight)
         SettingStepperTile<int>(
           pref: SettingsService.homePosterSize,
           icon: Symbols.view_carousel_rounded,
@@ -301,6 +355,64 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
             _ => 'Extra large',
           },
         ),
+    ];
+    final rowSettings = SettingsGroup(
+      title: tv ? null : t.homeLayout.rows,
+      children: [
+        if (tv)
+          Semantics(
+            expanded: _rowsExpanded,
+            child: FocusableListTile(
+              autofocus: true,
+              leading: const AppIcon(Symbols.view_agenda_rounded),
+              title: Text(t.homeLayout.rows),
+              trailing: Icon(_rowsExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+              onTap: () => setState(() => _rowsExpanded = !_rowsExpanded),
+            ),
+          ),
+        if ((!tv || _rowsExpanded) && provider.profileId != null && !KidsProfileService.instance.isActiveKids)
+          SettingNavigationTile(
+            icon: Icons.playlist_add,
+            title: t.mdblistShelves.title,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const MdblistShelvesScreen(fromHome: true),
+            )),
+          ),
+        if (!tv || _rowsExpanded)
+          for (final (index, hub) in uniqueRows.indexed)
+            FocusableListTile(
+              key: ValueKey(homeRowKey(hub)),
+              focusNode: index == 0 ? _firstShelfFocus : null,
+              enabled: !_saving,
+              leading: AppIcon(
+                provider.layout.isHidden(hub) ? Symbols.visibility_off_rounded : Symbols.view_agenda_rounded,
+              ),
+              title: Text(hub.title),
+              subtitle: Text(
+                [
+                  if (hub.serverName?.isNotEmpty == true) hub.serverName!,
+                  if (hub.id.startsWith('home.catalog:')) t.discover.title,
+                  provider.layout.isHidden(hub) ? t.homeLayout.hidden : t.homeLayout.visible,
+                ].join(' • '),
+              ),
+              trailing: Text('${index + 1}'),
+              onTap: () => _editRow(hub, uniqueRows),
+            ),
+      ],
+    );
+    final page = SettingsPage(
+      title: Text(t.homeLayout.title),
+      previewHeader: workspace != null
+          ? null
+          : tv && MediaQuery.sizeOf(context).width >= 800
+          ? const TvSettingsPreviewPanel(categoryId: 'home', help: AlwaysStoppedAnimation(null), pinned: true)
+          : const MobileSettingsPreviewFrame(categoryId: 'home'),
+      children: [
+        if (tv) ...[
+          rowSettings,
+          SettingsGroup(title: t.settings.homeScreen, children: homeOptions),
+        ] else
+          ...homeOptions,
         if (widget.includeSpotlight)
           SettingsGroup(
             title: t.lurokaWorkspace.spotlight,
@@ -323,7 +435,7 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
                     DialogOption(value: HomeHeroSize.large, title: t.settings.homeHeroSizeLarge),
                   ],
                 ),
-              if (PlatformDetector.isMobile(context))
+              if (PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide < 600)
                 SettingSelectionTile<PhoneSpotlightSize>(
                   pref: SettingsService.phoneSpotlightSize,
                   icon: Symbols.aspect_ratio_rounded,
@@ -375,30 +487,7 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
               ),
             ],
           ),
-        Padding(padding: const EdgeInsets.all(16), child: Text(t.homeLayout.description)),
-        SettingsGroup(
-          title: t.homeLayout.rows,
-          children: [
-            for (final (index, hub) in uniqueRows.indexed)
-              FocusableListTile(
-                key: ValueKey(homeRowKey(hub)),
-                enabled: !_saving,
-                leading: AppIcon(
-                  provider.layout.isHidden(hub) ? Symbols.visibility_off_rounded : Symbols.view_agenda_rounded,
-                ),
-                title: Text(hub.title),
-                subtitle: Text(
-                  [
-                    if (hub.serverName?.isNotEmpty == true) hub.serverName!,
-                    if (hub.id.startsWith('home.catalog:')) t.discover.title,
-                    provider.layout.isHidden(hub) ? t.homeLayout.hidden : t.homeLayout.visible,
-                  ].join(' • '),
-                ),
-                trailing: Text('${index + 1}'),
-                onTap: () => _editRow(hub, uniqueRows),
-              ),
-          ],
-        ),
+        if (!tv) ...[Padding(padding: const EdgeInsets.all(16), child: Text(t.homeLayout.description)), rowSettings],
         SettingsGroup(
           title: t.homeLayout.pinnedCollections,
           children: [
@@ -424,6 +513,33 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
         ),
         const SizedBox(height: 24),
       ],
+    );
+    if (!tv || workspace != null || TvSettingsNavigation.maybeOf(context) != null) return page;
+    return TvSettingsNavigation(
+      subpage: true,
+      child: Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+        child: Material(
+          child: DecoratedBox(
+            decoration: tvSettingsBackdrop(Theme.of(context)),
+            child: SafeArea(
+              child: Padding(
+                padding: tvSettingsInsets(MediaQuery.sizeOf(context).width).copyWith(top: 14, bottom: 20),
+                child: Column(
+                  children: [
+                    TvSettingsHeader(
+                      path: [t.common.home, t.homeLayout.title],
+                      onBack: () => Navigator.of(context).maybePop(),
+                    ),
+                    Expanded(child: page),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

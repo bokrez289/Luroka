@@ -8,6 +8,7 @@ import '../../widgets/backend_badge.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../libraries/state_messages.dart';
 import 'account_preferences_detail_screen.dart';
 
@@ -20,8 +21,9 @@ import 'account_preferences_detail_screen.dart';
 /// user store entirely separate values.
 class AccountPreferencesScreen extends StatelessWidget {
   final List<AccountPreferenceTarget> targets;
+  final AccountPreferencesSection section;
 
-  const AccountPreferencesScreen({super.key, required this.targets});
+  const AccountPreferencesScreen({super.key, required this.targets, this.section = AccountPreferencesSection.all});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,7 @@ class AccountPreferencesScreen extends StatelessWidget {
     if (targets.length == 1) {
       return SettingsPage.slivers(
         title: title,
-        slivers: [AccountPreferencesBody(key: ValueKey(targets.first.ref), target: targets.first)],
+        slivers: [AccountPreferencesBody(key: ValueKey(targets.first.ref), target: targets.first, section: section)],
       );
     }
 
@@ -71,9 +73,10 @@ class AccountPreferencesScreen extends StatelessWidget {
                 title: Text(target.label),
                 subtitle: target.subtitle != null ? Text(target.subtitle!) : null,
                 trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
-                onTap: () => Navigator.push(
+                onTap: () => TvSettingsNavigation.push(
                   context,
-                  MaterialPageRoute(builder: (_) => AccountPreferencesDetailScreen(target: target)),
+                  (_) => AccountPreferencesDetailScreen(target: target, section: section),
+                  target.label,
                 ),
               ),
           ],

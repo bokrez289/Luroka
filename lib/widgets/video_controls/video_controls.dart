@@ -37,12 +37,12 @@ import '../../focus/transport_keys.dart';
 
 import '../../database/app_database.dart';
 import '../../media/media_item.dart';
+import '../../media/media_backend.dart';
 import '../../media/media_item_types.dart';
 import '../../media/media_role.dart';
 import '../../media/online_subtitle_transport.dart';
 import '../../media/stepped_seek.dart';
 import '../../models/livetv_capture_buffer.dart';
-import '../../providers/multi_server_provider.dart';
 import '../../media/media_source_info.dart';
 import '../../models/transcode_quality_preset.dart';
 import '../../media/media_version.dart';
@@ -85,11 +85,11 @@ import 'widgets/linux_keep_alive.dart';
 import 'widgets/mobile_edge_adjustment_indicator.dart';
 import 'widgets/mobile_skip_zones.dart';
 import 'widgets/skip_marker_button.dart';
-import 'widgets/track_chapter_controls.dart';
 import 'widgets/performance_overlay/performance_overlay.dart';
 import '../rasterized_gradient.dart';
 import 'mobile_video_controls.dart';
 import 'desktop_video_controls.dart';
+import 'widgets/tv_playback_layout.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/shader_preset.dart';
@@ -595,6 +595,7 @@ class PlexVideoControls extends StatefulWidget {
   final Player player;
   final VideoVolumeController volumeController;
   final MediaItem metadata;
+  final double? videoAspectRatio;
   final VoidCallback? onNext;
   final VoidCallback? onPrevious;
   final List<MediaVersion> availableVersions;
@@ -737,6 +738,7 @@ class PlexVideoControls extends StatefulWidget {
     required this.player,
     required this.volumeController,
     required this.metadata,
+    this.videoAspectRatio,
     required this.toastController,
     this.initialChapters,
     this.initialMarkers,
@@ -908,6 +910,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   StreamSubscription<bool>? _playingSubscription;
   Timer? _cinematicPauseTimer;
   bool _cinematicPauseVisible = false;
+  bool _minimalPause = false;
   Future<List<MediaRole>?>? _pauseCast;
   // Completed subscription to show controls when video ends
   StreamSubscription<bool>? _completedSubscription;
@@ -930,6 +933,9 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   bool _isLongPressing = false;
   // Subtitle visibility toggle state
   bool _subtitlesVisible = true;
+  final _dockSubtitleWrites = LatestAsyncWrite<Player>();
+  final _dockSubtitleOriginal = <Player, ({String value, int preference})>{};
+  (Player, int)? _subtitleDockTarget;
   bool _confirmedSubtitlesVisible = true;
   int _subtitleVisibilityWriteGeneration = 0;
   // Skip marker button focus node (for TV D-pad navigation)
@@ -1018,9 +1024,14 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     // prompt now, not on the next position tick (paused playback never ticks).
     bindEffect(SettingsService.skipIntroMode, (_) => _syncCurrentMarkerForCurrentPosition(), fireImmediately: false);
     bindEffect(SettingsService.skipCreditsMode, (_) => _syncCurrentMarkerForCurrentPosition(), fireImmediately: false);
-    bindEffect(SettingsService.cinematicPauseScreen, (enabled) {
-      if (!enabled) _dismissCinematicPause();
+    bindEffect(SettingsService.cinematicPauseScreen, (mode) {
+      if (mode == PauseScreenMode.disabled) _dismissCinematicPause();
     }, fireImmediately: false);
+    bindEffect(SettingsService.subtitlePosition, (_) {
+      _syncTvSubtitlePosition();
+      if (_subtitleDockTarget case (final player, final limit)) _writeSubtitleDockPosition(player, limit);
+    }, fireImmediately: false);
+    bindEffect(SettingsService.subtitleAnchorToScreen, (_) => _syncTvSubtitlePosition(), fireImmediately: false);
     _releaseChromeListener = bindListenable(widget.chromeController, _onChromeChanged);
     _releaseSyncOffsetsListener = bindListenable(PlayerSyncOffsets.of(widget.player), _onSyncOffsetsChanged);
     _configureChromeController();
@@ -1065,6 +1076,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     // Defer context-dependent initialization to after first build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _syncTvSubtitlePosition();
       // Subscribe to rate stream *after* first frame so the initial
       // setRate(defaultSpeed) emission during player startup is missed.
       _lastReportedRate = widget.player.state.rate;
@@ -1098,13 +1110,21 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncTvSubtitlePosition();
+  }
+
+  @override
   void didUpdateWidget(PlexVideoControls oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.player != widget.player || oldWidget.metadata.globalKey != widget.metadata.globalKey) {
       _pauseCast = null;
     }
-    if (oldWidget.player != widget.player || oldWidget.metadata.globalKey != widget.metadata.globalKey ||
-        widget.playbackPromptOpen || widget.playNextFocusNode != null) {
+    if (oldWidget.player != widget.player ||
+        oldWidget.metadata.globalKey != widget.metadata.globalKey ||
+        widget.playbackPromptOpen ||
+        widget.playNextFocusNode != null) {
       _dismissCinematicPause();
     }
     if (oldWidget.playNextFocusNode == null && widget.playNextFocusNode != null) {
@@ -1153,10 +1173,12 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
       _loadPlaybackExtras();
     }
     _configureChromeController();
+    _syncTvSubtitlePosition();
   }
 
   @override
   void dispose() {
+    _setSubtitleDockTarget(null);
     ++_subtitleVisibilityWriteGeneration;
     _cinematicPauseTimer?.cancel();
     _feedbackTimer?.cancel();
@@ -1277,6 +1299,11 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
     // stop its 500 ms native stats poll, which would otherwise keep running
     // behind a fully transparent widget.
     final performanceOverlayVisible = !_autoHidePerformanceOverlay || _showControls;
+    final fade =
+        PlatformDetector.isTV() &&
+            (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context))
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
 
     // Hide ALL controls when in PiP mode (except macOS where main window stays visible)
     return ValueListenableBuilder<bool>(
@@ -1333,14 +1360,25 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                       ),
                     ),
                   ),
-                  if (_cinematicPauseVisible && !_showControls && !widget.playbackPromptOpen &&
-                      widget.playNextFocusNode == null && !_pipService.isPipActive.value)
+                  if (PlatformDetector.isTV() &&
+                      !widget.isLive &&
+                      !widget.playbackPromptOpen &&
+                      widget.playNextFocusNode == null)
                     Positioned.fill(
-                      child: CinematicPauseScreen(
-                        item: widget.metadata,
-                        castDetails: _pauseCast,
-                        remaining: widget.player.state.duration - widget.player.state.position,
-                        hideSpoilers: _settings.read(SettingsService.hideSpoilers),
+                      child: AnimatedSwitcher(
+                        key: ValueKey(widget.metadata.globalKey),
+                        duration: fade,
+                        child: !_cinematicPauseVisible || _showControls
+                            ? null
+                            : CinematicPauseScreen(
+                                key: ValueKey(_minimalPause),
+                                minimal: _minimalPause,
+                                item: widget.metadata,
+                                castDetails: _pauseCast,
+                                position: widget.player.state.position,
+                                remaining: widget.player.state.duration - widget.player.state.position,
+                                hideSpoilers: _settings.read(SettingsService.hideSpoilers),
+                              ),
                       ),
                     ),
                   // Mobile double-tap zones for skip forward/backward
@@ -1363,12 +1401,22 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                               canRequestFocus: _showControls,
                               child: AnimatedOpacity(
                                 opacity: _controlsOpaque ? 1.0 : 0.0,
-                                duration: const Duration(milliseconds: 200),
+                                duration: fade,
                                 onEnd: () {
                                   if (!_showControls) {
                                     widget.chromeController.markControlsHidden();
-                                    if (_controlsMounted) {
-                                      setState(() => _controlsMounted = false);
+                                    _syncTvSubtitlePosition();
+                                    // A zero-duration fade completes synchronously during build.
+                                    void retireControls() {
+                                      if (mounted && !_showControls && _controlsMounted) {
+                                        setState(() => _controlsMounted = false);
+                                      }
+                                    }
+
+                                    if (fade == Duration.zero) {
+                                      WidgetsBinding.instance.addPostFrameCallback((_) => retireControls());
+                                    } else {
+                                      retireControls();
                                     }
                                   } else {
                                     // The fade-in genuinely completed, so a later
@@ -1394,18 +1442,21 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                                           // on every in-place episode switch / live-TV zap, and
                                           // a runtimeType change here would re-inflate the whole
                                           // controls subtree and drop its state.
+                                          final tvPlayback = PlatformDetector.isTV() && !widget.isLive;
                                           return RasterizedGradient(
                                             gradient: hasFrame
                                                 ? LinearGradient(
                                                     begin: Alignment.topCenter,
                                                     end: Alignment.bottomCenter,
                                                     colors: [
-                                                      Colors.black.withValues(alpha: 0.7),
+                                                      Colors.black.withValues(alpha: tvPlayback ? 0.64 : 0.7),
                                                       Colors.transparent,
                                                       Colors.transparent,
-                                                      Colors.black.withValues(alpha: 0.7),
+                                                      tvPlayback ? const Color(0xf210111b) : const Color(0xb3000000),
                                                     ],
-                                                    stops: const [0.0, 0.2, 0.8, 1.0],
+                                                    stops: tvPlayback
+                                                        ? const [0.0, 0.26, 0.55, 1.0]
+                                                        : const [0.0, 0.2, 0.8, 1.0],
                                                   )
                                                 : const LinearGradient(colors: [Colors.black, Colors.black]),
                                             child: child,
@@ -1418,7 +1469,6 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                                                     final playbackState = context.watch<PlaybackStateProvider>();
                                                     final canShowQueue =
                                                         playbackState.isQueueActive && widget.canNavigateMediaItems;
-                                                    final hasStripContent = _chapters.isNotEmpty || canShowQueue;
                                                     return MobileVideoControls(
                                                       playbackMethodLabel: widget.playbackMethodLabel,
                                                       player: widget.player,
@@ -1427,8 +1477,9 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                                                       chaptersLoaded: _chaptersLoaded,
                                                       showChapterMarkersOnTimeline: _showChapterMarkersOnTimeline,
                                                       seekTimeSmall: _seekTimeSmall,
-                                                      trackChapterControls: _buildTrackChapterControlsWidget(
-                                                        hideChaptersAndQueue: hasStripContent,
+                                                      trackControlsState: _buildTrackControlsState(
+                                                        playbackState: playbackState,
+                                                        onToggleAlwaysOnTop: null,
                                                       ),
                                                       onSeek: _throttledSeek,
                                                       onSeekEnd: _finalizeSeek,
@@ -1497,7 +1548,7 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                     ),
                   if (_showDoubleTapFeedback && !_showControls && PlatformDetector.isTV() && !widget.isLive)
                     Positioned(
-                      top: 24,
+                      top: tvVideoTop(context, widget.videoAspectRatio),
                       right: 32,
                       child: IgnorePointer(
                         child: ValueListenableBuilder<int>(
@@ -1556,6 +1607,9 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                             PlayerToastKind.notice => AnimatedSwitcher(
                               duration: const Duration(milliseconds: 150),
                               child: PlayerToastIndicator(
+                                top: PlatformDetector.isTV() && !widget.isLive
+                                    ? tvVideoTop(context, widget.videoAspectRatio)
+                                    : 20,
                                 key: ValueKey('${toast.icon.codePoint}:${toast.text}'),
                                 icon: toast.icon,
                                 text: toast.text,
@@ -1594,13 +1648,18 @@ class _PlexVideoControlsState extends State<PlexVideoControls>
                   // Skip intro/credits button (auto-dismisses after 7s, then only shows with controls)
                   if (_isSkipMarkerButtonVisible)
                     AnimatedPositioned(
-                      duration: const Duration(milliseconds: 200),
+                      duration: fade,
                       curve: Curves.easeInOut,
-                      right: 24,
+                      right: PlatformDetector.isTV()
+                          ? MediaQuery.sizeOf(context).width * (.045 + tvPlaybackMargin)
+                          : 24,
                       bottom: () {
-                        if (!_showControls) return 24.0;
+                        if (!_showControls) return PlatformDetector.isTV() ? tvDockBottom(context) : 24.0;
                         if (widget.chromeController.contentStripVisible) {
                           return isMobile ? 260.0 : 330.0;
+                        }
+                        if (PlatformDetector.isTV() && !widget.isLive) {
+                          return tvDockBottom(context) + 82 + 135 * tvPlaybackScale(context);
                         }
                         return isMobile ? 160.0 : 260.0;
                       }(),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../focus/focus_theme.dart';
 import '../focus/focusable_wrapper.dart';
 import '../media/media_item.dart';
+import '../media/show_watch_status.dart';
 import '../services/settings_service.dart';
 import '../services/kids_profile_service.dart';
 import '../theme/kids_style.dart';
@@ -19,6 +20,7 @@ class FocusableMediaCard extends StatefulWidget {
   /// Either a [MediaItem] or a [MediaPlaylist]. Typed as [Object] because
   /// Dart has no nominal union type. Forwarded as-is to the inner [MediaCard].
   final Object item;
+  final ShowWatchStatus? groupedShowWatchStatus;
 
   /// Optional row/column position announced with this card.
   final String? semanticValue;
@@ -44,6 +46,7 @@ class FocusableMediaCard extends StatefulWidget {
   /// True when in a hub with mixed content (movies + episodes)
   final bool mixedHubContext;
   final EpisodePosterMode? episodePosterModeOverride;
+  final bool useEpisodePosterFallback;
 
   /// Render grid cards as image-only full-bleed cards.
   final bool fullBleedImage;
@@ -99,6 +102,7 @@ class FocusableMediaCard extends StatefulWidget {
   const FocusableMediaCard({
     super.key,
     required this.item,
+    this.groupedShowWatchStatus,
     this.semanticValue,
     this.onRefresh,
     this.onRemoveFromContinueWatching,
@@ -112,6 +116,7 @@ class FocusableMediaCard extends StatefulWidget {
     this.isOffline = false,
     this.mixedHubContext = false,
     this.episodePosterModeOverride,
+    this.useEpisodePosterFallback = false,
     this.fullBleedImage = false,
     this.gridArtwork,
     this.showPosterDetails = false,
@@ -173,6 +178,7 @@ class _FocusableMediaCardState extends State<FocusableMediaCard> {
       child: MediaCard(
         key: _mediaCardKey,
         item: widget.item,
+        groupedShowWatchStatus: widget.groupedShowWatchStatus,
         semanticValue: widget.semanticValue,
         onRefresh: widget.onRefresh,
         onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
@@ -186,6 +192,7 @@ class _FocusableMediaCardState extends State<FocusableMediaCard> {
         isOffline: widget.isOffline,
         mixedHubContext: widget.mixedHubContext,
         episodePosterModeOverride: widget.episodePosterModeOverride,
+        useEpisodePosterFallback: widget.useEpisodePosterFallback,
         fullBleedImage: widget.fullBleedImage,
         gridArtwork: widget.gridArtwork,
         showPosterDetails: widget.showPosterDetails,

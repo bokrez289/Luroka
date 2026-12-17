@@ -4,7 +4,18 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <queries>
+        <package android:name="com.google.android.gms" />
+    </queries>
     <application>
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.bokrez.luroka.cast.LurokaCastOptionsProvider" />
+        <activity
+            android:name=".cast.CastTestActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:theme="@style/CastSenderTheme" />
         <activity
             android:name=".mpv.MpvLifecycleTestActivity"
             android:exported="false"

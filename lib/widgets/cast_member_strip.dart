@@ -14,6 +14,7 @@ import '../utils/scroll_utils.dart';
 import 'focus_builders.dart';
 import 'horizontal_scroll_with_arrows.dart';
 import 'optimized_media_image.dart';
+import 'tv_poster_title.dart';
 
 /// One person in a [CastMemberStrip]: display name, secondary line
 /// (character/role), and an image path — server-relative (resolved through
@@ -41,6 +42,9 @@ class CastMemberStrip extends StatefulWidget {
   /// Override sizing and shape for compact surfaces such as player details.
   final double? cardWidth;
   final bool circularPortraits;
+  final bool inlinePortraits;
+
+  static double inlineHeight(BuildContext context) => 24 + MediaQuery.textScalerOf(context).scale(42);
   final bool Function(int index)? canOpenMember;
 
   const CastMemberStrip({
@@ -53,6 +57,7 @@ class CastMemberStrip extends StatefulWidget {
     this.debugLabel = 'cast_row',
     this.cardWidth,
     this.circularPortraits = false,
+    this.inlinePortraits = false,
     this.canOpenMember,
   });
 
@@ -180,23 +185,41 @@ class CastMemberStripState extends State<CastMemberStrip> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mobile = PlatformDetector.isMobile(context);
-    final nameStyle = theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, fontSize: mobile ? 12 : null);
+    final nameStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+      height: widget.inlinePortraits ? 1.15 : null,
+      fontSize: widget.inlinePortraits
+          ? 13
+          : mobile
+          ? 12
+          : null,
+    );
     final secondaryStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
-      fontSize: mobile ? 10.5 : null,
+      height: widget.inlinePortraits ? 1.15 : null,
+      fontSize: widget.inlinePortraits
+          ? 11
+          : mobile
+          ? 10.5
+          : null,
     );
     final cardWidth = widget.cardWidth ?? CastMemberStrip.responsiveCardWidth(context);
-    final imageSize = cardWidth;
-    final rounded = mobile || widget.circularPortraits;
+    final inline = widget.inlinePortraits;
+    final imageSize = inline ? 38.0 : cardWidth;
+    final rounded = mobile || widget.circularPortraits || inline;
+    final tv = PlatformDetector.isTV();
+    Widget caption(Text text, {String? unfocusedText}) =>
+        tv && !inline ? TvPosterTitle(title: text, unfocusedText: unfocusedText) : text;
 
     return Focus(
       focusNode: _focusNode,
       descendantsAreFocusable: false,
       onKeyEvent: _handleKeyEvent,
       child: SizedBox(
-        height:
-            CastMemberStrip.heightForCardWidth(cardWidth) +
-            (mobile ? (MediaQuery.textScalerOf(context).scale(12) / 12 - 1).clamp(0, 2) * 60 : 0),
+        height: inline
+            ? CastMemberStrip.inlineHeight(context)
+            : CastMemberStrip.heightForCardWidth(cardWidth) +
+                  (mobile ? (MediaQuery.textScalerOf(context).scale(12) / 12 - 1).clamp(0, 2) * 60 : 0),
         child: HorizontalScrollWithArrows(
           controller: _scrollController,
           builder: (scrollController) => ListView.builder(
@@ -206,9 +229,53 @@ class CastMemberStripState extends State<CastMemberStrip> {
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             padding: const EdgeInsets.symmetric(vertical: 5),
+            itemExtent: inline ? CastMemberStrip._itemExtentForCardWidth(cardWidth) : null,
             itemCount: widget.members.length,
             itemBuilder: (context, index) {
               final member = widget.members[index];
+              final portrait = CardFocusBorder(
+                borderRadius: rounded ? imageSize / 2 : tokens(context).radiusSm,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(rounded ? imageSize / 2 : tokens(context).radiusSm),
+                  child: OptimizedMediaImage(
+                    client: widget.imageClient,
+                    imagePath: member.imagePath,
+                    width: imageSize,
+                    height: imageSize,
+                    alignment: OptimizedMediaImage.personPortraitAlignment,
+                    imageType: ImageType.square,
+                    fallbackIcon: Symbols.person_rounded,
+                  ),
+                ),
+              );
+              final names = Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: rounded && !inline ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                children: [
+                  caption(
+                    Text(
+                      member.name,
+                      style: nameStyle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: rounded && !inline ? TextAlign.center : null,
+                    ),
+                  ),
+                  if (member.secondary != null) ...[
+                    const SizedBox(height: 2),
+                    caption(
+                      Text(
+                        member.secondary!,
+                        style: secondaryStyle,
+                        textAlign: rounded && !inline ? TextAlign.center : null,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      unfocusedText: member.secondary!.split(' / ').first,
+                    ),
+                  ],
+                ],
+              );
 
               return Padding(
                 padding: const EdgeInsets.only(right: 4),
@@ -219,56 +286,27 @@ class CastMemberStripState extends State<CastMemberStrip> {
                   onTap: widget.onMemberTap == null || !(widget.canOpenMember?.call(index) ?? true)
                       ? null
                       : () => _activateMember(index),
-                  delegateFocusBorder: true,
+                  delegateFocusBorder: !inline,
                   child: Padding(
                     padding: const EdgeInsets.all(CastMemberStrip._innerPadding),
                     child: SizedBox(
                       width: cardWidth,
-                      child: Column(
-                        crossAxisAlignment: rounded ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                        children: [
-                          CardFocusBorder(
-                            borderRadius: rounded ? imageSize / 2 : tokens(context).radiusSm,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(rounded ? imageSize / 2 : tokens(context).radiusSm),
-                              child: OptimizedMediaImage(
-                                client: widget.imageClient,
-                                imagePath: member.imagePath,
-                                width: imageSize,
-                                height: imageSize,
-                                fit: BoxFit.cover,
-                                imageType: ImageType.square,
-                                fallbackIcon: Symbols.person_rounded,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Expanded(
-                            child: Column(
+                      child: inline
+                          ? Row(
+                              children: [
+                                portrait,
+                                const SizedBox(width: 8),
+                                Expanded(child: names),
+                              ],
+                            )
+                          : Column(
                               crossAxisAlignment: rounded ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  member.name,
-                                  style: nameStyle,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: rounded ? TextAlign.center : null,
-                                ),
-                                if (member.secondary != null) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    member.secondary!,
-                                    style: secondaryStyle,
-                                    textAlign: rounded ? TextAlign.center : null,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                                portrait,
+                                const SizedBox(height: 8),
+                                Expanded(child: names),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
                     ),
                   ),
                 ),

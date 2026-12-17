@@ -282,6 +282,7 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                         player: player!,
                         volumeController: _volumeController!,
                         metadata: _currentMetadata,
+                        videoAspectRatio: (_videoFilterManager?.boxFitMode ?? 0) == 0 ? _currentMediaInfo?.videoAspectRatio : null,
                         onNext: onNext,
                         onPrevious: onPrevious,
                         availableVersions: _availableVersions,

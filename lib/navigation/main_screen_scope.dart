@@ -3,10 +3,6 @@ import 'package:flutter/services.dart';
 import '../widgets/tv_edge_menu.dart';
 import '../widgets/side_navigation_rail.dart';
 
-abstract interface class HomeOptionsTab {
-  void openHomeOptions();
-}
-
 abstract interface class HomeScrollToTop {
   void scrollHomeToTop();
 }

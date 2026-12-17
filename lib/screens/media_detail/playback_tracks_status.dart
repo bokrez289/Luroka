@@ -101,7 +101,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
     _playbackProbeTimer?.cancel();
     _playbackProbeRequests.clear();
     _playbackSources.clear();
-    _offlineSubtitleFiles.clear();
+    _detailSubtitleFiles.clear();
     _detailChapters.clear();
     if (refreshItems) _probedPlaybackItems.clear();
     _playbackStatusRevision.value++;
@@ -152,7 +152,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
           final tracks = await PlaybackInitializationService().downloadedDetailTracks(item, downloaded, mediaIndex);
           if (!current()) return;
           source = tracks.source;
-          _offlineSubtitleFiles[key] = tracks.files;
+          _detailSubtitleFiles[key] = tracks.files;
           if (versions == null || mediaIndex < 0 || mediaIndex >= versions.length) mediaIndex = null;
         }
       } else {
@@ -174,6 +174,32 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
         );
         if (!current() || source == null) return;
         mediaIndex = source.mediaIndex ?? selection?.index ?? 0;
+        if (client is JellyfinClient && client.backend == MediaBackend.emby) {
+          final versions = item.mediaVersions;
+          final version = source.mediaSourceId ?? selection?.sourceId ??
+              (versions != null && mediaIndex >= 0 && mediaIndex < versions.length ? versions[mediaIndex].id : null);
+          final local = await DeviceSubtitleFiles.read(client.connection.id, item.id, version).catchError(
+            (Object e) {
+              appLogger.d('Could not read device subtitles', error: e);
+              return <PlaybackSubtitleSidecar>[];
+            },
+          );
+          if (!current()) return;
+          final rows = [...source.subtitleTracks];
+          final files = <int, SubtitleTrack>{};
+          var id = -2;
+          for (final sidecar in local) {
+            while (rows.any((row) => row.id == id)) {
+              id--;
+            }
+            final track = sidecar.track;
+            files[id] = track;
+            rows.add(MediaSubtitleTrack(id: id--, title: track.title, languageCode: track.language,
+              codec: track.codec, external: true, selected: false, forced: false, key: track.uri));
+          }
+          _detailSubtitleFiles[key] = files;
+          source = source.copyWith(subtitleTracks: rows);
+        }
       }
       if (!current()) return;
       _playbackSources[key] = (item: item, source: source, mediaIndex: mediaIndex);
@@ -435,13 +461,15 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
     if (target == null || !_canUseDetail) return;
     final client = widget.isOffline ? null : _getMediaClientForMetadata(sheetContext);
     if (!widget.isOffline && client == null) return;
-    if (_playbackSources[target.globalKey]?.source == null) {
+    if (_playbackSources[target.globalKey]?.source == null || (section != 'audio' && client?.backend == MediaBackend.emby)) {
       await _probeTarget(client, widget.isOffline ? sheetContext.read<DownloadProvider>() : null, target, _playbackProbeGeneration);
     }
     if (!sheetContext.mounted || !_canUseDetail) return;
     final probed = _playbackSources[target.globalKey];
     final source = probed?.source;
     final canDownload = client is OnlineSubtitleTransport && target.serverId != null;
+    final canUpload = target.serverId != null &&
+        (client?.backend == MediaBackend.emby || client is SubtitleUploadTransport && (client as SubtitleUploadTransport).supportsSubtitleUpload);
     final preview = source == null
         ? null
         : previewPlaybackTracks(
@@ -505,11 +533,13 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
           ),
         if (canDownload && section != 'audio')
           AppMenuItem(value: 'download', label: t.videoControls.searchSubtitles, icon: Symbols.download_rounded),
+        if (canUpload && section != 'audio')
+          AppMenuItem(value: 'upload', label: t.subtitleUpload.chooseFile, icon: Icons.upload_file_rounded),
       ],
     );
     if (!sheetContext.mounted || !_canUseDetail || selected == null) return;
-    if (selected == 'download') {
-      await _showSubtitleSearch(probed?.item ?? target, target.serverId!, sheetContext: sheetContext);
+    if (selected == 'download' || selected == 'upload') {
+      await _showSubtitleSearch(probed?.item ?? target, target.serverId!, sheetContext: sheetContext, uploadOnly: selected == 'upload');
       if (_canUseDetail) {
         _invalidatePlaybackProbes(refreshItems: true);
         setStateIfMounted(() {});
@@ -532,7 +562,7 @@ extension _MediaDetailPlaybackTracksStatus on _MediaDetailScreenState {
       final id = int.tryParse(selected.substring(9));
       final row = source.subtitleTracks.where((t) => t.id == id).firstOrNull;
       if (row != null) _detailSubtitleChoices[target.globalKey] =
-          _offlineSubtitleFiles[target.globalKey]?[id] ?? PlaybackSubtitleResolver.subtitleTrackForSource(row);
+          _detailSubtitleFiles[target.globalKey]?[id] ?? PlaybackSubtitleResolver.subtitleTrackForSource(row);
     }
     _playbackStatusRevision.value++;
   }

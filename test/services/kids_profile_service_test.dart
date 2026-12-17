@@ -38,6 +38,34 @@ void main() {
   });
   tearDown(service.resetForTesting);
 
+  test('approval mode never grants access via a permissive rating or a different copy', () async {
+    final show = _item('show', kind: MediaKind.show, rating: 'TV-Y').copyWith(libraryId: 'family');
+    final episode = _item('episode', kind: MediaKind.episode, rating: 'TV-Y', series: show.id)
+        .copyWith(libraryId: 'family');
+    final movie = _item('movie', rating: 'G').copyWith(libraryId: 'family');
+    service.selectProfile('adult');
+    await service.setChild('child', parentId: 'adult', maxAge: 7, allowedLibraries: {'server:family'}, approvedOnly: true);
+    await service.setTitleApproval('child', 'adult', show.globalKey, title: 'Family show');
+    await service.setTitleApproval('child', 'adult', movie.globalKey, title: 'Family movie');
+    service.selectProfile('child');
+    expect(service.allows(show), isTrue);
+    expect(service.allows(episode), isTrue);
+    expect(service.allows(episode.copyWith(id: 'another-episode', contentRating: 'TV-MA')), isFalse);
+    expect(service.allows(movie.copyWith(id: 'another-copy')), isFalse);
+    expect(service.allows(movie.copyWith(libraryId: 'other')), isFalse);
+    expect(service.allows(_item('unapproved', rating: 'G').copyWith(libraryId: 'family')), isFalse);
+    await service.setTitleApproval('child', 'adult', 'server:unapproved', title: 'Attempt');
+    await expectLater(service.setChild('child', parentId: 'adult', maxAge: 7, approvedOnly: false), throwsStateError);
+    await service.reloadAfterBackupRestore();
+    service.selectProfile('child');
+    expect(service.approvedOnlyFor('child'), isTrue);
+    expect(service.allows(_item('unapproved', rating: 'G').copyWith(libraryId: 'family')), isFalse);
+    service.selectProfile('adult');
+    await service.setTitleApproval('child', 'adult', show.globalKey);
+    service.selectProfile('child');
+    expect(service.allows(episode), isFalse);
+  });
+
   test('explicit PIN opt-out needs an adult and keeps restrictions in force', () async {
     await expectLater(service.disableParentPin(), throwsStateError);
     expect(service.hasParentPin, isTrue);

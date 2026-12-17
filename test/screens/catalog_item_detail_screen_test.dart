@@ -13,6 +13,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:luroka/focus/focusable_action_bar.dart';
+import 'package:luroka/widgets/app_bar_back_button.dart';
+import 'package:luroka/widgets/collapsible_text.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_rating.dart';
@@ -238,7 +240,8 @@ Future<SeerrAccountProvider> _seerrAccount(int Function() permissions) async {
 /// A real [SeerrCatalogSource]: the Request gate reads the session's
 /// permission bitmask through [SeerrCatalogSource.canRequest]. None of these
 /// tests open the request sheet, so no Seerr HTTP is expected.
-SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request, String details = '{}'}) {
+SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request, String details = '{}',
+    http.Response Function()? movieResponse}) {
   final client = SeerrClient(
     SeerrSession(
       baseUrl: 'https://seerr.example.com',
@@ -254,7 +257,9 @@ SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request, Stri
     ),
     onSessionInvalidated: () {},
     httpClient: MockClient(
-      (request) async => http.Response(details, 200, headers: {'content-type': 'application/json'}),
+      (request) async => movieResponse != null && request.url.path.endsWith('/movie/42')
+          ? movieResponse()
+          : http.Response(details, 200, headers: {'content-type': 'application/json'}),
     ),
   );
   final source = SeerrCatalogSource(client);
@@ -436,6 +441,62 @@ void main() {
     expect(find.textContaining('My Movies'), findsWidgets);
   });
 
+  testWidgets('unavailable phone details use a full-width hero and Request instead of Play', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(false);
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    await tester.runAsync(() => storage.setActiveProfileId('alex'));
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const item = CatalogItem(
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.movie,
+      title: 'Unreleased movie',
+      overview: 'A new title from the catalog.',
+      ids: CatalogItemIds(tmdb: 42),
+    );
+    await _pumpDetail(tester, _FakeCatalogSource(), item: item, seerr: _seerrSource());
+
+    final hero = find.byType(LurokaMobileTitleHeader);
+    final request = find.widgetWithText(FilledButton, t.seerr.request);
+    final favorite = find.byKey(const ValueKey('mobile_title_favorite'));
+    final overview = find.text(t.discover.overview);
+    expect(tester.getSize(hero).width, 390);
+    expect(tester.getSize(request).width, 350);
+    expect(tester.getCenter(favorite).dy, lessThan(tester.getCenter(request).dy));
+    expect(tester.getCenter(find.text(t.explore.notInLibrary)).dy, lessThan(tester.getCenter(overview).dy));
+    expect(tester.widget<CollapsibleText>(find.byType(CollapsibleText)).showToggleLabel, isTrue);
+    expect(find.byKey(const ValueKey('mobile_title_primary_play')), findsNothing);
+
+    await tester.tap(favorite);
+    await tester.pumpAndSettle();
+    expect(storage.getCatalogFavorites('alex').single.title, item.title);
+    await tester.tap(request);
+    await tester.pumpAndSettle();
+    expect(find.byType(SeerrRequestSheet), findsOneWidget);
+  });
+
+  testWidgets('unavailable MDBList details use the TV hero and fetch Seerr metadata by TMDb id', (tester) async {
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: const CatalogItem(
+        source: CatalogSourceId.mdblist,
+        kind: MediaKind.movie,
+        title: 'List movie',
+        ids: CatalogItemIds(tmdb: 42),
+      ),
+      seerr: _seerrSource(details: '{"id":42,"title":"List movie","overview":"Synopsis from Seerr."}'),
+    );
+
+    expect(find.byKey(const ValueKey('seerr_tv_title_hero')), findsOneWidget);
+    expect(find.text('Synopsis from Seerr.'), findsOneWidget);
+    expect(find.byTooltip(t.seerr.request), findsOneWidget);
+  });
+
   testWidgets('unselected copies require Check other sources and offer play once or include library', (tester) async {
     final storage = (await tester.runAsync(StorageService.getInstance))!;
     final selection = HiddenLibrariesProvider(storageService: storage, profileId: 'alex');
@@ -496,9 +557,8 @@ void main() {
       ids: CatalogItemIds(tmdb: 999),
     );
     await _pumpDetail(tester, _FakeCatalogSource(), item: item);
-    double? heartFill(String tooltip) => tester.widget<Icon>(
-      find.descendant(of: find.byTooltip(tooltip), matching: find.byType(Icon)),
-    ).fill;
+    double? heartFill(String tooltip) =>
+        tester.widget<Icon>(find.descendant(of: find.byTooltip(tooltip), matching: find.byType(Icon))).fill;
     expect(heartFill(t.rateSheet.addFavorite), 0);
     await tester.tap(find.byTooltip(t.rateSheet.addFavorite));
     await tester.pumpAndSettle();
@@ -573,8 +633,15 @@ void main() {
     expect(find.byTooltip(t.rateSheet.removeFavorite), findsOneWidget);
   });
 
-  for (final kind in [MediaKind.movie, MediaKind.show]) {
-    testWidgets('TV Seerr ${kind.name} uses the library-style hero with request below its overview', (tester) async {
+  for (final (source, kind) in [
+    (CatalogSourceId.seerr, MediaKind.movie),
+    (CatalogSourceId.seerr, MediaKind.show),
+    (CatalogSourceId.tmdb, MediaKind.movie),
+    (CatalogSourceId.cinemeta, MediaKind.show),
+  ]) {
+    testWidgets('TV ${source.name} ${kind.name} opens on Request below its overview', (tester) async {
+      final storage = (await tester.runAsync(StorageService.getInstance))!;
+      await tester.runAsync(() => storage.setActiveProfileId('alex'));
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -582,7 +649,7 @@ void main() {
         tester,
         _FakeCatalogSource(),
         item: CatalogItem(
-          source: CatalogSourceId.seerr,
+          source: source,
           kind: kind,
           title: 'Seerr title',
           overview: 'A synopsis for the requested title.',
@@ -598,11 +665,115 @@ void main() {
       final actions = find.byKey(const ValueKey('seerr_tv_action_bar'));
       expect(tester.getBottomLeft(overview).dy, lessThan(tester.getTopLeft(actions).dy));
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip(t.seerr.request));
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_request');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_favorite');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await tester.pumpAndSettle();
       expect(find.byType(SeerrRequestSheet), findsOneWidget);
     });
   }
+
+  testWidgets('TV returns focus to Request after a late lookup replaces its action bar', (tester) async {
+    final detail = Completer<CatalogDetail>();
+    final second = Completer<LibraryLookupResult>();
+    await _pumpDetail(tester, _FakeCatalogSource(detailCompleter: detail), seerr: _seerrSource(),
+      pushedRoute: true, matcherBuilder: (servers) => _ScriptedMatcher(servers, [
+        () => libraryLookupResult([]), () => second.future,
+      ]));
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_request');
+    detail.complete(const CatalogDetail(item: CatalogItem(
+      source: CatalogSourceId.trakt, kind: MediaKind.movie, title: 'Catalog Movie',
+      ids: CatalogItemIds(tmdb: 1, imdb: 'tt1234567'),
+    )));
+    await tester.pump();
+    await tester.pump();
+    second.complete(libraryLookupResult([]));
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_request');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.byType(SeerrRequestSheet), findsOneWidget);
+  });
+
+  testWidgets('approved server requests offer private alerts instead of another request', (tester) async {
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    await tester.runAsync(() => storage.setActiveProfileId('alex'));
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpDetail(tester, _FakeCatalogSource(),
+      item: const CatalogItem(source: CatalogSourceId.seerr, kind: MediaKind.movie,
+        title: 'Requested movie', ids: CatalogItemIds(tmdb: 42)),
+      seerr: _seerrSource(details: '{"mediaInfo":{"status":3,"requests":[{"id":null,"status":2,"seasons":[{"seasonNumber":null}]}]}}'),
+    );
+    await tester.tap(find.byTooltip(t.seerr.notifyMe));
+    await tester.pumpAndSettle();
+    expect(find.text(t.seerr.monitoring), findsOneWidget);
+    await tester.tap(find.text(t.seerr.notifyMe).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(SeerrRequestSheet), findsNothing);
+    expect(find.byTooltip(t.seerr.notificationsOn), findsOneWidget);
+    expect(storage.availabilityWatches('alex').single.ids.tmdb, 42);
+    expect(storage.availabilityWatches('other'), isEmpty);
+    expect(storage.getCatalogFavorites('alex'), isEmpty);
+  });
+
+  testWidgets('TV opens a compact status window for a requested movie', (tester) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: const CatalogItem(
+        source: CatalogSourceId.seerr,
+        kind: MediaKind.movie,
+        title: 'Requested movie',
+        ids: CatalogItemIds(tmdb: 42),
+      ),
+      seerr: _seerrSource(details: '{"mediaInfo":{"status":2,"requests":[{"id":10,"status":1}]}}'),
+    );
+    await tester.tap(find.byTooltip(t.explore.badge.pendingApproval));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(SeerrRequestSheet);
+    expect(tester.getSize(sheet).width, lessThanOrEqualTo(520));
+    expect(tester.getSize(sheet).height, lessThan(300));
+    expect(find.descendant(of: sheet, matching: find.widgetWithText(FilledButton, t.seerr.request)), findsNothing);
+  });
+
+  testWidgets('TV catalog back arrow brings the hero back to the top', (tester) async {
+    tester.view.physicalSize = const Size(1280, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: const CatalogItem(
+        source: CatalogSourceId.cinemeta,
+        kind: MediaKind.movie,
+        title: 'Unavailable',
+        overview: 'The overview',
+        ids: CatalogItemIds(imdb: 'tt1234567'),
+        cast: [CatalogCastMember(name: 'Lead Actor')],
+      ),
+    );
+    final scroll = tester.widget<SingleChildScrollView>(find.byKey(const Key('catalog_detail_scroll'))).controller!;
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    final back = tester.widget<AppBarBackButton>(find.byType(AppBarBackButton)).focusNode!;
+    back.requestFocus();
+    await tester.pumpAndSettle();
+    expect(scroll.offset, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_overview');
+    expect(scroll.offset, 0);
+  });
 
   testWidgets('TV Seerr hero can use a verified Cinemeta title logo', (tester) async {
     await _pumpDetail(
@@ -751,6 +922,45 @@ void main() {
   });
 
   group('Seerr request action', () {
+    testWidgets('TV retries a temporary failure once and OK opens the sheet after recovery', (tester) async {
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var attempts = 0;
+      var offline = true;
+      final seerr = _seerrSource(movieResponse: () {
+        attempts++;
+        return http.Response('{}', offline ? 503 : 200);
+      });
+      await _pumpDetail(tester, _FakeCatalogSource(), seerr: seerr,
+        item: const CatalogItem(source: CatalogSourceId.trakt, kind: MediaKind.movie,
+          title: 'Retry movie', ids: CatalogItemIds(tmdb: 42)));
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+      expect(attempts, 2);
+      expect(find.byTooltip(t.lurokaDiscovery.statusRetry), findsOneWidget);
+      offline = false;
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.byType(SeerrRequestSheet), findsOneWidget);
+    });
+
+    testWidgets('a partially available series can request missing seasons', (tester) async {
+      await _pumpDetail(tester, _FakeCatalogSource(),
+        item: const CatalogItem(source: CatalogSourceId.seerr, kind: MediaKind.show,
+          title: 'Partial show', ids: CatalogItemIds(tmdb: 42)),
+        seerr: _seerrSource(details: '{"mediaInfo":{"status":4,"requests":[{"id":10,"status":2}]}}'),
+      );
+      expect(find.byTooltip(t.seerr.requestMissing), findsOneWidget);
+      expect(find.byTooltip(t.seerr.notifyMe), findsNothing);
+    });
+
+    testWidgets('a declined request can be sent again', (tester) async {
+      await _pumpDetail(tester, _FakeCatalogSource(),
+        seerr: _seerrSource(details: '{"mediaInfo":{"status":1,"requests":[{"id":10,"status":3}]}}'));
+      expect(find.byTooltip(t.seerr.requestAgain), findsOneWidget);
+    });
+
     testWidgets('verified local copy hides request even with permission', (tester) async {
       await _pumpDetail(
         tester,
@@ -1781,15 +1991,22 @@ void main() {
 
     await _pumpDetail(tester, source, item: item);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_watchlist');
-    expect(find.textContaining('Closing line'), findsNothing);
+    final synopsis = find.byKey(const ValueKey('tv-synopsis-scroll'));
+    expect(synopsis, findsOneWidget);
+    final scroll = tester.widget<SingleChildScrollView>(synopsis).controller!;
+    expect(scroll.offset, 0);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_overview');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 1));
+    expect(scroll.offset, greaterThan(0));
 
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.textContaining('Closing line'), findsOneWidget, reason: 'select expands the collapsed overview');
+    expect(synopsis, findsNothing);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_overview');
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);

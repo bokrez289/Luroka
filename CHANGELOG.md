@@ -2,6 +2,23 @@
 
 All notable changes to Luroka are documented here.
 
+## 1.3.2
+
+- The new Studio icon includes light and dark appearances on iPhone and iPad, updated TV artwork and matching previews in Settings. Existing alternate icons are still available.
+- See whether a Seerr request is pending or already being monitored. Choose **Notify me when available** to follow a title privately from your profile.
+- In **Recently Added → View All**, posters show the latest episode number or a range for consecutive episodes released together.
+- On TV, try the Refined Classic controls, chapter previews, and Adaptive, Cinematic, or Minimal pause screens. You can also turn the pause screen off.
+- Browse updated Home and Studios headings on phones and tablets.
+
+## 1.2.7
+
+- Pin MDBList shelves to Home, Discover, or both for each profile. Public and IMDb-linked lists are available through MDBList.
+- Browse Seerr requests in **My Requests** and find newly available favorites and requests in **Ready to watch**. On TV, use the bell; on Android and iPhone, opt in to notifications.
+- Unavailable titles use the library detail layout, with **Request** as the primary action when available.
+- On TV, Settings has searchable Simple and Advanced views, live previews, and a simpler TMDb setup. Home previews are brighter, and clipped poster captions scroll on focus.
+- Cast portraits are larger and show the full credit on focus. Chapters without thumbnails use compact title-and-time tiles, and the profile-picture gallery's focus ring follows the portrait.
+- Upload subtitles from a phone while watching on TV, and reuse the last selected subtitle language.
+
 ## 1.0.0
 
 ### Added

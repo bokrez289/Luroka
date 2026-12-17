@@ -26,6 +26,7 @@ import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/models/kids_profile_backup.dart';
 import 'package:luroka/models/kids_atmosphere.dart';
 import 'package:luroka/widgets/kids/kids_atmosphere_picker.dart';
+import 'package:luroka/widgets/kids/kids_avatar_chooser.dart';
 import 'package:luroka/screens/profile/kids_profile_backup_actions.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
@@ -89,7 +90,9 @@ void main() {
     await kids.initialize();
     await tester.pumpWidget(TranslationProvider(child: const MaterialApp(home: KidsProfileScreen())));
     await tester.pumpAndSettle();
+    await openSection(tester, 'pin');
     final choice = find.byKey(const ValueKey('kids-use-parent-pin'));
+    await tester.ensureVisible(choice);
     expect(tester.widget<SwitchListTile>(choice).value, isTrue);
     await tester.tap(choice);
     await tester.pumpAndSettle();
@@ -101,6 +104,7 @@ void main() {
     await kids.initialize();
     await tester.pumpWidget(TranslationProvider(child: const MaterialApp(home: KidsProfileScreen())));
     await tester.pumpAndSettle();
+    await openSection(tester, 'appearance');
     final picker = find.byType(KidsAtmospherePicker);
     await tester.ensureVisible(picker);
     expect(tester.widget<KidsAtmospherePicker>(picker).value, KidsAtmosphere.sunshine);
@@ -152,6 +156,42 @@ void main() {
   });
 
   for (final tv in [false, true]) {
+    testWidgets('${tv ? 'TV' : 'phone'} shows account choices below the name on the first screen', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(tv);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      tester.view.physicalSize = tv ? const Size(960, 540) : const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await kids.initialize();
+      await tester.pumpWidget(MaterialApp(theme: monoTheme(MonoPalette.dark), home: const KidsProfileScreen()));
+      await tester.pumpAndSettle();
+      final name = find.byType(TextField);
+      final heading = find.text(t.kids.serverAccount);
+      final different = find.byKey(const ValueKey('kids-choose-different-connection'));
+      expect(tester.getTopLeft(heading).dy, greaterThan(tester.getBottomLeft(name).dy));
+      expect(different.hitTestable(), findsOneWidget);
+      for (final section in ['watch', 'time', 'pin']) {
+        final header = find
+            .descendant(of: find.byKey(PageStorageKey('kids-section-$section')), matching: find.byType(ListTile))
+            .first;
+        expect(
+          header.hitTestable(),
+          findsOneWidget,
+          reason:
+              '$section is at ${tester.getRect(header)}; account ends at ${tester.getRect(different).bottom}; '
+              'name ends at ${tester.getRect(name).bottom}',
+        );
+      }
+      if (tv) {
+        final preview = find.byType(KidsHomePreview);
+        expect(tester.getTopLeft(preview).dx, greaterThan(tester.getBottomRight(name).dx));
+      }
+      await tester.tap(different);
+      await tester.pumpAndSettle();
+      expect(find.text(t.kids.continueToConnection), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('${tv ? 'TV' : 'phone'} time-limit labels do not overlap at larger text sizes', (tester) async {
       TvDetectionService.debugSetAppleTVOverride(tv);
       addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
@@ -194,6 +234,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('TV character opens a full-width grid and keeps the selected draft on Back', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await kids.initialize();
+    await tester.pumpWidget(MaterialApp(theme: monoTheme(MonoPalette.dark), home: const KidsProfileScreen()));
+    await tester.pumpAndSettle();
+    final overview = find.byType(KidsHomePreview);
+    final previewWidth = tester.getSize(overview).width;
+    final character = find.descendant(
+      of: find.byKey(const PageStorageKey('kids-section-character')),
+      matching: find.byType(ListTile),
+    );
+    tester.widget<ListTile>(character).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    final grid = find.byType(KidsAvatarChooser);
+    final fox = find.byKey(const ValueKey('kids-avatar-fox'));
+    final last = find.byKey(const ValueKey('kids-avatar-indigoPerson'));
+    expect(overview, findsNothing);
+    expect(tester.getSize(grid).width, greaterThan(previewWidth * 2));
+    expect(last.hitTestable(), findsOneWidget);
+    expect(tester.getSize(fox).height, tester.getSize(last).height);
+    await tester.tap(fox);
+    await tester.pumpAndSettle();
+    expect(find.byType(KidsAvatarChooser), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(overview, findsOneWidget);
+    expect(find.text(t.kids.avatarFox), findsOneWidget);
+    expect(kids.hasKids, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('parents can back up, cancel deletion, and review a restored child using the same server login', (
     tester,
@@ -253,7 +330,9 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: active),
           Provider.value(value: profiles),
+          Provider.value(value: connections),
           Provider.value(value: bindings),
+          Provider.value(value: home),
           ChangeNotifierProvider<LibrariesProvider>.value(value: libraries),
         ],
         child: TranslationProvider(
@@ -294,15 +373,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Emma');
     await tester.pump();
+    await openSection(tester, 'appearance');
     await tester.ensureVisible(find.byKey(const ValueKey('kids-atmosphere-berry')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('kids-atmosphere-berry')));
     await tester.pumpAndSettle();
-    await openSection(tester, 'advanced');
     await tester.ensureVisible(find.byKey(const ValueKey('kids-choose-different-connection')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('kids-choose-different-connection')));
-    await tester.tap(find.text(t.common.save));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.kids.continueToConnection));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '1234');
     await tester.pumpAndSettle();
@@ -310,12 +390,14 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect((await profiles.list()).map((profile) => profile.id), ['adult']);
-    final connectionSwitch = find.byKey(const ValueKey('kids-choose-different-connection'));
-    await tester.scrollUntilVisible(connectionSwitch, -300, scrollable: find.byType(Scrollable).first);
+    final currentAccount = find.byKey(const ValueKey('kids-use-current-account'));
+    await tester.ensureVisible(currentAccount);
     await tester.pumpAndSettle();
-    await tester.tap(connectionSwitch);
+    await tester.tap(currentAccount);
     await tester.pumpAndSettle();
     await openSection(tester, 'watch');
+    expect(find.text(t.kids.ratingExplain), findsOneWidget);
+    expect(find.text(t.kids.moreInfo), findsNothing);
     for (final key in ['kids-allow-unrated', 'kids-animation-only', 'kids-all-libraries']) {
       final control = find.byKey(ValueKey(key));
       await tester.scrollUntilVisible(control, 200, scrollable: find.byType(Scrollable).first);
@@ -356,9 +438,9 @@ void main() {
       tester.getTopLeft(find.text(t.kids.bedtimeEnd)).dy,
       greaterThanOrEqualTo(tester.getBottomLeft(start).dy + 4),
     );
-    await tester.tap(find.text(t.common.save));
+    await tester.tap(find.text(t.kids.createProfile));
     await tester.pumpAndSettle();
-    expect(find.text(t.kids.parentPin), findsOneWidget);
+    expect(find.widgetWithText(AlertDialog, t.kids.parentPin), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, '1234');
     await tester.pumpAndSettle();
 
@@ -406,6 +488,17 @@ void main() {
     editing = child;
     await tester.tap(find.text('Create child'));
     await tester.pumpAndSettle();
+    final manage = find.byKey(const ValueKey('kids-manage-connections'));
+    expect(find.descendant(of: manage, matching: find.text(emby.displayName)), findsOneWidget);
+    await tester.tap(manage);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AlertDialog, t.kids.parentPin), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '1234');
+    await tester.pumpAndSettle();
+    expect(find.text(emby.displayLabel).hitTestable(), findsOneWidget);
+    expect(find.text(t.profiles.add).hitTestable(), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await openSection(tester, 'more');
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('kids-delete-profile')),
@@ -416,7 +509,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('kids-delete-profile')));
     await tester.pumpAndSettle();
-    expect(find.text(t.kids.parentPin), findsOneWidget);
+    expect(find.widgetWithText(AlertDialog, t.kids.parentPin), findsOneWidget);
     await tester.tap(find.text(t.common.cancel));
     await tester.pumpAndSettle();
     expect(kids.isKids(child.id), isTrue);

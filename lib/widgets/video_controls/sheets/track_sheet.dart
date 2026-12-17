@@ -6,13 +6,13 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../media/media_source_info.dart';
 import '../../../mpv/mpv.dart';
 import '../../../services/playback_subtitle_resolver.dart';
-import '../../../services/track_selection_service.dart';
 import '../../../services/subtitle_style_service.dart';
 import '../../../services/settings_service.dart';
 import '../../../screens/settings/subtitle_styling_screen.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../utils/track_label_builder.dart';
 import '../../../widgets/app_icon.dart';
+import '../../../widgets/focusable_list_tile.dart';
 import '../../../focus/focusable_button.dart';
 import '../../../widgets/overlay_sheet.dart';
 import 'base_video_control_sheet.dart';
@@ -20,16 +20,32 @@ import 'sheet_selection_column.dart';
 import 'sheet_split_columns.dart';
 import 'subtitle_search_sheet.dart';
 import 'player_sync_bar.dart';
+import 'tv_player_drawer.dart';
+import '../widgets/tv_playback_layout.dart';
 import '../models/track_controls_state.dart';
 import '../helpers/track_filter_helper.dart';
 import '../helpers/track_selection_helper.dart';
 
 /// Combined bottom sheet for selecting audio and subtitle tracks side-by-side.
+enum TrackSheetMode { combined, audio, subtitles, tvDrawer }
+
 class TrackSheet extends StatelessWidget {
   final Player player;
   final TrackControlsState trackControlsState;
+  final TrackSheetMode mode;
+  final bool embedded;
+  final bool phoneTray;
+  final bool phonePopover;
 
-  const TrackSheet({super.key, required this.player, required this.trackControlsState});
+  const TrackSheet({
+    super.key,
+    required this.player,
+    required this.trackControlsState,
+    this.mode = TrackSheetMode.combined,
+    this.embedded = false,
+    this.phoneTray = false,
+    this.phonePopover = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,18 +61,19 @@ class TrackSheet extends StatelessWidget {
         );
 
         final state = trackControlsState;
-        final hasExternalSourceAudio = state.sourceAudioTracks.any((track) => track.isExternal);
-        final useSourceAudio =
-            (state.isTranscoding || hasExternalSourceAudio) &&
-            state.sourceAudioTracks.length > 1 &&
-            state.onSwitchAudioStreamId != null;
-        final useSourceSubtitles = state.canUseSourceSubtitles;
-        final showAudio = useSourceAudio || playerAudioTracks.length > 1;
+        final useSourceAudio = state.canUseSourceAudio;
+        final showAudio = useSourceAudio || playerAudioTracks.length >= (mode == TrackSheetMode.combined ? 2 : 1);
         final showSubtitles = state.hasSubtitleControls(tracks);
 
         final String title;
         final IconData icon;
-        if (showAudio && showSubtitles) {
+        if (mode == TrackSheetMode.audio) {
+          title = t.videoControls.audioLabel;
+          icon = Symbols.audiotrack_rounded;
+        } else if (mode == TrackSheetMode.subtitles) {
+          title = t.videoControls.subtitlesLabel;
+          icon = Symbols.subtitles_rounded;
+        } else if (showAudio && showSubtitles) {
           title = t.videoControls.tracksButton;
           icon = Symbols.subtitles_rounded;
         } else if (showAudio) {
@@ -67,97 +84,130 @@ class TrackSheet extends StatelessWidget {
           icon = Symbols.subtitles_rounded;
         }
 
+        final content = StreamBuilder<TrackSelection>(
+          stream: player.streams.track,
+          initialData: player.state.track,
+          builder: (context, selSnapshot) {
+            final selection = selSnapshot.data ?? player.state.track;
+
+            final supportsSecondary = player.supportsSecondarySubtitles;
+
+            Widget audioColumnFor(TrackSelection sel, bool showHeader) {
+              if (useSourceAudio) {
+                return _SourceAudioColumn(
+                  tracks: state.sourceAudioTracks,
+                  selectedId: state.playingSourceAudio(sel, tracks?.audio ?? const [])?.id,
+                  onSelected: state.onSwitchAudioStreamId!,
+                  showHeader: showHeader,
+                  closeOnSelection: !embedded,
+                  focusSelected: mode == TrackSheetMode.tvDrawer,
+                  phoneTray: phoneTray,
+                );
+              }
+              return _AudioColumn(
+                tracks: playerAudioTracks,
+                selection: sel,
+                player: player,
+                onTrackChanged: state.onAudioTrackChanged,
+                showHeader: showHeader,
+                closeOnSelection: !embedded,
+                focusSelected: mode == TrackSheetMode.tvDrawer,
+                phoneTray: phoneTray,
+              );
+            }
+
+            Widget subtitleColumnFor(TrackSelection sel, bool showHeader) {
+              if (state.canUseSourceSubtitles) {
+                return _SourceSubtitleColumn(
+                  tracks: state.sourceSubtitleTracks,
+                  player: player,
+                  trackControlsState: state,
+                  selectedChoice: state.playingSourceSubtitle(sel),
+                  showHeader: showHeader,
+                  closeOnSelection: !embedded,
+                  tvDrawer: mode == TrackSheetMode.tvDrawer,
+                  phoneTray: phoneTray,
+                  scrollFooter: phonePopover || embedded,
+                );
+              }
+              return _SubtitleColumn(
+                tracks: subtitleTracks,
+                selection: sel,
+                player: player,
+                supportsSecondary: supportsSecondary,
+                showHeader: showHeader,
+                trackControlsState: state,
+                sourceSidecars: state.directPlaySourceSidecars,
+                closeOnSelection: !embedded,
+                tvDrawer: mode == TrackSheetMode.tvDrawer,
+                phoneTray: phoneTray,
+                scrollFooter: phonePopover || embedded,
+              );
+            }
+
+            if (mode == TrackSheetMode.audio) {
+              return showAudio
+                  ? audioColumnFor(selection, false)
+                  : Padding(padding: const EdgeInsets.all(12), child: Text(t.common.notAvailable));
+            }
+            if (mode == TrackSheetMode.subtitles) return subtitleColumnFor(selection, false);
+            if (mode == TrackSheetMode.tvDrawer) {
+              return TvPlayerDrawerTabs(
+                initialIndex: showAudio ? 0 : 1,
+                labels: [t.videoControls.audioLabel, t.videoControls.subtitlesLabel],
+                pages: [
+                  showAudio ? audioColumnFor(selection, false) : Text(t.common.notAvailable),
+                  subtitleColumnFor(selection, false),
+                ],
+              );
+            }
+            if (showAudio && showSubtitles) {
+              if (MediaQuery.sizeOf(context).width < 600) {
+                return DefaultTabController(
+                  length: 2,
+                  child: SizedBox(
+                    height: MediaQuery.sizeOf(context).height * .58,
+                    child: Column(
+                      children: [
+                        TabBar(
+                          tabs: [
+                            Tab(text: t.videoControls.audioLabel),
+                            Tab(text: t.videoControls.subtitlesLabel),
+                          ],
+                        ),
+                        Expanded(
+                          child: TabBarView(
+                            children: [audioColumnFor(selection, false), subtitleColumnFor(selection, false)],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              return SheetSplitColumns(
+                start: FocusTraversalGroup(child: audioColumnFor(selection, true)),
+                end: FocusTraversalGroup(child: subtitleColumnFor(selection, true)),
+              );
+            }
+
+            if (showAudio) {
+              return audioColumnFor(selection, false);
+            }
+
+            return subtitleColumnFor(selection, false);
+          },
+        );
+        if (embedded) return content;
+        if (mode == TrackSheetMode.tvDrawer) {
+          return TvPlayerDrawer(title: t.lurokaWorkspace.audioSubtitles, child: content);
+        }
         return BaseVideoControlSheet(
           title: title,
           icon: icon,
           compactPlayerSurface: true,
-          child: StreamBuilder<TrackSelection>(
-            stream: player.streams.track,
-            initialData: player.state.track,
-            builder: (context, selSnapshot) {
-              final selection = selSnapshot.data ?? player.state.track;
-
-              final supportsSecondary = player.supportsSecondarySubtitles;
-
-              Widget audioColumnFor(TrackSelection sel, bool showHeader) {
-                if (useSourceAudio) {
-                  return _SourceAudioColumn(
-                    tracks: state.sourceAudioTracks,
-                    selectedStreamId: state.selectedAudioStreamId,
-                    isTranscoding: state.isTranscoding,
-                    selection: sel,
-                    mpvAudioTracks: tracks?.audio ?? const <AudioTrack>[],
-                    onSelected: state.onSwitchAudioStreamId!,
-                    showHeader: showHeader,
-                  );
-                }
-                return _AudioColumn(
-                  tracks: playerAudioTracks,
-                  selection: sel,
-                  player: player,
-                  onTrackChanged: state.onAudioTrackChanged,
-                  showHeader: showHeader,
-                );
-              }
-
-              Widget subtitleColumnFor(TrackSelection sel, bool showHeader) {
-                if (useSourceSubtitles) {
-                  return _SourceSubtitleColumn(
-                    tracks: state.sourceSubtitleTracks,
-                    player: player,
-                    trackControlsState: state,
-                    selection: sel,
-                    showHeader: showHeader,
-                  );
-                }
-                return _SubtitleColumn(
-                  tracks: subtitleTracks,
-                  selection: sel,
-                  player: player,
-                  supportsSecondary: supportsSecondary,
-                  showHeader: showHeader,
-                  trackControlsState: state,
-                  sourceSidecars: state.directPlaySourceSidecars,
-                );
-              }
-
-              if (showAudio && showSubtitles) {
-                if (MediaQuery.sizeOf(context).width < 600) {
-                  return DefaultTabController(
-                    length: 2,
-                    child: SizedBox(
-                      height: MediaQuery.sizeOf(context).height * .58,
-                      child: Column(
-                        children: [
-                          TabBar(
-                            tabs: [
-                              Tab(text: t.videoControls.audioLabel),
-                              Tab(text: t.videoControls.subtitlesLabel),
-                            ],
-                          ),
-                          Expanded(
-                            child: TabBarView(
-                              children: [audioColumnFor(selection, false), subtitleColumnFor(selection, false)],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                return SheetSplitColumns(
-                  start: FocusTraversalGroup(child: audioColumnFor(selection, true)),
-                  end: FocusTraversalGroup(child: subtitleColumnFor(selection, true)),
-                );
-              }
-
-              if (showAudio) {
-                return audioColumnFor(selection, false);
-              }
-
-              return subtitleColumnFor(selection, false);
-            },
-          ),
+          phonePopover: phonePopover,
+          child: content,
         );
       },
     );
@@ -165,44 +215,43 @@ class TrackSheet extends StatelessWidget {
 }
 
 class _SourceAudioColumn extends StatelessWidget {
+  final bool phoneTray;
   final List<MediaAudioTrack> tracks;
-  final int? selectedStreamId;
-
-  /// Whether the audio is baked into a server rendition rather than picked by
-  /// the engine; decides which side is allowed to answer "what is playing".
-  final bool isTranscoding;
-
-  /// Engine truth (`player.streams.track`) and the raw engine audio list, used
-  /// to map mpv's `aid` back onto a source row on a direct play.
-  final TrackSelection selection;
-  final List<AudioTrack> mpvAudioTracks;
+  final int? selectedId;
   final Future<void> Function(int) onSelected;
   final bool showHeader;
+  final bool closeOnSelection;
+  final bool focusSelected;
 
   const _SourceAudioColumn({
     required this.tracks,
-    required this.selectedStreamId,
-    required this.isTranscoding,
-    required this.selection,
-    required this.mpvAudioTracks,
+    required this.selectedId,
     required this.onSelected,
     required this.showHeader,
+    required this.closeOnSelection,
+    required this.focusSelected,
+    required this.phoneTray,
   });
 
   @override
   Widget build(BuildContext context) {
-    final selectedId = _effectiveSelectedStreamId();
     final selectedIndex = selectedId == null ? null : tracks.indexWhere((t) => t.id == selectedId);
 
     return SheetSelectionColumn(
+      closeOnSelection: closeOnSelection,
       headerLabel: showHeader ? t.videoControls.audioLabel : null,
       itemCount: tracks.length,
       initialIndex: selectedIndex,
+      focusSelected: focusSelected,
+      quickTrayTitle: phoneTray ? t.videoControls.audioLabel : null,
+      quickTrayDetailsLabel: t.titlePage.more,
       itemBuilder: (context, index, scope) {
         final track = tracks[index];
         return TrackSelectionHelper.buildTrackTile(
           context: context,
           key: scope.keyFor(index),
+          focusNode: scope.focusNodeFor(index),
+          quickTile: scope.quickTiles,
           label: track.label,
           isSelected: track.id == selectedId,
           onTap: () => scope.runExclusive(() => onSelected(track.id)),
@@ -210,63 +259,54 @@ class _SourceAudioColumn extends StatelessWidget {
       },
     );
   }
-
-  int? _effectiveSelectedStreamId() {
-    final explicit = selectedStreamId;
-    if (explicit != null && tracks.any((track) => track.id == explicit)) return explicit;
-    // On a transcode the chosen row is baked into the rendition — mpv carries a
-    // single audio track that is no particular source stream — so the server's
-    // `selected` flag is the only answer that exists. On a direct play with
-    // external source audio this column is still used but mpv owns the choice,
-    // and that flag is the server's *request*, free to disagree with `aid`.
-    if (isTranscoding) {
-      for (final track in tracks) {
-        if (track.selected) return track.id;
-      }
-      return null;
-    }
-    return playingSourceAudioTrack(
-      selectedMpvTrack: selection.audio,
-      mpvTracks: mpvAudioTracks,
-      sourceTracks: tracks,
-    )?.id;
-  }
 }
 
 class _SourceSubtitleColumn extends StatelessWidget {
+  final bool phoneTray;
+  final bool scrollFooter;
   final List<MediaSubtitleTrack> tracks;
   final Player player;
   final TrackControlsState trackControlsState;
 
-  /// Engine truth (`player.streams.track`), so the tick can be cross-checked
-  /// against what mpv is actually playing rather than only what was requested.
-  final TrackSelection selection;
+  final PlaybackSourceSubtitleChoice selectedChoice;
   final bool showHeader;
+  final bool closeOnSelection;
+  final bool tvDrawer;
 
   const _SourceSubtitleColumn({
     required this.tracks,
     required this.player,
     required this.trackControlsState,
-    required this.selection,
+    required this.selectedChoice,
     required this.showHeader,
+    required this.closeOnSelection,
+    required this.tvDrawer,
+    required this.phoneTray,
+    required this.scrollFooter,
   });
 
   @override
   Widget build(BuildContext context) {
-    final selectedChoice = _effectiveSelectedChoice();
     final selectedId = selectedChoice.sourceStreamId;
     final selectedIndex = selectedChoice.isOff ? 0 : tracks.indexWhere((t) => t.id == selectedId) + 1;
 
     return SheetSelectionColumn(
+      closeOnSelection: closeOnSelection,
       headerLabel: showHeader ? t.videoControls.subtitlesLabel : null,
       itemCount: tracks.length + 1,
       initialIndex: selectedIndex,
-      footer: _buildSubtitleSearchFooter(context, trackControlsState, player),
+      focusSelected: tvDrawer,
+      quickTrayTitle: phoneTray ? t.videoControls.subtitlesLabel : null,
+      quickTrayDetailsLabel: t.videoControls.subtitleOptions,
+      scrollFooter: scrollFooter,
+      footer: _buildSubtitleSearchFooter(context, trackControlsState, player, tvDrawer: tvDrawer),
       itemBuilder: (context, index, scope) {
         if (index == 0) {
           return TrackSelectionHelper.buildOffTile(
             context: context,
             key: scope.keyFor(index),
+            focusNode: scope.focusNodeFor(index),
+            quickTile: scope.quickTiles,
             isSelected: selectedChoice.isOff,
             onTap: () => scope.runExclusive(
               () => trackControlsState.onSwitchSubtitle!(const PlaybackSourceSubtitleChoice.off()),
@@ -278,6 +318,8 @@ class _SourceSubtitleColumn extends StatelessWidget {
         return TrackSelectionHelper.buildTrackTile(
           context: context,
           label: track.labelForIndex(index - 1),
+          focusNode: scope.focusNodeFor(index),
+          quickTile: scope.quickTiles,
           isSelected: track.id == selectedId,
           onTap: () => scope.runExclusive(
             () => trackControlsState.onSwitchSubtitle!(PlaybackSourceSubtitleChoice.source(track.id)),
@@ -286,33 +328,17 @@ class _SourceSubtitleColumn extends StatelessWidget {
       },
     );
   }
-
-  /// The row to tick.
-  ///
-  /// A requested source subtitle is not proof of a playing one: when
-  /// [TrackManager] misses its resolve deadline the ladder falls through to off
-  /// while the session keeps naming the track, so the picker claimed subtitles
-  /// were on while mpv held `sid=no`. A source pick therefore only stands when
-  /// the engine confirms it — or when there is nothing for the engine to
-  /// confirm because the server burned the subtitle into the picture.
-  PlaybackSourceSubtitleChoice _effectiveSelectedChoice() {
-    const off = PlaybackSourceSubtitleChoice.off();
-    final explicit = trackControlsState.selectedSubtitleChoice;
-    if (explicit == null) return off;
-    if (explicit.isOff) return explicit;
-    if (!tracks.any((track) => track.id == explicit.sourceStreamId)) return off;
-    if (trackControlsState.burnsSelectedSubtitle) return explicit;
-    final engineSubtitle = selection.subtitle;
-    return engineSubtitle != null && engineSubtitle.id != SubtitleTrack.off.id ? explicit : off;
-  }
 }
 
 class _AudioColumn extends StatelessWidget {
+  final bool phoneTray;
   final List<AudioTrack> tracks;
   final TrackSelection selection;
   final Player player;
   final Function(AudioTrack)? onTrackChanged;
   final bool showHeader;
+  final bool closeOnSelection;
+  final bool focusSelected;
 
   const _AudioColumn({
     required this.tracks,
@@ -320,6 +346,9 @@ class _AudioColumn extends StatelessWidget {
     required this.player,
     this.onTrackChanged,
     required this.showHeader,
+    required this.closeOnSelection,
+    required this.focusSelected,
+    required this.phoneTray,
   });
 
   @override
@@ -331,6 +360,9 @@ class _AudioColumn extends StatelessWidget {
       headerLabel: showHeader ? t.videoControls.audioLabel : null,
       itemCount: tracks.length,
       initialIndex: selectedIndex,
+      focusSelected: focusSelected,
+      quickTrayTitle: phoneTray ? t.videoControls.audioLabel : null,
+      quickTrayDetailsLabel: t.titlePage.more,
       itemBuilder: (context, index, scope) {
         final track = tracks[index];
         final label = TrackLabelBuilder.audioLabel(
@@ -344,12 +376,14 @@ class _AudioColumn extends StatelessWidget {
         return TrackSelectionHelper.buildTrackTile(
           context: context,
           key: scope.keyFor(index),
+          focusNode: scope.focusNodeFor(index),
+          quickTile: scope.quickTiles,
           label: label,
           isSelected: track.id == selectedId,
           onTap: () {
             player.selectAudioTrack(track);
             onTrackChanged?.call(track);
-            OverlaySheetController.of(context).close();
+            if (closeOnSelection) OverlaySheetController.of(context).close();
           },
         );
       },
@@ -358,6 +392,8 @@ class _AudioColumn extends StatelessWidget {
 }
 
 class _SubtitleColumn extends StatelessWidget {
+  final bool phoneTray;
+  final bool scrollFooter;
   final List<SubtitleTrack> tracks;
   final TrackSelection selection;
   final Player player;
@@ -365,6 +401,8 @@ class _SubtitleColumn extends StatelessWidget {
   final bool showHeader;
   final TrackControlsState trackControlsState;
   final List<MediaSubtitleTrack> sourceSidecars;
+  final bool closeOnSelection;
+  final bool tvDrawer;
 
   const _SubtitleColumn({
     required this.tracks,
@@ -374,6 +412,10 @@ class _SubtitleColumn extends StatelessWidget {
     required this.showHeader,
     required this.trackControlsState,
     this.sourceSidecars = const [],
+    required this.closeOnSelection,
+    required this.tvDrawer,
+    required this.phoneTray,
+    required this.scrollFooter,
   });
 
   @override
@@ -409,15 +451,22 @@ class _SubtitleColumn extends StatelessWidget {
     final selectedIndex = isOffSelected ? null : tracks.indexWhere((t) => t.id == selectedSub.id) + 1;
 
     return SheetSelectionColumn(
+      closeOnSelection: closeOnSelection,
       headerLabel: showHeader ? t.videoControls.subtitlesLabel : null,
       itemCount: itemCount,
       initialIndex: selectedIndex,
-      footer: _buildSubtitleSearchFooter(context, trackControlsState, player),
+      focusSelected: tvDrawer,
+      quickTrayTitle: phoneTray ? t.videoControls.subtitlesLabel : null,
+      quickTrayDetailsLabel: t.videoControls.subtitleOptions,
+      scrollFooter: scrollFooter,
+      footer: _buildSubtitleSearchFooter(context, trackControlsState, player, tvDrawer: tvDrawer),
       itemBuilder: (context, index, scope) {
         if (index == 0) {
           return TrackSelectionHelper.buildOffTile(
             context: context,
             key: scope.keyFor(index),
+            focusNode: scope.focusNodeFor(index),
+            quickTile: scope.quickTiles,
             isSelected: isOffSelected,
             onTap: () {
               // Turning off primary also clears secondary
@@ -427,7 +476,7 @@ class _SubtitleColumn extends StatelessWidget {
               }
               player.selectSubtitleTrack(SubtitleTrack.off);
               trackControlsState.onSubtitleTrackChanged?.call(SubtitleTrack.off);
-              OverlaySheetController.of(context).close();
+              if (closeOnSelection) OverlaySheetController.of(context).close();
             },
             onLongPress: supportsSecondary && hasSecondary
                 ? () {
@@ -451,6 +500,7 @@ class _SubtitleColumn extends StatelessWidget {
           return TrackSelectionHelper.buildTrackTile(
             context: context,
             label: sourceTrack.labelForIndex(trackIndex),
+            quickTile: scope.quickTiles,
             isSelected: false,
             onTap: () => scope.runExclusive(
               () => trackControlsState.onSwitchSubtitle!(PlaybackSourceSubtitleChoice.source(sourceTrack.id)),
@@ -481,6 +531,8 @@ class _SubtitleColumn extends StatelessWidget {
         return TrackSelectionHelper.buildTrackTile(
           context: context,
           label: label,
+          focusNode: scope.focusNodeFor(index),
+          quickTile: scope.quickTiles,
           isSelected: isPrimary,
           badge: badge,
           onTap: () {
@@ -491,7 +543,7 @@ class _SubtitleColumn extends StatelessWidget {
             }
             player.selectSubtitleTrack(track);
             trackControlsState.onSubtitleTrackChanged?.call(track);
-            OverlaySheetController.of(context).close();
+            if (closeOnSelection) OverlaySheetController.of(context).close();
           },
           onLongPress: supportsSecondary
               ? () {
@@ -523,10 +575,16 @@ class _SubtitleColumn extends StatelessWidget {
   }
 }
 
-List<Widget> _buildSubtitleSearchFooter(BuildContext context, TrackControlsState state, Player player) {
-  void openSearch() {
+List<Widget> _buildSubtitleSearchFooter(
+  BuildContext context,
+  TrackControlsState state,
+  Player player, {
+  required bool tvDrawer,
+}) {
+  void openSubtitles({bool uploadOnly = false}) {
     OverlaySheetController.of(context).push(
       builder: (_) => SubtitleSearchSheet(
+        uploadOnly: uploadOnly,
         ratingKey: state.ratingKey,
         serverId: state.serverId!,
         mediaSourceId: state.mediaSourceId,
@@ -538,40 +596,62 @@ List<Widget> _buildSubtitleSearchFooter(BuildContext context, TrackControlsState
   }
 
   void openStyling() {
+    final positionLimit = tvDrawer ? tvPlaybackSubtitlePositionLimit(context) : null;
     OverlaySheetController.of(context).push(
       builder: (_) => SubtitleStylingScreen(
         embedded: true,
-        onChanged: () => applyPlaybackSubtitleStyle(player, SettingsService.instance),
+        onChanged: () => applyPlaybackSubtitleStyle(player, SettingsService.instance, positionLimit: positionLimit),
       ),
     );
   }
 
-  Widget action(IconData icon, String label, VoidCallback callback) => FocusableButton(
-    borderRadius: 10,
-    onPressed: callback,
-    child: TextButton.icon(
-      onPressed: callback,
-      icon: AppIcon(icon, size: 18),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        minimumSize: const Size(0, 44),
-        visualDensity: VisualDensity.compact,
-      ),
+  Widget action(IconData icon, String label, VoidCallback callback) => tvDrawer
+      ? FocusableListTile(leading: AppIcon(icon), title: Text(label), onTap: callback)
+      : FocusableButton(
+          borderRadius: 10,
+          onPressed: callback,
+          child: TextButton.icon(
+            onPressed: callback,
+            icon: AppIcon(icon, size: 18),
+            label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              minimumSize: const Size(0, 44),
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+        );
+  final actions = [
+    if (state.canUploadSubtitles)
+      action(Icons.upload_file_rounded, t.subtitleUpload.chooseFile, () => openSubtitles(uploadOnly: true)),
+    if (state.canSearchSubtitles)
+      action(Symbols.search_rounded, t.videoControls.searchSubtitles, () => openSubtitles()),
+    action(
+      Symbols.sync_rounded,
+      t.videoSettings.subtitleSync,
+      () => showPlayerSyncBar(context, player, state, isSubtitle: true, inDrawer: tvDrawer),
     ),
-  );
+    action(Symbols.tune_rounded, t.screens.subtitleStyling, openStyling),
+  ];
+  if (tvDrawer) {
+    return [
+      const Divider(),
+      FocusableListTile(
+        title: Text(t.videoControls.subtitleOptions),
+        trailing: const Icon(Symbols.chevron_right_rounded),
+        onTap: () => OverlaySheetController.of(context).push<void>(
+          builder: (_) => TvPlayerDrawer(
+            title: t.videoControls.subtitleOptions,
+            child: ListView(children: actions),
+          ),
+        ),
+      ),
+    ];
+  }
   return [
     Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        children: [
-          if (state.canSearchSubtitles) action(Symbols.search_rounded, t.videoControls.searchSubtitles, openSearch),
-          action(Symbols.sync_rounded, t.videoSettings.subtitleSync, () => showPlayerSyncBar(context, player, state, isSubtitle: true)),
-          action(Symbols.tune_rounded, t.screens.subtitleStyling, openStyling),
-        ],
-      ),
+      child: Wrap(alignment: WrapAlignment.center, spacing: 8, children: actions),
     ),
   ];
 }

@@ -7,6 +7,7 @@ import '../../../i18n/strings.g.dart';
 import '../../../media/media_source_info.dart';
 import '../../app_icon.dart';
 import '../../../utils/platform_detector.dart';
+import 'tv_playback_layout.dart';
 
 class SkipMarkerButton extends StatelessWidget {
   final MediaMarker marker;
@@ -38,6 +39,8 @@ class SkipMarkerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCredits = marker.isCredits;
     final tv = PlatformDetector.isTV();
+    final scale = tv ? tvPlaybackScale(context) : 1.0;
+    final radius = BorderRadius.circular(tv ? 40 : 16);
     final accent = Theme.of(context).colorScheme.primary;
     final creditsAtEnd =
         isCredits && playerDuration > Duration.zero && (playerDuration - marker.endTime).inMilliseconds <= 1000;
@@ -64,7 +67,7 @@ class SkipMarkerButton extends StatelessWidget {
     return FocusableWrapper(
       focusNode: focusNode,
       onSelect: _activate,
-      borderRadius: 16,
+      borderRadius: tv ? 40 : 16,
       useBackgroundFocus: true,
       autoScroll: false,
       onKeyEvent: (node, event) {
@@ -78,15 +81,15 @@ class SkipMarkerButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: _activate,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: radius,
           child: Stack(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 16 * scale, vertical: 12 * scale),
                 decoration: BoxDecoration(
-                  color: tv ? const Color(0xf2131720) : Colors.white,
+                  color: tv ? const Color(0xc0101118) : Colors.white,
                   border: tv ? Border.all(color: accent.withValues(alpha: .5)) : null,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: radius,
                   boxShadow: [
                     BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
                   ],
@@ -96,10 +99,14 @@ class SkipMarkerButton extends StatelessWidget {
                   children: [
                     Text(
                       buttonText,
-                      style: TextStyle(color: tv ? Colors.white : Colors.black, fontSize: 16, fontWeight: .w600),
+                      style: TextStyle(
+                        color: tv ? Colors.white : Colors.black,
+                        fontSize: 16 * scale,
+                        fontWeight: .w600,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    AppIcon(buttonIcon, fill: 1, color: tv ? accent : Colors.black, size: 20),
+                    AppIcon(buttonIcon, fill: 1, color: tv ? accent : Colors.black, size: 20 * scale),
                   ],
                 ),
               ),

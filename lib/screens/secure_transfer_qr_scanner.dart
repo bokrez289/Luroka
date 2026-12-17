@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
 import '../services/cloud_backup_recovery.dart';
+import '../services/companion_remote/remote_qr_address.dart';
 import '../services/secure_server_pairing_client.dart';
+import '../i18n/strings.g.dart';
 
-enum SecureTransferQrKind { pairing, recovery }
+enum SecureTransferQrKind { pairing, recovery, remote }
 
 /// Validate locally before a scanned capability reaches a pairing/restore flow.
 /// Unrelated or oversized QR payloads must never be logged or sent to a server.
@@ -18,6 +20,8 @@ bool isSecureTransferQr(String? value, SecureTransferQrKind kind) {
         ServerPairingInvite.parse(Uri.parse(value));
       case SecureTransferQrKind.recovery:
         CloudBackupRecoveryCode.parse(value);
+      case SecureTransferQrKind.remote:
+        return remoteQrAddress(value) != null;
     }
     return true;
   } on FormatException {
@@ -101,7 +105,11 @@ class _ScannerScreenState extends State<_ScannerScreen> with WidgetsBindingObser
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.kind == SecureTransferQrKind.recovery ? 'Scan backup recovery code' : 'Scan TV invitation'),
+      title: Text(switch (widget.kind) {
+        SecureTransferQrKind.remote => t.mdblistShelves.scanTvCode,
+        SecureTransferQrKind.recovery => 'Scan backup recovery code',
+        SecureTransferQrKind.pairing => 'Scan TV invitation',
+      }),
     ),
     body: LayoutBuilder(
       builder: (context, bounds) => Column(
@@ -149,15 +157,22 @@ class _ScannerScreenState extends State<_ScannerScreen> with WidgetsBindingObser
                                 : Icons.connected_tv,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            widget.kind == SecureTransferQrKind.recovery ? 'BACKUP RECOVERY' : 'TV CONNECTION',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
+                          Text(switch (widget.kind) {
+                            SecureTransferQrKind.remote => t.companionRemote.title,
+                            SecureTransferQrKind.recovery => 'BACKUP RECOVERY',
+                            SecureTransferQrKind.pairing => 'TV CONNECTION',
+                          }, style: const TextStyle(fontWeight: FontWeight.w700)),
                         ],
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        _cameraUnavailable
+                        widget.kind == SecureTransferQrKind.remote
+                            ? _cameraUnavailable
+                                  ? t.mdblistShelves.cameraUnavailable
+                                  : _unrecognizedCode
+                                  ? t.mdblistShelves.invalidTvCode
+                                  : t.mdblistShelves.scanTvCode
+                            : _cameraUnavailable
                             ? 'Camera unavailable. Allow camera access in device settings or enter the code manually.'
                             : _unrecognizedCode
                             ? widget.kind == SecureTransferQrKind.recovery
@@ -170,7 +185,9 @@ class _ScannerScreenState extends State<_ScannerScreen> with WidgetsBindingObser
                       TextButton.icon(
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.keyboard_outlined),
-                        label: const Text('Enter code manually instead'),
+                        label: Text(
+                          widget.kind == SecureTransferQrKind.remote ? t.common.cancel : 'Enter code manually instead',
+                        ),
                       ),
                     ],
                   ),

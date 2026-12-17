@@ -106,6 +106,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'utils/android_exit_diagnostics.dart';
 import 'utils/storage_failure.dart';
 import 'services/base_shared_preferences_service.dart';
+import 'services/catalog/public_catalog_cache.dart';
 import 'services/prefs_recovery.dart';
 import 'services/sensitive_prefs.dart';
 import 'services/startup_diagnostics.dart';
@@ -243,11 +244,19 @@ Future<StartupThemeResolution> _resolveStartupTheme() async {
 /// catch-all reported a bare `error.runtimeType`, so a startup failure could
 /// not even be attributed to one of four concurrent steps.
 Future<T> _gatePhase<T>(StartupPhase phase, Future<T> Function() step) async {
+  final timer = Stopwatch()..start();
   try {
     return await step();
   } catch (error, stackTrace) {
     Error.throwWithStackTrace(StartupPhaseException(phase, error), stackTrace);
+  } finally {
+    _logSlowStartupStep(phase.id, timer);
   }
+}
+
+void _logSlowStartupStep(String phase, Stopwatch timer) {
+  final elapsed = timer.elapsedMilliseconds;
+  if (elapsed >= 100) appLogger.i('Startup step $phase took ${elapsed}ms');
 }
 
 /// How long a degradable startup step may block the launch before it is
@@ -267,6 +276,7 @@ Future<void> _optionalGatePhase(
   Future<void> Function() step, {
   Duration timeout = _optionalPhaseTimeout,
 }) async {
+  final timer = Stopwatch()..start();
   // Keep a handler on the original future. `timeout` abandons the work rather
   // than cancelling it, so a late failure would otherwise land as an unhandled
   // async error long after the gate moved on.
@@ -277,6 +287,8 @@ Future<void> _optionalGatePhase(
     await work.timeout(timeout);
   } on TimeoutException {
     appLogger.w('Optional startup phase "${phase.id}" did not finish in ${timeout.inSeconds}s; continuing without it');
+  } finally {
+    _logSlowStartupStep(phase.id, timer);
   }
 }
 
@@ -991,6 +1003,13 @@ Future<_StartupDependencies> _initializeStartup(SettingsService settings) async 
         VideoDecodeCapabilities.getInstance(),
       ).wait;
     });
+
+    if (Platform.isAndroid && TvDetectionService.isTVDeviceSync()) {
+      await _optionalGatePhase(StartupPhase.preferences, () async {
+        final prefs = await BaseSharedPreferencesService.sharedCache();
+        await BaseSharedPreferencesService.removeSharedKeys(prefs, PublicCatalogCache.disposableKeys(prefs));
+      });
+    }
 
     if (userAuthorities != null) {
       await _optionalGatePhase(StartupPhase.certificateTrust, () => userAuthorities);
@@ -2205,6 +2224,7 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
     // the splash only speaks when the offline path below needs it.
     final storage = await StorageService.getInstance();
     final registry = ServerRegistry(storage);
+    final startup = Stopwatch()..start();
 
     // Idempotent: brings legacy SharedPreferences state (plexToken,
     // currentUserUUID, homeUsersCache) into the new ConnectionRegistry +
@@ -2254,13 +2274,16 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
         appLogger.w('Boot-time migration failed', error: e, stackTrace: st);
       }
     }
+    _logSlowStartupStep('account setup', startup);
 
     // OS connectivity only bounds how long the splash waits for the bind
     // below. It never skips connecting: `none` means "no internet-capable
     // adapter", and a loopback or LAN-without-WAN server is still reachable
     //.
     unawaited(Sentry.addBreadcrumb(Breadcrumb(message: 'Checking network connectivity', category: 'setup')));
+    startup.reset();
     final hasNetwork = !(await ConnectivityProbe.check()).contains(ConnectivityResult.none);
+    _logSlowStartupStep('connectivity', startup);
 
     unawaited(
       Sentry.addBreadcrumb(Breadcrumb(message: 'Network check done: hasNetwork=$hasNetwork', category: 'setup')),
@@ -2274,7 +2297,9 @@ class _SetupScreenState extends State<SetupScreen> with MountedSetStateMixin {
     final connectionRegistry = context.read<ConnectionRegistry>();
     final List<Connection> allConnections;
     try {
+      startup.reset();
       allConnections = await connectionRegistry.list();
+      _logSlowStartupStep('saved connections', startup);
       AndroidExitDiagnostics.markStartupPhase(AndroidStartupPhase.credentialsLoaded);
     } catch (e, st) {
       // Defence-in-depth: a DB-open failure here used to propagate

@@ -27,27 +27,67 @@ Future<JellyfinConnection?> showTvServerPairing(
 }) => showScopedDialog<JellyfinConnection>(
   context: context,
   barrierDismissible: false,
-  builder: (_) => _TvServerPairingDialog(
-    dialect: dialect,
+  builder: (_) => _TvServerPairingDialog<JellyfinConnection>(
     relay: relay,
-    validationClient: validationClient,
     onInvitation: onInvitation,
+    finish: (context, attempt, current) => _validateServer(context, attempt, current, validationClient),
   ),
 );
 
-class _TvServerPairingDialog extends StatefulWidget {
-  const _TvServerPairingDialog({required this.dialect, this.relay, this.validationClient, this.onInvitation});
-  final MediaBrowserDialect dialect;
-  final ServerPairingClient? relay;
-  final http.Client? validationClient;
-  final void Function(ServerPairingInvite)? onInvitation;
-  @override
-  State<_TvServerPairingDialog> createState() => _TvServerPairingDialogState();
+Future<PairedIntegrationInput?> showTvIntegrationPairing(BuildContext context, IntegrationPairingKind integration) =>
+    showScopedDialog<PairedIntegrationInput>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _TvServerPairingDialog<PairedIntegrationInput>(
+        integration: integration,
+        finish: (_, attempt, _) => attempt.takeIntegration(),
+      ),
+    );
+
+Future<JellyfinConnection?> _validateServer(
+  BuildContext context,
+  TvPairingAttempt attempt,
+  bool Function() current,
+  http.Client? validationClient,
+) async {
+  final paired = await attempt.takeConnection();
+  if (!context.mounted || !current()) return null;
+  final insecure = Uri.parse(paired.baseUrl).scheme == 'http';
+  if (insecure) {
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(t.auth.pairingHttpTvTitle),
+        content: Text(t.auth.pairingHttpTvWarning),
+        actions: [
+          TextButton(autofocus: true, onPressed: () => Navigator.pop(dialog, false), child: Text(t.common.cancel)),
+          TextButton(onPressed: () => Navigator.pop(dialog, true), child: Text(t.auth.pairingUseHttp)),
+        ],
+      ),
+    );
+    if (approved != true) throw const FormatException('HTTP not approved');
+  }
+  if (!current()) return null;
+  final client = validationClient ?? http.Client();
+  try {
+    return await validatePairedServer(paired, client: client, allowInsecureHttp: insecure);
+  } finally {
+    if (validationClient == null) client.close();
+  }
 }
 
-class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
+class _TvServerPairingDialog<T> extends StatefulWidget {
+  const _TvServerPairingDialog({required this.finish, this.integration, this.relay, this.onInvitation});
+  final IntegrationPairingKind? integration;
+  final Future<T?> Function(BuildContext, TvPairingAttempt, bool Function()) finish;
+  final ServerPairingClient? relay;
+  final void Function(ServerPairingInvite)? onInvitation;
+  @override
+  State<_TvServerPairingDialog<T>> createState() => _TvServerPairingDialogState<T>();
+}
+
+class _TvServerPairingDialogState<T> extends State<_TvServerPairingDialog<T>> {
   late final _relay = widget.relay ?? ServerPairingClient();
-  late final _http = widget.validationClient ?? http.Client();
   TvPairingAttempt? _attempt;
   Timer? _timer;
   bool _polling = false;
@@ -81,6 +121,7 @@ class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
     // pairing without an owner only while this remains a genuinely empty,
     // initialized installation with no retained parental policy.
     final firstRun =
+        widget.integration == null &&
         owner == null &&
         active != null &&
         active.isInitialized &&
@@ -131,7 +172,7 @@ class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
   Future<void> _start() async {
     if (!_requireAuthorization()) return;
     try {
-      final attempt = await _relay.createTvAttempt();
+      final attempt = await _relay.createTvAttempt(integration: widget.integration);
       if (!_authorized) {
         await attempt.cancel();
         return;
@@ -169,37 +210,13 @@ class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
     try {
       final code = attempt.checkCode;
       if (code == null || !attempt.confirm(code)) throw StateError('Pairing expired');
-      final paired = await attempt.takeConnection();
-      if (!mounted || !_requireAuthorization()) return;
-      // The phone chooses between the supported backends. Validation below
-      // checks the actual server against that choice before persisting it.
-      var allowHttp = false;
-      if (Uri.parse(paired.baseUrl).scheme == 'http') {
-        allowHttp =
-            await showDialog<bool>(
-              context: context,
-              builder: (dialog) => AlertDialog(
-                title: Text(t.auth.pairingHttpTvTitle),
-                content: Text(t.auth.pairingHttpTvWarning),
-                actions: [
-                  TextButton(
-                    autofocus: true,
-                    onPressed: () => Navigator.pop(dialog, false),
-                    child: Text(t.common.cancel),
-                  ),
-                  TextButton(onPressed: () => Navigator.pop(dialog, true), child: Text(t.auth.pairingUseHttp)),
-                ],
-              ),
-            ) ==
-            true;
-        if (!allowHttp) throw const FormatException('HTTP not approved');
-      }
-      if (!_requireAuthorization()) return;
-      final connection = await validatePairedServer(paired, client: _http, allowInsecureHttp: allowHttp);
-      if (!mounted || !_requireAuthorization()) return;
-      Navigator.of(context).pop(connection);
+      final result = await widget.finish(context, attempt, _requireAuthorization);
+      if (!mounted || !_requireAuthorization() || result == null) return;
+      Navigator.of(context).pop(result);
     } catch (_) {
-      if (mounted) setState(() => _error = t.auth.pairingVerifyFailed);
+      if (mounted && _authorized) {
+        setState(() => _error = widget.integration == null ? t.auth.pairingVerifyFailed : t.auth.pairingExpired);
+      }
     } finally {
       if (mounted) setState(() => _completing = false);
     }
@@ -210,7 +227,6 @@ class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
     _activeProfiles?.removeListener(_profileChanged);
     KidsProfileService.instance.removeListener(_policyChanged);
     _timer?.cancel();
-    if (widget.validationClient == null) _http.close();
     final attempt = _attempt;
     if (attempt == null) {
       if (widget.relay == null) _relay.close();
@@ -228,8 +244,11 @@ class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
   Widget build(BuildContext context) {
     final attempt = _attempt;
     final code = attempt?.checkCode;
+    final integration = widget.integration;
     return AlertDialog(
-      title: Text(t.auth.pairingTvTitle),
+      title: Text(
+        integration == null ? t.auth.pairingTvTitle : t.auth.pairingIntegrationTitle(name: integration.displayName),
+      ),
       content: SizedBox(
         width: 650,
         child: _error != null
@@ -255,8 +274,11 @@ class _TvServerPairingDialogState extends State<_TvServerPairingDialog> {
                           Text(t.auth.pairingWaitForPhone)
                         else ...[
                           Text(t.auth.pairingComparePhone),
-                          Text(code, key: const ValueKey('tv-pairing-check-code'),
-                              style: Theme.of(context).textTheme.headlineMedium),
+                          Text(
+                            code,
+                            key: const ValueKey('tv-pairing-check-code'),
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
                           Text(t.auth.pairingConfirmOnPhone),
                         ],
                       ],

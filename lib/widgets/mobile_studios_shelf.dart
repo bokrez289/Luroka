@@ -3,6 +3,7 @@ import '../media/media_item.dart';
 import '../media/media_server_client.dart';
 import '../screens/studios_screen.dart';
 import '../i18n/strings.g.dart';
+import 'luroka_mark.dart';
 import 'studio_card.dart';
 
 /// Compact logo strip, shared by both mobile Home presentations.
@@ -35,12 +36,7 @@ class MobileStudiosShelfState extends State<MobileStudiosShelf> {
     children: [
       Row(
         children: [
-          Expanded(
-            child: Text(
-              t.studios.title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
+          Expanded(child: MobileShelfHeading(t.studios.title)),
           IconButton(
             tooltip: t.studios.title,
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudiosScreen())),

@@ -152,6 +152,8 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       selectedSubtitleChoice: widget.selectedSubtitleChoice,
     );
     final canSwitchSourceSubtitles = versionQuality.canSwitch && versionQuality.sourceSubtitleTracks.isNotEmpty;
+    final client = context.tryGetMediaClientForServer(serverIdOrNull(widget.metadata.serverId));
+    final supportsServerUpload = client is SubtitleUploadTransport && (client as SubtitleUploadTransport).supportsSubtitleUpload;
     return TrackControlsState(
       availableVersions: versionQuality.availableVersions,
       selectedMediaIndex: widget.selectedMediaIndex,
@@ -170,7 +172,6 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
           : const <PlaybackSubtitleSidecar>[],
       sourcePartId: canSwitchSourceSubtitles ? widget.sourcePartId : null,
       mediaSourceId: widget.mediaSourceId,
-      sourceDurationMs: widget.metadata.durationMs,
       boxFitMode: widget.boxFitMode,
       videoZoomScale: widget.videoZoomScale,
       audioSyncOffset: _audioSyncOffset,
@@ -214,40 +215,10 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       mediaTitle: widget.metadata.title,
       onSubtitleDownloaded: _onSubtitleDownloaded,
       onSubtitleDownloadedWithBaseline: _onSubtitleDownloaded,
-      subtitleSearchSupported: _supportsOnlineSubtitleSearch(),
-    );
-  }
-
-  bool _supportsOnlineSubtitleSearch() {
-    try {
-      final serverId = widget.metadata.serverId;
-      if (serverId == null) return false;
-      final manager = context.read<MultiServerProvider>().serverManager;
-      final c = manager.getClient(ServerId(serverId));
-      return (c?.capabilities.externalSubtitleSearch ?? false) ||
-          (c is SubtitleUploadTransport && (c as SubtitleUploadTransport).supportsSubtitleUpload);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Widget _buildTrackChapterControlsWidget({bool hideChaptersAndQueue = false}) {
-    final playbackState = context.watch<PlaybackStateProvider>();
-    final trackControlsState = _buildTrackControlsState(
-      playbackState: playbackState,
-      onToggleAlwaysOnTop: _toggleAlwaysOnTop,
-    );
-
-    return TrackChapterControls(
-      player: widget.player,
-      chapters: _chapters,
-      chaptersLoaded: _chaptersLoaded,
-      trackControlsState: trackControlsState,
-      onSeekRequested: widget.onSeekRequested,
-      onSeekCompleted: widget.onSeekCompleted,
-      hideChaptersAndQueue: hideChaptersAndQueue,
-      showLabels: PlatformDetector.isMobile(context),
-      hidePictureInPicture: PlatformDetector.isMobile(context),
+      subtitleSearchSupported: (client?.capabilities.externalSubtitleSearch ?? false) || supportsServerUpload,
+      canUploadSubtitles: !widget.isOfflinePlayback && !widget.isLive && widget.metadata.id.isNotEmpty &&
+          (widget.metadata.isMovie || widget.metadata.isEpisode) &&
+          (supportsServerUpload || client?.backend == MediaBackend.emby),
     );
   }
 }

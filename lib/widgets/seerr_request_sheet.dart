@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../focus/dpad_navigator.dart';
 import '../focus/focusable_button.dart';
 import '../i18n/strings.g.dart';
+import '../providers/seerr_requests_provider.dart';
 import '../media/media_kind.dart';
 import '../models/seerr/seerr_details.dart';
 import '../models/seerr/seerr_media.dart';
@@ -18,20 +20,26 @@ import '../models/seerr/seerr_service.dart';
 import '../providers/seerr_account_provider.dart';
 import '../services/catalog/seerr_catalog_source.dart';
 import '../services/seerr/seerr_constants.dart';
+import '../services/seerr/seerr_client.dart';
 import '../services/seerr/seerr_exceptions.dart';
 import '../utils/app_logger.dart';
+import '../utils/dialogs.dart';
 import '../utils/error_dialog.dart';
+import '../utils/platform_detector.dart';
 import 'app_icon.dart';
 import 'app_menu.dart';
+import 'dialog_action_button.dart';
 import 'loading_indicator_box.dart';
 import 'focusable_list_tile.dart';
 import 'overlay_sheet.dart';
+import 'tv_surface.dart';
 import 'stat_chip.dart';
 
 /// Why the sheet closed itself; a caller surfaces it on its own scaffold
 /// since the sheet is unmounting.
 enum SeerrRequestSheetClose {
   submitted,
+
   /// The signed-in user lost permission to request this kind while open.
   permissionRevoked,
 }
@@ -45,9 +53,11 @@ Future<void> showSeerrRequestSheet(
   required MediaKind kind,
   required int tmdbId,
   required String title,
+  bool alreadyRequested = false,
 }) async {
   final close = await OverlaySheetController.showAdaptive<SeerrRequestSheetClose>(
     context,
+    tvLayout: kind == MediaKind.movie || alreadyRequested ? TvSurfaceLayout.compact : TvSurfaceLayout.workspace,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => SeerrRequestSheet(source: source, kind: kind, tmdbId: tmdbId, title: title),
@@ -56,6 +66,8 @@ Future<void> showSeerrRequestSheet(
     await showErrorDialog(context, t.seerr.permissionRevoked);
   } else if (close == SeerrRequestSheetClose.submitted && context.mounted) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t.seerr.requestSubmitted)));
+    final requests = context.read<SeerrRequestsProvider?>();
+    if (requests != null) unawaited(requests.refresh());
   }
 }
 
@@ -82,6 +94,8 @@ class SeerrRequestSheet extends StatefulWidget {
 }
 
 class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
+  static const _largeRequestThreshold = 30;
+
   bool _loading = true;
   bool _loadFailed = false;
 
@@ -91,8 +105,19 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
   /// TV only: requestable seasons (specials and empty seasons dropped).
   List<SeerrSeason> _seasons = const [];
   final Set<int> _selectedSeasons = {};
+  final Map<int, List<int>> _selectedEpisodes = {};
   List<FocusNode> _seasonFocusNodes = const [];
+  List<FocusNode> _episodeFocusNodes = const [];
+  final _seasonListFocus = FocusScopeNode(
+    debugLabel: 'seerr_season_list',
+    directionalTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+    traversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+  );
   late final FocusNode _requestButtonFocusNode;
+  final _nextEpisodeFocus = FocusNode(debugLabel: 'seerr_next_episode');
+  final _nextFiveFocus = FocusNode(debugLabel: 'seerr_next_five_episodes');
+  bool _selectingPreset = false;
+  String? _presetError;
 
   bool _is4k = false;
 
@@ -141,6 +166,8 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
   final FocusNode _advancedFocusNode = FocusNode(debugLabel: 'seerr_advanced');
 
   bool get _isMovie => widget.kind == MediaKind.movie;
+  bool get _tvShow => !_isMovie && PlatformDetector.isTV();
+  bool get _wideTvShow => _tvShow && MediaQuery.sizeOf(context).width >= 520;
 
   int get _permissions => widget.source.client.session.permissions;
 
@@ -158,6 +185,7 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
   }
 
   bool get _partialSeasons => _settings?.partialRequestsEnabled ?? true;
+  bool get _canChooseEpisodes => !_isMovie && _settings?.supportsEpisodeRequests == true;
 
   List<SeerrServiceInstance> get _serversForVariant => [..._allServers.where((s) => s.is4k == _is4k)];
 
@@ -212,7 +240,7 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
           if (_canSubmit) {
             _focusRequestButton();
           } else {
-            _seasonFocusNodes.firstOrNull?.requestFocus();
+            _focusFirstSeasonChoice();
           }
         });
       }
@@ -236,17 +264,20 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
 
   @override
   void dispose() {
-    for (final node in _seasonFocusNodes) {
+    for (final node in [..._seasonFocusNodes, ..._episodeFocusNodes]) {
       node.dispose();
     }
     _requestButtonFocusNode.dispose();
+    _seasonListFocus.dispose();
+    _nextEpisodeFocus.dispose();
+    _nextFiveFocus.dispose();
     _variantFocusNode.dispose();
     _advancedFocusNode.dispose();
     super.dispose();
   }
 
   void _replaceSeasonFocusNodes(List<SeerrSeason> seasons) {
-    for (final node in _seasonFocusNodes) {
+    for (final node in [..._seasonFocusNodes, ..._episodeFocusNodes]) {
       node.dispose();
     }
     _seasonFocusNodes = [
@@ -255,6 +286,9 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
           debugLabel: 'seerr_season_${season.seasonNumber}',
           onKeyEvent: (node, event) => _handleSeasonKey(season.seasonNumber, event),
         ),
+    ];
+    _episodeFocusNodes = [
+      for (final season in seasons) FocusNode(debugLabel: 'seerr_season_${season.seasonNumber}_episodes'),
     ];
   }
 
@@ -286,8 +320,11 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
         mediaInfo = tv.mediaInfo;
         seasons = [
           for (final season in tv.seasons ?? const <SeerrSeason>[])
-            if (season.seasonNumber > 0 && (season.episodeCount ?? 0) > 0) season,
-        ];
+            if ((season.seasonNumber > 0 ||
+                    (season.seasonNumber == 0 && settings.supportsEpisodeRequests && settings.enableSpecialEpisodes)) &&
+                (season.episodeCount ?? 0) > 0)
+              season,
+        ]..sort((a, b) => a.seasonNumber.compareTo(b.seasonNumber));
         isAnime = tv.keywords?.any((k) => k.id == SeerrConstants.animeKeywordId) ?? false;
       }
       if (!mounted || !_connected) return;
@@ -306,6 +343,18 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
         _loading = false;
       });
       _selectDefaultServer();
+      if (PlatformDetector.isTV()) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_connected) return;
+          if (_canSubmit) {
+            _focusRequestButton();
+          } else if (_hasEpisodePresets) {
+            _nextFiveFocus.requestFocus();
+          } else if (!_isMovie && _partialSeasons) {
+            _focusFirstSeasonChoice();
+          }
+        });
+      }
       if (_advancedAllowed &&
           (authorityGeneration != _authorityGeneration || serverListGeneration != _serverListGeneration)) {
         unawaited(_loadServers());
@@ -405,6 +454,8 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
     setState(() {
       _is4k = value;
       _selectedSeasons.removeWhere(_seasonBlocked);
+      _selectedEpisodes.clear();
+      _presetError = null;
     });
     _selectDefaultServer();
   }
@@ -481,16 +532,119 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
 
   bool _seasonBlocked(int seasonNumber) => _seasonBlockedLabel(seasonNumber) != null;
 
+  Iterable<SeerrRequestSeason> _activeSeasonRequests(int number) => _activeRequests
+      .expand((request) => request.seasons ?? const <SeerrRequestSeason>[])
+      .where(
+        (season) =>
+            season.seasonNumber == number &&
+            (season.status == null ||
+                season.status == SeerrRequestStatus.pending ||
+                season.status == SeerrRequestStatus.approved),
+      );
+
+  bool _episodesAllowed(int number) {
+    if (!_canChooseEpisodes) return false;
+    final titleStatus = _variantStatus(_mediaInfo?.statusCode, _mediaInfo?.status4kCode);
+    final season = _mediaInfo?.seasons?.firstWhereOrNull((row) => row.seasonNumber == number);
+    final seasonStatus = _variantStatus(season?.statusCode, season?.status4kCode);
+    return titleStatus != SeerrMediaStatus.blocklisted &&
+        titleStatus != SeerrMediaStatus.available &&
+        seasonStatus != SeerrMediaStatus.available &&
+        seasonStatus != SeerrMediaStatus.blocklisted &&
+        !_activeSeasonRequests(number).any((row) => row.episodeNumbers == null);
+  }
+
   List<int> get _requestableSeasons => [
     for (final season in _seasons)
       if (!_seasonBlocked(season.seasonNumber)) season.seasonNumber,
   ];
 
-  bool get _nothingToRequest => _isMovie ? _movieBlockedLabel != null : _requestableSeasons.isEmpty;
+  bool get _hasEpisodePresets =>
+      _seasons.any((season) => season.seasonNumber > 0 && _episodesAllowed(season.seasonNumber));
+
+  ({int count, bool estimated}) get _episodeSelection {
+    final wholeSeasons = _partialSeasons ? _selectedSeasons : _requestableSeasons;
+    final total = _wholeSeasonEpisodeCount(wholeSeasons);
+    return (count: total + _selectedEpisodes.values.map((episodes) => episodes.length).sum, estimated: total > 0);
+  }
+
+  int _wholeSeasonEpisodeCount(Iterable<int> seasons) =>
+      _seasons.where((season) => seasons.contains(season.seasonNumber)).map((season) => season.episodeCount ?? 0).sum;
+
+  Set<int> _requestedEpisodeNumbers(int season) => {
+    for (final row in _activeSeasonRequests(season)) ...?row.episodeNumbers,
+  };
+
+  Future<void> _selectNextEpisodes(int limit) async {
+    if (!_connected ||
+        _selectingPreset ||
+        _submitting ||
+        !_hasEpisodePresets ||
+        !widget.source.canRequest(widget.kind)) {
+      return;
+    }
+    final authority = _authorityGeneration;
+    final is4k = _is4k;
+    bool current() => mounted && _connected && _authorityGeneration == authority && _is4k == is4k;
+    setState(() {
+      _selectingPreset = true;
+      _presetError = null;
+      _errorText = null;
+    });
+    final selections = <int, List<int>>{};
+    var remaining = limit;
+    try {
+      for (final season in _seasons) {
+        final number = season.seasonNumber;
+        if (number == 0 || !_episodesAllowed(number)) continue;
+        final requested = _requestedEpisodeNumbers(number);
+        final episodes = await widget.source.client.getTvSeasonEpisodes(widget.tmdbId, number);
+        if (!current()) return;
+        final next = [
+          for (final episode in episodes)
+            if (_episodeBlockedLabel(episode, is4k: is4k, requested: requested) == null) episode.number,
+        ].take(remaining).toList();
+        if (next.isEmpty) continue;
+        selections[number] = next;
+        remaining -= next.length;
+        if (remaining == 0) break;
+      }
+      if (selections.isEmpty) {
+        setState(() => _presetError = t.seerr.nothingToRequest);
+        return;
+      }
+      setState(() {
+        _selectedSeasons.clear();
+        _selectedEpisodes
+          ..clear()
+          ..addAll(selections);
+      });
+    } catch (_) {
+      if (current()) setState(() => _presetError = t.seerr.episodeListFailed);
+    } finally {
+      if (mounted) {
+        setState(() => _selectingPreset = false);
+        if (current() && PlatformDetector.isTV()) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!current() || ModalRoute.isCurrentOf(context) == false) return;
+            if (_presetError == null && _canSubmit) {
+              _focusRequestButton();
+            } else {
+              (limit == 1 ? _nextEpisodeFocus : _nextFiveFocus).requestFocus();
+            }
+          });
+        }
+      }
+    }
+  }
+
+  bool get _nothingToRequest => _isMovie
+      ? _movieBlockedLabel != null
+      : _requestableSeasons.isEmpty && !_seasons.any((season) => _episodesAllowed(season.seasonNumber));
 
   bool get _canSubmit {
-    if (!_connected || _submitting || _loading || _loadFailed || _nothingToRequest) return false;
-    if (!_isMovie && _partialSeasons && _selectedSeasons.isEmpty) return false;
+    if (!_connected || _submitting || _selectingPreset || _loading || _loadFailed || _nothingToRequest) return false;
+    if (!_isMovie && _partialSeasons && _selectedSeasons.isEmpty && _selectedEpisodes.isEmpty) return false;
     return true;
   }
 
@@ -514,7 +668,10 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
     final payload = SeerrRequestPayload(
       mediaType: _isMovie ? 'movie' : 'tv',
       mediaId: widget.tmdbId,
-      seasons: _isMovie ? null : (_partialSeasons ? (_selectedSeasons.toList()..sort()) : null),
+      seasons: !_isMovie && _partialSeasons && _selectedEpisodes.isEmpty ? (_selectedSeasons.toList()..sort()) : null,
+      seasonRequests: _selectedEpisodes.isEmpty
+          ? null
+          : {for (final season in _selectedSeasons) season: null, ..._selectedEpisodes},
       is4k: _is4k,
       serverId: advanced ? _server?.id : null,
       profileId: advanced ? _profileId : null,
@@ -575,8 +732,23 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
     );
   }
 
+  void _focusFirstSeasonChoice() {
+    for (var index = 0; index < _seasons.length; index++) {
+      final number = _seasons[index].seasonNumber;
+      if (!_seasonBlocked(number)) {
+        _seasonFocusNodes[index].requestFocus();
+        return;
+      }
+      if (_episodesAllowed(number)) {
+        _episodeFocusNodes[index].requestFocus();
+        return;
+      }
+    }
+    if (_canChooseEpisodes && _can4k) _variantFocusNode.requestFocus();
+  }
+
   KeyEventResult _handleSeasonKey(int seasonNumber, KeyEvent event) {
-    if (!event.isActionable || !event.logicalKey.isDownKey) {
+    if (_tvShow || _canChooseEpisodes || !event.isActionable || !event.logicalKey.isDownKey) {
       return KeyEventResult.ignored;
     }
     if (_requestableSeasons.lastOrNull != seasonNumber || _can4k || _hasVisibleAdvancedControls || !_canSubmit) {
@@ -591,69 +763,144 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(t.seerr.request, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 2),
-          Text(
-            widget.title,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 12),
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 32),
-              child: Center(child: LoadingIndicatorBox()),
-            )
-          else if (_loadFailed)
-            _buildLoadError(theme)
-          else ...[
-            if (_nothingToRequest)
-              _buildNothingToRequest(theme)
-            else ...[
-              if (!_isMovie && _partialSeasons) ..._buildSeasonSection(theme),
-              if (_can4k)
-                FocusableSwitchListTile(
-                  focusNode: _variantFocusNode,
-                  value: _is4k,
-                  onChanged: _submitting ? null : _toggle4k,
-                  title: Text(t.seerr.request4k),
-                  secondary: const AppIcon(Symbols.four_k_rounded, fill: 1),
-                  contentPadding: EdgeInsets.zero,
-                ),
-              if (_advancedAllowed && _serversForVariant.isNotEmpty)
-                Focus(
-                  focusNode: _advancedFocusNode,
-                  canRequestFocus: false,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _buildAdvancedSection(theme)),
-                ),
-              if (_errorText case final String error) ...[
-                const SizedBox(height: 8),
-                Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-              ],
-              const SizedBox(height: 16),
-              FocusableButton(
-                focusNode: _requestButtonFocusNode,
-                useBackgroundFocus: true,
-                onPressed: _canSubmit ? _submit : null,
-                child: FilledButton.icon(
-                  onPressed: _canSubmit ? _submit : null,
-                  icon: _submitting ? const LoadingIndicatorBox() : const AppIcon(Symbols.download_rounded, fill: 1),
-                  label: Text(t.seerr.request),
-                ),
+    final showRequest = !_loading && !_loadFailed && !_nothingToRequest;
+    final horizontalPadding = _tvShow ? 22.0 : 16.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(horizontalPadding, _tvShow ? 16 : 8, horizontalPadding, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.seerr.request,
+                style: _tvShow
+                    ? theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)
+                    : theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.title,
+                style: _tvShow
+                    ? theme.textTheme.headlineSmall
+                    : theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
-          ],
+          ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(horizontalPadding, 4, horizontalPadding, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(child: LoadingIndicatorBox()),
+                  )
+                else if (_loadFailed)
+                  _buildLoadError(theme)
+                else if (showRequest) ...[
+                  if (!_isMovie && _partialSeasons) ..._buildSeasonSection(theme),
+                  if (_can4k) _build4kToggle(),
+                  if (_advancedAllowed && _serversForVariant.isNotEmpty)
+                    Focus(
+                      focusNode: _advancedFocusNode,
+                      canRequestFocus: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: _buildAdvancedSection(theme),
+                      ),
+                    ),
+                ] else ...[
+                  _buildNothingToRequest(theme),
+                  if (_canChooseEpisodes && _can4k) _build4kToggle(),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (showRequest) ...[
+          const Divider(height: 1),
+          Padding(
+            padding: EdgeInsets.fromLTRB(horizontalPadding, 12, horizontalPadding, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_errorText case final String error)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 72),
+                    child: SingleChildScrollView(
+                      primary: false,
+                      child: Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+                    ),
+                  ),
+                if (_wideTvShow)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(flex: 2, child: _buildEpisodeSelectionSummary(theme)),
+                      const SizedBox(width: 20),
+                      Flexible(
+                        child: Align(
+                          alignment: AlignmentDirectional.bottomEnd,
+                          child: _buildRequestButton(minimumWidth: 152),
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  if (!_isMovie) _buildEpisodeSelectionSummary(theme),
+                  _buildRequestButton(),
+                ],
+              ],
+            ),
+          ),
         ],
+      ],
+    );
+  }
+
+  Widget _buildRequestButton({double minimumWidth = 0}) {
+    final isLtr = Directionality.of(context) == TextDirection.ltr;
+    void returnToSeason() {
+      final season = _seasonListFocus.focusedChild;
+      if (season != null && season.canRequestFocus) {
+        season.requestFocus();
+      } else {
+        _requestButtonFocusNode.focusInDirection(isLtr ? TraversalDirection.left : TraversalDirection.right);
+      }
+    }
+
+    return FocusableButton(
+      focusNode: _requestButtonFocusNode,
+      useBackgroundFocus: true,
+      onNavigateLeft: _tvShow && _partialSeasons && isLtr ? returnToSeason : null,
+      onNavigateRight: _tvShow && _partialSeasons && !isLtr ? returnToSeason : null,
+      onPressed: _canSubmit ? _submit : null,
+      child: FilledButton.icon(
+        onPressed: _canSubmit ? _submit : null,
+        style: minimumWidth == 0 ? null : FilledButton.styleFrom(minimumSize: Size(minimumWidth, 48)),
+        icon: _submitting ? const LoadingIndicatorBox() : const AppIcon(Symbols.download_rounded, fill: 1),
+        label: Text(t.seerr.request),
       ),
     );
   }
+
+  Widget _build4kToggle() => FocusableSwitchListTile(
+    focusNode: _variantFocusNode,
+    value: _is4k,
+    onChanged: _submitting || _selectingPreset ? null : _toggle4k,
+    title: Text(t.seerr.request4k),
+    secondary: const AppIcon(Symbols.four_k_rounded, fill: 1),
+    contentPadding: EdgeInsets.zero,
+  );
 
   Widget _buildLoadError(ThemeData theme) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -687,50 +934,241 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
   List<Widget> _buildSeasonSection(ThemeData theme) {
     final requestable = _requestableSeasons;
     final allSelected = requestable.isNotEmpty && requestable.every(_selectedSeasons.contains);
-    return [
-      Text(t.seerr.seasons, style: theme.textTheme.titleSmall),
-      CheckboxListTile(
-        value: allSelected,
-        onChanged: _submitting
-            ? null
-            : (checked) => setState(() {
-                if (checked ?? false) {
-                  _selectedSeasons.addAll(requestable);
-                } else {
-                  _selectedSeasons.clear();
-                }
-              }),
-        title: Text(t.seerr.allSeasons),
-        contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
-      ),
+    final colors = theme.colorScheme;
+    final allSeasons = FocusableCheckboxListTile(
+      value: allSelected,
+      onChanged: _submitting || _selectingPreset
+          ? null
+          : (checked) => setState(() {
+              if (checked ?? false) {
+                _selectedSeasons.addAll(requestable);
+                _selectedEpisodes.removeWhere((season, _) => _selectedSeasons.contains(season));
+              } else {
+                _selectedSeasons.clear();
+              }
+            }),
+      title: Text(t.seerr.allSeasons),
+      subtitle: _tvShow ? Text('≈ ${t.explore.episodeCount(n: _wholeSeasonEpisodeCount(requestable))}') : null,
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+    );
+    final tiles = [
+      if (!_tvShow && requestable.isNotEmpty) allSeasons,
       for (var index = 0; index < _seasons.length; index++) _buildSeasonTile(theme, _seasons[index], index),
+      if (_tvShow && requestable.isNotEmpty) ...[const Divider(height: 12), allSeasons],
+    ];
+    return [
+      if (_hasEpisodePresets) ...[
+        Wrap(
+          spacing: _tvShow ? 12 : 8,
+          runSpacing: 4,
+          children: [
+            DialogActionButton(
+              focusNode: _nextFiveFocus,
+              label: t.seerr.nextFiveEpisodes,
+              isPrimary: true,
+              style: _tvShow
+                  ? FilledButton.styleFrom(minimumSize: const Size(0, 46))
+                  : FilledButton.styleFrom(
+                      backgroundColor: colors.primary.withValues(alpha: 0.18),
+                      foregroundColor: colors.primary,
+                    ),
+              icon: _tvShow ? const AppIcon(Symbols.playlist_add_check_rounded) : null,
+              onNavigateDown: _tvShow ? _focusFirstSeasonChoice : null,
+              onPressed: _submitting || _selectingPreset ? null : () => unawaited(_selectNextEpisodes(5)),
+            ),
+            DialogActionButton(
+              focusNode: _nextEpisodeFocus,
+              label: t.seerr.nextEpisode,
+              onNavigateDown: _tvShow ? _focusFirstSeasonChoice : null,
+              style: _tvShow
+                  ? TextButton.styleFrom(
+                      minimumSize: const Size(0, 46),
+                      foregroundColor: colors.onSurface,
+                      backgroundColor: colors.surfaceContainerHighest,
+                    )
+                  : null,
+              onPressed: _submitting || _selectingPreset ? null : () => unawaited(_selectNextEpisodes(1)),
+            ),
+          ],
+        ),
+        if (_selectingPreset) const LinearProgressIndicator(),
+        if (_presetError case final error?)
+          Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+        const SizedBox(height: 8),
+      ],
+      Text(t.seerr.seasons, style: theme.textTheme.titleSmall),
+      if (_tvShow)
+        FocusScope(
+          node: _seasonListFocus,
+          onKeyEvent: (_, event) {
+            final towardRequest = Directionality.of(context) == TextDirection.ltr
+                ? LogicalKeyboardKey.arrowRight
+                : LogicalKeyboardKey.arrowLeft;
+            if (!event.isActionable || event.logicalKey != towardRequest || !_canSubmit) {
+              return KeyEventResult.ignored;
+            }
+            _focusRequestButton();
+            return KeyEventResult.handled;
+          },
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tiles),
+        )
+      else
+        ...tiles,
       const SizedBox(height: 8),
     ];
+  }
+
+  Widget _buildEpisodeSelectionSummary(ThemeData theme) {
+    final (:count, :estimated) = _episodeSelection;
+    if (count == 0 && !_tvShow) return const SizedBox.shrink();
+    final episodes = t.explore.episodeCount(n: count);
+    final label = estimated
+        ? t.seerr.episodeSelectionEstimate(episodes: episodes)
+        : t.seerr.episodeSelectionCount(episodes: episodes);
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: theme.textTheme.titleSmall),
+            if (count > _largeRequestThreshold)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  t.seerr.largeEpisodeRequest(limit: _largeRequestThreshold),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildSeasonTile(ThemeData theme, SeerrSeason season, int index) {
     final number = season.seasonNumber;
     final blockedLabel = _seasonBlockedLabel(number);
     final episodeCount = season.episodeCount;
-    return FocusableCheckboxListTile(
-      focusNode: _seasonFocusNodes[index],
-      value: blockedLabel != null || _selectedSeasons.contains(number),
-      onChanged: blockedLabel != null || _submitting
+    final episodePicker = _episodesAllowed(number);
+    final narrowMobile = !PlatformDetector.isTV() && MediaQuery.sizeOf(context).width < 600;
+    final inlinePicker = _wideTvShow;
+    final seasonFocus = _seasonFocusNodes[index];
+    final episodeFocus = _episodeFocusNodes[index];
+    final checkbox = FocusableCheckboxListTile(
+      focusNode: seasonFocus,
+      value: (blockedLabel != null && !episodePicker) || _selectedSeasons.contains(number),
+      onChanged: blockedLabel != null || _submitting || _selectingPreset
           ? null
           : (checked) => setState(() {
               if (checked ?? false) {
                 _selectedSeasons.add(number);
+                _selectedEpisodes.remove(number);
               } else {
                 _selectedSeasons.remove(number);
               }
             }),
       title: Text(season.name ?? t.common.seasonNumber(number: number)),
-      subtitle: episodeCount == null ? null : Text(t.explore.episodeCount(n: episodeCount)),
-      secondary: blockedLabel == null ? null : StatChip(label: blockedLabel),
+      subtitle: (episodeCount == null && (blockedLabel == null || !narrowMobile))
+          ? null
+          : Text(
+              [
+                if (episodeCount != null) t.explore.episodeCount(n: episodeCount),
+                if (narrowMobile && blockedLabel != null) blockedLabel,
+              ].join(' · '),
+            ),
+      secondary: blockedLabel == null || narrowMobile ? null : StatChip(label: blockedLabel),
       contentPadding: EdgeInsets.zero,
       controlAffinity: ListTileControlAffinity.leading,
     );
+    if (!episodePicker) return checkbox;
+    final selected = _selectedEpisodes[number];
+    final summary = selected == null ? null : '${selected.take(4).join(', ')}${selected.length > 4 ? ', …' : ''}';
+    final picker = DialogActionButton(
+      focusNode: episodeFocus,
+      icon: const AppIcon(Symbols.playlist_add_check_rounded),
+      label: summary == null ? t.seerr.chooseEpisodes : t.seerr.episodesSelected(episodes: summary),
+      style: inlinePicker
+          ? TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.onSurface,
+              backgroundColor: selected == null
+                  ? theme.colorScheme.surfaceContainerHighest
+                  : theme.colorScheme.primary.withValues(alpha: 0.16),
+            )
+          : null,
+      onPressed: _submitting || _selectingPreset ? null : () => unawaited(_chooseEpisodes(season)),
+    );
+    if (inlinePicker) {
+      final isLtr = Directionality.of(context) == TextDirection.ltr;
+      final towardPicker = isLtr ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
+      final towardSeason = isLtr ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
+      return Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, event) {
+          if (!event.isActionable) return KeyEventResult.ignored;
+          if (event.logicalKey == towardPicker && seasonFocus.hasFocus && episodeFocus.canRequestFocus) {
+            episodeFocus.requestFocus();
+            return KeyEventResult.handled;
+          }
+          if (event.logicalKey == towardSeason && episodeFocus.hasFocus && checkbox.onChanged != null) {
+            seasonFocus.requestFocus();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: Row(
+          children: [
+            Expanded(flex: 3, child: checkbox),
+            const SizedBox(width: 12),
+            Flexible(
+              flex: 2,
+              child: Align(alignment: AlignmentDirectional.centerEnd, child: picker),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        checkbox,
+        Padding(padding: const EdgeInsetsDirectional.only(start: 36, bottom: 4), child: picker),
+      ],
+    );
+  }
+
+  Future<void> _chooseEpisodes(SeerrSeason season) async {
+    final number = season.seasonNumber;
+    final is4k = _is4k;
+    final requested = _requestedEpisodeNumbers(number);
+    final selected = await showScopedDialog<List<int>>(
+      context: context,
+      builder: (context) => _SeerrEpisodePicker(
+        title: season.name ?? t.common.seasonNumber(number: number),
+        load: () => widget.source.client.getTvSeasonEpisodes(widget.tmdbId, number),
+        is4k: is4k,
+        requested: requested,
+        initial: _selectedEpisodes[number] ?? const [],
+      ),
+    );
+    if (!mounted ||
+        !_connected ||
+        !widget.source.canRequest(widget.kind) ||
+        _is4k != is4k ||
+        !_episodesAllowed(number) ||
+        selected == null) {
+      return;
+    }
+    setState(() {
+      if (selected.isEmpty) {
+        _selectedEpisodes.remove(number);
+      } else {
+        _selectedSeasons.remove(number);
+        _selectedEpisodes[number] = selected;
+      }
+    });
   }
 
   /// Option label, marking the instance default the way the web requester
@@ -884,6 +1322,181 @@ class _SeerrRequestSheetState extends State<SeerrRequestSheet> {
       ],
     ];
   }
+}
+
+String? _episodeBlockedLabel(SeerrSeasonEpisode episode, {required bool is4k, required Set<int> requested}) {
+  if (is4k ? episode.available4k : episode.available) return t.seerr.statusAvailable;
+  if (requested.contains(episode.number)) return t.seerr.statusRequested;
+  return null;
+}
+
+class _SeerrEpisodePicker extends StatefulWidget {
+  const _SeerrEpisodePicker({
+    required this.title,
+    required this.load,
+    required this.is4k,
+    required this.requested,
+    required this.initial,
+  });
+
+  final String title;
+  final Future<List<SeerrSeasonEpisode>> Function() load;
+  final bool is4k;
+  final Set<int> requested;
+  final List<int> initial;
+
+  @override
+  State<_SeerrEpisodePicker> createState() => _SeerrEpisodePickerState();
+}
+
+class _SeerrEpisodePickerState extends State<_SeerrEpisodePicker> {
+  late Future<List<SeerrSeasonEpisode>> _episodes = widget.load();
+  late final _selected = widget.initial.toSet();
+  final _episodeScope = FocusScopeNode(debugLabel: 'seerr_episode_list');
+  final _saveFocus = FocusNode(debugLabel: 'seerr_episode_save');
+
+  @override
+  void dispose() {
+    _episodeScope.dispose();
+    _saveFocus.dispose();
+    super.dispose();
+  }
+
+  String? _blocked(SeerrSeasonEpisode episode) =>
+      _episodeBlockedLabel(episode, is4k: widget.is4k, requested: widget.requested);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<SeerrSeasonEpisode>>(
+    future: _episodes,
+    builder: (context, snapshot) {
+      final episodes = snapshot.data ?? const <SeerrSeasonEpisode>[];
+      final selectable = episodes
+          .where((episode) => _blocked(episode) == null)
+          .map((episode) => episode.number)
+          .toSet();
+      final isTv = PlatformDetector.isTV();
+      final size = MediaQuery.sizeOf(context);
+      final narrowMobile = !isTv && size.width < 600;
+      final isLtr = Directionality.of(context) == TextDirection.ltr;
+      final canSave = snapshot.connectionState == ConnectionState.done && !snapshot.hasError;
+      final sideActions = isTv && canSave && size.width >= 700 && size.height >= 400 && episodes.isNotEmpty;
+      final towardSave = isLtr ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
+      final returnToList = selectable.isEmpty ? null : () => _episodeScope.focusedChild?.requestFocus();
+      final cancel = DialogActionButton(label: t.common.cancel, onPressed: () => Navigator.pop(context));
+      final save = DialogActionButton(
+        focusNode: _saveFocus,
+        label: t.common.save,
+        isPrimary: true,
+        onNavigateLeft: sideActions && isLtr ? returnToList : null,
+        onNavigateRight: sideActions && !isLtr ? returnToList : null,
+        onNavigateUp: isTv && !sideActions ? returnToList : null,
+        onPressed: canSave ? () => Navigator.pop(context, _selected.intersection(selectable).toList()..sort()) : null,
+      );
+      final list = FocusScope(
+        node: _episodeScope,
+        onKeyEvent: (_, event) {
+          if (!isTv || !canSave || !event.isActionable || event.logicalKey != towardSave) {
+            return KeyEventResult.ignored;
+          }
+          _saveFocus.requestFocus();
+          return KeyEventResult.handled;
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final episode in episodes)
+              FocusableCheckboxListTile(
+                autofocus: episode.number == selectable.firstOrNull && isTv,
+                title: Text(
+                  episode.title?.trim().isNotEmpty == true
+                      ? t.common.episodeNumberTitle(number: episode.number, title: episode.title!)
+                      : t.showSchedule.episode(number: episode.number),
+                ),
+                subtitle: switch (_blocked(episode)) {
+                  final String label => Text(label),
+                  null => null,
+                },
+                value: _selected.contains(episode.number) && selectable.contains(episode.number),
+                onChanged: !selectable.contains(episode.number)
+                    ? null
+                    : (checked) => setState(() {
+                        if (checked == true) {
+                          _selected.add(episode.number);
+                        } else {
+                          _selected.remove(episode.number);
+                        }
+                      }),
+              ),
+          ],
+        ),
+      );
+      return AlertDialog(
+        insetPadding: narrowMobile ? const EdgeInsets.symmetric(horizontal: 12, vertical: 24) : null,
+        contentPadding: narrowMobile ? const EdgeInsets.fromLTRB(16, 12, 16, 0) : null,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.seerr.chooseEpisodes),
+            Text(widget.title, style: Theme.of(context).textTheme.titleSmall),
+          ],
+        ),
+        scrollable: !sideActions,
+        content: SizedBox(
+          width: sideActions ? 560 : 420,
+          child: snapshot.connectionState != ConnectionState.done
+              ? const Center(heightFactor: 1.5, child: LoadingIndicatorBox())
+              : snapshot.hasError
+              ? Text(t.seerr.episodeListFailed)
+              : episodes.isEmpty
+              ? Text(t.seerr.nothingToRequest)
+              : sideActions
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: size.height * 0.55),
+                        child: SingleChildScrollView(primary: false, child: list),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    SizedBox(
+                      width: 144,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          save,
+                          cancel,
+                          const SizedBox(height: 8),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              t.seerr.episodeSelectionCount(
+                                episodes: t.explore.episodeCount(n: _selected.intersection(selectable).length),
+                              ),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : list,
+        ),
+        actions: sideActions
+            ? null
+            : [
+                cancel,
+                if (snapshot.hasError)
+                  DialogActionButton(label: t.common.retry, onPressed: () => setState(() => _episodes = widget.load())),
+                save,
+              ],
+      );
+    },
+  );
 }
 
 /// A "current value" row that opens an [showAppMenu] of options, anchored to

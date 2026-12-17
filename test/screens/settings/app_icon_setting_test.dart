@@ -357,7 +357,7 @@ void main() {
         return (image.image as AssetImage).assetName;
       }
 
-      testWidgets('on TV: the dark TV artwork', (tester) async {
+      testWidgets('on Apple TV: the TV artwork', (tester) async {
         TvDetectionService.debugSetAppleTVOverride(true);
         addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
         await pumpDefault(tester);
@@ -381,13 +381,16 @@ void main() {
         }
       });
 
-      testWidgets('on iOS: the same Luroka identity in dark mode', (tester) async {
+      testWidgets('on iOS: the Studio preview follows system brightness', (tester) async {
         debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
         try {
-          tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+          tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
           addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
           await pumpDefault(tester);
-          expect(defaultAsset(tester), AppIdentity.logoAsset);
+          expect(defaultAsset(tester), defaultAppIconIosPreview);
+          tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+          await tester.pump();
+          expect(defaultAsset(tester), defaultAppIconIosDarkPreview);
         } finally {
           debugDefaultTargetPlatformOverride = null;
         }

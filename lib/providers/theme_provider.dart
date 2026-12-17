@@ -183,6 +183,8 @@ class ThemeProvider extends ChangeNotifier with DisposableChangeNotifierMixin, W
     settings.ThemeMode.lurokaPatina => MonoPalette.lurokaPatina,
     settings.ThemeMode.lurokaAfterimage => MonoPalette.lurokaAfterimage,
     settings.ThemeMode.lurokaLetterpress => MonoPalette.lurokaLetterpress,
+    settings.ThemeMode.lurokaSilverScreen => MonoPalette.lurokaSilverScreen,
+    settings.ThemeMode.lurokaBlackCherry => MonoPalette.lurokaBlackCherry,
   };
 
   /// Light-slot theme for [palette]: the palette itself when it is light,

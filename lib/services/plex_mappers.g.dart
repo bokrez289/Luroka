@@ -14,6 +14,8 @@ PlexRoleDto _$PlexRoleDtoFromJson(Map<String, dynamic> json) => PlexRoleDto(
   role: json['role'] as String?,
   thumb: json['thumb'] as String?,
   count: flexibleInt(json['count']),
+  startTimeOffset: flexibleInt(json['startTimeOffset']),
+  endTimeOffset: flexibleInt(json['endTimeOffset']),
 );
 
 PlexRatingDto _$PlexRatingDtoFromJson(Map<String, dynamic> json) =>

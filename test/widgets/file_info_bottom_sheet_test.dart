@@ -5,12 +5,60 @@ import 'package:luroka/focus/focusable_wrapper.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/media_file_info.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/file_info_bottom_sheet.dart';
 
 import '../test_helpers/theme.dart';
 
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.en));
+
+  testWidgets('TV file reader switches sections by remote and keeps the full copyable path under File', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    const path = '/media/Example Movie.mkv';
+    const fileInfo = MediaFileInfo(
+      versions: [
+        MediaFileVersion(
+          videoCodec: 'h264',
+          audioCodec: 'aac',
+          parts: [
+            MediaFilePart(
+              filePath: path,
+              streams: [
+                MediaStreamDetails(kind: MediaStreamKind.video, ordinal: 1, codec: 'h264'),
+                MediaStreamDetails(kind: MediaStreamKind.audio, ordinal: 1, codec: 'aac'),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    final clipboardCalls = _interceptClipboard();
+    await _pumpSheet(tester, fileInfo: fileInfo, title: 'Example Movie', size: const Size(960, 540));
+    expect(find.text('Example Movie'), findsOneWidget);
+    expect(find.text('H264'), findsWidgets);
+    expect(find.text(path), findsNothing);
+    expect(find.text('Subtitles'), findsNothing);
+
+    final overview = find.widgetWithText(Tab, 'Overview');
+    expect(Focus.of(tester.element(overview)).hasPrimaryFocus, isTrue);
+    for (var index = 0; index < 3; index++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+    }
+    final fileTab = find.widgetWithText(Tab, 'File');
+    expect(Focus.of(tester.element(fileTab)).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text(path), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(clipboardCalls.single.arguments, {'text': path});
+    expect(find.text('File path copied'), findsOneWidget);
+  });
 
   testWidgets('single file renders the item title and every populated media section', (tester) async {
     const fileInfo = MediaFileInfo(

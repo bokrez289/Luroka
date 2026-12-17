@@ -18,6 +18,7 @@ import '../utils/log_redaction_manager.dart';
 import '../utils/app_logger.dart';
 import 'base_shared_preferences_service.dart';
 import 'catalog/favorite_availability_state.dart';
+import 'profile_appearance_service.dart';
 
 enum LibraryPreference { filters, sort, grouping, tab }
 
@@ -41,6 +42,7 @@ class StorageService extends BaseSharedPreferencesService {
   // Plex Home profiles sharing the same underlying user scope.
   final Map<String, Future<void>> _homeLayoutWrites = {};
   final ValueNotifier<(String, int)?> catalogFavoritesChanges = ValueNotifier(null);
+  final availabilityRefresh = ValueNotifier<int>(0);
   final Map<String, int> _homeScopeEpochs = {};
   int _homeClearEpoch = 0;
   bool _homeClearPending = false;
@@ -153,8 +155,12 @@ class StorageService extends BaseSharedPreferencesService {
   /// the active profile's (or `''` when none is active).
   String _prefixFor(String? profileId) => profileId == null ? _userPrefix : _userPrefixForProfileId(profileId);
 
-  List<CatalogItem> getCatalogFavorites(String profileId) {
-    final raw = prefs.get('${_userPrefixForProfileId(profileId)}catalog_favorites_v1');
+  List<CatalogItem> getCatalogFavorites(String profileId) => _catalogList(profileId, 'catalog_favorites_v1');
+
+  List<CatalogItem> availabilityWatches(String profileId) => _catalogList(profileId, 'availability_watches_v1');
+
+  List<CatalogItem> _catalogList(String profileId, String list) {
+    final raw = prefs.get('${_userPrefixForProfileId(profileId)}$list');
     if (raw == null) return [];
     if (raw is! String) throw const FormatException('Invalid catalog favorites');
     final decoded = jsonDecode(raw);
@@ -177,7 +183,13 @@ class StorageService extends BaseSharedPreferencesService {
       !contradicts(a.ids.toExternalIds(), b.ids.toExternalIds()) &&
       a.ids.toExternalIds().intersects(b.ids.toExternalIds());
 
-  Future<void> setCatalogFavorite(String profileId, CatalogItem item, bool favorite) {
+  Future<void> setCatalogFavorite(String profileId, CatalogItem item, bool favorite) =>
+      _updateCatalogList(profileId, 'catalog_favorites_v1', item, favorite);
+
+  Future<void> setAvailabilityWatch(String profileId, CatalogItem item, bool enabled) =>
+      _updateCatalogList(profileId, 'availability_watches_v1', item, enabled);
+
+  Future<void> _updateCatalogList(String profileId, String list, CatalogItem item, bool enabled) {
     if (!canFavoriteCatalogItem(item)) {
       return Future.error(ArgumentError('Catalog favorite requires a movie or show with a catalog ID'));
     }
@@ -188,10 +200,10 @@ class StorageService extends BaseSharedPreferencesService {
       if ((_homeScopeEpochs[scope] ?? 0) != epoch || _homeClearEpoch != clearEpoch) {
         throw StateError('Profile was cleared');
       }
-      final items = getCatalogFavorites(profileId);
+      final items = _catalogList(profileId, list);
       items.removeWhere((entry) => sameCatalogFavorite(entry, item));
-      if (favorite) items.add(item);
-      final key = '${_userPrefixForProfileId(profileId)}catalog_favorites_v1';
+      if (enabled) items.add(item);
+      final key = '${_userPrefixForProfileId(profileId)}$list';
       final previous = prefs.getString(key);
       try {
         await prefs.setString(key, jsonEncode([for (final entry in items) entry.toJson()]));
@@ -245,6 +257,27 @@ class StorageService extends BaseSharedPreferencesService {
   HomeLayout getHomeLayout(String profileId) {
     final data = _readJsonMap('${_userPrefixForProfileId(profileId)}$_keyHomeLayout');
     return data == null ? HomeLayout() : HomeLayout.fromJson(data);
+  }
+
+  Set<String> getSeerrRequestMarks(String profileId, String account) =>
+      (_getStringList('${_userPrefixForProfileId(profileId)}seerr_requests_v1_$account') ?? const <String>[]).toSet();
+
+  Future<void> addSeerrRequestMarks(
+    String profileId,
+    String account,
+    Set<String> marks, {
+    Set<String> remove = const {},
+    required bool Function() isCurrent,
+  }) {
+    final scope = userScopeForProfileId(profileId);
+    final epoch = _homeScopeEpochs[scope] ?? 0;
+    final clearEpoch = _homeClearEpoch;
+    return _serializeHomeLayout(profileId, () async {
+      if (!isCurrent() || (_homeScopeEpochs[scope] ?? 0) != epoch || _homeClearEpoch != clearEpoch) return;
+      final key = '${_userPrefixForProfileId(profileId)}seerr_requests_v1_$account';
+      final updated = {...getSeerrRequestMarks(profileId, account), ...marks}..removeAll(remove);
+      await _setStringList(key, updated.toList());
+    });
   }
 
   Future<T> _serializeHomeLayout<T>(String profileId, Future<T> Function() operation) {
@@ -780,7 +813,7 @@ class StorageService extends BaseSharedPreferencesService {
 
   /// Clear the legacy servers list.
   Future<void> clearServersList() async {
-    await prefs.remove(_keyServersList);
+    if (prefs.containsKey(_keyServersList)) await prefs.remove(_keyServersList);
   }
 
   Future<void> clearMultiServerData() async {
@@ -854,6 +887,19 @@ class StorageService extends BaseSharedPreferencesService {
     final scope = userScopeForProfileId(profileId);
     _homeScopeEpochs.update(scope, (value) => value + 1, ifAbsent: () => 1);
     return _serializeHomeLayout(profileId, () => _clearKeysWithPrefix(_userPrefixForProfileId(profileId)));
+  }
+
+  Future<void> deleteLocalProfilePreferences(String profileId, {String? settingsKey}) {
+    final scope = userScopeForProfileId(profileId);
+    _homeScopeEpochs.update(scope, (value) => value + 1, ifAbsent: () => 1);
+    return _serializeHomeLayout(profileId, () {
+      final prefix = _userPrefixForProfileId(profileId);
+      return ProfileAppearanceService.instance.deleteProfileAppearance(profileId, {
+        '$_prefixProfileLastUsed$profileId',
+        ?settingsKey,
+        ...prefs.keys.where((key) => key.startsWith(prefix)),
+      });
+    });
   }
 
   /// Remove user-scoped prefs for every scope (full logout).

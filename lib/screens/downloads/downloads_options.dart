@@ -25,6 +25,7 @@ import '../../widgets/bottom_sheet_page_scaffold.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../widgets/options_chips_bar.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
 import '../libraries/filters_bottom_sheet.dart';
 import '../libraries/library_browse_grouping.dart';
 import '../libraries/sort_bottom_sheet.dart';
@@ -240,7 +241,9 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
   void showOptionsSheet() {
     if (!mounted) return;
     SelectKeyUpSuppressor.suppressSelectUntilKeyUp();
-    OverlaySheetController.of(context).show(builder: (sheetContext) => _buildOptionsSheet(sheetContext));
+    OverlaySheetController.of(
+      context,
+    ).show(tvLayout: TvSurfaceLayout.side, builder: (sheetContext) => _buildOptionsSheet(sheetContext));
   }
 
   Widget _buildOptionsSheet(BuildContext sheetContext) {
@@ -253,13 +256,14 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          if (groupingOptions.length > 1) FocusableListTile(
-            leading: const AppIcon(Symbols.category_rounded, fill: 1),
-            title: Text(t.libraries.groupings.title),
-            subtitle: Text(_groupingLabel(_grouping)),
-            trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
-            onTap: () => _showGroupingOptionsPage(controller),
-          ),
+          if (groupingOptions.length > 1)
+            FocusableListTile(
+              leading: const AppIcon(Symbols.category_rounded, fill: 1),
+              title: Text(t.libraries.groupings.title),
+              subtitle: Text(_groupingLabel(_grouping)),
+              trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
+              onTap: () => _showGroupingOptionsPage(controller),
+            ),
           FocusableListTile(
             leading: const AppIcon(Symbols.filter_alt_rounded, fill: 1),
             title: Text(_filters.isEmpty ? t.libraries.filters : t.libraries.filtersWithCount(count: _filters.length)),
@@ -297,7 +301,10 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
     SelectKeyUpSuppressor.suppressSelectUntilKeyUp();
     final controller = OverlaySheetController.of(context);
     controller
-        .show<String>(builder: (_) => _buildGroupingSheet(onSelected: (value) => controller.close(value)))
+        .show<String>(
+          tvLayout: TvSurfaceLayout.side,
+          builder: (_) => _buildGroupingSheet(onSelected: (value) => controller.close(value)),
+        )
         .then(_handleGroupingSelection);
   }
 
@@ -358,7 +365,7 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
       return;
     }
     final controller = OverlaySheetController.of(context);
-    _openSortSheet((builder) => controller.show(builder: builder));
+    _openSortSheet((builder) => controller.show(tvLayout: TvSurfaceLayout.side, builder: builder));
   }
 
   void _showSortOptionsPage(OverlaySheetController controller) {
@@ -447,7 +454,7 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
     }
     SelectKeyUpSuppressor.suppressSelectUntilKeyUp();
     final controller = OverlaySheetController.of(context);
-    _openFiltersSheet((builder) => controller.show(builder: builder));
+    _openFiltersSheet((builder) => controller.show(tvLayout: TvSurfaceLayout.side, builder: builder));
   }
 
   void _showFiltersOptionsPage(OverlaySheetController controller) {
@@ -525,13 +532,14 @@ mixin DownloadsTabOptionsMixin<T extends StatefulWidget> on State<T> implements 
   Widget buildOptionsChipsBar() {
     return OptionsChipsBar(
       chips: [
-        if (groupingOptions.length > 1) OptionsChipDescriptor(
-          anchorKey: _groupingChipKey,
-          focusNode: _groupingChipFocusNode,
-          icon: Symbols.category_rounded,
-          label: _groupingLabel(_grouping),
-          onPressed: _showGroupingOptions,
-        ),
+        if (groupingOptions.length > 1)
+          OptionsChipDescriptor(
+            anchorKey: _groupingChipKey,
+            focusNode: _groupingChipFocusNode,
+            icon: Symbols.category_rounded,
+            label: _groupingLabel(_grouping),
+            onPressed: _showGroupingOptions,
+          ),
         OptionsChipDescriptor(
           anchorKey: _filtersChipKey,
           focusNode: _filtersChipFocusNode,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -41,6 +42,7 @@ import '../services/kids_profile_service.dart';
 import '../services/storage_service.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/seerr_catalog_source.dart';
+import '../services/seerr/seerr_exceptions.dart';
 import '../services/data_aggregation_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/media_server_http_client.dart' show AbortController;
@@ -54,12 +56,14 @@ import '../utils/media_navigation_helper.dart';
 import '../utils/platform_detector.dart';
 import '../utils/rating_utils.dart';
 import '../utils/error_dialog.dart';
+import '../utils/dialogs.dart';
 import '../widgets/app_bar_back_button.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/backend_badge.dart';
 import '../widgets/cast_member_strip.dart';
 import '../widgets/collapsible_text.dart';
+import '../widgets/tv_poster_title.dart';
 import '../widgets/focusable_list_tile.dart';
 import '../widgets/hub_section.dart';
 import '../widgets/luroka_mobile_title_header.dart';
@@ -67,6 +71,7 @@ import '../widgets/media_rating_badge.dart';
 import '../widgets/optimized_media_image.dart';
 import '../widgets/overlay_sheet.dart';
 import '../widgets/seerr_request_sheet.dart';
+import '../widgets/seerr_request_status.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/stat_chip.dart';
 
@@ -90,7 +95,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   final _otherSourcesFocus = FocusNode(debugLabel: 'catalog_check_other_sources');
   final _otherCopyFocus = <String, FocusNode>{};
   final _actionBarKey = GlobalKey<FocusableActionBarState>();
+  final _mobileSecondaryActionsKey = GlobalKey<FocusableActionBarState>();
+  final _mobileFavoriteFocus = FocusNode(debugLabel: 'catalog_mobile_favorite');
   final _backButtonFocusNode = FocusNode(debugLabel: 'catalog_detail_back');
+  final _detailFocus = FocusNode(debugLabel: 'catalog_detail');
+  bool _initialTvFocusAssigned = false;
+  bool _detailLoaded = false;
   final _castSectionKey = GlobalKey();
   final _castStripKey = GlobalKey<CastMemberStripState>();
   final _relatedSectionKey = GlobalKey<HubSectionState>();
@@ -116,6 +126,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   bool _mutatingWatchlist = false;
   StorageService? _favoriteStorage;
   String? _favoriteProfile;
+  bool _watchingAvailability = false;
   bool _localFavorite = false;
   bool _mutatingFavorite = false;
 
@@ -166,7 +177,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       }
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _actionBarKey.currentState?.requestFocusOnFirst();
+      if (mounted && !_waitForTvRequestFocus) _actionBarKey.currentState?.requestFocusOnFirst();
     });
   }
 
@@ -178,6 +189,8 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       node.dispose();
     }
     _backButtonFocusNode.dispose();
+    _mobileFavoriteFocus.dispose();
+    _detailFocus.dispose();
     _spoilerTagFocusNode.dispose();
     _overviewFocusNode.dispose();
     _backgroundFocusNode.dispose();
@@ -203,6 +216,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
   Future<void> _resolveMatches(CatalogItem item) async {
     final generation = ++_resolutionGeneration;
+    // A second library pass temporarily removes Request. Restore only that
+    // lost focus, never pull a viewer back from another action or section.
+    if (PlatformDetector.isTV() && _actionBarKey.currentState?.getFocusNode(0)?.hasPrimaryFocus == true &&
+        _canRequest) {
+      _initialTvFocusAssigned = false;
+    }
     _resolvingMatches = true;
     LibraryLookupResult result;
     try {
@@ -407,10 +426,16 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// trackers' scores are asked for afterwards, with the detail's ids (a Plex
   /// Discover row carries only its rating key).
   Future<void> _loadDetail() async {
-    final source = _ownSource;
+    final opening = widget.item;
+    final sources = context.read<CatalogSourcesProvider>();
+    final source = opening.source == CatalogSourceId.mdblist
+        ? (opening.ids.tmdb != null ? sources.seerrSource : null) ??
+              (opening.ids.tmdb != null || opening.ids.imdb != null ? sources.tmdbSource : null) ??
+              _ownSource
+        : _ownSource;
     if (source != null) {
       try {
-        final detail = await source.fetchDetail(widget.item);
+        final detail = await source.fetchDetail(opening);
         if (!mounted) return;
         final relationEntries = [
           for (final relation in detail.relations)
@@ -447,13 +472,19 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     }
     if (!mounted) return;
     if (_item.source == CatalogSourceId.cinemeta) {
-      unawaited(_enrichCinemetaDetail());
+      if (_waitForTvRequestFocus && _item.ids.tmdb == null) {
+        await _enrichCinemetaDetail();
+        if (!mounted) return;
+      } else {
+        unawaited(_enrichCinemetaDetail());
+      }
     } else if (_item.kind == MediaKind.movie &&
         !{CatalogSourceId.anilist, CatalogSourceId.mal}.contains(_item.source)) {
       unawaited(_loadMissingPortraits());
     }
-    if (PlatformDetector.isTV() && _item.source == CatalogSourceId.seerr) {
-      unawaited(_loadSeerrTitleLogo(_item));
+    if (_waitForTvRequestFocus) setState(() => _detailLoaded = true);
+    if ({CatalogSourceId.seerr, CatalogSourceId.mdblist}.contains(_item.source)) {
+      unawaited(_loadCatalogTitleLogo(_item));
     }
     _communityRatingsSubscription = context.read<CatalogSourcesProvider>().communityRatingsForCatalogItem(_item).listen(
       (ratings) {
@@ -462,7 +493,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     );
   }
 
-  Future<void> _loadSeerrTitleLogo(CatalogItem item) async {
+  Future<void> _loadCatalogTitleLogo(CatalogItem item) async {
     final imdb = item.ids.imdb;
     if (item.logoUrl != null || imdb == null) return;
     final source = context.read<CatalogSourcesProvider>().connectedSources.firstWhereOrNull(
@@ -545,7 +576,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       final favorite = storage
           .getCatalogFavorites(profile)
           .any((item) => StorageService.sameCatalogFavorite(item, _item));
+      final watching = storage.availabilityWatches(profile).any((item) => StorageService.sameCatalogFavorite(item, _item));
       setState(() {
+        _watchingAvailability = watching;
         _favoriteStorage = storage;
         _favoriteProfile = profile;
         _localFavorite = favorite;
@@ -601,9 +634,17 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   bool get _hasDetailActions => _hasSpoilerReveal || _linkFocusNodes.isNotEmpty;
 
   bool get _hasOverview => _item.overview?.trim().isNotEmpty ?? false;
+  bool get _waitForTvRequestFocus =>
+      PlatformDetector.isTV() &&
+      (_hasTvSeerrHero || context.read<CatalogSourcesProvider>().seerrSource?.canRequest(widget.item.kind) == true);
   bool get _hasTvSeerrHero =>
       PlatformDetector.isTV() &&
-      const {CatalogSourceId.seerr, CatalogSourceId.tmdb, CatalogSourceId.cinemeta}.contains(_item.source);
+      const {
+        CatalogSourceId.seerr,
+        CatalogSourceId.tmdb,
+        CatalogSourceId.cinemeta,
+        CatalogSourceId.mdblist,
+      }.contains(_item.source);
 
   bool get _hasBackground => _item.background?.trim().isNotEmpty ?? false;
 
@@ -649,7 +690,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// first line, not start 30% down with its opening already scrolled past.
   void _requestOverviewFocus() {
     _overviewFocusNode.requestFocus();
-    _revealFocusNode(_overviewFocusNode, alignment: 0.1);
+    if (_hasTvSeerrHero) {
+      _scrollToTop();
+    } else {
+      _revealFocusNode(_overviewFocusNode, alignment: 0.1);
+    }
   }
 
   void _requestBackgroundFocus() {
@@ -691,9 +736,27 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   }
 
   void _requestActionBarFocus() {
-    _actionBarKey.currentState?.requestFocusOnFirst();
+    final primary = _actionBarKey.currentState;
+    final secondary = _mobileSecondaryActionsKey.currentState;
+    if (!PlatformDetector.isMobile(context) || primary?.getFocusNode(0)?.canRequestFocus == true) {
+      primary?.requestFocusOnFirst();
+    } else if (secondary != null) {
+      secondary.requestFocusOnFirst();
+    } else if (_canFavorite) {
+      _mobileFavoriteFocus.requestFocus();
+    }
+    _scrollToTop();
+  }
+
+  void _scrollToTop() {
     if (!_scrollController.hasClients) return;
-    unawaited(_scrollController.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut));
+    unawaited(
+      _scrollController.animateTo(
+        _scrollController.position.minScrollExtent,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      ),
+    );
   }
 
   void _requestRelationFocus(int index) {
@@ -750,7 +813,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   }
 
   void _focusSectionBelowOverview() {
-    if (_hasBackground) {
+    if (PlatformDetector.isMobile(context)) {
+      _focusSectionBelowDetailActions();
+    } else if (_hasBackground) {
       _requestBackgroundFocus();
     } else {
       _focusSectionBelowTextStops();
@@ -770,8 +835,10 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       _requestActionBarFocus();
     } else if (_hasOverview) {
       _requestOverviewFocus();
-    } else {
+    } else if (_hasActions) {
       _requestActionBarFocus();
+    } else if (_hasTvSeerrHero) {
+      _backButtonFocusNode.requestFocus();
     }
   }
 
@@ -784,7 +851,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   }
 
   void _focusSectionAboveLibraryMatches() {
-    if (_hasDetailActions) {
+    if (PlatformDetector.isMobile(context)) {
+      _focusSectionAboveBackground();
+    } else if (_hasDetailActions) {
       _requestLastDetailActionFocus();
     } else {
       _focusSectionAboveDetailActions();
@@ -959,19 +1028,22 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   /// the normal media detail screen — with the unchecked count beneath it
   /// when a server sat the lookup out. Rows are focusable tiles (dpad-safe,
   /// background focus effect).
-  Widget _buildLibrarySection(ThemeData theme) {
+  (Widget status, Widget? actions) _buildLibrarySection(ThemeData theme, {required bool isMobile}) {
     final sources = context.watch<HiddenLibrariesProvider?>();
     final mutedColor = theme.colorScheme.onSurface.withValues(alpha: 0.5);
     final mutedStyle = theme.textTheme.bodyMedium?.copyWith(color: mutedColor);
     final matches = _matches?.where((copy) => sources?.allowsItem(copy) ?? true).toList();
 
     if (matches == null || (matches.isEmpty && _resolvingMatches)) {
-      return Row(
-        children: [
-          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-          const SizedBox(width: 10),
-          Expanded(child: Text(t.explore.checkingLibrary, style: mutedStyle)),
-        ],
+      return (
+        Row(
+          children: [
+            const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(t.explore.checkingLibrary, style: mutedStyle)),
+          ],
+        ),
+        null,
       );
     }
 
@@ -986,101 +1058,124 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
     if (matches.isEmpty) {
       if (sources?.hasSourceSelection == true) {
-        return Column(
+        final status = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             note(t.sourceLibraries.notSelected, icon: Symbols.info_rounded),
             if (unchecked > 0) note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded),
-            const SizedBox(height: 12),
-            FocusableButton(
-              focusNode: _otherSourcesFocus,
-              onNavigateUp: _focusSectionAboveLibraryMatches,
-              onNavigateDown: () {
-                if (_otherSourceCopies?.isNotEmpty == true) {
-                  _requestOtherCopyFocus(0);
-                } else {
-                  _focusSectionBelowLibraryMatches();
-                }
-              },
-              onPressed: _checkOtherSources,
-              child: OutlinedButton.icon(
-                onPressed: _checkOtherSources,
-                icon: const Icon(Icons.search_rounded),
-                label: Text(_checkingOtherSources ? t.explore.checkingLibrary : t.sourceLibraries.checkOthers),
-              ),
-            ),
-            if (_otherSourceCopies case final copies?) ...[
-              const SizedBox(height: 12),
-              Text(
-                copies.isEmpty
-                    ? unchecked > 0
-                          ? t.explore.libraryCheckFailed(n: unchecked)
-                          : t.sourceLibraries.noOthers
-                    : t.sourceLibraries.otherSources,
-              ),
-              for (final copy in copies)
-                FocusableListTile(
-                  focusNode: _otherCopyFocus.putIfAbsent(
-                    copy.globalKey,
-                    () => FocusNode(
-                      debugLabel: 'catalog_other_copy_${copy.globalKey}',
-                      onKeyEvent: (_, event) {
-                        if (!event.isActionable) return KeyEventResult.ignored;
-                        final index = (_otherSourceCopies ?? const <MediaItem>[]).indexWhere(
-                          (item) => item.globalKey == copy.globalKey,
-                        );
-                        if (event.logicalKey.isUpKey) {
-                          _requestOtherCopyFocus(index - 1);
-                          return KeyEventResult.handled;
-                        }
-                        if (event.logicalKey.isDownKey) {
-                          if (index + 1 < (_otherSourceCopies?.length ?? 0)) {
-                            _requestOtherCopyFocus(index + 1);
-                          } else {
-                            _focusSectionBelowLibraryMatches();
-                          }
-                          return KeyEventResult.handled;
-                        }
-                        return KeyEventResult.ignored;
-                      },
-                    ),
-                  ),
-                  leading: BackendBadge(backend: copy.backend, size: 24),
-                  title: Text(copy.libraryTitle ?? copy.libraryId ?? copy.serverName ?? copy.displayTitle),
-                  subtitle: Text([?copy.serverName, ?_libraryMatchQuality(copy)].join(' · ')),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _openOtherSourceCopy(copy),
-                ),
-            ],
           ],
         );
-      }
-      return unchecked == 0
-          ? note(t.explore.notInLibrary, icon: Symbols.info_rounded)
-          : note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded);
-    }
-
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Text(t.explore.inTheseLibraries, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 12),
-        // M3E grouped cards, same row anatomy as the settings/trackers hub:
-        // server-type logo leading, name, chevron trailing.
-        if (PlatformDetector.isTV())
-          for (var index = 0; index < matches.length; index++) _buildLibraryMatchTile(matches[index], index)
-        else
-          SettingsGroup(
-            margin: EdgeInsets.zero,
+        return (
+          status,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var index = 0; index < matches.length; index++) _buildLibraryMatchTile(matches[index], index),
+              const SizedBox(height: 12),
+              FocusableButton(
+                focusNode: _otherSourcesFocus,
+                onNavigateUp: _focusSectionAboveLibraryMatches,
+                onNavigateDown: () {
+                  if (_otherSourceCopies?.isNotEmpty == true) {
+                    _requestOtherCopyFocus(0);
+                  } else {
+                    _focusSectionBelowLibraryMatches();
+                  }
+                },
+                onPressed: _checkOtherSources,
+                child: OutlinedButton.icon(
+                  onPressed: _checkOtherSources,
+                  icon: const Icon(Icons.search_rounded),
+                  label: Text(_checkingOtherSources ? t.explore.checkingLibrary : t.sourceLibraries.checkOthers),
+                ),
+              ),
+              if (_otherSourceCopies case final copies?) ...[
+                const SizedBox(height: 12),
+                Text(
+                  copies.isEmpty
+                      ? unchecked > 0
+                            ? t.explore.libraryCheckFailed(n: unchecked)
+                            : t.sourceLibraries.noOthers
+                      : t.sourceLibraries.otherSources,
+                ),
+                for (final copy in copies)
+                  FocusableListTile(
+                    focusNode: _otherCopyFocus.putIfAbsent(
+                      copy.globalKey,
+                      () => FocusNode(
+                        debugLabel: 'catalog_other_copy_${copy.globalKey}',
+                        onKeyEvent: (_, event) {
+                          if (!event.isActionable) return KeyEventResult.ignored;
+                          final index = (_otherSourceCopies ?? const <MediaItem>[]).indexWhere(
+                            (item) => item.globalKey == copy.globalKey,
+                          );
+                          if (event.logicalKey.isUpKey) {
+                            _requestOtherCopyFocus(index - 1);
+                            return KeyEventResult.handled;
+                          }
+                          if (event.logicalKey.isDownKey) {
+                            if (index + 1 < (_otherSourceCopies?.length ?? 0)) {
+                              _requestOtherCopyFocus(index + 1);
+                            } else {
+                              _focusSectionBelowLibraryMatches();
+                            }
+                            return KeyEventResult.handled;
+                          }
+                          return KeyEventResult.ignored;
+                        },
+                      ),
+                    ),
+                    leading: BackendBadge(backend: copy.backend, size: 24),
+                    title: Text(copy.libraryTitle ?? copy.libraryId ?? copy.serverName ?? copy.displayTitle),
+                    subtitle: Text([?copy.serverName, ?_libraryMatchQuality(copy)].join(' · ')),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _openOtherSourceCopy(copy),
+                  ),
+              ],
             ],
           ),
-        if (unchecked > 0) ...[
-          const SizedBox(height: 8),
-          note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded),
+        );
+      }
+      return (
+        unchecked == 0
+            ? note(t.explore.notInLibrary, icon: Symbols.info_rounded)
+            : note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded),
+        null,
+      );
+    }
+
+    final libraryNames = matches.map(
+      (copy) => copy.libraryTitle ?? copy.libraryId ?? copy.serverName ?? copy.displayTitle,
+    );
+    final status = Text(
+      '${t.explore.inTheseLibraries}: ${libraryNames.toSet().join(' · ')}',
+      style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+    );
+    return (
+      status,
+      Column(
+        crossAxisAlignment: .start,
+        children: [
+          if (!isMobile) ...[
+            Text(t.explore.inTheseLibraries, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+          ],
+          // M3E grouped cards, same row anatomy as the settings/trackers hub:
+          // server-type logo leading, name, chevron trailing.
+          if (PlatformDetector.isTV())
+            for (var index = 0; index < matches.length; index++) _buildLibraryMatchTile(matches[index], index)
+          else
+            SettingsGroup(
+              margin: EdgeInsets.zero,
+              children: [
+                for (var index = 0; index < matches.length; index++) _buildLibraryMatchTile(matches[index], index),
+              ],
+            ),
+          if (unchecked > 0) ...[
+            const SizedBox(height: 8),
+            note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -1446,11 +1541,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     );
   }
 
-  Widget? _buildCrewSection(ThemeData theme) {
+  Widget? _buildCrewSection(ThemeData theme, {bool includeDirector = true}) {
     final credits = _item.credits;
     if (credits == null || credits.isEmpty) return null;
     final rows = <({String label, String value})>[];
     for (final role in CatalogCreditRole.values) {
+      if (!includeDirector && role == CatalogCreditRole.director) continue;
       final names = _joinValues(credits.where((credit) => credit.role == role).map((credit) => credit.name));
       if (names != null) rows.add((label: creditRoleLabel(role), value: names));
     }
@@ -1580,9 +1676,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
           const {CatalogSourceId.mal, CatalogSourceId.anilist}.contains(_item.source)
               ? t.explore.characters
               : t.explore.cast,
-          style: theme.textTheme.titleMedium,
+          style: PlatformDetector.isMobile(context)
+              ? theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)
+              : theme.textTheme.titleMedium,
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: PlatformDetector.isMobile(context) ? 12 : 4),
         CastMemberStrip(
           key: _castStripKey,
           circularPortraits: PlatformDetector.isTV(),
@@ -1738,35 +1836,50 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     Navigator.pop(context);
   }
 
-  (SeerrCatalogSource, int)? _requestKey;
+  (SeerrCatalogSource, MediaKind, int)? _requestKey;
   CatalogServerState? _requestState;
   bool _requestBlocked = false, _requestLoading = false, _requestError = false, _sheetOpen = false;
 
   Future<void> _readRequestStatus(SeerrCatalogSource source, CatalogItem item) async {
-    final key = (source, item.ids.tmdb!);
+    final key = (source, item.kind, item.ids.tmdb!);
     _requestKey = key;
     _requestLoading = true;
     _requestError = false;
     try {
-      final result = await source.requestStatus(item.kind, key.$2);
+      Future<({CatalogServerState? state, bool blocked})> check() => source.requestStatus(item.kind, key.$3);
+      final result = await check().onError<Object>((error, stack) async {
+        final temporary = error is TimeoutException || error is http.ClientException ||
+            (error is SeerrApiException && const {502, 503, 504}.contains(error.statusCode));
+        if (!temporary) Error.throwWithStackTrace(error, stack);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (!mounted || _requestKey != key || _requestSource != source) Error.throwWithStackTrace(error, stack);
+        return check();
+      });
       if (!mounted || _requestKey != key) return;
       _requestState = result.state;
       _requestBlocked = result.blocked;
-    } catch (_) {
+    } catch (error) {
       if (!mounted || _requestKey != key) return;
+      appLogger.w('Seerr status check failed: ${error.runtimeType}${error is SeerrApiException ? ' HTTP ${error.statusCode}' : ''}');
       _requestError = true;
     }
     if (mounted && _requestKey == key) setState(() => _requestLoading = false);
   }
 
-  FocusableAction _requestAction(BuildContext hostContext, CatalogItem item, SeerrCatalogSource source) {
-    if (_requestKey != (source, item.ids.tmdb!)) unawaited(_readRequestStatus(source, item));
+  FocusableAction _requestAction(
+    BuildContext hostContext,
+    CatalogItem item,
+    SeerrCatalogSource source, {
+    double? mobileWidth,
+  }) {
+    if (_requestKey != (source, item.kind, item.ids.tmdb!)) unawaited(_readRequestStatus(source, item));
     final available = _requestState?.availability == CatalogAvailability.available;
-    final pending = const {
-      CatalogRequestState.pending,
-      CatalogRequestState.approved,
-      CatalogRequestState.processing,
-    }.contains(_requestState?.request);
+    final status = _requestState?.request;
+    final partial = item.kind == MediaKind.show && _requestState?.availability == CatalogAvailability.partiallyAvailable;
+    final pending = status == CatalogRequestState.pending;
+    final monitored = status == CatalogRequestState.approved || status == CatalogRequestState.processing;
+    final notify = monitored && !partial && !available && !_requestBlocked && !_requestError && !_requestLoading;
+    final icon = notify ? (_watchingAvailability ? Icons.notifications_active : Icons.notifications_outlined) : Symbols.download_rounded;
     final label = _requestLoading
         ? t.common.loading
         : _requestError
@@ -1775,32 +1888,78 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         ? '${t.seerr.statusAvailable} · ${t.common.refresh}'
         : _requestBlocked
         ? t.seerr.statusBlocklisted
+        : partial
+        ? t.seerr.requestMissing
         : pending
-        ? t.seerr.statusRequested
+        ? t.explore.badge.pendingApproval
+        : notify
+        ? (_watchingAvailability ? t.seerr.notificationsOn : t.seerr.notifyMe)
+        : status == CatalogRequestState.declined
+        ? t.seerr.requestAgain
         : t.seerr.request;
     final enabled =
         !_requestLoading &&
-        (_requestError || available || (!_requestBlocked && (!pending || item.kind == MediaKind.show)));
+        (_requestError ||
+            available ||
+            (!_requestBlocked && (!notify || _favoriteProfile != null)));
     Future<void> request() async {
-      if (_sheetOpen || !enabled || _requestSource != source) return;
-      if (available && !_requestError) {
+      if (_sheetOpen || _requestLoading || !enabled || _requestSource != source) return;
+      if (_requestError) {
+        final origin = FocusManager.instance.primaryFocus;
+        setState(() => _requestLoading = true);
+        await _readRequestStatus(source, item);
+        if (!mounted || !hostContext.mounted || _requestSource != source || _requestError ||
+            _requestBlocked || _requestLoading || _requestKey != (source, item.kind, item.ids.tmdb!) ||
+            (PlatformDetector.isTV() && FocusManager.instance.primaryFocus != origin) ||
+            ModalRoute.isCurrentOf(hostContext) != true) {
+          return;
+        }
+        // Only continue to the sheet if the fresh result allows a new request.
+        if (_requestState?.availability == CatalogAvailability.available ||
+            const {CatalogRequestState.pending, CatalogRequestState.approved, CatalogRequestState.processing}
+                .contains(_requestState?.request)) {
+          return;
+        }
+      }
+      if (notify) {
+        final storage = _favoriteStorage;
+        final profile = _favoriteProfile;
+        if (storage == null || profile == null || storage.getActiveProfileId() != profile) return;
+        _sheetOpen = true;
+        try {
+          final next = !_watchingAvailability;
+          final confirmed = await showConfirmDialog(hostContext,
+            title: next ? t.seerr.alreadyRequested : t.seerr.stopWatching,
+            message: next ? t.seerr.monitoring : item.title,
+            confirmText: next ? t.seerr.notifyMe : t.seerr.stopWatching,
+          );
+          if (!mounted || !confirmed || storage.getActiveProfileId() != profile || _requestSource != source) return;
+          await storage.setAvailabilityWatch(profile, item, next);
+          if (mounted && storage.getActiveProfileId() == profile) setState(() => _watchingAvailability = next);
+        } catch (_) {
+          if (mounted) await showErrorDialog(context, t.seerr.watchFailed);
+        } finally {
+          _sheetOpen = false;
+        }
+        return;
+      }
+      if (_requestState?.availability == CatalogAvailability.available) {
         context.read<CatalogLibraryMatcher>().invalidateTitle(item);
         await _resolveMatches(item);
         return;
       }
-      if (!_requestError) {
-        _sheetOpen = true;
-        try {
-          await showSeerrRequestSheet(
-            hostContext,
-            source: source,
-            kind: item.kind,
-            tmdbId: item.ids.tmdb!,
-            title: item.title,
-          );
-        } finally {
-          _sheetOpen = false;
-        }
+      _sheetOpen = true;
+      try {
+        await showSeerrRequestSheet(
+          hostContext,
+          source: source,
+          kind: item.kind,
+          tmdbId: item.ids.tmdb!,
+          title: item.title,
+          alreadyRequested: pending && !partial,
+        );
+      } finally {
+        _sheetOpen = false;
       }
       if (mounted && _requestSource == source) {
         setState(() => _requestLoading = true);
@@ -1810,9 +1969,31 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
     return FocusableAction(
       debugLabel: 'catalog_request',
-      onPressed: enabled ? request : null,
+      // Reserve the first TV focus stop while the request status loads.
+      onPressed: enabled || (PlatformDetector.isTV() && _requestLoading) ? request : null,
       builder: (context, state) {
         final colors = Theme.of(context).colorScheme;
+        if (mobileWidth != null) {
+          return SizedBox(
+            width: mobileWidth,
+            child: Tooltip(
+              message: label,
+              child: FilledButton.icon(
+                onPressed: enabled ? request : null,
+                icon: AppIcon(icon, size: 20),
+                label: Text(label, textAlign: TextAlign.center),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  padding: const EdgeInsets.all(12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  backgroundColor: state.showFocus ? colors.onSurface : null,
+                  foregroundColor: state.showFocus ? colors.surface : null,
+                ),
+              ),
+            ),
+          );
+        }
         return Tooltip(
           message: label,
           child: Material(
@@ -1827,16 +2008,21 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AppIcon(
-                      Symbols.download_rounded,
+                      icon,
                       size: 20,
                       color: state.showFocus ? colors.surface : colors.onPrimary,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: state.showFocus ? colors.surface : colors.onPrimary,
-                        fontWeight: FontWeight.w700,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .36),
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: state.showFocus ? colors.surface : colors.onPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -1948,6 +2134,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                           autoScroll: false,
                           disableScale: true,
                           useBackgroundFocus: true,
+                          onNavigateUp: _backButtonFocusNode.requestFocus,
                           onNavigateDown: _hasActions ? _requestActionBarFocus : _focusSectionBelowOverview,
                           onSelect: () => showDialog<void>(
                             context: hostContext,
@@ -1959,11 +2146,11 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                               ],
                             ),
                           ),
-                          child: Text(
+                          child: TvSynopsis(
                             overview,
-                            key: const ValueKey('seerr_tv_overview'),
+                            key: ValueKey(item.ids),
+                            textKey: const ValueKey('seerr_tv_overview'),
                             maxLines: 4,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 15 * scale,
                               height: 1.4,
@@ -1990,7 +2177,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
               ),
               child: FocusableActionBar(
                 key: _actionBarKey,
-                onNavigateUp: _hasOverview ? _requestOverviewFocus : null,
+                onNavigateUp: _hasOverview ? _requestOverviewFocus : _backButtonFocusNode.requestFocus,
                 onNavigateDown: _focusSectionBelowActions,
                 spacing: 8 * scale,
                 actions: [
@@ -2029,36 +2216,94 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     );
   }
 
-  Widget _mobileActions(BuildContext hostContext, CatalogItem item, bool? onWatchlist) => FocusableActionBar(
-    key: _actionBarKey,
-    onNavigateDown: _focusSectionBelowActions,
-    actions: [
-      if (_requestSource case final SeerrCatalogSource seerr when item.ids.tmdb != null)
-        _requestAction(hostContext, item, seerr),
-      if (_canFavorite) _favoriteAction(),
-      if (_watchlistSource != null)
+  Widget? _mobileActions(BuildContext hostContext, CatalogItem item, bool? onWatchlist) {
+    final requestSource = item.ids.tmdb == null ? null : _requestSource;
+    final trailer = item.trailerUrl?.trim();
+    FocusableAction secondary(String id, String label, String tooltip, IconData icon, VoidCallback onPressed) =>
         FocusableAction(
-          debugLabel: 'catalog_watchlist',
-          icon: onWatchlist ?? false ? Symbols.bookmark_added_rounded : Symbols.bookmark_add_rounded,
-          tooltip: onWatchlist ?? false ? t.explore.removeFromWatchlist : t.explore.addToWatchlist,
-          onPressed: () => unawaited(_toggleWatchlist()),
-        ),
-      if (item.trailerUrl?.trim() case final trailer? when trailer.isNotEmpty)
-        FocusableAction(
-          debugLabel: 'catalog_trailer',
-          icon: Symbols.play_circle_rounded,
-          tooltip: t.explore.detail.watchTrailer,
-          onPressed: () => unawaited(
-            Navigator.of(context).push<void>(
-              MaterialPageRoute(
-                builder: (_) =>
-                    TrailerPlayerScreen(url: trailer, title: item.title, alternatives: item.alternateTrailerUrls),
+          debugLabel: id,
+          onPressed: onPressed,
+          builder: (context, state) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton.filledTonal(
+                icon: AppIcon(icon),
+                tooltip: tooltip,
+                onPressed: onPressed,
+                style: state.showFocus
+                    ? IconButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primaryContainer)
+                    : null,
               ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    final secondaryActions = [
+      if (trailer != null && trailer.isNotEmpty)
+        secondary(
+          'catalog_trailer',
+          t.detailComposition.trailer,
+          t.explore.detail.watchTrailer,
+          Symbols.theaters_rounded,
+          () {
+            unawaited(
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      TrailerPlayerScreen(url: trailer, title: item.title, alternatives: item.alternateTrailerUrls),
+                ),
+              ),
+            );
+          },
+        ),
+      if (_watchlistSource != null)
+        secondary(
+          'catalog_watchlist',
+          t.titlePage.watchlist,
+          onWatchlist == true ? t.explore.removeFromWatchlist : t.explore.addToWatchlist,
+          onWatchlist == true ? Symbols.bookmark_added_rounded : Symbols.bookmark_add_rounded,
+          () => unawaited(_toggleWatchlist()),
+        ),
+    ];
+    if (requestSource == null && secondaryActions.isEmpty) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (requestSource != null)
+          LayoutBuilder(
+            builder: (_, bounds) => FocusableActionBar(
+              key: _actionBarKey,
+              onNavigateDown: secondaryActions.isEmpty
+                  ? _focusSectionBelowActions
+                  : () => _mobileSecondaryActionsKey.currentState?.requestFocusOnFirst(),
+              actions: [_requestAction(hostContext, item, requestSource, mobileWidth: bounds.maxWidth)],
             ),
           ),
-        ),
-    ],
-  );
+        if (secondaryActions.isNotEmpty) ...[
+          if (requestSource != null) const SizedBox(height: 12),
+          Center(
+            child: FocusableActionBar(
+              key: _mobileSecondaryActionsKey,
+              spacing: 12,
+              onNavigateUp: requestSource == null ? null : _requestActionBarFocus,
+              onNavigateDown: _focusSectionBelowActions,
+              actions: secondaryActions,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2092,6 +2337,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         showLibrarySource: true,
         catalogCopies: resolvedCopies,
         catalogPreviewOnly: resolvedCopies.length > 1,
+        catalogTitle: item,
       );
     }
     // The backdrop strip spans the full screen width (Positioned left/right: 0
@@ -2103,6 +2349,37 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final posterUrl = item.posterFor(MediaImageHelper.artworkTargetPx(context, 140));
     final isMobile = PlatformDetector.isMobile(context);
     final isTv = PlatformDetector.isTV();
+    final (libraryStatus, libraryActions) = _buildLibrarySection(theme, isMobile: isMobile);
+    final castSection = switch (_cast) {
+      final cast? when cast.isNotEmpty => _buildCastSection(theme, cast),
+      _ => null,
+    };
+    final relatedSection = switch (_related) {
+      final related? when related.isNotEmpty => _buildRelatedSection(related),
+      _ => null,
+    };
+    final director = isMobile
+        ? _joinValues(
+            item.credits?.where((credit) => credit.role == CatalogCreditRole.director).map((credit) => credit.name),
+          )
+        : null;
+    // A detail fetch can supply the TMDB id and trigger another library lookup.
+    // Don't settle on Favorite or the overview before the request action can mount.
+    if (_waitForTvRequestFocus && !_initialTvFocusAssigned && !_resolvingMatches && _matches != null &&
+        (tmdbId != null || _detailLoaded || _hasLibraryMatches)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _initialTvFocusAssigned || _resolvingMatches || ModalRoute.isCurrentOf(context) == false) return;
+        _initialTvFocusAssigned = true;
+        if (_detailFocus.hasFocus) return;
+        if (_hasActions) {
+          _requestActionBarFocus();
+        } else if (_hasOverview) {
+          _requestOverviewFocus();
+        } else {
+          _backButtonFocusNode.requestFocus();
+        }
+      });
+    }
     final posterWidth = isTv ? 112.0 : 140.0;
     final backdropHeight = isTv ? MediaQuery.sizeOf(context).height * 0.85 : 320.0;
 
@@ -2116,7 +2393,27 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       onSystemBack: _handleSystemBack,
       child: Builder(
         builder: (hostContext) => Focus(
-          onKeyEvent: (_, event) => handleBackKeyNavigation(hostContext, event),
+          focusNode: _detailFocus,
+          canRequestFocus: false,
+          onKeyEvent: (_, event) {
+            if (_hasTvSeerrHero && _backButtonFocusNode.hasPrimaryFocus && event.isActionable) {
+              if (event.logicalKey.isUpKey) {
+                _scrollToTop();
+                return KeyEventResult.handled;
+              }
+              if (event.logicalKey.isDownKey) {
+                if (_hasOverview) {
+                  _requestOverviewFocus();
+                } else if (_hasActions) {
+                  _requestActionBarFocus();
+                } else {
+                  _focusSectionBelowOverview();
+                }
+                return KeyEventResult.handled;
+              }
+            }
+            return handleBackKeyNavigation(hostContext, event);
+          },
           child: Scaffold(
             body: Stack(
               children: [
@@ -2127,278 +2424,326 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                   // the content (it extends under the status bar, so the safe
                   // areas are baked into the content padding instead of a
                   // SafeArea around the scroll view).
-                  child: Stack(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (!isMobile && backdropUrl != null)
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          height: backdropHeight,
-                          child: ShaderMask(
-                            shaderCallback: (rect) => LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.black, Colors.black.withValues(alpha: 0.0)],
-                              stops: const [0.25, 1.0],
-                            ).createShader(rect),
-                            blendMode: BlendMode.dstIn,
-                            child: ColoredBox(
-                              color: theme.scaffoldBackgroundColor,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Opacity(
-                                    opacity: isTv ? 0.7 : 1,
-                                    child: OptimizedMediaImage.thumb(
-                                      imagePath: backdropUrl,
-                                      width: double.infinity,
-                                      height: backdropHeight,
-                                      fit: BoxFit.cover,
-                                      fallbackIcon: null,
-                                    ),
-                                  ),
-                                  if (isTv)
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            theme.scaffoldBackgroundColor.withValues(alpha: 0.95),
-                                            Colors.transparent,
-                                          ],
-                                          stops: const [0.0, 0.85],
+                      if (isMobile)
+                        LurokaMobileTitleHeader(
+                          item: item.toMediaItem().copyWith(clearLogoPath: item.logoUrl),
+                          client: null,
+                          ratings: withCommunityRatings(item.ratings ?? const [], _communityRatings),
+                          actions: _mobileActions(hostContext, item, onWatchlist),
+                        ),
+                      Stack(
+                        children: [
+                          if (!isMobile && backdropUrl != null)
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: backdropHeight,
+                              child: ShaderMask(
+                                shaderCallback: (rect) => LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Colors.black, Colors.black.withValues(alpha: 0.0)],
+                                  stops: const [0.25, 1.0],
+                                ).createShader(rect),
+                                blendMode: BlendMode.dstIn,
+                                child: ColoredBox(
+                                  color: theme.scaffoldBackgroundColor,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Opacity(
+                                        opacity: isTv ? 0.7 : 1,
+                                        child: OptimizedMediaImage.thumb(
+                                          imagePath: backdropUrl,
+                                          width: double.infinity,
+                                          height: backdropHeight,
+                                          fit: BoxFit.cover,
+                                          fallbackIcon: null,
                                         ),
                                       ),
+                                      if (isTv)
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                theme.scaffoldBackgroundColor.withValues(alpha: 0.95),
+                                                Colors.transparent,
+                                              ],
+                                              stops: const [0.0, 0.85],
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          // Horizontal-only SafeArea: the backdrop above stays
+                          // full-bleed; only the foreground content clears the
+                          // landscape notch. Vertical insets are baked into the
+                          // padding (see above).
+                          SafeArea(
+                            top: false,
+                            bottom: false,
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                isMobile
+                                    ? 16
+                                    : _hasTvSeerrHero
+                                    ? MediaQuery.sizeOf(context).width * .055
+                                    : (isTv ? 48 : 24),
+                                isMobile
+                                    ? 4
+                                    : viewInsets.top +
+                                          (_hasTvSeerrHero
+                                              ? 66
+                                              : isTv
+                                              ? 140
+                                              : 120),
+                                isMobile ? 16 : 24,
+                                viewInsets.bottom + 32,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: .start,
+                                children: [
+                                  if (_hasTvSeerrHero)
+                                    _buildTvSeerrHero(hostContext, item, onWatchlist)
+                                  else if (!isMobile)
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxWidth: isTv
+                                            ? (MediaQuery.sizeOf(context).width * 0.58).clamp(400.0, 760.0)
+                                            : double.infinity,
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment: .start,
+                                        children: [
+                                          if (!isTv) ...[
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.circular(12),
+                                              child: OptimizedMediaImage.poster(
+                                                imagePath: posterUrl,
+                                                width: posterWidth,
+                                                height: posterWidth * 1.5,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 20),
+                                          ],
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: .start,
+                                              children: [
+                                                if (item.tagline?.trim() case final tagline?
+                                                    when tagline.isNotEmpty) ...[
+                                                  Text(
+                                                    tagline,
+                                                    style: theme.textTheme.titleMedium?.copyWith(
+                                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                                                      fontStyle: FontStyle.italic,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 6),
+                                                ],
+                                                Text(
+                                                  item.title,
+                                                  style: isTv
+                                                      ? theme.textTheme.displaySmall?.copyWith(
+                                                          fontWeight: FontWeight.w800,
+                                                        )
+                                                      : theme.textTheme.headlineMedium,
+                                                  maxLines: 3,
+                                                  overflow: .ellipsis,
+                                                ),
+                                                if (_metaLine.isNotEmpty) ...[
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    _metaLine,
+                                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                                                    ),
+                                                  ),
+                                                ],
+                                                if (item.genres?.isNotEmpty ?? false) ...[
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    item.genres!.join(' • '),
+                                                    style: theme.textTheme.bodySmall?.copyWith(
+                                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                                    ),
+                                                  ),
+                                                ],
+                                                const SizedBox(height: 16),
+                                                if (_hasActions)
+                                                  FocusableActionBar(
+                                                    key: _actionBarKey,
+                                                    onNavigateDown: _focusSectionBelowActions,
+                                                    actions: [
+                                                      if (_requestSource case final SeerrCatalogSource seerr
+                                                          when tmdbId != null)
+                                                        _requestAction(hostContext, item, seerr),
+                                                      if (_canFavorite) _favoriteAction(),
+                                                      if (_watchlistSource != null)
+                                                        FocusableAction(
+                                                          // Stable identities so the focused binding survives the
+                                                          // list-shape changes of async enrichment (watchlist/request
+                                                          // sources and trailer URL arrive at different times).
+                                                          debugLabel: 'catalog_watchlist',
+                                                          icon: onWatchlist ?? false
+                                                              ? Symbols.bookmark_added_rounded
+                                                              : Symbols.bookmark_add_rounded,
+                                                          tooltip: onWatchlist ?? false
+                                                              ? t.explore.removeFromWatchlist
+                                                              : t.explore.addToWatchlist,
+                                                          onPressed: () => unawaited(_toggleWatchlist()),
+                                                        ),
+                                                      if (item.trailerUrl?.trim() case final trailer?
+                                                          when trailer.isNotEmpty)
+                                                        FocusableAction(
+                                                          debugLabel: 'catalog_trailer',
+                                                          icon: Symbols.play_circle_rounded,
+                                                          tooltip: t.explore.detail.watchTrailer,
+                                                          onPressed: () => unawaited(
+                                                            Navigator.of(context).push<void>(
+                                                              MaterialPageRoute(
+                                                                builder: (_) => TrailerPlayerScreen(
+                                                                  url: trailer,
+                                                                  title: item.title,
+                                                                  alternatives: item.alternateTrailerUrls,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                    ],
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
+                                  if (isMobile || _hasLibraryMatches) ...[
+                                    SizedBox(height: isMobile ? 0 : 12),
+                                    libraryStatus,
+                                  ],
+                                  if (!isMobile)
+                                    if (_buildStatsChips() case final Widget chips) ...[
+                                      const SizedBox(height: 20),
+                                      chips,
+                                    ],
+                                  if (!_hasTvSeerrHero)
+                                    if (item.overview?.trim() case final overview? when overview.isNotEmpty) ...[
+                                      SizedBox(height: isMobile ? 12 : 24),
+                                      if (isMobile) ...[
+                                        Text(
+                                          t.discover.overview,
+                                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                                        ),
+                                        const SizedBox(height: 12),
+                                      ],
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: isTv
+                                              ? (MediaQuery.sizeOf(context).width * 0.58).clamp(400.0, 760.0)
+                                              : double.infinity,
+                                        ),
+                                        child: CollapsibleText(
+                                          text: overview,
+                                          maxLines: isMobile ? 3 : 4,
+                                          autoScrollSynopsis: isTv,
+                                          showToggleLabel: isMobile,
+                                          style: isMobile
+                                              ? theme.textTheme.bodyLarge?.copyWith(height: 1.6)
+                                              : theme.textTheme.bodyLarge,
+                                          focusNode: _overviewFocusNode,
+                                          skipTraversal: false,
+                                          onNavigateUp: _hasActions ? _requestActionBarFocus : null,
+                                          onNavigateDown: _focusSectionBelowOverview,
+                                        ),
+                                      ),
+                                    ],
+                                  if (isMobile) ...[
+                                    if (director != null) ...[
+                                      const SizedBox(height: 20),
+                                      _buildFactRow(theme, creditRoleLabel(CatalogCreditRole.director), director),
+                                    ],
+                                    if (libraryActions != null) ...[const SizedBox(height: 12), libraryActions],
+                                    if (castSection != null) ...[const SizedBox(height: 20), castSection],
+                                    if (_hasRelations) ...[const SizedBox(height: 24), _buildRelationsSection(theme)],
+                                    if (relatedSection != null) ...[const SizedBox(height: 20), relatedSection],
+                                    if (_buildStatsChips() case final Widget chips) ...[
+                                      const SizedBox(height: 24),
+                                      chips,
+                                    ],
+                                  ],
+                                  SeerrRequestedSeasons(item: item),
+                                  if (item.background?.trim() case final background? when background.isNotEmpty) ...[
+                                    const SizedBox(height: 24),
+                                    _buildBackgroundSection(theme, background, isMobile: isMobile),
+                                  ],
+                                  if (_buildFactsSection(theme) case final Widget facts) ...[
+                                    const SizedBox(height: 24),
+                                    facts,
+                                  ],
+                                  if (_buildRecommendersSection(theme) case final Widget recommenders) ...[
+                                    const SizedBox(height: 24),
+                                    recommenders,
+                                  ],
+                                  if (_buildRatingsSection(theme) case final Widget ratings) ...[
+                                    const SizedBox(height: 24),
+                                    ratings,
+                                  ],
+                                  if (_buildScheduleSection(theme) case final Widget schedule) ...[
+                                    const SizedBox(height: 24),
+                                    schedule,
+                                  ],
+                                  if (_buildCrewSection(theme, includeDirector: !isMobile) case final Widget crew) ...[
+                                    const SizedBox(height: 24),
+                                    crew,
+                                  ],
+                                  if (_buildTagsSection(theme) case final Widget tags) ...[
+                                    const SizedBox(height: 24),
+                                    tags,
+                                  ],
+                                  if (_streamingLinks.isNotEmpty) ...[
+                                    const SizedBox(height: 24),
+                                    _buildLinksSection(theme, t.explore.detail.watchOn, _streamingLinks, 0),
+                                  ],
+                                  if (_otherLinks.isNotEmpty) ...[
+                                    const SizedBox(height: 24),
+                                    _buildLinksSection(
+                                      theme,
+                                      t.explore.detail.links,
+                                      _otherLinks,
+                                      _streamingLinks.length,
+                                    ),
+                                  ],
+                                  if (!isMobile) ...[
+                                    const SizedBox(height: 24),
+                                    if (!_hasLibraryMatches) libraryStatus,
+                                    if (libraryActions != null) ...[
+                                      if (!_hasLibraryMatches) const SizedBox(height: 12),
+                                      libraryActions,
+                                    ],
+                                    if (castSection != null) ...[const SizedBox(height: 28), castSection],
+                                  ],
+                                  if (!isMobile && _hasRelations) ...[
+                                    const SizedBox(height: 24),
+                                    _buildRelationsSection(theme),
+                                  ],
+                                  if (!isMobile && relatedSection != null) ...[
+                                    const SizedBox(height: 20),
+                                    relatedSection,
+                                  ],
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                      // Horizontal-only SafeArea: the backdrop above stays
-                      // full-bleed; only the foreground content clears the
-                      // landscape notch. Vertical insets are baked into the
-                      // padding (see above).
-                      SafeArea(
-                        top: false,
-                        bottom: false,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            _hasTvSeerrHero ? MediaQuery.sizeOf(context).width * .055 : (isTv ? 48 : 24),
-                            viewInsets.top +
-                                (_hasTvSeerrHero
-                                    ? 66
-                                    : isTv
-                                    ? 140
-                                    : isMobile
-                                    ? 16
-                                    : 120),
-                            24,
-                            viewInsets.bottom + 32,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              if (_hasTvSeerrHero)
-                                _buildTvSeerrHero(hostContext, item, onWatchlist)
-                              else if (isMobile)
-                                LurokaMobileTitleHeader(
-                                  item: item.toMediaItem(),
-                                  client: null,
-                                  ratings: _communityRatings,
-                                  actions: _hasActions
-                                      ? _mobileActions(hostContext, item, onWatchlist)
-                                      : const SizedBox.shrink(),
-                                )
-                              else
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: isTv
-                                        ? (MediaQuery.sizeOf(context).width * 0.58).clamp(400.0, 760.0)
-                                        : double.infinity,
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment: .start,
-                                    children: [
-                                      if (!isTv) ...[
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(12),
-                                          child: OptimizedMediaImage.poster(
-                                            imagePath: posterUrl,
-                                            width: posterWidth,
-                                            height: posterWidth * 1.5,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 20),
-                                      ],
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: .start,
-                                          children: [
-                                            if (item.tagline?.trim() case final tagline? when tagline.isNotEmpty) ...[
-                                              Text(
-                                                tagline,
-                                                style: theme.textTheme.titleMedium?.copyWith(
-                                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
-                                                  fontStyle: FontStyle.italic,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 6),
-                                            ],
-                                            Text(
-                                              item.title,
-                                              style: isTv
-                                                  ? theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800)
-                                                  : theme.textTheme.headlineMedium,
-                                              maxLines: 3,
-                                              overflow: .ellipsis,
-                                            ),
-                                            if (_metaLine.isNotEmpty) ...[
-                                              const SizedBox(height: 8),
-                                              Text(
-                                                _metaLine,
-                                                style: theme.textTheme.bodyMedium?.copyWith(
-                                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                                                ),
-                                              ),
-                                            ],
-                                            if (item.genres?.isNotEmpty ?? false) ...[
-                                              const SizedBox(height: 8),
-                                              Text(
-                                                item.genres!.join(' • '),
-                                                style: theme.textTheme.bodySmall?.copyWith(
-                                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                                                ),
-                                              ),
-                                            ],
-                                            const SizedBox(height: 16),
-                                            if (_hasActions)
-                                              FocusableActionBar(
-                                                key: _actionBarKey,
-                                                onNavigateDown: _focusSectionBelowActions,
-                                                actions: [
-                                                  if (_requestSource case final SeerrCatalogSource seerr
-                                                      when tmdbId != null)
-                                                    _requestAction(hostContext, item, seerr),
-                                                  if (_canFavorite) _favoriteAction(),
-                                                  if (_watchlistSource != null)
-                                                    FocusableAction(
-                                                      // Stable identities so the focused binding survives the
-                                                      // list-shape changes of async enrichment (watchlist/request
-                                                      // sources and trailer URL arrive at different times).
-                                                      debugLabel: 'catalog_watchlist',
-                                                      icon: onWatchlist ?? false
-                                                          ? Symbols.bookmark_added_rounded
-                                                          : Symbols.bookmark_add_rounded,
-                                                      tooltip: onWatchlist ?? false
-                                                          ? t.explore.removeFromWatchlist
-                                                          : t.explore.addToWatchlist,
-                                                      onPressed: () => unawaited(_toggleWatchlist()),
-                                                    ),
-                                                  if (item.trailerUrl?.trim() case final trailer?
-                                                      when trailer.isNotEmpty)
-                                                    FocusableAction(
-                                                      debugLabel: 'catalog_trailer',
-                                                      icon: Symbols.play_circle_rounded,
-                                                      tooltip: t.explore.detail.watchTrailer,
-                                                      onPressed: () => unawaited(
-                                                        Navigator.of(context).push<void>(
-                                                          MaterialPageRoute(
-                                                            builder: (_) => TrailerPlayerScreen(
-                                                              url: trailer,
-                                                              title: item.title,
-                                                              alternatives: item.alternateTrailerUrls,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              if (_matches case final matches? when matches.isNotEmpty) ...[
-                                const SizedBox(height: 12),
-                                Text(
-                                  '${t.explore.inTheseLibraries}: ${matches.map((copy) => copy.libraryTitle ?? copy.libraryId ?? copy.serverName ?? copy.displayTitle).toSet().join(' · ')}',
-                                  style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
-                                ),
-                              ],
-                              if (_buildStatsChips() case final Widget chips) ...[const SizedBox(height: 20), chips],
-                              if (!_hasTvSeerrHero)
-                                if (item.overview?.trim() case final overview? when overview.isNotEmpty) ...[
-                                  const SizedBox(height: 24),
-                                  ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxWidth: isTv
-                                          ? (MediaQuery.sizeOf(context).width * 0.58).clamp(400.0, 760.0)
-                                          : double.infinity,
-                                    ),
-                                    child: CollapsibleText(
-                                      text: overview,
-                                      maxLines: isMobile ? 6 : 4,
-                                      style: theme.textTheme.bodyLarge,
-                                      focusNode: _overviewFocusNode,
-                                      skipTraversal: false,
-                                      onNavigateUp: _hasActions ? _requestActionBarFocus : null,
-                                      onNavigateDown: _focusSectionBelowOverview,
-                                    ),
-                                  ),
-                                ],
-                              if (item.background?.trim() case final background? when background.isNotEmpty) ...[
-                                const SizedBox(height: 24),
-                                _buildBackgroundSection(theme, background, isMobile: isMobile),
-                              ],
-                              if (_buildFactsSection(theme) case final Widget facts) ...[
-                                const SizedBox(height: 24),
-                                facts,
-                              ],
-                              if (_buildRecommendersSection(theme) case final Widget recommenders) ...[
-                                const SizedBox(height: 24),
-                                recommenders,
-                              ],
-                              if (_buildRatingsSection(theme) case final Widget ratings) ...[
-                                const SizedBox(height: 24),
-                                ratings,
-                              ],
-                              if (_buildScheduleSection(theme) case final Widget schedule) ...[
-                                const SizedBox(height: 24),
-                                schedule,
-                              ],
-                              if (_buildCrewSection(theme) case final Widget crew) ...[
-                                const SizedBox(height: 24),
-                                crew,
-                              ],
-                              if (_buildTagsSection(theme) case final Widget tags) ...[
-                                const SizedBox(height: 24),
-                                tags,
-                              ],
-                              if (_streamingLinks.isNotEmpty) ...[
-                                const SizedBox(height: 24),
-                                _buildLinksSection(theme, t.explore.detail.watchOn, _streamingLinks, 0),
-                              ],
-                              if (_otherLinks.isNotEmpty) ...[
-                                const SizedBox(height: 24),
-                                _buildLinksSection(theme, t.explore.detail.links, _otherLinks, _streamingLinks.length),
-                              ],
-                              const SizedBox(height: 24),
-                              _buildLibrarySection(theme),
-                              if (_cast case final List<CatalogCastMember> cast when cast.isNotEmpty) ...[
-                                const SizedBox(height: 28),
-                                _buildCastSection(theme, cast),
-                              ],
-                              if (_hasRelations) ...[const SizedBox(height: 24), _buildRelationsSection(theme)],
-                              if (_related case final List<CatalogItem> related when related.isNotEmpty) ...[
-                                const SizedBox(height: 20),
-                                _buildRelatedSection(related),
-                              ],
-                            ],
-                          ),
-                        ),
+                        ],
                       ),
                     ],
                   ),
@@ -2407,10 +2752,37 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                   top: 0,
                   left: 0,
                   child: DesktopAppBarHelper.buildAdjustedLeading(
-                    AppBarBackButton(style: BackButtonStyle.circular, focusNode: _backButtonFocusNode),
+                    Focus(
+                      canRequestFocus: false,
+                      onFocusChange: (focused) {
+                        if (focused && _hasTvSeerrHero) _scrollToTop();
+                      },
+                      child: AppBarBackButton(style: BackButtonStyle.circular, focusNode: _backButtonFocusNode),
+                    ),
                     context: hostContext,
                   )!,
                 ),
+                if (isMobile && _canFavorite)
+                  Positioned(
+                    top: viewInsets.top + 8,
+                    right: viewInsets.right + 16,
+                    child: IconButton(
+                      key: const ValueKey('mobile_title_favorite'),
+                      focusNode: _mobileFavoriteFocus,
+                      tooltip: _localFavorite ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
+                      onPressed: () => unawaited(_toggleLocalFavorite()),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: .48),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.square(48),
+                      ),
+                      icon: AppIcon(
+                        Symbols.favorite_rounded,
+                        fill: _localFavorite ? 1 : 0,
+                        color: _localFavorite ? theme.colorScheme.primary : Colors.white,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/platform_detector.dart';
 import 'settings_workspace_scope.dart';
+import 'tv_settings_chrome.dart';
 
 /// Shared settings typography and generous ten-foot targets, without changing
 /// the compact tiles used by media pickers elsewhere in the application.
@@ -12,47 +13,57 @@ class SettingsSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tv = PlatformDetector.isTV();
+    final unified = TvSettingsNavigation.maybeOf(context) != null;
     final compact = tv && SettingsWorkspaceScope.maybeOf(context) != null;
     final smallTv = compact && MediaQuery.sizeOf(context).width < 1200;
     return SettingsSurfaceScope(
       largeTargets: tv,
       child: Theme(
         data: theme.copyWith(
+          focusColor: unified ? theme.colorScheme.primary.withValues(alpha: .10) : theme.focusColor,
           listTileTheme: theme.listTileTheme.copyWith(
             dense: false,
-            minTileHeight: compact
+            minTileHeight: unified
+                ? (MediaQuery.sizeOf(context).width / 20).clamp(48.0, 86.0)
+                : compact
                 ? (smallTv ? 64 : 72)
                 : tv
                 ? 72
                 : 60,
             contentPadding: EdgeInsets.symmetric(
-              horizontal: compact
-                  ? 12
+              horizontal: unified || compact
+                  ? 14
                   : tv
                   ? 22
                   : 16,
-              vertical: compact
-                  ? 3
+              vertical: unified || compact
+                  ? 2
                   : tv
                   ? 8
                   : 4,
             ),
+            minVerticalPadding: unified ? 5 : null,
+            iconColor: unified ? theme.colorScheme.primary : null,
             titleTextStyle: theme.textTheme.titleMedium?.copyWith(
-              fontSize: compact
+              fontSize: unified
+                  ? (MediaQuery.sizeOf(context).width / 68).clamp(15.0, 25.0)
+                  : compact
                   ? (smallTv ? 16 : 18)
                   : tv
                   ? 18
                   : 14,
-              fontWeight: FontWeight.w500,
+              fontWeight: unified ? FontWeight.w600 : FontWeight.w500,
             ),
             subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(
-              fontSize: compact
+              fontSize: unified
+                  ? (MediaQuery.sizeOf(context).width / 85).clamp(11.0, 19.0)
+                  : compact
                   ? 14
                   : tv
                   ? 14
                   : 12,
               color: theme.colorScheme.onSurfaceVariant,
-              height: 1.4,
+              height: unified ? 1.2 : 1.4,
             ),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
@@ -89,6 +100,7 @@ class SettingsFocusOutline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!SettingsSurfaceScope.showFocusOutline(context)) return child;
+    final colors = Theme.of(context).colorScheme;
     return ListenableBuilder(
       listenable: focusNode,
       child: child,
@@ -96,10 +108,7 @@ class SettingsFocusOutline extends StatelessWidget {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            width: 2,
-            color: focusNode.hasFocus ? Theme.of(context).colorScheme.onSurface : Colors.transparent,
-          ),
+          border: Border.all(width: 2, color: focusNode.hasFocus ? colors.onSurface : Colors.transparent),
         ),
         child: child,
       ),

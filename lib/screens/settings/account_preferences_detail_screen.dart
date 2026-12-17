@@ -37,6 +37,8 @@ final _languageOptions = <DialogOption<String>>[
   for (final language in LanguageCodes.getAllLanguages()) DialogOption(value: language.code, title: language.name),
 ];
 
+enum AccountPreferencesSection { all, audio, subtitles }
+
 /// One account's server-stored preferences.
 ///
 /// Nothing on this screen is a device setting. Every row reads and writes the
@@ -50,14 +52,15 @@ final _languageOptions = <DialogOption<String>>[
 /// or the preference gets applied twice.
 class AccountPreferencesDetailScreen extends StatelessWidget {
   final AccountPreferenceTarget target;
+  final AccountPreferencesSection section;
 
-  const AccountPreferencesDetailScreen({super.key, required this.target});
+  const AccountPreferencesDetailScreen({super.key, required this.target, this.section = AccountPreferencesSection.all});
 
   @override
   Widget build(BuildContext context) {
     return SettingsPage.slivers(
       title: Text(target.label),
-      slivers: [AccountPreferencesBody(key: ValueKey(target.ref), target: target)],
+      slivers: [AccountPreferencesBody(key: ValueKey(target.ref), target: target, section: section)],
     );
   }
 }
@@ -67,8 +70,9 @@ class AccountPreferencesDetailScreen extends StatelessWidget {
 /// whose list has exactly one row.
 class AccountPreferencesBody extends StatefulWidget {
   final AccountPreferenceTarget target;
+  final AccountPreferencesSection section;
 
-  const AccountPreferencesBody({super.key, required this.target});
+  const AccountPreferencesBody({super.key, required this.target, this.section = AccountPreferencesSection.all});
 
   @override
   State<AccountPreferencesBody> createState() => _AccountPreferencesBodyState();
@@ -196,8 +200,9 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
     // account can never store are absent rather than disabled.
     final capabilities = _repository.capabilitiesFor(widget.target.ref);
     final audio = _audioRows(capabilities, preferences);
-    final library = _libraryRows(capabilities, preferences);
-    final personal = _personalMediaRows(capabilities, preferences);
+    final all = widget.section == AccountPreferencesSection.all;
+    final library = all ? _libraryRows(capabilities, preferences) : const <Widget>[];
+    final personal = all ? _personalMediaRows(capabilities, preferences) : const <Widget>[];
     final theme = Theme.of(context);
 
     return SliverList(
@@ -211,7 +216,15 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ),
-        if (audio.isNotEmpty) SettingsGroup(title: t.accountPreferences.groups.audioAndSubtitles, children: audio),
+        if (audio.isNotEmpty)
+          SettingsGroup(
+            title: switch (widget.section) {
+              AccountPreferencesSection.all => t.accountPreferences.groups.audioAndSubtitles,
+              AccountPreferencesSection.audio => t.settings.audio,
+              AccountPreferencesSection.subtitles => t.settings.subtitles,
+            },
+            children: audio,
+          ),
         if (library.isNotEmpty) SettingsGroup(title: t.accountPreferences.groups.libraryDisplay, children: library),
         if (personal.isNotEmpty) SettingsGroup(title: t.accountPreferences.groups.personalMedia, children: personal),
         const SizedBox(height: 24),
@@ -220,6 +233,8 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
   }
 
   List<Widget> _audioRows(AccountPreferencesCapabilities capabilities, AccountPreferences preferences) {
+    final audio = widget.section != AccountPreferencesSection.subtitles;
+    final subtitles = widget.section != AccountPreferencesSection.audio;
     // Both language rows share one option list; the "no preference" entry is
     // prepended per build because its label is translated.
     final languageOptions = <DialogOption<String>>[
@@ -228,7 +243,7 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
     ];
 
     return [
-      if (capabilities.supports(AccountPreferenceKey.preferredAudioLanguage))
+      if (audio && capabilities.supports(AccountPreferenceKey.preferredAudioLanguage))
         _languageRow(
           preferenceKey: AccountPreferenceKey.preferredAudioLanguage,
           icon: Symbols.audiotrack_rounded,
@@ -236,7 +251,7 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
           code1: preferences.preferredAudioLanguageCode1,
           options: languageOptions,
         ),
-      if (capabilities.supports(AccountPreferenceKey.autoSelectAudio))
+      if (audio && capabilities.supports(AccountPreferenceKey.autoSelectAudio))
         AccountSettingSwitchTile(
           value: preferences.autoSelectAudio,
           icon: Symbols.graphic_eq_rounded,
@@ -244,7 +259,7 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
           subtitle: t.accountPreferences.autoSelectAudioDescription,
           onChanged: (value) => _write(AccountPreferenceKey.autoSelectAudio, value),
         ),
-      if (capabilities.supports(AccountPreferenceKey.preferredSubtitleLanguage))
+      if (subtitles && capabilities.supports(AccountPreferenceKey.preferredSubtitleLanguage))
         _languageRow(
           preferenceKey: AccountPreferenceKey.preferredSubtitleLanguage,
           icon: Symbols.subtitles_rounded,
@@ -252,7 +267,7 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
           code1: preferences.preferredSubtitleLanguageCode1,
           options: languageOptions,
         ),
-      if (capabilities.supports(AccountPreferenceKey.subtitleMode))
+      if (subtitles && capabilities.supports(AccountPreferenceKey.subtitleMode))
         AccountSettingSelectionTile<SubtitlePlaybackMode>(
           value: preferences.subtitlePlaybackMode,
           icon: Symbols.closed_caption_rounded,
@@ -266,7 +281,7 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
           ],
           onChanged: (mode) => _write(AccountPreferenceKey.subtitleMode, mode),
         ),
-      if (capabilities.supports(AccountPreferenceKey.subtitleAccessibility))
+      if (subtitles && capabilities.supports(AccountPreferenceKey.subtitleAccessibility))
         AccountSettingSelectionTile<SubtitleAccessibilityPreference>(
           value: preferences.subtitleAccessibility,
           icon: Symbols.hearing_rounded,
@@ -278,7 +293,7 @@ class _AccountPreferencesBodyState extends State<AccountPreferencesBody> {
           ],
           onChanged: (value) => _write(AccountPreferenceKey.subtitleAccessibility, value),
         ),
-      if (capabilities.supports(AccountPreferenceKey.forcedSubtitles))
+      if (subtitles && capabilities.supports(AccountPreferenceKey.forcedSubtitles))
         AccountSettingSelectionTile<ForcedSubtitlePreference>(
           value: preferences.forcedSubtitles,
           icon: Symbols.flag_rounded,

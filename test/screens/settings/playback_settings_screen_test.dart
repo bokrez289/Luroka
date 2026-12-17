@@ -19,6 +19,28 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
+  testWidgets('TV playback settings offer all pause modes and persist Off', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 720);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: monoTheme(MonoPalette.dark), home: const PlaybackSettingsScreen()));
+    await tester.pumpAndSettle();
+    final title = find.text(t.settings.automaticPauseScreen);
+    await tester.scrollUntilVisible(title, 400, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(title);
+    await tester.pumpAndSettle();
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(find.text('Adaptive'), findsWidgets);
+    expect(find.text('Minimal'), findsOneWidget);
+    expect(find.text('Cinematic'), findsOneWidget);
+    await tester.tap(find.text('Off').hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(SettingsService.instance.read(SettingsService.cinematicPauseScreen), PauseScreenMode.disabled);
+  });
+
   testWidgets('early next episode prompt defaults on and can be disabled', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1000, 1400);

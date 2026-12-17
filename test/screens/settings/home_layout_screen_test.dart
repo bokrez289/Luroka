@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/home_layout.dart';
+import 'package:luroka/media/mdblist_shelf.dart';
 import 'package:luroka/media/media_hub.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/studio_brands.dart';
@@ -15,6 +16,7 @@ import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/focusable_list_tile.dart';
 import 'package:luroka/widgets/setting_tile.dart';
+import 'package:luroka/widgets/tv_settings_chrome.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/prefs.dart';
@@ -37,7 +39,7 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  Future<HomeLayoutProvider> mount(WidgetTester tester, {bool tv = false}) async {
+  Future<HomeLayoutProvider> mount(WidgetTester tester, {bool tv = false, bool fromSettings = false}) async {
     TvDetectionService.debugSetAppleTVOverride(tv);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     final provider = HomeLayoutProvider(storage: storage, profileId: 'p');
@@ -51,12 +53,57 @@ void main() {
           ChangeNotifierProvider<DiscoverProvider>.value(value: discover),
         ],
         child: TranslationProvider(
-          child: MaterialApp(theme: monoTheme(MonoPalette.dark), home: const HomeLayoutScreen()),
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: fromSettings
+                ? const TvSettingsNavigation(subpage: true, child: HomeLayoutScreen(includeSpotlight: false))
+                : const HomeLayoutScreen(),
+          ),
         ),
       ),
     );
     await tester.pumpAndSettle();
     return provider;
+  }
+
+  for (final fromSettings in [false, true]) {
+    testWidgets('TV Personalize Home prioritizes shelves from settings: $fromSettings', (tester) async {
+      tester.view.physicalSize = const Size(960, 540);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await mount(tester, tv: true, fromSettings: fromSettings);
+      final shelves = find.text(t.homeLayout.rows);
+      final preview = find.byKey(const ValueKey('tv-contextual-preview'));
+      expect(tester.getTopLeft(shelves).dy, lessThan(tester.getTopLeft(find.text(t.homeLayout.upcomingEpisodes)).dy));
+      expect(tester.getTopLeft(preview).dx, greaterThan(tester.getTopLeft(shelves).dx));
+      expect(find.text(t.homeLayout.upcomingHint), findsNothing);
+      expect(find.text(t.homeLayout.progressDescription), findsNothing);
+      expect(find.text(t.homeLayout.spotlightSourceDescription), findsNothing);
+      if (!fromSettings) {
+        expect(
+          find.descendant(of: find.byType(TvSettingsHeader), matching: find.text(t.homeLayout.title)),
+          findsOneWidget,
+        );
+      }
+      final row = find.byKey(ValueKey(homeContinueWatchingKey));
+      final mdblist = find.text(t.mdblistShelves.title);
+      final shelfToggle = tester.widget<ListTile>(find.widgetWithText(ListTile, t.homeLayout.rows)).focusNode!;
+      expect(shelfToggle.hasFocus, isTrue);
+      expect(row, findsNothing);
+      expect(mdblist, findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(row, findsOneWidget);
+      expect(tester.getTopLeft(mdblist).dy, greaterThan(tester.getTopLeft(shelves).dy));
+      expect(tester.getTopLeft(mdblist).dy, lessThan(tester.getTopLeft(row).dy));
+      expect(shelfToggle.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+      expect(mdblist, findsNothing);
+      expect(find.text(t.homeLayout.upcomingEpisodes).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('touch row actions reorder, hide, and restore without leaving the editor', (tester) async {
@@ -69,6 +116,14 @@ void main() {
     await tester.tap(find.text(t.homeLayout.moveDown));
     await tester.pumpAndSettle();
     expect(provider.layout.order.indexOf(homeContinueWatchingKey), 1);
+
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.homeLayout.moveToTop));
+    await tester.pumpAndSettle();
+    expect(provider.layout.order.first, homeContinueWatchingKey);
 
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
@@ -88,12 +143,46 @@ void main() {
     expect(provider.layout.hidden, isEmpty);
   });
 
+  testWidgets('TV Move to top reveals and focuses a shelf from the end of a long list', (tester) async {
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final shelves = [for (var index = 1; index <= 110; index++) MdblistShelf('$index', 'List $index', home: true)];
+    await storage.saveHomeLayout('p', HomeLayout(mdblistShelves: shelves));
+    final provider = await mount(tester, tv: true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    final row = find.widgetWithText(ListTile, 'List 110');
+    final oldFocus = tester.widget<ListTile>(row).focusNode!;
+    oldFocus.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    final moved = MediaHub(id: shelves.last.homeRowId, title: shelves.last.name, type: 'mixed', items: []);
+    expect(provider.layout.order.first, homeRowKey(moved));
+    expect(row.hitTestable(), findsOneWidget);
+    expect(tester.widget<ListTile>(row).focusNode!.hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('splitting progress immediately adds a movable Next Up beside the saved resume row', (tester) async {
     final provider = await mount(tester);
-    await tester.runAsync(() => provider.moveRow(
-      buildHomeRows(hubs: const [MediaHub(id: 'latest', title: 'Recently added', type: 'movie', items: [])],
-        onDeck: const [], pins: const [], continueWatchingTitle: 'Continue', pinnedTitle: 'Pinned', includeEmpty: true),
-      homeContinueWatchingKey, 1));
+    await tester.runAsync(
+      () => provider.moveRow(
+        buildHomeRows(
+          hubs: const [MediaHub(id: 'latest', title: 'Recently added', type: 'movie', items: [])],
+          onDeck: const [],
+          pins: const [],
+          continueWatchingTitle: 'Continue',
+          pinnedTitle: 'Pinned',
+          includeEmpty: true,
+        ),
+        homeContinueWatchingKey,
+        1,
+      ),
+    );
     await tester.pumpAndSettle();
     final setting = find.byKey(const ValueKey('home-progress-layout'));
     await tester.ensureVisible(setting);
@@ -122,8 +211,9 @@ void main() {
   testWidgets('Home customization can hide the featured spotlight', (tester) async {
     await mount(tester);
     expect(SettingsService.instance.read(SettingsService.showHeroSection), isTrue);
-    final spotlightSwitch = find.byWidgetPredicate((widget) => widget is SettingSwitchTile &&
-        widget.pref == SettingsService.showHeroSection);
+    final spotlightSwitch = find.byWidgetPredicate(
+      (widget) => widget is SettingSwitchTile && widget.pref == SettingsService.showHeroSection,
+    );
     await tester.ensureVisible(spotlightSwitch);
     await tester.pumpAndSettle();
     await tester.tap(spotlightSwitch);
@@ -153,6 +243,27 @@ void main() {
     await tester.tap(find.text(t.homeLayout.upcomingOff).last);
     await tester.pumpAndSettle();
     expect(provider.layout.upcomingEpisodesEnabled, isFalse);
+  });
+
+  testWidgets('Hidden Upcoming shows has its own setting when Upcoming is enabled', (tester) async {
+    final provider = await mount(tester, tv: true);
+    await provider.setUpcomingHidden('imdb:tt123', title: 'Fire Country');
+    await tester.pumpAndSettle();
+    final hidden = find.byKey(const ValueKey('home-hidden-upcoming-shows'));
+    expect(hidden, findsNothing);
+    await provider.setUpcomingEpisodes(enabled: true);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(hidden);
+    expect(tester.getTopLeft(hidden).dy, lessThan(tester.getTopLeft(find.text(t.homeLayout.manageStudios)).dy));
+    await tester.tap(hidden);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('${t.seerr.restoreRequest} · Fire Country'));
+    await tester.pumpAndSettle();
+    expect(provider.layout.hiddenUpcoming, isEmpty);
+    expect(provider.layout.upcomingEpisodesEnabled, isTrue);
+    await tester.tap(hidden);
+    await tester.pumpAndSettle();
+    expect(find.text(t.homeLayout.noHiddenUpcoming), findsOneWidget);
   });
 
   testWidgets('studio preferences hide Netflix for only this profile and allow reordering', (tester) async {
@@ -189,7 +300,10 @@ void main() {
     await tester.tap(disney);
     await tester.tap(netflix);
     await tester.pumpAndSettle();
-    expect(tester.widget<SwitchListTile>(find.descendant(of: netflix, matching: find.byType(SwitchListTile))).value, isFalse);
+    expect(
+      tester.widget<SwitchListTile>(find.descendant(of: netflix, matching: find.byType(SwitchListTile))).value,
+      isFalse,
+    );
     await tester.runAsync(() async {
       for (var i = 0; i < 100 && !provider.layout.hiddenStudios.contains('netflix'); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -203,7 +317,11 @@ void main() {
     await tester.tap(hideAll);
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
-      for (var i = 0; i < 100 && !studioBrands.every((brand) => provider.layout.hiddenStudios.contains(brand.key)); i++) {
+      for (
+        var i = 0;
+        i < 100 && !studioBrands.every((brand) => provider.layout.hiddenStudios.contains(brand.key));
+        i++
+      ) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
     });
@@ -229,7 +347,10 @@ void main() {
     final netflix = find.byKey(const ValueKey('studio-pref-netflix'));
     await tester.ensureVisible(netflix);
     await tester.pumpAndSettle();
-    tester.widget<SwitchListTile>(find.descendant(of: netflix, matching: find.byType(SwitchListTile))).focusNode!.requestFocus();
+    tester
+        .widget<SwitchListTile>(find.descendant(of: netflix, matching: find.byType(SwitchListTile)))
+        .focusNode!
+        .requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
@@ -287,6 +408,8 @@ void main() {
 
   testWidgets('TV Select opens row actions and D-pad activates visibility', (tester) async {
     final provider = await mount(tester, tv: true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
     final row = find.byKey(ValueKey(homeContinueWatchingKey));
     final tile = tester.widget<ListTile>(find.descendant(of: row, matching: find.byType(ListTile)));
     tile.focusNode!.requestFocus();
@@ -312,6 +435,11 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(provider.layout.splitContinueWatching, isTrue);
+    final toggle = find.widgetWithText(ListTile, t.homeLayout.rows);
+    tester.widget<ListTile>(toggle).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
     expect(find.byKey(ValueKey(homeNextUpKey)), findsOneWidget);
   });
 }

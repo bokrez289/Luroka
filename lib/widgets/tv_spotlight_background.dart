@@ -21,6 +21,7 @@ import 'settings_builder.dart';
 import 'media_rating_badge.dart';
 import 'optimized_media_image.dart' show ClearLogoImage, blurArtwork;
 import 'backdrop_scrim.dart';
+import 'tv_poster_title.dart';
 
 class TvSpotlightBackground extends StatelessWidget {
   final MediaItem? item;
@@ -68,7 +69,12 @@ class TvSpotlightBackground extends StatelessWidget {
     final fallbackPaths = media == null
         ? const <String>[]
         : media.isEpisode
-        ? <String>[...?media.grandparentBackdropPaths, ?media.grandparentArtPath, ?media.grandparentThumbPath, ?media.parentThumbPath]
+        ? <String>[
+            ...?media.grandparentBackdropPaths,
+            ?media.grandparentArtPath,
+            ?media.grandparentThumbPath,
+            ?media.parentThumbPath,
+          ]
         : <String>[...media.heroArtCandidates(containerAspectRatio: containerAspect), ?media.thumbPath];
     return SettingValueBuilder<bool>(
       pref: SettingsService.tvCornerSpotlightBackdrop,
@@ -212,10 +218,10 @@ class TvSpotlightBackground extends StatelessWidget {
         _buildMetadataLine(context, media),
         if (summary != null && summary.isNotEmpty) ...[
           SizedBox(height: _sectionGap(scale)),
-          Text(
+          TvSynopsis(
             summary,
+            key: ValueKey(media.globalKey),
             maxLines: 4,
-            overflow: .ellipsis,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: colorScheme.onSurface.withValues(alpha: 0.78),
               fontSize: _summaryFontSize(scale),

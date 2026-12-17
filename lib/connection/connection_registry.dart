@@ -117,6 +117,19 @@ class ConnectionRegistry {
     appLogger.d('ConnectionRegistry: removed $id');
   }
 
+  /// Remove an unused Plex login without racing a profile attaching to it.
+  Future<bool> removeUnlinkedPlexAccount(String id) async {
+    final removed = await _db.runIdentityMutation(() {
+      final links = _db.selectOnly(_db.profileConnections)
+        ..addColumns([_db.profileConnections.connectionId])
+        ..where(_db.profileConnections.connectionId.equals(id));
+      return (_db.delete(_db.connections)..where(
+        (row) => row.id.equals(id) & row.kind.equals(MediaBackend.plex.id) & notExistsQuery(links),
+      )).go();
+    });
+    return removed != 0;
+  }
+
   Future<void> clear() async {
     await _db.runIdentityMutation(() async {
       await _db.delete(_db.connections).go();

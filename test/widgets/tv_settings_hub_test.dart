@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/setting_tile.dart';
 import 'package:luroka/widgets/settings_section.dart';
 import 'package:luroka/widgets/tv_settings_hub.dart';
+import 'package:luroka/widgets/tv_settings_chrome.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import '../test_helpers/prefs.dart';
 import '../test_helpers/theme.dart';
@@ -22,6 +24,41 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(true);
   });
   tearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+
+  testWidgets('long TV settings titles fit beside the breadcrumb and mode switch', (tester) async {
+    for (final (width, scale, name) in [
+      (960.0, 1.0, 'Personalize Home'),
+      (960.0, 1.0, 'Streaming & network'),
+      (720.0, 1.5, 'Personalize your home screen and shelves'),
+    ]) {
+      tester.view.physicalSize = Size(width, 540);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Padding(
+              padding: tvSettingsInsets(width),
+              child: TvSettingsHeader(
+                path: ['Settings', 'Home & Navigation', name],
+                onBack: () {},
+                onSearch: () {},
+                onMode: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final title = tester.renderObject<RenderParagraph>(find.text(name));
+      expect(title.didExceedMaxLines, isFalse);
+      expect(title.size.width, greaterThan(0));
+      expect(tester.takeException(), isNull);
+    }
+    addTearDown(tester.view.reset);
+  });
 
   testWidgets('Everyday and Advanced preserve values and search returns to the actual setting', (tester) async {
     tester.view.physicalSize = const Size(960, 540);

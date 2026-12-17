@@ -1,7 +1,8 @@
 {
-  "fill": {
-    "solid": "srgb:0.06275,0.09412,0.16863,1.00000"
-  },
+  "fill-specializations": [
+    { "value": { "solid": "srgb:1.00000,0.97255,0.94510,1.00000" } },
+    { "appearance": "dark", "value": { "solid": "srgb:0.06275,0.09412,0.16863,1.00000" } }
+  ],
   "groups": [
     {
       "blur-material": null,
@@ -37,7 +38,7 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.12
+        "opacity": 0.18
       },
       "specular": false,
       "translucency": {

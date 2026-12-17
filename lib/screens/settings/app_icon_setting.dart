@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -18,6 +19,7 @@ import '../../utils/error_dialog.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/bottom_sheet_header.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/supporter_sheet.dart';
 
@@ -45,6 +47,7 @@ class AppIconSetting extends StatelessWidget {
       subtitle: appIconById(currentId)?.label(t),
       onTap: () => OverlaySheetController.showAdaptive<void>(
         context,
+        tvLayout: TvSurfaceLayout.workspace,
         isScrollControlled: true,
         showDragHandle: true,
         builder: (_) => const AppIconPickerSheet(),
@@ -243,7 +246,7 @@ class _AppIconPreview extends StatelessWidget {
   }
 }
 
-/// The shipping Luroka artwork, shared with the launchers and About screen.
+/// Match the default launcher artwork for this device.
 class _DefaultIconPreview extends StatelessWidget {
   const _DefaultIconPreview();
 
@@ -255,6 +258,10 @@ class _DefaultIconPreview extends StatelessWidget {
         ? defaultAppIconAndroidTvPreview
         : null;
     if (tvPreview != null) return Image.asset(tvPreview, fit: BoxFit.cover, filterQuality: FilterQuality.medium);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+      return Image.asset(dark ? defaultAppIconIosDarkPreview : defaultAppIconIosPreview, fit: BoxFit.cover);
+    }
     return Image.asset(AppIdentity.logoAsset, fit: BoxFit.contain, filterQuality: FilterQuality.medium);
   }
 }

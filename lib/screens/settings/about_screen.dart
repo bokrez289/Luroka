@@ -12,6 +12,7 @@ import '../../utils/error_dialog.dart';
 import '../../utils/platform_detector.dart';
 import '../../utils/update_dialog.dart';
 import '../../widgets/backend_badge.dart';
+import '../../widgets/dialog_action_button.dart';
 import '../../widgets/luroka_mark.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/settings_page.dart';
@@ -30,7 +31,8 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
-  String _version = '—';
+  PackageInfo? _packageInfo;
+  String get _version => _packageInfo?.version ?? '—';
   bool _storeManaged = Platform.isAndroid;
   bool _checking = false;
   String? _status;
@@ -44,7 +46,7 @@ class _AboutScreenState extends State<AboutScreen> {
   Future<void> _load() async {
     try {
       final info = await PackageInfo.fromPlatform().timeout(const Duration(seconds: 5));
-      if (mounted) setState(() => _version = info.version);
+      if (mounted) setState(() => _packageInfo = info);
     } catch (_) {
       /* Product information remains available. */
     }
@@ -91,10 +93,103 @@ class _AboutScreenState extends State<AboutScreen> {
     }
   }
 
+  Future<void> _showVersionDetails() {
+    final info = _packageInfo;
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.about.versionDetails),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              info == null
+                  ? t.about.versionUnavailable
+                  : info.buildNumber.isEmpty
+                  ? t.about.versionLabel(version: info.version)
+                  : t.about.versionDetailsTitle(version: info.version, build: info.buildNumber),
+            ),
+            if (info != null && info.packageName.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(t.about.packageLine(package: info.packageName)),
+            ],
+          ],
+        ),
+        actions: [DialogActionButton(autofocus: true, onPressed: () => Navigator.pop(context), label: t.common.close)],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final tv = PlatformDetector.isTV();
+    if (tv) {
+      final info = _packageInfo;
+      final version = info == null || info.buildNumber.isEmpty
+          ? t.about.versionLabel(version: _version)
+          : t.about.versionLabel(version: '${info.version} (${info.buildNumber})');
+      final identity = Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const LurokaMark(size: 48),
+            const SizedBox(height: 14),
+            Text(AppIdentity.name, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(
+              version,
+              key: const ValueKey('luroka-version'),
+              style: TextStyle(color: colors.primary),
+            ),
+            const SizedBox(height: 14),
+            Text(t.settingsRedesign.aboutDescription, style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
+          ],
+        ),
+      );
+      final sections = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsGroup(
+            title: t.about.appSection,
+            children: [
+              SettingNavigationTile(
+                focusNode: widget.firstFocus,
+                icon: Icons.info_outline_rounded,
+                title: t.about.versionDetails,
+                onTap: _showVersionDetails,
+              ),
+              ..._updateTiles(),
+              ...widget.extraChildren,
+            ],
+          ),
+          SettingsGroup(title: t.about.legalSection, children: _legalTiles()),
+        ],
+      );
+      return SettingsPage(
+        title: Text(t.about.title),
+        children: [
+          LayoutBuilder(
+            builder: (_, bounds) {
+              final panel = SettingsGroup(children: [identity]);
+              return bounds.maxWidth >= MediaQuery.textScalerOf(context).scale(680)
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 2, child: panel),
+                        const SizedBox(width: 24),
+                        Expanded(flex: 3, child: sections),
+                      ],
+                    )
+                  : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [panel, sections]);
+            },
+          ),
+        ],
+      );
+    }
     return SettingsPage(
       title: Text(t.about.title),
       children: [
@@ -163,54 +258,53 @@ class _AboutScreenState extends State<AboutScreen> {
             ),
           ),
         ),
-        SettingsGroup(
-          title: t.about.appSection,
-          children: [
-            if (UpdateService.isUpdateCheckAvailable && !_storeManaged)
-              SettingNavigationTile(
-                icon: Icons.system_update_rounded,
-                title: _checking ? t.common.loading : t.settings.checkForUpdates,
-                subtitle: _update == null
-                    ? _status ?? _version
-                    : t.update.versionAvailable(version: _update!['latestVersion'].toString()),
-                onTap: _check,
-              ),
-            if (_update != null && !_storeManaged)
-              SettingNavigationTile(
-                icon: Icons.download_rounded,
-                title: t.update.viewRelease,
-                onTap: () => _showUpdate(_update!),
-              ),
-            if (UpdateService.isUpdateCheckAvailable && !_storeManaged)
-              SettingSwitchTile(
-                pref: SettingsService.autoCheckUpdatesOnStartup,
-                icon: Icons.notifications_active_outlined,
-                title: t.settings.autoCheckUpdatesOnStartup,
-                subtitle: t.settings.autoCheckUpdatesOnStartupDescription,
-              ),
-          ],
-        ),
-        SettingsGroup(
-          children: [
-            SettingNavigationTile(
-              key: const ValueKey('about-privacy-policy'),
-              icon: Icons.privacy_tip_outlined,
-              title: t.about.privacyPolicy,
-              subtitle: t.about.privacyPolicyDescription,
-              onTap: PlatformDetector.isTV() ? null : _openPrivacyPolicy,
-              destinationBuilder: PlatformDetector.isTV() ? (_) => const PrivacyPolicyScreen() : null,
-            ),
-            SettingNavigationTile(
-              icon: Icons.description_outlined,
-              title: t.about.openSourceLicenses,
-              subtitle: t.about.attributionDescription,
-              destinationBuilder: (_) => const LicensesScreen(),
-            ),
-            ...widget.extraChildren,
-          ],
-        ),
+        if (!_storeManaged && (UpdateService.isUpdateCheckAvailable || _update != null))
+          SettingsGroup(title: t.about.appSection, children: _updateTiles()),
+        SettingsGroup(children: [..._legalTiles(), ...widget.extraChildren]),
         const SizedBox(height: 28),
       ],
     );
   }
+
+  List<Widget> _updateTiles() => [
+    if (UpdateService.isUpdateCheckAvailable && !_storeManaged)
+      SettingNavigationTile(
+        icon: Icons.system_update_rounded,
+        title: _checking ? t.common.loading : t.settings.checkForUpdates,
+        subtitle: _update == null
+            ? _status ?? _version
+            : t.update.versionAvailable(version: _update!['latestVersion'].toString()),
+        onTap: _check,
+      ),
+    if (_update != null && !_storeManaged)
+      SettingNavigationTile(
+        icon: Icons.download_rounded,
+        title: t.update.viewRelease,
+        onTap: () => _showUpdate(_update!),
+      ),
+    if (UpdateService.isUpdateCheckAvailable && !_storeManaged)
+      SettingSwitchTile(
+        pref: SettingsService.autoCheckUpdatesOnStartup,
+        icon: Icons.notifications_active_outlined,
+        title: t.settings.autoCheckUpdatesOnStartup,
+        subtitle: t.settings.autoCheckUpdatesOnStartupDescription,
+      ),
+  ];
+
+  List<Widget> _legalTiles() => [
+    SettingNavigationTile(
+      key: const ValueKey('about-privacy-policy'),
+      icon: Icons.privacy_tip_outlined,
+      title: t.about.privacyPolicy,
+      subtitle: t.about.privacyPolicyDescription,
+      onTap: PlatformDetector.isTV() ? null : _openPrivacyPolicy,
+      destinationBuilder: PlatformDetector.isTV() ? (_) => const PrivacyPolicyScreen() : null,
+    ),
+    SettingNavigationTile(
+      icon: Icons.description_outlined,
+      title: t.about.openSourceLicenses,
+      subtitle: t.about.attributionDescription,
+      destinationBuilder: (_) => const LicensesScreen(),
+    ),
+  ];
 }

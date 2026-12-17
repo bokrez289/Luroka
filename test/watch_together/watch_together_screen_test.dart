@@ -283,6 +283,19 @@ void main() {
       expect(host.roomCode, isNotNull);
     });
 
+    _screenTest('TV invite QR returns to the room on Back', (tester, world) async {
+      TvDetectionService.debugSetAppleTVOverride(true);
+      final host = world.host();
+      await world.settle(host.createRoom());
+      await _openScreen(tester, host);
+      await _tap(tester, find.text(t.watchTogether.qrShare));
+      expect(find.byType(QrImageView), findsOneWidget);
+      await pressWatchKey(tester, LogicalKeyboardKey.gameButtonB);
+      expect(find.byType(QrImageView), findsNothing);
+      expect(find.byType(WatchTogetherScreen), findsOneWidget);
+      expect(host.isInSession, isTrue);
+    });
+
     _screenTest('participants: who hosts, who is you, and each one app, connection, player and match', (
       tester,
       world,

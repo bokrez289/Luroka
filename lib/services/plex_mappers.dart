@@ -290,7 +290,13 @@ class PlexRoleDto {
   @JsonKey(fromJson: flexibleInt)
   final int? count;
 
-  const PlexRoleDto({this.id, this.filter, required this.tag, this.tagKey, this.role, this.thumb, this.count});
+  @JsonKey(fromJson: flexibleInt)
+  final int? startTimeOffset;
+  @JsonKey(fromJson: flexibleInt)
+  final int? endTimeOffset;
+
+  const PlexRoleDto({this.id, this.filter, required this.tag, this.tagKey, this.role, this.thumb, this.count,
+    this.startTimeOffset, this.endTimeOffset});
 
   factory PlexRoleDto.fromJson(Map<String, dynamic> json) => _$PlexRoleDtoFromJson(json);
 }
@@ -1167,7 +1173,8 @@ class PlexMappers {
 
   /// Map a parsed [PlexRoleDto] into a [MediaRole].
   static MediaRole role(PlexRoleDto dto) {
-    return MediaRole(id: dto.id?.toString(), tag: dto.tag, role: dto.role, thumbPath: dto.thumb);
+    return MediaRole(id: dto.id?.toString(), tag: dto.tag, role: dto.role, thumbPath: dto.thumb,
+        startMs: dto.startTimeOffset, endMs: dto.endTimeOffset);
   }
 
   /// Map one `Directory` row of a `/library/search?searchTypes=people`

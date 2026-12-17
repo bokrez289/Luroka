@@ -53,6 +53,8 @@ String themeModeLabel(settings.ThemeMode mode) => switch (mode) {
   settings.ThemeMode.lurokaPatina => t.lurokaThemes.patina,
   settings.ThemeMode.lurokaAfterimage => t.lurokaThemes.afterimage,
   settings.ThemeMode.lurokaLetterpress => t.lurokaThemes.letterpress,
+  settings.ThemeMode.lurokaSilverScreen => t.lurokaThemes.silverScreen,
+  settings.ThemeMode.lurokaBlackCherry => t.lurokaThemes.blackCherry,
   settings.ThemeMode.custom => t.themeEditor.custom,
 };
 

@@ -5,6 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/services/secure_server_pairing_crypto.dart';
 
 void main() {
+  test('browser Seerr setup agrees with the TV and sends just the address', () async {
+    final id = ServerPairingKeyPair.newSessionId();
+    final secret = ServerPairingKeyPair.newSessionId();
+    final tv = await ServerPairingKeyPair.create(sessionId: id, isTv: true);
+    final run = await Process.run('node', [
+      'server/secure_transfer/restore_browser_test.cjs', id, tv.publicKey, secret, 'en', 'e',
+    ]);
+    expect(run.exitCode, 0, reason: run.stderr as String);
+    final sent = jsonDecode(run.stdout as String) as Map;
+    final session = await tv.connect(sent['phone'] as String, invitationSecret: secret, integrationPurpose: 'seerr');
+    expect(sent['check'], session.checkCode);
+    expect(session.confirm(session.checkCode), isTrue);
+    expect(await session.decrypt(jsonEncode(sent['envelope'])), {
+      'type': 'seerr',
+      'url': '192.168.1.20:5055/seerr',
+      'identifier': '',
+      'secret': '',
+    });
+  });
+
   test('browser recovery agrees with the TV and sends one decryptable envelope', () async {
     final id = ServerPairingKeyPair.newSessionId();
     final secret = ServerPairingKeyPair.newSessionId();

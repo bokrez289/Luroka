@@ -325,6 +325,25 @@ class MusicPlaybackServiceImpl extends MusicPlaybackService with WidgetsBindingO
   Stream<Duration> get positionStream => _positionController.stream;
 
   @override
+  MusicAudioFormat? get audioFormat {
+    final source = _currentSource;
+    if (source == null || status == MusicPlaybackStatus.loading) return null;
+    final player = _player?.state;
+    final decoded = player?.track.audio ?? player?.tracks.audio.where((track) => track.codec != null).firstOrNull;
+    final originals = source.mediaInfo?.audioTracks;
+    final original = source.playMethod == 'Transcode' || source.isOffline
+        ? null
+        : originals?.where((track) => track.selected).firstOrNull ??
+              (originals?.length == 1 ? originals!.single : null);
+    return (
+      codec: original?.codec ?? decoded?.codec,
+      sampleRate: original?.sampleRate ?? decoded?.sampleRate,
+      bitDepth: original?.bitDepth,
+      playMethod: source.isOffline ? null : source.playMethod,
+    );
+  }
+
+  @override
   Stream<Duration?> get playheadJumpStream => _playheadJumpController.stream;
 
   @override
@@ -602,15 +621,15 @@ class MusicPlaybackServiceImpl extends MusicPlaybackService with WidgetsBindingO
 
   /// Manual advance: finalize the current tracker at its current position and
   /// open the queue entry at [cursor].
-  Future<void> _advanceTo(int cursor, {bool play = true}) async {
+  Future<void> _advanceTo(int cursor, {bool play = true, Duration? initialPosition}) async {
     final generation = ++_generation;
     _launchObserver?.detach();
     _invalidateArmRequests();
     _finalizeCurrentTrack();
     _pendingRestoreResume = null;
     _queue.jumpTo(cursor);
-    _persistSessionProgress(positionOverride: Duration.zero);
-    await _openCurrent(generation, play: play);
+    _persistSessionProgress(positionOverride: initialPosition ?? Duration.zero);
+    await _openCurrent(generation, play: play, initialPosition: initialPosition);
   }
 
   /// Arm (or clear) what the backend should auto-advance into. Skips the
@@ -802,6 +821,11 @@ class MusicPlaybackServiceImpl extends MusicPlaybackService with WidgetsBindingO
       ..add(player.streams.position.listen(_onPosition))
       ..add(player.streams.playheadJump.listen(_playheadJumpController.add))
       ..add(player.streams.playing.listen(_onPlayingChanged))
+      ..add(
+        player.streams.tracks.listen((_) {
+          if (!_disposed && _player == player && _currentSource != null) notifyListeners();
+        }),
+      )
       ..add(player.streams.trackTransition.listen(_onTrackTransition))
       ..add(player.streams.completed.listen(_onCompleted))
       ..add(player.streams.error.listen(_onPlayerError));
@@ -1600,6 +1624,16 @@ class MusicPlaybackServiceImpl extends MusicPlaybackService with WidgetsBindingO
   Future<void> jumpTo(int index) async {
     if (index < 0 || index >= _queue.length || index == _queue.cursor) return;
     await _advanceTo(index);
+  }
+
+  @override
+  Future<void> restoreCastPosition(int index, Duration position) async {
+    if (index < 0 || index >= _queue.length) return;
+    if (index == _queue.cursor) {
+      await seek(position);
+    } else {
+      await _advanceTo(index, play: false, initialPosition: position);
+    }
   }
 
   // ---------------------------------------------------------------------

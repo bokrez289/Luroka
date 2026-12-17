@@ -3,6 +3,7 @@ import '../focus/input_mode_tracker.dart';
 import '../focus/key_event_utils.dart';
 import 'desktop_app_bar.dart';
 import 'system_bottom_inset.dart';
+import 'tv_settings_chrome.dart';
 
 /// A scaffold widget that wraps Focus + Scaffold + CustomScrollView
 /// with consistent keyboard navigation handling and app bar styling.
@@ -70,11 +71,7 @@ class FocusedScrollScaffold extends StatefulWidget {
 }
 
 class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
-  late final _scopeNode = FocusScopeNode(
-    directionalTraversalEdgeBehavior: widget.allowDirectionalExit
-        ? TraversalEdgeBehavior.parentScope
-        : TraversalEdgeBehavior.stop,
-  );
+  final _scopeNode = FocusScopeNode();
   bool _focusRequested = false;
   bool _appBarFocusEnabled = false;
 
@@ -100,6 +97,10 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    final subpage = TvSettingsNavigation.maybeOf(context)?.subpage == true;
+    _scopeNode.directionalTraversalEdgeBehavior = widget.allowDirectionalExit || subpage
+        ? TraversalEdgeBehavior.parentScope
+        : TraversalEdgeBehavior.stop;
     if (!_focusRequested && InputModeTracker.isKeyboardMode(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _requestInitialFocus());
     }
@@ -115,7 +116,7 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
       child: FocusScope(
         node: _scopeNode,
         child: Scaffold(
-          backgroundColor: widget.backgroundColor,
+          backgroundColor: widget.backgroundColor ?? (subpage ? Colors.transparent : null),
           bottomNavigationBar: widget.bottomBar,
           body: CustomScrollView(
             slivers: [

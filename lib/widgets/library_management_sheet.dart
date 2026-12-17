@@ -27,6 +27,7 @@ import 'app_menu.dart';
 import 'bottom_sheet_page_scaffold.dart';
 import 'media_context_menu.dart' show isAdminActionAllowedForMediaItem;
 import 'overlay_sheet.dart';
+import 'tv_surface.dart';
 
 class ContextMenuItem {
   final String value;
@@ -108,7 +109,11 @@ Future<void> showLibraryManagementSheet(
   );
 
   if (PlatformDetector.isTV()) {
-    return showScopedDialog<void>(context: context, builder: (context) => buildSheet(isDialog: true));
+    return showScopedDialog<void>(
+      context: context,
+      tvLayout: TvSurfaceLayout.workspace,
+      builder: (context) => buildSheet(isDialog: true),
+    );
   }
   // Use the host supplied by the calling screen when available while keeping
   // this reusable entry point safe for routes without one. isScrollControlled
@@ -231,13 +236,11 @@ Future<void> _performLibraryAction<T extends MediaServerClient>(
   try {
     final client = resolveClient(context);
 
-    if (context.mounted) {
-    }
+    if (context.mounted) {}
 
     await action(client);
 
-    if (context.mounted) {
-    }
+    if (context.mounted) {}
   } catch (e) {
     appLogger.e('Library action failed', error: e);
     if (context.mounted) {

@@ -14,20 +14,61 @@ class _DownloadButtonSpec {
 }
 
 extension _MediaDetailActionButtons on _MediaDetailScreenState {
+  bool _canFavoriteForKids(MediaItem item) =>
+      KidsProfileService.instance.isActiveKids &&
+      (item.isMovie || item.isShow) &&
+      item.serverId != null &&
+      KidsProfileService.instance.allows(item);
+
+  bool _detailFavorite(MediaItem item) =>
+      KidsProfileService.instance.isActiveKids ? KidsProfileService.instance.isFavorite(item) : item.isFavorite == true;
+
+  Future<void> _toggleDetailFavorite(MediaItem item) async {
+    if (!_canUseDetail || _favoriteMutationInFlight) return;
+    final kids = KidsProfileService.instance;
+    final owner = kids.activeId;
+    final child = kids.isActiveKids;
+    final client = child ? null : _getMediaClientForMetadata(context);
+    if (child ? owner == null || !_canFavoriteForKids(item) : client == null) return;
+    final favorite = !_detailFavorite(item);
+    setState(() => _favoriteMutationInFlight = true);
+    try {
+      if (child) {
+        await kids.toggleFavorite(item, owner!);
+      } else {
+        await client!.setFavorite(item, favorite);
+        if (_canUseDetail) setState(() => _fullMetadata = _metadata.copyWith(isFavorite: favorite));
+      }
+    } catch (_) {
+      if (context.mounted && _canUseDetail) {
+        unawaited(showErrorDialog(context, child ? t.kids.saveFailed : t.errors.connectionFailed));
+      }
+    } finally {
+      if (mounted) setState(() => _favoriteMutationInFlight = false);
+    }
+  }
+
   Widget _buildActionButtons(MediaItem metadata) {
     // Tie asynchronous playback prompts to the actionable subtree, not the
     // route's State: a deleted first-route detail intentionally stays mounted.
-    if (!metadata.isEpisode ||
-        metadata.grandparentId == null ||
-        metadata.serverId == null ||
-        widget.catalogPreviewOnly) {
+    if (PlatformDetector.isMobile(context) || !_hasEpisodeDetailOrder(metadata)) {
       return Builder(builder: (context) => _buildAvailableActionButtons(context, metadata));
     }
+    return _withEpisodeDetailOrder(
+      metadata,
+      (context, order) => _buildAvailableActionButtons(context, metadata, order: order),
+    );
+  }
+
+  bool _hasEpisodeDetailOrder(MediaItem metadata) =>
+      metadata.isEpisode && metadata.grandparentId != null && metadata.serverId != null && !widget.catalogPreviewOnly;
+
+  Widget _withEpisodeDetailOrder(MediaItem metadata, Widget Function(BuildContext, List<MediaItem>) builder) {
     final known = widget.episodeDetailOrder;
-    if (known != null) return _buildAvailableActionButtons(context, metadata, order: known);
+    if (known != null) return Builder(builder: (context) => builder(context, known));
     return FutureBuilder<List<MediaItem>>(
       future: _episodeDetailOrder ??= _loadEpisodeDetailOrder(metadata),
-      builder: (context, snapshot) => _buildAvailableActionButtons(context, metadata, order: snapshot.data),
+      builder: (context, snapshot) => builder(context, snapshot.data ?? const []),
     );
   }
 
@@ -44,10 +85,13 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     return await client?.fetchClientSideEpisodeQueue(episode.grandparentId!) ?? const [];
   }
 
-  Widget _buildAvailableActionButtons(BuildContext context, MediaItem metadata, {List<MediaItem>? order}) {
-    final isTv = PlatformDetector.isTV();
+  List<({MediaItem item, bool previous, VoidCallback open})> _adjacentEpisodeDetails(
+    BuildContext context,
+    MediaItem metadata,
+    List<MediaItem> order,
+  ) {
     final siblings = order
-        ?.where(
+        .where(
           (item) =>
               item.isEpisode &&
               item.serverId == metadata.serverId &&
@@ -55,41 +99,88 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
               KidsProfileService.instance.allows(item),
         )
         .toList();
-    final position = siblings?.indexWhere((item) => item.id == metadata.id) ?? -1;
-    final adjacent = <FocusableAction>[];
-    if (position >= 0 && siblings != null) {
-      for (final step in [-1, 1]) {
-        final index = position + step;
-        if (index < 0 || index >= siblings.length) continue;
-        final next = siblings[index];
-        void open() {
-          if (!_canUseDetail ||
-              _changingEpisodeDetail ||
-              ModalRoute.of(context)?.isCurrent != true ||
-              !KidsProfileService.instance.allows(next))
-            return;
-          _changingEpisodeDetail = true;
-          Navigator.of(context).pushReplacement<bool, bool>(
-            mediaDetailRoute(
-              metadata: next,
-              isOffline: widget.isOffline,
-              showLibrarySource: widget.showLibrarySource,
-              episodeDetailOrder: siblings,
-            ),
-            result: true,
-          );
-        }
+    final position = siblings.indexWhere((item) => item.id == metadata.id);
+    if (position < 0) return const [];
 
-        adjacent.add(
-          FocusableAction(
-            debugLabel: step < 0 ? 'detail_previous_episode' : 'detail_next_episode',
-            tooltip: '${step < 0 ? t.episodeDetails.previous : t.episodeDetails.next}: ${next.displayTitle}',
-            icon: step < 0 ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-            onPressed: open,
+    final adjacent = <({MediaItem item, bool previous, VoidCallback open})>[];
+    for (final step in [-1, 1]) {
+      final index = position + step;
+      if (index < 0 || index >= siblings.length) continue;
+      final next = siblings[index];
+      void open() {
+        if (!_canUseDetail ||
+            _changingEpisodeDetail ||
+            ModalRoute.of(context)?.isCurrent != true ||
+            !KidsProfileService.instance.allows(next)) {
+          return;
+        }
+        _changingEpisodeDetail = true;
+        Navigator.of(context).pushReplacement<bool, bool>(
+          mediaDetailRoute(
+            metadata: next,
+            isOffline: widget.isOffline,
+            showLibrarySource: widget.showLibrarySource,
+            episodeDetailOrder: siblings,
           ),
+          result: true,
         );
       }
+
+      adjacent.add((item: next, previous: step < 0, open: open));
     }
+    return adjacent;
+  }
+
+  Widget _buildMobileEpisodeNavigation(MediaItem metadata) {
+    return _withEpisodeDetailOrder(metadata, (context, order) {
+      final adjacent = _adjacentEpisodeDetails(context, metadata, order);
+      if (adjacent.isEmpty) return const SizedBox.shrink();
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      return Row(
+        key: const ValueKey('mobile_episode_navigation'),
+        spacing: 8,
+        children: [
+          if (!adjacent.first.previous) const Spacer(),
+          for (final action in adjacent)
+            Expanded(
+              child: Align(
+                alignment: action.previous ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+                child: Tooltip(
+                  message:
+                      '${action.previous ? t.episodeDetails.previous : t.episodeDetails.next}: ${action.item.displayTitle}',
+                  child: TextButton.icon(
+                    onPressed: action.open,
+                    iconAlignment: action.previous ? IconAlignment.start : IconAlignment.end,
+                    icon: Icon(action.previous != rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
+                    label: Text(
+                      formatSeasonEpisodeLabel(action.item.parentIndex, action.item.index) ??
+                          (action.previous ? t.episodeDetails.previous : t.episodeDetails.next),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    style: TextButton.styleFrom(minimumSize: const Size(48, 48), visualDensity: VisualDensity.standard),
+                  ),
+                ),
+              ),
+            ),
+          if (adjacent.last.previous) const Spacer(),
+        ],
+      );
+    });
+  }
+
+  Widget _buildAvailableActionButtons(BuildContext context, MediaItem metadata, {List<MediaItem> order = const []}) {
+    final isTv = PlatformDetector.isTV();
+    final adjacent = [
+      for (final action in _adjacentEpisodeDetails(context, metadata, order))
+        FocusableAction(
+          debugLabel: action.previous ? 'detail_previous_episode' : 'detail_next_episode',
+          tooltip:
+              '${action.previous ? t.episodeDetails.previous : t.episodeDetails.next}: ${action.item.displayTitle}',
+          icon: action.previous ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+          onPressed: action.open,
+        ),
+    ];
     if (widget.catalogPreviewOnly) {
       return FocusableActionBar(
         key: _detailTracksActionBarKey,
@@ -137,9 +228,8 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     // the item itself carries a real choice — a movie/episode with more than
     // one inline version — and its server is reachable (offline playback and
     // unreachable servers have at most one playable version, so the picker
-    // would offer versions that can't play; see). Transcode-only
-    // quality picking deliberately stays in the ⋮ menu: a chevron on every
-    // item would stop signaling "multiple versions exist".
+    // would offer versions that can't play; see). On TV and desktop, the split
+    // signals multiple versions; handhelds also use it for streaming quality.
     final itemServerId = serverIdOrNull(metadata.serverId);
     final target = _playbackTargetItem(metadata);
     final episodeLabel = isTv && target?.isEpisode == true
@@ -165,7 +255,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           )
         : null;
 
-    Future<void> onPlayPressed() async {
+    Future<void> onPlayPressed({TranscodeQualityPreset? qualityPreset}) async {
       if (!_canUseDetail) return;
       // For TV shows, play the episode the hero describes (focused on TV,
       // otherwise on-deck); with neither, the first episode of the first season.
@@ -180,6 +270,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
               initialPosition: Duration.zero,
               explicitStartPolicy: true,
               resolveWatchState: false,
+              selectedQualityPreset: qualityPreset,
               preferredAudioTrack: _detailAudioChoices[episode.globalKey],
               preferredSubtitleTrack: _detailSubtitleChoices[episode.globalKey],
               isOffline: widget.isOffline,
@@ -192,6 +283,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             context,
             metadata: episode,
             restartBriefProgress: true,
+            selectedQualityPreset: qualityPreset,
             preferredAudioTrack: _detailAudioChoices[episode.globalKey],
             preferredSubtitleTrack: _detailSubtitleChoices[episode.globalKey],
             isOffline: widget.isOffline,
@@ -208,6 +300,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             context,
             metadata: _episodes.first,
             restartBriefProgress: true,
+            selectedQualityPreset: qualityPreset,
             preferredAudioTrack: _detailAudioChoices[_episodes.first.globalKey],
             preferredSubtitleTrack: _detailSubtitleChoices[_episodes.first.globalKey],
             isOffline: widget.isOffline,
@@ -224,6 +317,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           context,
           metadata: metadata,
           restartBriefProgress: true,
+          selectedQualityPreset: qualityPreset,
           preferredAudioTrack: _detailAudioChoices[metadata.globalKey],
           preferredSubtitleTrack: _detailSubtitleChoices[metadata.globalKey],
           isOffline: widget.isOffline,
@@ -591,29 +685,20 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           : _buildWatchedToggleButton(metadata, actionButtonStyle, tvScale, showFocus: state.showFocus),
     );
 
+    final kids = KidsProfileService.instance.isActiveKids;
+    final kidFavorite = _canFavoriteForKids(metadata);
     final favoriteClient = itemServerId == null ? null : context.tryGetMediaClientForServer(ServerId(itemServerId));
-    Future<void> toggleFavorite() async {
-      if (!_canUseDetail || favoriteClient == null || _favoriteMutationInFlight) return;
-      final favorite = metadata.isFavorite != true;
-      setState(() => _favoriteMutationInFlight = true);
-      try {
-        await favoriteClient.setFavorite(metadata, favorite);
-        if (_canUseDetail) setState(() => _fullMetadata = _metadata.copyWith(isFavorite: favorite));
-      } catch (error) {
-        if (context.mounted) showErrorDialog(context, t.errors.connectionFailed);
-      } finally {
-        if (mounted) setState(() => _favoriteMutationInFlight = false);
-      }
-    }
-
-    var favoriteAction = isTv && !widget.isOffline && favoriteClient?.capabilities.userFavorites == true
+    void toggleFavorite() => unawaited(_toggleDetailFavorite(metadata));
+    var favoriteAction =
+        (isTv || (kids && !PlatformDetector.isMobile(context))) &&
+            (kids ? kidFavorite : !widget.isOffline && favoriteClient?.capabilities.userFavorites == true)
         ? FocusableAction(
             debugLabel: 'detail_favorite',
             onPressed: toggleFavorite,
             builder: (context, state) => iconActionButton(
               state,
-              icon: AppIcon(Symbols.favorite_rounded, fill: metadata.isFavorite == true ? 1 : 0),
-              tooltip: metadata.isFavorite == true ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
+              icon: AppIcon(Symbols.favorite_rounded, fill: _detailFavorite(metadata) ? 1 : 0),
+              tooltip: _detailFavorite(metadata) ? t.rateSheet.removeFavorite : t.rateSheet.addFavorite,
               onPressed: toggleFavorite,
             ),
           )
@@ -648,7 +733,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     final plexFavorite = _watchlistCandidates
         .where((candidate) => candidate.source.id == CatalogSourceId.plex)
         .firstOrNull;
-    if (isTv && !widget.isOffline && metadata.backend == MediaBackend.plex && plexFavorite != null) {
+    if (!kids && isTv && !widget.isOffline && metadata.backend == MediaBackend.plex && plexFavorite != null) {
       final selected = plexFavorite.source.isOnWatchlist(metadata.kind, plexFavorite.ids);
       void togglePlexFavorite() {
         if (selected == null) {
@@ -698,6 +783,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             debugLabel: 'detail_more',
             onPressed: showMoreActions,
             builder: (context, state) => _buildMoreActionsButton(
+              context,
               metadata,
               actionButtonStyle,
               tvScale,
@@ -709,40 +795,112 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           );
 
     if (PlatformDetector.isMobile(context)) {
-      Widget secondary({required Widget icon, required String label}) => Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          icon,
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-        ],
+      final tablet = PlatformDetector.isTablet(context);
+      final viewport = MediaQuery.sizeOf(context);
+      final tabletLandscape = tablet && viewport.width > viewport.height;
+      final utilityButtonStyle = IconButton.styleFrom(
+        minimumSize: const Size.square(48),
+        visualDensity: VisualDensity.standard,
       );
-      return Column(
-        key: const ValueKey('mobile_title_actions'),
+      final cast =
+          target != null &&
+              (target.isMovie || target.isEpisode) &&
+              !widget.isOffline &&
+              CastVideoPlayback.enabled &&
+              KidsProfileService.instance.allows(target)
+          ? ValueListenableBuilder<String?>(
+              valueListenable: CastVideoPlayback.connectedDevice,
+              builder: (_, device, _) => IconButton.filledTonal(
+                key: const ValueKey('mobile_title_cast'),
+                tooltip: CastVideoPlayback.connectionLabel(device),
+                icon: Icon(device == null ? Icons.cast : Icons.cast_connected),
+                style: utilityButtonStyle,
+                onPressed: () async {
+                  await CastVideoPlayback.start(
+                    context,
+                    target,
+                    isLaunchCurrent: () => _canUseDetail,
+                    restart: metadata.isShow && _showEpisodeState.intent == ShowPlayIntent.replay,
+                  );
+                  if (_canUseDetail) await _refreshWatchState();
+                },
+              ),
+            )
+          : null;
+      final playOptions = canChooseQuality || showVersionSplit
+          ? Material(
+              color: colorScheme.primary,
+              borderRadius: const BorderRadiusDirectional.horizontal(
+                start: Radius.circular(4),
+                end: Radius.circular(12),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: AppMenuButton<Object>(
+                key: const ValueKey('mobile_title_play_options'),
+                tooltip: canChooseQuality
+                    ? (showVersionSplit ? t.mobileUi.qualityAndVersions : t.mobileUi.streamingQuality)
+                    : t.mobileUi.fileVersions,
+                anchorAlignment: AppMenuAnchorAlignment.end,
+                child: SizedBox(
+                  width: tablet ? 56 : 48,
+                  height: 48,
+                  child: Icon(Icons.keyboard_arrow_down_rounded, color: colorScheme.onPrimary),
+                ),
+                entriesBuilder: (menuContext) {
+                  final details = _playbackSources[versionMetadata.globalKey];
+                  final versions = details?.item.mediaVersions ?? versionMetadata.mediaVersions;
+                  final version = versions?.elementAtOrNull(details?.mediaIndex ?? 0);
+                  final settings = SettingsService.instance;
+                  final selected = TranscodeQualityPreset.resolveStartupDefault(
+                    serverSupportsTranscoding: canChooseQuality,
+                    onCellularOnly: menuContext.read<OfflineModeProvider?>()?.isCellularOnly ?? false,
+                    cellularDefault: settings.read(SettingsService.cellularQualityPreset),
+                    generalDefault: settings.read(SettingsService.defaultQualityPreset),
+                  );
+                  return [
+                    if (canChooseQuality)
+                      for (final preset in compactQualityPresets(
+                        sourceHeight: version?.resolutionHeight,
+                        sourceBitrateKbps: version?.bitrate,
+                        selected: selected,
+                      ))
+                        AppMenuItem(
+                          value: preset,
+                          label: qualityPresetLabel(preset, sourceBitrateKbps: version?.bitrate),
+                          selected: preset == selected,
+                        ),
+                    if (canChooseQuality && showVersionSplit) const AppMenuDivider(),
+                    if (showVersionSplit)
+                      AppMenuItem(value: 'versions', label: t.mobileUi.fileVersions, icon: Symbols.video_file_rounded),
+                  ];
+                },
+                onSelected: (choice) async {
+                  if (!_canUseDetail || !context.mounted) return;
+                  if (choice is TranscodeQualityPreset) {
+                    await onPlayPressed(qualityPreset: choice);
+                  } else {
+                    final versions = versionMetadata.mediaVersions!;
+                    final selected = await showVersionPickerDialog(context, versions, t.mobileUi.fileVersions);
+                    if (selected == null || !_canUseDetail || !context.mounted) return;
+                    await saveMediaVersionPreferenceFor(versionMetadata, index: selected, versions: versions);
+                  }
+                },
+              ),
+            )
+          : null;
+      final playback = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: MobilePlaybackActions(
-                  label: playActionLabel,
-                  contextLabel: metadata.isShow ? playButtonLabel : null,
-                  icon: playButtonIcon,
-                  onPlay: () => unawaited(onPlayPressed()),
-                  onRestart: target?.hasMeaningfulProgress == true ? () => unawaited(restart()) : null,
-                  playFocus: _playButtonFocusNode,
-                  onNavigateDown: _focusBelowActionRow,
-                ),
-              ),
-              for (final action in adjacent)
-                IconButton.filledTonal(tooltip: action.tooltip, icon: Icon(action.icon), onPressed: action.onPressed),
-            ],
+          MobilePlaybackActions(
+            label: playActionLabel,
+            contextLabel: metadata.isShow ? playButtonLabel : null,
+            icon: playButtonIcon,
+            onPlay: () => unawaited(onPlayPressed()),
+            onRestart: target?.hasMeaningfulProgress == true ? () => unawaited(restart()) : null,
+            playFocus: _playButtonFocusNode,
+            onNavigateDown: _focusBelowActionRow,
+            playOptions: playOptions,
+            tablet: tablet,
           ),
           if (target?.hasMeaningfulProgress == true && (target?.durationMs ?? 0) > 0) ...[
             const SizedBox(height: 8),
@@ -755,114 +913,71 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) => Wrap(
-              spacing: 4,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: <Widget>[
-                if (downloadAction != null)
-                  Consumer<DownloadProvider>(
-                    builder: (context, downloads, _) {
-                      final spec = _downloadButtonSpec(context, downloads, metadata, iconSize: 20);
-                      return secondary(
-                        icon: IconButton.filledTonal(
-                          onPressed: spec.interactive
-                              ? () => unawaited(_handleDownloadButtonPressed(context, metadata))
-                              : null,
-                          icon: spec.icon,
-                          tooltip: spec.tooltip,
-                          style: actionButtonStyle(foregroundColor: spec.foregroundColor, showFocus: false),
-                        ),
-                        label: downloads.isDownloaded(metadata.globalKey)
-                            ? t.downloadsRedesign.downloaded
-                            : t.downloads.downloadNow,
-                      );
-                    },
+        ],
+      );
+      final utilities = Wrap(
+        spacing: 16,
+        runSpacing: 8,
+        alignment: tablet ? WrapAlignment.start : WrapAlignment.center,
+        children: [
+          if (downloadAction != null)
+            Consumer<DownloadProvider>(
+              builder: (context, downloads, _) {
+                final spec = _downloadButtonSpec(context, downloads, metadata, iconSize: 24);
+                return IconButton.filledTonal(
+                  onPressed: spec.interactive ? () => unawaited(_handleDownloadButtonPressed(context, metadata)) : null,
+                  icon: spec.icon,
+                  tooltip: spec.tooltip ?? t.downloads.downloadingTooltip,
+                  style: utilityButtonStyle.copyWith(
+                    foregroundColor: spec.foregroundColor == null ? null : WidgetStatePropertyAll(spec.foregroundColor),
                   ),
-                if (onPlayTrailer != null)
-                  secondary(
-                    icon: IconButton.filledTonal(
-                      onPressed: onPlayTrailer,
-                      tooltip: t.tooltips.playTrailer,
-                      icon: const AppIcon(Symbols.theaters_rounded),
-                    ),
-                    label: t.detailComposition.trailer,
-                  ),
-                if ((showVersionSplit || canChooseQuality) && !metadata.isShow && !metadata.isSeason)
-                  secondary(
-                    icon: IconButton.filledTonal(
-                      onPressed: () async {
-                        final choice = await showAdaptiveAppMenu<String>(
-                          context,
-                          title: t.mobileUi.qualityAndVersions,
-                          position: Offset(MediaQuery.sizeOf(context).width / 2, 100),
-                          entries: [
-                            if (showVersionSplit)
-                              AppMenuItem(
-                                value: 'versions',
-                                label: t.mobileUi.fileVersions,
-                                icon: Symbols.video_file_rounded,
-                              ),
-                            if (canChooseQuality)
-                              AppMenuItem(
-                                value: 'quality',
-                                label: t.mobileUi.streamingQuality,
-                                icon: Symbols.high_quality_rounded,
-                              ),
-                          ],
-                        );
-                        if (!_canUseDetail || !context.mounted) return;
-                        if (choice == 'quality') {
-                          await quality();
-                        } else if (choice == 'versions') {
-                          final versions = versionMetadata.mediaVersions!;
-                          final selected = await showVersionPickerDialog(context, versions, t.mobileUi.fileVersions);
-                          if (selected == null || !_canUseDetail) return;
-                          await saveMediaVersionPreferenceFor(versionMetadata, index: selected, versions: versions);
-                        }
-                      },
-                      tooltip: t.mobileUi.qualityAndVersions,
-                      icon: const AppIcon(Symbols.high_quality_rounded),
-                    ),
-                    label: t.settings.quality,
-                  ),
-                if (target != null &&
-                    !metadata.isShow &&
-                    !metadata.isSeason &&
-                    !metadata.isEpisode)
-                  secondary(
-                    icon: IconButton.filledTonal(
-                      key: const ValueKey('mobile_title_tracks'),
-                      onPressed: () => unawaited(_openDetailTracks(context, metadata)),
-                      tooltip: t.videoControls.tracksButton,
-                      icon: const AppIcon(Symbols.subtitles_rounded),
-                    ),
-                    label: t.videoControls.tracksButton,
-                  ),
-                if (moreActionsAction != null)
-                  secondary(
-                    icon: _buildMoreActionsButton(
-                      metadata,
-                      actionButtonStyle,
-                      tvScale,
-                      onPlayTrailer: onPlayTrailer,
-                      onSearchSubtitles: onSearchSubtitles,
-                    ),
-                    label: t.titlePage.more,
-                  ),
-              ]
-                  .map(
-                    (action) => ConstrainedBox(
-                      constraints: BoxConstraints(minWidth: (constraints.maxWidth - 16).clamp(0, double.infinity) / 5),
-                      child: action,
-                    ),
-                  )
-                  .toList(),
+                );
+              },
             ),
-          ),
+          if (onPlayTrailer != null)
+            IconButton.filledTonal(
+              onPressed: onPlayTrailer,
+              tooltip: t.tooltips.playTrailer,
+              icon: const AppIcon(Symbols.theaters_rounded),
+              style: utilityButtonStyle,
+            ),
+          ?cast,
+          if (target != null && !metadata.isShow && !metadata.isSeason && !metadata.isEpisode)
+            IconButton.filledTonal(
+              key: const ValueKey('mobile_title_tracks'),
+              onPressed: () => unawaited(_openDetailTracks(context, metadata)),
+              tooltip: t.videoControls.tracksButton,
+              icon: const AppIcon(Symbols.subtitles_rounded),
+              style: utilityButtonStyle,
+            ),
+        ],
+      );
+      return Column(
+        key: const ValueKey('mobile_title_actions'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (tabletLandscape)
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                SizedBox(width: 264, child: playback),
+                Padding(padding: const EdgeInsets.only(top: 5), child: utilities),
+              ],
+            )
+          else ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: tablet ? 720 : 560),
+                child: playback,
+              ),
+            ),
+            const SizedBox(height: 12),
+            utilities,
+          ],
           if (metadata.isEpisode) ...[
+            if (_hasEpisodeDetailOrder(metadata)) _buildMobileEpisodeNavigation(metadata),
             const SizedBox(height: 16),
             _buildMobileEpisodeTracks(context, metadata),
           ] else if (target != null && !metadata.isShow && !metadata.isSeason) ...[
@@ -1058,7 +1173,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         final List<FocusableAction> actions;
         if (isTv) {
           actions = widget.isOffline
-              ? [playAction, ...adjacent, ?restartAction, ?episodesAction, watchedAction]
+              ? [playAction, ...adjacent, ?restartAction, ?episodesAction, watchedAction, ?favoriteAction]
               : [
                   playAction,
                   ...adjacent,
@@ -1081,7 +1196,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             trailerAction,
             qualityAction,
             versionAction,
-            favoriteAction,
+            if (!kidFavorite) favoriteAction,
           ]) {
             if (estimatedRowWidth(actions) > maxWidth && optional != null) actions.remove(optional);
           }
@@ -1229,6 +1344,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
   }
 
   Widget _buildMoreActionsButton(
+    BuildContext context,
     MediaItem metadata,
     ButtonStyle Function({Color? foregroundColor, EdgeInsetsGeometry? padding, required bool showFocus})
     actionButtonStyle,
@@ -1238,7 +1354,20 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     bool showFocus = false,
     bool hideFavoriteAction = false,
   }) {
-    return MediaContextMenu(
+    final source = metadata.isShow && !KidsProfileService.instance.isActiveKids
+        ? context.select<CatalogSourcesProvider?, SeerrCatalogSource?>((sources) => sources?.seerrSource)
+        : null;
+    if (source != null && !identical(_episodeRequestCapability?.$1, source)) {
+      _episodeRequestCapability = (
+        source,
+        source.client.getPublicSettings().then(
+          (settings) => settings.supportsEpisodeRequests,
+          onError: (Object _) => false,
+        ),
+      );
+    }
+
+    Widget menu({bool episodeRequests = false}) => MediaContextMenu(
       key: _contextMenuKey,
       compactDetailMenu: PlatformDetector.isTV(),
       item: metadata,
@@ -1253,6 +1382,17 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         },
       },
       extraEntries: [
+        if (!widget.isOffline &&
+            (metadata.isMovie || metadata.isShow) &&
+            metadata.serverId != null &&
+            KidsProfileService.instance.childrenOf(KidsProfileService.instance.activeId ?? '').isNotEmpty)
+          MediaMenuExtraEntry(
+            icon: Symbols.shield_rounded,
+            label: t.kids.approveForKids,
+            onSelected: () {
+              if (_canUseDetail) unawaited(approveTitleForKids(context, metadata));
+            },
+          ),
         if (metadata.isShow)
           MediaMenuExtraEntry(
             icon: Symbols.restart_alt_rounded,
@@ -1264,6 +1404,12 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             icon: Symbols.subtitles_rounded,
             label: t.videoControls.searchSubtitles,
             onSelected: onSearchSubtitles,
+          ),
+        if (episodeRequests && source != null && source.canRequest(MediaKind.show))
+          MediaMenuExtraEntry(
+            icon: Symbols.playlist_add_check_rounded,
+            label: t.seerr.requestEpisodes,
+            onSelected: () => unawaited(_requestShowEpisodes(context, metadata, source)),
           ),
       ],
       child: Builder(
@@ -1294,29 +1440,79 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
           return IconButton.filledTonal(
             onPressed: open,
             icon: const AppIcon(Symbols.more_vert_rounded, fill: 1),
+            tooltip: t.titlePage.more,
             iconSize: PlatformDetector.isTV() ? 21 * tvScale : 20,
             style: actionButtonStyle(showFocus: showFocus),
           );
         },
       ),
     );
+    if (source == null) return menu();
+    return FutureBuilder<bool>(
+      future: _episodeRequestCapability?.$2,
+      builder: (_, snapshot) => menu(
+        episodeRequests:
+            snapshot.connectionState == ConnectionState.done &&
+            snapshot.data == true &&
+            identical(_episodeRequestCapability?.$1, source),
+      ),
+    );
   }
 
-  Future<void> _showSubtitleSearch(MediaItem metadata, String serverId, {BuildContext? sheetContext}) async {
+  Future<void> _requestShowEpisodes(BuildContext hostContext, MediaItem show, SeerrCatalogSource source) async {
+    final route = ModalRoute.of(hostContext);
+    bool current() =>
+        _canUseDetail &&
+        hostContext.mounted &&
+        (route?.isCurrent ?? true) &&
+        !KidsProfileService.instance.isActiveKids &&
+        identical(context.read<CatalogSourcesProvider?>()?.seerrSource, source) &&
+        source.canRequest(MediaKind.show);
+    final client = _getMediaClientForMetadata(context);
+    if (!current() || client == null) return;
+    try {
+      final ids = await client.fetchExternalIds(show.id);
+      if (!current()) return;
+      final tmdb = ids.tmdb;
+      if (tmdb == null || tmdb <= 0) {
+        await showErrorDialog(hostContext, t.seerr.episodeTitleNotMatched);
+        return;
+      }
+      await showSeerrRequestSheet(
+        hostContext,
+        source: source,
+        kind: MediaKind.show,
+        tmdbId: tmdb,
+        title: show.displayTitle,
+      );
+    } catch (_) {
+      if (current()) await showErrorDialog(hostContext, t.seerr.requestsLoadFailed);
+    }
+  }
+
+  Future<void> _showSubtitleSearch(
+    MediaItem metadata,
+    String serverId, {
+    BuildContext? sheetContext,
+    bool uploadOnly = false,
+  }) async {
     final savedVersion = await resolveSavedMediaVersionFor(metadata);
     if (!mounted) return;
     final downloads = context.read<DownloadProvider?>();
     final downloaded = await downloads?.getCompletedDownload(metadata.globalKey);
     if (!mounted) return;
     final versions = metadata.mediaVersions;
-    final mediaSourceId =
-        downloaded?.mediaSourceId ??
-        savedVersion?.sourceId ??
-        (versions != null && versions.isNotEmpty && versions.first.id.isNotEmpty ? versions.first.id : null);
     final previous = _playbackSources[metadata.globalKey];
+    final mediaSourceId =
+        previous?.source?.mediaSourceId ??
+        savedVersion?.sourceId ??
+        downloaded?.mediaSourceId ??
+        (versions != null && versions.isNotEmpty && versions.first.id.isNotEmpty ? versions.first.id : null);
     await OverlaySheetController.of(sheetContext ?? _detailTracksActionBarKey.currentContext ?? context).show<void>(
+      tvLayout: TvSurfaceLayout.side,
       showDragHandle: true,
       builder: (_) => SubtitleSearchSheet(
+        uploadOnly: uploadOnly,
         ratingKey: metadata.id,
         serverId: serverId,
         mediaSourceId: mediaSourceId,

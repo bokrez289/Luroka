@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:luroka/utils/formatters.dart';
 
 import '../../../media/media_item.dart';
+import '../../../media/media_item_types.dart';
+import '../../../services/settings_service.dart';
+import 'tv_playback_layout.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../watch_together/widgets/watch_together_overlay.dart';
 import '../../../watch_together/providers/watch_together_provider.dart';
@@ -41,6 +44,7 @@ class VideoControlsHeader extends StatelessWidget {
   /// header is too narrow to fit the clock beside the title and trailing
   /// controls.
   final bool showClock;
+  final bool compactTvPlayback;
 
   const VideoControlsHeader({
     super.key,
@@ -52,6 +56,7 @@ class VideoControlsHeader extends StatelessWidget {
     this.onCancelAutoHide,
     this.onStartAutoHide,
     this.showClock = true,
+    this.compactTvPlayback = false,
   });
 
   @override
@@ -59,17 +64,25 @@ class VideoControlsHeader extends StatelessWidget {
     final itemTitle = metadata.title ?? t.common.unknown;
     return Row(
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0x33151e2a),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white12),
-          ),
-          child: AppBarBackButton(
-            style: BackButtonStyle.video,
+        if (compactTvPlayback)
+          IconButton(
+            tooltip: t.common.back,
+            color: Colors.white,
+            icon: const BackButtonIcon(),
             onPressed: onBack ?? () => Navigator.of(context).pop(true),
+          )
+        else
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0x33151e2a),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: AppBarBackButton(
+              style: BackButtonStyle.video,
+              onPressed: onBack ?? () => Navigator.of(context).pop(true),
+            ),
           ),
-        ),
         const SizedBox(width: 14),
         Expanded(
           child: style == VideoHeaderStyle.singleLine
@@ -128,6 +141,38 @@ class VideoControlsHeader extends StatelessWidget {
     final List<String> secondLineParts = [?playbackMethodLabel];
     final tv = PlatformDetector.isTV();
     final compact = MediaQuery.sizeOf(context).height < 450;
+
+    if (compactTvPlayback) {
+      final masked =
+          metadata.shouldHideSpoiler && SettingsService.instanceOrNull?.read(SettingsService.hideSpoilers) == true;
+      final heading = metadata.grandparentTitle ?? (masked ? t.common.mediaKind.episode : itemTitle);
+      final scale = tvPlaybackScale(context);
+      final subtitle = metadata.isEpisode
+          ? tvEpisodeCaption(metadata, heading, masked: masked)
+          : toBulletedString([
+              if (metadata.year != null) '${metadata.year}',
+              if (metadata.contentRating?.isNotEmpty == true) formatContentRating(metadata.contentRating!),
+            ]);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            heading,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Colors.white, fontSize: 28 * scale, fontWeight: FontWeight.w700),
+          ),
+          if (subtitle.isNotEmpty)
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.white, fontSize: 16 * scale, fontWeight: FontWeight.w500),
+            ),
+        ],
+      );
+    }
 
     if (metadata.parentIndex != null && metadata.index != null) {
       secondLineParts.add('S${metadata.parentIndex}');

@@ -26,6 +26,7 @@ import '../../widgets/backend_badge.dart';
 import '../../widgets/focusable_popup_menu_button.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../utils/dialogs.dart';
 import '../settings/add_connection_screen.dart';
 import '../settings/edit_jellyfin_connection_screen.dart';
@@ -36,7 +37,9 @@ import 'profile_name_field.dart';
 import '../../services/kids_profile_service.dart';
 import 'kids_settings_screen.dart';
 import 'kids_profile_screen.dart';
+import 'kids_title_approvals.dart';
 import 'parent_access.dart';
+import '../mdblist_shelves_screen.dart';
 import '../../widgets/focusable_list_tile.dart';
 import 'profile_picture_screen.dart';
 
@@ -49,8 +52,13 @@ import 'profile_picture_screen.dart';
 class ProfileDetailScreen extends StatefulWidget {
   final Profile profile;
 
-  const ProfileDetailScreen({super.key, required this.profile, this.familyAccess});
+  const ProfileDetailScreen({super.key, required this.profile, this.familyAccess}) : _connectionsOnly = false;
+
+  const ProfileDetailScreen.connections({super.key, required this.profile})
+    : _connectionsOnly = true, familyAccess = null;
+
   final FamilyParentAccess? familyAccess;
+  final bool _connectionsOnly;
 
   @override
   State<ProfileDetailScreen> createState() => _ProfileDetailScreenState();
@@ -151,7 +159,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
   }
 
   Future<void> _addConnection() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AddConnectionScreen(targetProfile: _profile)));
+    await TvSettingsNavigation.push(
+      context,
+      (_) => AddConnectionScreen(targetProfile: _profile),
+      t.connections.addConnection,
+    );
   }
 
   Future<void> _removeConnection(ProfileConnection pc, Connection conn) async {
@@ -224,9 +236,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
 
   Future<void> _editConnection(Connection conn) async {
     if (conn is! JellyfinConnection) return;
-    final changed = await Navigator.of(
+    final changed = await TvSettingsNavigation.push<bool>(
       context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => EditJellyfinConnectionScreen(connection: conn)));
+      (_) => EditJellyfinConnectionScreen(connection: conn),
+      t.serversAccounts.editUrls,
+    );
     if (changed != true || !mounted) return;
     setState(() {});
     unawaited(context.read<ActiveProfileBinder>().rebindIfActive(_profile.id));
@@ -268,9 +282,21 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
   Widget build(BuildContext context) {
     if (KidsProfileService.instance.isActiveKids) return const KidsSettingsScreen();
     final theme = Theme.of(context);
+    if (widget._connectionsOnly) {
+      return FocusedScrollScaffold(
+        title: Text(t.kids.manageConnections),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.all(24),
+            sliver: SliverList.list(children: _connectionControls(theme)),
+          ),
+        ],
+      );
+    }
     final isLocal = _profile.isLocal;
     final child = KidsProfileService.instance.isKids(_profile.id);
-    final avatarUrl = context.watch<ActiveProfileProvider>().avatarUrlFor(_profile.id);
+    final active = context.watch<ActiveProfileProvider>();
+    final avatarUrl = active.avatarUrlFor(_profile.id);
 
     return FocusedScrollScaffold(
       title: Text(_profile.displayName),
@@ -317,9 +343,11 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                 const SizedBox(height: 24),
                 OutlinedButton.icon(
                   key: const ValueKey('profile-change-picture'),
-                  onPressed: () => Navigator.of(
+                  onPressed: () => TvSettingsNavigation.push(
                     context,
-                  ).push(MaterialPageRoute(builder: (_) => ProfilePictureScreen(profile: _profile))),
+                    (_) => ProfilePictureScreen(profile: _profile),
+                    t.household.changePicture,
+                  ),
                   icon: const Icon(Icons.account_circle_outlined),
                   label: Text(t.household.changePicture),
                 ),
@@ -351,10 +379,10 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                         !context.mounted) {
                       return;
                     }
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => KidsProfileScreen(profile: _profile, familyAccess: widget.familyAccess),
-                      ),
+                    await TvSettingsNavigation.push(
+                      context,
+                      (_) => KidsProfileScreen(profile: _profile, familyAccess: widget.familyAccess),
+                      t.kids.editorTitle,
                     );
                     if (!context.mounted) return;
                     if (!KidsProfileService.instance.isKids(_profile.id)) {
@@ -364,6 +392,41 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> with Controll
                     }
                   },
                 ),
+                if (KidsProfileService.instance.parentFor(_profile.id) != null &&
+                    KidsProfileService.instance.parentFor(_profile.id) == active.activeId) ...[
+                  FocusableListTile(
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: Text(t.kids.approvedTitles),
+                    onTap: () async {
+                      final parent = active.activeId!;
+                      if (!await (widget.familyAccess?.ensure(context) ?? ensureParentAccess(context)) ||
+                          !context.mounted || active.activeId != parent) {
+                        return;
+                      }
+                      await manageKidsApprovedTitles(context, _profile.id, parent);
+                    },
+                  ),
+                  FocusableListTile(
+                    leading: const Icon(Icons.playlist_play_rounded),
+                    title: Text(t.kids.parentList),
+                    subtitle: Text(
+                      KidsProfileService.instance.mdblistFor(_profile.id)?.shelf.name ?? t.kids.parentListHint,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () async {
+                      final parent = KidsProfileService.instance.activeId;
+                      if (parent == null ||
+                          !await (widget.familyAccess?.ensure(context) ?? ensureParentAccess(context)) ||
+                          !context.mounted || KidsProfileService.instance.activeId != parent) {
+                        return;
+                      }
+                      await TvSettingsNavigation.push(
+                        context, (_) => MdblistShelvesScreen(childId: _profile.id), t.kids.parentList,
+                      );
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ],
                 const SizedBox(height: 24),
               ],
               Text(t.family.profilePin, style: theme.textTheme.labelLarge),

@@ -4,6 +4,8 @@ import '../../../mpv/mpv.dart';
 import '../../../media/media_source_info.dart';
 import '../../../services/scrub_preview_source.dart';
 import '../../../utils/formatters.dart';
+import '../../../utils/platform_detector.dart';
+import 'tv_playback_layout.dart';
 import '../../../i18n/strings.g.dart';
 import 'finish_time_builder.dart';
 import 'timeline_slider.dart';
@@ -51,6 +53,8 @@ class VideoTimelineBar extends StatelessWidget {
 
   /// Optional UI-only position used while a remote/keyboard seek is pending.
   final Duration? previewPosition;
+  final String? chapterServerId;
+  final bool hideChapterDetails;
 
   const VideoTimelineBar({
     super.key,
@@ -72,6 +76,8 @@ class VideoTimelineBar extends StatelessWidget {
     this.thumbnailDataBuilder,
     this.showKeyRepeatThumbnail = false,
     this.previewPosition,
+    this.chapterServerId,
+    this.hideChapterDetails = false,
   });
 
   @override
@@ -96,7 +102,7 @@ class VideoTimelineBar extends StatelessWidget {
 
                 return RepaintBoundary(
                   child: horizontalLayout
-                      ? _buildHorizontalLayout(position, duration, remaining, bufferRanges)
+                      ? _buildHorizontalLayout(context, position, duration, remaining, bufferRanges)
                       : _buildVerticalLayout(position, duration, remaining, bufferRanges),
                 );
               },
@@ -114,18 +120,22 @@ class VideoTimelineBar extends StatelessWidget {
   }
 
   Widget _buildHorizontalLayout(
+    BuildContext context,
     Duration position,
     Duration duration,
     Duration remaining,
     List<BufferRange> bufferRanges,
   ) {
+    final style = PlatformDetector.isTV()
+        ? _timestampStyle.copyWith(fontSize: 16 * tvPlaybackScale(context), fontWeight: FontWeight.w600)
+        : _timestampStyle;
     return Row(
       children: [
-        _buildTimestamp(position),
+        Text(formatDurationTimestamp(position), style: style),
         const SizedBox(width: 12),
         Expanded(child: _buildSlider(position, duration, bufferRanges)),
         const SizedBox(width: 12),
-        _buildTimestamp(remaining),
+        Text(formatDurationTimestamp(remaining), style: style),
       ],
     );
   }
@@ -239,6 +249,8 @@ class VideoTimelineBar extends StatelessWidget {
       enabled: enabled,
       thumbnailDataBuilder: thumbnailDataBuilder,
       showKeyRepeatThumbnail: showKeyRepeatThumbnail,
+      chapterServerId: chapterServerId,
+      hideChapterDetails: hideChapterDetails,
       compact: compactMobile,
     );
   }

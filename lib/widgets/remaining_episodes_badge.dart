@@ -9,6 +9,7 @@ import '../services/settings_service.dart';
 import '../services/kids_profile_service.dart';
 import '../utils/media_server_http_client.dart';
 import '../utils/provider_extensions.dart';
+import '../utils/platform_detector.dart';
 import 'settings_builder.dart';
 import 'unwatched_count_badge.dart';
 
@@ -107,7 +108,11 @@ class _RemainingEpisodesBadgeState extends State<RemainingEpisodesBadge> {
               message: _count == 1
                   ? t.referenceDetails.oneEpisodeLeft
                   : t.referenceDetails.episodesLeft(count: _count!),
-              child: ExcludeSemantics(child: UnwatchedCountBadge(count: _count!)),
+              child: ExcludeSemantics(
+                child: PlatformDetector.isTV()
+                    ? UnwatchedCountBadge(count: _count!, size: 20, fontSize: 11, translucent: true)
+                    : UnwatchedCountBadge(count: _count!),
+              ),
             ),
           ),
   );

@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../i18n/app_locale_utils.dart';
 import '../../i18n/strings.g.dart';
+import '../../media/show_episode_state.dart';
 
 import '../../models/seerr/seerr_details.dart';
 import '../../models/seerr/seerr_media.dart';
@@ -24,6 +25,10 @@ import 'seerr_http_client.dart';
 /// so plex-method sessions never store a token copy that could go stale.
 typedef SeerrPlexTokenSupplier = Future<String?> Function();
 
+enum SeerrRequestAction { editSeasons, cancel, retry }
+
+typedef SeerrSeasonEpisode = ({int number, String? title, bool available, bool available4k});
+
 /// Authenticated Seerr API client, scoped to one [SeerrSession].
 ///
 /// When the instance no longer knows the session (see [_probeSession])
@@ -33,6 +38,7 @@ typedef SeerrPlexTokenSupplier = Future<String?> Function();
 /// burst of in-flight rejections triggers a single login POST.
 class SeerrClient {
   final FutureCoalescer<void> _reauth = FutureCoalescer();
+  final _detailReads = KeyedFutureCoalescer<(String, String), Map<String, dynamic>>();
   bool _disposed = false;
   int _cookieGeneration = 0;
   int _authorityRead = 0;
@@ -198,16 +204,200 @@ class SeerrClient {
 
   Future<SeerrDetails> getTv(int tmdbId) => _details('/tv/$tmdbId');
 
+  Future<ScheduledEpisode?> fetchNextEpisode(int tmdbId) async {
+    if (tmdbId <= 0) return null;
+    final data = await _request('GET', '/tv/$tmdbId', query: {'language': _language});
+    if (data is! Map || data['id'] != tmdbId || data['nextEpisodeToAir'] is! Map) return null;
+    final next = data['nextEpisodeToAir'] as Map;
+    return ScheduledEpisode.fromAirDate(
+      season: next['seasonNumber'],
+      number: next['episodeNumber'],
+      airDate: next['airDate'],
+      title: next['name'],
+    );
+  }
+
+  Future<List<SeerrSeasonEpisode>> getTvSeasonEpisodes(int tmdbId, int season) async {
+    final data = await _request('GET', '/tv/$tmdbId/season/$season', query: {'language': _language});
+    if (data is! Map || data['seasonNumber'] != season || data['episodes'] is! List) {
+      throw const FormatException('Invalid Seerr season');
+    }
+    final episodes = <int, SeerrSeasonEpisode>{};
+    for (final row in (data['episodes'] as List).whereType<Map>()) {
+      final number = row['episodeNumber'];
+      if (number is! int || number < 1 || number > 10000) continue;
+      final sources = row['availabilitySources'];
+      bool available(String quality) =>
+          (row['sonarrAvailability'] is Map && row['sonarrAvailability'][quality] == true) ||
+          (sources is List && sources.whereType<Map>().any((source) => source[quality] == true));
+      episodes[number] = (
+        number: number,
+        title: row['name'] is String ? row['name'] as String : null,
+        available: available('hd'),
+        available4k: available('fourK'),
+      );
+    }
+    return episodes.values.toList()..sort((a, b) => a.number.compareTo(b.number));
+  }
+
+  Future<Map<String, dynamic>> _detailData(String path) {
+    final language = _language;
+    return _detailReads.run((path, language), () async {
+      final data = await _request('GET', path, query: {'language': language});
+      if (data is! Map<String, dynamic>) throw const FormatException('Invalid Seerr detail response');
+      return data;
+    });
+  }
+
+  /// Status is independent of credits, season lists and personal request IDs.
+  /// The submission sheet still reads and validates the full details.
+  Future<SeerrMediaInfo?> requestInfo(int tmdbId, {required bool movie}) async {
+    final data = await _detailData('/${movie ? 'movie' : 'tv'}/$tmdbId');
+    final info = data['mediaInfo'];
+    if (info == null) return null;
+    if (info is! Map || (info['tmdbId'] != null && info['tmdbId'] != tmdbId)) {
+      throw const FormatException('Invalid Seerr media identity');
+    }
+    return SeerrMediaInfo.fromJson({
+      'status': info['status'],
+      'status4k': info['status4k'],
+      'requests': [
+        for (final request in (info['requests'] as List? ?? const []))
+          if (request is Map) {'status': request['status'], 'is4k': request['is4k']} else {'status': 1},
+      ],
+    });
+  }
+
   Future<SeerrDetails> _details(String path) async {
-    final data = await _request('GET', path, query: {'language': _language});
-    return SeerrDetails.fromJson(data as Map<String, dynamic>);
+    final data = await _detailData(path);
+    try {
+      return SeerrDetails.fromJson(data);
+    } on TypeError {
+      // Optional credits and artwork must not break status checks. Still
+      // validate every field that governs requests, including TV seasons.
+      final details = SeerrDetails.fromJson({
+        for (final name in ['id', 'title', 'name', 'adult', 'mediaInfo', 'seasons', 'keywords'])
+          if (data.containsKey(name)) name: data[name],
+      });
+      appLogger.w('Seerr: ignored malformed optional detail metadata for $path');
+      return details;
+    }
   }
 
   // ---------- Requests ----------
 
+  Future<({List<({SeerrRequest request, bool tv})> items, int? total, int received})> getMyRequests({
+    required int offset,
+    required int limit,
+  }) async {
+    final userId = session.userId;
+    final data = await _request(
+      'GET',
+      '/request',
+      query: {'requestedBy': '$userId', 'take': '$limit', 'skip': '$offset', 'filter': 'all', 'sort': 'modified'},
+    );
+    final results = (data as Map<String, dynamic>)['results'] as List;
+    final items = <({SeerrRequest request, bool tv})>[];
+    for (final row in results.whereType<Map<String, dynamic>>()) {
+      // Older versions may ignore requestedBy for privileged accounts.
+      final owner = row['requestedBy'];
+      if (owner is! Map || owner['id'] != userId) continue;
+      final type = row['type'];
+      if (type != 'movie' && type != 'tv') continue;
+      items.add((request: SeerrRequest.fromJson(row), tv: type == 'tv'));
+    }
+    final info = data['pageInfo'];
+    final total = info is Map ? info['results'] : null;
+    return (items: items, total: total is int ? total : null, received: results.length);
+  }
+
   Future<SeerrRequest> createRequest(SeerrRequestPayload payload) async {
+    if (payload.seasonRequests case final selections?) {
+      if (payload.mediaType != 'tv' ||
+          payload.seasons != null ||
+          selections.isEmpty ||
+          selections.length > 500 ||
+          selections.keys.any((number) => number < 0 || number > 10000)) {
+        throw ArgumentError('Invalid Seerr season selections');
+      }
+      var episodeCount = 0;
+      for (final episodes in selections.values.nonNulls) {
+        if (episodes.isEmpty || episodes.any((number) => number < 1 || number > 10000)) {
+          throw ArgumentError('Invalid Seerr episode selections');
+        }
+        episodeCount += episodes.toSet().length;
+      }
+      if (episodeCount > 5000) throw ArgumentError('Too many Seerr episodes selected');
+      if (!(await getPublicSettings()).supportsEpisodeRequests) {
+        throw SeerrApiException(t.seerr.episodeRequestsUnavailable, statusCode: 409);
+      }
+    }
     final data = await _request('POST', '/request', body: payload.toJson());
     return SeerrRequest.fromJson(data as Map<String, dynamic>);
+  }
+
+  bool canManageOwnRequest(SeerrRequest request, SeerrRequestAction action, {required bool tv}) => switch (action) {
+    SeerrRequestAction.editSeasons =>
+      tv &&
+          request.status == SeerrRequestStatus.pending &&
+          request.seasons?.any((row) => row.episodeNumbers != null) != true,
+    SeerrRequestAction.cancel => request.status == SeerrRequestStatus.pending,
+    SeerrRequestAction.retry =>
+      request.status == SeerrRequestStatus.failed &&
+          seerrHasPermission(session.permissions, [SeerrPermission.manageRequests]),
+  };
+
+  Future<void> manageOwnRequest(
+    SeerrRequest request,
+    SeerrRequestAction action, {
+    List<int> seasons = const [],
+    required bool Function() isCurrent,
+  }) async {
+    final path = '/request/${request.id}';
+    if (!isCurrent()) return;
+    if (action == SeerrRequestAction.retry) await refreshUser();
+    if (!isCurrent()) return;
+    final data = await _request('GET', path) as Map<String, dynamic>;
+    if (!isCurrent()) return;
+    final owner = data['requestedBy'];
+    if (owner is! Map || owner['id'] != session.userId || data['id'] != request.id) {
+      throw SeerrPermissionException('Request ownership changed', display: t.seerr.permissionDenied, statusCode: 403);
+    }
+    final fresh = SeerrRequest.fromJson(data);
+    final expectedStatus = action == SeerrRequestAction.retry ? SeerrRequestStatus.failed : SeerrRequestStatus.pending;
+    if (data['status'] != expectedStatus.code || !canManageOwnRequest(fresh, action, tv: data['type'] == 'tv')) {
+      throw SeerrApiException(t.seerr.requestHistoryFailed, statusCode: 409);
+    }
+    switch (action) {
+      case SeerrRequestAction.editSeasons:
+        if (seasons.isEmpty || seasons.any((number) => number < 0)) throw ArgumentError.value(seasons, 'seasons');
+        final original = request.seasons?.map((row) => row.seasonNumber).toSet() ?? const <int>{};
+        final latest = fresh.seasons?.map((row) => row.seasonNumber).toSet() ?? const <int>{};
+        if (original.length != latest.length || !original.containsAll(latest)) {
+          throw SeerrApiException(t.seerr.requestChanged, statusCode: 409);
+        }
+        // Older versions overwrite advanced settings even for regular users.
+        // Pass the fresh server values back and do not send a user override.
+        final updated = await _request(
+          'PUT',
+          path,
+          isCurrent: isCurrent,
+          body: {
+            'mediaType': 'tv',
+            'seasons': seasons.toSet().toList()..sort(),
+            for (final key in ['serverId', 'profileId', 'rootFolder', 'languageProfileId', 'tags'])
+              if (data.containsKey(key)) key: data[key],
+          },
+        );
+        if (!isCurrent()) return;
+        if (updated is! Map || updated['id'] != request.id) {
+          throw SeerrApiException(t.seerr.nothingToRequest, statusCode: 202);
+        }
+      case SeerrRequestAction.cancel:
+        await _request('DELETE', path, isCurrent: isCurrent);
+      case SeerrRequestAction.retry:
+        await _request('POST', '$path/retry', isCurrent: isCurrent);
+    }
   }
 
   // ---------- Sonarr / Radarr options (request sheet advanced pickers) ----------
@@ -242,9 +432,11 @@ class SeerrClient {
     String path, {
     Map<String, Object?>? query,
     Map<String, Object?>? body,
+    bool Function()? isCurrent,
   }) async {
     for (var attempt = 0; ; attempt++) {
       _ensureActive();
+      if (isCurrent != null && !isCurrent()) return null;
       final cookieGeneration = _cookieGeneration;
       final authorityRead = path == '/auth/me' ? ++_authorityRead : null;
       final res = await _http.send(method, path, query: query, body: body);

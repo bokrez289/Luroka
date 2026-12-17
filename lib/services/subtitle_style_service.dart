@@ -2,7 +2,7 @@ import '../mpv/mpv.dart';
 import 'settings_service.dart';
 
 /// Apply the stored subtitle appearance to the currently playing renderer.
-Future<void> applyPlaybackSubtitleStyle(Player player, SettingsService settings) async {
+Future<void> applyPlaybackSubtitleStyle(Player player, SettingsService settings, {int? positionLimit}) async {
   final size = settings.read(SettingsService.subtitleFontSize);
   if (player.playerType == 'exoplayer') {
     await player.setSubtitleStyle(
@@ -33,7 +33,7 @@ Future<void> applyPlaybackSubtitleStyle(Player player, SettingsService settings)
     'sub-bold': settings.read(SettingsService.subtitleBold) ? 'yes' : 'no',
     'sub-italic': settings.read(SettingsService.subtitleItalic) ? 'yes' : 'no',
     'sub-ass-override': settings.read(SettingsService.subAssOverride).name,
-    'sub-pos': settings.read(SettingsService.subtitlePosition).toString(),
+    'sub-pos': settings.read(SettingsService.subtitlePosition).clamp(0, positionLimit ?? 150).toString(),
     'sub-use-margins': settings.read(SettingsService.subtitleUseMargins) ? 'yes' : 'no',
   };
   for (final entry in properties.entries) {

@@ -7,6 +7,7 @@ import '../../services/kids_profile_service.dart';
 import '../../services/settings_service.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../widgets/focusable_list_tile.dart';
 import '../../focus/focusable_button.dart';
 import '../../utils/dialogs.dart';
@@ -39,7 +40,7 @@ class _ParentalControlsScreenState extends State<ParentalControlsScreen> {
     try {
       final backup = await chooseKidsProfileBackup(context);
       if (!mounted || backup == null) return;
-      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => KidsProfileScreen(backup: backup)));
+      await TvSettingsNavigation.push(context, (_) => KidsProfileScreen(backup: backup), t.kids.restoreProfile);
     } finally {
       if (mounted) setState(() => _restoring = false);
     }
@@ -146,10 +147,10 @@ class _ParentalControlsScreenState extends State<ParentalControlsScreen> {
                     onTap: () async {
                       final access = _familyAccess ??= FamilyParentAccess(active);
                       if (!await access.ensure(context) || !context.mounted || service.isActiveKids) return;
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => KidsProfileScreen(profile: child, familyAccess: access),
-                        ),
+                      await TvSettingsNavigation.push(
+                        context,
+                        (_) => KidsProfileScreen(profile: child, familyAccess: access),
+                        child.displayName,
                       );
                     },
                   ),
@@ -160,9 +161,11 @@ class _ParentalControlsScreenState extends State<ParentalControlsScreen> {
                   onTap: () async {
                     final access = _familyAccess ??= FamilyParentAccess(active);
                     if (!await access.ensure(context) || !context.mounted || service.isActiveKids) return;
-                    await Navigator.of(
+                    await TvSettingsNavigation.push(
                       context,
-                    ).push(MaterialPageRoute(builder: (_) => KidsProfileScreen(familyAccess: access)));
+                      (_) => KidsProfileScreen(familyAccess: access),
+                      t.family.addChild,
+                    );
                   },
                 ),
               ],

@@ -4,6 +4,22 @@ import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/recent_series.dart';
 
 void main() {
+  test('weekly releases imported together show only E11 even without air dates', () {
+    for (final dated in [true, false]) {
+      final rows = latestEpisodeRelease([
+        for (final n in [9, 11, 10])
+          MediaItem.plex(
+            id: '$n',
+            kind: MediaKind.episode,
+            parentIndex: 1,
+            index: n,
+            addedAt: 123,
+            originallyAvailableAt: dated ? DateTime(2026, 12, 1 + (n - 9) * 7).toIso8601String() : null,
+          ),
+      ]);
+      expect(rows.single.index, 11);
+    }
+  });
   test('groups episodes across pages by server and series without inventing metadata', () {
     MediaItem episode(String id, String server) => MediaItem.plex(
       id: id,

@@ -151,7 +151,35 @@ class SeerrMediaInfo {
 
   SeerrMediaStatus status4k(SeerrProduct product) => SeerrMediaStatus.resolve(status4kCode, product);
 
-  factory SeerrMediaInfo.fromJson(Map<String, dynamic> json) => _$SeerrMediaInfoFromJson(json);
+  factory SeerrMediaInfo.fromJson(Map<String, dynamic> json) {
+    // Embedded requests may be redacted for other users. Keep their status
+    // and season coverage, but never treat them as editable personal requests.
+    final requests = json['requests'];
+    if (requests is! List) return _$SeerrMediaInfoFromJson(json);
+    return _$SeerrMediaInfoFromJson({
+      ...json,
+      'requests': [
+        for (final request in requests)
+          if (request is Map<String, dynamic>)
+            {
+              ...request,
+              'id': request['id'] ?? -1,
+              'media': null,
+              if (request['seasons'] case final List seasons)
+                'seasons': [
+                  for (final season in seasons)
+                    if (season is Map<String, dynamic> && season['episodeNumbers'] is List &&
+                        (season['episodeNumbers'] as List).contains(null))
+                      {...season, 'episodeNumbers': null}
+                    else
+                      season,
+                ],
+            }
+          else
+            request,
+      ],
+    });
+  }
 }
 
 /// Availability of one season (`MediaInfo.seasons[]`).

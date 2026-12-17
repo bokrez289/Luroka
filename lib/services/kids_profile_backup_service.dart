@@ -30,6 +30,8 @@ class KidsProfileBackupService {
       dailyWatchMinutes: kids.dailyWatchMinutesFor(profile.id),
       bedtimeStart: kids.bedtimeStartFor(profile.id),
       bedtimeEnd: kids.bedtimeEndFor(profile.id),
+      approvedOnly: kids.approvedOnlyFor(profile.id),
+      approvedTitles: kids.approvedTitlesFor(profile.id),
       viewingExclusions: kids.viewingExclusionsFor(profile.id),
     );
   }

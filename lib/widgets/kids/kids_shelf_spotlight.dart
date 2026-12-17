@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../tv_poster_title.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../media/media_item.dart';
@@ -43,7 +44,6 @@ class KidsShelfSpotlight extends StatelessWidget {
     final path = backdrop(item, spoiler);
     final title = item.grandparentTitle ?? item.displayTitle;
     final summary = spoiler ? '' : item.summary?.trim() ?? '';
-    final description = summary.split(RegExp(r'(?<=[.!?。！？])\s+')).first;
     final duration = KidsStyle.motion(context);
     final metadata = [
       if (item.kind == MediaKind.episode && item.parentIndex != null) t.common.seasonNumber(number: item.parentIndex!),
@@ -174,14 +174,15 @@ class KidsShelfSpotlight extends StatelessWidget {
                           style: const TextStyle(color: Color(0xffcee1eb), fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                       ),
-                    if (description.isNotEmpty) ...[
+                    if (summary.isNotEmpty) ...[
                       const SizedBox(height: 5),
                       Flexible(
                         flex: 2,
-                        child: Text(
-                          description,
+                        child: TvSynopsis(
+                          summary,
+                          key: ValueKey(item.globalKey),
+                          enabled: !KidsStyle.reduceMotion(context),
                           maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Color(0xffeff4fa), fontSize: 16, height: 1.25),
                         ),
                       ),

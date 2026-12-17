@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
+import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/screens/secure_transfer_qr_scanner.dart';
 import 'package:luroka/services/cloud_backup_recovery.dart';
 import 'package:luroka/services/secure_server_pairing_client.dart';
@@ -29,10 +30,16 @@ void main() {
         expect(scanner.overlay, isNotNull);
         expect(scanner.overlay!.cutOutWidth, greaterThan(100));
         expect(scanner.overlay!.cutOutHeight, greaterThan(100));
-        expect(find.text(kind == SecureTransferQrKind.recovery ? 'BACKUP RECOVERY' : 'TV CONNECTION'), findsOneWidget);
+        final heading = switch (kind) {
+          SecureTransferQrKind.pairing => 'TV CONNECTION',
+          SecureTransferQrKind.recovery => 'BACKUP RECOVERY',
+          SecureTransferQrKind.remote => t.companionRemote.title,
+        };
+        expect(find.text(heading), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.ensureVisible(find.text('Enter code manually instead'));
-        await tester.tap(find.text('Enter code manually instead'));
+        final cancel = find.text(kind == SecureTransferQrKind.remote ? t.common.cancel : 'Enter code manually instead');
+        await tester.ensureVisible(cancel);
+        await tester.tap(cancel);
         await tester.pumpAndSettle();
         expect(find.byType(QRView), findsNothing);
       });
@@ -73,6 +80,7 @@ void main() {
     ]) {
       expect(isSecureTransferQr(value, SecureTransferQrKind.pairing), isFalse);
       expect(isSecureTransferQr(value, SecureTransferQrKind.recovery), isFalse);
+      expect(isSecureTransferQr(value, SecureTransferQrKind.remote), isFalse);
     }
   });
 }

@@ -155,13 +155,8 @@ List<HomeSpotlightItem> selectPersonalSpotlight({
   }
 
   final favorites = contents.where((item) => knownUnfinished(item) && savedFavorite(item));
-  bool recentHub(MediaHub row) {
-    final key = (row.identifier ?? row.id).toLowerCase();
-    return key.contains('recentlyadded') || RegExp(r'(^|[./_\-])recent$').hasMatch(key);
-  }
-
   final recent = visibleRows
-      .where(recentHub)
+      .where((row) => row.isRecentlyAddedHub)
       .expand((row) => row.items)
       .where(playable)
       .where((item) => (item.kind == MediaKind.movie || item.kind == MediaKind.show) && !item.isWatched);

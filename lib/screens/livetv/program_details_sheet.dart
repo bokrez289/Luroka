@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../focus/focusable_button.dart';
+import '../../focus/focusable_wrapper.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/media_server_client.dart';
 import '../../mixins/mounted_set_state_mixin.dart';
@@ -14,8 +15,10 @@ import '../../utils/formatters.dart';
 import '../../utils/media_image_helper.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/collapsible_text.dart';
-import '../../widgets/overlay_sheet.dart';
 import '../../widgets/optimized_media_image.dart' show blurArtwork;
+import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
+import '../../widgets/video_controls/sheets/tv_player_drawer.dart';
 import 'livetv_recording_actions.dart';
 import 'livetv_styles.dart';
 
@@ -41,6 +44,7 @@ void showProgramDetailsSheet(
 }) {
   OverlaySheetController.showAdaptive(
     context,
+    tvLayout: TvSurfaceLayout.detail,
     showDragHandle: true,
     builder: (sheetContext) {
       return _ProgramDetailsSheetContent(
@@ -95,6 +99,7 @@ class _ProgramDetailsSheetContent extends StatefulWidget {
 class _ProgramDetailsSheetContentState extends State<_ProgramDetailsSheetContent> with MountedSetStateMixin {
   final List<FocusNode> _focusNodes = [];
   final FocusNode _summaryFocusNode = FocusNode(debugLabel: 'program_sheet_summary');
+  final ScrollController _tvSummaryScroll = ScrollController();
   MediaSubscription? _existingSubscription;
   bool _checkedMapping = false;
   bool _summaryOverflows = false;
@@ -119,6 +124,7 @@ class _ProgramDetailsSheetContentState extends State<_ProgramDetailsSheetContent
 
   @override
   void dispose() {
+    _tvSummaryScroll.dispose();
     for (final node in _focusNodes) {
       node.dispose();
     }
@@ -319,16 +325,92 @@ class _ProgramDetailsSheetContentState extends State<_ProgramDetailsSheetContent
     final summary = program.summary;
     final hasSummary = summary != null && summary.isNotEmpty;
     final canFocusSummary = hasSummary && _summaryOverflows;
+    final tv = TvSurfaceStyle.layoutOf(context) == TvSurfaceLayout.detail;
+    final timing = [
+      if (channel != null) channel.displayName,
+      if (program.startTime != null && program.endTime != null)
+        '${formatClockTime(program.startTime!, is24Hour: MediaQuery.alwaysUse24HourFormatOf(context))} - ${formatClockTime(program.endTime!, is24Hour: MediaQuery.alwaysUse24HourFormatOf(context))}',
+      if (program.durationMinutes > 0) formatDurationTextual(program.durationMinutes * 60_000),
+    ].join(' · ');
 
     final buttons = <Widget>[];
     for (var i = 0; i < actions.length; i++) {
-      if (i > 0) buttons.add(const SizedBox(width: 8));
+      if (i > 0 && !tv) buttons.add(const SizedBox(width: 8));
       buttons.add(
         _buildButton(
           actions[i],
           i,
           actions.length,
-          onNavigateUp: canFocusSummary ? () => _summaryFocusNode.requestFocus() : null,
+          onNavigateUp: !tv && canFocusSummary ? _summaryFocusNode.requestFocus : null,
+        ),
+      );
+    }
+
+    if (tv) {
+      void scrollSummary(int direction) {
+        final position = _tvSummaryScroll.position;
+        if (direction < 0 && position.pixels <= 0) {
+          _focusNodes.firstOrNull?.requestFocus();
+          return;
+        }
+        position.jumpTo((position.pixels + direction * 112).clamp(0, position.maxScrollExtent));
+      }
+
+      return TvPlayerDrawer(
+        title: program.displayTitle,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (program.isCurrentlyAiring) StatusPill(label: t.liveTv.live, color: Colors.red),
+                    Text(timing, style: theme.textTheme.titleSmall),
+                  ],
+                ),
+                if (buttons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 8, runSpacing: 6, children: buttons),
+                ],
+                if (hasSummary || widget.posterUrl != null) ...[
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: FocusableWrapper(
+                      focusNode: _summaryFocusNode,
+                      autofocus: buttons.isEmpty,
+                      delegateFocusBorder: true,
+                      disableScale: true,
+                      onNavigateUp: () => scrollSummary(-1),
+                      onNavigateDown: () => scrollSummary(1),
+                      child: SingleChildScrollView(
+                        controller: _tvSummaryScroll,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (widget.posterUrl case final url?) ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: blurArtwork(_buildPoster(context, url)),
+                              ),
+                              const SizedBox(width: 20),
+                            ],
+                            if (hasSummary)
+                              Expanded(child: Text(summary, style: theme.textTheme.bodyLarge?.copyWith(height: 1.5))),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -360,15 +442,7 @@ class _ProgramDetailsSheetContentState extends State<_ProgramDetailsSheetContent
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      [
-                        if (channel != null) channel.displayName,
-                        if (program.startTime != null && program.endTime != null)
-                          '${formatClockTime(program.startTime!, is24Hour: MediaQuery.alwaysUse24HourFormatOf(context))} - ${formatClockTime(program.endTime!, is24Hour: MediaQuery.alwaysUse24HourFormatOf(context))}',
-                        if (program.durationMinutes > 0) formatDurationTextual(program.durationMinutes * 60_000),
-                      ].join(' · '),
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
+                    Text(timing, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                     if (hasSummary) ...[
                       const SizedBox(height: 12),
                       CollapsibleText(

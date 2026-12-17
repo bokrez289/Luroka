@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../focus/focusable_chip_mixin.dart';
 import '../focus/input_mode_tracker.dart';
 import '../utils/platform_detector.dart';
+import 'app_icon.dart';
 import 'focus_builders.dart';
 
 /// Horizontally scrollable host for a row of [FocusableTabChip]s.
@@ -35,6 +37,7 @@ class TabChipStrip extends StatelessWidget {
 /// - BACK key to navigate to sidenav
 class FocusableTabChip extends StatefulWidget {
   final String label;
+  final String? completionLabel;
   final bool isSelected;
   final VoidCallback onSelect;
 
@@ -68,6 +71,7 @@ class FocusableTabChip extends StatefulWidget {
   const FocusableTabChip({
     super.key,
     required this.label,
+    this.completionLabel,
     required this.isSelected,
     required this.onSelect,
     this.focusNode,
@@ -150,13 +154,24 @@ class _FocusableTabChipState extends State<FocusableTabChip> with FocusableChipS
           : colorScheme.onSurface.withValues(alpha: .65);
     }
 
-    final label = Text(
+    final title = Text(
       widget.label,
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: foregroundColor,
         fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
       ),
     );
+    final completionLabel = widget.completionLabel;
+    final label = completionLabel == null
+        ? title
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              title,
+              const SizedBox(width: 6),
+              AppIcon(Symbols.check_rounded, size: 15, color: foregroundColor),
+            ],
+          );
 
     final hasImage = widget.topImage != null;
     return FocusBuilders.buildFocusableChip(
@@ -164,7 +179,7 @@ class _FocusableTabChipState extends State<FocusableTabChip> with FocusableChipS
       focusNode: focusNode,
       onKeyEvent: _handleKeyEvent,
       onTap: widget.onSelect,
-      semanticLabel: widget.label,
+      semanticLabel: completionLabel == null ? widget.label : '${widget.label}, $completionLabel',
       selected: widget.isSelected,
       padding: hasImage ? const EdgeInsets.all(8) : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       backgroundColor: backgroundColor,

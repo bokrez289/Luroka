@@ -9,14 +9,16 @@ import '../focus/dpad_navigator.dart';
 import '../focus/input_mode_tracker.dart';
 import '../focus/key_event_utils.dart';
 import '../utils/platform_detector.dart';
+import '../utils/dialogs.dart';
+import 'tv_surface.dart';
 
 /// Entry in the sheet page stack.
 class _OverlaySheetEntry {
   final WidgetBuilder builder;
   final Completer<dynamic> completer;
   final FocusNode? initialFocusNode;
-
-  _OverlaySheetEntry({required this.builder, required this.completer, this.initialFocusNode});
+  final FocusNode? returnFocusNode;
+  _OverlaySheetEntry({required this.builder, required this.completer, this.initialFocusNode, this.returnFocusNode});
 }
 
 /// Provides [OverlaySheetController] to descendants via [of] / [maybeOf].
@@ -55,29 +57,46 @@ class OverlaySheetController {
 
   /// Whether a sheet is currently showing (including while animating closed).
   bool get isOpen => _state._isOpen;
+  bool get restoresFocusOnClose => _state._restoreFocusNode != null;
 
   /// Show a sheet with [builder] content. Returns a Future that completes
   /// when the sheet is closed (with an optional result).
   ///
   /// [alignment] controls where the sheet appears. Defaults to
   /// [Alignment.bottomCenter]. Use [Alignment.topCenter] to anchor at the top.
+  /// Set [modal] to false for a side panel that leaves the rest of the screen
+  /// interactive.
   Future<T?> show<T>({
     required WidgetBuilder builder,
     BoxConstraints? constraints,
     Color? backgroundColor,
     bool barrierDismissible = true,
     FocusNode? initialFocusNode,
+    FocusNode? restoreFocusNode,
     Alignment alignment = Alignment.bottomCenter,
     bool showDragHandle = false,
+    bool modal = true,
+    bool fullscreen = false,
+    bool flushToEdge = false,
+    double? floatingBottomInset,
+    TvSurfaceLayout? tvLayout,
   }) {
+    final context = _state.context;
+    final layout = PlatformDetector.isTV() ? tvLayout : null;
     return _state._show<T>(
       builder: builder,
       constraints: constraints,
       backgroundColor: backgroundColor,
       barrierDismissible: barrierDismissible,
       initialFocusNode: initialFocusNode,
-      alignment: alignment,
+      restoreFocusNode: restoreFocusNode ?? (layout == null ? null : FocusManager.instance.primaryFocus),
+      alignment: layout?.alignment(context) ?? alignment,
       showDragHandle: showDragHandle,
+      modal: modal,
+      fullscreen: fullscreen,
+      flushToEdge: flushToEdge || layout == TvSurfaceLayout.side || layout == TvSurfaceLayout.detail,
+      floatingBottomInset: floatingBottomInset,
+      tvLayout: layout,
     );
   }
 
@@ -140,6 +159,7 @@ class OverlaySheetController {
     FocusNode? initialFocusNode,
     Alignment alignment = Alignment.bottomCenter,
     bool showDragHandle = false,
+    TvSurfaceLayout? tvLayout,
   }) async {
     final controller = maybeOf(context);
     if (controller != null) {
@@ -151,7 +171,26 @@ class OverlaySheetController {
         initialFocusNode: initialFocusNode,
         alignment: alignment,
         showDragHandle: showDragHandle,
+        tvLayout: tvLayout,
       );
+    }
+    if (tvLayout != null && PlatformDetector.isTV()) {
+      openSheetCount.value++;
+      try {
+        return await showScopedDialog<T>(
+          context: context,
+          tvLayout: tvLayout,
+          barrierDismissible: barrierDismissible,
+          builder: (context) => Material(
+            color: backgroundColor ?? Theme.of(context).colorScheme.surface,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: BorderRadius.circular(tvLayout.isRounded ? 14 : 0),
+            child: builder(context),
+          ),
+        );
+      } finally {
+        openSheetCount.value--;
+      }
     }
     // Apply the same default constraints the overlay system uses so sheets
     // shown without an OverlaySheetHost still have sensible sizing on desktop.
@@ -194,6 +233,7 @@ class OverlaySheetController {
     bool barrierDismissible = true,
     bool isScrollControlled = false,
     bool showDragHandle = false,
+    TvSurfaceLayout? tvLayout,
   }) async {
     final controller = maybeOf(context);
     if (controller != null) {
@@ -207,6 +247,7 @@ class OverlaySheetController {
         barrierDismissible: barrierDismissible,
         initialFocusNode: initialFocusNode,
         showDragHandle: showDragHandle,
+        tvLayout: tvLayout,
       );
     }
     BackKeyCoordinator.clear();
@@ -218,6 +259,7 @@ class OverlaySheetController {
       barrierDismissible: barrierDismissible,
       isScrollControlled: isScrollControlled,
       showDragHandle: showDragHandle,
+      tvLayout: tvLayout,
     );
   }
 
@@ -308,6 +350,12 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
 
   bool _isOpen = false;
   bool _isClosing = false;
+  bool _modal = true;
+  bool _fullscreen = false;
+  bool _flushToEdge = false;
+  TvSurfaceLayout? _tvLayout;
+  double? _floatingBottomInset;
+  FocusNode? _restoreFocusNode;
   bool _barrierDismissible = true;
   bool _showDragHandle = false;
   BoxConstraints? _constraints;
@@ -371,8 +419,14 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
     Color? backgroundColor,
     bool barrierDismissible = true,
     FocusNode? initialFocusNode,
+    FocusNode? restoreFocusNode,
     Alignment alignment = Alignment.bottomCenter,
     bool showDragHandle = false,
+    bool modal = true,
+    bool fullscreen = false,
+    bool flushToEdge = false,
+    double? floatingBottomInset,
+    TvSurfaceLayout? tvLayout,
   }) {
     BackKeyCoordinator.clear();
     // If already open, close first (instant)
@@ -398,6 +452,12 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
       _isClosing = false;
       _barrierDismissible = barrierDismissible;
       _showDragHandle = showDragHandle;
+      _modal = modal;
+      _fullscreen = fullscreen;
+      _flushToEdge = flushToEdge;
+      _tvLayout = tvLayout;
+      _floatingBottomInset = floatingBottomInset;
+      _restoreFocusNode = restoreFocusNode;
       _constraints = constraints;
       _explicitBackgroundColor = backgroundColor;
       _alignment = alignment;
@@ -423,7 +483,12 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
     }
 
     final completer = Completer<T?>();
-    final entry = _OverlaySheetEntry(builder: builder, completer: completer, initialFocusNode: initialFocusNode);
+    final entry = _OverlaySheetEntry(
+      builder: builder,
+      completer: completer,
+      initialFocusNode: initialFocusNode,
+      returnFocusNode: _tvLayout == null ? null : FocusManager.instance.primaryFocus,
+    );
 
     setState(() {
       _pageStack.add(entry);
@@ -447,7 +512,7 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
     }
 
     setState(() {});
-    _autoFocus();
+    _autoFocus(returnFocusNode: removed.returnFocusNode);
   }
 
   void _close([dynamic result]) {
@@ -469,8 +534,15 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
         _isDragging = false;
         _sheetHorizontalAnchor = null;
       });
+      final target = _restoreFocusNode;
       widget.onOpenChanged?.call(false);
+      if (!_isOpen) _restoreFocusNode = null;
       OverlaySheetController.openSheetCount.value--;
+      if (target != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_isOpen && target.context != null) target.requestFocus();
+        });
+      }
     });
   }
 
@@ -486,8 +558,9 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
     return _lastPointerPosition?.dx;
   }
 
-  void _autoFocus({bool clearSelectSuppression = true}) {
-    final focusDescendant = InputModeTracker.isKeyboardMode(context, listen: false);
+  void _autoFocus({bool clearSelectSuppression = true, FocusNode? returnFocusNode}) {
+    final focusDescendant =
+        _flushToEdge || _tvLayout != null || InputModeTracker.isKeyboardMode(context, listen: false);
 
     // First post-frame: the FocusScope is now built and the node is attached.
     // Always grab scope focus so key events (especially back) are trapped, even
@@ -503,9 +576,16 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
         // focus that instead of the first descendant.
         final topEntry = _pageStack.isNotEmpty ? _pageStack.last : null;
         final initialNode = topEntry?.initialFocusNode;
-        if (initialNode != null && initialNode.context != null) {
+        if (returnFocusNode != null &&
+            returnFocusNode.context?.mounted == true &&
+            returnFocusNode.canRequestFocus &&
+            returnFocusNode.ancestors.contains(_sheetFocusScopeNode)) {
+          returnFocusNode.requestFocus();
+        } else if (initialNode != null && initialNode.context != null) {
           initialNode.requestFocus();
-        } else {
+        } else if ((!_flushToEdge && _tvLayout == null) ||
+            !_sheetFocusScopeNode.hasFocus ||
+            FocusManager.instance.primaryFocus == _sheetFocusScopeNode) {
           _focusFirstDescendant();
         }
 
@@ -575,8 +655,7 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
       child: Stack(
         children: [
           widget.child,
-          // Barrier + sheet only when open
-          if (_isOpen) ...[
+          if (_isOpen && _modal)
             Positioned.fill(
               // The barrier swallows every pointer event behind it, so the
               // screen underneath must leave the semantics tree too. Without
@@ -590,14 +669,17 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
                   builder: (context, child) {
                     return GestureDetector(
                       onTap: _barrierDismissible ? () => _close() : null,
-                      child: ColoredBox(color: Colors.black.withValues(alpha: _barrierAnimation.value)),
+                      child: ColoredBox(
+                        color: Colors.black.withValues(
+                          alpha: _fullscreen || (_flushToEdge && _tvLayout == null) ? 0 : _barrierAnimation.value,
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
             ),
-            _buildSheet(context),
-          ],
+          if (_isOpen) _buildSheet(context),
         ],
       ),
     );
@@ -699,26 +781,38 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width > 600;
     final isTop = _alignment.y < 0;
+    final isSide = _alignment.y == 0 && _alignment.x != 0;
     final isTV = PlatformDetector.isTV();
+    final tvLayout = _tvLayout;
+    final floating = _floatingBottomInset != null;
     final showHandle = _showDragHandle && !isTV && !isTop;
+    final edgeAttached = _flushToEdge && !isTV;
 
-    final effectiveConstraints = _constraints ?? OverlaySheetController._defaultSheetConstraints(context);
+    final effectiveConstraints = _fullscreen
+        ? const BoxConstraints.expand()
+        : tvLayout?.constraints(context) ?? _constraints ?? OverlaySheetController._defaultSheetConstraints(context);
 
-    // Slide direction depends on alignment: bottom sheets slide up, top sheets slide down.
+    // Slide in from the anchored edge.
     // Use a pixel transform instead of FractionalTranslation so mouse-tracker
     // hit testing never depends on the sheet child's just-invalidated layout.
     final slideDirection = isTop ? -1.0 : 1.0;
     final slideDistance = size.height;
-    final borderRadius = isTop
+    final borderRadius = _fullscreen || (_flushToEdge && (!edgeAttached || isSide))
+        ? BorderRadius.zero
+        : isSide || floating || tvLayout?.isRounded == true
+        ? const BorderRadius.all(Radius.circular(18))
+        : isTop
         ? const BorderRadius.vertical(bottom: Radius.circular(16))
         : const BorderRadius.vertical(top: Radius.circular(16));
 
     final colorScheme = Theme.of(context).colorScheme;
 
     Widget content = _pageStack.isNotEmpty ? _buildPageStack() : const SizedBox.shrink();
+    if (tvLayout != null) {
+      content = TvSurfaceStyle(layout: tvLayout, child: content);
+    }
     // Keep sheet scrollables from attaching to the route's primary controller.
     content = PrimaryScrollController.none(child: content);
-
     // Wrap content in NotificationListener for scroll-aware drag-to-dismiss
     if (showHandle) {
       content = NotificationListener<ScrollNotification>(
@@ -779,6 +873,7 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
     } else {
       sheetContent = content;
     }
+    if (edgeAttached) sheetContent = SafeArea(top: isSide, child: sheetContent);
 
     Widget sheet = FocusScope(
       node: _sheetFocusScopeNode,
@@ -791,30 +886,47 @@ class _OverlaySheetHostState extends State<OverlaySheetHost> with SingleTickerPr
           delegate: _OverlaySheetLayoutDelegate(
             alignment: _alignment,
             horizontalAnchor: _sheetHorizontalAnchor,
-            edgePadding: isDesktop ? _OverlaySheetLayoutDelegate.desktopEdgePadding : 0,
-            bottomInset: isTop ? 0 : widget.bottomInset,
+            edgePadding: (isDesktop || floating) && !_fullscreen && !_flushToEdge
+                ? _OverlaySheetLayoutDelegate.desktopEdgePadding
+                : 0,
+            bottomInset: isTop || _fullscreen || tvLayout != null || edgeAttached
+                ? 0
+                : _floatingBottomInset ?? widget.bottomInset,
           ),
           child: AnimatedBuilder(
             animation: _slideCurve,
             builder: (context, child) {
-              final dy = slideDirection * slideDistance * (1 - _slideCurve.value);
-              return Transform.translate(offset: Offset(0, dy), child: child);
+              if (_fullscreen || tvLayout == TvSurfaceLayout.detail) {
+                return FadeTransition(opacity: _slideCurve, child: child);
+              }
+              if (floating) {
+                return FadeTransition(
+                  opacity: _slideCurve,
+                  child: Transform.translate(offset: Offset(0, 8 * (1 - _slideCurve.value)), child: child),
+                );
+              }
+              final remaining = 1 - _slideCurve.value;
+              final offset = isSide
+                  ? Offset(_alignment.x * size.width * remaining, 0)
+                  : Offset(0, slideDirection * slideDistance * remaining);
+              return Transform.translate(offset: offset, child: child);
             },
             child: Transform.translate(
               offset: Offset(0, _dragOffset.clamp(0, double.infinity)),
               child: SafeArea(
-                left: true,
-                right: true,
+                left: !edgeAttached,
+                right: !edgeAttached,
                 top: false,
                 bottom: false,
                 child: Material(
                   key: _sheetKey,
-                  color: _explicitBackgroundColor ?? colorScheme.surface,
+                  color: _fullscreen ? Colors.transparent : _explicitBackgroundColor ?? colorScheme.surface,
                   borderRadius: borderRadius,
+                  elevation: floating ? 8 : 0,
                   clipBehavior: Clip.antiAlias,
                   child: SafeArea(
-                    top: isTop,
-                    bottom: !isTop,
+                    top: isTop && !_fullscreen && !edgeAttached,
+                    bottom: !isTop && !isSide && !_fullscreen && !floating && !edgeAttached,
                     left: false,
                     right: false,
                     // Content is sized by the sheet body, so pushing a nested
@@ -899,7 +1011,7 @@ class _OverlaySheetLayoutDelegate extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size childSize) {
     final hasHorizontalPadding = edgePadding > 0 && size.width > childSize.width + edgePadding * 2;
     final minLeft = hasHorizontalPadding ? edgePadding : 0.0;
-    final maxLeft = hasHorizontalPadding ? size.width - childSize.width - edgePadding : minLeft;
+    final maxLeft = math.max(minLeft, size.width - childSize.width - minLeft);
     final left = horizontalAnchor == null
         ? minLeft + (maxLeft - minLeft) * (alignment.x + 1) / 2
         : (horizontalAnchor! - childSize.width / 2).clamp(minLeft, maxLeft).toDouble();

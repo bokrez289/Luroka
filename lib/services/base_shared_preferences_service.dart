@@ -25,6 +25,7 @@ abstract class BaseSharedPreferencesService {
   // visible to reads from another without per-instance cache divergence.
   static Future<SharedPreferencesWithCache>? _cacheFuture;
   static Future<SharedPreferencesWithCache> Function() _cacheLoader = _loadSharedCache;
+  static final _cacheValues = Expando<Map<String, Object?>>();
 
   late SharedPreferencesWithCache _cache;
 
@@ -112,16 +113,39 @@ abstract class BaseSharedPreferencesService {
   }
 
   static Future<SharedPreferencesWithCache> _openSharedCache() async {
-    final legacy = await SharedPreferences.getInstance();
-    await migrateLegacySharedPreferencesToSharedPreferencesAsyncIfNecessary(
-      legacySharedPreferencesInstance: legacy,
-      sharedPreferencesAsyncOptions: const SharedPreferencesOptions(),
-      migrationCompletedKey: 'lumora_legacy_prefs_migrated_v1',
+    const migrationKey = 'lumora_legacy_prefs_migrated_v1';
+    final values = <String, Object?>{};
+    final cache = await SharedPreferencesWithCache.create(
+      cacheOptions: const SharedPreferencesWithCacheOptions(),
+      cache: values,
     );
-    final cache = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
-    await PublicCatalogCache.removeLegacyAppleTVCaches(cache);
+    if (!cache.containsKey(migrationKey)) {
+      await migrateLegacySharedPreferencesToSharedPreferencesAsyncIfNecessary(
+        legacySharedPreferencesInstance: await SharedPreferences.getInstance(),
+        sharedPreferencesAsyncOptions: const SharedPreferencesOptions(),
+        migrationCompletedKey: migrationKey,
+      );
+      await cache.reloadCache();
+    }
+    _cacheValues[cache] = values;
+    if (PublicCatalogCache.shared.memoryOnly) await removeSharedKeys(cache, PublicCatalogCache.disposableKeys(cache));
     await BrandStorageMigration.run(cache);
     return cache;
+  }
+
+  /// Remove an exact set of keys in one platform write, without reloading or
+  /// temporarily clearing unrelated preferences in the shared cache.
+  static Future<void> removeSharedKeys(SharedPreferencesWithCache cache, Set<String> keys) async {
+    if (keys.isEmpty) return;
+    final values = _cacheValues[cache];
+    if (values == null) {
+      await Future.wait(keys.map(cache.remove));
+      return;
+    }
+    for (final key in keys) {
+      values.remove(key);
+    }
+    await SharedPreferencesAsync().clear(allowList: keys);
   }
 
   /// Quarantines an *unparseable* store, opens a fresh one and reseeds every

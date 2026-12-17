@@ -6,18 +6,34 @@ import 'package:http/http.dart' as http;
 import 'secure_server_pairing_crypto.dart';
 import 'cloud_backup_recovery.dart';
 
+enum IntegrationPairingKind {
+  seerr('e', 'Seerr'),
+  tmdb('t', 'TMDB');
+
+  const IntegrationPairingKind(this.wireCode, this.displayName);
+  final String wireCode;
+  final String displayName;
+}
+
 /// A QR invitation contains no server address, username, token or password.
 /// Its fragment contains a secret and must never be sent to a web server or log.
 final class ServerPairingInvite {
-  const ServerPairingInvite({required this.sessionId, required this.tvPublicKey, this.recovery = false, this.secret});
+  const ServerPairingInvite({
+    required this.sessionId,
+    required this.tvPublicKey,
+    this.recovery = false,
+    this.secret,
+    this.integration,
+  }) : assert(integration == null || (!recovery && secret != null));
   final String sessionId;
   final String tvPublicKey;
   final bool recovery;
   final String? secret;
+  final IntegrationPairingKind? integration;
 
   String get _fragment => secret == null
       ? '${recovery ? 'v2' : 'v1'}.$sessionId.$tvPublicKey'
-      : 'v3.${recovery ? 'r' : 's'}.$sessionId.$tvPublicKey.$secret';
+      : 'v3.${integration?.wireCode ?? (recovery ? 'r' : 's')}.$sessionId.$tvPublicKey.$secret';
   Uri toUri() => Uri(scheme: 'luroka', host: 'pair', fragment: _fragment);
   Uri toBrowserUri() => Uri.https('connect.luroka.app', '/pair').replace(fragment: _fragment);
 
@@ -30,7 +46,7 @@ final class ServerPairingInvite {
     final parts = uri.fragment.split('.');
     if (parts.length == 5 &&
         parts[0] == 'v3' &&
-        const {'r', 's'}.contains(parts[1]) &&
+        const {'r', 's', 'e', 't'}.contains(parts[1]) &&
         _validValue(parts[2]) &&
         _validValue(parts[3]) &&
         _validValue(parts[4])) {
@@ -39,6 +55,7 @@ final class ServerPairingInvite {
         tvPublicKey: parts[3],
         secret: parts[4],
         recovery: parts[1] == 'r',
+        integration: IntegrationPairingKind.values.where((kind) => kind.wireCode == parts[1]).firstOrNull,
       );
     }
     if (parts.length != 3 ||
@@ -77,13 +94,13 @@ final class ServerPairingClient {
   static const _timeout = Duration(seconds: 20);
   static const _maxResponse = 64 * 1024;
 
-  Future<TvPairingAttempt> createTvAttempt() async {
+  Future<TvPairingAttempt> createTvAttempt({IntegrationPairingKind? integration}) async {
     final id = ServerPairingKeyPair.newSessionId();
     final auth = ServerPairingKeyPair.newSessionId();
     final keys = await ServerPairingKeyPair.create(sessionId: id, isTv: true);
     final response = await _request('POST', '/v1/pairings', id, auth, {'publicKey': keys.publicKey});
     if (response.status != 201) throw const PairingTransportException();
-    return TvPairingAttempt._(this, id, auth, keys, ServerPairingKeyPair.newSessionId());
+    return TvPairingAttempt._(this, id, auth, keys, ServerPairingKeyPair.newSessionId(), integration);
   }
 
   Future<PhonePairingAttempt> join(ServerPairingInvite invite) async {
@@ -91,12 +108,16 @@ final class ServerPairingClient {
     final checked = ServerPairingInvite.parse(invite.toUri());
     final auth = ServerPairingKeyPair.newSessionId();
     final keys = await ServerPairingKeyPair.create(sessionId: checked.sessionId, isTv: false);
-    final session = await keys.connect(checked.tvPublicKey, invitationSecret: checked.secret);
+    final session = await keys.connect(
+      checked.tvPublicKey,
+      invitationSecret: checked.secret,
+      integrationPurpose: checked.integration?.name,
+    );
     final response = await _request('POST', '/v1/pairings/join', checked.sessionId, auth, {
       'publicKey': keys.publicKey,
     });
     if (response.status != 204) throw const PairingTransportException();
-    return PhonePairingAttempt._(this, checked.sessionId, auth, session);
+    return PhonePairingAttempt._(this, checked.sessionId, auth, session, checked.integration);
   }
 
   Future<({int status, String body})> _request(
@@ -131,12 +152,14 @@ final class ServerPairingClient {
 }
 
 final class TvPairingAttempt {
-  TvPairingAttempt._(this._client, this._id, this._auth, this._keys, this._secret) : _age = Stopwatch()..start();
+  TvPairingAttempt._(this._client, this._id, this._auth, this._keys, this._secret, this._integration)
+    : _age = Stopwatch()..start();
   final ServerPairingClient _client;
   final String _id;
   final String _auth;
   final ServerPairingKeyPair _keys;
   final String _secret;
+  final IntegrationPairingKind? _integration;
   final Stopwatch _age;
   String? _phonePublic;
   PairingSession? _session;
@@ -144,7 +167,8 @@ final class TvPairingAttempt {
   bool _polling = false;
   bool _closed = false;
 
-  ServerPairingInvite get invite => ServerPairingInvite(sessionId: _id, tvPublicKey: _keys.publicKey, secret: _secret);
+  ServerPairingInvite get invite =>
+      ServerPairingInvite(sessionId: _id, tvPublicKey: _keys.publicKey, secret: _secret, integration: _integration);
   String? get checkCode => _session?.checkCode;
   bool get hasPayload => _pendingEnvelope != null;
   bool confirm(String code) =>
@@ -172,7 +196,7 @@ final class TvPairingAttempt {
         }
         if (_session == null) {
           _phonePublic = peer;
-          _session = await _keys.connect(peer, invitationSecret: _secret);
+          _session = await _keys.connect(peer, invitationSecret: _secret, integrationPurpose: _integration?.name);
           if (_closed) return;
         }
       }
@@ -186,24 +210,32 @@ final class TvPairingAttempt {
   }
 
   Future<PairedServerConnection> takeConnection() async {
-    _checkAge(_age);
-    if (_closed) throw StateError('Pairing is closed');
-    if (_session == null || _pendingEnvelope == null) throw StateError('Pairing is incomplete');
-    final envelope = _pendingEnvelope!;
-    final result = PairedServerConnection.fromJson(await _session!.decrypt(envelope));
-    _pendingEnvelope = null;
-    return result;
+    if (_integration != null) throw StateError('Wrong pairing type');
+    return PairedServerConnection.fromJson(await _takePayload());
   }
 
   Future<String> takeRecoveryCode() async {
-    _checkAge(_age);
-    if (_closed || _session == null || _pendingEnvelope == null) throw StateError('Pairing is incomplete');
-    final payload = await _session!.decrypt(_pendingEnvelope!);
-    _pendingEnvelope = null;
+    if (_integration != null) throw StateError('Wrong pairing type');
+    final payload = await _takePayload();
     if (payload.length != 2 || payload['type'] != 'recovery' || payload['code'] is! String) {
       throw const FormatException('Invalid recovery payload');
     }
     return CloudBackupRecoveryCode.parse(payload['code'] as String).reveal();
+  }
+
+  Future<PairedIntegrationInput> takeIntegration() async {
+    final kind = _integration;
+    if (kind == null) throw StateError('Wrong pairing type');
+    return PairedIntegrationInput._fromJson(kind, await _takePayload());
+  }
+
+  Future<Map<String, dynamic>> _takePayload() async {
+    _checkAge(_age);
+    if (_closed || _session == null || _pendingEnvelope == null) throw StateError('Pairing is incomplete');
+    final result = await _session!.decrypt(_pendingEnvelope!);
+    if (_closed) throw StateError('Pairing is closed');
+    _pendingEnvelope = null;
+    return result;
   }
 
   Future<void> cancel() async {
@@ -215,11 +247,13 @@ final class TvPairingAttempt {
 }
 
 final class PhonePairingAttempt {
-  PhonePairingAttempt._(this._client, this._id, this._auth, this._session) : _age = Stopwatch()..start();
+  PhonePairingAttempt._(this._client, this._id, this._auth, this._session, this.integration)
+    : _age = Stopwatch()..start();
   final ServerPairingClient _client;
   final String _id;
   final String _auth;
   final PairingSession _session;
+  final IntegrationPairingKind? integration;
   final Stopwatch _age;
   bool _closed = false;
   String get checkCode => _session.checkCode;
@@ -227,26 +261,25 @@ final class PhonePairingAttempt {
 
   /// This explicitly typed payload contains an access token, never a password.
   Future<void> sendConnection(PairedServerConnection connection) async {
-    if (_closed) throw StateError('Pairing is closed');
-    _checkAge(_age);
-    final envelope = await _session.encrypt(connection.toJson());
-    if (_closed) throw StateError('Pairing is closed');
-    _checkAge(_age);
-    final response = await _client._request(
-      'PUT',
-      '/v1/pairings/payload',
-      _id,
-      _auth,
-      Map<String, Object?>.from(jsonDecode(envelope) as Map),
-    );
-    if (response.status != 204) throw const PairingTransportException();
+    if (integration != null) throw StateError('Wrong pairing type');
+    return _sendPayload(connection.toJson());
   }
 
   Future<void> sendRecoveryCode(String code) async {
+    if (integration != null) throw StateError('Wrong pairing type');
+    final checked = CloudBackupRecoveryCode.parse(code).reveal();
+    return _sendPayload({'type': 'recovery', 'code': checked});
+  }
+
+  Future<void> sendIntegration(PairedIntegrationInput input) {
+    if (input.kind != integration) throw StateError('Wrong pairing type');
+    return _sendPayload(input._toJson());
+  }
+
+  Future<void> _sendPayload(Map<String, Object?> payload) async {
     if (_closed) throw StateError('Pairing is closed');
     _checkAge(_age);
-    final checked = CloudBackupRecoveryCode.parse(code).reveal();
-    final envelope = await _session.encrypt({'type': 'recovery', 'code': checked});
+    final envelope = await _session.encrypt(payload);
     if (_closed) throw StateError('Pairing is closed');
     _checkAge(_age);
     final response = await _client._request(
@@ -266,6 +299,41 @@ final class PhonePairingAttempt {
     _closed = true;
     final response = await _client._request('DELETE', '/v1/pairings/join', _id, _auth);
     if (response.status != 204 && response.status != 404) throw const PairingTransportException();
+  }
+}
+
+/// One integration's form input. Only the matching native TV form may use it.
+final class PairedIntegrationInput {
+  PairedIntegrationInput.seerr({required String url, String identifier = '', String password = ''})
+    : this._(IntegrationPairingKind.seerr, url.trim(), identifier.trim(), password);
+
+  PairedIntegrationInput.tmdb(String apiKey) : this._(IntegrationPairingKind.tmdb, '', '', apiKey.trim());
+
+  PairedIntegrationInput._(this.kind, this.url, this.identifier, this.secret) {
+    if (url.length > 2048 ||
+        identifier.length > 512 ||
+        secret.length > 4096 ||
+        (kind == IntegrationPairingKind.seerr && (url.isEmpty || identifier.isEmpty != secret.isEmpty)) ||
+        (kind == IntegrationPairingKind.tmdb && (url.isNotEmpty || identifier.isNotEmpty || secret.isEmpty))) {
+      throw const FormatException('Invalid integration settings');
+    }
+  }
+
+  final IntegrationPairingKind kind;
+  final String url;
+  final String identifier;
+  final String secret;
+
+  Map<String, Object?> _toJson() => {'type': kind.name, 'url': url, 'identifier': identifier, 'secret': secret};
+
+  factory PairedIntegrationInput._fromJson(IntegrationPairingKind kind, Map<String, dynamic> data) {
+    final url = data['url'];
+    final identifier = data['identifier'];
+    final secret = data['secret'];
+    if (data.length != 4 || data['type'] != kind.name || url is! String || identifier is! String || secret is! String) {
+      throw const FormatException('Invalid integration settings');
+    }
+    return PairedIntegrationInput._(kind, url, identifier, secret);
   }
 }
 

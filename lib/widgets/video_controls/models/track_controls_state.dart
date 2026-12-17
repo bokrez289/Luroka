@@ -8,6 +8,7 @@ import '../../../models/transcode_quality_preset.dart';
 import '../../../mpv/mpv.dart';
 import '../../../services/playback_initialization_types.dart';
 import '../../../services/playback_subtitle_resolver.dart';
+import '../../../services/track_selection_service.dart';
 import '../../../services/shader_service.dart';
 import '../helpers/track_filter_helper.dart';
 
@@ -29,9 +30,6 @@ class TrackControlsState {
   final int? sourcePartId;
   final String? mediaSourceId;
 
-  /// Total media duration in milliseconds. Used by the version/quality sheet
-  /// to show estimated file sizes per preset (bitrate × duration).
-  final int? sourceDurationMs;
   final int boxFitMode;
   final double videoZoomScale;
   final int audioSyncOffset;
@@ -89,6 +87,7 @@ class TrackControlsState {
 
   /// Whether the active server exposes an online subtitle provider.
   final bool subtitleSearchSupported;
+  final bool canUploadSubtitles;
 
   const TrackControlsState({
     this.availableVersions = const [],
@@ -104,7 +103,6 @@ class TrackControlsState {
     this.sourceSubtitleSidecars = const <PlaybackSubtitleSidecar>[],
     this.sourcePartId,
     this.mediaSourceId,
-    this.sourceDurationMs,
     this.boxFitMode = 0,
     this.videoZoomScale = 1.0,
     this.audioSyncOffset = 0,
@@ -147,6 +145,7 @@ class TrackControlsState {
     this.onSubtitleDownloaded,
     this.onSubtitleDownloadedWithBaseline,
     this.subtitleSearchSupported = true,
+    this.canUploadSubtitles = false,
   });
 
   /// Transcoded subtitle choices must be negotiated with the server and
@@ -157,6 +156,36 @@ class TrackControlsState {
   /// captions, issue).
   bool get canUseSourceSubtitles =>
       (isTranscoding || isLive) && sourceSubtitleTracks.isNotEmpty && onSwitchSubtitle != null;
+
+  bool get canUseSourceAudio =>
+      (isTranscoding || sourceAudioTracks.any((track) => track.isExternal)) &&
+      sourceAudioTracks.length > 1 &&
+      onSwitchAudioStreamId != null;
+
+  MediaAudioTrack? playingSourceAudio(TrackSelection selection, List<AudioTrack> mpvTracks) {
+    final explicit = sourceAudioTracks.where((track) => track.id == selectedAudioStreamId).firstOrNull;
+    if (explicit != null) return explicit;
+    // A transcoded rendition carries no native track identity for the source.
+    if (isTranscoding) return sourceAudioTracks.where((track) => track.selected).firstOrNull;
+    return playingSourceAudioTrack(
+      selectedMpvTrack: selection.audio,
+      mpvTracks: mpvTracks,
+      sourceTracks: sourceAudioTracks,
+    );
+  }
+
+  PlaybackSourceSubtitleChoice playingSourceSubtitle(TrackSelection selection) {
+    const off = PlaybackSourceSubtitleChoice.off();
+    final choice = selectedSubtitleChoice;
+    if (choice == null || choice.isOff || !sourceSubtitleTracks.any((track) => track.id == choice.sourceStreamId)) {
+      return off;
+    }
+    // A server choice alone doesn't guarantee the engine found the track.
+    final engineSubtitle = selection.subtitle;
+    return burnsSelectedSubtitle || (engineSubtitle != null && engineSubtitle.id != SubtitleTrack.off.id)
+        ? choice
+        : off;
+  }
 
   /// Whether the selected source subtitle reaches the screen as burned-in
   /// pixels rather than as a native track. Rationale, including why live
@@ -195,6 +224,7 @@ class TrackControlsState {
     return canUseSourceSubtitles ||
         directPlaySourceSidecars.isNotEmpty ||
         TrackFilterHelper.hasTracks<SubtitleTrack>(playerSubtitles) ||
-        canSearchSubtitles;
+        canSearchSubtitles ||
+        canUploadSubtitles;
   }
 }

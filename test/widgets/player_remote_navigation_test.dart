@@ -12,6 +12,7 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/watch_together/providers/watch_together_provider.dart';
 import 'package:luroka/widgets/video_controls/desktop_video_controls.dart';
 import 'package:luroka/widgets/video_controls/widgets/content_strip.dart';
+import 'package:luroka/widgets/video_controls/widgets/video_timeline_bar.dart';
 import 'package:provider/provider.dart';
 import '../test_helpers/media_items.dart';
 import '../test_helpers/player_streams.dart';
@@ -19,7 +20,9 @@ import '../test_helpers/prefs.dart';
 import '../test_helpers/theme.dart';
 
 void main() {
-  testWidgets('TV edges stay in their row and closing chapters restores the exact last action', (tester) async {
+  testWidgets('TV focus traverses the compact dock and closing chapters restores the exact last action', (
+    tester,
+  ) async {
     resetSharedPreferencesForTest();
     SettingsService.resetForTesting();
     final settings = await SettingsService.getInstance();
@@ -78,12 +81,19 @@ void main() {
     );
     key.currentState!.requestPlayPauseFocus();
     await tester.pumpAndSettle();
-    for (var i = 0; i < 6; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-    }
+    final timeline = find.byType(VideoTimelineBar);
+    final initialTimeline = tester.getRect(timeline);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SkipForward');
+    expect(tester.getRect(timeline), initialTimeline);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SkipForward');
+    expect(tester.getRect(timeline), initialTimeline);
     expect(find.byIcon(Symbols.skip_next_rounded), findsNothing, reason: 'unavailable next-item action is omitted');
+    key.currentState!.requestPlayPauseFocus();
+    await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'TrackControl0');

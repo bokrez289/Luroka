@@ -231,10 +231,9 @@ EmbedFlutterFrameworks() {
 
   local framework=""
   local frameworks=(App.framework Flutter.framework)
-  # Only release device builds produce these FFI frameworks. Require both;
-  # never pick up a stale framework in a debug or simulator build.
+  # Require both FFI frameworks only in builds that produce them.
   local build_mode="$(echo "${FLUTTER_BUILD_MODE:-${CONFIGURATION}}" | tr '[:upper:]' '[:lower:]')"
-  if [[ "${PLATFORM_NAME:-}" == "appletvos" && "$build_mode" == "release" ]]; then
+  if [[ ( "${PLATFORM_NAME:-}" == "appletvos" && "$build_mode" == "release" ) || ( "${PLATFORM_NAME:-}" == "appletvsimulator" && "$build_mode" == "debug" ) ]]; then
     frameworks+=(objective_c.framework sqlite3.framework)
   fi
   for framework in "${frameworks[@]}"; do
@@ -415,6 +414,20 @@ BuildAppDebug() {
   # isolate_snapshot_data compiled against the stock flutter engine. We
   # overwrite kernel_blob.bin and both snapshot blobs below with versions
   # from our tvOS engine so the tvOS VM can load them.
+  if [[ "$debug_sim" == "true" ]]; then
+    (
+      cd "$FLUTTER_APPLICATION_PATH" && \
+      env -u FLUTTER_BUILD_NAME -u FLUTTER_BUILD_NUMBER \
+      "$FLUTTER_BIN" assemble --no-version-check \
+        --output="$FLUTTER_APPLICATION_PATH/build/tvos-ios-sim-assets" \
+        -dTargetPlatform=ios -dBuildMode=debug -dTargetFile=lib/main.dart \
+        -dSdkRoot="$(xcrun --sdk iphonesimulator --show-sdk-path)" -dIosArchs=arm64 \
+        -dTreeShakeIcons=false debug_ios_bundle_flutter_assets
+    ) || return 1
+    python3 "$PROJECT_DIR/scripts/prepare_native_assets.py" --check-manifest \
+      "$FLUTTER_APPLICATION_PATH/build/tvos-ios-sim-assets/App.framework/flutter_assets/NativeAssetsManifest.json" || return 1
+    cp -R "$FLUTTER_APPLICATION_PATH/build/tvos-ios-sim-assets/App.framework/flutter_assets/." "$OUTDIR/App.framework/flutter_assets/"
+  else
   (
     # Flutter 3.47's tool rejects FLUTTER_BUILD_NAME/NUMBER in the environment;
     # they are consumed by this script's plist sync, not by `build bundle`.
@@ -428,6 +441,7 @@ BuildAppDebug() {
     echo " └─ERROR: flutter build bundle failed"
     return 1
   }
+  fi
   echo " └─Compiling tvOS kernel via compatible frontend_server"
   FRONTEND_SERVER=$(ResolveFrontendServer "$HOST_TOOLS" "$DART_AOT_RUNTIME") || return 1
   "$DART_AOT_RUNTIME" \
@@ -492,6 +506,13 @@ BuildAppDebug() {
   mkdir -p "$BUILT_PRODUCTS_DIR"
   rm -rf "$BUILT_PRODUCTS_DIR/App.framework" "$BUILT_PRODUCTS_DIR/Flutter.framework"
   cp -R "${OUTDIR}/"{App.framework,Flutter.framework} "$BUILT_PRODUCTS_DIR"
+  if [[ "$debug_sim" == "true" ]]; then
+    python3 "$PROJECT_DIR/scripts/prepare_native_assets.py" --simulator || return 1
+    for framework in objective_c.framework sqlite3.framework; do
+      rm -rf "$BUILT_PRODUCTS_DIR/$framework"
+      cp -R "$FLUTTER_APPLICATION_PATH/build/tvos-native-assets/simulator/$framework" "$BUILT_PRODUCTS_DIR/$framework"
+    done
+  fi
 
   # Sign the published build products. Skip when signing is disabled.
   echo " └─Sign"

@@ -2822,6 +2822,36 @@ void main() {
       expect(codecs('DirectPlayProfiles'), 'hevc,h264,h265,vp8,vp9,av1,mpeg4,mpeg2video');
     });
 
+    test('Cast video negotiation pins MPEG-TS, AAC, H.264 and the chosen audio stream', () async {
+      for (final connection in [
+        _conn(),
+        testEmbyConnection(accessToken: 'tok-abc', baseUrl: 'https://emby.example.com'),
+      ]) {
+        late Map<String, dynamic> body;
+        final scoped = JellyfinClient.forTesting(
+          connection: connection,
+          httpClient: MockClient((request) async {
+            body = jsonDecode(request.body) as Map<String, dynamic>;
+            return jsonResponse({'MediaSources': []});
+          }),
+        );
+        addTearDown(scoped.close);
+        await scoped.getPlaybackInfo(
+          'item-1',
+          castTranscode: true,
+          enableDirectPlay: false,
+          allowAudioStreamCopy: false,
+          audioStreamIndex: 5,
+        );
+        expect(body['AudioStreamIndex'], 5);
+        expect(body['EnableDirectPlay'], false);
+        expect(body['AllowAudioStreamCopy'], false);
+        expect(body['DeviceProfile']['TranscodingProfiles'], [
+          {'Type': 'Video', 'Container': 'ts', 'Protocol': 'hls', 'VideoCodec': 'h264', 'AudioCodec': 'aac'},
+        ]);
+      }
+    });
+
     test('image subtitle formats are declared Embed-only so a transcode burns them in', () async {
       String? capturedBody;
       final scoped = JellyfinClient.forTesting(

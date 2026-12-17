@@ -7,10 +7,27 @@ import 'package:luroka/models/audio_quality_preset.dart';
 import 'package:luroka/models/transcode_quality_preset.dart';
 import 'package:luroka/services/base_shared_preferences_service.dart';
 import 'package:luroka/services/settings_service.dart';
+import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/services/trackers/tracker_constants.dart';
 import 'package:luroka/utils/platform_detector.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 import '../test_helpers/prefs.dart';
+
+final class _StartupPrefs extends InMemorySharedPreferencesAsync {
+  _StartupPrefs() : super.empty();
+
+  final removed = <String>[];
+
+  @override
+  Future<bool> clear(ClearPreferencesParameters parameters, SharedPreferencesOptions options) {
+    removed.addAll(parameters.filter.allowList ?? const {});
+    return super.clear(parameters, options);
+  }
+}
 
 void main() {
   setUp(() {
@@ -21,6 +38,39 @@ void main() {
   tearDown(() {
     TvDetectionService.debugSetAppleTVOverride(null);
     TvDetectionService.debugSetAutomotiveOverride(null);
+  });
+
+  test('disabled cinematic pause stays off after upgrading to pause modes', () async {
+    resetSharedPreferencesForTest(initialAsync: const {'cinematic_pause_screen': false});
+    final settings = await SettingsService.getInstance();
+    expect(settings.read(SettingsService.cinematicPauseScreen), PauseScreenMode.disabled);
+    await settings.write(SettingsService.cinematicPauseScreen, PauseScreenMode.minimal);
+    expect(settings.read(SettingsService.cinematicPauseScreen), PauseScreenMode.minimal);
+  });
+
+  test('startup migrates legacy preferences once and does not delete absent keys on later boots', () async {
+    SharedPreferences.setMockInitialValues({
+      'flutter.client_identifier': 'existing-client',
+      'flutter.use_exoplayer': true,
+      'flutter.servers_list': '[]',
+    });
+    final platform = _StartupPrefs();
+    SharedPreferencesAsyncPlatform.instance = platform;
+
+    final settings = await SettingsService.getInstance();
+    final storage = await StorageService.getInstance();
+    expect(settings.prefs.getString('client_identifier'), 'existing-client');
+    expect(settings.prefs.containsKey('use_exoplayer'), isFalse);
+    await storage.clearServersList();
+    expect(platform.removed, ['use_exoplayer', 'servers_list']);
+
+    BaseSharedPreferencesService.resetForTesting();
+    SettingsService.resetForTesting();
+    platform.removed.clear();
+    SharedPreferences.setMockInitialValues({'flutter.client_identifier': 'stale-client'});
+    expect((await SettingsService.getInstance()).prefs.getString('client_identifier'), 'existing-client');
+    await (await StorageService.getInstance()).clearServersList();
+    expect(platform.removed, isEmpty);
   });
 
   test('theme music defaults on but preserves an explicit off choice', () async {

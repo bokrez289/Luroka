@@ -40,6 +40,7 @@ class KidsMovieShelf extends StatefulWidget {
     required this.onSidebar,
     required this.onToolbar,
     this.onBrowse,
+    this.onReplay,
     this.loading = false,
     this.error,
     this.onRetry,
@@ -53,6 +54,7 @@ class KidsMovieShelf extends StatefulWidget {
   final ValueChanged<MediaItem> onPlay, onDetails, onResume;
   final VoidCallback onSidebar, onToolbar;
   final ValueChanged<MediaKind>? onBrowse;
+  final ValueChanged<MediaItem>? onReplay;
   final bool loading;
   final String? error;
   final VoidCallback? onRetry;
@@ -196,8 +198,10 @@ class KidsMovieShelfState extends State<KidsMovieShelf> {
   List<_KidsRow> _rows() {
     final kids = KidsProfileService.instance;
     final safeHubs = kids.filterHubs(widget.rows);
+    final special = safeHubs.where((row) => row.id.startsWith('kids.')).toList();
     final seen = <String>{};
     final rawTitles = safeHubs
+        .where((row) => !row.id.startsWith('kids.'))
         .expand((row) => row.items)
         .where((item) => (item.kind == MediaKind.movie || item.kind == MediaKind.show) && seen.add(item.globalKey))
         .toList();
@@ -218,6 +222,13 @@ class KidsMovieShelfState extends State<KidsMovieShelf> {
     return [
       if (resume.isNotEmpty)
         _KidsRow('resume', t.kidsHome.keepWatching, Icons.play_circle_fill_rounded, resume, resume: true),
+      for (final row in special)
+        _KidsRow(row.id, row.title, switch (row.id) {
+          'kids.replay' => Icons.replay_rounded,
+          'kids.favorites' => Icons.favorite_rounded,
+          'kids.newEpisodes' => Icons.new_releases_outlined,
+          _ => Icons.playlist_play_rounded,
+        }, row.items),
       if (movies.isNotEmpty) _KidsRow('movies', t.kidsShelf.movieShelf, Icons.movie_rounded, movies),
       if (shows.isNotEmpty) _KidsRow('shows', t.kidsShelf.showShelf, Icons.tv_rounded, shows),
     ];
@@ -603,9 +614,11 @@ class KidsMovieShelfState extends State<KidsMovieShelf> {
     Future<void> activate() async {
       if (!KidsProfileService.instance.allows(item)) return;
       final choices = (_copies[item.globalKey] ?? [item]).where(KidsProfileService.instance.allows).toList();
-      final selected = row.resume ? item : choices.firstOrNull;
+      final selected = row.resume || row.id.startsWith('kids.') ? item : choices.firstOrNull;
       if (!mounted || selected == null || !KidsProfileService.instance.allows(selected)) return;
-      if (row.resume && PlatformDetector.isTV()) {
+      if (row.id == 'kids.replay' && widget.onReplay != null) {
+        widget.onReplay!(selected);
+      } else if (row.resume && PlatformDetector.isTV()) {
         widget.onResume(selected);
       } else {
         widget.onDetails(selected);

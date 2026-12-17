@@ -5,6 +5,7 @@ import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_rating.dart';
 import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
+import 'package:luroka/models/seerr/seerr_session.dart';
 import 'package:luroka/providers/catalog_sources_provider.dart';
 import 'package:luroka/profiles/profile.dart';
 import 'package:luroka/providers/seerr_account_provider.dart';
@@ -72,6 +73,41 @@ void main() {
     expect(provider.activeSource?.id, CatalogSourceId.cinemeta);
     await provider.onActiveProfileChanged('profile-1');
     expect(provider.activeSource?.id, CatalogSourceId.tmdb);
+  });
+
+  test('Seerr is the default for a connected profile until it chooses another source', () async {
+    final provider = CatalogSourcesProvider(enablePublicCatalog: true, defaultTmdbCredential: '');
+    final account = SeerrAccountProvider();
+    final trackers = TrackersProvider();
+    addTearDown(provider.dispose);
+    addTearDown(account.dispose);
+    addTearDown(trackers.dispose);
+    await provider.onActiveProfileChanged('with-seerr');
+    await account.onActiveProfileChanged('with-seerr');
+    await account.adoptSession(const SeerrSession(
+      baseUrl: 'https://seerr.example.com',
+      method: SeerrAuthMethod.local,
+      identifier: 'alice',
+      secret: '',
+      cookie: 'test',
+      userId: 7,
+      permissions: 2,
+      displayName: 'Alice',
+      instanceLabel: 'Seerr',
+      createdAt: 0,
+    ));
+    provider.update(trackers, account);
+    expect(provider.activeSource?.id, CatalogSourceId.seerr);
+
+    await provider.setActiveSource(CatalogSourceId.cinemeta);
+    await provider.onActiveProfileChanged('with-seerr');
+    expect(provider.activeSource?.id, CatalogSourceId.cinemeta);
+
+    await account.onActiveProfileChanged('without-seerr');
+    await provider.onActiveProfileChanged('without-seerr');
+    provider.update(trackers, account);
+    expect(provider.seerrSource, isNull);
+    expect(provider.activeSource?.id, CatalogSourceId.cinemeta);
   });
 
   test('a stored user credential overrides the built-in TMDb key', () async {

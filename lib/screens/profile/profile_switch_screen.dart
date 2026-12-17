@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../../connection/connection.dart';
+import '../../focus/focusable_button.dart';
 import '../../focus/focusable_wrapper.dart';
 import '../../focus/input_mode_tracker.dart';
 import '../../i18n/strings.g.dart';
@@ -37,9 +38,7 @@ import '../libraries/state_messages.dart';
 import 'add_local_profile_screen.dart';
 import 'pin_entry_dialog.dart';
 import 'profile_teardown.dart';
-import '../settings/screen_time_screen.dart';
 import '../settings/services_settings_screen.dart';
-import '../../watch_together/watch_together.dart';
 import 'profile_detail_screen.dart';
 import 'profile_management_access.dart';
 
@@ -89,6 +88,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
     _pruneProfileFocusResources(profiles.map((p) => p.id).toSet());
     final activeId = activeProvider.activeId;
     final family = KidsProfileService.instance.useKidsTheme;
+    final canAddProfiles = !loading && !KidsProfileService.instance.isActiveKids;
     final picker = PopScope(
       canPop: !widget.requireSelection || _allowPop,
       onPopInvokedWithResult: (didPop, _) {
@@ -137,26 +137,26 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                     ),
                   ),
                 ),
-              if (!widget.requireSelection &&
-                  !KidsProfileService.instance.isActiveKids &&
-                  activeProvider.active != null &&
-                  !family)
+              if (!loading && profiles.isNotEmpty) ..._buildSections(profiles, activeProvider, activeId),
+              if (canAddProfiles)
                 SliverPadding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
                   sliver: SliverToBoxAdapter(
-                    child: OutlinedButton.icon(
-                      onPressed: _switching
-                          ? null
-                          : () => Navigator.of(
-                              context,
-                            ).push(MaterialPageRoute(builder: (_) => const KidsProfileScreen())),
-                      icon: const Icon(Icons.child_care),
-                      label: Text(t.kids.addProfile),
+                    child: Wrap(
+                      spacing: 16,
+                      runSpacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        _profileAction(Symbols.person_add_rounded, t.household.addProfile, _addLocalProfile),
+                        if (!widget.requireSelection && activeId != null)
+                          _profileAction(Icons.child_care_outlined, t.kids.addProfile, _addKidsProfile),
+                      ],
                     ),
                   ),
                 ),
-              if (profiles.isEmpty)
+              if (profiles.isEmpty || loading)
                 SliverFillRemaining(
+                  hasScrollBody: false,
                   child: loading
                       ? const Center(child: CircularProgressIndicator())
                       : EmptyStateWidget(
@@ -164,9 +164,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                           subtitle: t.messages.contactAdminForProfiles,
                           icon: Symbols.person_off_rounded,
                         ),
-                )
-              else
-                ..._buildSections(profiles, activeProvider, activeId),
+                ),
               if (!loading && profiles.isNotEmpty && !KidsProfileService.instance.isActiveKids)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
@@ -210,87 +208,6 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                     ),
                   ),
                 ),
-              if (family &&
-                  !widget.requireSelection &&
-                  !KidsProfileService.instance.isActiveKids &&
-                  activeProvider.active != null)
-                SliverPadding(
-                  padding: const EdgeInsets.all(20),
-                  sliver: SliverToBoxAdapter(
-                    child: OutlinedButton.icon(
-                      onPressed: _switching
-                          ? null
-                          : () => Navigator.of(
-                              context,
-                            ).push(MaterialPageRoute(builder: (_) => const KidsProfileScreen())),
-                      icon: const Icon(Icons.add_rounded),
-                      label: Text(t.kids.addProfile),
-                    ),
-                  ),
-                ),
-              if (!KidsProfileService.instance.isActiveKids)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  sliver: SliverToBoxAdapter(
-                    child: FocusableWrapper(
-                      disableScale: true,
-                      borderRadius: 100,
-                      useBackgroundFocus: true,
-                      descendantsAreFocusable: false,
-                      onSelect: _switching ? null : _addLocalProfile,
-                      child: OutlinedButton.icon(
-                        onPressed: _switching ? null : _addLocalProfile,
-                        icon: const AppIcon(Symbols.person_add_rounded, fill: 1),
-                        label: Text(t.household.addProfile),
-                      ),
-                    ),
-                  ),
-                ),
-              // Cheap discoverability for the device-local statistics without
-              // moving them out of the family hub; kids sessions never reach
-              // this picker (they get KidsSettingsScreen instead).
-              if (!widget.requireSelection &&
-                  !KidsProfileService.instance.isActiveKids &&
-                  activeProvider.active != null)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  sliver: SliverToBoxAdapter(
-                    child: FocusableWrapper(
-                      disableScale: true,
-                      borderRadius: 100,
-                      useBackgroundFocus: true,
-                      descendantsAreFocusable: false,
-                      onSelect: _switching ? null : _openViewingActivity,
-                      child: OutlinedButton.icon(
-                        onPressed: _switching ? null : _openViewingActivity,
-                        icon: const AppIcon(Symbols.insights_rounded, fill: 1),
-                        label: Text(t.family.activity),
-                      ),
-                    ),
-                  ),
-                ),
-              // Watch Together: same discoverability shortcut, hidden during
-              // kids sessions (they never host or join rooms).
-              if (!widget.requireSelection &&
-                  !KidsProfileService.instance.isActiveKids &&
-                  activeProvider.active != null)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  sliver: SliverToBoxAdapter(
-                    child: FocusableWrapper(
-                      disableScale: true,
-                      borderRadius: 100,
-                      useBackgroundFocus: true,
-                      descendantsAreFocusable: false,
-                      onSelect: _switching ? null : _openWatchTogether,
-                      child: OutlinedButton.icon(
-                        onPressed: _switching ? null : _openWatchTogether,
-                        icon: const AppIcon(Symbols.groups_rounded, fill: 1),
-                        label: Text(t.watchTogether.title),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
           if (_switching) const ProfileSwitchingOverlay(),
@@ -300,12 +217,14 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
     return picker;
   }
 
-  void _openViewingActivity() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScreenTimeScreen()));
-  }
+  Widget _profileAction(IconData icon, String label, VoidCallback action) => FocusableButton(
+    useBackgroundFocus: true,
+    onPressed: _switching ? null : action,
+    child: OutlinedButton.icon(onPressed: _switching ? null : action, icon: AppIcon(icon, fill: 1), label: Text(label)),
+  );
 
-  void _openWatchTogether() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WatchTogetherScreen()));
+  void _addKidsProfile() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KidsProfileScreen()));
   }
 
   FocusNode _profileFocusNode(Profile profile) {

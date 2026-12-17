@@ -194,9 +194,11 @@ mixin _JellyfinLiveTvMethods on _JellyfinClientInternals {
       );
       throwIfHttpError(response);
     } catch (error, stackTrace) {
-      appLogger.w('Failed to stop a ${dialect.productName} live transcode', error: error, stackTrace: stackTrace);
+      appLogger.w('Failed to stop a ${dialect.productName} transcode', error: error, stackTrace: stackTrace);
     }
   }
+
+  Future<void> stopCastTranscode(String playSessionId) => _stopActiveEncodings(playSessionId);
 
   @override
   LiveTvSupport get liveTv => _JellyfinLiveTvSupport(this as JellyfinClient);

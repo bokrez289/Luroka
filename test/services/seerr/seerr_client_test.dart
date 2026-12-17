@@ -61,6 +61,148 @@ MockClient _loginMock(String loginPath, {Map<String, dynamic>? loginBody, void F
     });
 
 void main() {
+  test('reads the next episode air date from TV details without using media availability', () async {
+    final client = SeerrClient(
+      _session(),
+      onSessionInvalidated: () => fail('must stay linked'),
+      httpClient: MockClient((request) async {
+        expect(request.url.path, matches(r'^/api/v1/tv/(42|43)$'));
+        final id = int.parse(request.url.pathSegments.last);
+        return _json({
+          'id': id,
+          'mediaInfo': {'status': 5},
+          'nextEpisodeToAir': {
+            'seasonNumber': 2,
+            'episodeNumber': 3,
+            'airDate': id == 42 ? '2099-01-02' : '2099-02-31',
+          },
+        });
+      }),
+    );
+    addTearDown(client.dispose);
+    final episode = await client.fetchNextEpisode(42);
+    expect(episode?.key, '2:3');
+    expect(episode?.released, DateTime(2099, 1, 2));
+    expect(await client.fetchNextEpisode(43), isNull);
+  });
+
+  test('managing requests verifies owner and state and preserves the existing season destination', () async {
+    final calls = <String>[];
+    var status = 1;
+    var owner = 7;
+    var permission = SeerrPermission.request;
+    final client = SeerrClient(
+      _session(),
+      onSessionInvalidated: () {},
+      httpClient: MockClient((request) async {
+        calls.add('${request.method} ${request.url.path}');
+        if (request.url.path.endsWith('/auth/me')) return _json({..._user(), 'permissions': permission});
+        final row = {
+          'id': 42,
+          'type': 'tv',
+          'status': status,
+          'requestedBy': {'id': owner},
+          'seasons': [
+            {'seasonNumber': 2},
+          ],
+          'serverId': 4,
+          'profileId': 5,
+          'rootFolder': '/existing',
+          'languageProfileId': 6,
+          'tags': [7],
+        };
+        if (request.method == 'PUT') {
+          expect(jsonDecode(request.body), {
+            'mediaType': 'tv',
+            'seasons': [1, 3],
+            'serverId': 4,
+            'profileId': 5,
+            'rootFolder': '/existing',
+            'languageProfileId': 6,
+            'tags': [7],
+          });
+        }
+        return request.method == 'DELETE' ? http.Response('', 204) : _json(row);
+      }),
+    );
+    addTearDown(client.dispose);
+    const pending = SeerrRequest(
+      id: 42,
+      status: SeerrRequestStatus.pending,
+      seasons: [SeerrRequestSeason(seasonNumber: 2)],
+    );
+    const failed = SeerrRequest(id: 42, status: SeerrRequestStatus.failed);
+    await client.manageOwnRequest(pending, SeerrRequestAction.editSeasons, seasons: [3, 1, 3], isCurrent: () => true);
+    expect(calls.last, 'PUT /api/v1/request/42');
+    status = 2;
+    await expectLater(
+      client.manageOwnRequest(pending, SeerrRequestAction.cancel, isCurrent: () => true),
+      throwsA(isA<SeerrApiException>()),
+    );
+    expect(calls.last, 'GET /api/v1/request/42');
+    status = 1;
+    owner = 9;
+    await expectLater(
+      client.manageOwnRequest(pending, SeerrRequestAction.cancel, isCurrent: () => true),
+      throwsA(isA<SeerrPermissionException>()),
+    );
+    expect(calls.where((call) => call.startsWith('DELETE')), isEmpty);
+    owner = 7;
+    await client.manageOwnRequest(pending, SeerrRequestAction.cancel, isCurrent: () => true);
+    expect(calls.last, 'DELETE /api/v1/request/42');
+    status = 4;
+    await expectLater(
+      client.manageOwnRequest(failed, SeerrRequestAction.retry, isCurrent: () => true),
+      throwsA(isA<SeerrApiException>()),
+    );
+    expect(calls.where((call) => call.startsWith('POST')), isEmpty);
+    permission = SeerrPermission.manageRequests;
+    await client.manageOwnRequest(failed, SeerrRequestAction.retry, isCurrent: () => true);
+    expect(calls.last, 'POST /api/v1/request/42/retry');
+  });
+
+  test('request history asks for the signed-in user and drops rows from other owners', () async {
+    final client = SeerrClient(
+      _session(),
+      onSessionInvalidated: () {},
+      httpClient: MockClient((request) async {
+        expect(request.url.path, '/api/v1/request');
+        expect(request.url.queryParameters, {
+          'requestedBy': '7',
+          'take': '25',
+          'skip': '25',
+          'filter': 'all',
+          'sort': 'modified',
+        });
+        return _json({
+          'pageInfo': {'results': 30},
+          'results': [
+            {
+              'id': 8,
+              'type': 'tv',
+              'status': 2,
+              'requestedBy': {'id': 7},
+              'media': {'tmdbId': 12},
+            },
+            {
+              'id': 9,
+              'type': 'movie',
+              'status': 2,
+              'requestedBy': {'id': 22},
+            },
+            {'id': 10, 'type': 'movie', 'status': 2},
+          ],
+        });
+      }),
+    );
+    addTearDown(client.dispose);
+    final page = await client.getMyRequests(offset: 25, limit: 25);
+    expect(page.received, 3);
+    expect(page.total, 30);
+    expect(page.items.single.tv, isTrue);
+    expect(page.items.single.request.id, 8);
+  });
+
   group('SeerrHttpClient', () {
     test('normalizes trailing slashes off the base URL', () {
       expect(SeerrHttpClient.normalizeBaseUrl(' https://seerr.example.com// '), 'https://seerr.example.com');
@@ -1169,6 +1311,45 @@ void main() {
       expect(page.totalResults, 37);
     });
 
+    test('redacted requests still report monitoring', () async {
+      final client = clientWith(MockClient((request) async {
+        return _json({'mediaInfo': {'status': 3, 'requests': [{'id': null, 'status': 2}]}});
+      }));
+      final detail = await client.getTv(224377);
+      expect(detail.mediaInfo?.requests?.single.status.code, 2);
+    });
+
+    test('upcoming TV placeholders preserve numbered seasons, synopsis and request state', () async {
+      final client = clientWith(MockClient((request) async => _json({
+        'id': 224377,
+        'overview': 'Upcoming series',
+        'episodeRunTime': [null, 55],
+        'seasons': [{'seasonNumber': null}, {'seasonNumber': 1, 'episodeCount': 8}],
+        'mediaInfo': {'status': 2, 'requests': [{'id': 10, 'status': 1}]},
+      })));
+      final details = await client.getTv(224377);
+      expect(details.overview, 'Upcoming series');
+      expect(details.episodeRunTime, [55]);
+      expect(details.seasons?.single.seasonNumber, 1);
+      expect(details.mediaInfo?.requests?.single.id, 10);
+    });
+
+    test('concurrent details share one read and malformed extras do not hide requests', () async {
+      var reads = 0;
+      final client = clientWith(MockClient((request) async {
+        reads++;
+        return _json({
+          'id': 42, 'credits': {'cast': [null]},
+          'mediaInfo': {'status': 3, 'requests': [{'id': 10, 'status': 2}]},
+        });
+      }));
+      final details = await Future.wait([client.getMovie(42), client.getMovie(42)]);
+      expect(reads, 1);
+      expect(details.last.mediaInfo?.requests?.single.id, 10);
+      await client.getMovie(42);
+      expect(reads, 2);
+    });
+
     test('adds the current Plezy locale to the catalog GETs Seerr localizes', () async {
       final urls = <Uri>[];
       final client = clientWith(
@@ -1277,6 +1458,34 @@ void main() {
       expect(bodies[0].containsKey('tags'), isFalse);
       expect(bodies[1]['tags'], isEmpty);
       expect(bodies[2]['tags'], [5, 9]);
+    });
+
+    test('episode requests never fall back to a whole season on an unsupported server', () async {
+      for (final settings in [
+        {'partialRequestsEnabled': true},
+        {'partialRequestsEnabled': false, 'trackEpisodeAvailability': true},
+      ]) {
+        final calls = <String>[];
+        final client = clientWith(
+          MockClient((request) async {
+            calls.add('${request.method} ${request.url.path}');
+            return _json(settings);
+          }),
+        );
+        await expectLater(
+          client.createRequest(
+            const SeerrRequestPayload(
+              mediaType: 'tv',
+              mediaId: 1396,
+              seasonRequests: {
+                2: [4],
+              },
+            ),
+          ),
+          throwsA(isA<SeerrApiException>()),
+        );
+        expect(calls, ['GET /api/v1/settings/public']);
+      }
     });
 
     test('getSonarrService parses the anime defaults and tag options', () async {

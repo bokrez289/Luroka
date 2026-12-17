@@ -11,11 +11,22 @@ import 'package:flutter/material.dart';
 class SheetSplitColumns extends StatelessWidget {
   final Widget start;
   final Widget end;
+  final bool stacked;
 
-  const SheetSplitColumns({super.key, required this.start, required this.end});
+  const SheetSplitColumns({super.key, required this.start, required this.end, this.stacked = false});
 
   @override
   Widget build(BuildContext context) {
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: start),
+          const Divider(height: 12),
+          Flexible(child: end),
+        ],
+      );
+    }
     return Stack(
       children: [
         Row(

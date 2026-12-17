@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../media/media_item.dart';
+import '../media/show_watch_status.dart';
 import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
 import '../services/settings_service.dart';
@@ -60,7 +61,9 @@ enum WatchedIndicatorSize {
 /// flipping wrap themselves in a [SettingsBuilder] on those prefs.
 class WatchedIndicator extends StatelessWidget {
   final MediaItem item;
+  final ShowWatchStatus? groupedShowWatchStatus;
   final WatchedIndicatorSize size;
+  final double? progressHeight;
 
   /// Overrides the settings read for the unwatched-count pill — pass it when
   /// the caller already watches [SettingsService.showUnwatchedCount] so pill
@@ -70,7 +73,9 @@ class WatchedIndicator extends StatelessWidget {
   const WatchedIndicator({
     super.key,
     required this.item,
+    this.groupedShowWatchStatus,
     this.size = WatchedIndicatorSize.standard,
+    this.progressHeight,
     this.showUnwatchedCount,
   });
 
@@ -79,7 +84,8 @@ class WatchedIndicator extends StatelessWidget {
     final bool showCount = showUnwatchedCount ?? SettingsService.instance.read(SettingsService.showUnwatchedCount);
     final bool showWatched = SettingsService.instance.read(SettingsService.showWatchedIndicators);
     final hasActiveProgress = item.hasActiveProgress;
-    final unwatched = item.unwatchedCount;
+    final watched = groupedShowWatchStatus?.isWatched ?? item.isWatched;
+    final unwatched = groupedShowWatchStatus == null ? item.unwatchedCount : groupedShowWatchStatus!.remaining;
     final barRadius = BorderRadius.only(
       bottomLeft: Radius.circular(size.barRadius),
       bottomRight: Radius.circular(size.barRadius),
@@ -88,7 +94,7 @@ class WatchedIndicator extends StatelessWidget {
     return Stack(
       children: [
         // Watched checkmark
-        if (showWatched && item.isWatched && !hasActiveProgress)
+        if (showWatched && watched && !hasActiveProgress)
           Positioned(
             top: size.checkInset,
             right: size.checkInset,
@@ -104,7 +110,7 @@ class WatchedIndicator extends StatelessWidget {
           ),
         // Unwatched count for shows/seasons
         if (showCount &&
-            !item.isWatched &&
+            !watched &&
             (item.kind == MediaKind.show || item.kind == MediaKind.season) &&
             unwatched != null &&
             unwatched > 0)
@@ -124,7 +130,7 @@ class WatchedIndicator extends StatelessWidget {
               child: MediaProgressBar(
                 viewOffset: item.viewOffsetMs!,
                 duration: item.durationMs!,
-                minHeight: size.barMinHeight,
+                minHeight: progressHeight ?? size.barMinHeight,
               ),
             ),
           ),

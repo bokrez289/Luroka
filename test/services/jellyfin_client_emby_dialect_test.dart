@@ -7,6 +7,7 @@ import 'package:luroka/exceptions/media_server_exceptions.dart';
 import 'package:luroka/media/library_query.dart';
 import 'package:luroka/media/home_progress.dart';
 import 'package:luroka/media/media_backend.dart';
+import 'package:luroka/media/media_filter.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_server_client.dart';
@@ -455,6 +456,40 @@ void main() {
         fields,
         containsAll(<String>['UserData', 'PremiereDate', 'ProductionYear', 'OfficialRating', 'DateCreated']),
       );
+    });
+
+    test('Tonight requests genre tags and provider IDs with a single OR filter', () async {
+      final requests = _RequestCapture((request) {
+        final fields = request.url.queryParameters['Fields']!.split(',');
+        return jsonResponse({
+          'Items': [
+            {
+              'Id': 'igor',
+              'Name': 'Igor',
+              'Type': 'Movie',
+              if (fields.contains('Genres')) 'Genres': ['Comedy', 'Animation'],
+              if (fields.contains('ProviderIds')) 'ProviderIds': {'Tmdb': '14248'},
+            },
+          ],
+          'TotalRecordCount': 1,
+        });
+      });
+      final emby = testEmbyClient(handler: requests.handle);
+      addTearDown(emby.close);
+
+      final page = await emby.fetchLibraryPagedContent(
+        'lib-1',
+        query: const LibraryQuery(
+          kind: MediaKind.movie,
+          includeMovieIdentity: true,
+          filters: [
+            LibraryFilter(field: MediaFilterField.genre, values: ['Comedy', 'Action']),
+          ],
+        ),
+      );
+      expect(requests.requests.single.url.queryParameters['Genres'], 'Comedy|Action');
+      expect(page.items.single.genres, ['Comedy', 'Animation']);
+      expect(page.items.single.raw?['ProviderIds'], {'Tmdb': '14248'});
     });
 
     test('Emby episode rows carry every merged version (#2474)', () async {

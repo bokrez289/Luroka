@@ -353,10 +353,10 @@ void main() {
       expect(inView(intro), isTrue);
       expect(inView(retry), isTrue);
 
-      // UP on the top button also brings the intro back from any scroll.
+      // UP on the top button resets the scroll even when the intro still fits.
       position.jumpTo(position.maxScrollExtent);
       await tester.pump();
-      expect(inView(intro), isFalse);
+      expect(position.pixels, greaterThan(0));
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
       expect(position.pixels, 0);

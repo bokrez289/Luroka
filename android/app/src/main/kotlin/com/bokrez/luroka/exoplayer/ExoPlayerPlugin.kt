@@ -183,6 +183,7 @@ class ExoPlayerPlugin :
     inFlightOpen = null
     currentExternalSubtitles = null
     pendingMpvProperties.clear()
+    subtitleChromePositionLimit = null
     audioPassthroughRequested = false
     dvConversionMode = "auto"
     if (clearActivity) {
@@ -806,7 +807,8 @@ class ExoPlayerPlugin :
     name: String,
     value: String,
     result: MethodChannel.Result,
-    successValue: Any? = null
+    successValue: Any? = null,
+    remember: Boolean = true
   ) {
     val currentActivity = activity
     val core = mpvCore
@@ -826,7 +828,7 @@ class ExoPlayerPlugin :
         completeMpvPropertyNotInitialized(result)
         return@runOnUiThread
       }
-      pendingMpvProperties[name] = value
+      if (remember) pendingMpvProperties[name] = value
       core.setProperty(name, value) { outcome ->
         val fallbackIsCurrent =
           usingMpvFallback &&
@@ -1220,6 +1222,13 @@ class ExoPlayerPlugin :
     } ?: result.error("NO_ACTIVITY", "Activity not available", null)
   }
 
+  private var subtitleChromePositionLimit: Int? = null
+
+  private fun subtitlePositionWithChrome(value: String): String {
+    val limit = subtitleChromePositionLimit ?: return value
+    return minOf(value.toIntOrNull() ?: 100, limit).toString()
+  }
+
   private fun handleSetMpvProperty(call: MethodCall, result: MethodChannel.Result) {
     val name = call.argument<String>("name")
     val value = call.argument<String>("value")
@@ -1229,7 +1238,24 @@ class ExoPlayerPlugin :
       return
     }
 
+    if (name == "luroka-subtitle-chrome-limit") {
+      subtitleChromePositionLimit = value.toIntOrNull()?.coerceIn(0, 100)
+      if (usingMpvFallback) {
+        val configured = pendingMpvProperties["sub-pos"] ?: "100"
+        handleFallbackMpvProperty("sub-pos", subtitlePositionWithChrome(configured), result, remember = false)
+      } else {
+        playerCore?.setSubtitleChromePositionLimit(subtitleChromePositionLimit ?: 100)
+        result.success(null)
+      }
+      return
+    }
+
     if (usingMpvFallback) {
+      if (name == "sub-pos") {
+        pendingMpvProperties[name] = value
+        handleFallbackMpvProperty(name, subtitlePositionWithChrome(value), result, remember = false)
+        return
+      }
       handleFallbackMpvProperty(name, value, result)
       return
     }
@@ -1357,7 +1383,7 @@ class ExoPlayerPlugin :
     core.setProperty("dv-conversion-mode", dvConversionMode)
 
     for ((propName, propValue) in pendingProps) {
-      core.setProperty(propName, propValue) { outcome ->
+      core.setProperty(propName, if (propName == "sub-pos") subtitlePositionWithChrome(propValue) else propValue) { outcome ->
         if (outcome.isFailure) {
           Log.w(TAG, "Failed to replay queued MPV property")
         }

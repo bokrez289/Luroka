@@ -62,6 +62,7 @@ import '../widgets/app_menu.dart';
 import '../widgets/tag_edit_dialog.dart';
 import '../widgets/file_info_bottom_sheet.dart';
 import '../widgets/overlay_sheet.dart';
+import 'tv_surface.dart';
 import 'watchlist_source_chooser.dart';
 import '../widgets/rating_bottom_sheet.dart';
 import '../i18n/strings.g.dart';
@@ -844,8 +845,9 @@ class MediaContextMenuState extends State<MediaContextMenu> {
               ? t.mediaMenu.clearProgress
               : t.mediaMenu.markAsUnwatched,
         ),
-      if (widget.isInContinueWatching && (menu.canRemoveFromContinueWatching ||
-          (!widget.isOffline && menu.itemServerOnline && context.read<HomeLayoutProvider?>()?.profileId != null)))
+      if (widget.isInContinueWatching &&
+          (menu.canRemoveFromContinueWatching ||
+              (!widget.isOffline && menu.itemServerOnline && context.read<HomeLayoutProvider?>()?.profileId != null)))
         _MenuAction(
           value: 'remove_from_continue_watching',
           icon: Symbols.close_rounded,
@@ -998,9 +1000,15 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       // MediaBrowser item-add APIs are different and not wired here yet.
       if (menu.isPlex && mediaItem.isVideoContent)
         _MenuAction(value: 'add_to', icon: Symbols.add_rounded, label: t.common.addTo),
-      if (!widget.isOffline && menu.itemServerOnline && mediaItem.backend.usesMediaBrowserApi &&
+      if (!widget.isOffline &&
+          menu.itemServerOnline &&
+          mediaItem.backend.usesMediaBrowserApi &&
           (mediaKind == MediaKind.movie || mediaKind == MediaKind.episode || mediaKind == MediaKind.track))
-        _MenuAction(value: 'add_to_playlist', icon: Symbols.playlist_add_rounded, label: '${t.common.addTo} ${t.playlists.playlist}'),
+        _MenuAction(
+          value: 'add_to_playlist',
+          icon: Symbols.playlist_add_rounded,
+          label: '${t.common.addTo} ${t.playlists.playlist}',
+        ),
       // Delete media item (for episodes, movies, shows, and seasons). Routed
       // through `MediaServerClient.deleteMediaItem`, which every backend
       // implements (DELETE /library/metadata/{id} for Plex and
@@ -1468,6 +1476,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
 
     try {
       final client = _getMediaClientForItem();
+      final item = _mediaItem!;
       if (context.mounted) {
         loadingDialog.show(
           context,
@@ -1479,7 +1488,6 @@ class MediaContextMenuState extends State<MediaContextMenu> {
       }
 
       // Fetch file info
-      final item = _mediaItem!;
       final fileInfo = await client.getFileInfo(item);
 
       // Close the loading indicator before presenting the sheet.
@@ -1490,10 +1498,11 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         // so a screen-level OverlaySheetHost is found (see _showContextMenu).
         await OverlaySheetController.showAdaptive(
           this.context,
+          tvLayout: TvSurfaceLayout.detail,
           isScrollControlled: true,
           builder: (context) => FileInfoBottomSheet(fileInfo: fileInfo, title: item.displayTitle),
         );
-      } else if (context.mounted) {
+      } else if (context.mounted && mounted) {
         showErrorDialog(context, t.messages.fileInfoNotAvailable);
       }
     } catch (e) {
@@ -1669,6 +1678,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
   Future<void> _showAddToSubmenu(BuildContext context) async {
     final selected = await showOptionPickerDialog<String>(
       context,
+      tvLayout: TvSurfaceLayout.side,
       title: t.common.addTo,
       options: [
         (icon: Symbols.playlist_play_rounded, label: t.playlists.playlist, value: 'playlist'),
@@ -1691,6 +1701,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
 
       final result = await showScopedDialog<String>(
         context: context,
+        tvLayout: TvSurfaceLayout.workspace,
         builder: (context) => PlaylistSelectionDialog(client: client, audio: item.kind.isMusic),
       );
 
@@ -1774,6 +1785,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
 
       final result = await showScopedDialog<String>(
         context: context,
+        tvLayout: TvSurfaceLayout.workspace,
         builder: (context) => CollectionSelectionDialog(client: client, libraryId: resolvedLibraryId),
       );
 
@@ -1879,13 +1891,11 @@ class MediaContextMenuState extends State<MediaContextMenu> {
     // OverlaySheetHost is found (see _showContextMenu).
     await OverlaySheetController.showAdaptive(
       this.context,
+      tvLayout: TvSurfaceLayout.side,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => RatingBottomSheet(
-        item: item,
-        serverClient: client,
-        onServerRatingChanged: (_) => _notifyRefresh(item),
-      ),
+      builder: (context) =>
+          RatingBottomSheet(item: item, serverClient: client, onServerRatingChanged: (_) => _notifyRefresh(item)),
     );
   }
 
@@ -1949,7 +1959,8 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         final first = await _getMediaClientForItem().fetchPlaylistPage(playlist!.id, start: 0, size: 1);
         audio = playlist.playsAsAudio(first.items);
       } catch (error) {
-        if (context.mounted) await showErrorDialog(context, t.messages.errorLoading(error: localizedErrorReason(error)));
+        if (context.mounted)
+          await showErrorDialog(context, t.messages.errorLoading(error: localizedErrorReason(error)));
         return;
       }
       if (!context.mounted) return;

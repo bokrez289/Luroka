@@ -67,8 +67,13 @@ void main() {
     }
   });
 
-  test('the default has a thumbnail for each TV launcher, which draws it on a dark plate', () {
-    for (final preview in [defaultAppIconTvosPreview, defaultAppIconAndroidTvPreview]) {
+  test('the default has thumbnails for Apple appearances and TV launchers', () {
+    for (final preview in [
+      defaultAppIconIosPreview,
+      defaultAppIconIosDarkPreview,
+      defaultAppIconTvosPreview,
+      defaultAppIconAndroidTvPreview,
+    ]) {
       expect(File(preview).existsSync(), isTrue, reason: 'missing $preview');
     }
   });

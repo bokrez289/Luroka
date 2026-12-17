@@ -11,6 +11,7 @@ import '../../widgets/focused_scroll_scaffold.dart';
 import '../../widgets/loading_indicator_box.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_section.dart';
+import '../../widgets/tv_settings_chrome.dart';
 
 class MergedLicenseEntry {
   final String packageName;
@@ -198,9 +199,10 @@ class _LicensesScreenState extends State<LicensesScreen> {
   }
 
   void _showLicenseDetail(BuildContext context, MergedLicenseEntry mergedLicense) {
-    Navigator.push(
+    TvSettingsNavigation.push(
       context,
-      MaterialPageRoute(builder: (context) => _LicenseDetailScreen(mergedLicense: mergedLicense)),
+      (_) => _LicenseDetailScreen(mergedLicense: mergedLicense),
+      mergedLicense.packageName,
     );
   }
 }

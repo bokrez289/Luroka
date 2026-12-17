@@ -39,6 +39,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsNl $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsNl(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$nl tonight = _Translations$tonight$nl._(_root);
 	@override late final _Translations$mobileLibrary$nl mobileLibrary = _Translations$mobileLibrary$nl._(_root);
 	@override late final _Translations$profileStartup$nl profileStartup = _Translations$profileStartup$nl._(_root);
 	@override late final _Translations$subtitleUpload$nl subtitleUpload = _Translations$subtitleUpload$nl._(_root);
@@ -136,6 +137,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$nl matchScreen = _Translations$matchScreen$nl._(_root);
 	@override late final _Translations$serverTasks$nl serverTasks = _Translations$serverTasks$nl._(_root);
 	@override late final _Translations$trakt$nl trakt = _Translations$trakt$nl._(_root);
+	@override late final _Translations$mdblistShelves$nl mdblistShelves = _Translations$mdblistShelves$nl._(_root);
 	@override late final _Translations$seerr$nl seerr = _Translations$seerr$nl._(_root);
 	@override late final _Translations$services$nl services = _Translations$services$nl._(_root);
 	@override late final _Translations$offlineRecovery$nl offlineRecovery = _Translations$offlineRecovery$nl._(_root);
@@ -148,6 +150,40 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$nl tvEdgeMenu = _Translations$tvEdgeMenu$nl._(_root);
 	@override late final _Translations$showDetailLayout$nl showDetailLayout = _Translations$showDetailLayout$nl._(_root);
 	@override late final _Translations$iconStyles$nl iconStyles = _Translations$iconStyles$nl._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$nl extends Translations$tonight$en {
+	_Translations$tonight$nl._(TranslationsNl root) : this._root = root, super.internal(root);
+
+	final TranslationsNl _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Wat kijken we vanavond?';
+	@override String get shortcut => 'Maximaal drie ongekeken films uit je bibliotheken.';
+	@override String get length => 'Beschikbare tijd';
+	@override String get anyLength => 'Elke speelduur';
+	@override String minutes({required Object value}) => '${value} min';
+	@override String upTo({required Object value}) => 'Tot ${value}';
+	@override String get genres => 'Genres';
+	@override String get anyGenre => 'Alle genres';
+	@override String get matchAnyGenre => 'Een film hoeft maar bij één van de gekozen genres te passen.';
+	@override String get noGenres => 'Er staan geen genres in de geselecteerde bibliotheken.';
+	@override String get genreFailed => 'Genres konden niet worden geladen. Sluit het menu en probeer het opnieuw.';
+	@override String get animation => 'Animatie';
+	@override String get includeAnimation => 'Met animatie';
+	@override String get noAnimation => 'Zonder animatie';
+	@override String get animationOnly => 'Alleen animatie';
+	@override String get shortlist => 'Keuzes voor vanavond';
+	@override String get more => 'Toon er nog drie';
+	@override String get newSample => 'Zoek verder';
+	@override String get noMore => 'Geen verdere resultaten';
+	@override String get noMatches => 'Geen ongekeken films gevonden. Verander de genres of kies meer tijd.';
+	@override String get noSampleMatches => 'Geen resultaten in deze selectie. Pas de filters aan of zoek verder.';
+	@override String get unavailable => 'Deze suggesties zijn niet langer beschikbaar voor dit profiel.';
+	@override String timeToSpare({required Object duration}) => '${duration} over';
+	@override String get details => 'Details';
+	@override String get swap => 'Vervang deze film';
 }
 
 // Path: mobileLibrary
@@ -189,8 +225,22 @@ class _Translations$subtitleUpload$nl extends Translations$subtitleUpload$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'SRT vanaf je telefoon versturen (QR)';
+	@override String get deviceHint => 'Bij Emby worden ondertitels alleen op dit apparaat opgeslagen.';
+	@override String get deviceSaved => 'De ondertitels zijn op dit apparaat opgeslagen. Open de video opnieuw en kies ze onder Ondertitels.';
+	@override String get phoneFile => 'Kies een SRT-bestand (maximaal 5 MB).';
+	@override String get phoneReceived => 'De tv heeft het bestand ontvangen. Bekijk het resultaat op de tv.';
+	@override String get phoneFailed => 'Versturen mislukt. Controleer het bestand, de wifi-verbinding en de QR-code op de tv.';
 	@override String get chooseFile => 'Ondertitelingsbestand uploaden';
-	@override String get hint => 'Kies de bovenstaande taal en upload vervolgens een SRT-, ASS-, SSA- of VTT-bestand naar deze server.';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => 'Vanaf dit apparaat: SRT, ASS, SSA of VTT, maximaal 5 MB.';
 	@override String get success => 'Ondertitel geüpload naar de server. Het verschijnt wanneer de server het item vernieuwt.';
 	@override String get failed => 'Kan de ondertitel niet uploaden. Controleer de bestands- en serverrechten.';
 }
@@ -585,10 +635,10 @@ class _Translations$kidsShelf$nl extends Translations$kidsShelf$en {
 	@override String get quietScenery => 'Rustig nachtlandschap';
 	@override String get movieShelf => 'Film tijd';
 	@override String get showShelf => 'Vind je volgende show';
-	@override String get aurora => 'Aurora – diep wintertaling en limoen';
-	@override String get marquee => 'Feesttent — fluweel en goud';
-	@override String get electric => 'Elektrisch – indigo en ijs';
-	@override String get midnight => 'Middernacht – staal en barnsteen';
+	@override String get aurora => 'Aurora';
+	@override String get marquee => 'Feesttent';
+	@override String get electric => 'Elektrisch';
+	@override String get midnight => 'Middernacht';
 	@override String get yourShelf => 'Je filmplank';
 	@override String get all => 'Alles';
 	@override String get pickSomething => 'Wat wil je bekijken?';
@@ -620,6 +670,11 @@ class _Translations$tvSettingsV2$nl extends Translations$tvSettingsV2$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => 'Afspelen en uiterlijk';
+	@override String get accountsSystem => 'Accounts en systeem';
+	@override String get audioHint => 'Voorkeurstaal voor audio, geluidsuitvoer en volume';
+	@override String get backupHint => 'Maak of herstel een versleutelde back-up';
+	@override String get downloadsHint => 'Opslag en downloadvoorkeuren';
 	@override String get moreThemes => 'Meer thema\'s en aangepaste kleuren';
 	@override String get moreThemesHint => 'Open alle beschikbare voorinstellingen en aangepaste thema-opties.';
 	@override String get previewLive => 'Live-voorbeeld';
@@ -641,6 +696,7 @@ class _Translations$tvSettingsV2$nl extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'Themavoorbeeld';
 	@override String get libraryPreview => 'Bibliotheekvoorbeeld';
 	@override String get homePreview => 'Thuisvoorbeeld';
+	@override String get homePreviewStyle => 'Voorbeeldstijl op het startscherm';
 	@override String get subtitlePreview => 'Voorbeeld van ondertiteling';
 	@override String get subtitleSample => 'Je ondertitels zien er als volgt uit.';
 	@override String get previewPlaceholder => 'Uw kunstwerk verschijnt hier';
@@ -806,6 +862,23 @@ class _Translations$kids$nl extends Translations$kids$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'Server en account';
+	@override String get serverAccountHint => 'Kies waar dit profiel films en series vandaan haalt.';
+	@override String get useCurrentAccount => 'Mijn huidige account gebruiken';
+	@override String get currentAccountHint => 'De kijkvoortgang kan worden gedeeld met je profiel.';
+	@override String get differentAccountHint => 'Meld je in de volgende stap aan of kies een opgeslagen verbinding.';
+	@override String get continueToConnection => 'Verder naar verbinding';
+	@override String get createProfile => 'Profiel maken';
+	@override String get manageConnections => 'Verbindingen beheren';
+	@override String get approvedOnly => 'Alleen goedgekeurde titels';
+	@override String get approvedOnlyHint => 'Open een film of serie en kies Meer → Goedkeuren voor kinderen. Leeftijds- en bibliotheekregels blijven gelden. Nieuwe titels in lijsten worden niet automatisch goedgekeurd.';
+	@override String get approvedTitles => 'Goedgekeurde titels';
+	@override String get approveForKids => 'Goedkeuren voor kinderen';
+	@override String get watchAgain => 'Kijk opnieuw';
+	@override String get myFavorites => 'Mijn favorieten';
+	@override String get newEpisodesOfMyShows => 'Nieuwe afleveringen van mijn series';
+	@override String get parentList => 'MDBList gekozen door ouders';
+	@override String get parentListHint => 'Kies een lijst voor de startpagina voor kinderen. Alleen titels die dit profiel toestaat, worden getoond.';
 	@override String get allLibrariesHint => 'Nieuwe film- en seriebibliotheken worden ook opgenomen. Schakel dit uit om specifieke bibliotheken te kiezen.';
 	@override String get appearanceSection => 'Uiterlijk';
 	@override String get disableParentPin => 'Ouderpincode uitschakelen';
@@ -934,6 +1007,9 @@ class _Translations$lurokaDiscovery$nl extends Translations$lurokaDiscovery$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'Ontdekken werkt zonder account. Verbind TMDb voor wekelijkse trends.';
+	@override String get enterKeyManually => 'Sleutel handmatig invoeren';
+	@override String get keyHelp => 'Gebruik een API-sleutel of leestoegangstoken van themoviedb.org/settings/api. Deze wordt op dit apparaat opgeslagen.';
 	@override String get title => 'Ontdek';
 	@override String get chooseLibraryHint => 'Kies een bibliotheek om te verkennen';
 	@override String get chooseCopyHint => 'Beschikbaar in meerdere bibliotheken. Kies uw gewenste exemplaar.';
@@ -1069,6 +1145,15 @@ class _Translations$auth$nl extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Je telefoon heeft HTTP gekozen. Mensen op dit netwerk kunnen mogelijk het toegangstoken van je tv en het mediaverkeer lezen. Gebruik alleen een vertrouwd netwerk. HTTPS wordt aanbevolen.';
 	@override String get pairingUseHttp => 'HTTP gebruiken';
 	@override String get pairingTvTitle => 'Jellyfin of Emby verbinden met je telefoon';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => 'Scan met je telefoon. De uitnodiging verloopt over vijf minuten.';
 	@override String get pairingWaitForPhone => 'Wachten tot je telefoon verbinding maakt…';
 	@override String get pairingComparePhone => 'Vergelijk deze code met die op je telefoon:';
@@ -1284,8 +1369,8 @@ class _Translations$settings$nl extends Translations$settings$en {
 	@override String get minutesShort => 'm';
 	@override String durationHint({required Object min, required Object max}) => 'Voer duur in (${min}-${max})';
 	@override String get systemTheme => 'Systeem';
-	@override String get lightTheme => 'Licht';
-	@override String get darkTheme => 'Donker';
+	@override String get lightTheme => 'Rijp';
+	@override String get darkTheme => 'Grafiet';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Bibliotheekdichtheid';
 	@override String get displayScale => 'Weergaveschaal';
@@ -1362,6 +1447,9 @@ class _Translations$settings$nl extends Translations$settings$en {
 	@override String get rewindOnResume => 'Terugspoelen bij hervatten';
 	@override String secondsUnit({required Object seconds}) => '${seconds} seconden';
 	@override String get defaultSleepTimer => 'Standaardslaaptimer';
+	@override String get automaticPauseScreen => 'Automatisch pauzescherm';
+	@override String get pauseAdaptive => 'Adaptief';
+	@override String get pauseMinimal => 'Minimaal';
 	@override String get cinematicPauseScreen => 'Filmisch pauzescherm';
 	@override String get cinematicPauseScreenDescription => 'Toon titeldetails na pauzeren op tv';
 	@override String minutesUnit({required Object minutes}) => '${minutes} minuten';
@@ -1757,6 +1845,8 @@ class _Translations$studios$nl extends Translations$studios$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => 'Ontdek ${name}';
+	@override String get browseStudio => 'Studio bekijken';
 	@override String get checkingCopies => 'Andere bibliotheken controleren… Kies op elk moment een bekend exemplaar.';
 	@override String get incompleteCopies => 'Sommige bibliotheken konden niet worden gecontroleerd. Kies een bekend exemplaar of annuleer en probeer het opnieuw.';
 	@override String get partialFavorites => 'Sommige favorieten konden niet worden geladen. Selecteer Vernieuwen om het opnieuw te proberen.';
@@ -1854,30 +1944,32 @@ class _Translations$lurokaThemes$nl extends Translations$lurokaThemes$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => 'Patina · diep blauwgroen en koper';
-	@override String get afterimage => 'Nabeeld · indigo en neonroze';
-	@override String get letterpress => 'Boekdruk · papier en bordeauxrode inkt';
+	@override String get patina => 'Patina';
+	@override String get afterimage => 'Nabeeld';
+	@override String get letterpress => 'Boekdruk';
 	@override String get title => 'Luroka bioscooppaletten';
-	@override String get coral => 'Koraal · middernachtblauw en zonsondergang';
-	@override String get ocean => 'Oceaan · diepblauw en ijs';
-	@override String get jade => 'Jade · groenblijvend en munt';
-	@override String get amethyst => 'Amethist · middernachtviolet';
-	@override String get darkThemes => 'Donkere filmthema\'s';
-	@override String get lightThemes => 'Lichte bioscoopthema\'s';
+	@override String get coral => 'Koraal';
+	@override String get ocean => 'Oceaan';
+	@override String get jade => 'Jade';
+	@override String get amethyst => 'Amethist';
+	@override String get silverScreen => 'Zilveren doek';
+	@override String get blackCherry => 'Zwarte kers';
+	@override String get darkThemes => 'Na zonsondergang';
+	@override String get lightThemes => 'Daglicht';
 	@override String get moreThemes => 'Meer thema\'s';
 	@override String get moreThemesDescription => 'Blader door extra paletten en aangepaste kleuren';
-	@override String get obsidian => 'Obsidiaan · puur zwart en champagne';
-	@override String get nocturne => 'Nocturne · houtskool en champagne';
-	@override String get burgundy => 'Bourgondië · fluwelen wijn & rosé';
-	@override String get slate => 'Leisteen · grafiet & maagdenpalm';
-	@override String get espresso => 'Espresso · cacao & karamel';
-	@override String get pearl => 'Parel · porselein en saffier';
-	@override String get linen => 'Linnen · warm ivoor en terracotta';
-	@override String get sunrise => 'Zonsopgang · perzik en koraal';
-	@override String get coastal => 'Kust · mist en oceaanblauw';
-	@override String get latte => 'Latte · room en karamel';
-	@override String get sage => 'Salie · zachtgroen & eucalyptus';
-	@override String get lavender => 'Lavendel · lila en diep violet';
+	@override String get obsidian => 'Obsidiaan';
+	@override String get nocturne => 'Nocturne';
+	@override String get burgundy => 'Bourgondië';
+	@override String get slate => 'Leisteen';
+	@override String get espresso => 'Espresso';
+	@override String get pearl => 'Parel';
+	@override String get linen => 'Linnen';
+	@override String get sunrise => 'Zonsopgang';
+	@override String get coastal => 'Kust';
+	@override String get latte => 'Latte';
+	@override String get sage => 'Salie';
+	@override String get lavender => 'Lavendel';
 }
 
 // Path: customPerformance
@@ -1915,12 +2007,21 @@ class _Translations$homeLayout$nl extends Translations$homeLayout$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => 'Je kunt de serie later terugzetten via Startscherm aanpassen.';
+	@override String get hideUpcoming => 'Verbergen uit komende afleveringen';
+	@override String get hiddenUpcoming => 'Verborgen series uit komende afleveringen';
+	@override String get noHiddenUpcoming => 'Geen verborgen series';
 	@override String get manageStudios => 'Studio\'s kiezen en bestellen';
 	@override String get manageStudiosDescription => 'Kies welke studio\'s voor dit profiel verschijnen en regel de volgorde ervan.';
 	@override String get studioUnavailable => 'Alleen studio\'s uit de door jou geselecteerde bibliotheken verschijnen op Home.';
 	@override String get showAllStudios => 'Toon alle studio\'s';
 	@override String get hideAllStudios => 'Verberg alle studio\'s';
 	@override String get reorderStudio => 'Wijzig de studiovolgorde';
+	@override String get tvSpotlightStyle => 'Spotlight-stijl';
+	@override String get immersiveCinema => 'Bioscoopervaring';
+	@override String get livingSpotlight => 'Levendige Spotlight';
+	@override String get landscapeCards => 'Liggend';
+	@override String get posterCards => 'Posters';
 	@override String get episodeThumbnails => 'Afleveringsafbeeldingen in Verder kijken';
 	@override String get episodeThumbnailsDescription => 'Toon afleveringsafbeeldingen in plaats van series of seizoensposters in Verder kijken en Volgende omhoog.';
 	@override String get spotlightSource => 'Bron voor uitgelichte inhoud';
@@ -1946,6 +2047,7 @@ class _Translations$homeLayout$nl extends Translations$homeLayout$en {
 	@override String get showRow => 'Rij weergeven';
 	@override String get hideRow => 'Rij verbergen';
 	@override String get moveUp => 'Ga omhoog';
+	@override String get moveToTop => 'Naar bovenaan verplaatsen';
 	@override String get moveDown => 'Ga naar beneden';
 	@override String get pinnedCollections => 'Vastgezette collecties';
 	@override String get pinInstructions => 'Open het menu van een collectie en kies Pin naar Startpagina. Selecteer hier een vastgezette verzameling om de snelkoppeling ervan te verwijderen.';
@@ -2399,6 +2501,8 @@ class _Translations$videoControls$nl extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => 'Kwaliteit';
 	@override String get qualityOriginal => 'Origineel';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbit/s';
+	@override String get subtitleOptions => 'Ondertitelopties';
 	@override String get transcodeUnavailableFallback => 'Transcoderen niet beschikbaar — originele kwaliteit wordt afgespeeld';
 	@override String get subtitleUnavailableFallback => 'De geselecteerde ondertitels konden niet worden geladen — afspelen gaat door zonder ondertitels';
 	@override String get pipButton => 'Beeld-in-beeldmodus';
@@ -2850,6 +2954,12 @@ class _Translations$libraries$nl extends Translations$libraries$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'Bibliotheekkiezer op tv';
+	@override String get tvQuickMenu => 'Snelmenu';
+	@override String get tvCinemaShelf => 'Bioscooprij';
+	@override String get tvPosterGallery => 'Postergalerij';
+	@override String get tvOpenLibrary => 'Bibliotheek openen';
+	@override String tvLibraryPosition({required Object index, required Object total}) => '${index} van ${total}';
 	@override String get title => 'Bibliotheken';
 	@override String get fallbackTitle => 'Bibliotheek';
 	@override String get scanLibraryFiles => 'Bibliotheekbestanden scannen';
@@ -3278,6 +3388,8 @@ class _Translations$music$nl extends Translations$music$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'Klassiek';
+	@override String get vinylView => 'Vinyl';
 	@override String get goToAlbum => 'Ga naar album';
 	@override String get goToArtist => 'Ga naar artiest';
 	@override String get instantMix => 'Instantmix';
@@ -3843,6 +3955,30 @@ class _Translations$trakt$nl extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Wanneer je items in Luroka als bekeken markeert, worden ze op Trakt ook als bekeken gemarkeerd.';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$nl extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$nl._(TranslationsNl root) : this._root = root, super.internal(root);
+
+	final TranslationsNl _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'Plakken vanaf telefoon';
+	@override String get pasteOnPhone => 'Plak je MDBList-link in de afstandsbediening op je telefoon.';
+	@override String get connectFromPhone => 'Open de afstandsbediening op je telefoon en selecteer deze tv. Gebruik hetzelfde wifi-netwerk.';
+	@override String get scanFromPhone => 'Open de afstandsbediening op je telefoon en scan deze code. Gebruik hetzelfde wifi-netwerk.';
+	@override String get scanTvCode => 'Tv-code scannen';
+	@override String get invalidTvCode => 'Dit is geen code voor de afstandsbediening. Scan de code op je tv.';
+	@override String get cameraUnavailable => 'De camera is niet beschikbaar. Geef toegang tot de camera in je telefooninstellingen.';
+	@override String get title => 'MDBList-rijen';
+	@override String get addLink => 'MDBList-link toevoegen';
+	@override String get invalidLink => 'Voer een lijstlink van mdblist.com in.';
+	@override String get loadFailed => 'Kon de lijst niet laden vanuit MDBList.';
+	@override String get imdb => 'Een IMDb-lijst gebruiken';
+	@override String get imdbHelp => 'Exporteer je privé-IMDb-watchlist als CSV en importeer die via Voorkeuren → Imports van derden in MDBList. Voeg voor periodieke updates een openbare IMDb-lijst toe via Mijn lijsten → Externe lijsten. Vernieuw daarna deze pagina.';
+	@override String get importCsv => 'Handleiding voor CSV-import';
+	@override String get external => 'Externe lijsten';
+}
+
 // Path: seerr
 class _Translations$seerr$nl extends Translations$seerr$en {
 	_Translations$seerr$nl._(TranslationsNl root) : this._root = root, super.internal(root);
@@ -3850,6 +3986,41 @@ class _Translations$seerr$nl extends Translations$seerr$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => 'Je aanvraag';
+	@override String get statusApproved => 'Goedgekeurd';
+	@override String get editSeasons => 'Seizoenen bewerken';
+	@override String get cancelRequest => 'Verzoek annuleren';
+	@override String get cancelRequestConfirm => 'Dit verzoek in Seerr annuleren?';
+	@override String get retryRequest => 'Verzoek opnieuw proberen';
+	@override String get openInSeerr => 'Openen in Seerr';
+	@override String get copySeerrLink => 'Link kopiëren';
+	@override String get checkLibrariesAgain => 'Mijn bibliotheken opnieuw controleren';
+	@override String get cantReachSeerr => 'Kan Seerr niet bereiken';
+	@override String get requestDeclined => 'Afgewezen';
+	@override String get requestFailedStatus => 'Verzoek mislukt';
+	@override String get requestChanged => 'Dit verzoek is gewijzigd in Seerr. Controleer de huidige status en probeer opnieuw.';
+	@override String get requestChangeFailed => 'Het verzoek kon niet worden bijgewerkt';
+	@override String get myRequests => 'Mijn verzoeken';
+	@override String get readyToWatch => 'Klaar om te kijken';
+	@override String newReadyRequests({required Object count}) => '${count} nieuw';
+	@override String get clearReady => 'Lijst Klaar om te kijken wissen';
+	@override String get showCleared => 'Verwijderde items tonen';
+	@override String get restoreCleared => 'Verwijderde items terugzetten';
+	@override String get showArchived => 'Gearchiveerde verzoeken tonen';
+	@override String get archiveRequest => 'Archiveren';
+	@override String get archiveCompleted => 'Afgeronde verzoeken archiveren';
+	@override String get archiveCompletedConfirm => 'Verzoeken die klaar, afgewezen of mislukt zijn archiveren? Je kunt ze altijd terugzetten.';
+	@override String get restoreRequest => 'Terugzetten';
+	@override String get awaitingApproval => 'Wacht op goedkeuring';
+	@override String get needsAttention => 'Heeft aandacht nodig';
+	@override String get availableInSeerr => 'Beschikbaar in Seerr';
+	@override String get notInYourLibraries => 'Beschikbaar in Seerr · Niet gevonden in je bibliotheken';
+	@override String get requestHistoryFailed => 'Je verzoeken konden niet worden geladen';
+	@override String get noMyRequests => 'Geen verzoeken om te tonen';
+	@override String get readyNotifications => 'Meldingen voor beschikbare titels';
+	@override String get readyNotificationsDenied => 'Sta Luroka-meldingen toe in de instellingen van je telefoon.';
+	@override String get watchNow => 'Nu kijken';
+	@override String requestIsReady({required Object title}) => 'Je verzoek is klaar: ${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Verbinden met Seerr';
 	@override String get serverUrl => 'Server-URL';
@@ -3867,6 +4038,18 @@ class _Translations$seerr$nl extends Translations$seerr$en {
 	@override String get request4k => 'Aanvragen in 4K';
 	@override String get seasons => 'Seizoenen';
 	@override String get allSeasons => 'Alle seizoenen';
+	@override String get chooseEpisodes => 'Afleveringen kiezen';
+	@override String get nextEpisode => 'Volgende ontbrekende aflevering';
+	@override String get nextFiveEpisodes => 'Volgende 5 ontbrekende afleveringen';
+	@override String episodeSelectionCount({required Object episodes}) => 'Geselecteerd: ${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => 'Geselecteerd: ongeveer ${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'Dit verzoek bevat meer dan ${limit} afleveringen. Je kunt doorgaan of er minder kiezen.';
+	@override String episodesSelected({required Object episodes}) => 'Geselecteerde afleveringen: ${episodes}';
+	@override String get requestEpisodes => 'Afleveringen aanvragen';
+	@override String get episodeListFailed => 'De afleveringen van dit seizoen konden niet worden geladen.';
+	@override String get episodeRequestsUnavailable => 'Deze server staat geen aanvragen voor losse afleveringen toe.';
+	@override String get episodeTitleNotMatched => 'Deze serie heeft geen TMDB-ID. Probeer de serie te vinden via de zoekfunctie van Seerr.';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'Seizoen ${season}, aflevering ${episode}';
 	@override String get advancedOptions => 'Geavanceerd';
 	@override String get destinationServer => 'Doelserver';
 	@override String get qualityProfile => 'Kwaliteitsprofiel';
@@ -3882,6 +4065,15 @@ class _Translations$seerr$nl extends Translations$seerr$en {
 	@override String get nothingToRequest => 'Alles is al beschikbaar of aangevraagd.';
 	@override String get statusAvailable => 'Beschikbaar';
 	@override String get statusPartiallyAvailable => 'Gedeeltelijk beschikbaar';
+	@override String get notifyMe => 'Meld wanneer beschikbaar';
+	@override String get notificationsOn => 'Meldingen aan';
+	@override String get alreadyRequested => 'Al aangevraagd';
+	@override String get monitoring => 'Deze titel wordt gevolgd. Je krijgt een melding in Luroka zodra de titel in je bibliotheek staat.';
+	@override String get watchingAvailability => 'Wachten op beschikbaarheid';
+	@override String get stopWatching => 'Meldingen uitschakelen';
+	@override String get requestMissing => 'Ontbrekende seizoenen aanvragen';
+	@override String get requestAgain => 'Opnieuw aanvragen';
+	@override String get watchFailed => 'Meldingen bijwerken is mislukt.';
 	@override String get statusRequested => 'Aangevraagd';
 	@override String get statusProcessing => 'Verwerken';
 	@override String get statusBlocklisted => 'Op de blokkeerlijst';
@@ -3992,6 +4184,7 @@ class _Translations$profileSetupGuide$nl extends Translations$profileSetupGuide$
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => 'Standaardinstellingen gebruiken';
 	@override String get tabletSpotlightStyle => 'Spotlightstijl op tablet';
 	@override String get spotlightClassic => 'Klassiek';
 	@override String get spotlightMarquee => 'Marquee';
@@ -5105,6 +5298,31 @@ class _Translations$services$libraryFilter$nl extends Translations$services$libr
 extension on TranslationsNl {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'Wat kijken we vanavond?',
+			'tonight.shortcut' => 'Maximaal drie ongekeken films uit je bibliotheken.',
+			'tonight.length' => 'Beschikbare tijd',
+			'tonight.anyLength' => 'Elke speelduur',
+			'tonight.minutes' => ({required Object value}) => '${value} min',
+			'tonight.upTo' => ({required Object value}) => 'Tot ${value}',
+			'tonight.genres' => 'Genres',
+			'tonight.anyGenre' => 'Alle genres',
+			'tonight.matchAnyGenre' => 'Een film hoeft maar bij één van de gekozen genres te passen.',
+			'tonight.noGenres' => 'Er staan geen genres in de geselecteerde bibliotheken.',
+			'tonight.genreFailed' => 'Genres konden niet worden geladen. Sluit het menu en probeer het opnieuw.',
+			'tonight.animation' => 'Animatie',
+			'tonight.includeAnimation' => 'Met animatie',
+			'tonight.noAnimation' => 'Zonder animatie',
+			'tonight.animationOnly' => 'Alleen animatie',
+			'tonight.shortlist' => 'Keuzes voor vanavond',
+			'tonight.more' => 'Toon er nog drie',
+			'tonight.newSample' => 'Zoek verder',
+			'tonight.noMore' => 'Geen verdere resultaten',
+			'tonight.noMatches' => 'Geen ongekeken films gevonden. Verander de genres of kies meer tijd.',
+			'tonight.noSampleMatches' => 'Geen resultaten in deze selectie. Pas de filters aan of zoek verder.',
+			'tonight.unavailable' => 'Deze suggesties zijn niet langer beschikbaar voor dit profiel.',
+			'tonight.timeToSpare' => ({required Object duration}) => '${duration} over',
+			'tonight.details' => 'Details',
+			'tonight.swap' => 'Vervang deze film',
 			'mobileLibrary.pickerSubtitle' => 'Kies een collectie om te verkennen',
 			'mobileLibrary.searchLibraries' => 'Zoek in bibliotheken',
 			'mobileLibrary.noLibraries' => 'Geen overeenkomende bibliotheken',
@@ -5119,8 +5337,22 @@ extension on TranslationsNl {
 			'profileStartup.allowKidsExitHint' => 'Hiermee kan een kind zonder ouderlijke pincode naar een ander profiel gaan. Profielpincodes blijven wel vereist.',
 			'profileStartup.chooseKidsConnection' => 'Kies een ander account of server',
 			'profileStartup.chooseKidsConnectionHint' => 'Koppel na het opslaan een apart account aan of kies een verbinding uit een ander profiel.',
+			'subtitleUpload.fromPhone' => 'SRT vanaf je telefoon versturen (QR)',
+			'subtitleUpload.deviceHint' => 'Bij Emby worden ondertitels alleen op dit apparaat opgeslagen.',
+			'subtitleUpload.deviceSaved' => 'De ondertitels zijn op dit apparaat opgeslagen. Open de video opnieuw en kies ze onder Ondertitels.',
+			'subtitleUpload.phoneFile' => 'Kies een SRT-bestand (maximaal 5 MB).',
+			'subtitleUpload.phoneReceived' => 'De tv heeft het bestand ontvangen. Bekijk het resultaat op de tv.',
+			'subtitleUpload.phoneFailed' => 'Versturen mislukt. Controleer het bestand, de wifi-verbinding en de QR-code op de tv.',
 			'subtitleUpload.chooseFile' => 'Ondertitelingsbestand uploaden',
-			'subtitleUpload.hint' => 'Kies de bovenstaande taal en upload vervolgens een SRT-, ASS-, SSA- of VTT-bestand naar deze server.',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => 'Vanaf dit apparaat: SRT, ASS, SSA of VTT, maximaal 5 MB.',
 			'subtitleUpload.success' => 'Ondertitel geüpload naar de server. Het verschijnt wanneer de server het item vernieuwt.',
 			'subtitleUpload.failed' => 'Kan de ondertitel niet uploaden. Controleer de bestands- en serverrechten.',
 			'personSpotlight.inYourLibraries' => 'in uw bibliotheken',
@@ -5374,10 +5606,10 @@ extension on TranslationsNl {
 			'kidsShelf.quietScenery' => 'Rustig nachtlandschap',
 			'kidsShelf.movieShelf' => 'Film tijd',
 			'kidsShelf.showShelf' => 'Vind je volgende show',
-			'kidsShelf.aurora' => 'Aurora – diep wintertaling en limoen',
-			'kidsShelf.marquee' => 'Feesttent — fluweel en goud',
-			'kidsShelf.electric' => 'Elektrisch – indigo en ijs',
-			'kidsShelf.midnight' => 'Middernacht – staal en barnsteen',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Feesttent',
+			'kidsShelf.electric' => 'Elektrisch',
+			'kidsShelf.midnight' => 'Middernacht',
 			'kidsShelf.yourShelf' => 'Je filmplank',
 			'kidsShelf.all' => 'Alles',
 			'kidsShelf.pickSomething' => 'Wat wil je bekijken?',
@@ -5391,6 +5623,11 @@ extension on TranslationsNl {
 			'kidsHome.everything' => 'Voor jou',
 			'kidsHome.keepWatching' => 'Blijf kijken',
 			'kidsHome.emptyFilter' => 'Hier nog niets. Probeer het voor jou, of vraag je volwassene om iets toe te voegen waar je van houdt.',
+			'tvSettingsV2.watchingAppearance' => 'Afspelen en uiterlijk',
+			'tvSettingsV2.accountsSystem' => 'Accounts en systeem',
+			'tvSettingsV2.audioHint' => 'Voorkeurstaal voor audio, geluidsuitvoer en volume',
+			'tvSettingsV2.backupHint' => 'Maak of herstel een versleutelde back-up',
+			'tvSettingsV2.downloadsHint' => 'Opslag en downloadvoorkeuren',
 			'tvSettingsV2.moreThemes' => 'Meer thema\'s en aangepaste kleuren',
 			'tvSettingsV2.moreThemesHint' => 'Open alle beschikbare voorinstellingen en aangepaste thema-opties.',
 			'tvSettingsV2.previewLive' => 'Live-voorbeeld',
@@ -5412,6 +5649,7 @@ extension on TranslationsNl {
 			'tvSettingsV2.themePreview' => 'Themavoorbeeld',
 			'tvSettingsV2.libraryPreview' => 'Bibliotheekvoorbeeld',
 			'tvSettingsV2.homePreview' => 'Thuisvoorbeeld',
+			'tvSettingsV2.homePreviewStyle' => 'Voorbeeldstijl op het startscherm',
 			'tvSettingsV2.subtitlePreview' => 'Voorbeeld van ondertiteling',
 			'tvSettingsV2.subtitleSample' => 'Je ondertitels zien er als volgt uit.',
 			'tvSettingsV2.previewPlaceholder' => 'Uw kunstwerk verschijnt hier',
@@ -5532,6 +5770,23 @@ extension on TranslationsNl {
 			'detailComposition.mediaInformation' => 'Media-informatie',
 			'detailComposition.fullFileInformation' => 'Volledige bestandsinformatie',
 			'detailComposition.castAndCrew' => 'Cast en crew',
+			'kids.serverAccount' => 'Server en account',
+			'kids.serverAccountHint' => 'Kies waar dit profiel films en series vandaan haalt.',
+			'kids.useCurrentAccount' => 'Mijn huidige account gebruiken',
+			'kids.currentAccountHint' => 'De kijkvoortgang kan worden gedeeld met je profiel.',
+			'kids.differentAccountHint' => 'Meld je in de volgende stap aan of kies een opgeslagen verbinding.',
+			'kids.continueToConnection' => 'Verder naar verbinding',
+			'kids.createProfile' => 'Profiel maken',
+			'kids.manageConnections' => 'Verbindingen beheren',
+			'kids.approvedOnly' => 'Alleen goedgekeurde titels',
+			'kids.approvedOnlyHint' => 'Open een film of serie en kies Meer → Goedkeuren voor kinderen. Leeftijds- en bibliotheekregels blijven gelden. Nieuwe titels in lijsten worden niet automatisch goedgekeurd.',
+			'kids.approvedTitles' => 'Goedgekeurde titels',
+			'kids.approveForKids' => 'Goedkeuren voor kinderen',
+			'kids.watchAgain' => 'Kijk opnieuw',
+			'kids.myFavorites' => 'Mijn favorieten',
+			'kids.newEpisodesOfMyShows' => 'Nieuwe afleveringen van mijn series',
+			'kids.parentList' => 'MDBList gekozen door ouders',
+			'kids.parentListHint' => 'Kies een lijst voor de startpagina voor kinderen. Alleen titels die dit profiel toestaat, worden getoond.',
 			'kids.allLibrariesHint' => 'Nieuwe film- en seriebibliotheken worden ook opgenomen. Schakel dit uit om specifieke bibliotheken te kiezen.',
 			'kids.appearanceSection' => 'Uiterlijk',
 			'kids.disableParentPin' => 'Ouderpincode uitschakelen',
@@ -5555,6 +5810,8 @@ extension on TranslationsNl {
 			'kids.noTimeLimit' => 'Geen limiet',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} minuten',
 			'kids.bedtime' => 'Bedtijd',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Om dit profiel tijdens deze uren te gebruiken, is de pincode van een ouder nodig.',
 			'kids.bedtimeStart' => 'Bedtijd begint',
 			'kids.bedtimeEnd' => 'Bedtijd is voorbij',
@@ -5617,8 +5874,6 @@ extension on TranslationsNl {
 			'kids.avatarPanda' => 'Panda',
 			'kids.avatarOwl' => 'Uil',
 			'kids.avatarBear' => 'Beer',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => 'Houd het avontuur gaande',
 			'kids.freshStories' => 'Nieuwe verhalen om te ontdekken',
 			'kids.yourMovies' => 'Favorieten tijdens de film',
@@ -5653,6 +5908,9 @@ extension on TranslationsNl {
 			'kids.updated' => 'Kinderprofiel bijgewerkt',
 			'kids.saveFailed' => 'Kan ouderlijk toezicht niet opslaan. Probeer het opnieuw.',
 			'kids.kidsBadge' => 'Kinderen',
+			'lurokaDiscovery.setupIntro' => 'Ontdekken werkt zonder account. Verbind TMDb voor wekelijkse trends.',
+			'lurokaDiscovery.enterKeyManually' => 'Sleutel handmatig invoeren',
+			'lurokaDiscovery.keyHelp' => 'Gebruik een API-sleutel of leestoegangstoken van themoviedb.org/settings/api. Deze wordt op dit apparaat opgeslagen.',
 			'lurokaDiscovery.title' => 'Ontdek',
 			'lurokaDiscovery.chooseLibraryHint' => 'Kies een bibliotheek om te verkennen',
 			'lurokaDiscovery.chooseCopyHint' => 'Beschikbaar in meerdere bibliotheken. Kies uw gewenste exemplaar.',
@@ -5783,6 +6041,15 @@ extension on TranslationsNl {
 			'auth.pairingHttpTvWarning' => 'Je telefoon heeft HTTP gekozen. Mensen op dit netwerk kunnen mogelijk het toegangstoken van je tv en het mediaverkeer lezen. Gebruik alleen een vertrouwd netwerk. HTTPS wordt aanbevolen.',
 			'auth.pairingUseHttp' => 'HTTP gebruiken',
 			'auth.pairingTvTitle' => 'Jellyfin of Emby verbinden met je telefoon',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'Scan met je telefoon. De uitnodiging verloopt over vijf minuten.',
 			'auth.pairingWaitForPhone' => 'Wachten tot je telefoon verbinding maakt…',
 			'auth.pairingComparePhone' => 'Vergelijk deze code met die op je telefoon:',
@@ -5963,8 +6230,8 @@ extension on TranslationsNl {
 			'settings.minutesShort' => 'm',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Voer duur in (${min}-${max})',
 			'settings.systemTheme' => 'Systeem',
-			'settings.lightTheme' => 'Licht',
-			'settings.darkTheme' => 'Donker',
+			'settings.lightTheme' => 'Rijp',
+			'settings.darkTheme' => 'Grafiet',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Bibliotheekdichtheid',
 			'settings.displayScale' => 'Weergaveschaal',
@@ -6041,6 +6308,9 @@ extension on TranslationsNl {
 			'settings.rewindOnResume' => 'Terugspoelen bij hervatten',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} seconden',
 			'settings.defaultSleepTimer' => 'Standaardslaaptimer',
+			'settings.automaticPauseScreen' => 'Automatisch pauzescherm',
+			'settings.pauseAdaptive' => 'Adaptief',
+			'settings.pauseMinimal' => 'Minimaal',
 			'settings.cinematicPauseScreen' => 'Filmisch pauzescherm',
 			'settings.cinematicPauseScreenDescription' => 'Toon titeldetails na pauzeren op tv',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minuten',
@@ -6054,6 +6324,8 @@ extension on TranslationsNl {
 			'settings.showChapterMarkersOnTimeline' => 'Hoofdstukmarkeringen op tijdlijn tonen',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Verdeel de tijdlijn bij hoofdstukgrenzen',
 			'settings.specialsOrdering' => 'Specials in afleveringsvolgorde',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Waar specials worden afgespeeld in de kijkvolgorde van een serie',
 			'settings.specialsOrderingServer' => 'Servervolgorde volgen',
 			'settings.specialsOrderingAirDate' => 'Op uitzenddatum invoegen',
@@ -6131,8 +6403,6 @@ extension on TranslationsNl {
 			'settings.introPatternDescription' => 'Reguliere expressie om intromarkeringen in hoofdstuktitels te herkennen',
 			'settings.creditsPattern' => 'Aftitelingmarkeringspatroon',
 			'settings.creditsPatternDescription' => 'Reguliere expressie om aftitelingmarkeringen in hoofdstuktitels te herkennen',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => 'Ongeldige reguliere expressie',
 			'settings.regex' => 'Reguliere expressie',
 			'settings.downloads' => 'Downloads',
@@ -6368,6 +6638,8 @@ extension on TranslationsNl {
 			'tvLayout.screenMargins' => 'Marges van tv-schermen',
 			'tvLayout.screenMarginsDescription' => 'Verklein de randen van de app als uw tv een deel van het beeld afsnijdt',
 			'tvLayout.screenMarginsDefault' => '0% (standaard)',
+			'studios.exploreStudio' => ({required Object name}) => 'Ontdek ${name}',
+			'studios.browseStudio' => 'Studio bekijken',
 			'studios.checkingCopies' => 'Andere bibliotheken controleren… Kies op elk moment een bekend exemplaar.',
 			'studios.incompleteCopies' => 'Sommige bibliotheken konden niet worden gecontroleerd. Kies een bekend exemplaar of annuleer en probeer het opnieuw.',
 			'studios.partialFavorites' => 'Sommige favorieten konden niet worden geladen. Selecteer Vernieuwen om het opnieuw te proberen.',
@@ -6429,30 +6701,32 @@ extension on TranslationsNl {
 			'referenceDetails.continuing' => 'Voortzetting',
 			'referenceDetails.upNext' => 'Volgende',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} afleveringen over',
-			'lurokaThemes.patina' => 'Patina · diep blauwgroen en koper',
-			'lurokaThemes.afterimage' => 'Nabeeld · indigo en neonroze',
-			'lurokaThemes.letterpress' => 'Boekdruk · papier en bordeauxrode inkt',
+			'lurokaThemes.patina' => 'Patina',
+			'lurokaThemes.afterimage' => 'Nabeeld',
+			'lurokaThemes.letterpress' => 'Boekdruk',
 			'lurokaThemes.title' => 'Luroka bioscooppaletten',
-			'lurokaThemes.coral' => 'Koraal · middernachtblauw en zonsondergang',
-			'lurokaThemes.ocean' => 'Oceaan · diepblauw en ijs',
-			'lurokaThemes.jade' => 'Jade · groenblijvend en munt',
-			'lurokaThemes.amethyst' => 'Amethist · middernachtviolet',
-			'lurokaThemes.darkThemes' => 'Donkere filmthema\'s',
-			'lurokaThemes.lightThemes' => 'Lichte bioscoopthema\'s',
+			'lurokaThemes.coral' => 'Koraal',
+			'lurokaThemes.ocean' => 'Oceaan',
+			'lurokaThemes.jade' => 'Jade',
+			'lurokaThemes.amethyst' => 'Amethist',
+			'lurokaThemes.silverScreen' => 'Zilveren doek',
+			'lurokaThemes.blackCherry' => 'Zwarte kers',
+			'lurokaThemes.darkThemes' => 'Na zonsondergang',
+			'lurokaThemes.lightThemes' => 'Daglicht',
 			'lurokaThemes.moreThemes' => 'Meer thema\'s',
 			'lurokaThemes.moreThemesDescription' => 'Blader door extra paletten en aangepaste kleuren',
-			'lurokaThemes.obsidian' => 'Obsidiaan · puur zwart en champagne',
-			'lurokaThemes.nocturne' => 'Nocturne · houtskool en champagne',
-			'lurokaThemes.burgundy' => 'Bourgondië · fluwelen wijn & rosé',
-			'lurokaThemes.slate' => 'Leisteen · grafiet & maagdenpalm',
-			'lurokaThemes.espresso' => 'Espresso · cacao & karamel',
-			'lurokaThemes.pearl' => 'Parel · porselein en saffier',
-			'lurokaThemes.linen' => 'Linnen · warm ivoor en terracotta',
-			'lurokaThemes.sunrise' => 'Zonsopgang · perzik en koraal',
-			'lurokaThemes.coastal' => 'Kust · mist en oceaanblauw',
-			'lurokaThemes.latte' => 'Latte · room en karamel',
-			'lurokaThemes.sage' => 'Salie · zachtgroen & eucalyptus',
-			'lurokaThemes.lavender' => 'Lavendel · lila en diep violet',
+			'lurokaThemes.obsidian' => 'Obsidiaan',
+			'lurokaThemes.nocturne' => 'Nocturne',
+			'lurokaThemes.burgundy' => 'Bourgondië',
+			'lurokaThemes.slate' => 'Leisteen',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Parel',
+			'lurokaThemes.linen' => 'Linnen',
+			'lurokaThemes.sunrise' => 'Zonsopgang',
+			'lurokaThemes.coastal' => 'Kust',
+			'lurokaThemes.latte' => 'Latte',
+			'lurokaThemes.sage' => 'Salie',
+			'lurokaThemes.lavender' => 'Lavendel',
 			'customPerformance.title' => 'Prestaties en effecten',
 			'customPerformance.fireStickMode' => 'Apparaatmodus met laag energieverbruik',
 			'customPerformance.description' => 'Gebruik verminderde effecten, statische achtergronden, illustraties met een resolutie van 720p en een afbeeldingscache van 40 MiB. Indien ingeschakeld, overschrijft dit de visuele effecten; Als u het uitschakelt, wordt uw voorkeur voor visuele effecten hersteld.',
@@ -6472,12 +6746,21 @@ extension on TranslationsNl {
 			'customPerformance.frameBudget' => 'Budget per frame',
 			'customPerformance.processMemory' => 'App-procesgeheugen aan het einde van het voorbeeld',
 			'customPerformance.noFrames' => 'Er zijn geen gerenderde frames vastgelegd. Start nog een voorbeeld en blader door de app.',
+			'homeLayout.upcomingRestoreHint' => 'Je kunt de serie later terugzetten via Startscherm aanpassen.',
+			'homeLayout.hideUpcoming' => 'Verbergen uit komende afleveringen',
+			'homeLayout.hiddenUpcoming' => 'Verborgen series uit komende afleveringen',
+			'homeLayout.noHiddenUpcoming' => 'Geen verborgen series',
 			'homeLayout.manageStudios' => 'Studio\'s kiezen en bestellen',
 			'homeLayout.manageStudiosDescription' => 'Kies welke studio\'s voor dit profiel verschijnen en regel de volgorde ervan.',
 			'homeLayout.studioUnavailable' => 'Alleen studio\'s uit de door jou geselecteerde bibliotheken verschijnen op Home.',
 			'homeLayout.showAllStudios' => 'Toon alle studio\'s',
 			'homeLayout.hideAllStudios' => 'Verberg alle studio\'s',
 			'homeLayout.reorderStudio' => 'Wijzig de studiovolgorde',
+			'homeLayout.tvSpotlightStyle' => 'Spotlight-stijl',
+			'homeLayout.immersiveCinema' => 'Bioscoopervaring',
+			'homeLayout.livingSpotlight' => 'Levendige Spotlight',
+			'homeLayout.landscapeCards' => 'Liggend',
+			'homeLayout.posterCards' => 'Posters',
 			'homeLayout.episodeThumbnails' => 'Afleveringsafbeeldingen in Verder kijken',
 			'homeLayout.episodeThumbnailsDescription' => 'Toon afleveringsafbeeldingen in plaats van series of seizoensposters in Verder kijken en Volgende omhoog.',
 			'homeLayout.spotlightSource' => 'Bron voor uitgelichte inhoud',
@@ -6503,6 +6786,7 @@ extension on TranslationsNl {
 			'homeLayout.showRow' => 'Rij weergeven',
 			'homeLayout.hideRow' => 'Rij verbergen',
 			'homeLayout.moveUp' => 'Ga omhoog',
+			'homeLayout.moveToTop' => 'Naar bovenaan verplaatsen',
 			'homeLayout.moveDown' => 'Ga naar beneden',
 			'homeLayout.pinnedCollections' => 'Vastgezette collecties',
 			'homeLayout.pinInstructions' => 'Open het menu van een collectie en kies Pin naar Startpagina. Selecteer hier een vastgezette verzameling om de snelkoppeling ervan te verwijderen.',
@@ -6554,6 +6838,8 @@ extension on TranslationsNl {
 			'activityStats.hoursTitle' => 'Op tijdstip van de dag',
 			'activityStats.amLabel' => 'BEN',
 			'activityStats.pmLabel' => 'PM',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Per categorie',
 			'activityStats.kindMovie' => 'Films',
 			'activityStats.kindTv' => 'Televisie',
@@ -6645,8 +6931,6 @@ extension on TranslationsNl {
 			'fileInfo.lyrics' => 'Songteksten',
 			'fileInfo.file' => 'Bestand',
 			'fileInfo.attachments' => 'Bijlagen',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => 'Levering',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'Versie ${index} van ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'Bestand ${index} van ${count}',
@@ -6871,6 +7155,8 @@ extension on TranslationsNl {
 			'videoControls.qualityColumnHeader' => 'Kwaliteit',
 			'videoControls.qualityOriginal' => 'Origineel',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbit/s',
+			'videoControls.subtitleOptions' => 'Ondertitelopties',
 			'videoControls.transcodeUnavailableFallback' => 'Transcoderen niet beschikbaar — originele kwaliteit wordt afgespeeld',
 			'videoControls.subtitleUnavailableFallback' => 'De geselecteerde ondertitels konden niet worden geladen — afspelen gaat door zonder ondertitels',
 			'videoControls.pipButton' => 'Beeld-in-beeldmodus',
@@ -7066,6 +7352,8 @@ extension on TranslationsNl {
 			'profiles.sectionTitle' => 'Profielen',
 			'profiles.summarySingle' => 'Voeg profielen toe om beheerde gebruikers en lokale identiteiten te combineren',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profielen · actief: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profielen',
 			'profiles.removeConnectionTitle' => 'Verbinding verwijderen?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Verwijder de toegang van ${displayName} tot ${connectionLabel}. Andere profielen behouden deze toegang.',
@@ -7159,8 +7447,6 @@ extension on TranslationsNl {
 			'accountPreferences.subtitleModes.noneDescription' => 'Schakel ondertitels nooit automatisch in.',
 			'accountPreferences.subtitleModes.defaultMode' => 'Trackvlaggen volgen',
 			'accountPreferences.subtitleModes.defaultModeDescription' => 'Gebruik de standaard- en geforceerde vlaggen die op elke ondertiteltrack zijn opgeslagen.',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => 'Altijd ingeschakeld',
 			'accountPreferences.subtitleModes.alwaysDescription' => 'Schakel een ondertiteltrack in de voorkeurstaal in zodra er een beschikbaar is.',
 			'accountPreferences.subtitleModes.onlyForced' => 'Alleen geforceerde ondertitels',
@@ -7244,6 +7530,12 @@ extension on TranslationsNl {
 			'errors.reasonServerError' => 'de server heeft een fout gemeld',
 			'errors.reasonCancelled' => 'het verzoek is geannuleerd',
 			'errors.reasonUnexpected' => 'er is een onverwachte fout opgetreden',
+			'libraries.tvLayoutTitle' => 'Bibliotheekkiezer op tv',
+			'libraries.tvQuickMenu' => 'Snelmenu',
+			'libraries.tvCinemaShelf' => 'Bioscooprij',
+			'libraries.tvPosterGallery' => 'Postergalerij',
+			'libraries.tvOpenLibrary' => 'Bibliotheek openen',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '${index} van ${total}',
 			'libraries.title' => 'Bibliotheken',
 			'libraries.fallbackTitle' => 'Bibliotheek',
 			'libraries.scanLibraryFiles' => 'Bibliotheekbestanden scannen',
@@ -7574,6 +7866,8 @@ extension on TranslationsNl {
 			'explore.detail.alsoKnownAs' => 'Ook bekend als',
 			'explore.detail.studios' => 'Studio\'s',
 			'explore.detail.country' => 'Land',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => 'Taal',
 			'explore.detail.released' => 'Uitgebracht',
 			'explore.detail.physicalRelease' => 'Op schijf',
@@ -7673,8 +7967,6 @@ extension on TranslationsNl {
 			'liveTv.editRuleAction' => 'Bewerken',
 			'liveTv.recordingRuleUpdated' => 'Opnameregel bijgewerkt',
 			'liveTv.guideReloadRequested' => 'Vernieuwing van de gids aangevraagd',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => 'Gids herladen mislukt',
 			'liveTv.rulesProcessRequested' => 'Nieuwe evaluatie van regels aangevraagd',
 			'liveTv.rulesProcessFailed' => 'Opnameregels opnieuw uitvoeren mislukt',
@@ -7740,6 +8032,8 @@ extension on TranslationsNl {
 			'playlists.errorAdding' => 'Toevoegen aan afspeellijst mislukt',
 			'playlists.errorReordering' => 'Afspeellijstitem herschikken mislukt',
 			'playlists.errorRemoving' => 'Verwijderen uit afspeellijst mislukt',
+			'music.classicView' => 'Klassiek',
+			'music.vinylView' => 'Vinyl',
 			'music.goToAlbum' => 'Ga naar album',
 			'music.goToArtist' => 'Ga naar artiest',
 			'music.instantMix' => 'Instantmix',
@@ -8086,6 +8380,8 @@ extension on TranslationsNl {
 			'companionRemote.pairing.noDevicesHint' => 'Open Luroka op je desktop en gebruik op beide apparaten dezelfde wifi',
 			'companionRemote.pairing.availableDevices' => 'Beschikbare apparaten',
 			'companionRemote.pairing.manualConnection' => 'Handmatige verbinding',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Kon beveiligde verbinding niet starten. Log eerst in bij Plex.',
 			'companionRemote.pairing.validationHostRequired' => 'Voer het hostadres in',
 			'companionRemote.pairing.validationHostFormat' => 'Formaat moet IP:poort zijn (bijv. 192.168.1.100:48632)',
@@ -8187,8 +8483,6 @@ extension on TranslationsNl {
 			'performanceOverlay.displayFps' => 'Scherm-FPS',
 			'performanceOverlay.avSync' => 'A/V-sync',
 			'performanceOverlay.dropped' => 'Gedropt',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU’s',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU gem.',
 			'performanceOverlay.dvSampleAverage' => 'DV-sample gem.',
@@ -8327,6 +8621,56 @@ extension on TranslationsNl {
 			'trakt.scrobbleDescription' => 'Stuur tijdens het afspelen gebeurtenissen voor afspelen, pauzeren en stoppen naar Trakt.',
 			'trakt.watchedSync' => 'Kijkstatus synchroniseren',
 			'trakt.watchedSyncDescription' => 'Wanneer je items in Luroka als bekeken markeert, worden ze op Trakt ook als bekeken gemarkeerd.',
+			'mdblistShelves.pasteFromPhone' => 'Plakken vanaf telefoon',
+			'mdblistShelves.pasteOnPhone' => 'Plak je MDBList-link in de afstandsbediening op je telefoon.',
+			'mdblistShelves.connectFromPhone' => 'Open de afstandsbediening op je telefoon en selecteer deze tv. Gebruik hetzelfde wifi-netwerk.',
+			'mdblistShelves.scanFromPhone' => 'Open de afstandsbediening op je telefoon en scan deze code. Gebruik hetzelfde wifi-netwerk.',
+			'mdblistShelves.scanTvCode' => 'Tv-code scannen',
+			'mdblistShelves.invalidTvCode' => 'Dit is geen code voor de afstandsbediening. Scan de code op je tv.',
+			'mdblistShelves.cameraUnavailable' => 'De camera is niet beschikbaar. Geef toegang tot de camera in je telefooninstellingen.',
+			'mdblistShelves.title' => 'MDBList-rijen',
+			'mdblistShelves.addLink' => 'MDBList-link toevoegen',
+			'mdblistShelves.invalidLink' => 'Voer een lijstlink van mdblist.com in.',
+			'mdblistShelves.loadFailed' => 'Kon de lijst niet laden vanuit MDBList.',
+			'mdblistShelves.imdb' => 'Een IMDb-lijst gebruiken',
+			'mdblistShelves.imdbHelp' => 'Exporteer je privé-IMDb-watchlist als CSV en importeer die via Voorkeuren → Imports van derden in MDBList. Voeg voor periodieke updates een openbare IMDb-lijst toe via Mijn lijsten → Externe lijsten. Vernieuw daarna deze pagina.',
+			'mdblistShelves.importCsv' => 'Handleiding voor CSV-import',
+			'mdblistShelves.external' => 'Externe lijsten',
+			'seerr.yourRequest' => 'Je aanvraag',
+			'seerr.statusApproved' => 'Goedgekeurd',
+			'seerr.editSeasons' => 'Seizoenen bewerken',
+			'seerr.cancelRequest' => 'Verzoek annuleren',
+			'seerr.cancelRequestConfirm' => 'Dit verzoek in Seerr annuleren?',
+			'seerr.retryRequest' => 'Verzoek opnieuw proberen',
+			'seerr.openInSeerr' => 'Openen in Seerr',
+			'seerr.copySeerrLink' => 'Link kopiëren',
+			'seerr.checkLibrariesAgain' => 'Mijn bibliotheken opnieuw controleren',
+			'seerr.cantReachSeerr' => 'Kan Seerr niet bereiken',
+			'seerr.requestDeclined' => 'Afgewezen',
+			'seerr.requestFailedStatus' => 'Verzoek mislukt',
+			'seerr.requestChanged' => 'Dit verzoek is gewijzigd in Seerr. Controleer de huidige status en probeer opnieuw.',
+			'seerr.requestChangeFailed' => 'Het verzoek kon niet worden bijgewerkt',
+			'seerr.myRequests' => 'Mijn verzoeken',
+			'seerr.readyToWatch' => 'Klaar om te kijken',
+			'seerr.newReadyRequests' => ({required Object count}) => '${count} nieuw',
+			'seerr.clearReady' => 'Lijst Klaar om te kijken wissen',
+			'seerr.showCleared' => 'Verwijderde items tonen',
+			'seerr.restoreCleared' => 'Verwijderde items terugzetten',
+			'seerr.showArchived' => 'Gearchiveerde verzoeken tonen',
+			'seerr.archiveRequest' => 'Archiveren',
+			'seerr.archiveCompleted' => 'Afgeronde verzoeken archiveren',
+			'seerr.archiveCompletedConfirm' => 'Verzoeken die klaar, afgewezen of mislukt zijn archiveren? Je kunt ze altijd terugzetten.',
+			'seerr.restoreRequest' => 'Terugzetten',
+			'seerr.awaitingApproval' => 'Wacht op goedkeuring',
+			'seerr.needsAttention' => 'Heeft aandacht nodig',
+			'seerr.availableInSeerr' => 'Beschikbaar in Seerr',
+			'seerr.notInYourLibraries' => 'Beschikbaar in Seerr · Niet gevonden in je bibliotheken',
+			'seerr.requestHistoryFailed' => 'Je verzoeken konden niet worden geladen',
+			'seerr.noMyRequests' => 'Geen verzoeken om te tonen',
+			'seerr.readyNotifications' => 'Meldingen voor beschikbare titels',
+			'seerr.readyNotificationsDenied' => 'Sta Luroka-meldingen toe in de instellingen van je telefoon.',
+			'seerr.watchNow' => 'Nu kijken',
+			'seerr.requestIsReady' => ({required Object title}) => 'Je verzoek is klaar: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Verbinden met Seerr',
 			'seerr.serverUrl' => 'Server-URL',
@@ -8344,6 +8688,18 @@ extension on TranslationsNl {
 			'seerr.request4k' => 'Aanvragen in 4K',
 			'seerr.seasons' => 'Seizoenen',
 			'seerr.allSeasons' => 'Alle seizoenen',
+			'seerr.chooseEpisodes' => 'Afleveringen kiezen',
+			'seerr.nextEpisode' => 'Volgende ontbrekende aflevering',
+			'seerr.nextFiveEpisodes' => 'Volgende 5 ontbrekende afleveringen',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Geselecteerd: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Geselecteerd: ongeveer ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'Dit verzoek bevat meer dan ${limit} afleveringen. Je kunt doorgaan of er minder kiezen.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Geselecteerde afleveringen: ${episodes}',
+			'seerr.requestEpisodes' => 'Afleveringen aanvragen',
+			'seerr.episodeListFailed' => 'De afleveringen van dit seizoen konden niet worden geladen.',
+			'seerr.episodeRequestsUnavailable' => 'Deze server staat geen aanvragen voor losse afleveringen toe.',
+			'seerr.episodeTitleNotMatched' => 'Deze serie heeft geen TMDB-ID. Probeer de serie te vinden via de zoekfunctie van Seerr.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => 'Seizoen ${season}, aflevering ${episode}',
 			'seerr.advancedOptions' => 'Geavanceerd',
 			'seerr.destinationServer' => 'Doelserver',
 			'seerr.qualityProfile' => 'Kwaliteitsprofiel',
@@ -8359,6 +8715,15 @@ extension on TranslationsNl {
 			'seerr.nothingToRequest' => 'Alles is al beschikbaar of aangevraagd.',
 			'seerr.statusAvailable' => 'Beschikbaar',
 			'seerr.statusPartiallyAvailable' => 'Gedeeltelijk beschikbaar',
+			'seerr.notifyMe' => 'Meld wanneer beschikbaar',
+			'seerr.notificationsOn' => 'Meldingen aan',
+			'seerr.alreadyRequested' => 'Al aangevraagd',
+			'seerr.monitoring' => 'Deze titel wordt gevolgd. Je krijgt een melding in Luroka zodra de titel in je bibliotheek staat.',
+			'seerr.watchingAvailability' => 'Wachten op beschikbaarheid',
+			'seerr.stopWatching' => 'Meldingen uitschakelen',
+			'seerr.requestMissing' => 'Ontbrekende seizoenen aanvragen',
+			'seerr.requestAgain' => 'Opnieuw aanvragen',
+			'seerr.watchFailed' => 'Meldingen bijwerken is mislukt.',
 			'seerr.statusRequested' => 'Aangevraagd',
 			'seerr.statusProcessing' => 'Verwerken',
 			'seerr.statusBlocklisted' => 'Op de blokkeerlijst',
@@ -8448,6 +8813,7 @@ extension on TranslationsNl {
 			'profileIntegrations.later' => 'Later instellen',
 			'profileIntegrations.manage' => 'Beheer integraties',
 			'profileIntegrations.forProfile' => ({required Object name}) => 'Aansluitingen voor ${name}',
+			'profileSetupGuide.useDefaults' => 'Standaardinstellingen gebruiken',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Spotlightstijl op tablet',
 			'profileSetupGuide.spotlightClassic' => 'Klassiek',
 			'profileSetupGuide.spotlightMarquee' => 'Marquee',
@@ -8528,6 +8894,8 @@ extension on TranslationsNl {
 			'addServer.authResponseIncomplete' => 'Het aanmeldingsantwoord van de server was onvolledig',
 			'addServer.quickConnectRejected' => 'Quick Connect is door de server geweigerd',
 			'addServer.quickConnectNotJson' => 'Het Quick Connect-antwoord was geen geldige JSON',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'In het Quick Connect-antwoord ontbreekt een code of geheim',
 			'addServer.quickConnectPollRejected' => 'Quick Connect-polling is door de server geweigerd',
 			'addServer.serverTimedOut' => 'De server heeft niet op tijd gereageerd',

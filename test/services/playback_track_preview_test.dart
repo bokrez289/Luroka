@@ -71,6 +71,16 @@ void main() {
 
   const plexEpisode = MediaItem.plex(id: 'episode_1', kind: MediaKind.episode, title: 'Pilot');
 
+  test('Details preserves the selected device file alongside a same-language server track', () {
+    const uri = 'file:///cache/imported-subtitles/en.srt';
+    final imported = MediaSubtitleTrack(id: -2, key: uri, languageCode: 'en', external: true, selected: false, forced: false);
+    final source = MediaSourceInfo(videoUrl: '', audioTracks: [], chapters: [], subtitleTracks: [
+      MediaSubtitleTrack(id: 1, languageCode: 'en', selected: true, forced: false), imported,
+    ]);
+    final preview = previewPlaybackTracks(plexEpisode, source, preferredSubtitle: SubtitleTrack.uri(uri, language: 'en'));
+    expect(preview?.subtitle, same(imported));
+  });
+
   /// The `/library/metadata/{id}` row [plexMediaSourceInfoFromCacheJson]
   /// reads, as the item's own fetch caches it.
   MediaSourceInfo plexSource(List<Map<String, Object>> streams) => plexMediaSourceInfoFromCacheJson({

@@ -4,8 +4,9 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
   Future<void> _chooseCompactSeason() async {
     if (_seasons.isEmpty || !_canUseDetail) return;
     final selectedId = _seasons[_selectedSeasonIndex].id;
-    final result = await showDialog<String>(
+    final result = await showScopedDialog<String>(
       context: context,
+      tvLayout: TvSurfaceLayout.side,
       builder: (dialogContext) => _CompactSeasonDialog(seasons: _seasons, selectedId: selectedId),
     );
     if (!_canUseDetail) return;
@@ -114,7 +115,7 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: 600 * scale),
                       child: _CompactShowSummary(
-                        title: show.displayTitle,
+                        item: show,
                         summary: show.summary!,
                         style: TextStyle(fontSize: 15 * scale, height: 1.35),
                         focusNode: _compactSummaryFocus,
@@ -226,7 +227,8 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
                     return TextButton(onPressed: () => unawaited(_loadMoreEpisodeList()), child: Text(t.common.retry));
                   }
                   final episode = _fresh(episodes[index]);
-                  final isNext = nextEpisode != null && nextEpisode.globalKey == episode.globalKey && !episode.isWatched;
+                  final isNext =
+                      nextEpisode != null && nextEpisode.globalKey == episode.globalKey && !episode.isWatched;
                   final hidden = hideSpoilers && episode.shouldHideSpoiler;
                   final summary = _tvDetailItemDescription(episode, hideSpoilers: hideSpoilers);
                   return Padding(
@@ -262,32 +264,43 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
                                 SizedBox(
                                   width: 128 * scale,
                                   height: 72 * scale,
-                                  child: Stack(fit: StackFit.expand, children: [
-                                    MediaSelectorThumbnail(
-                                      width: 128 * scale,
-                                      height: 72 * scale,
-                                      thumbnail: _titleEpisodeArtwork(episode, Size(128 * scale, 72 * scale)),
-                                      isCurrent: false,
-                                      borderColor: Colors.transparent,
-                                      radius: 7 * scale,
-                                      blurThumbnail: hidden,
-                                    ),
-                                    WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
-                                    if (isNext)
-                                      Positioned(
-                                        left: 4 * scale,
-                                        top: 4 * scale,
-                                        child: Container(
-                                          key: ValueKey('compact_next_up_${episode.id}'),
-                                          padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 3 * scale),
-                                          decoration: BoxDecoration(color: colors.primary,
-                                            borderRadius: BorderRadius.circular(5 * scale)),
-                                          child: Text(t.discover.nextUp, maxLines: 1,
-                                            style: TextStyle(color: colors.onPrimary, fontSize: 10 * scale,
-                                              fontWeight: FontWeight.w700)),
-                                        ),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      MediaSelectorThumbnail(
+                                        width: 128 * scale,
+                                        height: 72 * scale,
+                                        thumbnail: _titleEpisodeArtwork(episode, Size(128 * scale, 72 * scale)),
+                                        isCurrent: false,
+                                        borderColor: Colors.transparent,
+                                        radius: 7 * scale,
+                                        blurThumbnail: hidden,
                                       ),
-                                  ]),
+                                      WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
+                                      if (isNext)
+                                        Positioned(
+                                          left: 4 * scale,
+                                          top: 4 * scale,
+                                          child: Container(
+                                            key: ValueKey('compact_next_up_${episode.id}'),
+                                            padding: EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 3 * scale),
+                                            decoration: BoxDecoration(
+                                              color: colors.primary,
+                                              borderRadius: BorderRadius.circular(5 * scale),
+                                            ),
+                                            child: Text(
+                                              t.discover.nextUp,
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                color: colors.onPrimary,
+                                                fontSize: 10 * scale,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
                                 SizedBox(width: 14 * scale),
                                 Expanded(
@@ -346,7 +359,12 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
             ),
           if (upcoming.isNotEmpty && !_episodeListHasMore && !_episodeListLoadingMore && !_episodeListPageError)
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(layout.inset + 22 * scale, 18 * scale, layout.inset + 22 * scale, 24 * scale),
+              padding: EdgeInsets.fromLTRB(
+                layout.inset + 22 * scale,
+                18 * scale,
+                layout.inset + 22 * scale,
+                24 * scale,
+              ),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   key: const ValueKey('compact_show_upcoming'),
@@ -354,53 +372,72 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
                   children: [
                     Text(t.showSchedule.upcoming, style: Theme.of(context).textTheme.titleLarge),
                     SizedBox(height: 10 * scale),
-                    Column(children: [
-                      for (final item in upcoming)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: 7 * scale),
-                          child: FocusableWrapper(
-                          disableScale: true,
-                          onSelect: () => unawaited(_openScheduleEntry(item)),
-                          child: InkWell(
-                            onTap: () => unawaited(_openScheduleEntry(item)),
-                            child: Container(
-                              key: ValueKey('compact_upcoming_${item.parentIndex}_${item.index}'),
-                              padding: EdgeInsets.all(8 * scale),
-                              decoration: BoxDecoration(
-                                color: colors.surfaceContainerHigh.withValues(alpha: .82),
-                                borderRadius: BorderRadius.circular(10 * scale),
-                              ),
-                              child: Row(children: [
-                                Container(
-                                  width: 128 * scale,
-                                  height: 72 * scale,
+                    Column(
+                      children: [
+                        for (final item in upcoming)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 7 * scale),
+                            child: FocusableWrapper(
+                              disableScale: true,
+                              onSelect: () => unawaited(_openScheduleEntry(item)),
+                              child: InkWell(
+                                onTap: () => unawaited(_openScheduleEntry(item)),
+                                child: Container(
+                                  key: ValueKey('compact_upcoming_${item.parentIndex}_${item.index}'),
+                                  padding: EdgeInsets.all(8 * scale),
                                   decoration: BoxDecoration(
-                                    color: colors.surfaceContainerHighest,
-                                    borderRadius: BorderRadius.circular(7 * scale),
+                                    color: colors.surfaceContainerHigh.withValues(alpha: .82),
+                                    borderRadius: BorderRadius.circular(10 * scale),
                                   ),
-                                  child: Icon(Icons.event_outlined, color: colors.primary, size: 28 * scale),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 128 * scale,
+                                        height: 72 * scale,
+                                        decoration: BoxDecoration(
+                                          color: colors.surfaceContainerHighest,
+                                          borderRadius: BorderRadius.circular(7 * scale),
+                                        ),
+                                        child: Icon(Icons.event_outlined, color: colors.primary, size: 28 * scale),
+                                      ),
+                                      SizedBox(width: 14 * scale),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              formatSeasonEpisodeLabel(item.parentIndex, item.index) ?? '',
+                                              style: TextStyle(color: colors.primary, fontSize: 12 * scale),
+                                            ),
+                                            Text(
+                                              item.title ?? '',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(fontSize: 16 * scale, fontWeight: FontWeight.w700),
+                                            ),
+                                            Text(
+                                              t.showSchedule.notYetAired,
+                                              style: TextStyle(fontSize: 13 * scale, color: colors.onSurfaceVariant),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(width: 12 * scale),
+                                      Flexible(
+                                        child: Text(
+                                          showScheduleDate(item.originallyAvailableAt ?? ''),
+                                          textAlign: TextAlign.end,
+                                          style: TextStyle(fontSize: 12 * scale, color: colors.onSurfaceVariant),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                SizedBox(width: 14 * scale),
-                                Expanded(child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(formatSeasonEpisodeLabel(item.parentIndex, item.index) ?? '',
-                                      style: TextStyle(color: colors.primary, fontSize: 12 * scale)),
-                                    Text(item.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 16 * scale, fontWeight: FontWeight.w700)),
-                                    Text(t.showSchedule.notYetAired,
-                                      style: TextStyle(fontSize: 13 * scale, color: colors.onSurfaceVariant)),
-                                  ],
-                                )),
-                                SizedBox(width: 12 * scale),
-                                Flexible(child: Text(showScheduleDate(item.originallyAvailableAt ?? ''),
-                                  textAlign: TextAlign.end, style: TextStyle(fontSize: 12 * scale, color: colors.onSurfaceVariant))),
-                              ]),
+                              ),
                             ),
                           ),
-                        ),
-                        ),
-                    ]),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -424,6 +461,7 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(t.showDetailLayout.details, style: Theme.of(context).textTheme.titleLarge),
+                      if (widget.catalogTitle case final title?) SeerrRequestedSeasons(item: title),
                       SizedBox(height: 10 * scale),
                       Wrap(
                         spacing: 14 * scale,
@@ -581,14 +619,14 @@ extension _CompactShowPresentation on _MediaDetailScreenState {
 
 class _CompactShowSummary extends StatelessWidget {
   const _CompactShowSummary({
-    required this.title,
+    required this.item,
     required this.summary,
     required this.style,
     required this.focusNode,
     required this.onNavigateDown,
   });
 
-  final String title;
+  final MediaItem item;
   final String summary;
   final TextStyle style;
   final FocusNode focusNode;
@@ -612,12 +650,17 @@ class _CompactShowSummary extends StatelessWidget {
 
         Future<void> showFullSummary() async {
           final origin = FocusManager.instance.primaryFocus;
-          await showDialog<void>(
+          await showScopedDialog<void>(
             context: context,
-            builder: (context) => AlertDialog(
-              title: Text(title),
-              content: SingleChildScrollView(child: Text(summary)),
-              actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.common.close))],
+            tvLayout: TvSurfaceLayout.detail,
+            builder: (context) => Material(
+              color: Theme.of(context).colorScheme.surface,
+              child: MediaDetailsSheet(
+                item: item,
+                description: summary,
+                genres: item.genres ?? const [],
+                onBack: () => Navigator.pop(context),
+              ),
             ),
           );
           if (context.mounted && origin?.context != null) origin!.requestFocus();
@@ -629,7 +672,10 @@ class _CompactShowSummary extends StatelessWidget {
           disableScale: true,
           onNavigateDown: onNavigateDown,
           onSelect: () => unawaited(showFullSummary()),
-          child: InkWell(onTap: () => unawaited(showFullSummary()), child: text),
+          child: InkWell(
+            onTap: () => unawaited(showFullSummary()),
+            child: TvSynopsis(summary, key: ValueKey(item.globalKey), maxLines: 2, style: style),
+          ),
         );
       },
     );
@@ -662,50 +708,46 @@ class _CompactSeasonDialogState extends State<_CompactSeasonDialog> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Dialog(
-      backgroundColor: colors.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 620, maxHeight: MediaQuery.sizeOf(context).height * .76),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.showDetailLayout.seasons, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 12),
-              Flexible(
-                child: ListView.builder(
-                  controller: _scroll,
-                  shrinkWrap: true,
-                  itemCount: widget.seasons.length,
-                  itemBuilder: (context, index) {
-                    final season = widget.seasons[index];
-                    final selected = season.id == widget.selectedId;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Material(
-                        color: selected ? colors.primaryContainer : colors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(14),
-                        child: FocusableListTile(
-                          key: ValueKey('compact-season-${season.id}'),
-                          autofocus: selected,
-                          selected: selected,
-                          title: Text(seasonLabel(season)),
-                          subtitle: season.leafCount == null
-                              ? null
-                              : Text(t.seriesBrowser.episodeCount(count: season.leafCount!)),
-                          trailing: selected ? Icon(Icons.check_circle_rounded, color: colors.primary) : null,
-                          onTap: () => Navigator.of(context).pop(season.id),
-                        ),
-                      ),
-                    );
-                  },
+    final showWatched = SettingsService.instance.read(SettingsService.showWatchedIndicators);
+    return Material(
+      color: colors.surface,
+      child: TvPlayerDrawer(
+        title: t.showDetailLayout.seasons,
+        onBack: () => Navigator.pop(context),
+        child: ListView.builder(
+          controller: _scroll,
+          shrinkWrap: true,
+          itemCount: widget.seasons.length,
+          itemBuilder: (context, index) {
+            final season = widget.seasons[index];
+            final selected = season.id == widget.selectedId;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Material(
+                color: selected ? colors.primaryContainer : colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(14),
+                child: FocusableListTile(
+                  key: ValueKey('compact-season-${season.id}'),
+                  autofocus: selected,
+                  selected: selected,
+                  title: Text(seasonLabel(season)),
+                  subtitle: season.leafCount == null
+                      ? null
+                      : Text(t.seriesBrowser.episodeCount(count: season.leafCount!)),
+                  trailing: showWatched && season.isWatched
+                      ? Semantics(
+                          label: t.detailComposition.watched,
+                          child: SizedBox.square(
+                            dimension: 32,
+                            child: WatchedIndicator(item: season, showUnwatchedCount: false),
+                          ),
+                        )
+                      : null,
+                  onTap: () => Navigator.of(context).pop(season.id),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

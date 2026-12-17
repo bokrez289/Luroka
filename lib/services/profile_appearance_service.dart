@@ -159,6 +159,19 @@ class ProfileAppearanceService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteProfileAppearance(String id, Set<String> otherProfileKeys) async {
+    await initialize();
+    await BaseSharedPreferencesService.removeSharedKeys(_prefs!, {
+      _key(id),
+      _integrationsKey(id),
+      _personalizationKey(id),
+      _sourceSelectionKey(id),
+      ...otherProfileKeys,
+    });
+    _images.remove(_key(id));
+    notifyListeners();
+  }
+
   Future<void> completeSetup() async {
     await initialize();
     await _prefs!.setBool(_setupKey, true);

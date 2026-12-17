@@ -164,10 +164,12 @@ void main() {
           ratingKey: '123',
           serverId: 'plex-server',
           subtitleSearchSupported: true,
+          canUploadSubtitles: true,
         ),
       );
 
       expect(find.text('Search Subtitles'), findsOneWidget);
+      expect(find.text(t.subtitleUpload.chooseFile).hitTestable(), findsOneWidget);
     });
 
     testWidgets('hides subtitle search when external subtitle search is unsupported', (tester) async {

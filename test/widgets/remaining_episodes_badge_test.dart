@@ -38,6 +38,42 @@ void main() {
     resetSharedPreferencesForTest();
     await SettingsService.getInstance();
   });
+
+  testWidgets('TV Continue Watching still shows remaining episodes with Poster Details on', (tester) async {
+    RemainingEpisodesBadge.resetQueueForTesting();
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    await SettingsService.instance.write(SettingsService.showRemainingEpisodes, true);
+    await SettingsService.instance.write(SettingsService.posterDetails, true);
+    final client = _Client();
+    final servers = testMultiServer(clients: [client]);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<MultiServerProvider>.value(
+        value: servers.provider,
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: const Scaffold(
+            body: Center(
+              child: MediaCard(
+                item: MediaItem.plex(id: 'episode', kind: MediaKind.episode, serverId: 'server', grandparentId: 'series'),
+                width: 250,
+                height: 160,
+                viewModeOverride: ViewMode.grid,
+                isInContinueWatching: true,
+                tvHomeDetails: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(client.calls, 1);
+    expect(find.byTooltip('2 episodes left'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final enabled in [true, false]) {
     testWidgets('remaining episode counts are delayed and respect enabled=$enabled', (tester) async {
       RemainingEpisodesBadge.resetQueueForTesting();
@@ -115,6 +151,9 @@ void main() {
       final remaining = find.byType(RemainingEpisodesBadge);
       final copies = find.byKey(const ValueKey('media-copy-count'));
       expect(find.descendant(of: remaining, matching: find.byType(UnwatchedCountBadge)), findsOneWidget);
+      final badge = tester.widget<UnwatchedCountBadge>(find.descendant(of: remaining, matching: find.byType(UnwatchedCountBadge)));
+      expect(badge.translucent, tv);
+      expect(badge.size, tv ? 20 : 24);
       expect(find.descendant(of: remaining, matching: find.text('2')), findsOneWidget);
       expect(find.descendant(of: copies, matching: find.byIcon(Icons.file_copy_rounded)), findsOneWidget);
       expect(find.descendant(of: copies, matching: find.text('3')), findsOneWidget);

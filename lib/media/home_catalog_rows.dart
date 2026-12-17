@@ -1,6 +1,7 @@
 import '../providers/explore_provider.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/catalog/discovery_shelves.dart';
+import '../services/catalog/mdblist_catalog_source.dart';
 import '../services/catalog/wikidata_awards_service.dart';
 import '../utils/app_logger.dart';
 import 'home_layout.dart';
@@ -18,10 +19,19 @@ List<MediaHub> homeCatalogChoices(CatalogSource? source) => [
 ];
 
 Future<List<MediaHub>> loadHomeCatalogRows(
-  CatalogSource source,
+  CatalogSource? source,
   HomeLayout layout, {
+  MdblistCatalogSource? mdblist,
   bool Function()? current,
-}) async {
+}) async => [
+  for (final rows in await Future.wait([
+    if (source != null) _loadPublicHomeRows(source, layout, current),
+    if (mdblist != null) _loadMdblistHomeRows(mdblist, layout, current),
+  ]))
+    ...rows,
+];
+
+Future<List<MediaHub>> _loadPublicHomeRows(CatalogSource source, HomeLayout layout, bool Function()? current) async {
   final choices = homeCatalogChoices(source).where((row) => !layout.isHidden(row)).toList();
   final awards = WikidataAwardsService();
   try {
@@ -56,4 +66,34 @@ Future<List<MediaHub>> loadHomeCatalogRows(
   } finally {
     awards.dispose();
   }
+}
+
+List<MediaHub> homeMdblistChoices(HomeLayout layout) => [
+  for (final shelf in layout.mdblistShelves)
+    if (shelf.home)
+      MediaHub(id: shelf.homeRowId, title: MdblistCatalogSource.shelfTitle(shelf), type: 'mixed', items: const []),
+];
+
+Future<List<MediaHub>> _loadMdblistHomeRows(
+  MdblistCatalogSource source,
+  HomeLayout layout,
+  bool Function()? current,
+) async {
+  final visible = homeMdblistChoices(layout).where((hub) => !layout.isHidden(hub)).map((hub) => hub.id).toSet();
+  final hubs = await source.fetchListShelves(
+    layout.mdblistShelves.where((shelf) => visible.contains(shelf.homeRowId)).toList(),
+    limit: ExploreProvider.rowLimit,
+    current: current,
+  );
+  return [
+    for (final hub in hubs)
+      if (hub.page.items.isNotEmpty)
+        MediaHub(
+          id: 'home.mdblist:${hub.id}',
+          title: hub.title,
+          type: 'mixed',
+          items: [for (final item in hub.page.items) item.toMediaItem()],
+          more: hub.page.hasMore,
+        ),
+  ];
 }

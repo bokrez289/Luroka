@@ -263,6 +263,7 @@ class MediaImageHelper {
     required double maxHeight,
     required double pixelRatio,
     ImageType imageType = ImageType.poster,
+    bool? cover,
   }) {
     if (thumbPath == null || thumbPath.isEmpty) return '';
     final basePath = thumbPath;
@@ -301,7 +302,7 @@ class MediaImageHelper {
         pixelRatio: pixelRatio,
         imageType: imageType,
       );
-      return client.externalImageUrl(basePath, width: width, height: height, cover: _coversBox(imageType));
+      return client.externalImageUrl(basePath, width: width, height: height, cover: cover ?? _coversBox(imageType));
     }
 
     // Relative path — let the client build the sized URL using its native
@@ -328,7 +329,7 @@ class MediaImageHelper {
     // hands the full original to the decoder, and a multi-megapixel
     // original behind a 40px avatar is exactly the decode spike that OOMs
     // low-RAM devices. The floor is 160×240 via [roundDimensions].
-    return client.thumbnailUrl(basePath, width: width, height: height, cover: _coversBox(imageType));
+    return client.thumbnailUrl(basePath, width: width, height: height, cover: cover ?? _coversBox(imageType));
   }
 
   /// Generates cache-friendly dimensions for memory caching.

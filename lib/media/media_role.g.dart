@@ -11,6 +11,8 @@ MediaRole _$MediaRoleFromJson(Map<String, dynamic> json) => MediaRole(
   tag: stringOrEmpty(json['tag']),
   role: json['role'] as String?,
   thumbPath: json['thumbPath'] as String?,
+  startMs: (json['startMs'] as num?)?.toInt(),
+  endMs: (json['endMs'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$MediaRoleToJson(MediaRole instance) => <String, dynamic>{
@@ -18,4 +20,6 @@ Map<String, dynamic> _$MediaRoleToJson(MediaRole instance) => <String, dynamic>{
   'tag': instance.tag,
   'role': ?instance.role,
   'thumbPath': ?instance.thumbPath,
+  'startMs': ?instance.startMs,
+  'endMs': ?instance.endMs,
 };

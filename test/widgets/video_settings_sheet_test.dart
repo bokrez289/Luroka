@@ -10,7 +10,9 @@ import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_file_info.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_server_client.dart';
+import 'package:luroka/media/media_version.dart';
 import 'package:luroka/models/audio_channel_limit.dart';
+import 'package:luroka/models/transcode_quality_preset.dart';
 import 'package:luroka/mpv/models.dart';
 import 'package:luroka/mpv/player/player.dart';
 import 'package:luroka/mpv/player/player_native.dart';
@@ -28,6 +30,7 @@ import 'package:luroka/widgets/focusable_list_tile.dart';
 import 'package:luroka/widgets/video_controls/models/track_controls_state.dart';
 import 'package:luroka/widgets/video_controls/sheets/video_settings_sheet.dart';
 import 'package:luroka/widgets/video_controls/sheets/base_video_control_sheet.dart';
+import 'package:luroka/widgets/file_info_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -59,6 +62,8 @@ void main() {
                         openQuality: true,
                         trackControlsState: TrackControlsState(
                           canControl: true,
+                          availableVersions: const [MediaVersion(id: 'source', height: 720, bitrate: 1700)],
+                          selectedQualityPreset: TranscodeQualityPreset.p1080_8mbps,
                           serverSupportsTranscoding: true,
                           onSwitchQualityPreset: (_) {},
                         ),
@@ -75,6 +80,11 @@ void main() {
       await tester.tap(find.text('Player'));
       await tester.pumpAndSettle();
       expect(find.byType(VideoSettingsSheet), findsOneWidget);
+      expect(find.text(t.videoControls.qualityOriginal), findsOneWidget);
+      final selected = find.ancestor(of: find.text('8.0 Mbps'), matching: find.byType(FocusableListTile));
+      expect(tester.widget<FocusableListTile>(selected).selected, isTrue);
+      expect(find.text('20.0 Mbps'), findsNothing);
+      expect(find.textContaining(RegExp(r'MB|GB|%')), findsNothing);
       if (back == 'remote') {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       } else {
@@ -129,7 +139,10 @@ void main() {
     final player = _FakeSettingsPlayer(
       state: const PlayerState(seekable: true, playing: false, position: Duration(seconds: 12)),
       currentPosition: const Duration(seconds: 13, milliseconds: 250),
-      onSeek: (position) { positions.add(position); return gate.future; },
+      onSeek: (position) {
+        positions.add(position);
+        return gate.future;
+      },
       onSetProperty: (name, value) async => writes.add(name),
     );
     await _pumpSheet(tester, player: player, canControl: true);
@@ -714,6 +727,32 @@ void main() {
   });
 
   group('File Info', () {
+    testWidgets('TV File Info fills the screen and Back returns to player settings', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(true);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      final client = _FileInfoClient();
+      final item = testMediaItem(title: 'Inception', serverId: client.serverId.value);
+      await _pumpFileInfoSheet(tester, client, TrackControlsState(metadata: item, serverId: item.serverId));
+      tester.view.physicalSize = const Size(960, 540);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(t.mediaMenu.fileInfo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.mediaMenu.fileInfo));
+      await tester.pump();
+      expect(client.requested, [item]);
+      client.response.complete(const MediaFileInfo(versions: [MediaFileVersion(container: 'mkv')]));
+      await tester.pumpAndSettle();
+      final title = find.text('Inception');
+      expect(title, findsOneWidget);
+      expect(tester.getSize(find.byType(FileInfoBottomSheet)), const Size(960, 540));
+      expect(Focus.of(tester.element(find.widgetWithText(Tab, t.fileInfo.overview))).hasPrimaryFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonB);
+      await tester.pumpAndSettle();
+      expect(title, findsNothing);
+      expect(find.text(t.videoSettings.performanceOverlay), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('opens the playing item as a nested page whose back button returns to the menu', (tester) async {
       final client = _FileInfoClient();
       final item = testMediaItem(title: 'Inception', serverId: client.serverId.value);

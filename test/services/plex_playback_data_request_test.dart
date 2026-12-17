@@ -1167,6 +1167,25 @@ void main() {
     expect(originalBurn['directStream'], '1');
   });
 
+  test('Cast video encodes baseline HLS and sends the selected audio stream', () {
+    final client = makeClient((_) async => http.Response('not used', 500));
+    addTearDown(client.close);
+    final params = client.buildTranscodeParamsForTesting(
+      ratingKey: '42',
+      mediaIndex: 0,
+      preset: TranscodeQualityPreset.p1080_8mbps,
+      sessionIdentifier: 'session-id',
+      transcodeSessionId: 'transcode-id',
+      audioStreamId: 7,
+      castTranscode: true,
+    );
+    expect(params['directPlay'], '0');
+    expect(params['directStream'], '0');
+    expect(params['directStreamAudio'], '0');
+    expect(params['audioStreamID'], '7');
+    expect(params['X-Plex-Client-Profile-Extra'], contains('container=mpegts&videoCodec=h264&audioCodec=aac'));
+  });
+
   test('video transcode requests no subtitles when none is selected, preserving the HLS profile', () {
     final client = makeClient((_) async => http.Response('not used', 500));
     addTearDown(client.close);

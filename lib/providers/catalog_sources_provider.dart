@@ -249,18 +249,27 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
   bool get hasAnySource => connectedSources.isNotEmpty;
 
+  MdblistCatalogSource? get mdblistSource => KidsProfileService.instance.isActiveKids ? null : _mdblist.source;
+
   /// The connected Seerr source, for the request surfaces (detail-screen
   /// Request action and sheet) that need Seerr's client beyond the
   /// [CatalogSource] interface.
   SeerrCatalogSource? get seerrSource => KidsProfileService.instance.isActiveKids ? null : _seerr.source;
 
   /// The source whose rows the Explore tab shows: the user's persisted pick
-  /// when it is still connected, otherwise Cinemeta when available.
+  /// when it is still connected. A profile without a pick starts on Seerr
+  /// if connected, otherwise Cinemeta.
   CatalogSource? get activeSource {
     final sources = connectedSources;
+    if (_preferredSourceId == null && seerrSource != null) return seerrSource;
     return sources.firstWhereOrNull((s) => s.id == _preferredSourceId) ??
         sources.firstWhereOrNull((s) => s.id == CatalogSourceId.cinemeta) ??
         sources.firstOrNull;
+  }
+
+  Future<List<MediaRatingSource>> imdbRatingsForCatalogItem(CatalogItem item) async {
+    if (KidsProfileService.instance.isActiveKids) return const [];
+    return await _cinemeta?.fetchCommunityRatings(item.kind, item.ids) ?? const [];
   }
 
   /// The source backing watchlist membership/mutation surfaces (media-detail
@@ -456,7 +465,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
   CatalogSourceId? get preferredSourceId => _preferredSourceId;
 
-  /// Null clears the override and restores the first connected source.
+  /// Null clears the override and restores the profile's default source.
   Future<void> setActiveSource(CatalogSourceId? id, {void Function()? checkCurrent}) async {
     if (id != null && _preferredSourceId == id) return;
     final userScope = _activeUserUuid;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../utils/desktop_window_padding.dart';
 import '../services/fullscreen_state_manager.dart';
 import 'app_bar_back_button.dart';
+import 'tv_settings_chrome.dart';
 
 /// A custom sliver app bar that automatically handles desktop window controls spacing.
 /// Use this instead of SliverAppBar for consistent desktop platform behavior.
@@ -113,6 +114,15 @@ class CustomAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (TvSettingsNavigation.maybeOf(context)?.subpage == true) {
+      if (actions?.isNotEmpty != true) return const SliverToBoxAdapter(child: SizedBox.shrink());
+      return DesktopSliverAppBar(
+        actions: actions,
+        pinned: pinned,
+        automaticallyImplyLeading: false,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+      );
+    }
     return ListenableBuilder(
       listenable: FullscreenStateManager(),
       builder: (context, _) {

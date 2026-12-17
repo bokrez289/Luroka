@@ -16,12 +16,15 @@ import '../../widgets/bottom_sheet_page_scaffold.dart';
 import '../../widgets/music/repeat_mode.dart';
 import '../../widgets/music/track_row.dart';
 import '../../widgets/overlay_sheet.dart';
+import '../../widgets/tv_surface.dart';
 
 /// Open the play-queue sheet. The caller's screen must have an
 /// [OverlaySheetHost] ancestor (all now-playing layouts do) so TV back
 /// handling stays centralized in the host.
 Future<void> showQueueSheet(BuildContext context) {
-  return OverlaySheetController.of(context).show<void>(showDragHandle: true, builder: (_) => const QueueSheet());
+  return OverlaySheetController.of(
+    context,
+  ).show<void>(tvLayout: TvSurfaceLayout.workspace, showDragHandle: true, builder: (_) => const QueueSheet());
 }
 
 /// Sheet chrome around [QueueList]: header with track count, shuffle/repeat
@@ -97,8 +100,9 @@ class QueueList extends StatefulWidget {
   /// inline desktop panel keeps this off so building the now-playing screen
   /// never steals focus.
   final bool autofocusCurrent;
+  final bool showCurrentHeader;
 
-  const QueueList({super.key, this.autofocusCurrent = false});
+  const QueueList({super.key, this.autofocusCurrent = false, this.showCurrentHeader = true});
 
   @override
   State<QueueList> createState() => _QueueListState();
@@ -266,7 +270,7 @@ class _QueueListState extends State<QueueList> {
         );
       },
     );
-    if (currentIndex < 0 || currentIndex >= queue.length) return list;
+    if (!widget.showCurrentHeader || currentIndex < 0 || currentIndex >= queue.length) return list;
     return Column(
       children: [
         Padding(

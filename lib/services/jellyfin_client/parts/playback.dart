@@ -328,7 +328,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         ? audioPreset.bitrateKbps! * 1000
         : (preset.videoBitrateKbps ?? 100_000) * 1000;
     final resumeOffsetMs = options.startPosition?.inMilliseconds ?? metadata.viewOffsetMs;
-    final int? transcodeStartTimeTicks = !wantsOriginal && resumeOffsetMs != null && resumeOffsetMs > 0
+    final int? transcodeStartTimeTicks = !options.castTranscode && !wantsOriginal && resumeOffsetMs != null && resumeOffsetMs > 0
         ? msToJellyfinTicks(resumeOffsetMs)
         : null;
     Map<String, dynamic>? negotiation;
@@ -343,6 +343,11 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
         subtitleStreamIndex: requestedSubtitleStreamId,
         audioProfile: isTrack,
         burnSubtitles: !wantsOriginal && !requestSidecar,
+        castTranscode: options.castTranscode,
+        enableDirectPlay: options.castTranscode ? false : null,
+        enableDirectStream: options.castTranscode ? false : null,
+        allowVideoStreamCopy: options.castTranscode ? false : null,
+        allowAudioStreamCopy: options.castTranscode ? false : null,
       );
       chosenSource = _selectNegotiatedMediaSource(negotiation['MediaSources'], bundle.selectedSourceId);
     } catch (error, stackTrace) {
@@ -424,6 +429,13 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
             burnedSourceStreamId: burnedSourceStreamId,
           );
     mediaInfo = _withSidecarBackedSubtitleIdentity(mediaInfo, subtitleSidecars);
+    if (!isTrack && dialect == MediaBrowserDialect.emby) {
+      try {
+        subtitleSidecars.addAll(await DeviceSubtitleFiles.read(connection.id, metadata.id, effectiveSourceId));
+      } catch (_) {
+        // An unavailable or evicted local cache must not stop streaming.
+      }
+    }
     // Jellyfin's streaming endpoint resolves a blank MediaSourceId to its own
     // first sorted source, which for an item with alternate versions is a
     // different file. Pin the source the negotiation actually settled on, as
@@ -687,6 +699,10 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     return externalSubtitles;
   }
 
+  /// Cast can request text from a source even when it direct-plays the video.
+  List<PlaybackSubtitleSidecar> castSubtitleSidecars(String itemId, MediaSourceInfo mediaInfo) =>
+      _buildExternalSubtitles(itemId, mediaInfo.mediaSourceId, mediaInfo, isTranscoding: true);
+
   /// Internal accessor for [PlaybackInitializationService]. Returns the
   /// chosen `MediaSource` JSON, every available source's [MediaVersion],
   /// and the item's `Chapters` array. One round-trip vs. fetchItem + raw
@@ -869,6 +885,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
     bool? allowAudioStreamCopy,
     bool isLiveTv = false,
     bool audioProfile = false,
+    bool castTranscode = false,
 
     /// Drop `External` subtitle delivery from the profile, so the server burns
     /// the selected subtitle into a transcode instead of serving it alongside.
@@ -917,7 +934,7 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
             // Match the Emby web player for VOD as well: its TS segments
             // carry their own timing instead of reusing an fMP4 init file
             // across encoder restarts after a seek.
-            if (!dialect.requiresMpegTsForHls)
+            if (!castTranscode && !dialect.requiresMpegTsForHls)
               {
                 'Type': 'Video',
                 'Container': 'mp4',
@@ -951,8 +968,8 @@ mixin _JellyfinPlaybackMethods on _JellyfinClientInternals {
               'Type': 'Video',
               'Container': 'ts',
               'Protocol': 'hls',
-              'VideoCodec': _jellyfinTranscodeVideoCodecsTs(),
-              'AudioCodec': 'aac,mp3,ac3,eac3,opus,dts',
+              'VideoCodec': castTranscode ? 'h264' : _jellyfinTranscodeVideoCodecsTs(),
+              'AudioCodec': castTranscode ? 'aac' : 'aac,mp3,ac3,eac3,opus,dts',
             },
             // Track playback transcode target: stereo mp3 over plain http.
             // Appended after the video profile so the first-entry-wins

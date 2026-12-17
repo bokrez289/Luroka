@@ -43,6 +43,7 @@ import 'package:luroka/services/profile_appearance_service.dart';
 import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
+import 'package:luroka/widgets/live_home_preview.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/io_fakes.dart';
@@ -194,63 +195,99 @@ void main() {
   });
 
   for (final withServer in [false, true]) {
-  testWidgets('TV guide saves the layout and previews ${withServer ? 'a real show' : 'an empty library'}', (tester) async {
-    TvDetectionService.debugSetAppleTVOverride(true);
-    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-    final graph = (await tester.runAsync(() async {
-      final graph = await _SessionGraph.create();
-      final profile = Profile.local(id: 'guide-tv', displayName: 'TV', createdAt: DateTime(2026));
-      final first = Profile.local(id: 'guide-first', displayName: 'First', createdAt: DateTime(2026));
-      await graph.profileRegistry.upsert(profile);
-      await graph.profileRegistry.upsert(first);
-      await graph.storage.setActiveProfileId(first.id);
-      await graph.activeProfile.initialize();
-      await SettingsService.instance.prepareProfileSettings([profile.id, first.id]);
-      await ProfileAppearanceService.instance.markPersonalizationPending(profile.id);
-      return graph;
-    }))!;
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
+    testWidgets('TV guide saves the layout and previews ${withServer ? 'a real show' : 'an empty library'}', (
+      tester,
+    ) async {
+      TvDetectionService.debugSetAppleTVOverride(true);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      final graph = (await tester.runAsync(() async {
+        final graph = await _SessionGraph.create();
+        final profile = Profile.local(id: 'guide-tv', displayName: 'TV', createdAt: DateTime(2026));
+        final first = Profile.local(id: 'guide-first', displayName: 'First', createdAt: DateTime(2026));
+        await graph.profileRegistry.upsert(profile);
+        await graph.profileRegistry.upsert(first);
+        await graph.storage.setActiveProfileId(first.id);
+        await graph.activeProfile.initialize();
+        await SettingsService.instance.prepareProfileSettings([profile.id, first.id]);
+        await ProfileAppearanceService.instance.markPersonalizationPending(profile.id);
+        return graph;
+      }))!;
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await tester.runAsync(graph.dispose);
+      });
+      await graph.pump(
+        tester,
+        httpClientFactory: () => FakeHttpClient(200, const <int>[]),
+        profileShellBuilder: (_) => const Scaffold(body: Text('TV home')),
+      );
       await tester.pumpAndSettle();
-      await tester.runAsync(graph.dispose);
+      final profile = graph.activeProfile.profiles.singleWhere((p) => p.id == 'guide-tv');
+      expect(await tester.runAsync(() => graph.activeProfile.activate(profile)), isTrue);
+      await tester.pumpAndSettle();
+      final client = _GuidePreviewClient();
+      if (withServer) graph.serverManager.debugRegisterClientForTesting(client, online: true);
+      final libraryPicker = find.byKey(const ValueKey('profile-guide-tv-libraries'));
+      await tester.ensureVisible(libraryPicker);
+      await tester.tap(libraryPicker);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('tv_library_cinema_title')), findsOneWidget);
+      expect(graph.storage.getHomeLayout('guide-tv').tvLibraryLayout, TvLibraryLayout.quickMenu);
+      await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-show-layout-compact')));
+      await tester.tap(find.byKey(const ValueKey('profile-guide-show-layout-compact')));
+      await tester.pumpAndSettle();
+      final details = find.byType(MediaDetailScreen);
+      if (withServer) {
+        expect(tester.widget<MediaDetailScreen>(details).metadata.id, 'preview-show');
+        expect(find.byKey(const ValueKey('compact_show_scroll')), findsOneWidget);
+      } else {
+        expect(find.byKey(const ValueKey('profile-guide-show-preview-empty')), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const ValueKey('profile-guide-show-layout-cinematic')));
+      await tester.pumpAndSettle();
+      if (withServer) {
+        expect(tester.widget<MediaDetailScreen>(details).metadata.id, 'preview-show');
+        expect(find.byKey(const ValueKey('compact_show_scroll')), findsNothing);
+        expect(client.libraryReads, 1);
+      }
+      await tester.tap(find.byKey(const ValueKey('profile-guide-show-layout-compact')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
+      await tester.tap(find.byKey(const ValueKey('profile-guide-next')));
+      await tester.pumpAndSettle();
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isTrue);
+      for (final pref in [SettingsService.tvLivingSpotlight, SettingsService.homeEpisodeThumbnails, SettingsService.tvNextUpLandscape]) {
+        final control = find.byKey(ValueKey(pref.key));
+        await tester.ensureVisible(control);
+        await tester.pumpAndSettle();
+        await tester.tap(control);
+        await tester.pumpAndSettle();
+        final draft = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
+        expect(draft.focusedSetting, pref.key);
+        expect(SettingsService.instance.readForProfile('guide-tv', pref), pref != SettingsService.tvLivingSpotlight);
+      }
+      final classic = find.byKey(const ValueKey('profile-guide-tv-preview-false'));
+      await tester.ensureVisible(classic);
+      await tester.tap(classic);
+      await tester.pumpAndSettle();
+      final preview = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
+      expect(preview.showBrowsePreview, isTrue);
+      expect(preview.tvCinematic, isFalse);
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isTrue);
+      await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
+      final finish = tester.widget<FilledButton>(find.byKey(const ValueKey('profile-guide-next')));
+      await tester.runAsync(() async => await (finish.onPressed as dynamic)());
+      await tester.pumpAndSettle();
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.showDetailLayout).name, 'compact');
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isFalse);
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.tvLivingSpotlight), isTrue);
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.homeEpisodeThumbnails), isFalse);
+      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.tvNextUpLandscape), isFalse);
+      expect(SettingsService.instance.readForProfile('guide-first', SettingsService.tvLivingSpotlight), isFalse);
+      expect(graph.storage.getHomeLayout('guide-tv').tvLibraryLayout, TvLibraryLayout.cinemaShelf);
+      expect(graph.storage.getHomeLayout('guide-first').tvLibraryLayout, TvLibraryLayout.quickMenu);
     });
-    await graph.pump(tester,
-      httpClientFactory: () => FakeHttpClient(200, const <int>[]),
-      profileShellBuilder: (_) => const Scaffold(body: Text('TV home')));
-    await tester.pumpAndSettle();
-    final profile = graph.activeProfile.profiles.singleWhere((p) => p.id == 'guide-tv');
-    expect(await tester.runAsync(() => graph.activeProfile.activate(profile)), isTrue);
-    await tester.pumpAndSettle();
-    final client = _GuidePreviewClient();
-    if (withServer) graph.serverManager.debugRegisterClientForTesting(client, online: true);
-    await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-show-layout-compact')));
-    await tester.tap(find.byKey(const ValueKey('profile-guide-show-layout-compact')));
-    await tester.pumpAndSettle();
-    final details = find.byType(MediaDetailScreen);
-    if (withServer) {
-      expect(tester.widget<MediaDetailScreen>(details).metadata.id, 'preview-show');
-      expect(find.byKey(const ValueKey('compact_show_scroll')), findsOneWidget);
-    } else {
-      expect(find.byKey(const ValueKey('profile-guide-show-preview-empty')), findsOneWidget);
-    }
-    await tester.tap(find.byKey(const ValueKey('profile-guide-show-layout-cinematic')));
-    await tester.pumpAndSettle();
-    if (withServer) {
-      expect(tester.widget<MediaDetailScreen>(details).metadata.id, 'preview-show');
-      expect(find.byKey(const ValueKey('compact_show_scroll')), findsNothing);
-      expect(client.libraryReads, 1);
-    }
-    await tester.tap(find.byKey(const ValueKey('profile-guide-show-layout-compact')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
-    await tester.tap(find.byKey(const ValueKey('profile-guide-next')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
-    final finish = tester.widget<FilledButton>(find.byKey(const ValueKey('profile-guide-next')));
-    await tester.runAsync(() async => await (finish.onPressed as dynamic)());
-    await tester.pumpAndSettle();
-    expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.showDetailLayout).name, 'compact');
-  });
   }
 
   testWidgets('an interrupted guide returns on next activation and skipping keeps defaults', (tester) async {
@@ -351,9 +388,11 @@ void main() {
     expect(graph.storage.getSelectedSourceLibraries(profileId: 'new'), {'offline:movies'});
   });
 
-  for (final size in [const Size(320, 640), const Size(960, 540)]) {
+  for (final size in [const Size(320, 640), const Size(960, 540), const Size(768, 1024), const Size(1024, 768)]) {
     testWidgets('profile guide remains usable at $size with enlarged text', (tester) async {
-      TvDetectionService.debugSetAppleTVOverride(size.width >= 900);
+      final tv = size == const Size(960, 540);
+      final tablet = size.shortestSide >= 600;
+      TvDetectionService.debugSetAppleTVOverride(tv);
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(() {
@@ -379,10 +418,59 @@ void main() {
       await graph.pump(
         tester,
         textScale: 1.6,
+        platform: tablet ? TargetPlatform.iOS : null,
         httpClientFactory: () => FakeHttpClient(200, const <int>[]),
         profileShellBuilder: (_) => const Scaffold(body: Text('Home')),
       );
       await tester.pumpAndSettle();
+      if (tv) {
+        final next = find.byKey(const ValueKey('profile-guide-next'));
+        final skip = find.byKey(const ValueKey('profile-guide-skip'));
+        final music = find.byKey(const ValueKey('profile-guide-music'));
+        final preview = find.byKey(const ValueKey('profile-guide-preview'));
+        final form = find.byKey(const ValueKey('profile-guide-form'));
+        final navigation = find.byKey(const ValueKey('profile-guide-tv-navigation'));
+        final initialPosition = tester.getTopLeft(next);
+        expect(find.byKey(const ValueKey('live-home-row-continue_watching')), findsOneWidget);
+        expect(next.hitTestable(), findsOneWidget);
+        expect(skip.hitTestable(), findsOneWidget);
+        expect(find.descendant(of: skip, matching: find.text(t.profileSetupGuide.useDefaults)), findsOneWidget);
+        expect(find.text(t.tvEdgeMenu.tryMenu), findsNothing);
+        expect(tester.getSize(preview).width, greaterThan(tester.getSize(form).width));
+        expect(tester.getBottomLeft(preview).dy, lessThan(tester.getTopLeft(next).dy));
+        final moreThemes = find.byKey(const ValueKey('profile-guide-more-themes'));
+        final extraTheme = app_settings.ThemeMode.cinemaDark.first;
+        final extraThemeRow = find.byKey(ValueKey('profile-guide-theme-${extraTheme.name}'));
+        expect(extraThemeRow, findsNothing);
+        await tester.ensureVisible(moreThemes);
+        await tester.tap(moreThemes);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(extraThemeRow);
+        await tester.tap(extraThemeRow);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<ListTile>(find.descendant(of: extraThemeRow, matching: find.byType(ListTile))).selected,
+          isTrue,
+        );
+        await tester.ensureVisible(moreThemes);
+        await tester.tap(moreThemes);
+        await tester.pumpAndSettle();
+        expect(extraThemeRow, findsOneWidget);
+        await tester.ensureVisible(navigation);
+        await tester.pumpAndSettle();
+        final toggle = find.descendant(of: navigation, matching: find.byType(SwitchListTile));
+        if (tester.widget<SwitchListTile>(toggle).value) {
+          await tester.tap(toggle);
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: preview, matching: find.text(t.studios.title)), findsWidgets);
+        await tester.ensureVisible(music);
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(next), initialPosition);
+        expect(next.hitTestable(), findsOneWidget);
+      }
       await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
       await tester.tap(find.byKey(const ValueKey('profile-guide-next')));
       await tester.pumpAndSettle();
@@ -391,6 +479,21 @@ void main() {
         tester.widget<SingleChildScrollView>(find.byKey(const ValueKey('profile-guide-form'))).controller!.offset,
         0,
       );
+      if (tablet) {
+        final preview = tester.getRect(find.byKey(const ValueKey('profile-guide-preview')));
+        final form = tester.getRect(find.byKey(const ValueKey('profile-guide-form')));
+        if (size.width > size.height) {
+          expect(preview.left, greaterThan(form.right));
+        } else {
+          expect(preview.bottom, lessThanOrEqualTo(form.top));
+        }
+        final split = find.byKey(const ValueKey('profile-guide-progress-true'));
+        await tester.ensureVisible(split);
+        await tester.tap(split);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('live-home-spotlight')), findsNothing);
+        expect(find.byKey(const ValueKey('live-home-row-home.nextup')), findsOneWidget);
+      }
       await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-skip')));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.byKey(const ValueKey('profile-guide-preview'))).dy, lessThan(size.height / 2));
@@ -816,17 +919,31 @@ class _GuidePreviewClient extends Fake implements MediaServerClient {
   ServerCapabilities get capabilities => ServerCapabilities.plex;
   @override
   Future<List<MediaLibrary>> fetchLibraries() async => const [
-    MediaLibrary(id: 'shows', backend: MediaBackend.plex, title: 'Shows', kind: MediaKind.show, serverId: 'guide-server'),
+    MediaLibrary(
+      id: 'shows',
+      backend: MediaBackend.plex,
+      title: 'Shows',
+      kind: MediaKind.show,
+      serverId: 'guide-server',
+    ),
   ];
   @override
-  Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(String libraryId,
-      {required LibraryQuery query, MediaKind? libraryKind, AbortController? abort}) async {
+  Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(
+    String libraryId, {
+    required LibraryQuery query,
+    MediaKind? libraryKind,
+    AbortController? abort,
+  }) async {
     libraryReads++;
     return LibraryPage(items: [show], totalCount: 1);
   }
+
   @override
-  Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(String id,
-      {void Function(MediaItem item)? onItemReady, bool? isShow}) async => (item: show, onDeckEpisode: null);
+  Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
+    String id, {
+    void Function(MediaItem item)? onItemReady,
+    bool? isShow,
+  }) async => (item: show, onDeckEpisode: null);
   @override
   Future<List<MediaItem>> fetchChildren(String parentId) async => const [];
   @override
@@ -900,6 +1017,7 @@ class _SessionGraph {
     bool initialIntegrationsPrompt = false,
     ActiveProfileBinder? binder,
     double textScale = 1,
+    TargetPlatform? platform,
   }) => tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -915,7 +1033,7 @@ class _SessionGraph {
         ChangeNotifierProvider<OfflineWatchSyncService>.value(value: offlineWatch),
       ],
       child: MaterialApp(
-        theme: monoTheme(MonoPalette.dark),
+        theme: monoTheme(MonoPalette.dark).copyWith(platform: platform),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,

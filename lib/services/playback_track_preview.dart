@@ -54,6 +54,11 @@ PlaybackTrackPreview? previewPlaybackTracks(
 
   final audioResult = service.selectAudioTrack(PlaybackSubtitleResolver.audioTracksForSource(source), preferredAudio);
   final audio = audioResult == null ? null : _sourceAudioRow(source, audioResult.track);
+  final uri = preferredSubtitle?.uri;
+  if (uri != null && uri.startsWith('file:')) {
+    final imported = source.subtitleTracks.where((row) => row.key == uri).firstOrNull;
+    if (imported != null) return PlaybackTrackPreview(source: source, audio: audio, subtitle: imported);
+  }
   final subtitleResult = service.selectSubtitleTrack(
     [for (final row in source.subtitleTracks) PlaybackSubtitleResolver.subtitleTrackForSource(row)],
     preferredSubtitle == null

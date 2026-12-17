@@ -388,6 +388,29 @@ void main() {
   });
 
   group('sendProgress: playback readiness', () {
+    test('local completion fires once, only after rendered playback crosses the watched threshold', () async {
+      final client = _FakePlexClient();
+      final player = _FakePlayer(position: const Duration(seconds: 99), duration: const Duration(seconds: 100));
+      var ready = false;
+      var completions = 0;
+      final tracker = PlaybackProgressTracker(
+        client: client, metadata: _meta(), player: player,
+        canReportPlayback: () => ready,
+        onCompleted: () async { completions++; },
+      );
+      addTearDown(tracker.dispose);
+      await tracker.sendProgress('playing');
+      expect(completions, 0);
+      ready = true;
+      player.position = const Duration(seconds: 89);
+      await tracker.sendProgress('playing');
+      expect(completions, 0);
+      player.position = const Duration(seconds: 90);
+      await tracker.sendProgress('playing');
+      await tracker.sendProgress('stopped');
+      expect(completions, 1);
+    });
+
     test('blocks non-terminal reports until playback output is ready', () async {
       final client = _FakePlexClient();
       final player = _FakePlayer(position: const Duration(seconds: 5), duration: const Duration(seconds: 100));

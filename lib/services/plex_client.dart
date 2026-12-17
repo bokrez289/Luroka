@@ -404,10 +404,12 @@ class PlexClient
     implements
         MediaServerClient,
         PreviewMetadataClient,
+        PreviewBackdropClient,
         KidsRawLibraryClient,
         ScopedMediaServerClient,
         GracefullyCloseable,
         OnlineSubtitleTransport,
+        SubtitleUploadTransport,
         LatestEpisodeAddedClient,
         StudioBrowserClient,
         ShowThemeMusicClient {
@@ -1515,7 +1517,32 @@ class PlexClient
     );
   }
 
-  /// Search for subtitles from external providers (e.g. OpenSubtitles) via the Plex server.
+  @override
+  bool get supportsSubtitleUpload => true;
+
+  @override
+  Future<void> uploadSubtitle(
+    String itemId, {
+    required String language,
+    required String format,
+    required List<int> bytes,
+  }) async {
+    if (!const {'srt', 'ass', 'ssa', 'vtt'}.contains(format) ||
+        !RegExp(r'^[a-z]{2,3}$').hasMatch(language) ||
+        bytes.isEmpty ||
+        bytes.length > 5 * 1024 * 1024) {
+      throw ArgumentError('Invalid subtitle file');
+    }
+    final response = await _http.post(
+      '/library/metadata/${Uri.encodeComponent(itemId)}/subtitles',
+      queryParameters: {'format': format, 'title': 'Subtitle.$language.$format'},
+      headers: {'Accept': 'text/plain, */*', 'Content-Type': 'application/octet-stream'},
+      body: bytes,
+    );
+    throwIfHttpError(response);
+  }
+
+  /// Search for subtitles from external providers via the Plex server.
   /// [language] is an ISO 639-1 two-letter code (e.g. "en", "es").
   Future<List<PlexSubtitleSearchResult>> searchSubtitles(
     String ratingKey, {
@@ -2330,6 +2357,17 @@ class PlexClient
     }
   }
 
+  Future<void> stopCastTranscode(String sessionId, {required bool music}) async {
+    try {
+      await _http.get(
+        '/${music ? 'music' : 'video'}/:/transcode/universal/stop',
+        queryParameters: {'session': sessionId},
+      );
+    } catch (_) {
+      // An unreachable server will reap the idle job.
+    }
+  }
+
   /// Remove item from Continue Watching (On Deck) without affecting watch status or progress
   /// This uses the same endpoint Plex Web uses to hide items from Continue Watching
   Future<void> removeFromOnDeck(String ratingKey) async {
@@ -3019,6 +3057,7 @@ class PlexClient
     MediaSubtitleTrack? selectedSubtitleTrack,
     int? partId,
     bool sourceCodecRefused = false,
+    bool castTranscode = false,
   }) async {
     try {
       await selectSubtitleStreamForBurn(partId: partId, track: selectedSubtitleTrack);
@@ -3033,7 +3072,20 @@ class PlexClient
         selectedSubtitleTrack: selectedSubtitleTrack,
         useTsFallbackTarget: useTsFallbackTarget,
         sourceCodecRefused: sourceCodecRefused,
+        castTranscode: castTranscode,
       );
+
+      if (castTranscode) {
+        final decision = await _runTranscodeDecision(
+          startEndpoint: _plexVideoHlsStartEndpoint,
+          allParams: paramsFor(useTsFallbackTarget: true),
+          isOriginal: false,
+          requiredContainer: _plexHlsVodTsContainer,
+        );
+        return decision.containerHonored
+            ? (startPath: decision.startPath, outcome: decision.outcome)
+            : (startPath: null, outcome: TranscodeDecisionOutcome.failed);
+      }
 
       final primary = await _runTranscodeDecision(
         startEndpoint: _plexVideoHlsStartEndpoint,
@@ -3231,11 +3283,17 @@ class PlexClient
     MediaSubtitleTrack? selectedSubtitleTrack,
     bool useTsFallbackTarget = false,
     bool sourceCodecRefused = false,
+    bool castTranscode = false,
   }) {
     final isOriginal = preset.isOriginal;
     final selectedInternalSubtitle = _selectedInternalSubtitleForHls(selectedSubtitleTrack);
     final clientProfileExtra = _buildPlexHlsClientProfileExtra(
-      videoTranscodeTarget: useTsFallbackTarget ? _plexHlsVodTsVideoTranscodeTarget : _plexHlsVodVideoTranscodeTarget(),
+      videoTranscodeTarget: castTranscode
+          ? 'add-transcode-target(type=videoProfile&context=streaming'
+                '&protocol=hls&container=mpegts&videoCodec=h264&audioCodec=aac)'
+          : useTsFallbackTarget
+          ? _plexHlsVodTsVideoTranscodeTarget
+          : _plexHlsVodVideoTranscodeTarget(),
       maxVideoBitrateKbps: !isOriginal ? preset.videoBitrateKbps : null,
     );
 
@@ -3273,7 +3331,7 @@ class PlexClient
       // Null exactly for the original preset.
       if (preset.videoResolution != null) 'videoResolution': preset.videoResolution!,
       if (preset.videoQuality != null) 'videoQuality': preset.videoQuality!.toString(),
-      'directStreamAudio': '1',
+      'directStreamAudio': castTranscode ? '0' : '1',
       'mediaBufferSize': '102400',
       'session': transcodeSessionId,
       // `subtitles` is the only subtitle knob this endpoint honours. Which
@@ -3288,7 +3346,7 @@ class PlexClient
       'Accept-Language': 'en',
       'X-Plex-Session-Identifier': sessionIdentifier,
       'X-Plex-Client-Profile-Extra': clientProfileExtra,
-      'X-Plex-Incomplete-Segments': '1',
+      if (!castTranscode) 'X-Plex-Incomplete-Segments': '1',
       'X-Plex-Features': 'external-media,indirect-media',
       'X-Plex-Model': 'standalone',
       'X-Plex-Language': 'en',
@@ -3308,6 +3366,7 @@ class PlexClient
     int? audioStreamId,
     MediaSubtitleTrack? selectedSubtitleTrack,
     bool useTsFallbackTarget = false,
+    bool castTranscode = false,
   }) {
     return _buildTranscodeParams(
       ratingKey: ratingKey,
@@ -3319,6 +3378,7 @@ class PlexClient
       audioStreamId: audioStreamId,
       selectedSubtitleTrack: selectedSubtitleTrack,
       useTsFallbackTarget: useTsFallbackTarget,
+      castTranscode: castTranscode,
     );
   }
 
@@ -3624,6 +3684,22 @@ class PlexClient
     }
   }
 
+  @override
+  Future<List<String>> fetchPreviewBackdropPaths(String id, {required AbortController abort}) async {
+    final artwork = await getAvailableArtwork(id, 'arts', abort: abort);
+    final paths = <String>{};
+    for (final option in artwork) {
+      // Fetch through Plex; artwork options can also include remote source URLs.
+      final path = option['thumb'] ?? option['key'];
+      if (path is! String || !path.startsWith('/') || path.startsWith('//')) continue;
+      final uri = Uri.tryParse(path);
+      if (uri == null || uri.hasAuthority || uri.hasScheme) continue;
+      paths.add(path);
+      if (paths.length == 4) break;
+    }
+    return paths.toList();
+  }
+
   /// The item's current server-side metadata for the metadata editor. Unlike
   /// [fetchItem] it never falls back to the API cache: the editor diffs tag
   /// edits against these values, so a stale copy would re-add or drop tags.
@@ -3685,13 +3761,21 @@ class PlexClient
   }
 
   @override
-  Future<int?> fetchLatestEpisodeAddedAt(String seriesId, {AbortController? abort}) async {
+  Future<int?> fetchLatestEpisodeAddedAt(String seriesId, {AbortController? abort}) async =>
+      (await fetchRecentlyAddedEpisodes(seriesId, limit: 1, abort: abort)).firstOrNull?.addedAt;
+
+  @override
+  Future<List<MediaItem>> fetchRecentlyAddedEpisodes(
+    String seriesId, {
+    required int limit,
+    AbortController? abort,
+  }) async {
     final response = await _getWithFailover(
       '/library/metadata/${Uri.encodeComponent(seriesId)}/allLeaves',
-      queryParameters: {'sort': 'addedAt:desc', 'X-Plex-Container-Start': 0, 'X-Plex-Container-Size': 1},
+      queryParameters: {'sort': 'addedAt:desc', 'X-Plex-Container-Start': 0, 'X-Plex-Container-Size': limit},
       abort: abort,
     );
-    return _extractMetadataList(response).map(PlexMappers.mediaItem).allowedForProfile().firstOrNull?.addedAt;
+    return _extractMetadataList(response).map(PlexMappers.mediaItem).allowedForProfile();
   }
 
   /// Item kind for [ratingKey] via the cache-first metadata row. Returns
@@ -3940,7 +4024,7 @@ class PlexClient
       final sourceCodecRefused = !isTrack && _sourceCodecRefused(data);
       final wantTranscode = isTrack
           ? !audioPreset.isOriginal
-          : sourceCodecRefused || _presetNeedsTranscode(options.qualityPreset, data);
+          : options.castTranscode || sourceCodecRefused || _presetNeedsTranscode(options.qualityPreset, data);
       if (wantTranscode && options.sessionIdentifier != null && options.transcodeSessionId != null) {
         if (isTrack) {
           final result = await buildMusicTranscodeStartPath(
@@ -3984,6 +4068,7 @@ class PlexClient
           selectedSubtitleTrack: requestedSubtitleTrack,
           partId: data.mediaInfo?.partId,
           sourceCodecRefused: sourceCodecRefused,
+          castTranscode: options.castTranscode,
         );
 
         // A transcode that cannot carry the requested caption is not the outcome we asked for. The

@@ -39,6 +39,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	TranslationsJa $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsJa(meta: meta ?? this.$meta);
 
 	// Translations
+	@override late final _Translations$tonight$ja tonight = _Translations$tonight$ja._(_root);
 	@override late final _Translations$mobileLibrary$ja mobileLibrary = _Translations$mobileLibrary$ja._(_root);
 	@override late final _Translations$profileStartup$ja profileStartup = _Translations$profileStartup$ja._(_root);
 	@override late final _Translations$subtitleUpload$ja subtitleUpload = _Translations$subtitleUpload$ja._(_root);
@@ -136,6 +137,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$matchScreen$ja matchScreen = _Translations$matchScreen$ja._(_root);
 	@override late final _Translations$serverTasks$ja serverTasks = _Translations$serverTasks$ja._(_root);
 	@override late final _Translations$trakt$ja trakt = _Translations$trakt$ja._(_root);
+	@override late final _Translations$mdblistShelves$ja mdblistShelves = _Translations$mdblistShelves$ja._(_root);
 	@override late final _Translations$seerr$ja seerr = _Translations$seerr$ja._(_root);
 	@override late final _Translations$services$ja services = _Translations$services$ja._(_root);
 	@override late final _Translations$offlineRecovery$ja offlineRecovery = _Translations$offlineRecovery$ja._(_root);
@@ -148,6 +150,40 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$ja tvEdgeMenu = _Translations$tvEdgeMenu$ja._(_root);
 	@override late final _Translations$showDetailLayout$ja showDetailLayout = _Translations$showDetailLayout$ja._(_root);
 	@override late final _Translations$iconStyles$ja iconStyles = _Translations$iconStyles$ja._(_root);
+}
+
+// Path: tonight
+class _Translations$tonight$ja extends Translations$tonight$en {
+	_Translations$tonight$ja._(TranslationsJa root) : this._root = root, super.internal(root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '今夜は何を観る？';
+	@override String get shortcut => 'ライブラリから未視聴の映画を最大3本選びます。';
+	@override String get length => '使える時間';
+	@override String get anyLength => '時間指定なし';
+	@override String minutes({required Object value}) => '${value}分';
+	@override String upTo({required Object value}) => '${value}まで';
+	@override String get genres => 'ジャンル';
+	@override String get anyGenre => 'すべてのジャンル';
+	@override String get matchAnyGenre => '選んだジャンルのどれかに当てはまる映画を表示します。';
+	@override String get noGenres => '選択したライブラリにジャンル情報がありません。';
+	@override String get genreFailed => 'ジャンルを読み込めませんでした。メニューを閉じてもう一度お試しください。';
+	@override String get animation => 'アニメーション';
+	@override String get includeAnimation => 'アニメを含む';
+	@override String get noAnimation => 'アニメを除く';
+	@override String get animationOnly => 'アニメのみ';
+	@override String get shortlist => '今夜の候補';
+	@override String get more => 'さらに3本表示';
+	@override String get newSample => 'さらに探す';
+	@override String get noMore => 'これ以上候補はありません';
+	@override String get noMatches => '条件に合う未視聴の映画がありません。ジャンルを変えるか、時間を長くしてください。';
+	@override String get noSampleMatches => '今回の候補に条件に合う映画はありません。条件を変えるか、さらに探してください。';
+	@override String get unavailable => 'このプロフィールでは候補を表示できなくなりました。';
+	@override String timeToSpare({required Object duration}) => '${duration}余ります';
+	@override String get details => '詳細';
+	@override String get swap => 'この映画を入れ替える';
 }
 
 // Path: mobileLibrary
@@ -189,8 +225,22 @@ class _Translations$subtitleUpload$ja extends Translations$subtitleUpload$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get fromPhone => 'スマートフォンからSRTを送信（QR）';
+	@override String get deviceHint => 'Embyの字幕はこの端末にのみ保存されます。';
+	@override String get deviceSaved => 'この端末に字幕を保存しました。動画を開き直し、「字幕」で選択してください。';
+	@override String get phoneFile => 'SRTファイル（最大5 MB）を選んでください。';
+	@override String get phoneReceived => 'テレビで受信しました。結果はテレビで確認してください。';
+	@override String get phoneFailed => '送信できませんでした。ファイル、Wi-Fi接続、テレビのQRコードを確認してください。';
 	@override String get chooseFile => '字幕ファイルをアップロードする';
-	@override String get hint => '上記の言語を選択し、SRT、ASS、SSA、または VTT ファイルをこのサーバーにアップロードします。';
+	@override String language({required Object name}) => 'Language: ${name}';
+	@override String get localFile => 'Choose file';
+	@override String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+	@override String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+	@override String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+	@override String get newQrCode => 'Get a new code';
+	@override String get applied => 'Subtitle uploaded and selected.';
+	@override String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
+	@override String get hint => 'このデバイスから：SRT、ASS、SSA、VTT（最大5 MB）。';
 	@override String get success => '字幕がサーバーにアップロードされました。サーバーがアイテムを更新すると表示されます。';
 	@override String get failed => '字幕をアップロードできませんでした。ファイルとサーバーの権限を確認してください。';
 }
@@ -585,10 +635,10 @@ class _Translations$kidsShelf$ja extends Translations$kidsShelf$en {
 	@override String get quietScenery => '静かな夜の風景';
 	@override String get movieShelf => '映画タイム';
 	@override String get showShelf => '次のシリーズを見つけよう';
-	@override String get aurora => 'オーロラ — ディープティール＆ライム';
-	@override String get marquee => 'マーキー — ベルベット＆ゴールド';
-	@override String get electric => 'エレクトリック — インディゴ＆アイス';
-	@override String get midnight => 'ミッドナイト — スチール＆アンバー';
+	@override String get aurora => 'オーロラ';
+	@override String get marquee => 'マーキー';
+	@override String get electric => 'エレクトリック';
+	@override String get midnight => 'ミッドナイト';
 	@override String get yourShelf => 'あなたの映画シェルフ';
 	@override String get all => 'すべて';
 	@override String get pickSomething => '何を見たい？';
@@ -620,6 +670,11 @@ class _Translations$tvSettingsV2$ja extends Translations$tvSettingsV2$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get watchingAppearance => '視聴と外観';
+	@override String get accountsSystem => 'アカウントとシステム';
+	@override String get audioHint => '優先する音声言語、音声出力、音量';
+	@override String get backupHint => '暗号化バックアップの作成と復元';
+	@override String get downloadsHint => 'ストレージとダウンロードの設定';
 	@override String get moreThemes => 'その他のテーマとカスタムカラー';
 	@override String get moreThemesHint => '利用可能なすべてのプリセットとカスタム テーマ オプションを開きます。';
 	@override String get previewLive => 'ライブプレビュー';
@@ -641,6 +696,7 @@ class _Translations$tvSettingsV2$ja extends Translations$tvSettingsV2$en {
 	@override String get themePreview => 'テーマのプレビュー';
 	@override String get libraryPreview => 'ライブラリのプレビュー';
 	@override String get homePreview => 'ホームプレビュー';
+	@override String get homePreviewStyle => 'ホームのプレビュースタイル';
 	@override String get subtitlePreview => '字幕プレビュー';
 	@override String get subtitleSample => '字幕は次のようになります。';
 	@override String get previewPlaceholder => 'あなたのアートワークがここに表示されます';
@@ -806,6 +862,23 @@ class _Translations$kids$ja extends Translations$kids$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get serverAccount => 'サーバーとアカウント';
+	@override String get serverAccountHint => 'このプロフィールで映画や番組を視聴する接続先を選びます。';
+	@override String get useCurrentAccount => '現在のアカウントを使う';
+	@override String get currentAccountHint => '視聴の進み具合があなたのプロフィールと共有される場合があります。';
+	@override String get differentAccountHint => '次の手順でログインするか、保存済みの接続を選びます。';
+	@override String get continueToConnection => '接続設定に進む';
+	@override String get createProfile => 'プロフィールを作成';
+	@override String get manageConnections => '接続を管理';
+	@override String get approvedOnly => '承認済みの作品のみ';
+	@override String get approvedOnlyHint => '映画または番組を開き、その他 → キッズ向けに承認 を選択してください。年齢とライブラリの制限は引き続き適用されます。リストの新着作品は自動で承認されません。';
+	@override String get approvedTitles => '承認済みの作品';
+	@override String get approveForKids => 'キッズ向けに承認';
+	@override String get watchAgain => 'もう一度見る';
+	@override String get myFavorites => 'お気に入り';
+	@override String get newEpisodesOfMyShows => 'お気に入りの番組の新着エピソード';
+	@override String get parentList => '保護者が選んだMDBList';
+	@override String get parentListHint => 'キッズホームに表示するリストを選んでください。このプロフィールで許可された作品のみ表示されます。';
 	@override String get allLibrariesHint => '新しい映画・テレビ番組のライブラリも含まれます。特定のライブラリを選ぶには、この設定をオフにしてください。';
 	@override String get appearanceSection => '外観';
 	@override String get disableParentPin => '保護者PINをオフにする';
@@ -934,6 +1007,9 @@ class _Translations$lurokaDiscovery$ja extends Translations$lurokaDiscovery$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get setupIntro => 'アカウントなしで作品を探せます。週間トレンドを見るには TMDb を接続してください。';
+	@override String get enterKeyManually => 'キーを手動で入力';
+	@override String get keyHelp => 'themoviedb.org/settings/api の API キーまたは読み取りアクセストークンを使用してください。この端末に保存されます。';
 	@override String get title => '探す';
 	@override String get chooseLibraryHint => '探索するライブラリを選択';
 	@override String get chooseCopyHint => '複数のライブラリで利用可能です。希望のコピーを選択してください。';
@@ -1069,6 +1145,15 @@ class _Translations$auth$ja extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'スマートフォンでHTTPが選択されました。このネットワーク上の第三者にテレビのアクセストークンやメディア通信を読み取られる可能性があります。信頼できるネットワークでのみ使用してください。HTTPSを推奨します。';
 	@override String get pairingUseHttp => 'HTTPを使用';
 	@override String get pairingTvTitle => 'スマートフォンでJellyfinまたはEmbyに接続';
+	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+	@override String get pairingUsernameOrEmail => 'Username or email';
+	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
+	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 	@override String get pairingScanInvitation => 'スマートフォンでスキャンしてください。招待は5分後に期限切れになります。';
 	@override String get pairingWaitForPhone => 'スマートフォンの接続を待っています…';
 	@override String get pairingComparePhone => 'このコードをスマートフォンのコードと比較してください：';
@@ -1284,8 +1369,8 @@ class _Translations$settings$ja extends Translations$settings$en {
 	@override String get minutesShort => '分';
 	@override String durationHint({required Object min, required Object max}) => '時間を入力 (${min}-${max})';
 	@override String get systemTheme => 'システム';
-	@override String get lightTheme => 'ライト';
-	@override String get darkTheme => 'ダーク';
+	@override String get lightTheme => 'フロスト';
+	@override String get darkTheme => 'グラファイト';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'ライブラリの密度';
 	@override String get displayScale => '表示スケール';
@@ -1362,6 +1447,9 @@ class _Translations$settings$ja extends Translations$settings$en {
 	@override String get rewindOnResume => '再開時に巻き戻し';
 	@override String secondsUnit({required Object seconds}) => '${seconds}秒';
 	@override String get defaultSleepTimer => 'デフォルトスリープタイマー';
+	@override String get automaticPauseScreen => '一時停止画面の自動表示';
+	@override String get pauseAdaptive => '自動切り替え';
+	@override String get pauseMinimal => 'シンプル';
 	@override String get cinematicPauseScreen => 'シネマ風の一時停止画面';
 	@override String get cinematicPauseScreenDescription => 'テレビで一時停止後に作品の詳細を表示';
 	@override String minutesUnit({required Object minutes}) => '${minutes}分';
@@ -1757,6 +1845,8 @@ class _Translations$studios$ja extends Translations$studios$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String exploreStudio({required Object name}) => '${name}を探す';
+	@override String get browseStudio => 'スタジオを見る';
 	@override String get checkingCopies => '他のライブラリをチェック中… いつでも既知のコピーを選択できます。';
 	@override String get incompleteCopies => '一部のライブラリをチェックできませんでした。既知のコピーを選択するか、キャンセルして再試行してください。';
 	@override String get partialFavorites => '一部のお気に入りを読み込めませんでした。再試行するには、「更新」を選択します。';
@@ -1854,30 +1944,32 @@ class _Translations$lurokaThemes$ja extends Translations$lurokaThemes$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
-	@override String get patina => '緑青 · 深い青緑と銅色';
-	@override String get afterimage => '残像 · 藍色とネオンピンク';
-	@override String get letterpress => '活版印刷 · 紙と深紅のインク';
+	@override String get patina => '緑青';
+	@override String get afterimage => '残像';
+	@override String get letterpress => '活版印刷';
 	@override String get title => 'Lurokaシネマパレット';
-	@override String get coral => 'Coral · ミッドナイトブルー＆サンセット';
-	@override String get ocean => 'Ocean · ディープブルー＆アイス';
-	@override String get jade => 'Jade · エバーグリーン＆ミント';
-	@override String get amethyst => 'Amethyst · ミッドナイトバイオレット';
-	@override String get darkThemes => 'ダークシネマテーマ';
-	@override String get lightThemes => 'ライトシネマテーマ';
+	@override String get coral => 'Coral';
+	@override String get ocean => 'Ocean';
+	@override String get jade => 'Jade';
+	@override String get amethyst => 'Amethyst';
+	@override String get silverScreen => '銀幕';
+	@override String get blackCherry => 'ブラックチェリー';
+	@override String get darkThemes => '日没後';
+	@override String get lightThemes => 'デイライト';
 	@override String get moreThemes => 'さらに多くのテーマ';
 	@override String get moreThemesDescription => '追加のパレットとカスタムカラーを参照する';
-	@override String get obsidian => 'Obsidian · ピュアブラック＆シャンパン';
-	@override String get nocturne => 'ノクターン・チャコール＆シャンパン';
-	@override String get burgundy => 'Burgundy · ベルベットワイン＆ローズ';
-	@override String get slate => 'Slate · グラファイト＆ペリウィンクル';
-	@override String get espresso => 'Espresso · ココア＆キャラメル';
-	@override String get pearl => 'Pearl · 磁器＆サファイア';
-	@override String get linen => 'Linen · ウォームアイボリー＆テラコッタ';
-	@override String get sunrise => 'サンライズ・ピーチ＆コーラル';
-	@override String get coastal => 'コースタル・ミスト＆オーシャンティール';
-	@override String get latte => 'ラテ・クリーム＆キャラメル';
-	@override String get sage => 'Sage · ソフトグリーン＆ユーカリ';
-	@override String get lavender => 'Lavender · ライラック＆ディープバイオレット';
+	@override String get obsidian => 'Obsidian';
+	@override String get nocturne => 'ノクターン';
+	@override String get burgundy => 'Burgundy';
+	@override String get slate => 'Slate';
+	@override String get espresso => 'Espresso';
+	@override String get pearl => 'Pearl';
+	@override String get linen => 'Linen';
+	@override String get sunrise => 'サンライズ';
+	@override String get coastal => 'コースタル';
+	@override String get latte => 'ラテ';
+	@override String get sage => 'Sage';
+	@override String get lavender => 'Lavender';
 }
 
 // Path: customPerformance
@@ -1915,12 +2007,21 @@ class _Translations$homeLayout$ja extends Translations$homeLayout$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get upcomingRestoreHint => '「ホームをカスタマイズ」から番組を再表示できます。';
+	@override String get hideUpcoming => '今後のエピソードから非表示にする';
+	@override String get hiddenUpcoming => '今後のエピソードで非表示の番組';
+	@override String get noHiddenUpcoming => '非表示の番組はありません';
 	@override String get manageStudios => 'スタジオを選んで注文する';
 	@override String get manageStudiosDescription => 'このプロフィールに表示するスタジオを選択し、順序を調整します。';
 	@override String get studioUnavailable => '選択したライブラリで見つかったスタジオのみがホームに表示されます。';
 	@override String get showAllStudios => 'すべてのスタジオを表示';
 	@override String get hideAllStudios => 'すべてのスタジオを非表示にする';
 	@override String get reorderStudio => 'スタジオの順番を変更する';
+	@override String get tvSpotlightStyle => 'スポットライトのスタイル';
+	@override String get immersiveCinema => '没入型シネマ';
+	@override String get livingSpotlight => 'ライブスポットライト';
+	@override String get landscapeCards => '横長';
+	@override String get posterCards => 'ポスター';
 	@override String get episodeThumbnails => '「Continue Watching」のエピソード画像';
 	@override String get episodeThumbnailsDescription => '「継続視聴」と「次へ」で、シリーズやシーズンのポスターの代わりにエピソードの画像を表示します。';
 	@override String get spotlightSource => '注目コンテンツの表示元';
@@ -1946,6 +2047,7 @@ class _Translations$homeLayout$ja extends Translations$homeLayout$en {
 	@override String get showRow => '行を表示';
 	@override String get hideRow => '行を非表示';
 	@override String get moveUp => '上へ移動';
+	@override String get moveToTop => '先頭へ移動';
 	@override String get moveDown => '下へ移動';
 	@override String get pinnedCollections => 'ピン留めされたコレクション';
 	@override String get pinInstructions => 'コレクションのメニューを開いて「ホームにピン留め」を選択します。ここでピン留めされたコレクションを選択するとショートカットが削除されます。';
@@ -2399,6 +2501,8 @@ class _Translations$videoControls$ja extends Translations$videoControls$en {
 	@override String get qualityColumnHeader => '画質';
 	@override String get qualityOriginal => 'オリジナル';
 	@override String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+	@override String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbps';
+	@override String get subtitleOptions => '字幕オプション';
 	@override String get transcodeUnavailableFallback => 'トランスコードは利用できません — オリジナル画質で再生中';
 	@override String get subtitleUnavailableFallback => '選択した字幕を読み込めませんでした — 字幕なしで再生を続けます';
 	@override String get pipButton => 'ピクチャーインピクチャーモード';
@@ -2850,6 +2954,12 @@ class _Translations$libraries$ja extends Translations$libraries$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get tvLayoutTitle => 'テレビのライブラリ選択';
+	@override String get tvQuickMenu => 'クイックメニュー';
+	@override String get tvCinemaShelf => 'シネマシェルフ';
+	@override String get tvPosterGallery => 'ポスターギャラリー';
+	@override String get tvOpenLibrary => 'ライブラリを開く';
+	@override String tvLibraryPosition({required Object total, required Object index}) => '${total} 件中 ${index} 件目';
 	@override String get title => 'ライブラリ';
 	@override String get fallbackTitle => 'ライブラリ';
 	@override String get scanLibraryFiles => 'ライブラリファイルをスキャン';
@@ -3278,6 +3388,8 @@ class _Translations$music$ja extends Translations$music$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get classicView => 'クラシック';
+	@override String get vinylView => 'レコード';
 	@override String get goToAlbum => 'アルバムへ移動';
 	@override String get goToArtist => 'アーティストへ移動';
 	@override String get instantMix => 'インスタントミックス';
@@ -3843,6 +3955,30 @@ class _Translations$trakt$ja extends Translations$trakt$en {
 	@override String get watchedSyncDescription => 'Lurokaで項目を視聴済みにすると、Traktでも視聴済みになります。';
 }
 
+// Path: mdblistShelves
+class _Translations$mdblistShelves$ja extends Translations$mdblistShelves$en {
+	_Translations$mdblistShelves$ja._(TranslationsJa root) : this._root = root, super.internal(root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get pasteFromPhone => 'スマートフォンから貼り付け';
+	@override String get pasteOnPhone => 'スマートフォンのリモコン画面に MDBList のリンクを貼り付けてください。';
+	@override String get connectFromPhone => 'スマートフォンでリモコンを開き、このテレビを選択してください。同じ Wi-Fi に接続してください。';
+	@override String get scanFromPhone => 'スマートフォンでリモコンを開き、このコードを読み取ってください。同じ Wi-Fi に接続してください。';
+	@override String get scanTvCode => 'テレビのコードを読み取る';
+	@override String get invalidTvCode => 'リモコン用のコードではありません。テレビに表示されたコードを読み取ってください。';
+	@override String get cameraUnavailable => 'カメラを使用できません。スマートフォンの設定でカメラへのアクセスを許可してください。';
+	@override String get title => 'MDBListの棚';
+	@override String get addLink => 'MDBListのリンクを追加';
+	@override String get invalidLink => 'mdblist.comのリストリンクを入力してください。';
+	@override String get loadFailed => 'MDBListからリストを読み込めませんでした。';
+	@override String get imdb => 'IMDbリストを使う';
+	@override String get imdbHelp => 'IMDbのウォッチリストを非公開のまま使うには、CSVにエクスポートし、MDBListの設定にある外部サービスからのインポートを使ってください。定期更新する場合は、公開IMDbリストを「マイリスト → 外部リスト」に追加し、この画面を更新してください。';
+	@override String get importCsv => 'CSVインポートガイド';
+	@override String get external => '外部リスト';
+}
+
 // Path: seerr
 class _Translations$seerr$ja extends Translations$seerr$en {
 	_Translations$seerr$ja._(TranslationsJa root) : this._root = root, super.internal(root);
@@ -3850,6 +3986,41 @@ class _Translations$seerr$ja extends Translations$seerr$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get yourRequest => '自分のリクエスト';
+	@override String get statusApproved => '承認済み';
+	@override String get editSeasons => 'シーズンを編集';
+	@override String get cancelRequest => 'リクエストを取り消す';
+	@override String get cancelRequestConfirm => 'Seerr でこのリクエストを取り消しますか？';
+	@override String get retryRequest => 'リクエストを再試行';
+	@override String get openInSeerr => 'Seerr で開く';
+	@override String get copySeerrLink => 'リンクをコピー';
+	@override String get checkLibrariesAgain => 'ライブラリを再確認';
+	@override String get cantReachSeerr => 'Seerr に接続できません';
+	@override String get requestDeclined => '却下';
+	@override String get requestFailedStatus => 'リクエストに失敗';
+	@override String get requestChanged => 'Seerr でリクエストが変更されました。最新の状態を確認してからやり直してください。';
+	@override String get requestChangeFailed => 'リクエストを更新できませんでした';
+	@override String get myRequests => 'マイリクエスト';
+	@override String get readyToWatch => '視聴できます';
+	@override String newReadyRequests({required Object count}) => '新着${count}件';
+	@override String get clearReady => '視聴可能リストをクリア';
+	@override String get showCleared => 'クリアした項目を表示';
+	@override String get restoreCleared => 'クリアした項目を戻す';
+	@override String get showArchived => 'アーカイブを表示';
+	@override String get archiveRequest => 'アーカイブ';
+	@override String get archiveCompleted => '処理済みのリクエストをアーカイブ';
+	@override String get archiveCompletedConfirm => '視聴可能・却下・失敗したリクエストをアーカイブしますか？いつでも元に戻せます。';
+	@override String get restoreRequest => '元に戻す';
+	@override String get awaitingApproval => '承認待ち';
+	@override String get needsAttention => '確認が必要';
+	@override String get availableInSeerr => 'Seerr では利用可能';
+	@override String get notInYourLibraries => 'Seerr では利用可能 · ライブラリにはありません';
+	@override String get requestHistoryFailed => 'リクエストを読み込めませんでした';
+	@override String get noMyRequests => '表示するリクエストはありません';
+	@override String get readyNotifications => '視聴可能になった作品の通知';
+	@override String get readyNotificationsDenied => 'スマートフォンの設定でLurokaの通知を許可してください。';
+	@override String get watchNow => '今すぐ観る';
+	@override String requestIsReady({required Object title}) => 'リクエストした作品が視聴できます：${title}';
 	@override String get title => 'Seerr';
 	@override String get connectTitle => 'Seerrに接続';
 	@override String get serverUrl => 'サーバー URL';
@@ -3867,6 +4038,18 @@ class _Translations$seerr$ja extends Translations$seerr$en {
 	@override String get request4k => '4K でリクエスト';
 	@override String get seasons => 'シーズン';
 	@override String get allSeasons => '全シーズン';
+	@override String get chooseEpisodes => 'エピソードを選ぶ';
+	@override String get nextEpisode => '次の未入手エピソード';
+	@override String get nextFiveEpisodes => '次の未入手エピソード5話';
+	@override String episodeSelectionCount({required Object episodes}) => '選択中：${episodes}';
+	@override String episodeSelectionEstimate({required Object episodes}) => '選択中：約${episodes}';
+	@override String largeEpisodeRequest({required Object limit}) => 'このリクエストには${limit}話を超えるエピソードが含まれます。そのまま続けるか、選択する話数を減らしてください。';
+	@override String episodesSelected({required Object episodes}) => '選択した話：${episodes}';
+	@override String get requestEpisodes => 'エピソードをリクエスト';
+	@override String get episodeListFailed => 'このシーズンのエピソードを読み込めませんでした。';
+	@override String get episodeRequestsUnavailable => 'このサーバーではエピソード単位のリクエストはできません。';
+	@override String get episodeTitleNotMatched => 'このシリーズにはTMDB IDがありません。Seerrの検索で探してください。';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'シーズン${season}、第${episode}話';
 	@override String get advancedOptions => '詳細';
 	@override String get destinationServer => '宛先サーバー';
 	@override String get qualityProfile => '画質プロファイル';
@@ -3882,6 +4065,15 @@ class _Translations$seerr$ja extends Translations$seerr$en {
 	@override String get nothingToRequest => 'すべてすでに利用可能またはリクエスト済みです。';
 	@override String get statusAvailable => '利用可能';
 	@override String get statusPartiallyAvailable => '一部利用可能';
+	@override String get notifyMe => '視聴可能になったら通知';
+	@override String get notificationsOn => '通知オン';
+	@override String get alreadyRequested => 'リクエスト済み';
+	@override String get monitoring => 'この作品を追跡中です。ライブラリに追加されると Luroka 内でお知らせします。';
+	@override String get watchingAvailability => '配信待ちの作品';
+	@override String get stopWatching => '通知を停止';
+	@override String get requestMissing => '不足しているシーズンをリクエスト';
+	@override String get requestAgain => '再リクエスト';
+	@override String get watchFailed => '通知設定を更新できませんでした。';
 	@override String get statusRequested => 'リクエスト済み';
 	@override String get statusProcessing => '処理中';
 	@override String get statusBlocklisted => 'ブロックリスト登録済み';
@@ -3992,6 +4184,7 @@ class _Translations$profileSetupGuide$ja extends Translations$profileSetupGuide$
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get useDefaults => '既定の設定を使う';
 	@override String get tabletSpotlightStyle => 'タブレットのスポットライトスタイル';
 	@override String get spotlightClassic => 'クラシック';
 	@override String get spotlightMarquee => 'マーキー';
@@ -5105,6 +5298,31 @@ class _Translations$services$libraryFilter$ja extends Translations$services$libr
 extension on TranslationsJa {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => '今夜は何を観る？',
+			'tonight.shortcut' => 'ライブラリから未視聴の映画を最大3本選びます。',
+			'tonight.length' => '使える時間',
+			'tonight.anyLength' => '時間指定なし',
+			'tonight.minutes' => ({required Object value}) => '${value}分',
+			'tonight.upTo' => ({required Object value}) => '${value}まで',
+			'tonight.genres' => 'ジャンル',
+			'tonight.anyGenre' => 'すべてのジャンル',
+			'tonight.matchAnyGenre' => '選んだジャンルのどれかに当てはまる映画を表示します。',
+			'tonight.noGenres' => '選択したライブラリにジャンル情報がありません。',
+			'tonight.genreFailed' => 'ジャンルを読み込めませんでした。メニューを閉じてもう一度お試しください。',
+			'tonight.animation' => 'アニメーション',
+			'tonight.includeAnimation' => 'アニメを含む',
+			'tonight.noAnimation' => 'アニメを除く',
+			'tonight.animationOnly' => 'アニメのみ',
+			'tonight.shortlist' => '今夜の候補',
+			'tonight.more' => 'さらに3本表示',
+			'tonight.newSample' => 'さらに探す',
+			'tonight.noMore' => 'これ以上候補はありません',
+			'tonight.noMatches' => '条件に合う未視聴の映画がありません。ジャンルを変えるか、時間を長くしてください。',
+			'tonight.noSampleMatches' => '今回の候補に条件に合う映画はありません。条件を変えるか、さらに探してください。',
+			'tonight.unavailable' => 'このプロフィールでは候補を表示できなくなりました。',
+			'tonight.timeToSpare' => ({required Object duration}) => '${duration}余ります',
+			'tonight.details' => '詳細',
+			'tonight.swap' => 'この映画を入れ替える',
 			'mobileLibrary.pickerSubtitle' => '探索するコレクションを選択',
 			'mobileLibrary.searchLibraries' => 'ライブラリを検索',
 			'mobileLibrary.noLibraries' => '一致するライブラリはありません',
@@ -5119,8 +5337,22 @@ extension on TranslationsJa {
 			'profileStartup.allowKidsExitHint' => '保護者PINなしで子どもが別のプロフィールに切り替えられます。プロフィールPINは引き続き有効です。',
 			'profileStartup.chooseKidsConnection' => '別のアカウントまたはサーバーを選択してください',
 			'profileStartup.chooseKidsConnectionHint' => '保存後、別のアカウントに接続するか、別のプロファイルから接続を選択します。',
+			'subtitleUpload.fromPhone' => 'スマートフォンからSRTを送信（QR）',
+			'subtitleUpload.deviceHint' => 'Embyの字幕はこの端末にのみ保存されます。',
+			'subtitleUpload.deviceSaved' => 'この端末に字幕を保存しました。動画を開き直し、「字幕」で選択してください。',
+			'subtitleUpload.phoneFile' => 'SRTファイル（最大5 MB）を選んでください。',
+			'subtitleUpload.phoneReceived' => 'テレビで受信しました。結果はテレビで確認してください。',
+			'subtitleUpload.phoneFailed' => '送信できませんでした。ファイル、Wi-Fi接続、テレビのQRコードを確認してください。',
 			'subtitleUpload.chooseFile' => '字幕ファイルをアップロードする',
-			'subtitleUpload.hint' => '上記の言語を選択し、SRT、ASS、SSA、または VTT ファイルをこのサーバーにアップロードします。',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
+			'subtitleUpload.hint' => 'このデバイスから：SRT、ASS、SSA、VTT（最大5 MB）。',
 			'subtitleUpload.success' => '字幕がサーバーにアップロードされました。サーバーがアイテムを更新すると表示されます。',
 			'subtitleUpload.failed' => '字幕をアップロードできませんでした。ファイルとサーバーの権限を確認してください。',
 			'personSpotlight.inYourLibraries' => 'ライブラリ内',
@@ -5374,10 +5606,10 @@ extension on TranslationsJa {
 			'kidsShelf.quietScenery' => '静かな夜の風景',
 			'kidsShelf.movieShelf' => '映画タイム',
 			'kidsShelf.showShelf' => '次のシリーズを見つけよう',
-			'kidsShelf.aurora' => 'オーロラ — ディープティール＆ライム',
-			'kidsShelf.marquee' => 'マーキー — ベルベット＆ゴールド',
-			'kidsShelf.electric' => 'エレクトリック — インディゴ＆アイス',
-			'kidsShelf.midnight' => 'ミッドナイト — スチール＆アンバー',
+			'kidsShelf.aurora' => 'オーロラ',
+			'kidsShelf.marquee' => 'マーキー',
+			'kidsShelf.electric' => 'エレクトリック',
+			'kidsShelf.midnight' => 'ミッドナイト',
 			'kidsShelf.yourShelf' => 'あなたの映画シェルフ',
 			'kidsShelf.all' => 'すべて',
 			'kidsShelf.pickSomething' => '何を見たい？',
@@ -5391,6 +5623,11 @@ extension on TranslationsJa {
 			'kidsHome.everything' => 'おすすめ',
 			'kidsHome.keepWatching' => '続きを見る',
 			'kidsHome.emptyFilter' => 'まだ何もありません。「おすすめ」を試すか、保護者に追加を頼んでみましょう。',
+			'tvSettingsV2.watchingAppearance' => '視聴と外観',
+			'tvSettingsV2.accountsSystem' => 'アカウントとシステム',
+			'tvSettingsV2.audioHint' => '優先する音声言語、音声出力、音量',
+			'tvSettingsV2.backupHint' => '暗号化バックアップの作成と復元',
+			'tvSettingsV2.downloadsHint' => 'ストレージとダウンロードの設定',
 			'tvSettingsV2.moreThemes' => 'その他のテーマとカスタムカラー',
 			'tvSettingsV2.moreThemesHint' => '利用可能なすべてのプリセットとカスタム テーマ オプションを開きます。',
 			'tvSettingsV2.previewLive' => 'ライブプレビュー',
@@ -5412,6 +5649,7 @@ extension on TranslationsJa {
 			'tvSettingsV2.themePreview' => 'テーマのプレビュー',
 			'tvSettingsV2.libraryPreview' => 'ライブラリのプレビュー',
 			'tvSettingsV2.homePreview' => 'ホームプレビュー',
+			'tvSettingsV2.homePreviewStyle' => 'ホームのプレビュースタイル',
 			'tvSettingsV2.subtitlePreview' => '字幕プレビュー',
 			'tvSettingsV2.subtitleSample' => '字幕は次のようになります。',
 			'tvSettingsV2.previewPlaceholder' => 'あなたのアートワークがここに表示されます',
@@ -5532,6 +5770,23 @@ extension on TranslationsJa {
 			'detailComposition.mediaInformation' => 'メディア情報',
 			'detailComposition.fullFileInformation' => '完全なファイル情報',
 			'detailComposition.castAndCrew' => 'キャスト＆クルー',
+			'kids.serverAccount' => 'サーバーとアカウント',
+			'kids.serverAccountHint' => 'このプロフィールで映画や番組を視聴する接続先を選びます。',
+			'kids.useCurrentAccount' => '現在のアカウントを使う',
+			'kids.currentAccountHint' => '視聴の進み具合があなたのプロフィールと共有される場合があります。',
+			'kids.differentAccountHint' => '次の手順でログインするか、保存済みの接続を選びます。',
+			'kids.continueToConnection' => '接続設定に進む',
+			'kids.createProfile' => 'プロフィールを作成',
+			'kids.manageConnections' => '接続を管理',
+			'kids.approvedOnly' => '承認済みの作品のみ',
+			'kids.approvedOnlyHint' => '映画または番組を開き、その他 → キッズ向けに承認 を選択してください。年齢とライブラリの制限は引き続き適用されます。リストの新着作品は自動で承認されません。',
+			'kids.approvedTitles' => '承認済みの作品',
+			'kids.approveForKids' => 'キッズ向けに承認',
+			'kids.watchAgain' => 'もう一度見る',
+			'kids.myFavorites' => 'お気に入り',
+			'kids.newEpisodesOfMyShows' => 'お気に入りの番組の新着エピソード',
+			'kids.parentList' => '保護者が選んだMDBList',
+			'kids.parentListHint' => 'キッズホームに表示するリストを選んでください。このプロフィールで許可された作品のみ表示されます。',
 			'kids.allLibrariesHint' => '新しい映画・テレビ番組のライブラリも含まれます。特定のライブラリを選ぶには、この設定をオフにしてください。',
 			'kids.appearanceSection' => '外観',
 			'kids.disableParentPin' => '保護者PINをオフにする',
@@ -5555,6 +5810,8 @@ extension on TranslationsJa {
 			'kids.noTimeLimit' => '制限なし',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} 分',
 			'kids.bedtime' => '就寝時間',
+			_ => null,
+		} ?? switch (path) {
 			'kids.bedtimeHint' => 'この時間帯にこのプロファイルを使用するには、親 PIN が必要です。',
 			'kids.bedtimeStart' => '就寝時間が始まります',
 			'kids.bedtimeEnd' => '就寝時間が終了',
@@ -5617,8 +5874,6 @@ extension on TranslationsJa {
 			'kids.avatarPanda' => 'パンダ',
 			'kids.avatarOwl' => 'フクロウ',
 			'kids.avatarBear' => 'クマ',
-			_ => null,
-		} ?? switch (path) {
 			'kids.continueAdventure' => '冒険を続ける',
 			'kids.freshStories' => '発見待ちの新しい物語',
 			'kids.yourMovies' => '映画タイムのお気に入り',
@@ -5653,6 +5908,9 @@ extension on TranslationsJa {
 			'kids.updated' => '子供プロフィールを更新しました',
 			'kids.saveFailed' => 'ペアレンタルコントロールを保存できませんでした。もう一度お試しください。',
 			'kids.kidsBadge' => 'キッズ',
+			'lurokaDiscovery.setupIntro' => 'アカウントなしで作品を探せます。週間トレンドを見るには TMDb を接続してください。',
+			'lurokaDiscovery.enterKeyManually' => 'キーを手動で入力',
+			'lurokaDiscovery.keyHelp' => 'themoviedb.org/settings/api の API キーまたは読み取りアクセストークンを使用してください。この端末に保存されます。',
 			'lurokaDiscovery.title' => '探す',
 			'lurokaDiscovery.chooseLibraryHint' => '探索するライブラリを選択',
 			'lurokaDiscovery.chooseCopyHint' => '複数のライブラリで利用可能です。希望のコピーを選択してください。',
@@ -5783,6 +6041,15 @@ extension on TranslationsJa {
 			'auth.pairingHttpTvWarning' => 'スマートフォンでHTTPが選択されました。このネットワーク上の第三者にテレビのアクセストークンやメディア通信を読み取られる可能性があります。信頼できるネットワークでのみ使用してください。HTTPSを推奨します。',
 			'auth.pairingUseHttp' => 'HTTPを使用',
 			'auth.pairingTvTitle' => 'スマートフォンでJellyfinまたはEmbyに接続',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'スマートフォンでスキャンしてください。招待は5分後に期限切れになります。',
 			'auth.pairingWaitForPhone' => 'スマートフォンの接続を待っています…',
 			'auth.pairingComparePhone' => 'このコードをスマートフォンのコードと比較してください：',
@@ -5963,8 +6230,8 @@ extension on TranslationsJa {
 			'settings.minutesShort' => '分',
 			'settings.durationHint' => ({required Object min, required Object max}) => '時間を入力 (${min}-${max})',
 			'settings.systemTheme' => 'システム',
-			'settings.lightTheme' => 'ライト',
-			'settings.darkTheme' => 'ダーク',
+			'settings.lightTheme' => 'フロスト',
+			'settings.darkTheme' => 'グラファイト',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'ライブラリの密度',
 			'settings.displayScale' => '表示スケール',
@@ -6041,6 +6308,9 @@ extension on TranslationsJa {
 			'settings.rewindOnResume' => '再開時に巻き戻し',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds}秒',
 			'settings.defaultSleepTimer' => 'デフォルトスリープタイマー',
+			'settings.automaticPauseScreen' => '一時停止画面の自動表示',
+			'settings.pauseAdaptive' => '自動切り替え',
+			'settings.pauseMinimal' => 'シンプル',
 			'settings.cinematicPauseScreen' => 'シネマ風の一時停止画面',
 			'settings.cinematicPauseScreenDescription' => 'テレビで一時停止後に作品の詳細を表示',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes}分',
@@ -6054,6 +6324,8 @@ extension on TranslationsJa {
 			'settings.showChapterMarkersOnTimeline' => 'シークバーにチャプターマーカーを表示',
 			'settings.showChapterMarkersOnTimelineDescription' => 'チャプターの境界でシークバーを区切る',
 			'settings.specialsOrdering' => 'エピソード順にスペシャルを表示',
+			_ => null,
+		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'シリーズの視聴順でスペシャルを再生する位置',
 			'settings.specialsOrderingServer' => 'サーバーの順序に従う',
 			'settings.specialsOrderingAirDate' => '放送日順に挿入',
@@ -6131,8 +6403,6 @@ extension on TranslationsJa {
 			'settings.introPatternDescription' => 'チャプタータイトルのイントロマーカーに一致する正規表現パターン',
 			'settings.creditsPattern' => 'クレジットマーカーパターン',
 			'settings.creditsPatternDescription' => 'チャプタータイトルのクレジットマーカーに一致する正規表現パターン',
-			_ => null,
-		} ?? switch (path) {
 			'settings.invalidRegex' => '無効な正規表現',
 			'settings.regex' => '正規表現',
 			'settings.downloads' => 'ダウンロード',
@@ -6368,6 +6638,8 @@ extension on TranslationsJa {
 			'tvLayout.screenMargins' => 'TV画面マージン',
 			'tvLayout.screenMarginsDescription' => 'TVが画像の一部を切り取る場合はアプリの端を縮小します',
 			'tvLayout.screenMarginsDefault' => '0%（デフォルト）',
+			'studios.exploreStudio' => ({required Object name}) => '${name}を探す',
+			'studios.browseStudio' => 'スタジオを見る',
 			'studios.checkingCopies' => '他のライブラリをチェック中… いつでも既知のコピーを選択できます。',
 			'studios.incompleteCopies' => '一部のライブラリをチェックできませんでした。既知のコピーを選択するか、キャンセルして再試行してください。',
 			'studios.partialFavorites' => '一部のお気に入りを読み込めませんでした。再試行するには、「更新」を選択します。',
@@ -6429,30 +6701,32 @@ extension on TranslationsJa {
 			'referenceDetails.continuing' => '継続中',
 			'referenceDetails.upNext' => '次回',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '残り${count}エピソード',
-			'lurokaThemes.patina' => '緑青 · 深い青緑と銅色',
-			'lurokaThemes.afterimage' => '残像 · 藍色とネオンピンク',
-			'lurokaThemes.letterpress' => '活版印刷 · 紙と深紅のインク',
+			'lurokaThemes.patina' => '緑青',
+			'lurokaThemes.afterimage' => '残像',
+			'lurokaThemes.letterpress' => '活版印刷',
 			'lurokaThemes.title' => 'Lurokaシネマパレット',
-			'lurokaThemes.coral' => 'Coral · ミッドナイトブルー＆サンセット',
-			'lurokaThemes.ocean' => 'Ocean · ディープブルー＆アイス',
-			'lurokaThemes.jade' => 'Jade · エバーグリーン＆ミント',
-			'lurokaThemes.amethyst' => 'Amethyst · ミッドナイトバイオレット',
-			'lurokaThemes.darkThemes' => 'ダークシネマテーマ',
-			'lurokaThemes.lightThemes' => 'ライトシネマテーマ',
+			'lurokaThemes.coral' => 'Coral',
+			'lurokaThemes.ocean' => 'Ocean',
+			'lurokaThemes.jade' => 'Jade',
+			'lurokaThemes.amethyst' => 'Amethyst',
+			'lurokaThemes.silverScreen' => '銀幕',
+			'lurokaThemes.blackCherry' => 'ブラックチェリー',
+			'lurokaThemes.darkThemes' => '日没後',
+			'lurokaThemes.lightThemes' => 'デイライト',
 			'lurokaThemes.moreThemes' => 'さらに多くのテーマ',
 			'lurokaThemes.moreThemesDescription' => '追加のパレットとカスタムカラーを参照する',
-			'lurokaThemes.obsidian' => 'Obsidian · ピュアブラック＆シャンパン',
-			'lurokaThemes.nocturne' => 'ノクターン・チャコール＆シャンパン',
-			'lurokaThemes.burgundy' => 'Burgundy · ベルベットワイン＆ローズ',
-			'lurokaThemes.slate' => 'Slate · グラファイト＆ペリウィンクル',
-			'lurokaThemes.espresso' => 'Espresso · ココア＆キャラメル',
-			'lurokaThemes.pearl' => 'Pearl · 磁器＆サファイア',
-			'lurokaThemes.linen' => 'Linen · ウォームアイボリー＆テラコッタ',
-			'lurokaThemes.sunrise' => 'サンライズ・ピーチ＆コーラル',
-			'lurokaThemes.coastal' => 'コースタル・ミスト＆オーシャンティール',
-			'lurokaThemes.latte' => 'ラテ・クリーム＆キャラメル',
-			'lurokaThemes.sage' => 'Sage · ソフトグリーン＆ユーカリ',
-			'lurokaThemes.lavender' => 'Lavender · ライラック＆ディープバイオレット',
+			'lurokaThemes.obsidian' => 'Obsidian',
+			'lurokaThemes.nocturne' => 'ノクターン',
+			'lurokaThemes.burgundy' => 'Burgundy',
+			'lurokaThemes.slate' => 'Slate',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Pearl',
+			'lurokaThemes.linen' => 'Linen',
+			'lurokaThemes.sunrise' => 'サンライズ',
+			'lurokaThemes.coastal' => 'コースタル',
+			'lurokaThemes.latte' => 'ラテ',
+			'lurokaThemes.sage' => 'Sage',
+			'lurokaThemes.lavender' => 'Lavender',
 			'customPerformance.title' => 'パフォーマンス＆エフェクト',
 			'customPerformance.fireStickMode' => '低電力デバイスモード',
 			'customPerformance.description' => 'エフェクトを減らし、静止画の背景、720pに制限したアートワーク、40 MiBの画像キャッシュを使用します。有効にすると視覚エフェクトが上書きされ、無効にすると視覚エフェクトの設定が復元されます。',
@@ -6472,12 +6746,21 @@ extension on TranslationsJa {
 			'customPerformance.frameBudget' => 'フレームあたりの予算',
 			'customPerformance.processMemory' => 'サンプル終了時のアプリプロセスメモリ',
 			'customPerformance.noFrames' => 'レンダリングされたフレームがキャプチャされませんでした。別のサンプルを開始してアプリをブラウジングしてください。',
+			'homeLayout.upcomingRestoreHint' => '「ホームをカスタマイズ」から番組を再表示できます。',
+			'homeLayout.hideUpcoming' => '今後のエピソードから非表示にする',
+			'homeLayout.hiddenUpcoming' => '今後のエピソードで非表示の番組',
+			'homeLayout.noHiddenUpcoming' => '非表示の番組はありません',
 			'homeLayout.manageStudios' => 'スタジオを選んで注文する',
 			'homeLayout.manageStudiosDescription' => 'このプロフィールに表示するスタジオを選択し、順序を調整します。',
 			'homeLayout.studioUnavailable' => '選択したライブラリで見つかったスタジオのみがホームに表示されます。',
 			'homeLayout.showAllStudios' => 'すべてのスタジオを表示',
 			'homeLayout.hideAllStudios' => 'すべてのスタジオを非表示にする',
 			'homeLayout.reorderStudio' => 'スタジオの順番を変更する',
+			'homeLayout.tvSpotlightStyle' => 'スポットライトのスタイル',
+			'homeLayout.immersiveCinema' => '没入型シネマ',
+			'homeLayout.livingSpotlight' => 'ライブスポットライト',
+			'homeLayout.landscapeCards' => '横長',
+			'homeLayout.posterCards' => 'ポスター',
 			'homeLayout.episodeThumbnails' => '「Continue Watching」のエピソード画像',
 			'homeLayout.episodeThumbnailsDescription' => '「継続視聴」と「次へ」で、シリーズやシーズンのポスターの代わりにエピソードの画像を表示します。',
 			'homeLayout.spotlightSource' => '注目コンテンツの表示元',
@@ -6503,6 +6786,7 @@ extension on TranslationsJa {
 			'homeLayout.showRow' => '行を表示',
 			'homeLayout.hideRow' => '行を非表示',
 			'homeLayout.moveUp' => '上へ移動',
+			'homeLayout.moveToTop' => '先頭へ移動',
 			'homeLayout.moveDown' => '下へ移動',
 			'homeLayout.pinnedCollections' => 'ピン留めされたコレクション',
 			'homeLayout.pinInstructions' => 'コレクションのメニューを開いて「ホームにピン留め」を選択します。ここでピン留めされたコレクションを選択するとショートカットが削除されます。',
@@ -6554,6 +6838,8 @@ extension on TranslationsJa {
 			'activityStats.hoursTitle' => '時間帯別',
 			'activityStats.amLabel' => '午前',
 			'activityStats.pmLabel' => '午後',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'カテゴリー別',
 			'activityStats.kindMovie' => '映画',
 			'activityStats.kindTv' => 'TV',
@@ -6645,8 +6931,6 @@ extension on TranslationsJa {
 			'fileInfo.lyrics' => '歌詞',
 			'fileInfo.file' => 'ファイル',
 			'fileInfo.attachments' => '添付ファイル',
-			_ => null,
-		} ?? switch (path) {
 			'fileInfo.delivery' => '配信',
 			'fileInfo.versionCounter' => ({required Object index, required Object count}) => 'バージョン ${index} / ${count}',
 			'fileInfo.fileCounter' => ({required Object index, required Object count}) => 'ファイル ${index} / ${count}',
@@ -6871,6 +7155,8 @@ extension on TranslationsJa {
 			'videoControls.qualityColumnHeader' => '画質',
 			'videoControls.qualityOriginal' => 'オリジナル',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbps',
+			'videoControls.subtitleOptions' => '字幕オプション',
 			'videoControls.transcodeUnavailableFallback' => 'トランスコードは利用できません — オリジナル画質で再生中',
 			'videoControls.subtitleUnavailableFallback' => '選択した字幕を読み込めませんでした — 字幕なしで再生を続けます',
 			'videoControls.pipButton' => 'ピクチャーインピクチャーモード',
@@ -7066,6 +7352,8 @@ extension on TranslationsJa {
 			'profiles.sectionTitle' => 'プロフィール',
 			'profiles.summarySingle' => 'プロフィールを追加すると、管理対象ユーザーとローカルユーザーを併用できます',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count}個のプロフィール · 使用中: ${activeName}',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count}個のプロフィール',
 			'profiles.removeConnectionTitle' => '接続を削除しますか？',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '${displayName}の${connectionLabel}へのアクセスを削除します。他のプロフィールには残ります。',
@@ -7159,8 +7447,6 @@ extension on TranslationsJa {
 			'accountPreferences.subtitleModes.noneDescription' => '自動では字幕をオンにしません。',
 			'accountPreferences.subtitleModes.defaultMode' => 'トラックのフラグに従う',
 			'accountPreferences.subtitleModes.defaultModeDescription' => '各字幕トラックに保存されたデフォルトと強制のフラグを使用します。',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.subtitleModes.always' => '常に有効',
 			'accountPreferences.subtitleModes.alwaysDescription' => '優先言語の字幕トラックがあれば、常にオンにします。',
 			'accountPreferences.subtitleModes.onlyForced' => '強制字幕のみ',
@@ -7244,6 +7530,12 @@ extension on TranslationsJa {
 			'errors.reasonServerError' => 'メディアサーバーでエラーが発生しました',
 			'errors.reasonCancelled' => 'リクエストがキャンセルされました',
 			'errors.reasonUnexpected' => '予期しないエラーが発生しました',
+			'libraries.tvLayoutTitle' => 'テレビのライブラリ選択',
+			'libraries.tvQuickMenu' => 'クイックメニュー',
+			'libraries.tvCinemaShelf' => 'シネマシェルフ',
+			'libraries.tvPosterGallery' => 'ポスターギャラリー',
+			'libraries.tvOpenLibrary' => 'ライブラリを開く',
+			'libraries.tvLibraryPosition' => ({required Object total, required Object index}) => '${total} 件中 ${index} 件目',
 			'libraries.title' => 'ライブラリ',
 			'libraries.fallbackTitle' => 'ライブラリ',
 			'libraries.scanLibraryFiles' => 'ライブラリファイルをスキャン',
@@ -7574,6 +7866,8 @@ extension on TranslationsJa {
 			'explore.detail.alsoKnownAs' => '別名',
 			'explore.detail.studios' => '制作会社',
 			'explore.detail.country' => '国',
+			_ => null,
+		} ?? switch (path) {
 			'explore.detail.language' => '言語',
 			'explore.detail.released' => '公開日',
 			'explore.detail.physicalRelease' => 'ディスク発売',
@@ -7673,8 +7967,6 @@ extension on TranslationsJa {
 			'liveTv.editRuleAction' => '編集',
 			'liveTv.recordingRuleUpdated' => '録画ルールを更新しました',
 			'liveTv.guideReloadRequested' => '番組表の更新をリクエストしました',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.guideReloadFailed' => '番組表を再読み込みできませんでした',
 			'liveTv.rulesProcessRequested' => '録画ルールの再評価をリクエストしました',
 			'liveTv.rulesProcessFailed' => '録画ルールを再適用できませんでした',
@@ -7740,6 +8032,8 @@ extension on TranslationsJa {
 			'playlists.errorAdding' => 'プレイリストへの追加に失敗しました',
 			'playlists.errorReordering' => 'プレイリストアイテムの並べ替えに失敗しました',
 			'playlists.errorRemoving' => 'プレイリストからの削除に失敗しました',
+			'music.classicView' => 'クラシック',
+			'music.vinylView' => 'レコード',
 			'music.goToAlbum' => 'アルバムへ移動',
 			'music.goToArtist' => 'アーティストへ移動',
 			'music.instantMix' => 'インスタントミックス',
@@ -8086,6 +8380,8 @@ extension on TranslationsJa {
 			'companionRemote.pairing.noDevicesHint' => 'デスクトップでLurokaを開き、同じWi-Fiネットワークに接続してください',
 			'companionRemote.pairing.availableDevices' => '利用可能なデバイス',
 			'companionRemote.pairing.manualConnection' => '手動接続',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => '安全な接続を開始できませんでした。先にPlexにサインインしてください。',
 			'companionRemote.pairing.validationHostRequired' => 'ホストアドレスを入力してください',
 			'companionRemote.pairing.validationHostFormat' => '形式はIP:ポートである必要があります（例: 192.168.1.100:48632）',
@@ -8187,8 +8483,6 @@ extension on TranslationsJa {
 			'performanceOverlay.displayFps' => '表示 FPS',
 			'performanceOverlay.avSync' => 'A/V 同期',
 			'performanceOverlay.dropped' => 'ドロップ',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.dvRpus' => 'DV RPU',
 			'performanceOverlay.dvRpuAverage' => 'DV RPU 平均',
 			'performanceOverlay.dvSampleAverage' => 'DV サンプル平均',
@@ -8327,6 +8621,56 @@ extension on TranslationsJa {
 			'trakt.scrobbleDescription' => '再生中に再生・一時停止・停止の各イベントをTraktに送信します。',
 			'trakt.watchedSync' => '視聴済みステータスを同期',
 			'trakt.watchedSyncDescription' => 'Lurokaで項目を視聴済みにすると、Traktでも視聴済みになります。',
+			'mdblistShelves.pasteFromPhone' => 'スマートフォンから貼り付け',
+			'mdblistShelves.pasteOnPhone' => 'スマートフォンのリモコン画面に MDBList のリンクを貼り付けてください。',
+			'mdblistShelves.connectFromPhone' => 'スマートフォンでリモコンを開き、このテレビを選択してください。同じ Wi-Fi に接続してください。',
+			'mdblistShelves.scanFromPhone' => 'スマートフォンでリモコンを開き、このコードを読み取ってください。同じ Wi-Fi に接続してください。',
+			'mdblistShelves.scanTvCode' => 'テレビのコードを読み取る',
+			'mdblistShelves.invalidTvCode' => 'リモコン用のコードではありません。テレビに表示されたコードを読み取ってください。',
+			'mdblistShelves.cameraUnavailable' => 'カメラを使用できません。スマートフォンの設定でカメラへのアクセスを許可してください。',
+			'mdblistShelves.title' => 'MDBListの棚',
+			'mdblistShelves.addLink' => 'MDBListのリンクを追加',
+			'mdblistShelves.invalidLink' => 'mdblist.comのリストリンクを入力してください。',
+			'mdblistShelves.loadFailed' => 'MDBListからリストを読み込めませんでした。',
+			'mdblistShelves.imdb' => 'IMDbリストを使う',
+			'mdblistShelves.imdbHelp' => 'IMDbのウォッチリストを非公開のまま使うには、CSVにエクスポートし、MDBListの設定にある外部サービスからのインポートを使ってください。定期更新する場合は、公開IMDbリストを「マイリスト → 外部リスト」に追加し、この画面を更新してください。',
+			'mdblistShelves.importCsv' => 'CSVインポートガイド',
+			'mdblistShelves.external' => '外部リスト',
+			'seerr.yourRequest' => '自分のリクエスト',
+			'seerr.statusApproved' => '承認済み',
+			'seerr.editSeasons' => 'シーズンを編集',
+			'seerr.cancelRequest' => 'リクエストを取り消す',
+			'seerr.cancelRequestConfirm' => 'Seerr でこのリクエストを取り消しますか？',
+			'seerr.retryRequest' => 'リクエストを再試行',
+			'seerr.openInSeerr' => 'Seerr で開く',
+			'seerr.copySeerrLink' => 'リンクをコピー',
+			'seerr.checkLibrariesAgain' => 'ライブラリを再確認',
+			'seerr.cantReachSeerr' => 'Seerr に接続できません',
+			'seerr.requestDeclined' => '却下',
+			'seerr.requestFailedStatus' => 'リクエストに失敗',
+			'seerr.requestChanged' => 'Seerr でリクエストが変更されました。最新の状態を確認してからやり直してください。',
+			'seerr.requestChangeFailed' => 'リクエストを更新できませんでした',
+			'seerr.myRequests' => 'マイリクエスト',
+			'seerr.readyToWatch' => '視聴できます',
+			'seerr.newReadyRequests' => ({required Object count}) => '新着${count}件',
+			'seerr.clearReady' => '視聴可能リストをクリア',
+			'seerr.showCleared' => 'クリアした項目を表示',
+			'seerr.restoreCleared' => 'クリアした項目を戻す',
+			'seerr.showArchived' => 'アーカイブを表示',
+			'seerr.archiveRequest' => 'アーカイブ',
+			'seerr.archiveCompleted' => '処理済みのリクエストをアーカイブ',
+			'seerr.archiveCompletedConfirm' => '視聴可能・却下・失敗したリクエストをアーカイブしますか？いつでも元に戻せます。',
+			'seerr.restoreRequest' => '元に戻す',
+			'seerr.awaitingApproval' => '承認待ち',
+			'seerr.needsAttention' => '確認が必要',
+			'seerr.availableInSeerr' => 'Seerr では利用可能',
+			'seerr.notInYourLibraries' => 'Seerr では利用可能 · ライブラリにはありません',
+			'seerr.requestHistoryFailed' => 'リクエストを読み込めませんでした',
+			'seerr.noMyRequests' => '表示するリクエストはありません',
+			'seerr.readyNotifications' => '視聴可能になった作品の通知',
+			'seerr.readyNotificationsDenied' => 'スマートフォンの設定でLurokaの通知を許可してください。',
+			'seerr.watchNow' => '今すぐ観る',
+			'seerr.requestIsReady' => ({required Object title}) => 'リクエストした作品が視聴できます：${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Seerrに接続',
 			'seerr.serverUrl' => 'サーバー URL',
@@ -8344,6 +8688,18 @@ extension on TranslationsJa {
 			'seerr.request4k' => '4K でリクエスト',
 			'seerr.seasons' => 'シーズン',
 			'seerr.allSeasons' => '全シーズン',
+			'seerr.chooseEpisodes' => 'エピソードを選ぶ',
+			'seerr.nextEpisode' => '次の未入手エピソード',
+			'seerr.nextFiveEpisodes' => '次の未入手エピソード5話',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => '選択中：${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => '選択中：約${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'このリクエストには${limit}話を超えるエピソードが含まれます。そのまま続けるか、選択する話数を減らしてください。',
+			'seerr.episodesSelected' => ({required Object episodes}) => '選択した話：${episodes}',
+			'seerr.requestEpisodes' => 'エピソードをリクエスト',
+			'seerr.episodeListFailed' => 'このシーズンのエピソードを読み込めませんでした。',
+			'seerr.episodeRequestsUnavailable' => 'このサーバーではエピソード単位のリクエストはできません。',
+			'seerr.episodeTitleNotMatched' => 'このシリーズにはTMDB IDがありません。Seerrの検索で探してください。',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => 'シーズン${season}、第${episode}話',
 			'seerr.advancedOptions' => '詳細',
 			'seerr.destinationServer' => '宛先サーバー',
 			'seerr.qualityProfile' => '画質プロファイル',
@@ -8359,6 +8715,15 @@ extension on TranslationsJa {
 			'seerr.nothingToRequest' => 'すべてすでに利用可能またはリクエスト済みです。',
 			'seerr.statusAvailable' => '利用可能',
 			'seerr.statusPartiallyAvailable' => '一部利用可能',
+			'seerr.notifyMe' => '視聴可能になったら通知',
+			'seerr.notificationsOn' => '通知オン',
+			'seerr.alreadyRequested' => 'リクエスト済み',
+			'seerr.monitoring' => 'この作品を追跡中です。ライブラリに追加されると Luroka 内でお知らせします。',
+			'seerr.watchingAvailability' => '配信待ちの作品',
+			'seerr.stopWatching' => '通知を停止',
+			'seerr.requestMissing' => '不足しているシーズンをリクエスト',
+			'seerr.requestAgain' => '再リクエスト',
+			'seerr.watchFailed' => '通知設定を更新できませんでした。',
 			'seerr.statusRequested' => 'リクエスト済み',
 			'seerr.statusProcessing' => '処理中',
 			'seerr.statusBlocklisted' => 'ブロックリスト登録済み',
@@ -8448,6 +8813,7 @@ extension on TranslationsJa {
 			'profileIntegrations.later' => '後で設定する',
 			'profileIntegrations.manage' => '統合の管理',
 			'profileIntegrations.forProfile' => ({required Object name}) => '${name} の接続',
+			'profileSetupGuide.useDefaults' => '既定の設定を使う',
 			'profileSetupGuide.tabletSpotlightStyle' => 'タブレットのスポットライトスタイル',
 			'profileSetupGuide.spotlightClassic' => 'クラシック',
 			'profileSetupGuide.spotlightMarquee' => 'マーキー',
@@ -8528,6 +8894,8 @@ extension on TranslationsJa {
 			'addServer.authResponseIncomplete' => 'サーバーからのサインイン応答が不完全です',
 			'addServer.quickConnectRejected' => 'Quick Connectがサーバーに拒否されました',
 			'addServer.quickConnectNotJson' => 'Quick Connectのレスポンスが有効なJSONではありません',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connectのレスポンスにコードまたはシークレットがありません',
 			'addServer.quickConnectPollRejected' => 'Quick Connectのポーリングがサーバーに拒否されました',
 			'addServer.serverTimedOut' => 'サーバーが時間内に応答しませんでした',

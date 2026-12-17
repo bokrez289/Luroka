@@ -67,7 +67,9 @@ Future<void> navigateToAlbum(BuildContext context, MediaItem album, {bool isOffl
 Future<void> openNowPlaying(BuildContext context) async {
   final navigator = _contentNavigatorOf(context);
   if (_isRouteOnTop(navigator, kNowPlayingRouteName)) return;
-  final duration = DevicePerformance.reducedDuration(tokens(context).expressive);
+  final duration = MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : DevicePerformance.reducedDuration(tokens(context).expressive);
   await navigator.push(
     PageRouteBuilder<void>(
       settings: const RouteSettings(name: kNowPlayingRouteName),

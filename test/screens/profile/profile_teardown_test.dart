@@ -38,8 +38,10 @@ import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/services/kids_profile_backup_service.dart';
 import 'package:luroka/services/system_shelf_service.dart';
 import 'package:luroka/services/profile_appearance_service.dart';
+import 'package:luroka/services/profile_settings_store.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_helpers/multi_server_fixtures.dart';
 import '../../test_helpers/prefs.dart';
@@ -157,6 +159,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
     SystemShelfService.debugOverrideInstance(null);
     KidsProfileService.instance.resetForTesting();
+    ProfileAppearanceService.instance.resetForTesting();
   });
 
   testWidgets('active deletion clears shelf before its first destructive mutation', (tester) async {
@@ -235,6 +238,18 @@ void main() {
       ));
     }
     await harness.active.reloadFromStorage();
+    final appearance = ProfileAppearanceService.instance;
+    final storage = harness.context.read<StorageService>();
+    final settings = await SettingsService.getInstance();
+    await settings.prepareProfileSettings(['active', 'other']);
+    await appearance.choosePreset('active', ProfileAvatarPreset.panda);
+    await appearance.choosePreset('other', ProfileAvatarPreset.owl);
+    await appearance.markPersonalizationPending('active');
+    await appearance.markSourceSelectionPending('active');
+    await storage.initializeNewProfileHome('active');
+    await storage.initializeNewProfileHome('other');
+    await storage.markProfileUsed('active', DateTime(2026, 1, 3));
+    final before = await SharedPreferencesAsync().getAll();
     (harness.context.read<DownloadProvider>() as _Downloads).deleteFailuresRemaining = 0;
     final removal = confirmAndRemoveCurrentProfile(harness.context);
     await tester.pumpAndSettle();
@@ -245,6 +260,21 @@ void main() {
     expect((await harness.profileRegistry.list()).map((p) => p.id), ['other']);
     expect(await harness.profileConnections.listForProfile('other'), hasLength(1));
     expect(harness.active.activeId, 'other');
+    expect(appearance.hasOverride('active'), isFalse);
+    expect(appearance.presetFor('other'), ProfileAvatarPreset.owl);
+    expect(appearance.personalizationPendingFor('active'), isFalse);
+    expect(appearance.sourceSelectionPendingFor('active'), isFalse);
+    expect(storage.getProfileLastUsed('active'), isNull);
+    final persisted = await SharedPreferencesAsync().getAll();
+    final activeScopedKeys = before.keys.where((key) => key.startsWith('user_active_'));
+    expect(activeScopedKeys, isNotEmpty);
+    expect(persisted.keys.toSet().intersection(activeScopedKeys.toSet()), isEmpty);
+    expect(persisted.keys, containsAll(before.keys.where((key) => key.startsWith('user_other_'))));
+    final deletedSettings = ProfileSettingsStore.keyForProfile('active');
+    final remainingSettings = ProfileSettingsStore.keyForProfile('other');
+    expect(before[deletedSettings], isNotNull);
+    expect(persisted[deletedSettings], isNull);
+    expect(persisted[remainingSettings], before[remainingSettings]);
   });
 
   testWidgets(
@@ -283,6 +313,58 @@ void main() {
       expect(events, ['delete-downloads:child']);
     },
   );
+
+  for (final (label, shared, signOut, newLink) in [
+    ('sign out of an unshared Plex login', false, true, false),
+    ('keep an unshared Plex login', false, false, false),
+    ('skip the prompt for a shared Plex login', true, false, false),
+    ('keep a Plex login shared while the prompt is open', false, true, true),
+  ]) {
+    testWidgets('profile deletion can $label', (tester) async {
+      final harness = await _pumpHarness(tester, events: [], channel: channel);
+      addTearDown(harness.dispose);
+      (harness.context.read<DownloadProvider>() as _Downloads).deleteFailuresRemaining = 0;
+      final target = Profile.local(id: 'target', displayName: 'Target', createdAt: DateTime(2026));
+      final plex = _plexAccount();
+      await harness.profileRegistry.upsert(target);
+      await harness.connections.upsert(plex);
+      final emby = testEmbyConnection();
+      await harness.connections.upsert(emby);
+      await harness.profileConnections.upsert(
+        ProfileConnection(profileId: 'active', connectionId: emby.id, userIdentifier: emby.userId),
+      );
+      for (final id in [target.id, if (shared) 'active']) {
+        await harness.profileConnections.upsert(
+          ProfileConnection(profileId: id, connectionId: plex.id, userIdentifier: 'aaaaaaaaaaaaaaaa'),
+        );
+      }
+
+      final removed = confirmAndDeleteProfile(
+        harness.context,
+        profile: target,
+        title: t.profiles.deleteProfileTitle,
+        message: t.profiles.deleteProfileMessage(displayName: target.displayName),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.common.delete));
+      await tester.pumpAndSettle();
+      expect(find.text(t.profiles.signOutPlexTitle), shared ? findsNothing : findsOneWidget);
+      if (!shared) {
+        if (newLink) {
+          await harness.profileConnections.upsert(
+            ProfileConnection(profileId: 'active', connectionId: plex.id, userIdentifier: 'aaaaaaaaaaaaaaaa'),
+          );
+        }
+        await tester.tap(find.text(signOut ? t.profiles.signOut : t.common.no));
+        await tester.pumpAndSettle();
+      }
+      expect(await removed, isTrue);
+      expect((await harness.profileRegistry.list()).map((profile) => profile.id), ['active']);
+      expect(await harness.connections.get(plex.id), signOut && !newLink ? isNull : isNotNull);
+      expect(await harness.connections.get(emby.id), isNotNull);
+      if (shared || newLink) expect(await harness.profileConnections.get('active', plex.id), isNotNull);
+    });
+  }
 
   testWidgets(
     'Plex sign-out that deletes downloads keeps account and joins when deletion fails, then retry completes',

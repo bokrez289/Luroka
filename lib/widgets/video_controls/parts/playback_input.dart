@@ -631,6 +631,7 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
 
   void _handleOuterTap() {
     if (PlatformDetector.isMobile(context)) {
+      if (_dismissMobileToolsFromVideoTap()) return;
       if (_isTouchTapSuppressed) return;
       // Mobile taps get the single-tap action only; the skip zones own touch
       // double taps.
@@ -679,6 +680,7 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
   /// [_lastSkipTapTime] to the desktop double-click paths alone. Suppressing
   /// touch taps cancels the timer, which correctly disarms a half-finished pair.
   void _handleTapInSkipZone({required bool isForward}) {
+    if (_dismissMobileToolsFromVideoTap()) return;
     if (_isTouchTapSuppressed) return;
 
     final pairsWithPendingTap = (_singleTapTimer?.isActive ?? false) && _lastSkipTapWasForward == isForward;
@@ -701,6 +703,12 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
         _toggleControls();
       }
     });
+  }
+
+  bool _dismissMobileToolsFromVideoTap() {
+    if (!widget.chromeController.isHeld(PlayerChromeHold.mobileTools)) return false;
+    OverlaySheetController.maybeOf(context)?.close();
+    return true;
   }
 
   /// Accumulate skip feedback. Consecutive skips in the same direction stack
@@ -885,7 +893,7 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
       return;
     }
 
-    if (_isTouchTapSuppressed) return;
+    if (_isTouchTapSuppressed || _sheetIsOpen()) return;
 
     final skipZone = mobileSkipZoneForTap(position: details.localPosition, size: size);
     if (skipZone != null) {
@@ -904,7 +912,7 @@ extension _PlexVideoControlsPlaybackInputMethods on _PlexVideoControlsState {
 
   /// Handle long-press start - activate 2x speed
   void _handleLongPressStart() {
-    if (!widget.canControl || widget.isLive) return;
+    if (!widget.canControl || widget.isLive || (PlatformDetector.isMobile(context) && _sheetIsOpen())) return;
 
     _setControlsState(() {
       _isLongPressing = true;

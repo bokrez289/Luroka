@@ -3,12 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/media/media_kind.dart';
+import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/widgets/series_season_browser.dart';
+import 'package:luroka/widgets/watched_indicator.dart';
 import '../test_helpers/media_items.dart';
+import '../test_helpers/prefs.dart';
 
 void main() {
   testWidgets('rapid season browsing stays local, activates the preview, and exposes season actions', (tester) async {
+    resetSharedPreferencesForTest();
+    final settings = await SettingsService.getInstance();
     tester.view.physicalSize = const Size(960, 540);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -22,6 +27,7 @@ void main() {
           index: i,
           summary: 'A different story for season $i.',
           leafCount: i + 2,
+          viewedLeafCount: i == 2 ? i + 2 : 1,
           year: 2000 + i,
         ),
     ];
@@ -63,6 +69,11 @@ void main() {
     );
     key.currentState!.requestFocus();
     await tester.pumpAndSettle();
+    final watched = find.byType(WatchedIndicator);
+    expect(tester.widget<WatchedIndicator>(watched).item.id, 's2');
+    await settings.write(SettingsService.showWatchedIndicators, false);
+    await tester.pumpAndSettle();
+    expect(watched, findsNothing);
     for (var i = 0; i < 19; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     }

@@ -40,6 +40,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	Translations $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => Translations(meta: meta ?? this.$meta);
 
 	// Translations
+	late final Translations$tonight$en tonight = Translations$tonight$en.internal(_root);
 	late final Translations$episodeDetails$en episodeDetails = Translations$episodeDetails$en.internal(_root);
 	late final Translations$tvEdgeMenu$en tvEdgeMenu = Translations$tvEdgeMenu$en.internal(_root);
 	late final Translations$mobileLibrary$en mobileLibrary = Translations$mobileLibrary$en.internal(_root);
@@ -141,6 +142,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$matchScreen$en matchScreen = Translations$matchScreen$en.internal(_root);
 	late final Translations$serverTasks$en serverTasks = Translations$serverTasks$en.internal(_root);
 	late final Translations$trakt$en trakt = Translations$trakt$en.internal(_root);
+	late final Translations$mdblistShelves$en mdblistShelves = Translations$mdblistShelves$en.internal(_root);
 	late final Translations$seerr$en seerr = Translations$seerr$en.internal(_root);
 	late final Translations$services$en services = Translations$services$en.internal(_root);
 	late final Translations$offlineRecovery$en offlineRecovery = Translations$offlineRecovery$en.internal(_root);
@@ -149,6 +151,90 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$profileSetupGuide$en profileSetupGuide = Translations$profileSetupGuide$en.internal(_root);
 	late final Translations$animeFavorites$en animeFavorites = Translations$animeFavorites$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
+}
+
+// Path: tonight
+class Translations$tonight$en {
+	Translations$tonight$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'What should we watch tonight?'
+	String get title => 'What should we watch tonight?';
+
+	/// en: 'Get up to three unwatched picks from your libraries.'
+	String get shortcut => 'Get up to three unwatched picks from your libraries.';
+
+	/// en: 'Time available'
+	String get length => 'Time available';
+
+	/// en: 'Any length'
+	String get anyLength => 'Any length';
+
+	/// en: '$value min'
+	String minutes({required Object value}) => '${value} min';
+
+	/// en: 'Up to $value'
+	String upTo({required Object value}) => 'Up to ${value}';
+
+	/// en: 'Genres'
+	String get genres => 'Genres';
+
+	/// en: 'Any genre'
+	String get anyGenre => 'Any genre';
+
+	/// en: 'Picks can match any selected genre.'
+	String get matchAnyGenre => 'Picks can match any selected genre.';
+
+	/// en: 'No genres listed in the selected libraries.'
+	String get noGenres => 'No genres listed in the selected libraries.';
+
+	/// en: 'Couldn’t load genres. Close this menu and try again.'
+	String get genreFailed => 'Couldn’t load genres. Close this menu and try again.';
+
+	/// en: 'Animation'
+	String get animation => 'Animation';
+
+	/// en: 'Include animation'
+	String get includeAnimation => 'Include animation';
+
+	/// en: 'No animation'
+	String get noAnimation => 'No animation';
+
+	/// en: 'Animation only'
+	String get animationOnly => 'Animation only';
+
+	/// en: 'Tonight’s shortlist'
+	String get shortlist => 'Tonight’s shortlist';
+
+	/// en: 'Show three more'
+	String get more => 'Show three more';
+
+	/// en: 'Look for more'
+	String get newSample => 'Look for more';
+
+	/// en: 'No more matches'
+	String get noMore => 'No more matches';
+
+	/// en: 'No unwatched movies match. Try a different genre or allow more time.'
+	String get noMatches => 'No unwatched movies match. Try a different genre or allow more time.';
+
+	/// en: 'No matches in these picks. Try different filters or look again.'
+	String get noSampleMatches => 'No matches in these picks. Try different filters or look again.';
+
+	/// en: 'These picks are no longer available for this profile.'
+	String get unavailable => 'These picks are no longer available for this profile.';
+
+	/// en: '$duration to spare'
+	String timeToSpare({required Object duration}) => '${duration} to spare';
+
+	/// en: 'Details'
+	String get details => 'Details';
+
+	/// en: 'Swap this pick'
+	String get swap => 'Swap this pick';
 }
 
 // Path: episodeDetails
@@ -270,14 +356,56 @@ class Translations$subtitleUpload$en {
 
 	// Translations
 
+	/// en: 'Choose an SRT file (up to 5 MB).'
+	String get phoneFile => 'Choose an SRT file (up to 5 MB).';
+
+	/// en: 'Received by the TV. Check the result on the TV.'
+	String get phoneReceived => 'Received by the TV. Check the result on the TV.';
+
+	/// en: 'Could not send. Check the file, Wi-Fi connection and QR code on the TV.'
+	String get phoneFailed => 'Could not send. Check the file, Wi-Fi connection and QR code on the TV.';
+
+	/// en: 'Send from phone'
+	String get fromPhone => 'Send from phone';
+
+	/// en: 'Language: $name'
+	String language({required Object name}) => 'Language: ${name}';
+
+	/// en: 'Choose file'
+	String get localFile => 'Choose file';
+
+	/// en: 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.'
+	String get qrInstructions => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.';
+
+	/// en: 'This QR code has expired. Get a new code to try again.'
+	String get qrExpired => 'This QR code has expired. Get a new code to try again.';
+
+	/// en: 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.'
+	String get qrNetworkError => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.';
+
+	/// en: 'Get a new code'
+	String get newQrCode => 'Get a new code';
+
+	/// en: 'For Emby, subtitles are saved on this device only.'
+	String get deviceHint => 'For Emby, subtitles are saved on this device only.';
+
+	/// en: 'Subtitle saved on this device. Open the video again and select it under Subtitles.'
+	String get deviceSaved => 'Subtitle saved on this device. Open the video again and select it under Subtitles.';
+
 	/// en: 'Upload subtitle file'
 	String get chooseFile => 'Upload subtitle file';
 
-	/// en: 'Choose the language above, then upload an SRT, ASS, SSA or VTT file to this server.'
-	String get hint => 'Choose the language above, then upload an SRT, ASS, SSA or VTT file to this server.';
+	/// en: 'From this device: SRT, ASS, SSA or VTT, up to 5 MB.'
+	String get hint => 'From this device: SRT, ASS, SSA or VTT, up to 5 MB.';
 
 	/// en: 'Subtitle uploaded to the server. It will appear when the server refreshes the item.'
 	String get success => 'Subtitle uploaded to the server. It will appear when the server refreshes the item.';
+
+	/// en: 'Subtitle uploaded and selected.'
+	String get applied => 'Subtitle uploaded and selected.';
+
+	/// en: 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.'
+	String get notApplied => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.';
 
 	/// en: 'Could not upload the subtitle. Check the file and server permissions.'
 	String get failed => 'Could not upload the subtitle. Check the file and server permissions.';
@@ -1176,17 +1304,17 @@ class Translations$kidsShelf$en {
 	/// en: 'Find your next show'
 	String get showShelf => 'Find your next show';
 
-	/// en: 'Aurora — deep teal & lime'
-	String get aurora => 'Aurora — deep teal & lime';
+	/// en: 'Aurora'
+	String get aurora => 'Aurora';
 
-	/// en: 'Marquee — velvet & gold'
-	String get marquee => 'Marquee — velvet & gold';
+	/// en: 'Marquee'
+	String get marquee => 'Marquee';
 
-	/// en: 'Electric — indigo & ice'
-	String get electric => 'Electric — indigo & ice';
+	/// en: 'Electric'
+	String get electric => 'Electric';
 
-	/// en: 'Midnight — steel & amber'
-	String get midnight => 'Midnight — steel & amber';
+	/// en: 'Midnight'
+	String get midnight => 'Midnight';
 
 	/// en: 'Your movie shelf'
 	String get yourShelf => 'Your movie shelf';
@@ -1244,6 +1372,21 @@ class Translations$tvSettingsV2$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Watching & appearance'
+	String get watchingAppearance => 'Watching & appearance';
+
+	/// en: 'Accounts & system'
+	String get accountsSystem => 'Accounts & system';
+
+	/// en: 'Preferred audio language, sound output, and volume'
+	String get audioHint => 'Preferred audio language, sound output, and volume';
+
+	/// en: 'Create or restore an encrypted backup'
+	String get backupHint => 'Create or restore an encrypted backup';
+
+	/// en: 'Storage and download preferences'
+	String get downloadsHint => 'Storage and download preferences';
 
 	/// en: 'More themes & custom colors'
 	String get moreThemes => 'More themes & custom colors';
@@ -1307,6 +1450,9 @@ class Translations$tvSettingsV2$en {
 
 	/// en: 'Home preview'
 	String get homePreview => 'Home preview';
+
+	/// en: 'Home preview style'
+	String get homePreviewStyle => 'Home preview style';
 
 	/// en: 'Subtitle preview'
 	String get subtitlePreview => 'Subtitle preview';
@@ -1713,6 +1859,57 @@ class Translations$kids$en {
 
 	// Translations
 
+	/// en: 'Server & account'
+	String get serverAccount => 'Server & account';
+
+	/// en: 'Choose where this profile gets its movies and shows.'
+	String get serverAccountHint => 'Choose where this profile gets its movies and shows.';
+
+	/// en: 'Use my current account'
+	String get useCurrentAccount => 'Use my current account';
+
+	/// en: 'Watch progress may be shared with your profile.'
+	String get currentAccountHint => 'Watch progress may be shared with your profile.';
+
+	/// en: 'Sign in or choose a saved connection in the next step.'
+	String get differentAccountHint => 'Sign in or choose a saved connection in the next step.';
+
+	/// en: 'Continue to connection'
+	String get continueToConnection => 'Continue to connection';
+
+	/// en: 'Create profile'
+	String get createProfile => 'Create profile';
+
+	/// en: 'Manage connections'
+	String get manageConnections => 'Manage connections';
+
+	/// en: 'Only approved titles'
+	String get approvedOnly => 'Only approved titles';
+
+	/// en: 'Open a movie or show and choose More → Approve for Kids. Age and library rules still apply. New list entries aren’t approved automatically.'
+	String get approvedOnlyHint => 'Open a movie or show and choose More → Approve for Kids. Age and library rules still apply. New list entries aren’t approved automatically.';
+
+	/// en: 'Approved titles'
+	String get approvedTitles => 'Approved titles';
+
+	/// en: 'Approve for Kids'
+	String get approveForKids => 'Approve for Kids';
+
+	/// en: 'Watch Again'
+	String get watchAgain => 'Watch Again';
+
+	/// en: 'My Favorites'
+	String get myFavorites => 'My Favorites';
+
+	/// en: 'New Episodes of My Shows'
+	String get newEpisodesOfMyShows => 'New Episodes of My Shows';
+
+	/// en: 'Parent-picked MDBList'
+	String get parentList => 'Parent-picked MDBList';
+
+	/// en: 'Choose a list for Kids Home. Only titles allowed by this profile can appear.'
+	String get parentListHint => 'Choose a list for Kids Home. Only titles allowed by this profile can appear.';
+
 	/// en: 'Screen time limits'
 	String get timeLimits => 'Screen time limits';
 
@@ -2079,6 +2276,15 @@ class Translations$lurokaDiscovery$en {
 
 	// Translations
 
+	/// en: 'Discovery works without an account. Connect TMDb for weekly trends.'
+	String get setupIntro => 'Discovery works without an account. Connect TMDb for weekly trends.';
+
+	/// en: 'Enter key manually'
+	String get enterKeyManually => 'Enter key manually';
+
+	/// en: 'Use an API key or Read Access Token from themoviedb.org/settings/api. It’s saved on this device.'
+	String get keyHelp => 'Use an API key or Read Access Token from themoviedb.org/settings/api. It’s saved on this device.';
+
 	/// en: 'Discover'
 	String get title => 'Discover';
 
@@ -2437,6 +2643,33 @@ class Translations$auth$en {
 
 	/// en: 'Connect Jellyfin or Emby with your phone'
 	String get pairingTvTitle => 'Connect Jellyfin or Emby with your phone';
+
+	/// en: 'Set up $name with your phone'
+	String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
+
+	/// en: 'On your phone, open Luroka Settings → $section → $scan. This code expires in five minutes.'
+	String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
+
+	/// en: 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.'
+	String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
+
+	/// en: 'These settings are encrypted for your TV. Review and finish setup there.'
+	String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
+
+	/// en: 'Sent. Finish setup on your TV.'
+	String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
+
+	/// en: 'Username or email'
+	String get pairingUsernameOrEmail => 'Username or email';
+
+	/// en: 'Leave both sign-in fields blank if you only want to send the URL.'
+	String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
+
+	/// en: 'Check the fields and try again.'
+	String get pairingIntegrationInvalid => 'Check the fields and try again.';
+
+	/// en: 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.'
+	String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
 
 	/// en: 'Scan with your phone. The invitation expires in five minutes.'
 	String get pairingScanInvitation => 'Scan with your phone. The invitation expires in five minutes.';
@@ -2945,11 +3178,11 @@ class Translations$settings$en {
 	/// en: 'System'
 	String get systemTheme => 'System';
 
-	/// en: 'Light'
-	String get lightTheme => 'Light';
+	/// en: 'Frost'
+	String get lightTheme => 'Frost';
 
-	/// en: 'Dark'
-	String get darkTheme => 'Dark';
+	/// en: 'Graphite'
+	String get darkTheme => 'Graphite';
 
 	/// en: 'OLED'
 	String get oledTheme => 'OLED';
@@ -3184,6 +3417,15 @@ class Translations$settings$en {
 
 	/// en: 'Default Sleep Timer'
 	String get defaultSleepTimer => 'Default Sleep Timer';
+
+	/// en: 'Automatic pause screen'
+	String get automaticPauseScreen => 'Automatic pause screen';
+
+	/// en: 'Adaptive'
+	String get pauseAdaptive => 'Adaptive';
+
+	/// en: 'Minimal'
+	String get pauseMinimal => 'Minimal';
 
 	/// en: 'Cinematic pause screen'
 	String get cinematicPauseScreen => 'Cinematic pause screen';
@@ -4200,6 +4442,12 @@ class Translations$studios$en {
 
 	// Translations
 
+	/// en: 'Explore ${name}'
+	String exploreStudio({required Object name}) => 'Explore ${name}';
+
+	/// en: 'Browse studio'
+	String get browseStudio => 'Browse studio';
+
 	/// en: 'Checking other libraries… Choose a known copy at any time.'
 	String get checkingCopies => 'Checking other libraries… Choose a known copy at any time.';
 
@@ -4419,35 +4667,41 @@ class Translations$lurokaThemes$en {
 
 	// Translations
 
-	/// en: 'Patina · deep teal & copper'
-	String get patina => 'Patina · deep teal & copper';
+	/// en: 'Patina'
+	String get patina => 'Patina';
 
-	/// en: 'Afterimage · indigo & neon rose'
-	String get afterimage => 'Afterimage · indigo & neon rose';
+	/// en: 'Afterimage'
+	String get afterimage => 'Afterimage';
 
-	/// en: 'Letterpress · paper & oxblood ink'
-	String get letterpress => 'Letterpress · paper & oxblood ink';
+	/// en: 'Letterpress'
+	String get letterpress => 'Letterpress';
 
 	/// en: 'Luroka cinema palettes'
 	String get title => 'Luroka cinema palettes';
 
-	/// en: 'Coral · midnight blue & sunset'
-	String get coral => 'Coral · midnight blue & sunset';
+	/// en: 'Coral'
+	String get coral => 'Coral';
 
-	/// en: 'Ocean · deep blue & ice'
-	String get ocean => 'Ocean · deep blue & ice';
+	/// en: 'Ocean'
+	String get ocean => 'Ocean';
 
-	/// en: 'Jade · evergreen & mint'
-	String get jade => 'Jade · evergreen & mint';
+	/// en: 'Jade'
+	String get jade => 'Jade';
 
-	/// en: 'Amethyst · midnight violet'
-	String get amethyst => 'Amethyst · midnight violet';
+	/// en: 'Amethyst'
+	String get amethyst => 'Amethyst';
 
-	/// en: 'Dark cinema themes'
-	String get darkThemes => 'Dark cinema themes';
+	/// en: 'Silver Screen'
+	String get silverScreen => 'Silver Screen';
 
-	/// en: 'Light cinema themes'
-	String get lightThemes => 'Light cinema themes';
+	/// en: 'Black Cherry'
+	String get blackCherry => 'Black Cherry';
+
+	/// en: 'After Dark'
+	String get darkThemes => 'After Dark';
+
+	/// en: 'Daylight'
+	String get lightThemes => 'Daylight';
 
 	/// en: 'More themes'
 	String get moreThemes => 'More themes';
@@ -4455,41 +4709,41 @@ class Translations$lurokaThemes$en {
 	/// en: 'Browse additional palettes and custom colors'
 	String get moreThemesDescription => 'Browse additional palettes and custom colors';
 
-	/// en: 'Obsidian · pure black & champagne'
-	String get obsidian => 'Obsidian · pure black & champagne';
+	/// en: 'Obsidian'
+	String get obsidian => 'Obsidian';
 
-	/// en: 'Nocturne · charcoal & champagne'
-	String get nocturne => 'Nocturne · charcoal & champagne';
+	/// en: 'Nocturne'
+	String get nocturne => 'Nocturne';
 
-	/// en: 'Burgundy · velvet wine & rose'
-	String get burgundy => 'Burgundy · velvet wine & rose';
+	/// en: 'Burgundy'
+	String get burgundy => 'Burgundy';
 
-	/// en: 'Slate · graphite & periwinkle'
-	String get slate => 'Slate · graphite & periwinkle';
+	/// en: 'Slate'
+	String get slate => 'Slate';
 
-	/// en: 'Espresso · cocoa & caramel'
-	String get espresso => 'Espresso · cocoa & caramel';
+	/// en: 'Espresso'
+	String get espresso => 'Espresso';
 
-	/// en: 'Pearl · porcelain & sapphire'
-	String get pearl => 'Pearl · porcelain & sapphire';
+	/// en: 'Pearl'
+	String get pearl => 'Pearl';
 
-	/// en: 'Linen · warm ivory & terracotta'
-	String get linen => 'Linen · warm ivory & terracotta';
+	/// en: 'Linen'
+	String get linen => 'Linen';
 
-	/// en: 'Sunrise · peach & coral'
-	String get sunrise => 'Sunrise · peach & coral';
+	/// en: 'Sunrise'
+	String get sunrise => 'Sunrise';
 
-	/// en: 'Coastal · mist & ocean teal'
-	String get coastal => 'Coastal · mist & ocean teal';
+	/// en: 'Coastal'
+	String get coastal => 'Coastal';
 
-	/// en: 'Latte · cream & caramel'
-	String get latte => 'Latte · cream & caramel';
+	/// en: 'Latte'
+	String get latte => 'Latte';
 
-	/// en: 'Sage · soft green & eucalyptus'
-	String get sage => 'Sage · soft green & eucalyptus';
+	/// en: 'Sage'
+	String get sage => 'Sage';
 
-	/// en: 'Lavender · lilac & deep violet'
-	String get lavender => 'Lavender · lilac & deep violet';
+	/// en: 'Lavender'
+	String get lavender => 'Lavender';
 }
 
 // Path: customPerformance
@@ -4566,6 +4820,18 @@ class Translations$homeLayout$en {
 
 	// Translations
 
+	/// en: 'Restore the show later in Personalize Home.'
+	String get upcomingRestoreHint => 'Restore the show later in Personalize Home.';
+
+	/// en: 'Hide from Upcoming'
+	String get hideUpcoming => 'Hide from Upcoming';
+
+	/// en: 'Hidden shows from Upcoming'
+	String get hiddenUpcoming => 'Hidden shows from Upcoming';
+
+	/// en: 'No hidden shows'
+	String get noHiddenUpcoming => 'No hidden shows';
+
 	/// en: 'Upcoming episodes'
 	String get upcomingEpisodes => 'Upcoming episodes';
 
@@ -4610,6 +4876,21 @@ class Translations$homeLayout$en {
 
 	/// en: 'Change studio order'
 	String get reorderStudio => 'Change studio order';
+
+	/// en: 'Spotlight style'
+	String get tvSpotlightStyle => 'Spotlight style';
+
+	/// en: 'Immersive Cinema'
+	String get immersiveCinema => 'Immersive Cinema';
+
+	/// en: 'Living Spotlight'
+	String get livingSpotlight => 'Living Spotlight';
+
+	/// en: 'Landscape'
+	String get landscapeCards => 'Landscape';
+
+	/// en: 'Posters'
+	String get posterCards => 'Posters';
 
 	/// en: 'Episode images in Continue Watching'
 	String get episodeThumbnails => 'Episode images in Continue Watching';
@@ -4685,6 +4966,9 @@ class Translations$homeLayout$en {
 
 	/// en: 'Move up'
 	String get moveUp => 'Move up';
+
+	/// en: 'Move to top'
+	String get moveToTop => 'Move to top';
 
 	/// en: 'Move down'
 	String get moveDown => 'Move down';
@@ -5794,6 +6078,12 @@ class Translations$videoControls$en {
 
 	/// en: '${resolution}p ${bitrate} Mbps'
 	String qualityPresetLabel({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps';
+
+	/// en: '${bitrate} Mbps'
+	String qualityBitrateLabel({required Object bitrate}) => '${bitrate} Mbps';
+
+	/// en: 'Subtitle options'
+	String get subtitleOptions => 'Subtitle options';
 
 	/// en: 'Transcoding unavailable — playing original quality'
 	String get transcodeUnavailableFallback => 'Transcoding unavailable — playing original quality';
@@ -6912,6 +7202,24 @@ class Translations$libraries$en {
 
 	// Translations
 
+	/// en: 'TV library picker'
+	String get tvLayoutTitle => 'TV library picker';
+
+	/// en: 'Quick Menu'
+	String get tvQuickMenu => 'Quick Menu';
+
+	/// en: 'Cinema Shelf'
+	String get tvCinemaShelf => 'Cinema Shelf';
+
+	/// en: 'Poster Gallery'
+	String get tvPosterGallery => 'Poster Gallery';
+
+	/// en: 'Open library'
+	String get tvOpenLibrary => 'Open library';
+
+	/// en: '$index of $total'
+	String tvLibraryPosition({required Object index, required Object total}) => '${index} of ${total}';
+
 	/// en: 'Libraries'
 	String get title => 'Libraries';
 
@@ -7934,6 +8242,12 @@ class Translations$music$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Classic'
+	String get classicView => 'Classic';
+
+	/// en: 'Vinyl'
+	String get vinylView => 'Vinyl';
 
 	/// en: 'Go to album'
 	String get goToAlbum => 'Go to album';
@@ -9463,6 +9777,60 @@ class Translations$trakt$en {
 	String get watchedSyncDescription => 'When you mark items as watched in Luroka, they are also marked as watched on Trakt.';
 }
 
+// Path: mdblistShelves
+class Translations$mdblistShelves$en {
+	Translations$mdblistShelves$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Paste from phone'
+	String get pasteFromPhone => 'Paste from phone';
+
+	/// en: 'Paste your MDBList link in Companion Remote on your phone.'
+	String get pasteOnPhone => 'Paste your MDBList link in Companion Remote on your phone.';
+
+	/// en: 'Open Companion Remote on your phone and select this TV. Use the same Wi-Fi network.'
+	String get connectFromPhone => 'Open Companion Remote on your phone and select this TV. Use the same Wi-Fi network.';
+
+	/// en: 'On your phone, open Companion Remote and scan this code. Use the same Wi-Fi network.'
+	String get scanFromPhone => 'On your phone, open Companion Remote and scan this code. Use the same Wi-Fi network.';
+
+	/// en: 'Scan TV code'
+	String get scanTvCode => 'Scan TV code';
+
+	/// en: 'This isn’t a Companion Remote code. Scan the code shown on your TV.'
+	String get invalidTvCode => 'This isn’t a Companion Remote code. Scan the code shown on your TV.';
+
+	/// en: 'Camera unavailable. Allow camera access in your phone’s settings.'
+	String get cameraUnavailable => 'Camera unavailable. Allow camera access in your phone’s settings.';
+
+	/// en: 'MDBList shelves'
+	String get title => 'MDBList shelves';
+
+	/// en: 'Add MDBList link'
+	String get addLink => 'Add MDBList link';
+
+	/// en: 'Enter a list link from mdblist.com.'
+	String get invalidLink => 'Enter a list link from mdblist.com.';
+
+	/// en: 'Couldn’t load the list from MDBList.'
+	String get loadFailed => 'Couldn’t load the list from MDBList.';
+
+	/// en: 'Use an IMDb list'
+	String get imdb => 'Use an IMDb list';
+
+	/// en: 'To keep your IMDb watchlist private, export it as a CSV and import it in MDBList → Preferences → Third-Party Imports. For periodic updates, add a public IMDb list under MDBList → My Lists → External Lists. Return here and refresh to find the watchlist or linked list.'
+	String get imdbHelp => 'To keep your IMDb watchlist private, export it as a CSV and import it in MDBList → Preferences → Third-Party Imports. For periodic updates, add a public IMDb list under MDBList → My Lists → External Lists. Return here and refresh to find the watchlist or linked list.';
+
+	/// en: 'CSV import guide'
+	String get importCsv => 'CSV import guide';
+
+	/// en: 'External lists'
+	String get external => 'External lists';
+}
+
 // Path: seerr
 class Translations$seerr$en {
 	Translations$seerr$en.internal(this._root);
@@ -9470,6 +9838,111 @@ class Translations$seerr$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Your request'
+	String get yourRequest => 'Your request';
+
+	/// en: 'Approved'
+	String get statusApproved => 'Approved';
+
+	/// en: 'Edit seasons'
+	String get editSeasons => 'Edit seasons';
+
+	/// en: 'Cancel request'
+	String get cancelRequest => 'Cancel request';
+
+	/// en: 'Cancel this request in Seerr?'
+	String get cancelRequestConfirm => 'Cancel this request in Seerr?';
+
+	/// en: 'Retry request'
+	String get retryRequest => 'Retry request';
+
+	/// en: 'Open in Seerr'
+	String get openInSeerr => 'Open in Seerr';
+
+	/// en: 'Copy link'
+	String get copySeerrLink => 'Copy link';
+
+	/// en: 'Check my libraries again'
+	String get checkLibrariesAgain => 'Check my libraries again';
+
+	/// en: 'Can’t reach Seerr'
+	String get cantReachSeerr => 'Can’t reach Seerr';
+
+	/// en: 'Declined'
+	String get requestDeclined => 'Declined';
+
+	/// en: 'Request failed'
+	String get requestFailedStatus => 'Request failed';
+
+	/// en: 'This request changed in Seerr. Check its latest status and try again.'
+	String get requestChanged => 'This request changed in Seerr. Check its latest status and try again.';
+
+	/// en: 'Couldn’t update the request'
+	String get requestChangeFailed => 'Couldn’t update the request';
+
+	/// en: 'My Requests'
+	String get myRequests => 'My Requests';
+
+	/// en: 'Ready to watch'
+	String get readyToWatch => 'Ready to watch';
+
+	/// en: '$count new'
+	String newReadyRequests({required Object count}) => '${count} new';
+
+	/// en: 'Clear ready list'
+	String get clearReady => 'Clear ready list';
+
+	/// en: 'Show cleared'
+	String get showCleared => 'Show cleared';
+
+	/// en: 'Restore cleared'
+	String get restoreCleared => 'Restore cleared';
+
+	/// en: 'Show archived'
+	String get showArchived => 'Show archived';
+
+	/// en: 'Archive'
+	String get archiveRequest => 'Archive';
+
+	/// en: 'Archive finished requests'
+	String get archiveCompleted => 'Archive finished requests';
+
+	/// en: 'Move ready, declined and failed requests to the archive? You can restore them anytime.'
+	String get archiveCompletedConfirm => 'Move ready, declined and failed requests to the archive? You can restore them anytime.';
+
+	/// en: 'Restore'
+	String get restoreRequest => 'Restore';
+
+	/// en: 'Awaiting approval'
+	String get awaitingApproval => 'Awaiting approval';
+
+	/// en: 'Needs attention'
+	String get needsAttention => 'Needs attention';
+
+	/// en: 'Available in Seerr'
+	String get availableInSeerr => 'Available in Seerr';
+
+	/// en: 'Available in Seerr · Not found in your libraries'
+	String get notInYourLibraries => 'Available in Seerr · Not found in your libraries';
+
+	/// en: 'Couldn’t load your requests'
+	String get requestHistoryFailed => 'Couldn’t load your requests';
+
+	/// en: 'No requests to show'
+	String get noMyRequests => 'No requests to show';
+
+	/// en: 'Ready to watch notifications'
+	String get readyNotifications => 'Ready to watch notifications';
+
+	/// en: 'Allow Luroka notifications in your phone’s settings to receive alerts.'
+	String get readyNotificationsDenied => 'Allow Luroka notifications in your phone’s settings to receive alerts.';
+
+	/// en: 'Watch now'
+	String get watchNow => 'Watch now';
+
+	/// en: 'Your request is ready: $title'
+	String requestIsReady({required Object title}) => 'Your request is ready: ${title}';
 
 	/// en: 'Seerr'
 	String get title => 'Seerr';
@@ -9522,6 +9995,42 @@ class Translations$seerr$en {
 	/// en: 'All seasons'
 	String get allSeasons => 'All seasons';
 
+	/// en: 'Choose episodes'
+	String get chooseEpisodes => 'Choose episodes';
+
+	/// en: 'Next missing episode'
+	String get nextEpisode => 'Next missing episode';
+
+	/// en: 'Next 5 missing episodes'
+	String get nextFiveEpisodes => 'Next 5 missing episodes';
+
+	/// en: 'Selected: $episodes'
+	String episodeSelectionCount({required Object episodes}) => 'Selected: ${episodes}';
+
+	/// en: 'Selected: about $episodes'
+	String episodeSelectionEstimate({required Object episodes}) => 'Selected: about ${episodes}';
+
+	/// en: 'This request includes more than $limit episodes. You can continue or choose a smaller batch.'
+	String largeEpisodeRequest({required Object limit}) => 'This request includes more than ${limit} episodes. You can continue or choose a smaller batch.';
+
+	/// en: 'Episodes selected: $episodes'
+	String episodesSelected({required Object episodes}) => 'Episodes selected: ${episodes}';
+
+	/// en: 'Request episodes'
+	String get requestEpisodes => 'Request episodes';
+
+	/// en: 'Couldn’t load the episodes for this season.'
+	String get episodeListFailed => 'Couldn’t load the episodes for this season.';
+
+	/// en: 'This server doesn’t allow individual episode requests.'
+	String get episodeRequestsUnavailable => 'This server doesn’t allow individual episode requests.';
+
+	/// en: 'This show has no TMDB ID. Try finding it in Seerr search.'
+	String get episodeTitleNotMatched => 'This show has no TMDB ID. Try finding it in Seerr search.';
+
+	/// en: 'Season $season, episode $episode'
+	String seasonEpisode({required Object season, required Object episode}) => 'Season ${season}, episode ${episode}';
+
 	/// en: 'Advanced'
 	String get advancedOptions => 'Advanced';
 
@@ -9566,6 +10075,33 @@ class Translations$seerr$en {
 
 	/// en: 'Partially available'
 	String get statusPartiallyAvailable => 'Partially available';
+
+	/// en: 'Notify me when available'
+	String get notifyMe => 'Notify me when available';
+
+	/// en: 'Notifications on'
+	String get notificationsOn => 'Notifications on';
+
+	/// en: 'Already requested'
+	String get alreadyRequested => 'Already requested';
+
+	/// en: 'This title is being monitored. We’ll notify you in Luroka when it appears in your library.'
+	String get monitoring => 'This title is being monitored. We’ll notify you in Luroka when it appears in your library.';
+
+	/// en: 'Watching for availability'
+	String get watchingAvailability => 'Watching for availability';
+
+	/// en: 'Stop notifications'
+	String get stopWatching => 'Stop notifications';
+
+	/// en: 'Request missing seasons'
+	String get requestMissing => 'Request missing seasons';
+
+	/// en: 'Request again'
+	String get requestAgain => 'Request again';
+
+	/// en: 'Couldn’t update notifications.'
+	String get watchFailed => 'Couldn’t update notifications.';
 
 	/// en: 'Requested'
 	String get statusRequested => 'Requested';
@@ -9795,6 +10331,9 @@ class Translations$profileSetupGuide$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Use defaults'
+	String get useDefaults => 'Use defaults';
 
 	/// en: 'Tablet spotlight style'
 	String get tabletSpotlightStyle => 'Tablet spotlight style';
@@ -12034,6 +12573,31 @@ class Translations$services$libraryFilter$en {
 extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
+			'tonight.title' => 'What should we watch tonight?',
+			'tonight.shortcut' => 'Get up to three unwatched picks from your libraries.',
+			'tonight.length' => 'Time available',
+			'tonight.anyLength' => 'Any length',
+			'tonight.minutes' => ({required Object value}) => '${value} min',
+			'tonight.upTo' => ({required Object value}) => 'Up to ${value}',
+			'tonight.genres' => 'Genres',
+			'tonight.anyGenre' => 'Any genre',
+			'tonight.matchAnyGenre' => 'Picks can match any selected genre.',
+			'tonight.noGenres' => 'No genres listed in the selected libraries.',
+			'tonight.genreFailed' => 'Couldn’t load genres. Close this menu and try again.',
+			'tonight.animation' => 'Animation',
+			'tonight.includeAnimation' => 'Include animation',
+			'tonight.noAnimation' => 'No animation',
+			'tonight.animationOnly' => 'Animation only',
+			'tonight.shortlist' => 'Tonight’s shortlist',
+			'tonight.more' => 'Show three more',
+			'tonight.newSample' => 'Look for more',
+			'tonight.noMore' => 'No more matches',
+			'tonight.noMatches' => 'No unwatched movies match. Try a different genre or allow more time.',
+			'tonight.noSampleMatches' => 'No matches in these picks. Try different filters or look again.',
+			'tonight.unavailable' => 'These picks are no longer available for this profile.',
+			'tonight.timeToSpare' => ({required Object duration}) => '${duration} to spare',
+			'tonight.details' => 'Details',
+			'tonight.swap' => 'Swap this pick',
 			'episodeDetails.previous' => 'Previous episode',
 			'episodeDetails.next' => 'Next episode',
 			'tvEdgeMenu.title' => 'TV navigation',
@@ -12059,9 +12623,23 @@ extension on Translations {
 			'profileStartup.allowKidsExitHint' => 'Lets a child switch to another profile without the parent PIN. Profile PINs still apply.',
 			'profileStartup.chooseKidsConnection' => 'Choose a different account or server',
 			'profileStartup.chooseKidsConnectionHint' => 'After saving, connect a separate account or choose a connection from another profile.',
+			'subtitleUpload.phoneFile' => 'Choose an SRT file (up to 5 MB).',
+			'subtitleUpload.phoneReceived' => 'Received by the TV. Check the result on the TV.',
+			'subtitleUpload.phoneFailed' => 'Could not send. Check the file, Wi-Fi connection and QR code on the TV.',
+			'subtitleUpload.fromPhone' => 'Send from phone',
+			'subtitleUpload.language' => ({required Object name}) => 'Language: ${name}',
+			'subtitleUpload.localFile' => 'Choose file',
+			'subtitleUpload.qrInstructions' => 'Scan with your phone’s camera. Keep both devices on the same local network and choose an .srt file up to 5 MB.',
+			'subtitleUpload.qrExpired' => 'This QR code has expired. Get a new code to try again.',
+			'subtitleUpload.qrNetworkError' => 'Couldn’t open a transfer on this network. Check your TV’s connection and try again.',
+			'subtitleUpload.newQrCode' => 'Get a new code',
+			'subtitleUpload.deviceHint' => 'For Emby, subtitles are saved on this device only.',
+			'subtitleUpload.deviceSaved' => 'Subtitle saved on this device. Open the video again and select it under Subtitles.',
 			'subtitleUpload.chooseFile' => 'Upload subtitle file',
-			'subtitleUpload.hint' => 'Choose the language above, then upload an SRT, ASS, SSA or VTT file to this server.',
+			'subtitleUpload.hint' => 'From this device: SRT, ASS, SSA or VTT, up to 5 MB.',
 			'subtitleUpload.success' => 'Subtitle uploaded to the server. It will appear when the server refreshes the item.',
+			'subtitleUpload.applied' => 'Subtitle uploaded and selected.',
+			'subtitleUpload.notApplied' => 'Subtitle uploaded, but couldn’t activate it yet. Check Subtitles after the server refreshes.',
 			'subtitleUpload.failed' => 'Could not upload the subtitle. Check the file and server permissions.',
 			'personSpotlight.inYourLibraries' => 'in your libraries',
 			'personSpotlight.libraryTitles' => ({required Object n}) => 'In your libraries · ${n} titles',
@@ -12314,10 +12892,10 @@ extension on Translations {
 			'kidsShelf.quietScenery' => 'Quiet night scenery',
 			'kidsShelf.movieShelf' => 'Movie time',
 			'kidsShelf.showShelf' => 'Find your next show',
-			'kidsShelf.aurora' => 'Aurora — deep teal & lime',
-			'kidsShelf.marquee' => 'Marquee — velvet & gold',
-			'kidsShelf.electric' => 'Electric — indigo & ice',
-			'kidsShelf.midnight' => 'Midnight — steel & amber',
+			'kidsShelf.aurora' => 'Aurora',
+			'kidsShelf.marquee' => 'Marquee',
+			'kidsShelf.electric' => 'Electric',
+			'kidsShelf.midnight' => 'Midnight',
 			'kidsShelf.yourShelf' => 'Your movie shelf',
 			'kidsShelf.all' => 'Everything',
 			'kidsShelf.pickSomething' => 'What do you want to watch?',
@@ -12331,6 +12909,11 @@ extension on Translations {
 			'kidsHome.everything' => 'For you',
 			'kidsHome.keepWatching' => 'Keep watching',
 			'kidsHome.emptyFilter' => 'Nothing here yet. Try For you, or ask your grown-up to add something you love.',
+			'tvSettingsV2.watchingAppearance' => 'Watching & appearance',
+			'tvSettingsV2.accountsSystem' => 'Accounts & system',
+			'tvSettingsV2.audioHint' => 'Preferred audio language, sound output, and volume',
+			'tvSettingsV2.backupHint' => 'Create or restore an encrypted backup',
+			'tvSettingsV2.downloadsHint' => 'Storage and download preferences',
 			'tvSettingsV2.moreThemes' => 'More themes & custom colors',
 			'tvSettingsV2.moreThemesHint' => 'Open all available presets and custom theme options.',
 			'tvSettingsV2.previewLive' => 'Live preview',
@@ -12352,6 +12935,7 @@ extension on Translations {
 			'tvSettingsV2.themePreview' => 'Theme preview',
 			'tvSettingsV2.libraryPreview' => 'Library preview',
 			'tvSettingsV2.homePreview' => 'Home preview',
+			'tvSettingsV2.homePreviewStyle' => 'Home preview style',
 			'tvSettingsV2.subtitlePreview' => 'Subtitle preview',
 			'tvSettingsV2.subtitleSample' => 'Your subtitles will look like this.',
 			'tvSettingsV2.previewPlaceholder' => 'Your artwork appears here',
@@ -12472,6 +13056,23 @@ extension on Translations {
 			'detailComposition.mediaInformation' => 'Media Information',
 			'detailComposition.fullFileInformation' => 'Full file information',
 			'detailComposition.castAndCrew' => 'Cast & Crew',
+			'kids.serverAccount' => 'Server & account',
+			'kids.serverAccountHint' => 'Choose where this profile gets its movies and shows.',
+			'kids.useCurrentAccount' => 'Use my current account',
+			'kids.currentAccountHint' => 'Watch progress may be shared with your profile.',
+			'kids.differentAccountHint' => 'Sign in or choose a saved connection in the next step.',
+			'kids.continueToConnection' => 'Continue to connection',
+			'kids.createProfile' => 'Create profile',
+			'kids.manageConnections' => 'Manage connections',
+			'kids.approvedOnly' => 'Only approved titles',
+			'kids.approvedOnlyHint' => 'Open a movie or show and choose More → Approve for Kids. Age and library rules still apply. New list entries aren’t approved automatically.',
+			'kids.approvedTitles' => 'Approved titles',
+			'kids.approveForKids' => 'Approve for Kids',
+			'kids.watchAgain' => 'Watch Again',
+			'kids.myFavorites' => 'My Favorites',
+			'kids.newEpisodesOfMyShows' => 'New Episodes of My Shows',
+			'kids.parentList' => 'Parent-picked MDBList',
+			'kids.parentListHint' => 'Choose a list for Kids Home. Only titles allowed by this profile can appear.',
 			'kids.timeLimits' => 'Screen time limits',
 			'kids.dailyWatchLimit' => 'Daily watch time',
 			'kids.dailyWatchLimitHint' => 'Limits video playback on this device each day.',
@@ -12484,6 +13085,8 @@ extension on Translations {
 			'kids.timeLimitReached' => 'Watch time is over for today',
 			'kids.bedtimeReached' => 'It is bedtime',
 			'kids.timeLimitParentHint' => 'Ask a parent to enter their PIN to continue for this session.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.parentUnlock' => 'Parent unlock',
 			'kids.backupProfile' => 'Back up kids profile',
 			'kids.backupExplain' => 'Back up this profile’s saved name, character, restrictions, appearance and local viewing exclusions. Parent PINs, server logins, downloads and server playback progress are not included.',
@@ -12546,8 +13149,6 @@ extension on Translations {
 			'kids.avatar' => 'Choose your character',
 			'kids.avatarExplorer' => 'Space explorer',
 			'kids.avatarFox' => 'Fox',
-			_ => null,
-		} ?? switch (path) {
 			'kids.avatarDinosaur' => 'Dinosaur',
 			'kids.avatarRobot' => 'Robot',
 			'kids.avatarChildArtist' => 'Little artist',
@@ -12593,6 +13194,9 @@ extension on Translations {
 			'kids.updated' => 'Kids profile updated',
 			'kids.saveFailed' => 'Could not save parental controls. Please try again.',
 			'kids.kidsBadge' => 'Kids',
+			'lurokaDiscovery.setupIntro' => 'Discovery works without an account. Connect TMDb for weekly trends.',
+			'lurokaDiscovery.enterKeyManually' => 'Enter key manually',
+			'lurokaDiscovery.keyHelp' => 'Use an API key or Read Access Token from themoviedb.org/settings/api. It’s saved on this device.',
 			'lurokaDiscovery.title' => 'Discover',
 			'lurokaDiscovery.chooseLibraryHint' => 'Choose a library to explore',
 			'lurokaDiscovery.chooseCopyHint' => 'Available in multiple libraries. Choose your preferred copy.',
@@ -12726,6 +13330,15 @@ extension on Translations {
 			'auth.pairingHttpTvWarning' => 'Your phone selected HTTP. People on this network may be able to read your TV access token and media traffic. Use only a network you trust. HTTPS is recommended.',
 			'auth.pairingUseHttp' => 'Use HTTP',
 			'auth.pairingTvTitle' => 'Connect Jellyfin or Emby with your phone',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
+			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
+			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
+			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
+			'auth.pairingUsernameOrEmail' => 'Username or email',
+			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
+			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
+			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
 			'auth.pairingScanInvitation' => 'Scan with your phone. The invitation expires in five minutes.',
 			'auth.pairingWaitForPhone' => 'Waiting for your phone to connect…',
 			'auth.pairingComparePhone' => 'Compare this code with your phone:',
@@ -12903,8 +13516,8 @@ extension on Translations {
 			'settings.minutesShort' => 'm',
 			'settings.durationHint' => ({required Object min, required Object max}) => 'Enter duration (${min}-${max})',
 			'settings.systemTheme' => 'System',
-			'settings.lightTheme' => 'Light',
-			'settings.darkTheme' => 'Dark',
+			'settings.lightTheme' => 'Frost',
+			'settings.darkTheme' => 'Graphite',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Library Density',
 			'settings.displayScale' => 'Display Scale',
@@ -12983,6 +13596,11 @@ extension on Translations {
 			'settings.rewindOnResume' => 'Rewind on Resume',
 			'settings.secondsUnit' => ({required Object seconds}) => '${seconds} seconds',
 			'settings.defaultSleepTimer' => 'Default Sleep Timer',
+			'settings.automaticPauseScreen' => 'Automatic pause screen',
+			'settings.pauseAdaptive' => 'Adaptive',
+			'settings.pauseMinimal' => 'Minimal',
+			_ => null,
+		} ?? switch (path) {
 			'settings.cinematicPauseScreen' => 'Cinematic pause screen',
 			'settings.cinematicPauseScreenDescription' => 'Show title details after pausing on TV',
 			'settings.minutesUnit' => ({required Object minutes}) => '${minutes} minutes',
@@ -13060,8 +13678,6 @@ extension on Translations {
 			'settings.skipIntroModeOffDescription' => 'Play intros normally without a skip button',
 			'settings.skipIntroModeButtonDescription' => 'Show a skip button when an intro starts',
 			'settings.skipIntroModeAutoDescription' => 'Skip intros automatically after the delay below',
-			_ => null,
-		} ?? switch (path) {
 			'settings.skipCreditsMode' => 'Skip Credits',
 			'settings.skipCreditsModeOffDescription' => 'Play credits normally without a skip button',
 			'settings.skipCreditsModeButtonDescription' => 'Show a skip button when credits start',
@@ -13308,6 +13924,8 @@ extension on Translations {
 			'tvLayout.screenMargins' => 'TV screen margins',
 			'tvLayout.screenMarginsDescription' => 'Shrink the app\'s edges if your TV cuts off part of the picture',
 			'tvLayout.screenMarginsDefault' => '0% (default)',
+			'studios.exploreStudio' => ({required Object name}) => 'Explore ${name}',
+			'studios.browseStudio' => 'Browse studio',
 			'studios.checkingCopies' => 'Checking other libraries… Choose a known copy at any time.',
 			'studios.incompleteCopies' => 'Some libraries could not be checked. Choose a known copy or cancel and retry.',
 			'studios.partialFavorites' => 'Some favorites could not be loaded. Select Refresh to retry.',
@@ -13369,30 +13987,32 @@ extension on Translations {
 			'referenceDetails.continuing' => 'Continuing',
 			'referenceDetails.upNext' => 'Up next',
 			'referenceDetails.episodesLeft' => ({required Object count}) => '${count} episodes left',
-			'lurokaThemes.patina' => 'Patina · deep teal & copper',
-			'lurokaThemes.afterimage' => 'Afterimage · indigo & neon rose',
-			'lurokaThemes.letterpress' => 'Letterpress · paper & oxblood ink',
+			'lurokaThemes.patina' => 'Patina',
+			'lurokaThemes.afterimage' => 'Afterimage',
+			'lurokaThemes.letterpress' => 'Letterpress',
 			'lurokaThemes.title' => 'Luroka cinema palettes',
-			'lurokaThemes.coral' => 'Coral · midnight blue & sunset',
-			'lurokaThemes.ocean' => 'Ocean · deep blue & ice',
-			'lurokaThemes.jade' => 'Jade · evergreen & mint',
-			'lurokaThemes.amethyst' => 'Amethyst · midnight violet',
-			'lurokaThemes.darkThemes' => 'Dark cinema themes',
-			'lurokaThemes.lightThemes' => 'Light cinema themes',
+			'lurokaThemes.coral' => 'Coral',
+			'lurokaThemes.ocean' => 'Ocean',
+			'lurokaThemes.jade' => 'Jade',
+			'lurokaThemes.amethyst' => 'Amethyst',
+			'lurokaThemes.silverScreen' => 'Silver Screen',
+			'lurokaThemes.blackCherry' => 'Black Cherry',
+			'lurokaThemes.darkThemes' => 'After Dark',
+			'lurokaThemes.lightThemes' => 'Daylight',
 			'lurokaThemes.moreThemes' => 'More themes',
 			'lurokaThemes.moreThemesDescription' => 'Browse additional palettes and custom colors',
-			'lurokaThemes.obsidian' => 'Obsidian · pure black & champagne',
-			'lurokaThemes.nocturne' => 'Nocturne · charcoal & champagne',
-			'lurokaThemes.burgundy' => 'Burgundy · velvet wine & rose',
-			'lurokaThemes.slate' => 'Slate · graphite & periwinkle',
-			'lurokaThemes.espresso' => 'Espresso · cocoa & caramel',
-			'lurokaThemes.pearl' => 'Pearl · porcelain & sapphire',
-			'lurokaThemes.linen' => 'Linen · warm ivory & terracotta',
-			'lurokaThemes.sunrise' => 'Sunrise · peach & coral',
-			'lurokaThemes.coastal' => 'Coastal · mist & ocean teal',
-			'lurokaThemes.latte' => 'Latte · cream & caramel',
-			'lurokaThemes.sage' => 'Sage · soft green & eucalyptus',
-			'lurokaThemes.lavender' => 'Lavender · lilac & deep violet',
+			'lurokaThemes.obsidian' => 'Obsidian',
+			'lurokaThemes.nocturne' => 'Nocturne',
+			'lurokaThemes.burgundy' => 'Burgundy',
+			'lurokaThemes.slate' => 'Slate',
+			'lurokaThemes.espresso' => 'Espresso',
+			'lurokaThemes.pearl' => 'Pearl',
+			'lurokaThemes.linen' => 'Linen',
+			'lurokaThemes.sunrise' => 'Sunrise',
+			'lurokaThemes.coastal' => 'Coastal',
+			'lurokaThemes.latte' => 'Latte',
+			'lurokaThemes.sage' => 'Sage',
+			'lurokaThemes.lavender' => 'Lavender',
 			'customPerformance.title' => 'Performance & effects',
 			'customPerformance.fireStickMode' => 'Low-power device mode',
 			'customPerformance.description' => 'Use reduced effects, static backdrops, artwork capped at 720p, and a 40 MiB image cache. While enabled, this overrides Visual effects; turning it off restores your Visual effects preference.',
@@ -13412,6 +14032,10 @@ extension on Translations {
 			'customPerformance.frameBudget' => 'Per-frame budget',
 			'customPerformance.processMemory' => 'App process memory at sample end',
 			'customPerformance.noFrames' => 'No rendered frames were captured. Start another sample and browse the app.',
+			'homeLayout.upcomingRestoreHint' => 'Restore the show later in Personalize Home.',
+			'homeLayout.hideUpcoming' => 'Hide from Upcoming',
+			'homeLayout.hiddenUpcoming' => 'Hidden shows from Upcoming',
+			'homeLayout.noHiddenUpcoming' => 'No hidden shows',
 			'homeLayout.upcomingEpisodes' => 'Upcoming episodes',
 			'homeLayout.upcomingOff' => 'Off',
 			'homeLayout.upcomingFavorites' => 'Favorites',
@@ -13427,6 +14051,11 @@ extension on Translations {
 			'homeLayout.showAllStudios' => 'Show all studios',
 			'homeLayout.hideAllStudios' => 'Hide all studios',
 			'homeLayout.reorderStudio' => 'Change studio order',
+			'homeLayout.tvSpotlightStyle' => 'Spotlight style',
+			'homeLayout.immersiveCinema' => 'Immersive Cinema',
+			'homeLayout.livingSpotlight' => 'Living Spotlight',
+			'homeLayout.landscapeCards' => 'Landscape',
+			'homeLayout.posterCards' => 'Posters',
 			'homeLayout.episodeThumbnails' => 'Episode images in Continue Watching',
 			'homeLayout.episodeThumbnailsDescription' => 'Show episode images instead of series or season posters in Continue Watching and Next Up.',
 			'homeLayout.spotlightSource' => 'Spotlight source',
@@ -13452,6 +14081,7 @@ extension on Translations {
 			'homeLayout.showRow' => 'Show row',
 			'homeLayout.hideRow' => 'Hide row',
 			'homeLayout.moveUp' => 'Move up',
+			'homeLayout.moveToTop' => 'Move to top',
 			'homeLayout.moveDown' => 'Move down',
 			'homeLayout.pinnedCollections' => 'Pinned collections',
 			'homeLayout.pinInstructions' => 'Open a collection\'s menu and choose Pin to Home. Select a pinned collection here to remove its shortcut.',
@@ -13483,6 +14113,8 @@ extension on Translations {
 			'activityStats.currentStreak' => 'Current streak',
 			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day', other: '${n} days', ), 
 			'activityStats.longestStreak' => 'Longest streak',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.bestDay' => 'Best day',
 			'activityStats.bestWeek' => 'Best week',
 			'activityStats.trendTitle' => 'Watch time',
@@ -13574,8 +14206,6 @@ extension on Translations {
 			'hotkeys.actions.subSeekPrev' => 'Seek to Previous Subtitle',
 			'hotkeys.actions.shaderToggle' => 'Toggle Shaders',
 			'hotkeys.actions.skipMarker' => 'Skip Intro/Credits',
-			_ => null,
-		} ?? switch (path) {
 			'hotkeys.actions.screenshot' => 'Take Screenshot',
 			'fileInfo.title' => 'File Info',
 			'fileInfo.overview' => 'Overview',
@@ -13811,6 +14441,8 @@ extension on Translations {
 			'videoControls.qualityColumnHeader' => 'Quality',
 			'videoControls.qualityOriginal' => 'Original',
 			'videoControls.qualityPresetLabel' => ({required Object resolution, required Object bitrate}) => '${resolution}p ${bitrate} Mbps',
+			'videoControls.qualityBitrateLabel' => ({required Object bitrate}) => '${bitrate} Mbps',
+			'videoControls.subtitleOptions' => 'Subtitle options',
 			'videoControls.transcodeUnavailableFallback' => 'Transcoding unavailable — playing original quality',
 			'videoControls.subtitleUnavailableFallback' => 'Selected subtitles could not be loaded — continuing without subtitles',
 			'videoControls.pipButton' => 'Picture-in-Picture mode',
@@ -13995,6 +14627,8 @@ extension on Translations {
 			'profiles.deleteThisProfileMessage' => ({required Object displayName}) => 'Remove ${displayName}. Connections aren\'t affected.',
 			'profiles.active' => 'Active',
 			'profiles.manage' => 'Manage',
+			_ => null,
+		} ?? switch (path) {
 			'profiles.delete' => 'Delete',
 			'profiles.signOut' => 'Sign out',
 			'profiles.signOutPlexTitle' => 'Sign out of Plex?',
@@ -14088,8 +14722,6 @@ extension on Translations {
 			'accountPreferences.noPreference' => 'No preference',
 			'accountPreferences.notSet' => 'Not set',
 			'accountPreferences.groups.audioAndSubtitles' => 'Audio & subtitles',
-			_ => null,
-		} ?? switch (path) {
 			'accountPreferences.groups.libraryDisplay' => 'Library',
 			'accountPreferences.groups.personalMedia' => 'Personal media',
 			'accountPreferences.preferredAudioLanguage' => 'Preferred audio language',
@@ -14184,6 +14816,12 @@ extension on Translations {
 			'errors.reasonServerError' => 'the server reported an error',
 			'errors.reasonCancelled' => 'the request was cancelled',
 			'errors.reasonUnexpected' => 'an unexpected error occurred',
+			'libraries.tvLayoutTitle' => 'TV library picker',
+			'libraries.tvQuickMenu' => 'Quick Menu',
+			'libraries.tvCinemaShelf' => 'Cinema Shelf',
+			'libraries.tvPosterGallery' => 'Poster Gallery',
+			'libraries.tvOpenLibrary' => 'Open library',
+			'libraries.tvLibraryPosition' => ({required Object index, required Object total}) => '${index} of ${total}',
 			'libraries.title' => 'Libraries',
 			'libraries.fallbackTitle' => 'Library',
 			'libraries.scanLibraryFiles' => 'Scan Library Files',
@@ -14503,6 +15141,8 @@ extension on Translations {
 			'explore.relation.sequel' => 'Sequel',
 			'explore.relation.sideStory' => 'Side story',
 			'explore.relation.spinOff' => 'Spin-off',
+			_ => null,
+		} ?? switch (path) {
 			'explore.relation.alternativeVersion' => 'Alternative version',
 			'explore.relation.summary' => 'Summary',
 			'explore.relation.parentStory' => 'Parent story',
@@ -14602,8 +15242,6 @@ extension on Translations {
 			'liveTv.alreadyScheduled' => 'This program is already scheduled',
 			'liveTv.dvrAdminRequired' => 'DVR settings require an admin account',
 			'liveTv.recordingFailed' => 'Couldn\'t schedule recording',
-			_ => null,
-		} ?? switch (path) {
 			'liveTv.recordingTargetMissing' => 'Couldn\'t determine recording library',
 			'liveTv.recordNotAvailable' => 'Recording not available for this program',
 			'liveTv.recordingCancelled' => 'Recording canceled',
@@ -14680,6 +15318,8 @@ extension on Translations {
 			'playlists.errorAdding' => 'Failed to add to playlist',
 			'playlists.errorReordering' => 'Failed to reorder playlist item',
 			'playlists.errorRemoving' => 'Failed to remove from playlist',
+			'music.classicView' => 'Classic',
+			'music.vinylView' => 'Vinyl',
 			'music.goToAlbum' => 'Go to album',
 			'music.goToArtist' => 'Go to artist',
 			'music.instantMix' => 'Instant Mix',
@@ -15015,6 +15655,8 @@ extension on Translations {
 			'companionRemote.session.serverStoppedDescription' => 'Start the server to allow mobile devices to connect',
 			'companionRemote.session.usePhoneToControl' => 'Use your mobile device to control this app',
 			'companionRemote.session.startServer' => 'Start Server',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.session.stopServer' => 'Stop Server',
 			'companionRemote.session.minimize' => 'Minimize',
 			'companionRemote.session.manualAddressHint' => 'Manual connection address:',
@@ -15116,8 +15758,6 @@ extension on Translations {
 			'performanceOverlay.performance' => 'Performance',
 			'performanceOverlay.buffer' => 'Buffer',
 			'performanceOverlay.app' => 'App',
-			_ => null,
-		} ?? switch (path) {
 			'performanceOverlay.decoder' => 'Decoder',
 			'performanceOverlay.rawDecoder' => 'Raw Decoder',
 			'performanceOverlay.tunneling' => 'Tunneling',
@@ -15282,6 +15922,56 @@ extension on Translations {
 			'trakt.scrobbleDescription' => 'Send play, pause, and stop events to Trakt during playback.',
 			'trakt.watchedSync' => 'Sync watched status',
 			'trakt.watchedSyncDescription' => 'When you mark items as watched in Luroka, they are also marked as watched on Trakt.',
+			'mdblistShelves.pasteFromPhone' => 'Paste from phone',
+			'mdblistShelves.pasteOnPhone' => 'Paste your MDBList link in Companion Remote on your phone.',
+			'mdblistShelves.connectFromPhone' => 'Open Companion Remote on your phone and select this TV. Use the same Wi-Fi network.',
+			'mdblistShelves.scanFromPhone' => 'On your phone, open Companion Remote and scan this code. Use the same Wi-Fi network.',
+			'mdblistShelves.scanTvCode' => 'Scan TV code',
+			'mdblistShelves.invalidTvCode' => 'This isn’t a Companion Remote code. Scan the code shown on your TV.',
+			'mdblistShelves.cameraUnavailable' => 'Camera unavailable. Allow camera access in your phone’s settings.',
+			'mdblistShelves.title' => 'MDBList shelves',
+			'mdblistShelves.addLink' => 'Add MDBList link',
+			'mdblistShelves.invalidLink' => 'Enter a list link from mdblist.com.',
+			'mdblistShelves.loadFailed' => 'Couldn’t load the list from MDBList.',
+			'mdblistShelves.imdb' => 'Use an IMDb list',
+			'mdblistShelves.imdbHelp' => 'To keep your IMDb watchlist private, export it as a CSV and import it in MDBList → Preferences → Third-Party Imports. For periodic updates, add a public IMDb list under MDBList → My Lists → External Lists. Return here and refresh to find the watchlist or linked list.',
+			'mdblistShelves.importCsv' => 'CSV import guide',
+			'mdblistShelves.external' => 'External lists',
+			'seerr.yourRequest' => 'Your request',
+			'seerr.statusApproved' => 'Approved',
+			'seerr.editSeasons' => 'Edit seasons',
+			'seerr.cancelRequest' => 'Cancel request',
+			'seerr.cancelRequestConfirm' => 'Cancel this request in Seerr?',
+			'seerr.retryRequest' => 'Retry request',
+			'seerr.openInSeerr' => 'Open in Seerr',
+			'seerr.copySeerrLink' => 'Copy link',
+			'seerr.checkLibrariesAgain' => 'Check my libraries again',
+			'seerr.cantReachSeerr' => 'Can’t reach Seerr',
+			'seerr.requestDeclined' => 'Declined',
+			'seerr.requestFailedStatus' => 'Request failed',
+			'seerr.requestChanged' => 'This request changed in Seerr. Check its latest status and try again.',
+			'seerr.requestChangeFailed' => 'Couldn’t update the request',
+			'seerr.myRequests' => 'My Requests',
+			'seerr.readyToWatch' => 'Ready to watch',
+			'seerr.newReadyRequests' => ({required Object count}) => '${count} new',
+			'seerr.clearReady' => 'Clear ready list',
+			'seerr.showCleared' => 'Show cleared',
+			'seerr.restoreCleared' => 'Restore cleared',
+			'seerr.showArchived' => 'Show archived',
+			'seerr.archiveRequest' => 'Archive',
+			'seerr.archiveCompleted' => 'Archive finished requests',
+			'seerr.archiveCompletedConfirm' => 'Move ready, declined and failed requests to the archive? You can restore them anytime.',
+			'seerr.restoreRequest' => 'Restore',
+			'seerr.awaitingApproval' => 'Awaiting approval',
+			'seerr.needsAttention' => 'Needs attention',
+			'seerr.availableInSeerr' => 'Available in Seerr',
+			'seerr.notInYourLibraries' => 'Available in Seerr · Not found in your libraries',
+			'seerr.requestHistoryFailed' => 'Couldn’t load your requests',
+			'seerr.noMyRequests' => 'No requests to show',
+			'seerr.readyNotifications' => 'Ready to watch notifications',
+			'seerr.readyNotificationsDenied' => 'Allow Luroka notifications in your phone’s settings to receive alerts.',
+			'seerr.watchNow' => 'Watch now',
+			'seerr.requestIsReady' => ({required Object title}) => 'Your request is ready: ${title}',
 			'seerr.title' => 'Seerr',
 			'seerr.connectTitle' => 'Connect Seerr',
 			'seerr.serverUrl' => 'Server URL',
@@ -15299,6 +15989,18 @@ extension on Translations {
 			'seerr.request4k' => 'Request in 4K',
 			'seerr.seasons' => 'Seasons',
 			'seerr.allSeasons' => 'All seasons',
+			'seerr.chooseEpisodes' => 'Choose episodes',
+			'seerr.nextEpisode' => 'Next missing episode',
+			'seerr.nextFiveEpisodes' => 'Next 5 missing episodes',
+			'seerr.episodeSelectionCount' => ({required Object episodes}) => 'Selected: ${episodes}',
+			'seerr.episodeSelectionEstimate' => ({required Object episodes}) => 'Selected: about ${episodes}',
+			'seerr.largeEpisodeRequest' => ({required Object limit}) => 'This request includes more than ${limit} episodes. You can continue or choose a smaller batch.',
+			'seerr.episodesSelected' => ({required Object episodes}) => 'Episodes selected: ${episodes}',
+			'seerr.requestEpisodes' => 'Request episodes',
+			'seerr.episodeListFailed' => 'Couldn’t load the episodes for this season.',
+			'seerr.episodeRequestsUnavailable' => 'This server doesn’t allow individual episode requests.',
+			'seerr.episodeTitleNotMatched' => 'This show has no TMDB ID. Try finding it in Seerr search.',
+			'seerr.seasonEpisode' => ({required Object season, required Object episode}) => 'Season ${season}, episode ${episode}',
 			'seerr.advancedOptions' => 'Advanced',
 			'seerr.destinationServer' => 'Destination server',
 			'seerr.qualityProfile' => 'Quality profile',
@@ -15314,6 +16016,15 @@ extension on Translations {
 			'seerr.nothingToRequest' => 'Everything is already available or requested.',
 			'seerr.statusAvailable' => 'Available',
 			'seerr.statusPartiallyAvailable' => 'Partially available',
+			'seerr.notifyMe' => 'Notify me when available',
+			'seerr.notificationsOn' => 'Notifications on',
+			'seerr.alreadyRequested' => 'Already requested',
+			'seerr.monitoring' => 'This title is being monitored. We’ll notify you in Luroka when it appears in your library.',
+			'seerr.watchingAvailability' => 'Watching for availability',
+			'seerr.stopWatching' => 'Stop notifications',
+			'seerr.requestMissing' => 'Request missing seasons',
+			'seerr.requestAgain' => 'Request again',
+			'seerr.watchFailed' => 'Couldn’t update notifications.',
 			'seerr.statusRequested' => 'Requested',
 			'seerr.statusProcessing' => 'Processing',
 			'seerr.statusBlocklisted' => 'Blocklisted',
@@ -15403,6 +16114,7 @@ extension on Translations {
 			'profileIntegrations.later' => 'Set up later',
 			'profileIntegrations.manage' => 'Manage integrations',
 			'profileIntegrations.forProfile' => ({required Object name}) => 'Connections for ${name}',
+			'profileSetupGuide.useDefaults' => 'Use defaults',
 			'profileSetupGuide.tabletSpotlightStyle' => 'Tablet spotlight style',
 			'profileSetupGuide.spotlightClassic' => 'Classic',
 			'profileSetupGuide.spotlightMarquee' => 'Marquee',
@@ -15457,6 +16169,8 @@ extension on Translations {
 			'addServer.searchingLocalMediaBrowserServers' => ({required Object product}) => 'Looking for local ${product} servers...',
 			'addServer.localMediaBrowserServers' => ({required Object product}) => 'Saved and nearby ${product} servers',
 			'addServer.username' => 'Username',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.password' => 'Password',
 			'addServer.signIn' => 'Sign in',
 			'addServer.change' => 'Change',

@@ -11,11 +11,14 @@ import '../../i18n/strings.g.dart';
 import '../../mixins/controller_disposer_mixin.dart';
 import '../../mixins/mounted_set_state_mixin.dart';
 import '../../providers/companion_remote_provider.dart';
+import '../../screens/secure_transfer_qr_scanner.dart';
 import '../../services/base_peer_service.dart';
 import '../../services/companion_remote/companion_remote_host_controller.dart';
+import '../../services/companion_remote/remote_qr_address.dart';
 import '../../services/settings_service.dart';
 import '../../theme/mono_tokens.dart';
 import '../../utils/app_logger.dart';
+import '../../utils/platform_detector.dart';
 
 import '../loading_indicator_box.dart';
 import '../app_icon.dart';
@@ -195,6 +198,13 @@ class _DiscoveryViewState extends State<DiscoveryView> with ControllerDisposerMi
     );
   }
 
+  Future<void> _scanHost() async {
+    final link = await scanSecureTransferQr(context, SecureTransferQrKind.remote);
+    if (!mounted || link == null || _isConnecting) return;
+    final address = remoteQrAddress(link);
+    if (address != null) await _connect(() => _provider.connectToManualHost(address));
+  }
+
   IconData _platformIcon(String platform) {
     switch (platform.toLowerCase()) {
       case 'macos':
@@ -245,6 +255,12 @@ class _DiscoveryViewState extends State<DiscoveryView> with ControllerDisposerMi
           ],
 
           _buildDiscoverySection(),
+          if (_cryptoReady && PlatformDetector.isMobile(context))
+            OutlinedButton.icon(
+              onPressed: _isConnecting ? null : _scanHost,
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(t.mdblistShelves.scanTvCode),
+            ),
 
           const SizedBox(height: 24),
           const Divider(),

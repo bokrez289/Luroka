@@ -11,10 +11,10 @@ import 'package:path/path.dart' as path;
 
 import 'package:provider/provider.dart';
 
+import '../../../focus/dpad_navigator.dart';
+import '../../../focus/key_event_utils.dart';
 import '../../../models/shader_preset.dart';
 import '../../../media/ids.dart';
-import '../../../media/media_file_info.dart';
-import '../../../media/media_item.dart';
 import '../../../media/media_server_client.dart';
 import '../../../media/playback_rate.dart';
 import '../../../mpv/mpv.dart';
@@ -27,7 +27,6 @@ import '../../../services/sleep_timer_service.dart';
 import '../../../services/video_filter_manager.dart';
 import '../../../utils/dialogs.dart';
 import '../../../utils/app_logger.dart';
-import '../../../utils/error_message_utils.dart';
 import '../../../utils/formatters.dart';
 import '../../../utils/platform_detector.dart';
 import '../../../utils/audio_channel_limit_labels.dart';
@@ -36,8 +35,6 @@ import '../../../utils/latest_async_write.dart';
 import '../../../utils/provider_extensions.dart';
 import '../../../utils/error_dialog.dart';
 import '../../../theme/mono_tokens.dart';
-import '../../../widgets/bottom_sheet_page_scaffold.dart';
-import '../../../widgets/file_info_bottom_sheet.dart';
 import '../../../widgets/focusable_list_tile.dart';
 import '../../../widgets/overlay_sheet.dart';
 import '../../../widgets/settings_workbench.dart';
@@ -47,9 +44,13 @@ import '../models/track_controls_state.dart';
 import '../widgets/sleep_timer_content.dart';
 import '../../../i18n/strings.g.dart';
 import 'base_video_control_sheet.dart';
+import 'info_sheet.dart';
+import 'player_file_info_page.dart';
 import 'version_quality_sheet.dart';
 import 'track_sheet.dart';
 import 'player_sync_bar.dart';
+import 'tv_player_drawer.dart';
+import 'sheet_selection_column.dart';
 
 enum _SettingsView {
   menu,
@@ -340,6 +341,12 @@ class _AudioRenderingModeItemState extends State<_AudioRenderingModeItem> {
 class VideoSettingsSheet extends StatefulWidget {
   final Player player;
   final bool openQuality;
+  final bool mobileOptions;
+  final bool embedded;
+  final bool tvDrawer;
+  final bool phonePopover;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   /// Whether this player surface supports Luroka's HDR control.
   ///
@@ -356,6 +363,12 @@ class VideoSettingsSheet extends StatefulWidget {
     super.key,
     required this.player,
     this.openQuality = false,
+    this.mobileOptions = false,
+    this.embedded = false,
+    this.tvDrawer = false,
+    this.phonePopover = false,
+    this.onPrevious,
+    this.onNext,
     this.supportsHdrControl,
     required this.trackControlsState,
   });
@@ -373,6 +386,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
   bool _resyncInFlight = false;
   bool _resyncRequested = false;
   late double _zoomScale;
+  late int _boxFitMode = _state.boxFitMode;
   String _dvConversionMode = 'auto';
   int _dvConversionWriteGeneration = 0;
   // Linux only, and answered by the native side. Starts false so the toggle
@@ -390,7 +404,10 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
 
   TrackControlsState get _state => widget.trackControlsState;
 
-  bool get _canResync => _state.canControl && !_state.isLive && widget.player.state.seekable &&
+  bool get _canResync =>
+      _state.canControl &&
+      !_state.isLive &&
+      widget.player.state.seekable &&
       !(context.read<WatchTogetherProvider?>()?.isInSession ?? false);
 
   Future<void> _resyncPlayback() async {
@@ -633,7 +650,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
 
   // Sync adjustments open as a compact top bar instead of a sub-view.
   void _openSyncBar({required bool isSubtitle}) {
-    showPlayerSyncBar(context, widget.player, _state, isSubtitle: isSubtitle);
+    showPlayerSyncBar(context, widget.player, _state, isSubtitle: isSubtitle, inDrawer: widget.tvDrawer);
   }
 
   void _navigateBack() {
@@ -661,7 +678,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           'picture' => t.lurokaPlayer.picture,
           'sound' => t.lurokaPlayer.audioSettings,
           'tools' => t.lurokaPlayer.tools,
-          _ => t.lurokaPlayer.title,
+          _ => widget.tvDrawer || widget.phonePopover ? t.titlePage.more : t.lurokaPlayer.title,
         };
       case _SettingsView.speed:
         return t.videoSettings.playbackSpeed;
@@ -817,23 +834,123 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
   Widget _buildMenuView() {
     final sleepTimer = SleepTimerService();
     final isDesktop = PlatformDetector.isDesktop(context);
+    final fileInfoClient = _fileInfoClient();
+    final item = _state.metadata;
+    final watchTogether = context.watch<WatchTogetherProvider?>();
+    final watchTogetherAction = watchTogether?.isInSession == true
+        ? _SettingsMenuItem(
+            icon: Symbols.group_rounded,
+            title: t.watchTogether.title,
+            valueText: t.watchTogether.participantCount(n: watchTogether!.participantCount),
+            onTap: () => unawaited(
+              OverlaySheetController.of(context).push<void>(builder: (_) => const WatchSessionSheet(nested: true)),
+            ),
+          )
+        : null;
+    final performanceOverlay = _SettingsToggleItem(
+      pref: SettingsService.showPerformanceOverlay,
+      icon: Symbols.analytics_rounded,
+      title: t.videoSettings.performanceOverlay,
+    );
 
+    void openFileInfo(MediaServerClient client) => unawaited(
+      PlatformDetector.isTV()
+          ? showTvFileInfo(context, client, item!)
+          : OverlaySheetController.of(context).push<void>(
+              builder: (_) => PlayerFileInfoPage(client: client, item: item!),
+            ),
+    );
+
+    void runAndClose(VoidCallback action) {
+      OverlaySheetController.of(context).close();
+      action();
+    }
+
+    final mobileActions = <Widget>[
+      if (widget.mobileOptions) ...[
+        if (_state.onCycleBoxFitMode case final cycle? when !widget.phonePopover)
+          _SettingsMenuItem(
+            icon: Symbols.aspect_ratio_rounded,
+            title: t.videoControls.aspectRatioButton,
+            valueText: switch (_state.boxFitMode) {
+              1 => t.videoControls.fillScreen,
+              2 => t.videoControls.stretch,
+              _ => t.videoControls.letterbox,
+            },
+            onTap: cycle,
+          ),
+        if (_state.onToggleRotationLock case final toggle?)
+          _SettingsMenuItem(
+            icon: _state.isRotationLocked ? Symbols.screen_lock_rotation_rounded : Symbols.screen_rotation_rounded,
+            title: _state.isRotationLocked ? t.videoControls.unlockRotation : t.videoControls.lockRotation,
+            valueText: '',
+            onTap: toggle,
+          ),
+        if (_state.onToggleScreenLock case final toggle?)
+          _SettingsMenuItem(
+            icon: Symbols.lock_rounded,
+            title: t.videoControls.lockScreen,
+            valueText: '',
+            onTap: () => runAndClose(toggle),
+          ),
+        if (!widget.phonePopover && fileInfoClient != null)
+          _SettingsMenuItem(
+            icon: Symbols.info_rounded,
+            title: t.mediaMenu.fileInfo,
+            valueText: '',
+            onTap: () => openFileInfo(fileInfoClient),
+          ),
+        if (item != null)
+          _SettingsMenuItem(
+            icon: Symbols.info_rounded,
+            title: t.videoControls.infoButton,
+            valueText: '',
+            onTap: () => unawaited(
+              OverlaySheetController.of(context).push<void>(
+                builder: (_) => MediaInfoSheet(
+                  item: item,
+                  player: widget.player,
+                  canControl: _state.canControl,
+                  onPlayPauseRequested: _state.onPlayPauseRequested,
+                ),
+              ),
+            ),
+          ),
+        if (widget.onPrevious case final previous?)
+          _SettingsMenuItem(
+            icon: Symbols.skip_previous_rounded,
+            title: t.videoControls.previousButton,
+            valueText: '',
+            onTap: () => runAndClose(previous),
+          ),
+        if (widget.onNext case final next?)
+          _SettingsMenuItem(
+            icon: Symbols.skip_next_rounded,
+            title: t.videoControls.nextButton,
+            valueText: '',
+            onTap: () => runAndClose(next),
+          ),
+      ],
+    ];
     return SettingsWorkbench(
       key: _menuKey,
+      useSettingsSurface: !widget.tvDrawer && !widget.phonePopover,
       initialSection: _activeSection,
       onSectionChanged: (section) => setState(() => _activeSection = section),
       quickActions: [
-        _SettingsMenuItem(
-          icon: Symbols.subtitles_rounded,
-          title: t.videoControls.tracksButton,
-          valueText: t.lurokaPlayer.chooseTracks,
-          onTap: () => unawaited(
-            OverlaySheetController.of(context).push<void>(
-              builder: (_) => TrackSheet(player: widget.player, trackControlsState: _state),
+        if (!widget.phonePopover) ...mobileActions,
+        if (!widget.mobileOptions && !widget.tvDrawer)
+          _SettingsMenuItem(
+            icon: Symbols.subtitles_rounded,
+            title: t.videoControls.tracksButton,
+            valueText: t.lurokaPlayer.chooseTracks,
+            onTap: () => unawaited(
+              OverlaySheetController.of(context).push<void>(
+                builder: (_) => TrackSheet(player: widget.player, trackControlsState: _state),
+              ),
             ),
           ),
-        ),
-        if (_hasVersionQuality)
+        if (!widget.mobileOptions && !widget.tvDrawer && _hasVersionQuality)
           _SettingsMenuItem(
             icon: Symbols.art_track_rounded,
             title: _versionQualityTitle(),
@@ -856,6 +973,21 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
             },
           ),
 
+        if (_state.onCycleBoxFitMode case final cycle? when widget.tvDrawer || widget.phonePopover)
+          _SettingsMenuItem(
+            icon: Symbols.aspect_ratio_rounded,
+            title: t.videoControls.aspectRatioButton,
+            valueText: switch (_boxFitMode) {
+              1 => t.videoControls.fillScreen,
+              2 => t.videoControls.stretch,
+              _ => t.videoControls.letterbox,
+            },
+            onTap: () {
+              setState(() => _boxFitMode = (_boxFitMode + 1) % 3);
+              cycle();
+            },
+          ),
+
         // Sleep Timer
         ListenableBuilder(
           listenable: sleepTimer,
@@ -871,11 +1003,22 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           },
         ),
 
+        if ((widget.tvDrawer || widget.phonePopover) && fileInfoClient != null)
+          _SettingsMenuItem(
+            icon: Symbols.info_rounded,
+            title: t.mediaMenu.fileInfo,
+            valueText: '',
+            onTap: () => openFileInfo(fileInfoClient),
+          ),
+
+        if (widget.phonePopover) ...mobileActions,
+
         _SettingsToggleItem(
           pref: SettingsService.autoPlayNextEpisode,
           icon: Symbols.skip_next_rounded,
           title: t.videoControls.autoPlayNext,
         ),
+        if (widget.tvDrawer) ...[performanceOverlay, ?watchTogetherAction],
       ],
       sections: [
         SettingsWorkbenchSection(
@@ -959,9 +1102,9 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
                 key: const ValueKey('resync_playback'),
                 leading: AppIcon(Symbols.sync_rounded, fill: 1, color: Theme.of(context).colorScheme.primary),
                 title: Text(t.videoSettings.resyncPlayback),
-                subtitle: Text(_resyncRequested
-                    ? t.videoSettings.resyncPlaybackDone
-                    : t.videoSettings.resyncPlaybackDescription),
+                subtitle: Text(
+                  _resyncRequested ? t.videoSettings.resyncPlaybackDone : t.videoSettings.resyncPlaybackDescription,
+                ),
                 onTap: _resyncInFlight ? null : () => unawaited(_resyncPlayback()),
               ),
             _SettingsMenuItem(
@@ -971,13 +1114,14 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
               isHighlighted: _audioSyncOffset != 0,
               onTap: () => _openSyncBar(isSubtitle: false),
             ),
-            _SettingsMenuItem(
-              icon: Symbols.subtitles_rounded,
-              title: t.videoSettings.subtitleSync,
-              valueText: formatSyncOffset(_subtitleSyncOffset.toDouble()),
-              isHighlighted: _subtitleSyncOffset != 0,
-              onTap: () => _openSyncBar(isSubtitle: true),
-            ),
+            if (!widget.tvDrawer)
+              _SettingsMenuItem(
+                icon: Symbols.subtitles_rounded,
+                title: t.videoSettings.subtitleSync,
+                valueText: formatSyncOffset(_subtitleSyncOffset.toDouble()),
+                isHighlighted: _subtitleSyncOffset != 0,
+                onTap: () => _openSyncBar(isSubtitle: true),
+              ),
 
             if (isDesktop)
               StreamBuilder<AudioDevice>(
@@ -1038,37 +1182,20 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           icon: Symbols.dashboard_rounded,
           description: t.lurokaPlayer.toolsDescription,
           children: [
-            // Performance Overlay Toggle
-            _SettingsToggleItem(
-              pref: SettingsService.showPerformanceOverlay,
-              icon: Symbols.analytics_rounded,
-              title: t.videoSettings.performanceOverlay,
-            ),
+            if (!widget.tvDrawer) performanceOverlay,
 
             // File Info for the playing item, the same breakdown as the
             // library's File Info entry. Read-only, so Watch Together guests get it.
-            if (_fileInfoClient() case final client?)
+            if (!widget.mobileOptions && !widget.tvDrawer && fileInfoClient != null)
               _SettingsMenuItem(
                 icon: Symbols.info_rounded,
                 title: t.mediaMenu.fileInfo,
                 valueText: '',
-                onTap: () => unawaited(
-                  OverlaySheetController.of(context).push<void>(
-                    builder: (_) => _FileInfoPage(client: client, item: _state.metadata!),
-                  ),
-                ),
+                onTap: () => openFileInfo(fileInfoClient),
               ),
 
             // The Watch Together room, as the header's room pill opens it.
-            if (context.watch<WatchTogetherProvider?>() case final watchTogether? when watchTogether.isInSession)
-              _SettingsMenuItem(
-                icon: Symbols.group_rounded,
-                title: t.watchTogether.title,
-                valueText: t.watchTogether.participantCount(n: watchTogether.participantCount),
-                onTap: () => unawaited(
-                  OverlaySheetController.of(context).push<void>(builder: (_) => const WatchSessionSheet(nested: true)),
-                ),
-              ),
+            if (!widget.tvDrawer) ?watchTogetherAction,
 
             // Debug: Trigger MPV Fallback (Android ExoPlayer only)
             if (kDebugMode && Platform.isAndroid && widget.player.playerType == 'exoplayer')
@@ -1209,29 +1336,36 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
           maximumPlaybackRate,
         ];
 
-        return ListView.builder(
-          shrinkWrap: true,
-          itemCount: speeds.length,
-          itemBuilder: (context, index) {
-            final speed = speeds[index];
-            final isSelected = (currentRate - speed).abs() < 0.01;
-            final label = formatPlaybackRate(speed, normalAtOne: true);
+        Widget speedTile(BuildContext context, int index, [FocusNode? focusNode]) {
+          final speed = speeds[index];
+          final isSelected = (currentRate - speed).abs() < 0.01;
+          final label = formatPlaybackRate(speed, normalAtOne: true);
 
-            final primary = Theme.of(context).colorScheme.primary;
-            return FocusableListTile(
-              title: Text(label, style: TextStyle(color: isSelected ? primary : null)),
-              trailing: isSelected ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
-              onTap: () async {
-                await (_state.onRateRequested ?? widget.player.setRate)(speed);
-                // Save at the configured persistence scope (global by default).
-                await ScopedPlayerPrefs.write(ScopedPlayerPrefs.playbackSpeed, _state.metadata, speed);
-                if (context.mounted) {
-                  OverlaySheetController.of(context).close(); // Close sheet after selection
-                }
-              },
-            );
-          },
-        );
+          final primary = Theme.of(context).colorScheme.primary;
+          return FocusableListTile(
+            focusNode: focusNode,
+            title: Text(label, style: TextStyle(color: isSelected ? primary : null)),
+            trailing: isSelected ? AppIcon(Symbols.check_rounded, fill: 1, color: primary) : null,
+            onTap: () async {
+              await (_state.onRateRequested ?? widget.player.setRate)(speed);
+              // Save at the configured persistence scope (global by default).
+              await ScopedPlayerPrefs.write(ScopedPlayerPrefs.playbackSpeed, _state.metadata, speed);
+              if (context.mounted) {
+                OverlaySheetController.of(context).close(); // Close sheet after selection
+              }
+            },
+          );
+        }
+
+        if (widget.tvDrawer) {
+          return SheetSelectionColumn(
+            itemCount: speeds.length,
+            initialIndex: speeds.indexWhere((speed) => (currentRate - speed).abs() < .01),
+            focusSelected: true,
+            itemBuilder: (context, index, scope) => speedTile(context, index, scope.focusNodeFor(index)),
+          );
+        }
+        return ListView.builder(shrinkWrap: true, itemCount: speeds.length, itemBuilder: speedTile);
       },
     );
   }
@@ -1276,7 +1410,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
       selectedQualityPreset: _state.selectedQualityPreset,
       serverSupportsTranscoding: _state.serverSupportsTranscoding && _state.onSwitchQualityPreset != null,
       allowVersionSelection: _state.onSwitchVersion != null,
-      sourceDurationMs: _state.sourceDurationMs,
+      tvDrawer: widget.tvDrawer,
       onVersionSelected: (index) => _state.onSwitchVersion?.call(index),
       onQualitySelected: (preset) => _state.onSwitchQualityPreset?.call(preset),
     );
@@ -1425,7 +1559,10 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
             final presetName = _shaderPresetTitle(preset);
 
             return FocusableListTile(
-              title: Text(presetName, style: TextStyle(color: isSelected ? Theme.of(context).colorScheme.primary : null)),
+              title: Text(
+                presetName,
+                style: TextStyle(color: isSelected ? Theme.of(context).colorScheme.primary : null),
+              ),
               subtitle: _getShaderSubtitle(preset) != null
                   ? Text(_getShaderSubtitle(preset)!, style: TextStyle(color: tokens(context).textMuted, fontSize: 12))
                   : null,
@@ -1483,7 +1620,6 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
         if (!mounted) return;
         _state.onShaderChanged?.call();
       }
-
     } catch (_) {
       if (mounted) showErrorDialog(context, t.shaders.shaderImportFailed);
     }
@@ -1563,6 +1699,7 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded && _currentView == _SettingsView.menu && _activeSection == null) return _buildMenuView();
     final sleepTimer = SleepTimerService();
     final isShaderActive = _state.shaderService != null && _state.shaderService!.currentPreset.isEnabled;
     final isZoomActive = (_zoomScale - 1.0).abs() > 0.0001;
@@ -1570,6 +1707,51 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
         _currentView == _SettingsView.menu &&
         (sleepTimer.isActive || _audioSyncOffset != 0 || _subtitleSyncOffset != 0 || isShaderActive || isZoomActive);
 
+    final onBack = _currentView != _SettingsView.menu || _activeSection != null ? _navigateBack : null;
+    final content = switch (_currentView) {
+      _SettingsView.menu => _buildMenuView(),
+      _SettingsView.speed => _buildSpeedView(),
+      _SettingsView.zoom => _buildZoomView(),
+      _SettingsView.versionQuality => _buildVersionQualityView(),
+      _SettingsView.sleep => _buildSleepView(),
+      _SettingsView.audioDevice => _buildAudioDeviceView(),
+      _SettingsView.shader => _buildShaderView(),
+      _SettingsView.dvConversion => _buildDvConversionView(),
+      _SettingsView.hdrToneMapping => _buildHdrToneMappingView(),
+      _SettingsView.audioChannelLimit => _buildAudioChannelLimitView(),
+    };
+    if (widget.tvDrawer) return TvPlayerDrawer(title: _getTitle(), onBack: onBack, child: content);
+    if (widget.embedded) {
+      return Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (_, event) =>
+            event.logicalKey.isBackKey ? handleBackKeyAction(event, _navigateBack) : KeyEventResult.ignored,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
+              child: Row(
+                children: [
+                  BackButton(onPressed: _navigateBack),
+                  Expanded(
+                    child: Text(
+                      _getTitle(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(child: content),
+          ],
+        ),
+      );
+    }
     return BaseVideoControlSheet(
       title: _getTitle(),
       icon: _getIcon(),
@@ -1578,104 +1760,9 @@ class _VideoSettingsSheetState extends State<VideoSettingsSheet> {
         if (_currentView == _SettingsView.shader && isShaderActive) return Theme.of(context).colorScheme.primary;
         return null;
       }(),
-      onBack: _currentView != _SettingsView.menu || _activeSection != null ? _navigateBack : null,
-      child: () {
-        switch (_currentView) {
-          case _SettingsView.menu:
-            return _buildMenuView();
-          case _SettingsView.speed:
-            return _buildSpeedView();
-          case _SettingsView.zoom:
-            return _buildZoomView();
-          case _SettingsView.versionQuality:
-            return _buildVersionQualityView();
-          case _SettingsView.sleep:
-            return _buildSleepView();
-          case _SettingsView.audioDevice:
-            return _buildAudioDeviceView();
-          case _SettingsView.shader:
-            return _buildShaderView();
-          case _SettingsView.dvConversion:
-            return _buildDvConversionView();
-          case _SettingsView.hdrToneMapping:
-            return _buildHdrToneMappingView();
-          case _SettingsView.audioChannelLimit:
-            return _buildAudioChannelLimitView();
-        }
-      }(),
-    );
-  }
-}
-
-/// The playing item's file info as a nested page of the settings sheet. Holds
-/// a fixed-height spinner while the server answers, then shows the library's
-/// [FileInfoBottomSheet] or why there is nothing to show.
-class _FileInfoPage extends StatefulWidget {
-  final MediaServerClient client;
-  final MediaItem item;
-
-  const _FileInfoPage({required this.client, required this.item});
-
-  @override
-  State<_FileInfoPage> createState() => _FileInfoPageState();
-}
-
-class _FileInfoPageState extends State<_FileInfoPage> {
-  MediaFileInfo? _fileInfo;
-  String? _failure;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_load());
-  }
-
-  Future<void> _load() async {
-    MediaFileInfo? fileInfo;
-    String? failure;
-    try {
-      fileInfo = await widget.client.getFileInfo(widget.item);
-      if (fileInfo == null) failure = t.messages.fileInfoNotAvailable;
-    } catch (error, stackTrace) {
-      appLogger.w('Failed to load file info in the player', error: error, stackTrace: stackTrace);
-      failure = t.messages.errorLoadingFileInfo(error: localizedErrorReason(error));
-    }
-    // Popped while loading: the page is gone, and the sheet's focus belongs to
-    // whatever is on top now.
-    if (!mounted) return;
-    setState(() {
-      _fileInfo = fileInfo;
-      _failure = failure;
-    });
-    // The loaded page replaces the spinner's focus tree.
-    OverlaySheetController.maybeOf(context)?.refocus();
-  }
-
-  void _back() => OverlaySheetController.of(context).pop();
-
-  @override
-  Widget build(BuildContext context) {
-    final fileInfo = _fileInfo;
-    if (fileInfo != null) {
-      return FileInfoBottomSheet(fileInfo: fileInfo, title: widget.item.displayTitle, onBack: _back);
-    }
-    final failure = _failure;
-    return BottomSheetPageScaffold(
-      title: t.fileInfo.title,
-      onBack: _back,
-      // Matches the loaded sheet's header so only the body changes.
-      showHeaderBorder: false,
-      child: SizedBox(
-        height: 160,
-        child: Center(
-          child: failure == null
-              ? const CircularProgressIndicator()
-              : Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(failure, textAlign: TextAlign.center),
-                ),
-        ),
-      ),
+      onBack: onBack,
+      phonePopover: widget.phonePopover,
+      child: content,
     );
   }
 }

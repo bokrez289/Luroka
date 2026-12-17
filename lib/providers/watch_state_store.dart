@@ -205,14 +205,18 @@ class WatchStateStore extends ChangeNotifier with DisposableChangeNotifierMixin 
   @visibleForTesting
   WatchStateSnapshot? patchForGlobalKey(String globalKey) => _entryFor(globalKey, _observationFor(globalKey))?.patch;
 
-  WatchStateSnapshot? patchForItem(MediaItem item) {
+  WatchStateSnapshot? patchForItem(MediaItem item, {int? fetchedAtWatermark}) {
     if (_patches.isEmpty && _hydratedPatches.isEmpty) return null;
     // One barrier for the whole resolution: an authoritative read of *this*
     // item already incorporates any container mark that preceded it, so the
     // ancestor candidates are judged against the item's own observation too.
     // Suppressing only the item's own entry would let an older season patch
     // win and render something worse than either value ( review).
-    final observedAt = _observationFor(item.globalKey);
+    final latestObservation = _observationFor(item.globalKey);
+    // A newer server response cannot reconcile an older cached row.
+    final observedAt = fetchedAtWatermark != null && latestObservation != null && latestObservation > fetchedAtWatermark
+        ? null
+        : latestObservation;
     var best = _entryFor(item.globalKey, observedAt);
     if (item.parentChain.isNotEmpty) {
       final serverId = serverIdOrNull(item.serverId);
@@ -283,8 +287,8 @@ class WatchStateStore extends ChangeNotifier with DisposableChangeNotifierMixin 
     return false;
   }
 
-  MediaItem apply(MediaItem item) {
-    return applyPatch(item, patchForItem(item));
+  MediaItem apply(MediaItem item, {int? fetchedAtWatermark}) {
+    return applyPatch(item, patchForItem(item, fetchedAtWatermark: fetchedAtWatermark));
   }
 
   List<MediaItem> applyAll(List<MediaItem> items) {

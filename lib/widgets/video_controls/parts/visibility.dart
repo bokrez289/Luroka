@@ -5,6 +5,7 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
   void _onFirstFrameReady() {
     final hasFrame = widget.hasFirstFrame?.value ?? true;
     widget.chromeController.setHasFirstFrame(hasFrame);
+    _syncTvSubtitlePosition();
     if (hasFrame) {
       // Retry with network-first if initial cache-first returned empty
       if (_chapters.isEmpty && _markers.isEmpty) {
@@ -41,36 +42,71 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
     return true;
   }
 
+  bool get _canPresentPause =>
+      mounted &&
+      !widget.isLive &&
+      widget.canControl &&
+      !widget.player.state.playing &&
+      !widget.player.state.buffering &&
+      (widget.hasFirstFrame?.value ?? true) &&
+      !widget.playbackPromptOpen &&
+      widget.playNextFocusNode == null &&
+      !_pipService.isPipActive.value &&
+      !_sheetIsOpen() &&
+      ModalRoute.isCurrentOf(context) == true &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
   /// Listen to playback state changes to manage auto-hide timer
   void _listenToPlayingState() {
-    _playingSubscription = widget.player.streams.playing.listen((isPlaying) {
+    _playingSubscription = widget.player.streams.playing.distinct().listen((isPlaying) {
+      if (!mounted) return;
       widget.chromeController.setPlaying(isPlaying);
       _dismissCinematicPause();
-      if (!isPlaying && PlatformDetector.isTV() && !widget.isLive && widget.canControl &&
-          _settings.read(SettingsService.cinematicPauseScreen)) {
-        _cinematicPauseTimer = Timer(const Duration(seconds: 4), () {
-          if (!mounted || widget.player.state.playing || widget.player.state.buffering ||
-              !(widget.hasFirstFrame?.value ?? true) || widget.playbackPromptOpen ||
-              widget.playNextFocusNode != null || _pipService.isPipActive.value || _sheetIsOpen() ||
-              ModalRoute.of(context)?.isCurrent != true ||
-              WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-            return;
-          }
+      if (!isPlaying &&
+          PlatformDetector.isTV() &&
+          !widget.isLive &&
+          widget.canControl &&
+          _settings.read(SettingsService.cinematicPauseScreen) != PauseScreenMode.disabled) {
+        if (!_showControls && _canPresentPause) {
+          widget.chromeController.show(restartAutoHide: false, focusPlayPause: true);
+        }
+        _cinematicPauseTimer = Timer(const Duration(seconds: 5), () {
+          if (!mounted || !_canPresentPause) return;
+          final mode = _settings.read(SettingsService.cinematicPauseScreen);
+          if (mode == PauseScreenMode.disabled) return;
           if (_showControls && !widget.chromeController.hide()) return;
           final item = widget.metadata;
-          if ((item.roles?.isEmpty ?? true) && !(_settings.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler)) {
+          if (mode != PauseScreenMode.minimal &&
+              (item.roles?.isEmpty ?? true) &&
+              !(_settings.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler)) {
             final client = context.tryGetMediaClientForServer(serverIdOrNull(item.serverId));
-            if (client != null) _pauseCast ??= client.fetchItem(item.id).then((detail) => detail?.roles, onError: (Object _) => null);
+            if (client != null) {
+              _pauseCast ??= client.fetchItem(item.id).then((detail) => detail?.roles, onError: (Object _) => null);
+            }
           }
-          _setControlsState(() => _cinematicPauseVisible = true);
+          _setControlsState(() {
+            _cinematicPauseVisible = true;
+            _minimalPause = mode == PauseScreenMode.minimal;
+          });
+          if (mode == PauseScreenMode.adaptive) {
+            _cinematicPauseTimer = Timer(const Duration(seconds: 25), () {
+              if (mounted && _cinematicPauseVisible && !widget.player.state.playing) {
+                _setControlsState(() => _minimalPause = true);
+              }
+            });
+          }
         });
       }
     });
   }
 
-  void _dismissCinematicPause() {
+  void _cancelPendingCinematicPause() {
     _cinematicPauseTimer?.cancel();
     _cinematicPauseTimer = null;
+  }
+
+  void _dismissCinematicPause() {
+    _cancelPendingCinematicPause();
     if (_cinematicPauseVisible) _setControlsState(() => _cinematicPauseVisible = false);
   }
 
@@ -118,7 +154,11 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
   }
 
   /// Restart the hide timer on user interaction for the current playback state.
-  void _restartHideTimerForCurrentPlaybackState() => widget.chromeController.restartAutoHideForCurrentPlaybackState();
+  void _restartHideTimerForCurrentPlaybackState() {
+    // Automatic Play focus when pausing from hidden chrome isn't remote input.
+    // Key and pointer handlers cancel the pause timer on actual interaction.
+    widget.chromeController.restartAutoHideForCurrentPlaybackState();
+  }
 
   void _handlePointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
@@ -300,6 +340,7 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
 
   void _onChromeChanged() {
     if (!mounted) return;
+    _syncTvSubtitlePosition();
     final controlsVisible = widget.chromeController.controlsVisible;
     if (controlsVisible && _cinematicPauseVisible) _dismissCinematicPause();
     final visibilityChanged = controlsVisible != _lastControlsVisible;
@@ -354,6 +395,69 @@ extension _PlexVideoControlsVisibilityMethods on _PlexVideoControlsState {
     if (focusPlayPause) {
       _requestPlayPauseFocus();
     }
+  }
+
+  void _syncTvSubtitlePosition() {
+    final size = MediaQuery.maybeSizeOf(context);
+    if (!PlatformDetector.isTV() || widget.isLive || size == null || size.isEmpty || !_hasRenderedFirstFrame) {
+      _setSubtitleDockTarget(null);
+      return;
+    }
+
+    if (widget.chromeController.controlsPresented || _showControls) {
+      _setSubtitleDockTarget((widget.player, tvPlaybackSubtitlePositionLimit(context)));
+    } else {
+      final exo = widget.player.playerType == 'exoplayer';
+      final automatic =
+          _settings.read(SettingsService.subtitlePosition) == 100 &&
+          !(exo && _settings.read(SettingsService.subtitleAnchorToScreen));
+      // Exo sizes its default text plane to the picture. MPV can include the bars.
+      final screenRelative = !exo && _settings.read(SettingsService.subtitleUseMargins);
+      final limit = tvRestingSubtitleLimit(size, widget.videoAspectRatio, screenRelative: screenRelative);
+      _setSubtitleDockTarget(automatic ? (widget.player, limit) : null);
+    }
+  }
+
+  void _setSubtitleDockTarget((Player, int)? target) {
+    final previous = _subtitleDockTarget;
+    if (previous == target) return;
+    _subtitleDockTarget = target;
+    if (previous != null && previous.$1 != target?.$1) _writeSubtitleDockPosition(previous.$1, null);
+    if (target != null) _writeSubtitleDockPosition(target.$1, target.$2);
+  }
+
+  void _writeSubtitleDockPosition(Player player, int? limit) {
+    final resting = limit != null && !widget.chromeController.controlsPresented && !_showControls;
+    final generation = _dockSubtitleWrites.begin(player);
+    unawaited(
+      _dockSubtitleWrites.commitIfLatest(player, generation, () async {
+        try {
+          if (player.playerType == 'exoplayer') {
+            await player.setProperty('luroka-subtitle-chrome-limit', limit?.toString() ?? '');
+            return;
+          }
+          final configured = _settings.read(SettingsService.subtitlePosition);
+          if (limit == null) {
+            final original = _dockSubtitleOriginal.remove(player);
+            if (original != null) {
+              await player.setProperty('sub-pos', original.preference == configured ? original.value : '$configured');
+            }
+            return;
+          }
+          final original = _dockSubtitleOriginal[player] ??= (
+            value: await player.getProperty('sub-pos') ?? '$configured',
+            preference: configured,
+          );
+          final position = original.preference == configured
+              ? double.tryParse(original.value) ?? configured
+              : configured;
+          final custom = resting && position != 100;
+          await player.setProperty('sub-pos', custom ? original.value : position.clamp(0, limit).toString());
+        } catch (error) {
+          appLogger.d('Could not update TV subtitle placement', error: error);
+        }
+      }),
+    );
   }
 
   /// Park focus on the player surface so this widget's key layer owns the

@@ -20,6 +20,7 @@ import 'package:luroka/widgets/luroka_mobile_navigation.dart';
 import 'package:luroka/widgets/mobile_home_carousel.dart';
 import 'package:luroka/widgets/mobile_keyboard_scope.dart';
 import 'package:luroka/widgets/mobile_playback_actions.dart';
+import 'package:luroka/widgets/mobile_settings_preview.dart';
 import 'package:luroka/widgets/mobile_shell_scaffold.dart';
 import 'package:luroka/widgets/setting_tile.dart';
 import 'package:luroka/widgets/settings_page.dart';
@@ -79,6 +80,32 @@ void main() {
       await tester.tap(find.text(t.detailComposition.startOver));
       expect(play, 1);
       expect(restart, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final size in [const Size(768, 1024), const Size(1024, 768)]) {
+    testWidgets('tablet Home preview follows Spotlight settings at $size', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(false);
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final settings = SettingsService.instance;
+      await settings.write(SettingsService.showHeroSection, true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: monoTheme(MonoPalette.oled).copyWith(platform: TargetPlatform.iOS),
+          home: const Scaffold(body: MobileSettingsPreviewFrame(categoryId: 'home')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(MobileHomeCarousel), findsOneWidget);
+      await settings.write(SettingsService.tabletMarquee, true);
+      await tester.pumpAndSettle();
+      expect(tester.widget<MobileHomeCarousel>(find.byType(MobileHomeCarousel)).marqueeOverride, isTrue);
+      await settings.write(SettingsService.showHeroSection, false);
+      await tester.pumpAndSettle();
+      expect(find.byType(MobileHomeCarousel), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -294,9 +321,6 @@ void main() {
     expect(find.text(t.downloadsRedesign.shelfSize), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'AppearanceTab:2');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SettingsCategory:appearance');

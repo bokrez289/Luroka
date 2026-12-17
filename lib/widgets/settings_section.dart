@@ -4,6 +4,7 @@ import '../utils/platform_detector.dart';
 import 'app_icon.dart';
 import 'expressive_button_group.dart';
 import 'settings_surface.dart';
+import 'tv_settings_chrome.dart';
 
 /// Standard settings-option title style, for group children that are not a
 /// [ListTile] (segmented controls, sliders) and so don't inherit its
@@ -13,8 +14,9 @@ import 'settings_surface.dart';
 /// `dense: true` and the `Focusable*ListTile`s default to it — and Flutter
 /// draws a dense [ListTile] title at 13. Match that so a settings page reads
 /// as one family instead of one size per row type.
-TextStyle? settingsOptionTitleStyle(BuildContext context) =>
-    Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: PlatformDetector.isTV() ? 16 : 14);
+TextStyle? settingsOptionTitleStyle(BuildContext context) => TvSettingsNavigation.maybeOf(context) != null
+    ? ListTileTheme.of(context).titleTextStyle
+    : Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: PlatformDetector.isTV() ? 16 : 14);
 
 class SettingsSectionHeader extends StatelessWidget {
   final String title;
@@ -23,11 +25,15 @@ class SettingsSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tv = TvSettingsNavigation.maybeOf(context) != null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      padding: tv ? const EdgeInsets.fromLTRB(0, 10, 0, 8) : const EdgeInsets.fromLTRB(16, 24, 16, 8),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: tokens(context).textMuted, fontWeight: .w600),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: tv ? Theme.of(context).colorScheme.onSurface : tokens(context).textMuted,
+          fontWeight: .w600,
+        ),
       ),
     );
   }
@@ -56,6 +62,7 @@ class SettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tv = TvSettingsNavigation.maybeOf(context) != null;
     final t = tokens(context);
     final content = Column(
       crossAxisAlignment: .start,
@@ -75,7 +82,9 @@ class SettingsGroup extends StatelessWidget {
           else
             SettingsSectionHeader(title!),
         Padding(
-          padding: margin,
+          padding: tv && margin == const EdgeInsets.symmetric(horizontal: 16)
+              ? const EdgeInsets.only(bottom: 10)
+              : margin,
           child: Material(
             color: compact ? Theme.of(context).colorScheme.surfaceContainerHigh : t.surface,
             clipBehavior: Clip.antiAlias,
@@ -93,8 +102,8 @@ class SettingsGroup extends StatelessWidget {
                     if (i > 0)
                       Divider(
                         height: 1,
-                        indent: 64,
-                        endIndent: 20,
+                        indent: tv ? 14 : 64,
+                        endIndent: tv ? 14 : 20,
                         color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
                       ),
                     Material(

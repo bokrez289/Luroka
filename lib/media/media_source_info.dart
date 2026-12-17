@@ -122,6 +122,8 @@ class MediaAudioTrack with _TrackLabelMixin {
   final String? title;
   final String? displayTitle;
   final int? channels;
+  final int? sampleRate;
+  final int? bitDepth;
   final bool selected;
 
   /// Container fallback, independent of the server/user-selected row.
@@ -137,6 +139,8 @@ class MediaAudioTrack with _TrackLabelMixin {
     this.title,
     this.displayTitle,
     this.channels,
+    this.sampleRate,
+    this.bitDepth,
     required this.selected,
     this.isDefault = false,
     this.external = false,
@@ -155,6 +159,8 @@ class MediaAudioTrack with _TrackLabelMixin {
       title: title,
       displayTitle: displayTitle,
       channels: channels,
+      sampleRate: sampleRate,
+      bitDepth: bitDepth,
       selected: selected,
       isDefault: isDefault,
       external: external,

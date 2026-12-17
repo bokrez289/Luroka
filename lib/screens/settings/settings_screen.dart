@@ -13,6 +13,7 @@ import '../../focus/focus_memory_tracker.dart';
 import '../../focus/focusable_text_field.dart';
 import '../../focus/input_mode_tracker.dart';
 import '../../i18n/strings.g.dart';
+import '../../widgets/tv_library_dropdown.dart' show tvLibraryLayoutSettingId;
 import '../main_screen.dart';
 import '../../mixins/mounted_set_state_mixin.dart';
 import '../../mixins/refreshable.dart';
@@ -22,6 +23,7 @@ import '../../providers/download_provider.dart';
 import '../../providers/libraries_provider.dart';
 import '../../providers/home_layout_provider.dart';
 import '../../services/donation_service.dart';
+import '../../services/cast_video_playback.dart';
 import '../../services/kids_profile_service.dart';
 import '../profile/kids_settings_screen.dart';
 import '../profile/family_settings_screen.dart';
@@ -56,6 +58,7 @@ import '../../widgets/settings_section.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_workspace_scope.dart';
 import '../../widgets/tv_settings_hub.dart';
+import '../../widgets/tv_settings_chrome.dart';
 import '../../widgets/system_bottom_inset.dart';
 import '../../profiles/active_profile_provider.dart';
 import '../../profiles/profile.dart';
@@ -64,6 +67,7 @@ import 'about_screen.dart';
 import 'add_connection_screen.dart';
 import 'servers_accounts_screen.dart';
 import 'source_libraries_screen.dart';
+import 'account_preferences_detail_screen.dart' show AccountPreferencesSection;
 import 'account_preferences_screen.dart';
 import 'appearance_settings_screen.dart';
 import 'general_settings_screen.dart';
@@ -75,6 +79,7 @@ import 'performance_settings_screen.dart';
 import 'home_layout_screen.dart';
 import 'settings_utils.dart';
 import 'supporter_settings_tile.dart';
+import 'subtitle_styling_screen.dart';
 import 'tracker_service_info.dart';
 
 class _AdvancedToolsPage extends StatelessWidget {
@@ -309,7 +314,12 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
       searchEntries: [
         search('appearance', t.settings.theme),
         if (PlatformDetector.isTV())
-          search('appearance', t.tvEdgeMenu.title, settings.SettingsService.tvEdgeMenu.key, 'left drawer side menu top bar'),
+          search(
+            'appearance',
+            t.tvEdgeMenu.title,
+            settings.SettingsService.tvEdgeMenu.key,
+            'left drawer side menu top bar',
+          ),
         search(
           'appearance',
           t.settingsRedesign.showLiveTv,
@@ -504,6 +514,9 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
   }
 
   Widget _buildReorganizedTvHub(BuildContext context, {required bool hasLibraries}) {
+    final isTv = PlatformDetector.isTV();
+    final appleTv = PlatformDetector.isAppleTV();
+    final hasAccounts = context.select<AccountPreferencesController, bool>((c) => c.accounts.isNotEmpty);
     TvSettingsCategory page(
       String id,
       String title,
@@ -525,7 +538,8 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         TvSettingsSearchEntry(categoryId: category, title: title, settingId: id, keywords: keywords);
     return TvSettingsHub(
       key: _tvHubKey,
-      onExitLeft: PlatformDetector.isTV() ? _navigateToSidebar : () => Navigator.of(context).maybePop(),
+      overview: isTv,
+      onExitLeft: isTv ? _navigateToSidebar : () => Navigator.of(context).maybePop(),
       searchEntries: [
         TvSettingsSearchEntry(
           categoryId: 'backup',
@@ -539,13 +553,22 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           advanced: true,
           keywords: 'hardware decoding player engine',
         ),
-        TvSettingsSearchEntry(
-          categoryId: 'playback',
-          title: t.settings.matchContentFrameRate,
-          settingId: t.tvSettingsV2.screenDisplay,
-          advanced: true,
-          keywords: 'frame rate resolution display',
-        ),
+        if (appleTv) ...[
+          search(
+            'display',
+            t.settings.disableDolbyVision,
+            settings.SettingsService.disableDolbyVision.key,
+            'hdr dolby',
+          ),
+          search('display', t.settings.displaySwitchDelay, settings.SettingsService.displaySwitchDelay.key),
+        ] else
+          TvSettingsSearchEntry(
+            categoryId: 'playback',
+            title: t.settings.matchContentFrameRate,
+            settingId: isTv ? t.settings.videoAndDisplay : t.tvSettingsV2.screenDisplay,
+            advanced: true,
+            keywords: 'frame rate resolution display hdr dolby',
+          ),
         TvSettingsSearchEntry(
           categoryId: 'playback',
           title: t.lurokaWorkspace.networkStreaming,
@@ -568,9 +591,31 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           keywords: 'logs diagnostics backup',
         ),
         search('appearance', t.settings.theme, settings.SettingsService.themeMode.key, 'theme colors'),
-        search('appearance', t.settings.backdropBrightness, settings.SettingsService.backdropBrightness.key, 'fan art dim background'),
+        search(
+          'appearance',
+          t.settings.backdropBrightness,
+          settings.SettingsService.backdropBrightness.key,
+          'fan art dim background',
+        ),
         if (PlatformDetector.isTV())
           search('appearance', t.tvLayout.screenMargins, settings.SettingsService.tvScreenMargin.key),
+        if (isTv) ...[
+          search(
+            'home',
+            t.tvEdgeMenu.title,
+            settings.SettingsService.tvEdgeMenu.key,
+            'sidebar top bar dock navigation',
+          ),
+          search('library', t.showDetailLayout.title, settings.SettingsService.showDetailLayout.key, 'series details'),
+          search('library', t.libraries.tvLayoutTitle, tvLibraryLayoutSettingId),
+          search('library', t.settings.showUnwatchedCount, settings.SettingsService.showUnwatchedCount.key),
+          TvSettingsSearchEntry(
+            categoryId: 'appearance',
+            title: t.settings.focusGlow,
+            settingId: settings.SettingsService.focusGlow.key,
+            advanced: true,
+          ),
+        ],
         search('appearance', t.settings.visualEffects, settings.SettingsService.visualEffects.key, 'animations motion'),
         search(
           'library',
@@ -590,7 +635,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           'library',
           t.posterDetails.title,
           settings.SettingsService.posterDetails.key,
-          'poster captions titles ratings',
+          'poster captions titles ratings scroll scrolling marquee',
         ),
         search(
           'library',
@@ -647,6 +692,18 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
             'reorder hide rows next up continue watching source libraries spotlight source for you trending',
           ),
         search('home', t.dashboard.showFeatured, settings.SettingsService.showHeroSection.key, 'spotlight hero banner'),
+        if (PlatformDetector.isTV()) ...[
+          search('home', t.homeLayout.tvSpotlightStyle, settings.SettingsService.tvLivingSpotlight.key, '${t.homeLayout.immersiveCinema} ${t.homeLayout.livingSpotlight}'),
+          search('home', t.discover.continueWatching, settings.SettingsService.homeEpisodeThumbnails.key, '${t.homeLayout.landscapeCards} ${t.homeLayout.posterCards}'),
+          search('home', t.discover.nextUp, settings.SettingsService.tvNextUpLandscape.key, '${t.homeLayout.landscapeCards} ${t.homeLayout.posterCards}'),
+        ],
+        if (PlatformDetector.isTV())
+          search(
+            'home',
+            t.tvSettingsV2.homePreviewStyle,
+            settings.SettingsService.cinematicTvHomePreview.key,
+            'classic cinematic backdrop synopsis',
+          ),
         search(
           'home',
           t.settings.continueWatchingAction,
@@ -654,6 +711,12 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           'resume play details',
         ),
         search('home', t.settings.episodeAction, settings.SettingsService.episodeAction.key, 'play details'),
+        search(
+          'playback',
+          t.settings.defaultQualityTitle,
+          settings.SettingsService.defaultQualityPreset.key,
+          'quality bitrate transcode original',
+        ),
         search('playback', t.settings.autoPlayNextEpisode, settings.SettingsService.autoPlayNextEpisode.key),
         search('playback', t.settings.showEarlyNextEpisode, settings.SettingsService.showEarlyNextEpisode.key),
         search('playback', t.settings.skipIntroMode, settings.SettingsService.skipIntroMode.key),
@@ -671,35 +734,111 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           'seek rewind forward',
         ),
         search('playback', t.settings.rewindOnResume, settings.SettingsService.rewindOnResume.key),
-        search('audio', t.settings.subtitleStyling, t.settings.subtitleStyling, 'captions font size color'),
-        if (context.select<AccountPreferencesController, bool>((c) => c.accounts.isNotEmpty))
-          search('audio', t.accountPreferences.sectionTitle, null, 'audio subtitle language'),
+        if (isTv) ...[
+          search(
+            'subtitles',
+            t.subtitlingStyling.fontSize,
+            settings.SettingsService.subtitleFontSize.key,
+            'captions font size',
+          ),
+          search(
+            'subtitles',
+            t.subtitlingStyling.textColor,
+            settings.SettingsService.subtitleTextColor.key,
+            'captions color',
+          ),
+          search(
+            'subtitles',
+            t.subtitlingStyling.position,
+            settings.SettingsService.subtitlePosition.key,
+            'captions position',
+          ),
+          TvSettingsSearchEntry(
+            categoryId: 'subtitles',
+            title: t.subtitlingStyling.assOverride,
+            settingId: settings.SettingsService.subAssOverride.key,
+            advanced: true,
+          ),
+          if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS)
+            TvSettingsSearchEntry(
+              categoryId: 'subtitles',
+              title: t.subtitlingStyling.renderResolution,
+              settingId: settings.SettingsService.subtitleRenderResolution.key,
+              advanced: true,
+            ),
+          TvSettingsSearchEntry(
+            categoryId: 'audio',
+            title: t.settings.audioChannelLimit,
+            settingId: settings.SettingsService.audioChannelLimit.key,
+            advanced: true,
+            keywords: 'downmix surround stereo',
+          ),
+          if (hasAccounts) ...[
+            search('audio', t.accountPreferences.preferredAudioLanguage, t.accountPreferences.sectionTitle),
+            search('subtitles', t.accountPreferences.preferredSubtitleLanguage, t.accountPreferences.sectionTitle),
+          ],
+        ] else ...[
+          search('audio', t.settings.subtitleStyling, t.settings.subtitleStyling, 'captions font size color'),
+          if (hasAccounts) search('audio', t.accountPreferences.sectionTitle, null, 'audio subtitle language'),
+        ],
         search('household', t.family.people, null, 'profiles kids family'),
         search('connections', t.serversAccounts.title, null, 'servers accounts services'),
         if (!PlatformDetector.isAppleTV())
           search('downloads', t.settings.downloadOnWifiOnly, settings.SettingsService.downloadOnWifiOnly.key),
         search('general', t.settings.language, null, 'language region'),
+        if (isTv)
+          TvSettingsSearchEntry(
+            categoryId: 'about',
+            title: t.tvSettingsV2.advancedTools,
+            settingId: t.tvSettingsV2.advancedTools,
+            keywords: t.tvSettingsV2.advancedToolsHint,
+            advanced: true,
+          ),
       ],
       categories: [
         page(
           'playback',
           t.tvSettingsV2.playback,
           Symbols.play_circle_rounded,
-          t.settings.videoPlaybackDescription,
+          isTv
+              ? '${t.settings.defaultQualityTitle} · ${t.settings.autoPlayNextEpisode}'
+              : t.settings.videoPlaybackDescription,
           (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.everyday),
         ),
         page(
           'audio',
-          t.lurokaWorkspace.audioSubtitles,
-          Symbols.subtitles_rounded,
-          t.lurokaWorkspace.audioDescription,
+          isTv ? t.settings.audio : t.lurokaWorkspace.audioSubtitles,
+          isTv ? Symbols.volume_up_rounded : Symbols.subtitles_rounded,
+          isTv ? t.tvSettingsV2.audioHint : t.lurokaWorkspace.audioDescription,
           (context) => PlaybackSettingsScreen(
             view: PlaybackSettingsView.audio,
-            accountPreferences: context.select<AccountPreferencesController, bool>((c) => c.accounts.isNotEmpty)
-                ? _buildAccountPreferencesTile(context)
+            separateSubtitles: isTv,
+            accountPreferences: hasAccounts
+                ? _buildAccountPreferencesTile(
+                    context,
+                    section: isTv ? AccountPreferencesSection.audio : AccountPreferencesSection.all,
+                    focusKey: 'settings_audio_account',
+                  )
                 : null,
           ),
         ),
+        if (isTv)
+          page(
+            'subtitles',
+            t.settings.subtitles,
+            Symbols.subtitles_rounded,
+            '${t.accountPreferences.preferredSubtitleLanguage} · ${t.settings.subtitleStyling}',
+            (context) => SubtitleStylingScreen(
+              accountPreferences: hasAccounts
+                  ? _buildAccountPreferencesTile(
+                      context,
+                      section: AccountPreferencesSection.subtitles,
+                      focusKey: 'settings_subtitle_account',
+                    )
+                  : null,
+            ),
+            preview: true,
+          ),
         page(
           'home',
           t.tvSettingsV2.homeNavigation,
@@ -740,18 +879,10 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           preview: true,
         ),
         page(
-          'backup',
-          t.settings.backup,
-          Symbols.cloud_upload_rounded,
-          'Create, restore or delete an encrypted backup',
-          (_) => SingleChildScrollView(child: _buildBackupSection()),
-          preview: false,
-        ),
-        page(
           'connections',
           t.tvSettingsV2.accountsLibraries,
           Symbols.hub_rounded,
-          t.serversAccounts.subtitle,
+          isTv ? '${t.sourceLibraries.title} · ${t.settings.services}' : t.serversAccounts.subtitle,
           (context) => SingleChildScrollView(
             child: Column(
               children: [
@@ -768,18 +899,33 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           'household',
           t.tvSettingsV2.profilesFamily,
           Symbols.group_rounded,
-          t.family.manageHint,
+          isTv ? '${t.family.people} · ${t.family.safety} · ${t.family.activity}' : t.family.manageHint,
           (_) => FamilySettingsScreen(firstFocus: _focusTracker.get('family_profiles')),
           preview: false,
           firstFocus: _focusTracker.get('family_profiles'),
         ),
-        if (!PlatformDetector.isAppleTV())
+        page(
+          'backup',
+          t.settings.backup,
+          Symbols.cloud_upload_rounded,
+          t.tvSettingsV2.backupHint,
+          (_) => SingleChildScrollView(child: _buildBackupSection(showHeading: !isTv)),
+        ),
+        if (isTv && appleTv)
+          page(
+            'display',
+            t.settings.videoAndDisplay,
+            Symbols.tv_rounded,
+            '${t.settings.displaySwitchDelay} · ${t.settings.disableDolbyVision}',
+            (_) => const PlaybackSettingsScreen(view: PlaybackSettingsView.display),
+          )
+        else if (!appleTv)
           page(
             'downloads',
             t.settings.downloads,
             Symbols.download_rounded,
-            t.settings.downloads,
-            (_) => SingleChildScrollView(child: _buildDownloadsSection()),
+            t.tvSettingsV2.downloadsHint,
+            (_) => SingleChildScrollView(child: _buildDownloadsSection(showHeading: !isTv)),
             preview: false,
             firstFocus: _focusTracker.get(_kDownloadOnWifiOnly),
           ),
@@ -787,7 +933,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           'general',
           t.settings.general,
           Symbols.settings_rounded,
-          t.settings.generalDescription,
+          isTv ? '${t.settings.language} · ${t.settings.startup}' : t.settings.generalDescription,
           (_) => const GeneralSettingsScreen(),
           preview: false,
         ),
@@ -947,10 +1093,11 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           subtitle: subtitle,
           onTap: () {
             final active = context.read<ActiveProfileProvider>().active;
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AddConnectionScreen(targetProfile: active, offerLibrarySelection: true),
+            unawaited(
+              TvSettingsNavigation.push<void>(
+                context,
+                (_) => AddConnectionScreen(targetProfile: active, offerLibrarySelection: true),
+                t.connections.addConnection,
               ),
             );
           },
@@ -960,9 +1107,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
             icon: Symbols.video_library_rounded,
             title: t.sourceLibraries.title,
             subtitle: t.sourceLibraries.description,
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => SourceLibrariesScreen(profileId: active.id))),
+            destinationBuilder: (_) => SourceLibrariesScreen(profileId: active.id),
           ),
         if (context.select<AccountPreferencesController, bool>((c) => c.accounts.isNotEmpty))
           _buildAccountPreferencesTile(context),
@@ -972,27 +1117,31 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
 
   /// Server-stored preferences for the accounts the active profile signed in
   /// with. Hidden when no account is reachable — an empty picker is noise.
-  Widget _buildAccountPreferencesTile(BuildContext context) {
+  Widget _buildAccountPreferencesTile(
+    BuildContext context, {
+    AccountPreferencesSection section = AccountPreferencesSection.all,
+    String focusKey = _kAccountPreferences,
+  }) {
     final accounts = context.select<AccountPreferencesController, List<AccountPreferenceAccount>>((c) => c.accounts);
     final subtitle = accounts.length == 1
         ? t.accountPreferences.hubSubtitleSingle(account: accounts.single.target.label)
         : t.accountPreferences.hubSubtitleMultiple(count: accounts.length);
     return SettingNavigationTile(
-      focusNode: _focusTracker.get(_kAccountPreferences),
+      focusNode: _focusTracker.get(focusKey),
       icon: Symbols.manage_accounts_rounded,
       title: t.accountPreferences.sectionTitle,
       subtitle: subtitle,
       destinationBuilder: (context) =>
-          AccountPreferencesScreen(targets: [for (final account in accounts) account.target]),
+          AccountPreferencesScreen(targets: [for (final account in accounts) account.target], section: section),
     );
   }
 
-  Widget _buildDownloadsSection() {
+  Widget _buildDownloadsSection({bool showHeading = true}) {
     final storageService = DownloadStorageService.instance;
     final isCustom = storageService.isUsingCustomPath();
 
     return SettingsGroup(
-      title: t.settings.downloads,
+      title: showHeading ? t.settings.downloads : null,
       children: [
         if (!Platform.isIOS)
           FutureBuilder<String>(
@@ -1084,12 +1233,7 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           icon: Symbols.keyboard_rounded,
           title: t.settings.videoPlayerControls,
           subtitle: t.settings.keyboardShortcutsDescription,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => KeyboardShortcutsScreen(keyboardService: _keyboardService!)),
-            );
-          },
+          destinationBuilder: (_) => KeyboardShortcutsScreen(keyboardService: _keyboardService!),
         ),
         SettingSwitchTile(
           focusNode: _focusTracker.get(_kVideoPlayerNavigation),
@@ -1159,6 +1303,12 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           subtitle: t.settings.resetSettingsDescription,
           onTap: () => _showResetSettingsDialog(),
         ),
+        if (CastVideoPlayback.developmentEnabled && CastVideoPlayback.enabled)
+          SettingNavigationTile(
+            icon: Icons.cast,
+            title: 'Chromecast',
+            onTap: () => CastVideoPlayback.openTest(context),
+          ),
         if (kDebugMode)
           SettingNavigationTile(
             icon: Symbols.error_rounded,
@@ -1183,9 +1333,9 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
     );
   }
 
-  Widget _buildBackupSection() {
+  Widget _buildBackupSection({bool showHeading = true}) {
     return SettingsGroup(
-      title: t.settings.backup,
+      title: showHeading ? t.settings.backup : null,
       children: [
         if (cloudBackupEnabled)
           SettingNavigationTile(
@@ -1213,11 +1363,11 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         if (cloudBackupEnabled && serverPairingEnabled && PlatformDetector.isMobile(context))
           SettingNavigationTile(
             icon: Symbols.connected_tv_rounded,
-            title: t.auth.restoreCloudBackup,
-            subtitle: t.auth.pairingScanTv,
-            onTap: () => Navigator.of(context).push<void>(
-              MaterialPageRoute(builder: (_) => const PhoneServerPairingScreen(restoreOnly: true)),
-            ),
+            title: t.auth.pairingScanTv,
+            subtitle: t.auth.pairingRecoveryInstructions,
+            onTap: () => Navigator.of(
+              context,
+            ).push<void>(MaterialPageRoute(builder: (_) => const PhoneServerPairingScreen(restoreOnly: true))),
           ),
         if (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS())
           SettingNavigationTile(

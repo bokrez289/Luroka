@@ -4,7 +4,10 @@ import '../focus/card_focus_scope.dart';
 import '../focus/focusable_wrapper.dart';
 import '../i18n/strings.g.dart';
 import '../media/media_item.dart';
+import '../services/settings_service.dart';
 import '../utils/season_labels.dart';
+import 'settings_builder.dart';
+import 'watched_indicator.dart';
 
 /// The series page's two-level navigation: browse season artwork first, then
 /// enter its dedicated page. Highlighted seasons drive the inline episode shelf.
@@ -107,12 +110,13 @@ class SeriesSeasonBrowserState extends State<SeriesSeasonBrowser> {
         : t.seriesBrowser.episodeCount(count: count);
   }
 
-  Widget _seasonCard(MediaItem season) {
+  Widget _seasonCard(MediaItem season, bool showWatched) {
     final scale = widget.scale;
     final selected = season.id == widget.selectedId;
     final count = _count(season);
     final total = widget.episodeCount(season) ?? 0;
     final watched = season.viewedLeafCount ?? (season.isWatched ? total : 0);
+    final completed = showWatched && (total > 0 ? watched >= total : season.isWatched);
     return FocusableWrapper(
       key: ValueKey(season.id),
       focusNode: _node(season.id),
@@ -121,7 +125,11 @@ class SeriesSeasonBrowserState extends State<SeriesSeasonBrowser> {
       autoScroll: false,
       checked: selected,
       enableLongPress: true,
-      semanticLabel: [seasonLabel(season), count].where((s) => s.isNotEmpty).join(', '),
+      semanticLabel: [
+        seasonLabel(season),
+        count,
+        if (completed) t.detailComposition.watched,
+      ].where((s) => s.isNotEmpty).join(', '),
       onSelect: () => widget.onActivate(widget.seasons[_previewIndex]),
       onNavigateDown: () => (widget.onBrowseEpisodes ?? widget.onActivate)(widget.seasons[_previewIndex]),
       onNavigateUp: widget.onNavigateUp,
@@ -205,11 +213,12 @@ class SeriesSeasonBrowserState extends State<SeriesSeasonBrowser> {
                           ],
                         ),
                       ),
-                      if (selected)
-                        Positioned(
-                          top: 6 * scale,
-                          right: 6 * scale,
-                          child: Icon(Icons.check_circle, size: 16 * scale, color: scheme.primary),
+                      if (completed)
+                        Positioned.fill(
+                          child: WatchedIndicator(
+                            item: season.isWatched ? season : season.copyWith(leafCount: total),
+                            showUnwatchedCount: false,
+                          ),
                         ),
                       if (total > 0 && watched > 0)
                         Positioned(
@@ -256,13 +265,17 @@ class SeriesSeasonBrowserState extends State<SeriesSeasonBrowser> {
           SizedBox(height: 8 * scale),
           SizedBox(
             height: (195 + 50 * factor) * scale,
-            child: ListView.separated(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.only(right: 32 * scale),
-              itemCount: widget.seasons.length,
-              separatorBuilder: (_, _) => SizedBox(width: 20 * scale),
-              itemBuilder: (context, index) => SizedBox(width: 130 * scale, child: _seasonCard(widget.seasons[index])),
+            child: SettingValueBuilder(
+              pref: SettingsService.showWatchedIndicators,
+              builder: (context, showWatched, _) => ListView.separated(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.only(right: 32 * scale),
+                itemCount: widget.seasons.length,
+                separatorBuilder: (_, _) => SizedBox(width: 20 * scale),
+                itemBuilder: (context, index) =>
+                    SizedBox(width: 130 * scale, child: _seasonCard(widget.seasons[index], showWatched)),
+              ),
             ),
           ),
           SizedBox(height: 12 * scale),

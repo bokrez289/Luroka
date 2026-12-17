@@ -105,7 +105,17 @@ class SeerrDetails {
 
   String? get date => releaseDate ?? firstAirDate;
 
-  factory SeerrDetails.fromJson(Map<String, dynamic> json) => _$SeerrDetailsFromJson(json);
+  factory SeerrDetails.fromJson(Map<String, dynamic> json) {
+    // Upcoming shows can have unknown runtimes or unnumbered season placeholders.
+    // Never invent a season number or discard a server-side request.
+    return _$SeerrDetailsFromJson({
+      ...json,
+      if (json['episodeRunTime'] case final List runtimes)
+        'episodeRunTime': runtimes.whereType<num>().toList(),
+      if (json['seasons'] case final List seasons)
+        'seasons': [for (final season in seasons) if (season is Map && season['seasonNumber'] != null) season],
+    });
+  }
 }
 
 /// TMDB object carrying an integer id and a localized display name.

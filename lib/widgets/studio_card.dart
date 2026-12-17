@@ -5,6 +5,7 @@ import '../media/media_item.dart';
 import '../media/studio_brands.dart';
 import '../media/media_server_client.dart';
 import '../utils/media_image_helper.dart';
+import '../utils/platform_detector.dart';
 import 'optimized_media_image.dart';
 
 /// A typographic studio tile: real server-supplied logos are preferred in the
@@ -79,9 +80,16 @@ class StudioCard extends StatelessWidget {
                     : Color(brand.tint).withValues(alpha: 0.3),
               ),
             ),
-            child: brand?.logoUrl != null
+            child: PlatformDetector.isTV() && brand?.key == 'disney-plus'
                 ? Padding(
-                    padding: EdgeInsets.symmetric(horizontal: width * 0.16, vertical: height * 0.24),
+                    padding: EdgeInsets.symmetric(horizontal: width * .18),
+                    child: Image.asset('assets/disney-plus.png', color: Colors.white, semanticLabel: name),
+                  )
+                : brand?.logoUrl != null
+                ? Padding(
+                    padding: PlatformDetector.isTV()
+                        ? EdgeInsets.symmetric(horizontal: width * .14, vertical: height * .10)
+                        : EdgeInsets.symmetric(horizontal: width * .16, vertical: height * .24),
                     child: CachedNetworkImage(
                       imageUrl: brand!.logoUrl!,
                       fit: BoxFit.contain,

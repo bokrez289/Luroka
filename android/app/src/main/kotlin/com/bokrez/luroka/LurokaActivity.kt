@@ -3,15 +3,20 @@ package com.bokrez.luroka
 import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.PictureInPictureParams
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.media.AudioManager
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
+import android.os.ResultReceiver
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -28,6 +33,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
 import com.bokrez.luroka.car.CarRestrictionsMonitor
+import com.bokrez.luroka.cast.CastLanAddress
 import com.bokrez.luroka.exoplayer.ExoPlayerPlugin
 import com.bokrez.luroka.mpv.MpvAudioPlayerPlugin
 import com.bokrez.luroka.mpv.MpvPlayerPlugin
@@ -55,9 +61,12 @@ import kotlin.math.roundToInt
  * of them.
  */
 class LurokaActivity : FlutterActivity() {
+  private var castPlaybackResult: MethodChannel.Result? = null
+  private val readyNotifications by lazy { ReadyToWatchNotificationChannel(this) }
 
   companion object {
     private const val TAG = "LurokaActivity"
+    private const val CAST_PLAYBACK_REQUEST = 4826
     private const val TEXT_INPUT_DIAGNOSTICS_ENABLED = false
 
     // Safety net for a device where the text-editor proxy (see
@@ -322,9 +331,19 @@ class LurokaActivity : FlutterActivity() {
       "hasFireTvFeature" to hasFireTvFeature,
       "hasTouchscreen" to hasTouchscreen,
       "hasFakeTouch" to hasFakeTouch,
+      "hasCastSender" to (!isAutomotive && reasons.isEmpty() && hasCastSender()),
       "manufacturer" to Build.MANUFACTURER,
       "model" to Build.MODEL
     )
+  }
+
+  private fun hasCastSender(): Boolean {
+    if (!BuildConfig.CAST_SENDER) return false
+    return try {
+      packageManager.getApplicationInfo("com.google.android.gms", 0).enabled
+    } catch (_: PackageManager.NameNotFoundException) {
+      false
+    }
   }
 
   /** Hardware capability signals used by Dart to pick the visual-effects tier. */
@@ -585,6 +604,7 @@ class LurokaActivity : FlutterActivity() {
     if (savedInstanceState == null && !launchedFromHistory) {
       handleWatchNextIntent(intent)
       handlePairingIntent(intent)
+      readyNotifications.accept(intent)
     }
   }
 
@@ -593,6 +613,7 @@ class LurokaActivity : FlutterActivity() {
     // Handle Watch Next deep link when app is already running
     handleWatchNextIntent(intent)
     handlePairingIntent(intent)
+    readyNotifications.accept(intent)
   }
 
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -612,6 +633,22 @@ class LurokaActivity : FlutterActivity() {
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    if (requestCode == CAST_PLAYBACK_REQUEST) {
+      val result = castPlaybackResult
+      castPlaybackResult = null
+      result?.success(data?.let {
+        mapOf(
+          "connected" to it.getBooleanExtra("connected", false),
+          "positionMs" to it.getLongExtra("positionMs", 0),
+          "durationMs" to it.getLongExtra("durationMs", 0),
+          "played" to it.getBooleanExtra("played", false),
+          "completed" to it.getBooleanExtra("completed", false),
+          "audioId" to (if (it.hasExtra("audioId")) it.getIntExtra("audioId", 0) else null),
+          "queueStep" to (if (it.hasExtra("queueStep")) it.getIntExtra("queueStep", 0) else null)
+        )
+      })
+      return
+    }
     if (!trailerChannel.onActivityResult(requestCode, resultCode) &&
         !externalPlayerChannel.onActivityResult(requestCode, resultCode, data)) {
       super.onActivityResult(requestCode, resultCode, data)
@@ -650,10 +687,12 @@ class LurokaActivity : FlutterActivity() {
   private fun handlePairingIntent(intent: Intent?) {
     val uri = intent?.data ?: return
     // Cap and validate the entire invitation. Do not log it or persist it.
-    if (intent.action != Intent.ACTION_VIEW || uri.scheme != "luroka" || uri.host != "pair" ||
-        !uri.path.isNullOrEmpty() || uri.query != null || uri.userInfo != null || uri.port != -1) return
+    val appLink = uri.scheme == "luroka" && uri.host == "pair" && uri.path.isNullOrEmpty()
+    val webLink = uri.scheme == "https" && uri.host == "connect.luroka.app" && uri.path == "/pair"
+    if (intent.action != Intent.ACTION_VIEW || (!appLink && !webLink) ||
+        uri.query != null || uri.userInfo != null || uri.port != -1) return
     val fragment = uri.fragment ?: return
-    if (!Regex("^(?:v[12]\\.[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43}|v3\\.[rs]\\.[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43})$").matches(fragment)) return
+    if (!Regex("^(?:v[12]\\.[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43}|v3\\.[rset]\\.[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43}\\.[A-Za-z0-9_-]{43})$").matches(fragment)) return
     val link = uri.toString()
     pendingPairingLink = link
     pairingLinkChannel?.invokeMethod("onInvitation", link, object : MethodChannel.Result {
@@ -897,6 +936,7 @@ class LurokaActivity : FlutterActivity() {
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
+    readyNotifications.register(flutterEngine)
     pairingLinkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.luroka/pairing_links")
     pairingLinkChannel?.setMethodCallHandler { call, result ->
       if (call.method == "takeInitialInvitation") {
@@ -917,6 +957,86 @@ class LurokaActivity : FlutterActivity() {
       when (call.method) {
         "getTvDetection" -> result.success(getAndroidTvDetection())
         "getDeviceName" -> result.success(getDeviceName())
+        "getCastWifiAddress" -> {
+          val manager = if (hasCastSender()) getSystemService(ConnectivityManager::class.java) else null
+          result.success(manager?.let(CastLanAddress::find))
+        }
+        "closeCastPlayback" -> {
+          if (castPlaybackResult != null) finishActivity(CAST_PLAYBACK_REQUEST)
+          result.success(null)
+        }
+        "openCastTest", "openCastPlayback", "pickCastReceiver" -> {
+          val playback = call.method != "openCastTest"
+          val device = getAndroidTvDetection()
+          if (device["hasCastSender"] != true || (!playback && !BuildConfig.DEBUG) || castPlaybackResult != null) {
+            if (playback) result.error("unavailable", null, null) else result.success(false)
+          } else {
+            val intent = Intent().setClassName(this, "$packageName.cast.CastTestActivity")
+            intent.putExtra("pickerOnly", call.method == "pickCastReceiver")
+            for (key in listOf("playLabel", "pauseLabel", "stopLabel", "seekLabel", "subtitlesLabel", "offLabel",
+                "setupError", "playError", "mediaUrl", "title", "contentType", "audioLabel", "previousLabel", "nextLabel",
+                "artworkUrl", "connectLabel", "connectingLabel", "loadingLabel", "connectedLabel", "unknownDeviceLabel",
+                "closeLabel", "seriesTitle", "artist", "album", "skipSeconds", "backLabel", "forwardLabel",
+                "volumeLabel", "upNextLabel")) {
+              intent.putExtra(key, call.argument<String>(key))
+            }
+            intent.putExtra("positionMs", call.argument<Number>("positionMs")?.toLong() ?: 0L)
+            intent.putExtra("durationMs", call.argument<Number>("durationMs")?.toLong() ?: 0L)
+            for (key in listOf("isMusic", "autoplay", "previous", "next", "showPicker")) {
+              intent.putExtra(key, call.argument<Boolean>(key) == true)
+            }
+            call.argument<Int>("audioId")?.let { intent.putExtra("audioId", it) }
+            val audioTracks = call.argument<List<Map<String, Any?>>>("audioTracks").orEmpty().mapNotNull { track ->
+              val id = track["id"] as? Int ?: return@mapNotNull null
+              Bundle().apply {
+                putInt("id", id)
+                putString("name", track["name"] as? String)
+              }
+            }
+            intent.putParcelableArrayListExtra("audioTracks", ArrayList(audioTracks))
+            val subtitles = call.argument<List<Map<String, String?>>>("subtitles").orEmpty().map { track ->
+              Bundle().apply {
+                for ((key, value) in track) putString(key, value)
+              }
+            }
+            intent.putParcelableArrayListExtra("subtitles", ArrayList(subtitles))
+            val upcoming = call.argument<List<Map<String, String?>>>("upcoming").orEmpty().take(5).map { track ->
+              Bundle().apply {
+                putString("title", track["title"])
+                putString("artist", track["artist"])
+              }
+            }
+            intent.putParcelableArrayListExtra("upcoming", ArrayList(upcoming))
+            val connectionChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.luroka/cast_connection")
+            intent.putExtra("connectionReceiver", object : ResultReceiver(Handler(Looper.getMainLooper())) {
+              override fun onReceiveResult(resultCode: Int, status: Bundle?) {
+                connectionChannel.invokeMethod("changed", status?.getString("device"))
+              }
+            })
+            try {
+              if (playback) {
+                val statusChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.luroka/cast_status")
+                intent.putExtra("statusReceiver", object : ResultReceiver(Handler(Looper.getMainLooper())) {
+                  override fun onReceiveResult(resultCode: Int, status: Bundle?) {
+                    if (castPlaybackResult !== result || status == null) return
+                    statusChannel.invokeMethod("status", mapOf(
+                      "positionMs" to status.getLong("positionMs"),
+                      "durationMs" to status.getLong("durationMs"),
+                      "paused" to status.getBoolean("paused"),
+                    ))
+                  }
+                })
+                startActivityForResult(intent, CAST_PLAYBACK_REQUEST)
+                castPlaybackResult = result
+              } else {
+                startActivity(intent)
+                result.success(true)
+              }
+            } catch (_: ActivityNotFoundException) {
+              if (playback) result.error("unavailable", null, null) else result.success(false)
+            }
+          }
+        }
         "getPerformanceSignals" -> result.success(getPerformanceSignals())
         "getVideoDecodeCapabilities" -> result.success(MediaCodecQuery.hardwareVideoDecodeSupport())
         "getBackgroundWorkSignals" -> result.success(

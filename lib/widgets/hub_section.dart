@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../media/home_layout.dart';
 import '../utils/server_label_policy.dart';
 import '../media/media_kind.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -27,6 +28,7 @@ import '../screens/hub_detail_screen.dart';
 import '../utils/media_navigation_helper.dart';
 import 'card_inflation_budget.dart';
 import 'focus_builders.dart';
+import 'luroka_mark.dart';
 import 'media_card.dart';
 import 'media_grid_delegate.dart';
 import 'skeleton_media_card.dart';
@@ -53,6 +55,13 @@ enum HubCardSizing {
 /// - Children render focus visuals based on the passed index
 /// - Focus never "escapes" to random elements
 class HubSection extends StatefulWidget {
+  static double tvProgressWidth(double width, double gap, int density, {required bool spotlight}) {
+    final count = (spotlight ? 5 : 4.3) + (3 - density) * .32;
+    return (width + gap) / count - gap;
+  }
+
+  static double tvProgressCaptionHeight(TextScaler scaler) => scaler.scale(13) * 1.2 + scaler.scale(11) * 1.15 + 8;
+
   final MediaHub hub;
   final HubFocusMemory focusMemory;
   final IconData icon;
@@ -70,6 +79,8 @@ class HubSection extends StatefulWidget {
   final ValueChanged<MediaItem>? onFocusedItemChanged;
   final bool previewOnHover;
   final bool showHeaderIcon;
+  final bool compactHomeHeader;
+  final bool spotlightShelf;
   final Widget Function(MediaItem item, double width, double height)? cardBuilder;
   final bool forceWideCards;
   final bool cinemaArtwork;
@@ -128,6 +139,8 @@ class HubSection extends StatefulWidget {
     this.onFocusedItemChanged,
     this.previewOnHover = false,
     this.showHeaderIcon = true,
+    this.compactHomeHeader = false,
+    this.spotlightShelf = false,
     this.cardBuilder,
     this.forceWideCards = false,
     this.cinemaArtwork = false,
@@ -179,6 +192,8 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
   static Duration get _navigationScrollDuration => FocusTheme.navigationScrollDuration();
   final _selectLongPress = DpadSelectLongPressController();
 
+  bool get hasFocus => _hubFocusNode.hasFocus;
+
   @override
   void initState() {
     super.initState();
@@ -228,8 +243,16 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
   void _followFocusedItem(List<MediaItem> oldItems) {
     if (identical(oldItems, widget.hub.items)) return;
     if (_focusedIndex < 0 || _focusedIndex >= oldItems.length) return;
-    final followedIndex = followItemIndex(widget.hub.items, oldItems[_focusedIndex]);
-    if (followedIndex == -1 || followedIndex == _focusedIndex) return;
+    final oldItem = oldItems[_focusedIndex];
+    final items = widget.hub.items;
+    final upcoming = widget.hub.id == homeUpcomingEpisodesId && items.isNotEmpty;
+    final matched = followItemIndex(items, oldItem);
+    final followedIndex = upcoming && matched == -1 ? math.min(_focusedIndex, items.length - 1) : matched;
+    // An Upcoming card can stay in the same slot while its episode group changes.
+    if (followedIndex == -1 ||
+        (followedIndex == _focusedIndex && (!upcoming || identical(items[followedIndex], oldItem)))) {
+      return;
+    }
     _focusedIndex = followedIndex;
     widget.focusMemory.remapForHub(_focusMemoryKey, followedIndex);
     if (_hubFocusNode.hasFocus) {
@@ -277,7 +300,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
     // ignore: no-empty-block - setState triggers rebuild to update focus styling
     setStateIfMounted(() {});
 
-    _scrollHubIntoView();
+    revealFocusedHub();
   }
 
   /// Request focus using the stored memory for this hub
@@ -287,13 +310,13 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
   }
 
   /// Scroll this hub into view in the parent scroll view
-  void _scrollHubIntoView() {
+  void revealFocusedHub() {
     // Programmatic focus in touch/pointer mode (e.g. a tab switch handing focus
     // to the first hub) must not scroll the page; only keyboard/D-pad focus
     // scrolls, mirroring FocusableWrapper.autoScroll.
     if (InputModeTracker.currentMode != InputMode.keyboard) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || !_hubFocusNode.hasFocus) return;
       Scrollable.ensureVisible(
         context,
         alignment: widget.focusScrollAlignment,
@@ -516,9 +539,18 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
     final isKeyboardMode = InputModeTracker.isKeyboardMode(context);
     final isTv = PlatformDetector.isTV();
     final leadingPadding = _leadingPaddingFor(isTv);
+    final compact = widget.compactHomeHeader && !kids && isTv;
+    final mobileHome = widget.compactHomeHeader && !kids && PlatformDetector.isMobile(context);
+    final headingSize = (MediaQuery.sizeOf(context).width / 68).clamp(14.0, 20.0);
+    final activeShelf = compact && hasFocus;
+    final headingDuration = compact && FocusTheme.getAnimationDuration(context) != Duration.zero
+        ? const Duration(milliseconds: 200)
+        : Duration.zero;
     final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
       fontSize: kids
           ? (isTv ? 23 : 22)
+          : compact
+          ? headingSize
           : isTv
           ? 19
           : null,
@@ -546,6 +578,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                 : EdgeInsets.fromLTRB(leadingPadding - 4, isTv ? 6 : 2, 8, isTv ? 8 : 2),
             child: ExcludeFocus(
               child: InkWell(
+                highlightColor: mobileHome ? Theme.of(context).colorScheme.primary.withValues(alpha: .08) : null,
                 mouseCursor: widget.hub.more ? SystemMouseCursors.click : MouseCursor.defer,
                 onTap: widget.hub.more ? () => _navigateToHubDetail(context) : null,
                 borderRadius: BorderRadius.circular(tokens(context).radiusSm),
@@ -554,14 +587,29 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                       ? const EdgeInsets.symmetric(vertical: 2)
                       : const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Row(
-                    mainAxisSize: .min,
+                    mainAxisSize: activeShelf ? .max : .min,
                     children: [
+                      if (compact) ...[
+                        AnimatedOpacity(
+                          duration: headingDuration,
+                          opacity: activeShelf ? 1 : .6,
+                          child: ExcludeSemantics(child: LurokaMark(size: headingSize * 1.15)),
+                        ),
+                        SizedBox(width: headingSize * .4),
+                      ],
                       if (widget.showHeaderIcon) ...[
                         AppIcon(widget.icon, fill: 1, size: isTv ? 28 : null),
                         SizedBox(width: isTv ? 12 : 8),
                       ],
                       Flexible(
-                        child: Text(widget.hub.title, style: titleStyle, overflow: .ellipsis, maxLines: isTv ? 1 : 2),
+                        fit: activeShelf ? FlexFit.tight : FlexFit.loose,
+                        child: AnimatedOpacity(
+                          duration: headingDuration,
+                          opacity: compact && !hasFocus ? .8 : 1,
+                          child: mobileHome
+                              ? MobileShelfHeading(widget.hub.title)
+                              : Text(widget.hub.title, style: titleStyle, overflow: .ellipsis, maxLines: isTv ? 1 : 2),
+                        ),
                       ),
                       if (widget.totalResults case final totalResults?) ...[
                         SizedBox(width: isTv ? 12 : 8),
@@ -591,6 +639,17 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                           ),
                         ),
                       ],
+                      if (activeShelf && widget.hub.items.length > 1 && _focusedIndex < widget.hub.items.length) ...[
+                        const SizedBox(width: 10),
+                        Text(
+                          '${_focusedIndex + 1} / ${widget.hub.items.length}',
+                          textDirection: TextDirection.ltr,
+                          style: titleStyle?.copyWith(
+                            fontSize: headingSize * .86,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                       if (widget.hub.more && !isKeyboardMode) ...[
                         const SizedBox(width: 4),
                         AppIcon(Symbols.chevron_right_rounded, fill: 1, size: isTv ? 26 : 20),
@@ -603,337 +662,371 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
           ),
 
           if (widget.hub.items.isNotEmpty || widget.hub.more && isKeyboardMode)
-            Focus(
-              focusNode: _hubFocusNode,
-              onKeyEvent: _handleKeyEvent,
-              child: SettingsBuilder(
-                prefs: const [
-                  SettingsService.libraryDensity,
-                  SettingsService.homePosterSize,
-                  SettingsService.episodePosterMode,
-                  SettingsService.gridSpacing,
-                  SettingsService.posterDetails,
-                ],
-                builder: (context) => LayoutBuilder(
-                  builder: (context, constraints) {
-                    final svc = SettingsService.instanceOrNull;
-                    if (svc == null) return const SizedBox.shrink();
-                    final density = svc.read(
-                      widget.streamingHome ? SettingsService.homePosterSize : SettingsService.libraryDensity,
-                    );
-                    final EpisodePosterMode episodePosterMode =
-                        widget.episodePosterModeOverride ?? svc.read(SettingsService.episodePosterMode);
+            Flexible(
+              child: Focus(
+                focusNode: _hubFocusNode,
+                onKeyEvent: _handleKeyEvent,
+                child: SettingsBuilder(
+                  prefs: const [
+                    SettingsService.libraryDensity,
+                    SettingsService.homePosterSize,
+                    SettingsService.episodePosterMode,
+                    SettingsService.gridSpacing,
+                    SettingsService.posterDetails,
+                  ],
+                  builder: (context) => LayoutBuilder(
+                    builder: (context, constraints) {
+                      final svc = SettingsService.instanceOrNull;
+                      if (svc == null) return const SizedBox.shrink();
+                      final density = svc.read(
+                        widget.streamingHome ? SettingsService.homePosterSize : SettingsService.libraryDensity,
+                      );
+                      final EpisodePosterMode episodePosterMode =
+                          widget.episodePosterModeOverride ?? svc.read(SettingsService.episodePosterMode);
 
-                    final hasEpisodes = widget.hub.items.any((item) => item.usesWideAspectRatio(episodePosterMode));
-                    final hasNonEpisodes = widget.hub.items.any((item) => !item.usesWideAspectRatio(episodePosterMode));
+                      final hasEpisodes = widget.hub.items.any((item) => item.usesWideAspectRatio(episodePosterMode));
+                      final hasNonEpisodes = widget.hub.items.any(
+                        (item) => !item.usesWideAspectRatio(episodePosterMode),
+                      );
 
-                    final isMixedHub = hasEpisodes && hasNonEpisodes;
+                      final landscape =
+                          isTv && widget.streamingHome && widget.forceWideCards && widget.isInContinueWatching;
+                      final studio = isTv && widget.streamingHome && widget.hub.id == homeStudiosId;
+                      final isMixedHub = landscape || (hasEpisodes && hasNonEpisodes);
 
-                    // 16:9 when every item is wide (episode thumbnails, clips,
-                    // home videos), or for mixed hubs in episode-thumbnail
-                    // mode. Clip-only hubs stay wide in the poster modes —
-                    // same gate as TvBrowseRail — since episodes already fold
-                    // the mode into usesWideAspectRatio.
-                    final useWideLayout =
-                        widget.forceWideCards ||
-                        hasEpisodes && (!hasNonEpisodes || episodePosterMode == EpisodePosterMode.episodeThumbnail);
+                      // 16:9 when every item is wide (episode thumbnails, clips,
+                      // home videos), or for mixed hubs in episode-thumbnail
+                      // mode. Clip-only hubs stay wide in the poster modes —
+                      // same gate as TvBrowseRail — since episodes already fold
+                      // the mode into usesWideAspectRatio.
+                      final useWideLayout =
+                          widget.forceWideCards ||
+                          hasEpisodes && (!hasNonEpisodes || episodePosterMode == EpisodePosterMode.episodeThumbnail);
 
-                    // Music hubs render square album/artist artwork
-                    final isSquareHub =
-                        widget.hub.items.isNotEmpty &&
-                        widget.hub.items.every((item) => item.cardShape(episodePosterMode) == CardShape.square);
+                      // Music hubs render square album/artist artwork
+                      final isSquareHub =
+                          widget.hub.items.isNotEmpty &&
+                          widget.hub.items.every((item) => item.cardShape(episodePosterMode) == CardShape.square);
 
-                    // A hub row is one row of the grid: cells pack with the
-                    // same gutter the grid uses, so a row and the "see all"
-                    // grid behind it render the same card at equal width.
-                    final gridGap = svc.read(SettingsService.gridSpacing).gridGap;
-                    final desiredWidth = kids
-                        ? (constraints.maxWidth / (useWideLayout ? (isTv ? 3.2 : 1.55) : (isTv ? 5.2 : 2.3))).clamp(
-                            useWideLayout ? 180.0 : 112.0,
-                            useWideLayout ? 380.0 : 240.0,
-                          )
-                        : widget.streamingHome && !isTv && constraints.maxWidth < 700
-                        ? ((constraints.maxWidth - gridGap) /
-                                  (useWideLayout
-                                      ? 1.75 - LibraryDensity.factor(density) * 0.4
-                                      : 2.65 - LibraryDensity.factor(density) * 0.6))
-                              .clamp(useWideLayout ? 160.0 : 112.0, useWideLayout ? 420.0 : 260.0)
-                        : widget.streamingHome && isTv && widget.cardBuilder != null
-                        ? constraints.maxWidth / 7.0
-                        : widget.streamingHome && isTv
-                        ? constraints.maxWidth /
-                              (useWideLayout
-                                  ? 4.8 - LibraryDensity.factor(density) * 2.2
-                                  : 8.0 - LibraryDensity.factor(density) * 3.8)
-                        : widget.forceWideCards && widget.cardBuilder != null && isTv
-                        ? (constraints.maxWidth / (5.8 - LibraryDensity.factor(density) * 2.0)).clamp(160.0, 260.0)
-                        : widget.cinemaArtwork && isTv
-                        ? (constraints.maxWidth /
-                                  (useWideLayout
-                                      ? 4.4 - LibraryDensity.factor(density) * 0.6
-                                      : 7.4 - LibraryDensity.factor(density)))
-                              .clamp(useWideLayout ? 200.0 : 126.0, useWideLayout ? 360.0 : 210.0)
-                        : isTv && widget.cardSizing == HubCardSizing.shelf
-                        ? _getTvCardWidth(
-                            context,
-                            constraints.maxWidth,
-                            density,
-                            leadingPadding,
-                            useWideLayout,
-                            gridGap,
-                          )
-                        : MediaGridDelegate.cellWidth(
-                            context: context,
-                            availableWidth: constraints.maxWidth,
-                            density: density,
-                            useWideAspectRatio: useWideLayout,
-                          );
-                    final aspect = useWideLayout
-                        ? 16 / 9
-                        : isSquareHub
-                        ? 1.0
-                        : 2 / 3;
-                    final cardWidth = widget.maxPosterHeight == null
-                        ? desiredWidth
-                        : math.min(
-                            desiredWidth,
-                            math.max(
-                                      48.0,
-                                      widget.maxPosterHeight! *
-                                              (isTv ? 0.65 + 0.35 * LibraryDensity.factor(density) : 1.0) -
-                                          (widget.streamingHome &&
-                                                  !isTv &&
-                                                  !useWideLayout &&
-                                                  !isSquareHub &&
-                                                  (widget.posterDetailsOverride ??
-                                                      svc.read<bool>(SettingsService.posterDetails))
-                                              ? MediaQuery.textScalerOf(context).scale(48)
-                                              : 0),
-                                    ) *
-                                    aspect +
-                                6,
-                          );
-                    final posterWidth = cardWidth - 6; // 3px padding on each side
-                    final posterHeight = useWideLayout
-                        ? posterWidth *
-                              (9 / 16) // 16:9 for wide layout
-                        : isSquareHub
-                        ? posterWidth // 1:1 for music artwork
-                        : posterWidth * 1.5; // 2:3 for poster layout
-                    final details = widget.posterDetailsOverride ?? svc.read<bool>(SettingsService.posterDetails);
-                    final cinemaArtwork = isTv && widget.streamingHome && widget.isInContinueWatching && details
-                        ? false
-                        : !isSquareHub && !useWideLayout
-                        ? !(widget.posterDetailsOverride ?? svc.read<bool>(SettingsService.posterDetails))
-                        : widget.cinemaArtwork;
+                      // A hub row is one row of the grid: cells pack with the
+                      // same gutter the grid uses, so a row and the "see all"
+                      // grid behind it render the same card at equal width.
+                      final gridGap = svc.read(SettingsService.gridSpacing).gridGap;
+                      final cardGap = math.max(kids ? 16.0 : 4.0, gridGap);
+                      final desiredWidth = kids
+                          ? (constraints.maxWidth / (useWideLayout ? (isTv ? 3.2 : 1.55) : (isTv ? 5.2 : 2.3))).clamp(
+                              useWideLayout ? 180.0 : 112.0,
+                              useWideLayout ? 380.0 : 240.0,
+                            )
+                          : widget.streamingHome && !isTv && constraints.maxWidth < 700
+                          ? ((constraints.maxWidth - gridGap) /
+                                    (useWideLayout
+                                        ? 1.75 - LibraryDensity.factor(density) * 0.4
+                                        : 2.65 - LibraryDensity.factor(density) * 0.6))
+                                .clamp(useWideLayout ? 160.0 : 112.0, useWideLayout ? 420.0 : 260.0)
+                          : studio
+                          ? (constraints.maxWidth + cardGap) / 6 - cardGap - FocusTheme.focusBorderWidth * 2
+                          : widget.streamingHome && isTv && widget.cardBuilder != null
+                          ? constraints.maxWidth / 7.0
+                          : widget.streamingHome && isTv
+                          ? constraints.maxWidth /
+                                (useWideLayout
+                                    ? 4.8 - LibraryDensity.factor(density) * 2.2
+                                    : 8.0 - LibraryDensity.factor(density) * 3.8)
+                          : widget.forceWideCards && widget.cardBuilder != null && isTv
+                          ? (constraints.maxWidth / (5.8 - LibraryDensity.factor(density) * 2.0)).clamp(160.0, 260.0)
+                          : widget.cinemaArtwork && isTv
+                          ? (constraints.maxWidth /
+                                    (useWideLayout
+                                        ? 4.4 - LibraryDensity.factor(density) * 0.6
+                                        : 7.4 - LibraryDensity.factor(density)))
+                                .clamp(useWideLayout ? 200.0 : 126.0, useWideLayout ? 360.0 : 210.0)
+                          : isTv && widget.cardSizing == HubCardSizing.shelf
+                          ? _getTvCardWidth(
+                              context,
+                              constraints.maxWidth,
+                              density,
+                              leadingPadding,
+                              useWideLayout,
+                              gridGap,
+                            )
+                          : MediaGridDelegate.cellWidth(
+                              context: context,
+                              availableWidth: constraints.maxWidth,
+                              density: density,
+                              useWideAspectRatio: useWideLayout,
+                            );
+                      final aspect = studio
+                          ? 1.4
+                          : useWideLayout
+                          ? 16 / 9
+                          : isSquareHub
+                          ? 1.0
+                          : 2 / 3;
+                      final details = widget.posterDetailsOverride ?? svc.read<bool>(SettingsService.posterDetails);
+                      final tvDetails = isTv && widget.streamingHome && (details || landscape);
+                      final cinemaArtwork = tvDetails && widget.isInContinueWatching
+                          ? false
+                          : !isSquareHub && !useWideLayout
+                          ? !details
+                          : widget.cinemaArtwork;
+                      final textScaler = MediaQuery.textScalerOf(context);
+                      final captionExtra =
+                          math.max(0.0, textScaler.scale(13) - 13) * 2.4 +
+                          (isTv && widget.isInContinueWatching && !cinemaArtwork
+                              ? math.max(0.0, textScaler.scale(11) - 11) * (tvDetails ? 2.3 : 1.15)
+                              : 0);
+                      final captionHeight = studio
+                          ? 6.0
+                          : tvDetails && widget.hub.id == homeUpcomingEpisodesId
+                          ? textScaler.scale(13) * 2.4 + textScaler.scale(11) * 2.4 + 12
+                          : landscape
+                          ? HubSection.tvProgressCaptionHeight(textScaler)
+                          : kids
+                          ? 62 + captionExtra
+                          : cinemaArtwork
+                          ? 8.0
+                          : (tvDetails
+                                    ? 72
+                                    : isTv
+                                    ? 48
+                                    : 33) +
+                                captionExtra;
+                      final focusExtra = FocusTheme.focusBorderWidth * 2;
+                      final artworkOnly = compact && cinemaArtwork && !details && !useWideLayout;
+                      final extraHeight = artworkOnly
+                          ? focusExtra + 17
+                          : captionHeight +
+                                focusExtra +
+                                (landscape
+                                    ? 4
+                                    : isTv
+                                    ? 12
+                                    : 4);
+                      // A focused TV shelf gets the actual space left below its header.
+                      // Scale within the usable height so the largest density steps don't all hit the same cap.
+                      final fitFactor = compact && !studio ? .94 + .06 * LibraryDensity.factor(density) : 1.0;
+                      final availableWidth = (constraints.maxHeight - extraHeight) * fitFactor * aspect + 6;
+                      final mobileDetails = widget.streamingHome && !isTv && !useWideLayout && !isSquareHub && details;
+                      final densityScale = isTv ? 0.65 + 0.35 * LibraryDensity.factor(density) : 1.0;
+                      final maxHeight = widget.maxPosterHeight;
+                      final preferredHeight = maxHeight == null
+                          ? double.infinity
+                          : math.max(48.0, maxHeight * densityScale - (mobileDetails ? textScaler.scale(48) : 0));
+                      final preferredWidth = landscape
+                          ? HubSection.tvProgressWidth(
+                              constraints.maxWidth,
+                              cardGap,
+                              density,
+                              spotlight: widget.spotlightShelf,
+                            )
+                          : math.min(desiredWidth, preferredHeight * aspect + 6);
+                      final cardWidth = isTv && widget.streamingHome
+                          ? math.min(preferredWidth, math.max(6.0, availableWidth))
+                          : preferredWidth;
+                      final posterWidth = cardWidth - 6; // 3px padding on each side
+                      final posterHeight = posterWidth / aspect;
 
-                    // Rendered gap between neighbouring cards. The row has
-                    // always carried 4px (2px each side) on top of the card's
-                    // own 3px padding, so Tight stays byte-identical and the
-                    // wider settings render exactly the grid gutter.
-                    final cardGap = math.max(kids ? 16.0 : 4.0, gridGap);
-                    final cardPadding = widget.inset
-                        ? EdgeInsets.only(right: cardGap)
-                        : EdgeInsets.symmetric(horizontal: cardGap / 2);
+                      // Rendered gap between neighbouring cards. The row has
+                      // always carried 4px (2px each side) on top of the card's
+                      // own 3px padding, so Tight stays byte-identical and the
+                      // wider settings render exactly the grid gutter.
+                      final cardPadding = widget.inset
+                          ? EdgeInsets.only(right: cardGap)
+                          : EdgeInsets.symmetric(horizontal: cardGap / 2);
 
-                    // Fixed-height shelf posters cannot absorb growing caption
-                    // text like grid cells do. Reserve room for both lines.
-                    final captionExtra = math.max(0.0, MediaQuery.textScalerOf(context).scale(13) - 13) * 2.4;
-                    final containerHeight =
-                        posterHeight +
-                        (kids
-                            ? 62 + captionExtra
-                            : cinemaArtwork
-                            ? 8
-                            : (isTv && widget.streamingHome && details ? 72 : isTv ? 48 : 33) + captionExtra);
-                    final focusBorderWidth = FocusTheme.focusBorderWidth;
-                    final focusExtra = focusBorderWidth * 2; // border on both sides
-                    _itemExtent = cardWidth + focusExtra + cardGap;
+                      _itemExtent = cardWidth + (widget.cardBuilder == null ? 0 : focusExtra) + cardGap;
 
-                    // Everything the card closures capture; a change flushes
-                    // the memo so cached cards can't carry stale geometry.
-                    final cardEpoch = (
-                      cardWidth,
-                      cardGap,
-                      posterHeight,
-                      captionExtra,
-                      useWideLayout,
-                      isMixedHub,
-                      episodePosterMode,
-                      isKeyboardMode,
-                      widget.inset,
-                      widget.isInContinueWatching,
-                      widget.usesContinueWatchingAction,
-                      widget.cardBuilder,
-                      cinemaArtwork,
-                    );
+                      // Everything the card closures capture; a change flushes
+                      // the memo so cached cards can't carry stale geometry.
+                      final cardEpoch = (
+                        cardWidth,
+                        cardGap,
+                        posterHeight,
+                        captionExtra,
+                        useWideLayout,
+                        isMixedHub,
+                        episodePosterMode,
+                        isKeyboardMode,
+                        widget.inset,
+                        widget.isInContinueWatching,
+                        widget.usesContinueWatchingAction,
+                        widget.cardBuilder,
+                        tvDetails,
+                        cinemaArtwork,
+                      );
 
-                    return SizedBox(
-                      height: containerHeight + focusExtra + (isTv ? 12 : 4), // extra for scale + border top/bottom
-                      child: HorizontalScrollWithArrows(
-                        controller: _scrollController,
-                        builder: (scrollController) => ListView.builder(
-                          // Inert on media lists (no keep-alive clients): dropping the
-                          // per-child wrappers shrinks build + semantics work per item.
-                          addAutomaticKeepAlives: false,
-                          addSemanticIndexes: false,
-                          controller: scrollController,
-                          scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
-                          // On touch, don't pre-inflate off-screen cards when a row
-                          // enters the viewport — the default 250px realizes 2+ extra
-                          // cards per side in the same frame, fattening the row-entry
-                          // spike. Cards inflate as they scroll in instead (a few ms
-                          // each). TV keeps the default: d-pad animateTo benefits from
-                          // the prefetch and TV rows inflate via the focus path anyway.
-                          scrollCacheExtent: isTv ? null : const ScrollCacheExtent.pixels(0),
-                          padding: widget.inset
-                              ? EdgeInsets.symmetric(vertical: isTv ? 6 : 2)
-                              : EdgeInsets.symmetric(horizontal: isTv ? leadingPadding : 8, vertical: isTv ? 6 : 2),
-                          itemCount: isKeyboardMode ? _totalItemCount : widget.hub.items.length,
-                          itemBuilder: (context, index) {
-                            final isItemFocused = hasFocus && index == _focusedIndex;
+                      return SizedBox(
+                        height: posterHeight + extraHeight,
+                        child: HorizontalScrollWithArrows(
+                          controller: _scrollController,
+                          builder: (scrollController) => ListView.builder(
+                            // Inert on media lists (no keep-alive clients): dropping the
+                            // per-child wrappers shrinks build + semantics work per item.
+                            addAutomaticKeepAlives: false,
+                            addSemanticIndexes: false,
+                            controller: scrollController,
+                            scrollDirection: Axis.horizontal,
+                            clipBehavior: landscape && widget.spotlightShelf ? Clip.hardEdge : Clip.none,
+                            // On touch, don't pre-inflate off-screen cards when a row
+                            // enters the viewport — the default 250px realizes 2+ extra
+                            // cards per side in the same frame, fattening the row-entry
+                            // spike. Cards inflate as they scroll in instead (a few ms
+                            // each). TV keeps the default: d-pad animateTo benefits from
+                            // the prefetch and TV rows inflate via the focus path anyway.
+                            scrollCacheExtent: isTv ? null : const ScrollCacheExtent.pixels(0),
+                            padding: landscape
+                                ? const EdgeInsets.symmetric(vertical: 2)
+                                : artworkOnly
+                                ? const EdgeInsets.only(top: 9)
+                                : widget.inset
+                                ? EdgeInsets.symmetric(vertical: isTv ? 6 : 2)
+                                : EdgeInsets.symmetric(horizontal: isTv ? leadingPadding : 8, vertical: isTv ? 6 : 2),
+                            itemCount: isKeyboardMode ? _totalItemCount : widget.hub.items.length,
+                            itemBuilder: (context, index) {
+                              final isItemFocused = hasFocus && index == _focusedIndex;
 
-                            if (index == widget.hub.items.length) {
-                              return Padding(
-                                key: _itemKeyFor(index),
-                                padding: cardPadding,
-                                child: FocusBuilders.buildLockedFocusWrapper(
-                                  context: context,
-                                  isFocused: isItemFocused,
-                                  onTap: () {
-                                    _onItemTapped(index);
-                                    _navigateToHubDetail(context);
-                                  },
-                                  child: SizedBox(
-                                    width: isTv ? 118 : 80,
-                                    height: containerHeight - 10,
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisSize: .min,
-                                        children: [
-                                          AppIcon(
-                                            Symbols.arrow_forward_rounded,
-                                            size: isTv ? 42 : 32,
-                                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            t.common.viewAll,
-                                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              if (index == widget.hub.items.length) {
+                                return Padding(
+                                  key: _itemKeyFor(index),
+                                  padding: cardPadding,
+                                  child: FocusBuilders.buildLockedFocusWrapper(
+                                    context: context,
+                                    isFocused: isItemFocused,
+                                    onTap: () {
+                                      _onItemTapped(index);
+                                      _navigateToHubDetail(context);
+                                    },
+                                    child: SizedBox(
+                                      width: isTv ? 118 : 80,
+                                      height: posterHeight + captionHeight - 10,
+                                      child: Center(
+                                        child: Column(
+                                          mainAxisSize: .min,
+                                          children: [
+                                            AppIcon(
+                                              Symbols.arrow_forward_rounded,
+                                              size: isTv ? 42 : 32,
                                               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                                              fontSize: isTv ? 16 : null,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              t.common.viewAll,
+                                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                                fontSize: isTv ? 16 : null,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
+                                );
+                              }
+
+                              final item = widget.hub.items[index];
+
+                              // Budget fresh inflations while an enclosing
+                              // scrollable is moving (rows enter on the parent's
+                              // vertical scroll); skeletons upgrade a frame
+                              // later.
+                              final card = realizeBudgeted(
+                                _cardMemo,
+                                context,
+                                index,
+                                item,
+                                epoch: cardEpoch,
+                                // Focus moves only rebuild the two affected
+                                // indices instead of the whole realized row.
+                                salt: isItemFocused,
+                                keyboardMode: isKeyboardMode,
+                                skeleton: () => Padding(
+                                  padding: cardPadding,
+                                  child: SizedBox(width: cardWidth, child: const SkeletonMediaCard()),
+                                ),
+                                build: () => Padding(
+                                  key: _itemKeyFor(index),
+                                  padding: cardPadding,
+                                  child: FocusBuilders.buildLockedFocusWrapper(
+                                    context: context,
+                                    isFocused: isItemFocused,
+                                    // Pointer/touch taps never reach these: MediaCard's own
+                                    // tap region is deeper in the tree and always wins the
+                                    // gesture arena. Passing null lets the wrapper collapse
+                                    // to the bare card outside keyboard mode instead of
+                                    // building a second dead gesture-detector stack per card.
+                                    onTap: isKeyboardMode ? () => _onItemTapped(index) : null,
+                                    onLongPress: isKeyboardMode
+                                        ? () {
+                                            _onItemTapped(index);
+                                            _mediaCardKeys[index]?.currentState?.showContextMenu();
+                                          }
+                                        : null,
+                                    delegateFocusBorder: widget.cardBuilder == null,
+                                    focusScale: kids && KidsStyle.reduceMotion(context)
+                                        ? 1
+                                        : kids
+                                        ? 1.035
+                                        : FocusTheme.focusScale,
+                                    child:
+                                        (widget.cardBuilder != null
+                                            ? GestureDetector(
+                                                behavior: HitTestBehavior.opaque,
+                                                onTap: widget.onItemTap == null
+                                                    ? null
+                                                    : () {
+                                                        _onItemTapped(index);
+                                                        widget.onItemTap!(item);
+                                                      },
+                                                child: widget.cardBuilder!(item, cardWidth, posterHeight),
+                                              )
+                                            : null) ??
+                                        MediaCard(
+                                          key: _getMediaCardKey(index),
+                                          item:
+                                              (widget.posterDetailsOverride ??
+                                                      svc.read<bool>(SettingsService.posterDetails)) &&
+                                                  (item.kind == MediaKind.movie || item.kind == MediaKind.show)
+                                              ? item.copyWith(raw: {...?item.raw, 'lurokaLibraryCaptions': true})
+                                              : item,
+                                          width: cardWidth,
+                                          height: posterHeight,
+                                          onRefresh: widget.onRefresh,
+                                          onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
+                                          onTap: widget.onItemTap == null
+                                              ? null
+                                              : () {
+                                                  _onItemTapped(index);
+                                                  widget.onItemTap!(item);
+                                                },
+                                          onLongPress: widget.onItemLongPress == null
+                                              ? null
+                                              : () {
+                                                  _onItemTapped(index);
+                                                  widget.onItemLongPress!(item);
+                                                },
+                                          viewModeOverride: ViewMode.grid,
+                                          cinemaArtwork: cinemaArtwork,
+                                          tvHomeDetails: tvDetails && !cinemaArtwork,
+                                          cardShapeOverride: widget.forceWideCards ? CardShape.wide : null,
+                                          isInContinueWatching: widget.isInContinueWatching,
+                                          usesContinueWatchingAction: widget.usesContinueWatchingAction,
+                                          mixedHubContext: isMixedHub,
+                                          episodePosterModeOverride: episodePosterMode,
+                                        ),
+                                  ),
                                 ),
                               );
-                            }
-
-                            final item = widget.hub.items[index];
-
-                            // Budget fresh inflations while an enclosing
-                            // scrollable is moving (rows enter on the parent's
-                            // vertical scroll); skeletons upgrade a frame
-                            // later.
-                            final card = realizeBudgeted(
-                              _cardMemo,
-                              context,
-                              index,
-                              item,
-                              epoch: cardEpoch,
-                              // Focus moves only rebuild the two affected
-                              // indices instead of the whole realized row.
-                              salt: isItemFocused,
-                              keyboardMode: isKeyboardMode,
-                              skeleton: () => Padding(
-                                padding: cardPadding,
-                                child: SizedBox(width: cardWidth, child: const SkeletonMediaCard()),
-                              ),
-                              build: () => Padding(
-                                key: _itemKeyFor(index),
-                                padding: cardPadding,
-                                child: FocusBuilders.buildLockedFocusWrapper(
-                                  context: context,
-                                  isFocused: isItemFocused,
-                                  // Pointer/touch taps never reach these: MediaCard's own
-                                  // tap region is deeper in the tree and always wins the
-                                  // gesture arena. Passing null lets the wrapper collapse
-                                  // to the bare card outside keyboard mode instead of
-                                  // building a second dead gesture-detector stack per card.
-                                  onTap: isKeyboardMode ? () => _onItemTapped(index) : null,
-                                  onLongPress: isKeyboardMode
-                                      ? () {
-                                          _onItemTapped(index);
-                                          _mediaCardKeys[index]?.currentState?.showContextMenu();
-                                        }
-                                      : null,
-                                  delegateFocusBorder: widget.cardBuilder == null,
-                                  focusScale: kids && KidsStyle.reduceMotion(context)
-                                      ? 1
-                                      : kids
-                                      ? 1.035
-                                      : FocusTheme.focusScale,
-                                  child:
-                                      (widget.cardBuilder != null
-                                          ? GestureDetector(
-                                              behavior: HitTestBehavior.opaque,
-                                              onTap: widget.onItemTap == null
-                                                  ? null
-                                                  : () {
-                                                      _onItemTapped(index);
-                                                      widget.onItemTap!(item);
-                                                    },
-                                              child: widget.cardBuilder!(item, cardWidth, posterHeight),
-                                            )
-                                          : null) ??
-                                      MediaCard(
-                                        key: _getMediaCardKey(index),
-                                        item:
-                                            (widget.posterDetailsOverride ??
-                                                    svc.read<bool>(SettingsService.posterDetails)) &&
-                                                (item.kind == MediaKind.movie || item.kind == MediaKind.show)
-                                            ? item.copyWith(raw: {...?item.raw, 'lurokaLibraryCaptions': true})
-                                            : item,
-                                        width: cardWidth,
-                                        height: posterHeight,
-                                        onRefresh: widget.onRefresh,
-                                        onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
-                                        onTap: widget.onItemTap == null
-                                            ? null
-                                            : () {
-                                                _onItemTapped(index);
-                                                widget.onItemTap!(item);
-                                              },
-                                        onLongPress: widget.onItemLongPress == null
-                                            ? null
-                                            : () {
-                                                _onItemTapped(index);
-                                                widget.onItemLongPress!(item);
-                                              },
-                                        viewModeOverride: ViewMode.grid,
-                                        cinemaArtwork: cinemaArtwork,
-                                        tvHomeDetails: isTv && widget.streamingHome && details && !cinemaArtwork,
-                                        cardShapeOverride: widget.forceWideCards ? CardShape.wide : null,
-                                        isInContinueWatching: widget.isInContinueWatching,
-                                        usesContinueWatchingAction: widget.usesContinueWatchingAction,
-                                        mixedHubContext: isMixedHub,
-                                        episodePosterModeOverride: episodePosterMode,
-                                      ),
-                                ),
-                              ),
-                            );
-                            return widget.previewOnHover
-                                ? MouseRegion(onEnter: (_) => widget.onFocusedItemChanged?.call(item), child: card)
-                                : card;
-                          },
+                              return widget.previewOnHover
+                                  ? MouseRegion(onEnter: (_) => widget.onFocusedItemChanged?.call(item), child: card)
+                                  : card;
+                            },
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             )

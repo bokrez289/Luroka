@@ -75,4 +75,14 @@ void main() {
     final result = ShowSchedule(episodes: entries.reversed.toList()).latestAndUpcoming(now);
     expect(result.map((e) => e.number), [4, 5, 6, 7, 8]);
   });
+
+  test('schedule keeps the full batches released today and tomorrow visible', () {
+    final entries = [
+      ScheduledEpisode(season: 1, number: 1, released: DateTime(2026, 10, 29)),
+      for (var n = 2; n <= 6; n++) ScheduledEpisode(season: 1, number: n, released: DateTime(2026, 10, 30)),
+      for (var n = 7; n <= 11; n++) ScheduledEpisode(season: 1, number: n, released: DateTime(2026, 10, 31)),
+    ];
+    final result = ShowSchedule(episodes: entries).latestAndUpcoming(DateTime(2026, 10, 30, 12));
+    expect(result.map((e) => e.number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  });
 }

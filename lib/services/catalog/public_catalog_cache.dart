@@ -4,11 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/platform_detector.dart';
 
-/// Public, refetchable catalog responses. tvOS UserDefaults has a strict size
-/// limit, so on Apple TV these live in a bounded process-local cache instead.
+/// Keep refetchable responses out of TV settings: tvOS limits their size and
+/// Android DataStore rewrites the preference file on every remote adjustment.
 class PublicCatalogCache {
-  PublicCatalogCache({bool? isAppleTV, this.maxBytes = 2 * 1024 * 1024})
-    : _isAppleTV = isAppleTV ?? TvDetectionService.isAppleTVSync();
+  PublicCatalogCache({this.maxBytes = 2 * 1024 * 1024});
 
   static final shared = PublicCatalogCache();
   static const prefixes = [
@@ -18,20 +17,20 @@ class PublicCatalogCache {
     'luroka_award_categories_v1:',
   ];
 
-  final bool _isAppleTV;
+  bool get memoryOnly => TvDetectionService.isTVDeviceSync() || TvDetectionService.isAppleTVSync();
   final int maxBytes;
   final _memory = <String, String>{};
   int _bytes = 0;
 
   String? getString(SharedPreferencesWithCache prefs, String key) {
-    if (!_isAppleTV) return prefs.getString(key);
+    if (!memoryOnly) return prefs.getString(key);
     final value = _memory.remove(key);
     if (value != null) _memory[key] = value;
     return value;
   }
 
   Future<void> setString(SharedPreferencesWithCache prefs, String key, String value) async {
-    if (!_isAppleTV) {
+    if (!memoryOnly) {
       await prefs.setString(key, value);
       return;
     }
@@ -48,7 +47,7 @@ class PublicCatalogCache {
   }
 
   Future<void> removePrefix(SharedPreferencesWithCache prefs, String prefix) async {
-    if (!_isAppleTV) {
+    if (!memoryOnly) {
       for (final key in prefs.keys.where((key) => key.startsWith(prefix)).toList()) {
         await prefs.remove(key);
       }
@@ -59,12 +58,6 @@ class PublicCatalogCache {
     }
   }
 
-  /// Remove only old disposable public responses; never touch credentials or
-  /// the tvOS database recovery image. Run before other startup writes.
-  static Future<void> removeLegacyAppleTVCaches(SharedPreferencesWithCache prefs) async {
-    if (!TvDetectionService.isAppleTVSync()) return;
-    for (final key in prefs.keys.where((key) => prefixes.any(key.startsWith)).toList()) {
-      await prefs.remove(key);
-    }
-  }
+  static Set<String> disposableKeys(SharedPreferencesWithCache prefs) =>
+      prefs.keys.where((key) => prefixes.any(key.startsWith)).toSet();
 }

@@ -4,6 +4,7 @@ import 'package:luroka/widgets/app_icon.dart';
 import '../../focus/focus_theme.dart';
 import '../../focus/focusable_wrapper.dart';
 import 'widgets/player_focus_disc.dart';
+import 'widgets/tv_playback_layout.dart';
 
 /// A standardized icon button for the video player's control rows.
 ///
@@ -57,6 +58,8 @@ class VideoControlButton extends StatelessWidget {
   final bool autofocus;
   final bool emphasized;
   final bool autoScroll;
+  final bool compact;
+  final bool wrapLabel;
 
   const VideoControlButton({
     super.key,
@@ -76,13 +79,29 @@ class VideoControlButton extends StatelessWidget {
     this.autofocus = false,
     this.emphasized = false,
     this.autoScroll = false,
+    this.compact = false,
+    this.wrapLabel = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final idleColor = color ?? (isActive ? Theme.of(context).colorScheme.primary : Colors.white);
     final label = this.label;
+    final scale = compact ? tvPlaybackScale(context) : 1.0;
     final effectiveSemanticLabel = semanticLabel ?? label ?? tooltip;
+
+    Widget caption(String text, Color color) {
+      final title = Text(
+        text,
+        maxLines: !compact && wrapLabel ? 2 : 1,
+        softWrap: !compact && wrapLabel,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: color, fontSize: compact ? 15 * scale : 14, fontWeight: FontWeight.w600),
+      );
+      return compact
+          ? FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: title)
+          : title;
+    }
 
     Widget button(Color iconColor) => label == null
         ? IconButton(
@@ -90,7 +109,11 @@ class VideoControlButton extends StatelessWidget {
             iconSize: iconSize,
             onPressed: onPressed,
             tooltip: tooltip,
-            constraints: BoxConstraints(minWidth: emphasized ? 56 : 44, minHeight: emphasized ? 56 : 44),
+            padding: compact ? const EdgeInsets.all(6) : null,
+            constraints: BoxConstraints(
+              minWidth: emphasized ? (compact ? 56 * scale : 56) : (compact ? 44 * scale : 44),
+              minHeight: emphasized ? (compact ? 56 * scale : 56) : 44,
+            ),
           )
         : Tooltip(
             message: tooltip ?? label,
@@ -100,23 +123,15 @@ class VideoControlButton extends StatelessWidget {
                 onTap: onPressed,
                 customBorder: const StadiumBorder(),
                 child: SizedBox(
-                  height: emphasized ? 56 : 44,
+                  height: emphasized ? 56 : 44 * scale,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: EdgeInsets.symmetric(horizontal: compact ? 9 * scale : 12),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppIcon(icon, fill: 1, color: iconColor, size: iconSize),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: iconColor, fontSize: 14, fontWeight: FontWeight.w600),
-                          ),
-                        ),
+                        AppIcon(icon, fill: 1, color: iconColor, size: iconSize * scale),
+                        SizedBox(width: compact ? 4 : 6),
+                        Flexible(child: caption(label, iconColor)),
                       ],
                     ),
                   ),

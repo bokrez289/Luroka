@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'tv_edge_menu.dart';
 import 'settings_builder.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:provider/provider.dart';
 
 import '../focus/focus_theme.dart';
 import '../focus/focusable_button.dart';
@@ -12,6 +13,8 @@ import '../focus/key_event_utils.dart';
 import '../i18n/strings.g.dart';
 import '../media/anime_favorites.dart';
 import '../media/media_item.dart';
+import '../media/show_watch_status.dart';
+import '../providers/grouped_show_watch_state.dart';
 import '../media/media_kind.dart';
 import '../media/media_library.dart';
 import '../media/media_server_client.dart';
@@ -85,6 +88,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   final _animeEmptyFocus = FocusNode(debugLabel: 'favorites_anime_empty_settings');
   final _retryFocus = FocusNode(debugLabel: 'favorites_retry');
   late final HomePreviewController _preview;
+  GroupedShowWatchState? _groupedWatch;
   StorageService? _storage;
   List<MediaItem> _visible = const [];
   MediaKind? _kind;
@@ -104,6 +108,8 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   int _focusGeneration = 0;
   double _rowExtent = 250;
   Object? _geometry;
+
+  bool get _contentSizedRows => _list && PlatformDetector.isMobile(context);
 
   int get _filterIndex => _animeOnly
       ? 3
@@ -132,6 +138,8 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _groupedWatch = context.watch<GroupedShowWatchState?>();
+    if (_hideWatchedShows) _commitItems();
     if (!_viewInitialized) {
       _viewInitialized = true;
       _list =
@@ -220,10 +228,12 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     _visible = widget.items.where((item) {
       if (_hideWatchedShows && (item.kind == MediaKind.show || item.kind == MediaKind.movie)) {
         final copies = _copiesFor(item);
-        if (copies.isNotEmpty && copies.every((copy) =>
-            copy.kind == MediaKind.show ? copy.unwatchedCount == 0 : copy.isWatched && !copy.hasActiveProgress)) {
-          return false;
-        }
+        final status = item.kind == MediaKind.show ? _watchStatus(copies) : null;
+        final watched = status != null
+            ? status.isWatched
+            : copies.isNotEmpty && copies.every((copy) =>
+                copy.kind == MediaKind.show ? copy.unwatchedCount == 0 : copy.isWatched && !copy.hasActiveProgress);
+        if (watched) return false;
       }
       if (_animeOnly) return _animeRules.includesTitle(_copiesFor(item), libraryTitles: libraryTitles);
       return _kind == null || item.kind == _kind;
@@ -267,6 +277,11 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   }
 
   List<MediaItem> _copiesFor(MediaItem item) => widget.copiesFor?.call(item) ?? [item];
+
+  ShowWatchStatus? _watchStatus(List<MediaItem> copies) {
+    final watch = _groupedWatch;
+    return watch == null ? ShowWatchStatus.pendingFor(copies) : watch.statusFor(copies);
+  }
 
   void _filter(MediaKind? kind, {bool anime = false}) {
     if (_kind == kind && _animeOnly == anime) return;
@@ -431,8 +446,19 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
 
   void _reveal(int index) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients || gridItemFocusNodes[index]?.hasFocus != true) return;
+      if (!mounted || !_scroll.hasClients) return;
+      final node = gridItemFocusNodes[index];
+      if (node?.hasFocus != true) return;
       final position = _scroll.position;
+      if (_contentSizedRows) {
+        final row = node?.context?.findRenderObject();
+        if (row?.attached == true) {
+          unawaited(
+            position.ensureVisible(row!, duration: FocusTheme.navigationScrollDuration(), curve: Curves.easeOutCubic),
+          );
+        }
+        return;
+      }
       final target = ((index ~/ _columns) * _rowExtent).clamp(0.0, position.maxScrollExtent);
       if ((position.pixels - target).abs() < 1) return;
       unawaited(_scroll.animateTo(target, duration: FocusTheme.navigationScrollDuration(), curve: Curves.easeOutCubic));
@@ -695,6 +721,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                       child: LayoutBuilder(
                         builder: (context, bounds) {
                           const inset = 20.0;
+                          final contentSizedRows = _contentSizedRows;
                           final gap = tv ? 18.0 : 16.0;
                           final width = math.max(1.0, bounds.maxWidth - inset * 2);
                           _columns = _list
@@ -727,6 +754,20 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                             _geometry = geometry;
                             _reveal(_selected);
                           }
+                          final cards = SliverChildBuilderDelegate(
+                            (context, index) => _buildFavoriteCard(
+                              context,
+                              index,
+                              width: _list ? cellWidth : posterWidth,
+                              height: contentSizedRows ? null : extent,
+                            ),
+                            childCount: _visible.length,
+                            findChildIndexCallback: (key) {
+                              if (key is! ValueKey<String>) return null;
+                              final index = _visible.indexWhere((item) => item.globalKey == key.value);
+                              return index < 0 ? null : index;
+                            },
+                          );
                           return CustomScrollView(
                             key: ValueKey(_list ? 'favorites_list' : 'favorites_grid'),
                             controller: _scroll,
@@ -760,91 +801,17 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                               else
                                 SliverPadding(
                                   padding: const EdgeInsets.fromLTRB(inset, 12, inset, 28),
-                                  sliver: SliverGrid.builder(
-                                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: _columns,
-                                      mainAxisExtent: extent,
-                                      crossAxisSpacing: gap,
-                                      mainAxisSpacing: 20,
-                                    ),
-                                    itemCount: _visible.length,
-                                    findChildIndexCallback: (key) {
-                                      if (key is! ValueKey<String>) return null;
-                                      final index = _visible.indexWhere((item) => item.globalKey == key.value);
-                                      return index < 0 ? null : index;
-                                    },
-                                    itemBuilder: (context, index) {
-                                      final item = _visible[index];
-                                      final node = focusNodeForIndex(
-                                        index,
-                                        getGridItemFocusNode(0, prefix: 'favorites_item'),
-                                        prefix: 'favorites_item',
-                                        itemIdentity: item.globalKey,
-                                      );
-                                      return KeyedSubtree(
-                                        key: ValueKey(item.globalKey),
-                                        child: MouseRegion(
-                                          onEnter: (_) => _select(index),
-                                          child: Align(
-                                            alignment: Alignment.topCenter,
-                                            child: SizedBox(
-                                              width: _list ? cellWidth : posterWidth,
-                                              height: extent,
-                                              child: FocusableMediaCard(
-                                                item: item.copyWith(
-                                                  raw: {
-                                                    ...?item.raw,
-                                                    'lurokaLibraryCaptions': true,
-                                                    'lurokaCopyCount': widget.copyCount?.call(item) ?? 1,
-                                                  },
-                                                ),
-                                                focusNode: node,
-                                                viewModeOverride: _list ? ViewMode.list : ViewMode.grid,
-                                                fullBleedImage:
-                                                    !_list && !SettingsService.instance.read(SettingsService.posterDetails),
-                                                disableScale: _list,
-                                                autoScroll: false,
-                                                showServerName: _list,
-                                                libraryName: _list ? item.libraryTitle : null,
-                                                onTap: () => unawaited(_open(index)),
-                                                onRefresh: (_) => widget.onRefresh(),
-                                                onFocusChange: (focused) {
-                                                  trackGridItemFocus(index, focused);
-                                                  if (!focused) return;
-                                                  if (!_collapsed) setState(() => _collapsed = true);
-                                                  _select(index);
-                                                  _reveal(index);
-                                                  evictDistantFocusNodes(index);
-                                                },
-                                                onNavigateUp: index < _columns
-                                                    ? () {
-                                                        if (_collapsed) setState(() => _collapsed = false);
-                                                        focusContent();
-                                                      }
-                                                    : () => _focusIndex(index - _columns),
-                                                onNavigateDown: () {
-                                                  if ((index ~/ _columns + 1) * _columns < _visible.length) {
-                                                    _focusIndex(index + _columns);
-                                                  }
-                                                },
-                                                onNavigateLeft: index % _columns == 0
-                                                    ? () {
-                                                        if (!TvEdgeMenuHost.open(context)) _focusOverview();
-                                                      }
-                                                    : () => _focusIndex(index - 1),
-                                                onNavigateRight: () {
-                                                  if (_columns > 1 && index + 1 < _visible.length) {
-                                                    _focusIndex(index + 1);
-                                                  }
-                                                },
-                                                onBack: widget.onNavigation,
-                                              ),
-                                            ),
+                                  sliver: contentSizedRows
+                                      ? SliverList(delegate: cards)
+                                      : SliverGrid(
+                                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: _columns,
+                                            mainAxisExtent: extent,
+                                            crossAxisSpacing: gap,
+                                            mainAxisSpacing: 20,
                                           ),
+                                          delegate: cards,
                                         ),
-                                      );
-                                    },
-                                  ),
                                 ),
                             ],
                           );
@@ -855,6 +822,79 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                 ),
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFavoriteCard(BuildContext context, int index, {required double width, required double? height}) {
+    final item = _visible[index];
+    final copies = item.kind == MediaKind.show ? _copiesFor(item) : const <MediaItem>[];
+    if (_active && TickerMode.valuesOf(context).enabled) _groupedWatch?.check(copies);
+    final node = focusNodeForIndex(
+      index,
+      getGridItemFocusNode(0, prefix: 'favorites_item'),
+      prefix: 'favorites_item',
+      itemIdentity: item.globalKey,
+    );
+    return KeyedSubtree(
+      key: ValueKey(item.globalKey),
+      child: MouseRegion(
+        onEnter: (_) => _select(index),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: height == null && index < _visible.length - 1 ? 20 : 0),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: FocusableMediaCard(
+                groupedShowWatchStatus: _watchStatus(copies),
+                item: item.copyWith(
+                  raw: {
+                    ...?item.raw,
+                    'lurokaLibraryCaptions': true,
+                    'lurokaCopyCount': widget.copyCount?.call(item) ?? 1,
+                  },
+                ),
+                focusNode: node,
+                viewModeOverride: _list ? ViewMode.list : ViewMode.grid,
+                fullBleedImage: !_list && !SettingsService.instance.read(SettingsService.posterDetails),
+                disableScale: _list,
+                autoScroll: false,
+                showServerName: _list,
+                libraryName: _list ? item.libraryTitle : null,
+                onTap: () => unawaited(_open(index)),
+                onRefresh: (_) => widget.onRefresh(),
+                onFocusChange: (focused) {
+                  trackGridItemFocus(index, focused);
+                  if (!focused) return;
+                  if (!_collapsed) setState(() => _collapsed = true);
+                  _select(index);
+                  _reveal(index);
+                  evictDistantFocusNodes(index);
+                },
+                onNavigateUp: index < _columns
+                    ? () {
+                        if (_collapsed) setState(() => _collapsed = false);
+                        focusContent();
+                      }
+                    : () => _focusIndex(index - _columns),
+                onNavigateDown: () {
+                  if ((index ~/ _columns + 1) * _columns < _visible.length) _focusIndex(index + _columns);
+                },
+                onNavigateLeft: index % _columns == 0
+                    ? () {
+                        if (!TvEdgeMenuHost.open(context)) _focusOverview();
+                      }
+                    : () => _focusIndex(index - 1),
+                onNavigateRight: () {
+                  if (_columns > 1 && index + 1 < _visible.length) _focusIndex(index + 1);
+                },
+                onBack: widget.onNavigation,
+              ),
+            ),
           ),
         ),
       ),
