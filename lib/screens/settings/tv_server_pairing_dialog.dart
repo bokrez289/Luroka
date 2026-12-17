@@ -28,6 +28,7 @@ Future<JellyfinConnection?> showTvServerPairing(
   context: context,
   barrierDismissible: false,
   builder: (_) => _TvServerPairingDialog<JellyfinConnection>(
+    dialect: dialect,
     relay: relay,
     onInvitation: onInvitation,
     finish: (context, attempt, current) => _validateServer(context, attempt, current, validationClient),
@@ -77,7 +78,8 @@ Future<JellyfinConnection?> _validateServer(
 }
 
 class _TvServerPairingDialog<T> extends StatefulWidget {
-  const _TvServerPairingDialog({required this.finish, this.integration, this.relay, this.onInvitation});
+  const _TvServerPairingDialog({required this.finish, this.dialect, this.integration, this.relay, this.onInvitation});
+  final MediaBrowserDialect? dialect;
   final IntegrationPairingKind? integration;
   final Future<T?> Function(BuildContext, TvPairingAttempt, bool Function()) finish;
   final ServerPairingClient? relay;
@@ -172,7 +174,7 @@ class _TvServerPairingDialogState<T> extends State<_TvServerPairingDialog<T>> {
   Future<void> _start() async {
     if (!_requireAuthorization()) return;
     try {
-      final attempt = await _relay.createTvAttempt(integration: widget.integration);
+      final attempt = await _relay.createTvAttempt(integration: widget.integration, dialect: widget.dialect);
       if (!_authorized) {
         await attempt.cancel();
         return;
@@ -244,26 +246,30 @@ class _TvServerPairingDialogState<T> extends State<_TvServerPairingDialog<T>> {
   Widget build(BuildContext context) {
     final attempt = _attempt;
     final code = attempt?.checkCode;
-    final integration = widget.integration;
+    final name = widget.dialect?.productName ?? widget.integration!.displayName;
+    final size = MediaQuery.sizeOf(context);
+    final qrSize = (size.height * .34).clamp(130.0, 220.0);
+    final stacked = size.width < 600;
     return AlertDialog(
-      title: Text(
-        integration == null ? t.auth.pairingTvTitle : t.auth.pairingIntegrationTitle(name: integration.displayName),
-      ),
+      scrollable: true,
+      title: Text(t.auth.pairingIntegrationTitle(name: name)),
       content: SizedBox(
         width: 650,
         child: _error != null
             ? Text(_error!)
             : attempt == null
             ? const Center(child: CircularProgressIndicator())
-            : Row(
+            : Flex(
+                direction: stacked ? Axis.vertical : Axis.horizontal,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SecureTransferQr(
-                    data: attempt.invite.toBrowserUri().toString(),
-                    size: (MediaQuery.sizeOf(context).height * .34).clamp(130.0, 220.0),
+                  SizedBox.square(
+                    dimension: qrSize,
+                    child: SecureTransferQr(data: attempt.invite.toBrowserUri().toString(), size: qrSize),
                   ),
-                  const SizedBox(width: 24),
+                  const SizedBox(width: 24, height: 16),
                   Expanded(
+                    flex: stacked ? 0 : 1,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

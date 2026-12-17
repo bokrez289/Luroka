@@ -35,7 +35,7 @@ class TranslationsBg extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsBg _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsBg $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsBg(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$bg extends Translations$onboarding$en {
 	final TranslationsBg _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Поверителен QR код на Luroka';
+	@override String get serverType => 'Тип сървър';
+	@override String get signInAndSend => 'Вход и изпращане';
+	@override String get connectionSent => 'Връзката е изпратена. Завършете настройката на телевизора.';
+	@override String get usePhoneServer => 'Използване на сървър от този телефон';
+	@override String get tvSession => 'Въведете паролата си, за да създадете отделна сесия за телевизора.';
+	@override String get chooseLibraries => 'Избор на библиотеки';
+	@override String get deferAll => 'Ако отложите избора, ще виждате всички достъпни библиотеки, които не са скрити.';
+	@override String get deferSelection => 'Ако отложите избора, новите библиотеки няма да се добавят автоматично към запазения избор.';
+	@override String get scanHint => 'Сканирайте QR код с Luroka на телефона си.';
+	@override String nearbyHint({required Object product}) => 'Потърсете сървъри на ${product} в мрежата си.';
+	@override String get manualHint => 'Въведете URL или IP адрес.';
+	@override String get displaySound => 'Картина и звук';
+	@override String get sideMenu => 'Показване на странично меню';
+	@override String progress({required Object step, required Object total}) => 'Стъпка ${step} от ${total}';
+	@override String get restoreBackup => 'Възстановяване от архив';
+	@override String get method => 'Как искате да се свържете?';
+	@override String get nearby => 'Търсене на локален сървър';
+	@override String get noNearby => 'Няма открити сървъри наблизо.';
+	@override String get removeServer => 'Премахване на сървър';
+	@override String get removeTitle => 'Да се премахне ли сървърът?';
+	@override String removeMessage({required Object server, required Object profile}) => 'Да се премахне ли ${server} от профила ${profile}? Изтеглените от този сървър файлове на профила също може да бъдат премахнати. Другите профили запазват достъпа си.';
+	@override String get newServer => 'Новосвързан';
 	@override String get connectStep => '01 · Свързване';
 	@override String get connectTitle => 'Добре дошли в Luroka';
-	@override String get connectHint => 'Влезте, за да пренесете вашите библиотеки тук.';
+	@override String get connectHint => 'Изберете медиен сървър, за да започнете.';
 	@override String get serverAddressHint => 'Въведете адреса на вашия сървър или изберете сървър, намерен във вашата мрежа.';
 	@override String get serverSignInHint => 'Използвайте потребителското име и паролата на вашия сървър, за да свържете библиотеките си.';
 	@override String get serverAddressTitle => 'Адрес на сървъра';
@@ -765,7 +788,7 @@ class _Translations$onboarding$bg extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Изберете Plex потребител, чиито библиотеки искате да използвате. След това ще настроите вашия Luroka профил.';
 	@override String get chooseService => 'Изберете вашата услуга';
 	@override String get profileStep => '02 · Вашият профил';
-	@override String get profileTitle => 'Чувствайте се като у дома си.';
+	@override String get profileTitle => 'Създайте своя профил';
 	@override String get profileHint => 'Изберете име и аватар за вашия Luroka профил. Вашият свързан акаунт остава същият.';
 	@override String get readyStep => '03 · Готови за гледане';
 	@override String get readyTitle => 'Още малко ти.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$bg extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Телефонът ви избра HTTP. Хората в тази мрежа може да прочетат токена за достъп на телевизора и медийния трафик. Използвайте само доверена мрежа. Препоръчва се HTTPS.';
 	@override String get pairingUseHttp => 'Използване на HTTP';
 	@override String get pairingTvTitle => 'Свържете Jellyfin или Emby с телефона си';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => 'Настройте ${name} с телефона си';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'На телефона отворете настройките на Luroka → ${section} → ${scan}. Кодът изтича след пет минути.';
+	@override String get pairingPhoneIntro => 'Настройте медиен сървър или интеграция, без да пишете с дистанционното. Сканирайте кода на телевизора и сравнете числата.';
+	@override String get pairingIntegrationHint => 'Настройките са шифровани за телевизора ви. Прегледайте ги и завършете настройката там.';
+	@override String get pairingFinishOnTv => 'Връзката е изпратена. Завършете настройката на телевизора.';
+	@override String get pairingUsernameOrEmail => 'Потребителско име или имейл';
+	@override String get pairingSeerrOptional => 'Оставете двете полета за вход празни, за да изпратите само URL адреса.';
+	@override String get pairingIntegrationInvalid => 'Проверете полетата и опитайте отново.';
+	@override String get pairingSeerrHttpWarning => 'Телевизорът ще изпрати паролата ви за Seerr по нешифрована връзка. Продължете само в мрежа, на която имате доверие.';
 	@override String get pairingScanInvitation => 'Сканирайте с телефона си. Поканата изтича след пет минути.';
 	@override String get pairingWaitForPhone => 'Изчакване на връзка с телефона…';
 	@override String get pairingComparePhone => 'Сравнете този код с кода на телефона:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$bg extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Кино акцент за телефон';
 	@override String get phoneSpotlightCinematic => 'Хоризонтално изображение със заглавие върху него';
 	@override String get phoneSpotlightClassic => 'Класическа плакатна карта';
-	@override String get title => 'Направете вашия профил ваш';
+	@override String get title => 'Настройка на профила';
 	@override String get description => 'Изберете как Luroka изглежда и се чувства за този профил на това устройство. Можете да промените всичко по-късно в Настройки.';
-	@override String get appearanceStep => '1 от 2 · Външен вид';
-	@override String get homeStep => '2 от 2 · Вашият начален екран';
+	@override String get appearanceStep => 'Външен вид';
+	@override String get homeStep => 'Вашият начален екран';
 	@override String get preview => 'Преглед';
 	@override String get previewTitle => 'Вашият дом';
 	@override String get previewPoster => 'Плакат';
@@ -5393,8 +5416,8 @@ extension on TranslationsBg {
 			'family.yourPeople' => 'Вашите хора',
 			'family.manageHint' => 'Управлявайте хората, безопасността на децата и активността при гледане на това устройство.',
 			'family.people' => 'хора',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} лице', other: '${n} хора', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} дете', other: '${n} деца', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} лице', other: '${n} хора', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} дете', other: '${n} деца', ),
 			'family.you' => 'Вие',
 			'family.adult' => 'Възрастен',
 			'family.child' => 'дете',
@@ -5689,9 +5712,32 @@ extension on TranslationsBg {
 			'settingsRedesign.updateReady' => 'Изтеглянето е потвърдено. Готов за монтаж.',
 			'settingsRedesign.releaseNotes' => 'Бележки по изданието',
 			'settingsRedesign.invalidFeed' => 'Въведете валиден адрес за актуализация на HTTPS.',
+			'onboarding.privateQr' => 'Поверителен QR код на Luroka',
+			'onboarding.serverType' => 'Тип сървър',
+			'onboarding.signInAndSend' => 'Вход и изпращане',
+			'onboarding.connectionSent' => 'Връзката е изпратена. Завършете настройката на телевизора.',
+			'onboarding.usePhoneServer' => 'Използване на сървър от този телефон',
+			'onboarding.tvSession' => 'Въведете паролата си, за да създадете отделна сесия за телевизора.',
+			'onboarding.chooseLibraries' => 'Избор на библиотеки',
+			'onboarding.deferAll' => 'Ако отложите избора, ще виждате всички достъпни библиотеки, които не са скрити.',
+			'onboarding.deferSelection' => 'Ако отложите избора, новите библиотеки няма да се добавят автоматично към запазения избор.',
+			'onboarding.scanHint' => 'Сканирайте QR код с Luroka на телефона си.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Потърсете сървъри на ${product} в мрежата си.',
+			'onboarding.manualHint' => 'Въведете URL или IP адрес.',
+			'onboarding.displaySound' => 'Картина и звук',
+			'onboarding.sideMenu' => 'Показване на странично меню',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Стъпка ${step} от ${total}',
+			'onboarding.restoreBackup' => 'Възстановяване от архив',
+			'onboarding.method' => 'Как искате да се свържете?',
+			'onboarding.nearby' => 'Търсене на локален сървър',
+			'onboarding.noNearby' => 'Няма открити сървъри наблизо.',
+			'onboarding.removeServer' => 'Премахване на сървър',
+			'onboarding.removeTitle' => 'Да се премахне ли сървърът?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => 'Да се премахне ли ${server} от профила ${profile}? Изтеглените от този сървър файлове на профила също може да бъдат премахнати. Другите профили запазват достъпа си.',
+			'onboarding.newServer' => 'Новосвързан',
 			'onboarding.connectStep' => '01 · Свързване',
 			'onboarding.connectTitle' => 'Добре дошли в Luroka',
-			'onboarding.connectHint' => 'Влезте, за да пренесете вашите библиотеки тук.',
+			'onboarding.connectHint' => 'Изберете медиен сървър, за да започнете.',
 			'onboarding.serverAddressHint' => 'Въведете адреса на вашия сървър или изберете сървър, намерен във вашата мрежа.',
 			'onboarding.serverSignInHint' => 'Използвайте потребителското име и паролата на вашия сървър, за да свържете библиотеките си.',
 			'onboarding.serverAddressTitle' => 'Адрес на сървъра',
@@ -5700,7 +5746,7 @@ extension on TranslationsBg {
 			'onboarding.plexHomeHint' => 'Изберете Plex потребител, чиито библиотеки искате да използвате. След това ще настроите вашия Luroka профил.',
 			'onboarding.chooseService' => 'Изберете вашата услуга',
 			'onboarding.profileStep' => '02 · Вашият профил',
-			'onboarding.profileTitle' => 'Чувствайте се като у дома си.',
+			'onboarding.profileTitle' => 'Създайте своя профил',
 			'onboarding.profileHint' => 'Изберете име и аватар за вашия Luroka профил. Вашият свързан акаунт остава същият.',
 			'onboarding.readyStep' => '03 · Готови за гледане',
 			'onboarding.readyTitle' => 'Още малко ти.',
@@ -5787,6 +5833,8 @@ extension on TranslationsBg {
 			'kids.newEpisodesOfMyShows' => 'Нови епизоди на моите сериали',
 			'kids.parentList' => 'MDBList, избран от родител',
 			'kids.parentListHint' => 'Изберете списък за детския начален екран. Показват се само заглавията, разрешени за този профил.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Новите библиотеки с филми и сериали също ще бъдат включени. Изключете тази опция, за да изберете конкретни библиотеки.',
 			'kids.appearanceSection' => 'Външен вид',
 			'kids.disableParentPin' => 'Изключване на родителския PIN',
@@ -5810,8 +5858,6 @@ extension on TranslationsBg {
 			'kids.noTimeLimit' => 'Без ограничение',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} минути',
 			'kids.bedtime' => 'Време за лягане',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'За използване на този профил през тези часове е необходим родителски PIN код.',
 			'kids.bedtimeStart' => 'Времето за лягане започва',
 			'kids.bedtimeEnd' => 'Времето за лягане свършва',
@@ -6041,15 +6087,15 @@ extension on TranslationsBg {
 			'auth.pairingHttpTvWarning' => 'Телефонът ви избра HTTP. Хората в тази мрежа може да прочетат токена за достъп на телевизора и медийния трафик. Използвайте само доверена мрежа. Препоръчва се HTTPS.',
 			'auth.pairingUseHttp' => 'Използване на HTTP',
 			'auth.pairingTvTitle' => 'Свържете Jellyfin или Emby с телефона си',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Настройте ${name} с телефона си',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'На телефона отворете настройките на Luroka → ${section} → ${scan}. Кодът изтича след пет минути.',
+			'auth.pairingPhoneIntro' => 'Настройте медиен сървър или интеграция, без да пишете с дистанционното. Сканирайте кода на телевизора и сравнете числата.',
+			'auth.pairingIntegrationHint' => 'Настройките са шифровани за телевизора ви. Прегледайте ги и завършете настройката там.',
+			'auth.pairingFinishOnTv' => 'Връзката е изпратена. Завършете настройката на телевизора.',
+			'auth.pairingUsernameOrEmail' => 'Потребителско име или имейл',
+			'auth.pairingSeerrOptional' => 'Оставете двете полета за вход празни, за да изпратите само URL адреса.',
+			'auth.pairingIntegrationInvalid' => 'Проверете полетата и опитайте отново.',
+			'auth.pairingSeerrHttpWarning' => 'Телевизорът ще изпрати паролата ви за Seerr по нешифрована връзка. Продължете само в мрежа, на която имате доверие.',
 			'auth.pairingScanInvitation' => 'Сканирайте с телефона си. Поканата изтича след пет минути.',
 			'auth.pairingWaitForPhone' => 'Изчакване на връзка с телефона…',
 			'auth.pairingComparePhone' => 'Сравнете този код с кода на телефона:',
@@ -6301,6 +6347,8 @@ extension on TranslationsBg {
 			'settings.videoCodecsDescription' => 'Сървърът транскодира кодеците без отметка',
 			'settings.videoCodecsAlwaysAccepted' => 'Винаги се приема',
 			'settings.musicQualityTitle' => 'Качество на музиката',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Стил на субтитрите',
 			'settings.subtitleStylingDescription' => 'Настройване на вида на субтитрите',
 			'settings.smallSkipDuration' => 'Малко прескачане',
@@ -6324,8 +6372,6 @@ extension on TranslationsBg {
 			'settings.showChapterMarkersOnTimeline' => 'Показвай маркери на глави върху времевата линия',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Разделяй времевата линия на сегменти по границите на главите',
 			'settings.specialsOrdering' => 'Специални епизоди в реда на епизодите',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Къде се възпроизвеждат специалните епизоди в реда за гледане на сериала',
 			'settings.specialsOrderingServer' => 'Следвай реда на сървъра',
 			'settings.specialsOrderingAirDate' => 'Подреждай по дата на излъчване',
@@ -6815,6 +6861,8 @@ extension on TranslationsBg {
 			'screenTime.hours' => ({required Object count}) => '${count} ч',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} ч ${minutes} мин',
 			'activityStats.title' => 'Преглед на статистика',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Точка',
 			'activityStats.last7Days' => '7 дни',
 			'activityStats.last30Days' => '30 дни',
@@ -6825,7 +6873,7 @@ extension on TranslationsBg {
 			'activityStats.heroDailyAverage' => 'Средна дневна стойност',
 			'activityStats.consistency' => 'Последователност',
 			'activityStats.currentStreak' => 'Текуща серия',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} ден', other: '${n} дни', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} ден', other: '${n} дни', ),
 			'activityStats.longestStreak' => 'Най-дългата серия',
 			'activityStats.bestDay' => 'Най-добър ден',
 			'activityStats.bestWeek' => 'Най-добрата седмица',
@@ -6838,8 +6886,6 @@ extension on TranslationsBg {
 			'activityStats.hoursTitle' => 'По време на деня',
 			'activityStats.amLabel' => 'сутринта',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'По категория',
 			'activityStats.kindMovie' => 'Филми',
 			'activityStats.kindTv' => 'телевизор',
@@ -7060,9 +7106,9 @@ extension on TranslationsBg {
 			'mediaMenu.deleteAnyway' => 'Изтрий въпреки това',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Завинаги да изтрия ли ${title} от сървъра ви?',
 			'mediaMenu.deleteMultipleWarning' => 'Това включва всички епизоди и техните файлове.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Това изтрива целия ${n} епизод в него, както и файла му.', other: 'Това изтрива всичките ${n} епизода в него, както и техните файлове.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Този елемент се съхранява като ${n} файл, който ще бъде изтрит.', other: 'Този елемент се съхранява в ${n} файла и всички те ще бъдат изтрити.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} друг епизод се съхранява в същия файл и също ще бъде изтрит:', other: '${n} други епизода се съхраняват в същия файл и също ще бъдат изтрити:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Това изтрива целия ${n} епизод в него, както и файла му.', other: 'Това изтрива всичките ${n} епизода в него, както и техните файлове.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Този елемент се съхранява като ${n} файл, който ще бъде изтрит.', other: 'Този елемент се съхранява в ${n} файла и всички те ще бъдат изтрити.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} друг епизод се съхранява в същия файл и също ще бъде изтрит:', other: '${n} други епизода се съхраняват в същия файл и също ще бъдат изтрити:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka не успя да провери кои файлове ще бъдат премахнати, така че може да изтрие повече от посочения по-горе елемент. Откажете и опитайте отново, или изтрийте въпреки това.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Сървърът ви не предостави данни за файловете на този елемент, така че Luroka не може да провери кои файлове ще бъдат премахнати. Може да изтрие повече от посочения по-горе елемент.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Елементът е изтрит успешно',
@@ -7212,7 +7258,7 @@ extension on TranslationsBg {
 			'messages.markedAsWatchedOffline' => 'Маркирано като гледано (ще се синхронизира, когато сте онлайн)',
 			'messages.markedAsUnwatchedOffline' => 'Маркирано като негледано (ще се синхронизира, когато сте онлайн)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Автоматично премахнато: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Автоматично премахнато ${n} гледано изтегляне', other: 'Автоматично премахнати ${n} гледани изтегляния', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Автоматично премахнато ${n} гледано изтегляне', other: 'Автоматично премахнати ${n} гледани изтегляния', ),
 			'messages.removedFromContinueWatching' => 'Премахнато от продължаване на гледането',
 			'messages.errorLoading' => ({required Object error}) => 'Грешка: ${error}',
 			'messages.searchPartialResults' => 'Някои медийни сървъри не можаха да бъдат претърсени. Показват се наличните резултати.',
@@ -7329,6 +7375,8 @@ extension on TranslationsBg {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Добави ред',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Премахни ред',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context и gpu-api се игнорират на Linux: вграденото видео винаги се рендерира през vo=libmpv върху видео равнината, а gpu-next (който е нужен за compute шейдъри като ArtCNN) не може да работи вградено.',
 			'dialog.confirmAction' => 'Потвърждение на действие',
@@ -7352,8 +7400,6 @@ extension on TranslationsBg {
 			'profiles.sectionTitle' => 'Профили',
 			'profiles.summarySingle' => 'Добавете профили, за да комбинирате управлявани потребители и локални идентичности',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} профила · активен: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} профила',
 			'profiles.removeConnectionTitle' => 'Да се премахне ли връзката?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => 'Премахване на достъпа на ${displayName} до ${connectionLabel}. Другите профили го запазват.',
@@ -7505,7 +7551,7 @@ extension on TranslationsBg {
 			'discover.tvShow' => 'ТВ сериал',
 			'discover.minutesLeft' => ({required Object minutes}) => 'Остават ${minutes} мин',
 			'discover.moreLikeThis' => 'Подобно на това',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} заглавие', other: '${n} заглавия', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} заглавие', other: '${n} заглавия', ),
 			'discover.person.born' => 'роден',
 			'discover.person.died' => 'Умрял',
 			'discover.person.birthplace' => 'Родно място',
@@ -7768,7 +7814,7 @@ extension on TranslationsBg {
 			'explore.status.ended' => 'Приключил',
 			'explore.status.canceled' => 'Отменен',
 			'explore.status.upcoming' => 'Предстоящ',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} епизод', other: '${n} епизода', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} епизод', other: '${n} епизода', ),
 			'explore.cast' => 'Актьори',
 			'explore.characters' => 'Герои',
 			'explore.addToWatchlist' => 'Добави в списъка за гледане',
@@ -7780,7 +7826,7 @@ extension on TranslationsBg {
 			'explore.notInLibrary' => 'Не е в твоята библиотека',
 			'explore.inTheseLibraries' => 'В тези библиотеки',
 			'explore.checkingLibrary' => 'Проверка на твоята библиотека...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Неуспешна проверка на ${n} сървър', other: 'Неуспешна проверка на ${n} сървъра', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Неуспешна проверка на ${n} сървър', other: 'Неуспешна проверка на ${n} сървъра', ),
 			'explore.emptyTitle' => 'Тук все още няма нищо',
 			'explore.emptyMessage' => ({required Object source}) => 'Редовете от ${source} ще се появят тук, когато има съдържание.',
 			'explore.searchHint' => ({required Object source}) => 'Търсене в ${source}',
@@ -7817,7 +7863,7 @@ extension on TranslationsBg {
 			'explore.stats.planning' => ({required Object n}) => '${n} планират да гледат',
 			'explore.stats.favorited' => ({required Object n}) => '${n} в любими',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} го изоставиха',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} коментар', other: '${n} коментара', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} коментар', other: '${n} коментара', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} гласа',
 			'explore.stats.watching' => ({required Object n}) => '${n} го гледат',
 			'explore.stats.completed' => ({required Object n}) => '${n} завършили',
@@ -7843,6 +7889,8 @@ extension on TranslationsBg {
 			'explore.sourceMaterial.visualNovel' => 'Визуална новела',
 			'explore.sourceMaterial.game' => 'Игра',
 			'explore.sourceMaterial.webComic' => 'Уеб комикс',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Музика',
 			'explore.sourceMaterial.otherMedia' => 'Друго',
 			'explore.creditRole.actor' => 'актьор',
@@ -7866,8 +7914,6 @@ extension on TranslationsBg {
 			'explore.detail.alsoKnownAs' => 'Известен също като',
 			'explore.detail.studios' => 'Студия',
 			'explore.detail.country' => 'Държава',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Език',
 			'explore.detail.released' => 'Излязъл',
 			'explore.detail.physicalRelease' => 'На диск',
@@ -7886,14 +7932,14 @@ extension on TranslationsBg {
 			'explore.detail.crew' => 'Екип',
 			'explore.detail.ratings' => 'Оценки',
 			'explore.detail.schedule' => 'Програма',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Препоръчан от ${n} потребител', other: 'Препоръчан от ${n} потребители', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: 'Препоръчан от ${n} потребител', other: 'Препоръчан от ${n} потребители', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Препоръчан от ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'В любими от ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} все още не са излъчени',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Препоръчан от ${percent} от зрителите',
 			'explore.detail.relatedTitles' => 'Свързани заглавия',
 			'explore.detail.background' => 'Фон',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} резултат', other: '${n} резултата', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} резултат', other: '${n} резултата', ),
 			'liveTv.title' => 'Телевизия на живо',
 			'liveTv.guide' => 'ТВ програма',
 			'liveTv.noChannels' => 'Няма налични канали',
@@ -8040,7 +8086,7 @@ extension on TranslationsBg {
 			'music.playNext' => 'Пусни следващото',
 			'music.addToQueue' => 'Добави към опашката',
 			'music.discNumber' => ({required Object n}) => 'Диск ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} песен', other: '${n} песни', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} песен', other: '${n} песни', ),
 			'music.nowPlaying' => 'Сега се възпроизвежда',
 			'music.playingFrom' => ({required Object title}) => 'Възпроизвеждане от ${title}',
 			'music.queue' => 'Опашка',
@@ -8136,7 +8182,7 @@ extension on TranslationsBg {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 сек',
 			'watchTogether.participants' => 'Участници',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} участник', other: '${n} участници', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('bg'))(n, one: '${n} участник', other: '${n} участници', ),
 			'watchTogether.hostBadge' => 'ОРГАНИЗАТОР',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Вие)',
 			'watchTogether.playerIdle' => 'празен ход',
@@ -8357,6 +8403,8 @@ extension on TranslationsBg {
 			'shaders.shaderImportFailed' => 'Неуспешно импортиране на шейдър',
 			'shaders.deleteShader' => 'Изтрий шейдър',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Да се изтрие ли "${name}"?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Дистанционно управление',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Връзка с ${name}',
 			'companionRemote.unknownDevice' => 'Непознато устройство',
@@ -8380,8 +8428,6 @@ extension on TranslationsBg {
 			'companionRemote.pairing.noDevicesHint' => 'Отворете Luroka на настолен компютър и използвайте същата Wi-Fi мрежа',
 			'companionRemote.pairing.availableDevices' => 'Налични устройства',
 			'companionRemote.pairing.manualConnection' => 'Ръчно свързване',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Не може да се стартира защитена връзка. Първо влезте в Plex.',
 			'companionRemote.pairing.validationHostRequired' => 'Моля, въведете адрес на хоста',
 			'companionRemote.pairing.validationHostFormat' => 'Форматът трябва да е IP:port (напр. 192.168.1.100:48632)',
@@ -8821,10 +8867,10 @@ extension on TranslationsBg {
 			'profileSetupGuide.phoneSpotlight' => 'Кино акцент за телефон',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Хоризонтално изображение със заглавие върху него',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Класическа плакатна карта',
-			'profileSetupGuide.title' => 'Направете вашия профил ваш',
+			'profileSetupGuide.title' => 'Настройка на профила',
 			'profileSetupGuide.description' => 'Изберете как Luroka изглежда и се чувства за този профил на това устройство. Можете да промените всичко по-късно в Настройки.',
-			'profileSetupGuide.appearanceStep' => '1 от 2 · Външен вид',
-			'profileSetupGuide.homeStep' => '2 от 2 · Вашият начален екран',
+			'profileSetupGuide.appearanceStep' => 'Външен вид',
+			'profileSetupGuide.homeStep' => 'Вашият начален екран',
 			'profileSetupGuide.preview' => 'Преглед',
 			'profileSetupGuide.previewTitle' => 'Вашият дом',
 			'profileSetupGuide.previewPoster' => 'Плакат',
@@ -8871,6 +8917,8 @@ extension on TranslationsBg {
 			'addServer.password' => 'Парола',
 			'addServer.signIn' => 'Вход',
 			'addServer.change' => 'Промени',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Задължително',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Сървърът не може да бъде достигнат: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Входът е неуспешен: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsBg {
 			'addServer.authResponseIncomplete' => 'Отговорът за вход от сървъра беше непълен',
 			'addServer.quickConnectRejected' => 'Quick Connect беше отхвърлен от сървъра',
 			'addServer.quickConnectNotJson' => 'Отговорът на Quick Connect не беше валиден JSON',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'В отговора на Quick Connect липсва код или таен ключ',
 			'addServer.quickConnectPollRejected' => 'Запитването на Quick Connect беше отхвърлено от сървъра',
 			'addServer.serverTimedOut' => 'Сървърът не отговори навреме',

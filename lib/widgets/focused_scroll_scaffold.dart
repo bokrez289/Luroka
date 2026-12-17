@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../focus/input_mode_tracker.dart';
 import '../focus/key_event_utils.dart';
 import 'desktop_app_bar.dart';
+import 'onboarding_scaffold.dart';
 import 'system_bottom_inset.dart';
 import 'tv_settings_chrome.dart';
 
@@ -51,6 +52,7 @@ class FocusedScrollScaffold extends StatefulWidget {
   final Widget? bottomBar;
   final Color? backgroundColor;
   final bool allowDirectionalExit;
+  final bool studio;
 
   const FocusedScrollScaffold({
     super.key,
@@ -64,6 +66,7 @@ class FocusedScrollScaffold extends StatefulWidget {
     this.bottomBar,
     this.backgroundColor,
     this.allowDirectionalExit = false,
+    this.studio = false,
   });
 
   @override
@@ -105,7 +108,7 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _requestInitialFocus());
     }
 
-    return Focus(
+    final page = Focus(
       canRequestFocus: false,
       onKeyEvent: (_, event) {
         if (widget.onBackPressed != null) {
@@ -116,11 +119,38 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
       child: FocusScope(
         node: _scopeNode,
         child: Scaffold(
-          backgroundColor: widget.backgroundColor ?? (subpage ? Colors.transparent : null),
+          backgroundColor: widget.backgroundColor ?? (subpage || widget.studio ? Colors.transparent : null),
           bottomNavigationBar: widget.bottomBar,
           body: CustomScrollView(
             slivers: [
-              if (!widget.focusableAppBarActions || !_appBarFocusEnabled)
+              if (widget.studio && !subpage)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 16,
+                      runSpacing: 8,
+                      children: [
+                        ExcludeFocus(
+                          child: SizedBox(
+                            width: 184,
+                            child: StudioHeader(
+                              onBack: widget.automaticallyImplyLeading && Navigator.canPop(context)
+                                  ? widget.onBackPressed ?? () => Navigator.maybePop(context)
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        DefaultTextStyle.merge(
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 26, color: Colors.white),
+                          child: widget.title,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (!widget.focusableAppBarActions || !_appBarFocusEnabled)
                 ExcludeFocus(
                   child: CustomAppBar(
                     title: widget.title,
@@ -145,5 +175,6 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
         ),
       ),
     );
+    return widget.studio ? StudioSurface(soft: true, child: page) : page;
   }
 }

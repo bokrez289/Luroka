@@ -20,6 +20,7 @@ import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/screens/auth_screen.dart';
 import 'package:luroka/screens/profile/onboarding_profile_screen.dart';
 import 'package:luroka/screens/profile/add_local_profile_screen.dart';
+import 'package:luroka/screens/profile/profile_picture_screen.dart';
 import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/services/profile_appearance_service.dart';
 import 'package:luroka/services/storage_service.dart';
@@ -106,11 +107,12 @@ void main() {
     addTearDown(tester.view.reset);
     await _pumpProfile(tester);
     final first = profileAvatarGallery.first;
+    expect(find.text(t.onboarding.progress(step: 2, total: 3)).hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-profile-continue')).hitTestable(), findsOneWidget);
     final second = profileAvatarGallery[1];
-    final firstButton = find.ancestor(
-      of: find.byKey(ValueKey('onboarding-avatar-${first.name}')),
-      matching: find.byType(FocusableButton),
-    ).first;
+    final firstButton = find
+        .ancestor(of: find.byKey(ValueKey('onboarding-avatar-${first.name}')), matching: find.byType(FocusableButton))
+        .first;
     tester.widget<FocusableButton>(firstButton).focusNode!.requestFocus();
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -174,6 +176,33 @@ void main() {
     expect(ProfileAppearanceService.instance.personalizationPendingFor('local'), isTrue);
     expect(ProfileAppearanceService.instance.integrationsPendingFor('local'), isFalse);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('TV new profile can choose an avatar and reach Continue without changing the owner', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final person = Profile.local(id: 'new', displayName: 'Taylor', createdAt: DateTime(2026));
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(home: ProfilePictureScreen(profile: person, creating: true)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:${profileAvatarGallery.first.name}');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(ProfileAppearanceService.instance.presetFor(person.id), profileAvatarGallery[1]);
+    expect(ProfileAppearanceService.instance.presetFor('local'), isNull);
+    for (var i = 0; i < 8 && FocusManager.instance.primaryFocus?.debugLabel != 'ProfilePicture:close'; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfilePicture:close');
+    expect(find.byKey(const ValueKey('profile-picture-done')).hitTestable(), findsOneWidget);
   });
 
   for (final switchNow in [false, true]) {

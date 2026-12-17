@@ -2,6 +2,13 @@
 
 All notable changes to Luroka are documented here.
 
+## 1.3.3
+
+- Studio now guides you through sign-in, profile creation, library selection and personalization on phones, tablets and TVs.
+- Choose Jellyfin or Emby on TV and your phone opens the matching setup after scanning the QR code.
+- Add a profile with an optional PIN, choose an avatar, and connect or borrow a server. Once setup is complete, switch profiles or stay on the current one.
+- Preview layout choices with the TV remote before saving. Improved keyboard handling, focus navigation and translated layouts across 23 languages.
+
 ## 1.3.2
 
 - The new Studio icon includes light and dark appearances on iPhone and iPad, updated TV artwork and matching previews in Settings. Existing alternate icons are still available.

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../i18n/strings.g.dart';
+
 /// Keeps the mandatory four-module quiet zone inside the displayed square.
 /// Payloads are recovery capabilities: never log them or put them in semantics.
 class SecureTransferQr extends StatelessWidget {
@@ -18,7 +20,7 @@ class SecureTransferQr extends StatelessWidget {
       size: size,
       padding: EdgeInsets.all(margin),
       backgroundColor: Colors.white,
-      semanticsLabel: 'Private Luroka QR code',
+      semanticsLabel: t.onboarding.privateQr,
     );
   }
 }

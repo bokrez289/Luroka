@@ -10,6 +10,7 @@ import 'package:luroka/screens/auth/plex_pin_auth_flow.dart';
 import 'package:luroka/services/plex_auth_service.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
 import 'package:luroka/utils/platform_detector.dart';
+import 'package:luroka/widgets/connection_setup_scaffold.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../test_helpers/theme.dart';
@@ -88,6 +89,35 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+  }
+
+  for (final size in [const Size(960, 540), const Size(800, 450)]) {
+    testWidgets('TV Plex QR and both actions fit the sign-in viewport at $size', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(true);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: const [testMonoTokens]),
+          home: ConnectionSetupScaffold(
+            title: t.onboarding.connectTitle,
+            description: t.onboarding.connectHint,
+            child: PlexPinAuthFlow(
+              onTokenReceived: (_) async {},
+              serviceFactory: () async => _StalledPlexAuthService(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(QrImageView)).dy, greaterThan(0));
+      for (final button in [find.byType(OutlinedButton), find.byType(TextButton)]) {
+        expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(size.height - 8));
+        expect(button.hitTestable(), findsOneWidget);
+      }
+    });
   }
 
   testWidgets('a car keeps the Plex hand-off in-app as a QR code', (tester) async {

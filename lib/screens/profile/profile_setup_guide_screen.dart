@@ -15,6 +15,7 @@ import '../../media/library_query.dart';
 import '../../media/media_item.dart';
 import '../../media/media_kind.dart';
 import '../../media/show_detail_layout.dart';
+import '../../media/studio_brands.dart';
 import '../../profiles/active_profile_provider.dart';
 import '../../providers/home_layout_provider.dart';
 import '../../providers/hidden_libraries_provider.dart';
@@ -32,7 +33,8 @@ import '../../widgets/expanded_settings_preview.dart';
 import '../../widgets/settings_preview_thumbnail.dart';
 import '../../widgets/settings_surface.dart';
 import '../../widgets/setting_tile.dart';
-import '../../widgets/tv_settings_chrome.dart';
+import '../../widgets/studio_card.dart';
+import '../../widgets/onboarding_scaffold.dart';
 import '../../widgets/tv_library_dropdown.dart';
 import '../../widgets/tv_library_layout_preview.dart';
 import '../../widgets/palette_swatch.dart';
@@ -47,6 +49,29 @@ class ProfileSetupGuideScreen extends StatefulWidget {
 
   @override
   State<ProfileSetupGuideScreen> createState() => _ProfileSetupGuideScreenState();
+}
+
+enum _Preview {
+  home,
+  libraries,
+  menu,
+  posters,
+  music,
+  details,
+  spotlight,
+  browse,
+  progress,
+  watching,
+  nextUp,
+  studios;
+
+  String? get settingId => switch (this) {
+    spotlight => settings.SettingsService.tvLivingSpotlight.key,
+    watching => settings.SettingsService.homeEpisodeThumbnails.key,
+    nextUp => settings.SettingsService.tvNextUpLandscape.key,
+    progress => homeContinueWatchingId,
+    _ => null,
+  };
 }
 
 class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
@@ -65,7 +90,11 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   late final bool _initialNextUpLandscape;
   late bool _livingSpotlight;
   late bool _nextUpLandscape;
-  String? _previewChoice;
+  _Preview _target = _Preview.home;
+  settings.ThemeMode? _focusedTheme;
+  ShowDetailLayout? _focusedLayout;
+  HomeSpotlightSource? _focusedSource;
+  bool? _focusedStyle;
   late final ShowDetailLayout _initialShowLayout;
   late final TvLibraryLayout _initialLibraryLayout;
   late TvLibraryLayout _libraryLayout;
@@ -78,17 +107,12 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   late HomeSpotlightSource _spotlight;
   late bool _cinematic, _initialCinematic;
   late bool _tvCinematic, _initialTvCinematic;
-  bool _previewHomeStyle = false;
   late bool _marquee, _initialMarquee;
   late bool _tonightPicks, _initialTonightPicks;
   late bool _split;
   late bool _episodeThumbnails;
   late ShowDetailLayout _showLayout;
-  bool _previewShowLayout = false;
-  bool _previewLibraryPicker = false;
-  bool _previewPosters = false;
   late bool _edgeMenu, _initialEdgeMenu;
-  bool _previewEdgeMenu = false;
   MediaItem? _previewShow;
   bool _loadingPreviewShow = false;
   bool _initialized = false;
@@ -96,11 +120,13 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   bool _busy = false;
   int _page = 0;
   final FocusNode _pageStart = FocusNode(debugLabel: 'guide_page_start');
+  final _homeStart = FocusNode(debugLabel: 'guide_home_start');
   final ScrollController _formScroll = ScrollController();
 
   @override
   void dispose() {
     _pageStart.dispose();
+    _homeStart.dispose();
     _formScroll.dispose();
     super.dispose();
   }
@@ -110,15 +136,15 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _page = page;
-      _previewShowLayout = false;
-      _previewLibraryPicker = false;
-      _previewEdgeMenu = false;
-      _previewPosters = false;
-      _previewHomeStyle = false;
+      _target = _Preview.home;
+      _focusedTheme = null;
+      _focusedLayout = null;
+      _focusedSource = null;
+      _focusedStyle = null;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _pageStart.requestFocus();
+      if (PlatformDetector.isTV()) (_page == 0 ? _pageStart : _homeStart).requestFocus();
       if (_formScroll.hasClients) _formScroll.jumpTo(0);
     });
   }
@@ -183,7 +209,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
     final servers = context.read<MultiServerProvider?>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _pageStart.requestFocus();
+        if (PlatformDetector.isTV()) (_page == 0 ? _pageStart : _homeStart).requestFocus();
         if (_formScroll.hasClients) _formScroll.jumpTo(0);
       }
       unawaited(() async {
@@ -251,14 +277,34 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
     }
   }
 
-  void _selectShowLayout(ShowDetailLayout layout) {
-    _previewEdgeMenu = false;
-    setState(() {
-      _showLayout = layout;
-      _previewShowLayout = true;
-      _previewLibraryPicker = false;
-      _previewPosters = false;
-    });
+  // Focus previews a choice without changing the draft that Continue saves.
+  Widget _onFocus(
+    _Preview target,
+    Widget child, {
+    settings.ThemeMode? theme,
+    ShowDetailLayout? layout,
+    HomeSpotlightSource? source,
+    bool? style,
+  }) {
+    if (!PlatformDetector.isTV()) return child;
+    return Focus(
+      canRequestFocus: false,
+      onFocusChange: (focused) {
+        if (!focused || !mounted) return;
+        setState(() {
+          _target = target;
+          _focusedTheme = theme;
+          _focusedLayout = layout;
+          _focusedSource = source;
+          _focusedStyle = style;
+        });
+        if (target == _Preview.details) _ensurePreviewShow();
+      },
+      child: child,
+    );
+  }
+
+  void _ensurePreviewShow() {
     if (_previewShow == null && !_loadingPreviewShow) unawaited(_loadPreviewShow());
   }
 
@@ -328,8 +374,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tv = PlatformDetector.isTV();
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -338,246 +382,163 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
       child: Focus(
         canRequestFocus: false,
         onKeyEvent: (_, event) => handleBackKeyAction(event, _back),
-        child: Scaffold(
-          body: tv
-              ? _tvGuide(context)
-              : SafeArea(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final tablet = PlatformDetector.isMobile(context) && PlatformDetector.isTablet(context);
-                      final wide =
-                          constraints.maxWidth >= (tablet ? 820 : 900) &&
-                          constraints.maxHeight >= 480 &&
-                          (!tablet || constraints.maxWidth > constraints.maxHeight);
-                      final controls = Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            _page == 0 ? t.profileSetupGuide.appearanceStep : t.profileSetupGuide.homeStep,
-                            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              for (var i = 0; i < 2; i++) ...[
-                                if (i > 0) const SizedBox(width: 6),
-                                Expanded(
-                                  child: Container(
-                                    height: 4,
-                                    decoration: BoxDecoration(
-                                      color: i <= _page ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Focus(
-                            focusNode: _pageStart,
-                            child: Text(t.profileSetupGuide.title, style: theme.textTheme.headlineMedium),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(t.profileSetupGuide.description, style: theme.textTheme.bodyMedium),
-                          const SizedBox(height: 20),
-                          if (_page == 0) _appearanceChoices(context) else _homeChoices(context),
-                          const SizedBox(height: 24),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 10,
-                            children: [
-                              if (_page == 1)
-                                _button(
-                                  key: const ValueKey('profile-guide-back'),
-                                  label: t.profileSetupGuide.back,
-                                  onPressed: _back,
-                                ),
-                              _button(
-                                key: const ValueKey('profile-guide-next'),
-                                label: _page == 0 ? t.profileSetupGuide.kContinue : t.profileSetupGuide.finish,
-                                primary: true,
-                                onPressed: _page == 0 ? () => _showPage(1) : () => _finish(useDefaults: false),
-                              ),
-                              _button(
-                                key: const ValueKey('profile-guide-skip'),
-                                label: t.profileSetupGuide.skip,
-                                onPressed: () => _finish(useDefaults: true),
-                              ),
-                            ],
-                          ),
-                        ],
-                      );
-                      final form = SingleChildScrollView(
-                        key: const ValueKey('profile-guide-form'),
-                        controller: _formScroll,
-                        padding: EdgeInsets.fromLTRB(
-                          wide
-                              ? 40
-                              : tablet
-                              ? 32
-                              : 20,
-                          24,
-                          wide
-                              ? 0
-                              : tablet
-                              ? 32
-                              : 20,
-                          24,
-                        ),
-                        child: controls,
-                      );
-                      if (wide) {
-                        return Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1100),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(flex: 6, child: form),
-                                const SizedBox(width: 32),
-                                Expanded(
-                                  flex: 5,
-                                  child: SingleChildScrollView(
-                                    padding: const EdgeInsets.fromLTRB(0, 24, 48, 24),
-                                    child: _preview(context, thumbnailHeight: tablet ? 280 : null),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                      final previewHeight = tablet
-                          ? (constraints.maxHeight * .31).clamp(210.0, 330.0)
-                          : (constraints.maxHeight * .25).clamp(90.0, 180.0);
-                      return Column(
-                        children: [
-                          SizedBox(
-                            height: previewHeight,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                              child: _preview(context, thumbnailHeight: previewHeight - 64),
-                            ),
-                          ),
-                          Expanded(child: form),
-                        ],
-                      );
-                    },
-                  ),
-                ),
+        child: StudioSurface(
+          soft: true,
+          child: SettingsSurfaceScope(
+            largeTargets: false,
+            focusOutline: PlatformDetector.isTV(),
+            child: Builder(
+              builder: (context) {
+                final theme = Theme.of(context);
+                return Theme(
+                  data: PlatformDetector.isTV()
+                      ? theme.copyWith(
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                        )
+                      : theme,
+                  child: LayoutBuilder(builder: _guide),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _tvGuide(BuildContext context) {
+  Widget _guide(BuildContext context, BoxConstraints bounds) {
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: tvSettingsBackdrop(theme),
-      child: SafeArea(
+    final tv = PlatformDetector.isTV();
+    final wide = bounds.maxWidth >= (tv ? 700 : 820) && bounds.maxWidth > bounds.maxHeight;
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final inset = wide ? (bounds.maxWidth * .05).clamp(22.0, 80.0) : 18.0;
+    final short = bounds.maxHeight < 420 || bounds.maxHeight < 280 * scale;
+    final header = StudioHeader(step: _page + 1, total: 2, caption: t.profileSetupGuide.title);
+    final heading = Row(
+      children: [
+        if (tv || _page == 1)
+          IconButton(
+            key: const ValueKey('profile-guide-back'),
+            onPressed: _back,
+            tooltip: t.profileSetupGuide.back,
+            icon: const BackButtonIcon(),
+          ),
+        Expanded(
+          child: Text(
+            _page == 0 ? t.profileSetupGuide.appearanceStep : t.profileSetupGuide.homeStep,
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: wide ? 30 : 24, height: 1.16, letterSpacing: -.6),
+          ),
+        ),
+      ],
+    );
+    final choices = ListTileTheme.merge(
+      minTileHeight: tv ? 35 : 52,
+      minLeadingWidth: 20,
+      horizontalTitleGap: 10,
+      minVerticalPadding: 3,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+      titleTextStyle: theme.textTheme.titleSmall,
+      subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      child: _page == 0 ? _appearanceChoices(context) : _homeChoices(context),
+    );
+    final fixedActions = tv || (bounds.maxHeight >= 640 && scale <= 1.25);
+    final actions = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        _button(
+          key: const ValueKey('profile-guide-skip'),
+          label: fixedActions ? t.profileSetupGuide.useDefaults : t.profileSetupGuide.skip,
+          quiet: tv,
+          onPressed: () => _finish(useDefaults: true),
+        ),
+        _button(
+          key: const ValueKey('profile-guide-next'),
+          label: _page == 0 ? t.profileSetupGuide.kContinue : t.profileSetupGuide.finish,
+          primary: true,
+          onPressed: _page == 0 ? () => _showPage(1) : () => _finish(useDefaults: false),
+        ),
+      ],
+    );
+    Widget form(List<Widget> children) => SingleChildScrollView(
+      key: const ValueKey('profile-guide-form'),
+      controller: _formScroll,
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+    final content = form([
+      if (wide) heading,
+      choices,
+      if (!fixedActions) ...[const SizedBox(height: 18), actions],
+    ]);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1560),
         child: Padding(
-          padding: tvSettingsInsets(MediaQuery.sizeOf(context).width).copyWith(top: 14, bottom: 12),
-          child: SettingsSurfaceScope(
-            largeTargets: false,
-            focusOutline: true,
-            child: ListTileTheme.merge(
-              minTileHeight: 42,
-              minVerticalPadding: 3,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              titleTextStyle: theme.textTheme.titleSmall,
-              subtitleTextStyle: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TvSettingsHeader(path: [t.profileSetupGuide.title], onBack: _busy ? null : _back),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Focus(
-                        focusNode: _pageStart,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                          child: SettingsFocusOutline(
-                            focusNode: _pageStart,
-                            child: Text(
-                              _page == 0 ? t.profileSetupGuide.appearanceStep : t.profileSetupGuide.homeStep,
-                              style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, bounds) {
-                        final form = SingleChildScrollView(
-                          key: const ValueKey('profile-guide-form'),
-                          controller: _formScroll,
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _page == 0 ? _appearanceChoices(context) : _homeChoices(context),
-                        );
-                        if (bounds.maxWidth >= 640) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(flex: 4, child: form),
-                              const SizedBox(width: 28),
-                              Expanded(
-                                flex: 6,
-                                child: _preview(
-                                  context,
-                                  thumbnailHeight: (bounds.maxHeight - 56).clamp(0, double.infinity),
+          padding: EdgeInsets.symmetric(
+            horizontal: inset,
+            vertical: tv
+                ? 16
+                : wide
+                ? 18
+                : 12,
+          ),
+          child: short
+              ? form([header, heading, _preview(context, thumbnailHeight: 156), choices, actions])
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    if (!wide) heading,
+                    const SizedBox(height: 6),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, area) {
+                          if (wide) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 43, child: content),
+                                const SizedBox(width: 32),
+                                Expanded(
+                                  flex: 57,
+                                  child: SingleChildScrollView(
+                                    primary: false,
+                                    padding: EdgeInsets.only(top: area.maxHeight > 330 ? 40 : 0),
+                                    child: _preview(
+                                      context,
+                                      thumbnailHeight: (area.maxHeight - (area.maxHeight > 330 ? 104 : 64)).clamp(
+                                        84.0,
+                                        (area.maxWidth * .32).clamp(100.0, 620.0),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          );
-                        }
-                        final height = (bounds.maxHeight * .42).clamp(0.0, 170.0);
-                        return Column(
-                          children: [
-                            if (height >= 88)
+                              ],
+                            );
+                          }
+                          final height = (area.maxHeight * .38).clamp(80.0, 340.0);
+                          return Column(
+                            children: [
                               SizedBox(
                                 height: height,
                                 child: SingleChildScrollView(
                                   primary: false,
-                                  child: _preview(context, thumbnailHeight: height - 76),
+                                  child: _preview(context, thumbnailHeight: (height - 58).clamp(54.0, 300.0)),
                                 ),
                               ),
-                            Expanded(child: form),
-                          ],
-                        );
-                      },
+                              Expanded(child: content),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const Divider(height: 1),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    runSpacing: 8,
-                    children: [
-                      _button(
-                        key: const ValueKey('profile-guide-skip'),
-                        label: t.profileSetupGuide.useDefaults,
-                        quiet: true,
-                        onPressed: () => _finish(useDefaults: true),
-                      ),
-                      _button(
-                        key: const ValueKey('profile-guide-next'),
-                        label: _page == 0 ? t.profileSetupGuide.kContinue : t.profileSetupGuide.finish,
-                        primary: true,
-                        onPressed: _page == 0 ? () => _showPage(1) : () => _finish(useDefaults: false),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+                    if (fixedActions) ...[const Divider(height: 16), actions],
+                  ],
+                ),
         ),
       ),
     );
@@ -600,9 +561,18 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
         : null;
     return FocusableButton(
       autofocus: autofocus,
+      unfocusedOpacity: 1,
+      borderRadius: 12,
       onPressed: callback,
       child: primary
-          ? FilledButton(key: key, onPressed: callback, style: style, child: Text(label))
+          ? FilledButton.icon(
+              key: key,
+              onPressed: callback,
+              style: style,
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+              label: Text(label),
+            )
           : quiet
           ? TextButton(key: key, onPressed: callback, style: style, child: Text(label))
           : OutlinedButton(key: key, onPressed: callback, style: style, child: Text(label)),
@@ -617,140 +587,139 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
       ...{
         if (_moreThemes) ...settings.ThemeMode.cinemaDark,
         if (_moreThemes) ...settings.ThemeMode.cinemaLight,
-        if (tv) _theme,
+        _theme,
       }.where((mode) => !featured.contains(mode) && !mode.isSupporterPerk),
     ];
     void choose(settings.ThemeMode mode) => setState(() {
       _theme = mode;
-      _previewEdgeMenu = false;
-      _previewPosters = false;
-      _previewShowLayout = false;
-      _previewLibraryPicker = false;
+      _target = _Preview.home;
+      _focusedTheme = null;
     });
     void toggleMore() => setState(() => _moreThemes = !_moreThemes);
-    final themeRows = <Widget>[
-      for (final mode in modes)
-        FocusableListTile(
-          key: ValueKey('profile-guide-theme-${mode.name}'),
-          title: Text(themeModeLabel(mode)),
-          leading: PaletteSwatch(palette: ThemeProvider.paletteFor(mode), size: 23, aspectRatio: 1.65),
-          minLeadingWidth: 38,
-          horizontalTitleGap: 12,
-          trailing: _theme == mode
-              ? Icon(Icons.check_rounded, size: 19, color: Theme.of(context).colorScheme.primary)
-              : const SizedBox(width: 19),
-          selected: _theme == mode,
-          onTap: _busy ? null : () => choose(mode),
-        ),
-    ];
-    themeRows.insert(
-      featured.length,
-      FocusableListTile(
-        key: const ValueKey('profile-guide-more-themes'),
-        title: Text(_moreThemes ? t.profileSetupGuide.fewerThemes : t.profileSetupGuide.moreThemes),
-        trailing: Icon(_moreThemes ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 19),
-        onTap: _busy ? null : toggleMore,
-      ),
-    );
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (tv)
-          _guideGroup(t.settings.theme, themeRows)
-        else ...[
-          Text(t.settings.theme, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          LayoutBuilder(
-            builder: (context, bounds) {
-              final columns = bounds.maxWidth >= MediaQuery.textScalerOf(context).scale(500) ? 3 : 2;
-              final width = (bounds.maxWidth - (columns - 1) * 8) / columns;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final mode in modes)
-                    SizedBox(
-                      width: width,
-                      child: Semantics(
-                        selected: _theme == mode,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(t.settings.theme, style: Theme.of(context).textTheme.titleMedium),
+            _onFocus(
+              _Preview.home,
+              TextButton.icon(
+                key: const ValueKey('profile-guide-more-themes'),
+                onPressed: _busy ? null : toggleMore,
+                icon: Icon(_moreThemes ? Icons.expand_less : Icons.expand_more),
+                iconAlignment: IconAlignment.end,
+                label: Text(_moreThemes ? t.profileSetupGuide.fewerThemes : t.profileSetupGuide.moreThemes),
+              ),
+            ),
+          ],
+        ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final count = (box.maxWidth / MediaQuery.textScalerOf(context).scale(90)).floor().clamp(1, 3);
+            final width = (box.maxWidth - 12 * (count - 1)) / count;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final mode in featured)
+                  SizedBox(
+                    width: width,
+                    child: _onFocus(
+                      _Preview.home,
+                      Semantics(
+                        selected: mode == _theme,
                         child: FocusableButton(
+                          key: ValueKey('profile-guide-theme-${mode.name}'),
+                          focusNode: mode == _initialTheme || (!modes.contains(_initialTheme) && mode == featured.first)
+                              ? _pageStart
+                              : null,
+                          unfocusedOpacity: 1,
+                          borderRadius: 11,
                           onPressed: _busy ? null : () => choose(mode),
-                          child: OutlinedButton(
-                            key: ValueKey('profile-guide-theme-${mode.name}'),
-                            onPressed: _busy ? null : () => choose(mode),
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              foregroundColor: Theme.of(context).colorScheme.onSurface,
-                              backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                              alignment: Alignment.centerLeft,
-                              side: BorderSide(
-                                color: _theme == mode
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Theme.of(context).colorScheme.outlineVariant,
-                                width: _theme == mode ? 2 : 1,
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Center(
-                                  child: PaletteSwatch(
-                                    palette: ThemeProvider.paletteFor(mode),
-                                    size: 64,
-                                    aspectRatio: 1.6,
+                          child: Builder(
+                            builder: (context) {
+                              final focused = Focus.of(context).hasFocus;
+                              final selected = mode == _theme;
+                              return Material(
+                                color: focused ? const Color(0xfffff8f2) : const Color(0xff242d42),
+                                borderRadius: BorderRadius.circular(10),
+                                child: InkWell(
+                                  onTap: _busy ? null : () => choose(mode),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: Column(
+                                      children: [
+                                        PaletteSwatch(
+                                          palette: ThemeProvider.paletteFor(mode),
+                                          size: (width * .4).clamp(32.0, 66.0),
+                                          aspectRatio: 2.2,
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                themeModeLabel(mode),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: focused ? const Color(0xff141728) : Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                            if (selected)
+                                              Icon(
+                                                Icons.check_circle,
+                                                size: 17,
+                                                color: focused ? const Color(0xffb03f23) : const Color(0xffff9c80),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 12),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: SizedBox(
-                                        height: MediaQuery.textScalerOf(context).scale(16) * 2.6,
-                                        child: Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(
-                                            themeModeLabel(mode),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      _theme == mode ? Icons.check_circle : Icons.circle_outlined,
-                                      size: 18,
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                         ),
                       ),
+                      theme: mode,
                     ),
-                ],
-              );
-            },
+                  ),
+              ],
+            );
+          },
+        ),
+        for (final mode in modes.skip(featured.length))
+          _onFocus(
+            _Preview.home,
+            FocusableListTile(
+              key: ValueKey('profile-guide-theme-${mode.name}'),
+              focusNode: mode == _initialTheme ? _pageStart : null,
+              title: Text(themeModeLabel(mode)),
+              leading: PaletteSwatch(palette: ThemeProvider.paletteFor(mode), size: 23, aspectRatio: 1.65),
+              minLeadingWidth: 38,
+              horizontalTitleGap: 12,
+              trailing: _theme == mode
+                  ? Icon(Icons.check_rounded, size: 19, color: Theme.of(context).colorScheme.primary)
+                  : const SizedBox(width: 19),
+              selected: _theme == mode,
+              onTap: _busy ? null : () => choose(mode),
+            ),
+            theme: mode,
           ),
-          const SizedBox(height: 8),
-          _button(
-            key: const ValueKey('profile-guide-more-themes'),
-            label: _moreThemes ? t.profileSetupGuide.fewerThemes : t.profileSetupGuide.moreThemes,
-            onPressed: toggleMore,
-          ),
-          const SizedBox(height: 16),
-        ],
-        _guideGroup(t.settings.display, [
+
+        _guideGroup(t.onboarding.displaySound, [
           if (tv)
-            Focus(
-              canRequestFocus: false,
-              onFocusChange: (focused) {
-                if (focused && !_previewLibraryPicker) setState(() => _previewLibraryPicker = true);
-              },
-              child: SettingStepper<TvLibraryLayout>(
+            _onFocus(
+              _Preview.libraries,
+              SettingStepper<TvLibraryLayout>(
+                compact: true,
                 key: const ValueKey('profile-guide-tv-libraries'),
                 icon: Symbols.video_library_rounded,
                 title: t.libraries.tvLayoutTitle,
@@ -761,91 +730,106 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                     ? null
                     : (layout) => setState(() {
                         _libraryLayout = layout;
-                        _previewLibraryPicker = true;
+                        _target = _Preview.libraries;
                       }),
               ),
             ),
           if (tv)
-            FocusableSwitchListTile(
-              key: const ValueKey('profile-guide-tv-navigation'),
-              title: Text(t.tvEdgeMenu.title),
-              subtitle: Text(_edgeMenu ? t.tvEdgeMenu.both : t.tvEdgeMenu.top),
-              value: _edgeMenu,
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() {
-                      _edgeMenu = value;
-                      _previewEdgeMenu = value;
-                      _previewLibraryPicker = false;
-                      _previewShowLayout = false;
-                      _previewPosters = false;
-                    }),
+            _onFocus(
+              _Preview.menu,
+              FocusableSwitchListTile(
+                key: const ValueKey('profile-guide-tv-navigation'),
+                title: Text(t.onboarding.sideMenu),
+                secondary: const Icon(Icons.view_sidebar_outlined, size: 20),
+                value: _edgeMenu,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() {
+                        _edgeMenu = value;
+                        _target = _Preview.menu;
+                      }),
+              ),
             ),
-          Focus(
-            canRequestFocus: false,
-            onFocusChange: (focused) {
-              if (tv && focused && !_previewPosters) setState(_showPosters);
-            },
-            child: FocusableSwitchListTile(
+          _onFocus(
+            _Preview.posters,
+            FocusableSwitchListTile(
               key: const ValueKey('profile-guide-posters'),
               title: Text(t.posterDetails.title),
-              subtitle: Text(
-                _posterDetails ? t.profileSetupGuide.posterWithDetails : t.profileSetupGuide.posterArtwork,
-              ),
+              secondary: const Icon(Icons.photo_outlined, size: 20),
+              subtitle: tv
+                  ? null
+                  : Text(_posterDetails ? t.profileSetupGuide.posterWithDetails : t.profileSetupGuide.posterArtwork),
               value: _posterDetails,
               onChanged: _busy
                   ? null
                   : (value) => setState(() {
                       _posterDetails = value;
-                      if (tv || PlatformDetector.isTablet(context)) _showPosters();
+                      if (tv || PlatformDetector.isTablet(context)) _target = _Preview.posters;
                     }),
             ),
           ),
-          FocusableSwitchListTile(
-            key: const ValueKey('profile-guide-music'),
-            title: Text(t.posterDetails.showThemeMusic),
-            subtitle: Text(t.profileSetupGuide.musicDescription),
-            value: _themeMusic,
-            onChanged: _busy ? null : (value) => setState(() => _themeMusic = value),
+          _onFocus(
+            _Preview.music,
+            FocusableSwitchListTile(
+              key: const ValueKey('profile-guide-music'),
+              title: Text(t.posterDetails.showThemeMusic),
+              secondary: const Icon(Icons.music_note_outlined, size: 20),
+              subtitle: tv ? null : Text(t.profileSetupGuide.musicDescription),
+              value: _themeMusic,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() {
+                      _themeMusic = value;
+                      if (tv) _target = _Preview.music;
+                    }),
+            ),
           ),
         ]),
         if (tv)
-          _guideGroup(t.showDetailLayout.title, [
-            for (final layout in ShowDetailLayout.values)
-              FocusableListTile(
-                key: ValueKey('profile-guide-show-layout-${layout.name}'),
-                title: Text(
-                  layout == ShowDetailLayout.cinematic ? t.showDetailLayout.cinematic : t.showDetailLayout.compact,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(t.showDetailLayout.title, style: Theme.of(context).textTheme.titleSmall),
+              for (final layout in ShowDetailLayout.values)
+                _onFocus(
+                  _Preview.details,
+                  ChoiceChip(
+                    key: ValueKey('profile-guide-show-layout-${layout.name}'),
+                    padding: EdgeInsets.zero,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    selectedColor: const Color(0xff723824),
+                    label: Text(
+                      layout == ShowDetailLayout.cinematic ? t.showDetailLayout.cinematic : t.settings.compact,
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                    selected: _showLayout == layout,
+                    onSelected: _busy
+                        ? null
+                        : (_) {
+                            setState(() {
+                              _showLayout = layout;
+                              _focusedLayout = null;
+                              _target = _Preview.details;
+                            });
+                            _ensurePreviewShow();
+                          },
+                  ),
+                  layout: layout,
                 ),
-                trailing: _showLayout == layout ? const Icon(Icons.check_rounded) : null,
-                selected: _showLayout == layout,
-                onTap: _busy ? null : () => _selectShowLayout(layout),
-              ),
-          ]),
+            ],
+          ),
       ],
     );
-  }
-
-  void _showPosters() {
-    _previewLibraryPicker = false;
-    _previewPosters = true;
-    _previewEdgeMenu = false;
-    _previewShowLayout = false;
   }
 
   Widget _guideGroup(String title, List<Widget> children) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (PlatformDetector.isTV())
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 10, 4),
-          child: Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-        ),
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 10, 4),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+      ),
       for (final child in children) ...[
         child,
         if (PlatformDetector.isTV()) const Divider(height: 1, indent: 10, endIndent: 10),
@@ -855,20 +839,13 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
 
   Widget _homeChoices(BuildContext context) {
     final tv = PlatformDetector.isTV();
-    Widget choice(String id, String title, bool value, ValueChanged<bool> update) {
-      final style = id == settings.SettingsService.tvLivingSpotlight.key;
-      void preview() {
-        _previewChoice = id;
-        _previewHomeStyle = false;
-        _previewPosters = false;
-      }
-
-      return Focus(
-        canRequestFocus: false,
-        onFocusChange: (focused) {
-          if (focused) setState(preview);
-        },
-        child: SettingStepper<bool>(
+    Widget choice(_Preview target, String title, bool value, ValueChanged<bool> update) {
+      final style = target == _Preview.spotlight;
+      final id = target.settingId!;
+      return _onFocus(
+        target,
+        SettingStepper<bool>(
+          compact: true,
           key: ValueKey(id),
           settingId: id,
           icon: style ? Icons.movie_outlined : Icons.image_outlined,
@@ -881,7 +858,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
           onChanged: _busy
               ? null
               : (next) => setState(() {
-                  preview();
+                  _target = target;
                   update(next);
                 }),
         ),
@@ -897,28 +874,29 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _guideGroup(t.profileSetupGuide.spotlightHeading, [
-          FocusableSwitchListTile(
-            key: const ValueKey('profile-guide-show-spotlight'),
-            title: Text(t.dashboard.showFeatured),
-            subtitle: tv ? null : Text(t.dashboard.showFeaturedDescription),
-            value: _showSpotlight,
-            onChanged: _busy
-                ? null
-                : (value) => setState(() {
-                    _showSpotlight = value;
-                    _previewChoice = null;
-                    _previewPosters = false;
-                    _previewHomeStyle = false;
-                  }),
+          _onFocus(
+            _Preview.home,
+            SettingsFocusOutline(
+              focusNode: _homeStart,
+              child: SwitchListTile(
+                key: const ValueKey('profile-guide-show-spotlight'),
+                focusNode: _homeStart,
+                title: Text(t.dashboard.showFeatured),
+                subtitle: tv ? null : Text(t.dashboard.showFeaturedDescription),
+                value: _showSpotlight,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() {
+                        _showSpotlight = value;
+                        _target = _Preview.home;
+                        _focusedSource = null;
+                      }),
+              ),
+            ),
           ),
           if (tv && _showSpotlight)
-            choice(
-              settings.SettingsService.tvLivingSpotlight.key,
-              t.homeLayout.tvSpotlightStyle,
-              _livingSpotlight,
-              (v) => _livingSpotlight = v,
-            ),
-          if (!tv) Text(t.profileSetupGuide.spotlightHeading, style: Theme.of(context).textTheme.titleMedium),
+            choice(_Preview.spotlight, t.homeLayout.tvSpotlightStyle, _livingSpotlight, (v) => _livingSpotlight = v),
+
           if (_showSpotlight && PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600)
             SegmentedButton<String>(
               segments: [
@@ -938,8 +916,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                   : (values) => setState(() {
                       _marquee = values.single == 'marquee';
                       _tonightPicks = values.single == 'picks';
-                      _previewShowLayout = false;
-                      _previewPosters = false;
+                      _target = _Preview.home;
                     }),
             ),
           if (_showSpotlight && PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide < 600)
@@ -953,38 +930,38 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                   ? null
                   : (value) => setState(() {
                       _cinematic = value;
-                      _previewShowLayout = false;
+                      _target = _Preview.home;
                     }),
             ),
           for (final source in HomeSpotlightSource.values)
-            FocusableListTile(
-              key: ValueKey('profile-guide-spotlight-${source.name}'),
-              title: Text(_spotlightLabel(source)),
-              subtitle: Text(description(source)),
-              leading: Icon(_spotlight == source ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-              selected: _spotlight == source,
-              onTap: _busy
-                  ? null
-                  : () => setState(() {
-                      _spotlight = source;
-                      _previewChoice = null;
-                      _previewPosters = false;
-                      _previewHomeStyle = false;
-                    }),
+            _onFocus(
+              _Preview.home,
+              FocusableListTile(
+                key: ValueKey('profile-guide-spotlight-${source.name}'),
+                title: Text(_spotlightLabel(source)),
+                subtitle: Text(description(source)),
+                leading: Icon(_spotlight == source ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                selected: _spotlight == source,
+                onTap: _busy
+                    ? null
+                    : () => setState(() {
+                        _spotlight = source;
+                        _target = _Preview.home;
+                        _focusedSource = null;
+                      }),
+              ),
+              source: source,
             ),
         ]),
         if (tv) ...[
           const SizedBox(height: 12),
-          Focus(
-            canRequestFocus: false,
-            onFocusChange: (focused) {
-              if (focused && !_previewHomeStyle) setState(() => _previewHomeStyle = true);
-            },
-            child: _guideGroup(t.tvSettingsV2.homePreviewStyle, [
-              for (final (cinematic, label) in [
-                (true, t.showDetailLayout.cinematic),
-                (false, t.profileSetupGuide.spotlightClassic),
-              ])
+          _guideGroup(t.tvSettingsV2.homePreviewStyle, [
+            for (final (cinematic, label) in [
+              (true, t.showDetailLayout.cinematic),
+              (false, t.profileSetupGuide.spotlightClassic),
+            ])
+              _onFocus(
+                _Preview.browse,
                 FocusableListTile(
                   key: ValueKey('profile-guide-tv-preview-$cinematic'),
                   title: Text(label),
@@ -994,45 +971,39 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                       ? null
                       : () => setState(() {
                           _tvCinematic = cinematic;
-                          _previewHomeStyle = true;
+                          _target = _Preview.browse;
+                          _focusedStyle = null;
                         }),
                 ),
-            ]),
-          ),
+                style: cinematic,
+              ),
+          ]),
         ],
         const SizedBox(height: 12),
         _guideGroup(t.profileSetupGuide.progressHeading, [
-          if (!tv) ...[
-            Text(t.profileSetupGuide.progressHeading, style: Theme.of(context).textTheme.titleMedium),
-            Text(t.homeLayout.progressDescription, style: Theme.of(context).textTheme.bodySmall),
-          ],
+          if (!tv) ...[Text(t.homeLayout.progressDescription, style: Theme.of(context).textTheme.bodySmall)],
           for (final split in [false, true])
-            FocusableListTile(
-              key: ValueKey('profile-guide-progress-$split'),
-              title: Text(split ? t.homeLayout.progressSeparate : t.homeLayout.progressCombined),
-              subtitle: tv && split ? Text(t.homeLayout.progressDescription) : null,
-              leading: Icon(_split == split ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-              selected: _split == split,
-              onTap: _busy
-                  ? null
-                  : () => setState(() {
-                      _split = split;
-                      if (!tv && PlatformDetector.isTablet(context)) _showPosters();
-                    }),
+            _onFocus(
+              _Preview.progress,
+              FocusableListTile(
+                key: ValueKey('profile-guide-progress-$split'),
+                title: Text(split ? t.homeLayout.progressSeparate : t.homeLayout.progressCombined),
+                subtitle: tv && split ? Text(t.homeLayout.progressDescription) : null,
+                leading: Icon(_split == split ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                selected: _split == split,
+                onTap: _busy
+                    ? null
+                    : () => setState(() {
+                        _split = split;
+                        _focusedStyle = null;
+                        if (tv || PlatformDetector.isTablet(context)) _target = _Preview.progress;
+                      }),
+              ),
+              style: split,
             ),
           if (tv) ...[
-            choice(
-              settings.SettingsService.homeEpisodeThumbnails.key,
-              t.discover.continueWatching,
-              _episodeThumbnails,
-              (v) => _episodeThumbnails = v,
-            ),
-            choice(
-              settings.SettingsService.tvNextUpLandscape.key,
-              t.discover.nextUp,
-              _nextUpLandscape,
-              (v) => _nextUpLandscape = v,
-            ),
+            choice(_Preview.watching, t.discover.continueWatching, _episodeThumbnails, (v) => _episodeThumbnails = v),
+            choice(_Preview.nextUp, t.discover.nextUp, _nextUpLandscape, (v) => _nextUpLandscape = v),
           ] else
             FocusableSwitchListTile(
               key: const ValueKey('profile-guide-episode-thumbnails'),
@@ -1043,41 +1014,46 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                   ? null
                   : (value) => setState(() {
                       _episodeThumbnails = value;
-                      if (!tv && PlatformDetector.isTablet(context)) _showPosters();
+                      if (PlatformDetector.isTablet(context)) _target = _Preview.progress;
                     }),
             ),
-          FocusableListTile(
-            key: const ValueKey('profile-guide-studios'),
-            title: Text(t.homeLayout.manageStudios),
-            subtitle: Text(t.homeLayout.manageStudiosDescription),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _busy
-                ? null
-                : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => StudioPreferencesScreen(
-                        draft: _studioDraft.copyWith(spotlightSource: _spotlight, splitContinueWatching: _split),
-                        previewTheme: monoTheme(
-                          ThemeProvider.paletteFor(
-                                _theme,
-                                customPalette: _settings.readForProfile(
-                                  widget.profileId,
-                                  settings.SettingsService.customThemePalette,
-                                ),
-                              ) ??
-                              (Theme.of(context).brightness == Brightness.dark ? MonoPalette.dark : MonoPalette.light),
-                        ).copyWith(platform: Theme.of(context).platform),
-                        onDraftChanged: (layout) {
-                          if (_isCurrent) {
-                            setState(() {
-                              _studioDraft = layout;
-                              _studiosEdited = true;
-                            });
-                          }
-                        },
+          _onFocus(
+            _Preview.studios,
+            FocusableListTile(
+              key: const ValueKey('profile-guide-studios'),
+              title: Text(t.homeLayout.manageStudios),
+              subtitle: Text(t.homeLayout.manageStudiosDescription),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _busy
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => StudioPreferencesScreen(
+                          draft: _studioDraft.copyWith(spotlightSource: _spotlight, splitContinueWatching: _split),
+                          previewTheme: monoTheme(
+                            ThemeProvider.paletteFor(
+                                  _theme,
+                                  customPalette: _settings.readForProfile(
+                                    widget.profileId,
+                                    settings.SettingsService.customThemePalette,
+                                  ),
+                                ) ??
+                                (Theme.of(context).brightness == Brightness.dark
+                                    ? MonoPalette.dark
+                                    : MonoPalette.light),
+                          ).copyWith(platform: Theme.of(context).platform),
+                          onDraftChanged: (layout) {
+                            if (_isCurrent) {
+                              setState(() {
+                                _studioDraft = layout;
+                                _studiosEdited = true;
+                              });
+                            }
+                          },
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
         ]),
       ],
@@ -1099,8 +1075,8 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
           context,
           preview,
           viewportPreview: (height) =>
-              _previewContent(context, viewportHeight: height, interactive: _previewLibraryPicker),
-          interactive: _previewLibraryPicker,
+              _previewContent(context, viewportHeight: height, interactive: _target == _Preview.libraries),
+          interactive: _target == _Preview.libraries,
         ),
       );
       final thumbnail = SettingsPreviewThumbnail(preview: preview, interactive: false);
@@ -1118,12 +1094,19 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                   style: theme.textTheme.titleSmall,
                 ),
               ),
-              FocusableButton(
-                onPressed: open,
-                child: IconButton(
-                  tooltip: t.common.fullscreen,
-                  onPressed: open,
-                  icon: const Icon(Icons.open_in_full_rounded),
+              Flexible(
+                fit: FlexFit.tight,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FocusableButton(
+                    unfocusedOpacity: 1,
+                    onPressed: open,
+                    child: TextButton.icon(
+                      onPressed: open,
+                      label: Text(t.common.fullscreen),
+                      icon: const Icon(Icons.open_in_full_rounded, size: 17),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1149,9 +1132,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
             if (!expanded)
               Row(
                 children: [
-                  Expanded(
-                    child: Text(t.profileSetupGuide.previewTitle, style: Theme.of(context).textTheme.titleSmall),
-                  ),
+                  Expanded(child: Text(t.tvSettingsV2.previewLive, style: Theme.of(context).textTheme.titleSmall)),
                   IconButton(
                     tooltip: t.common.fullscreen,
                     icon: const Icon(Icons.open_in_full_rounded),
@@ -1179,38 +1160,105 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   Widget _previewContent(BuildContext context, {double? viewportHeight, bool interactive = false}) {
     final theme = Theme.of(context);
     final custom = _settings.readForProfile(widget.profileId, settings.SettingsService.customThemePalette);
+    final mode = _target == _Preview.home ? _focusedTheme ?? _theme : _theme;
     final palette =
-        ThemeProvider.paletteFor(_theme, customPalette: custom) ??
+        ThemeProvider.paletteFor(mode, customPalette: custom) ??
         (theme.brightness == Brightness.dark ? MonoPalette.dark : MonoPalette.light);
-    final content = _previewLibraryPicker
+    final picker = _target == _Preview.libraries;
+    final browse = _target == _Preview.browse;
+    final progress = _target == _Preview.progress;
+    final shelves =
+        progress ||
+        _target == _Preview.posters ||
+        _target == _Preview.watching ||
+        _target == _Preview.nextUp ||
+        _target == _Preview.studios;
+    final content = picker
         ? TvLibraryLayoutPreview(layout: _libraryLayout, viewportHeight: viewportHeight, interactive: interactive)
-        : _previewShowLayout
+        : _target == _Preview.details
         ? _showPreview()
+        : _target == _Preview.studios
+        ? _studioPreview()
         : Stack(
             children: [
               LiveHomePreview(
                 showEmptyExample: true,
-                layout: _studioDraft.copyWith(spotlightSource: _spotlight, splitContinueWatching: _split),
-                showSpotlight: _showSpotlight && !_previewPosters,
+                layout: _studioDraft.copyWith(
+                  spotlightSource: _target == _Preview.home ? _focusedSource ?? _spotlight : _spotlight,
+                  splitContinueWatching: progress ? _focusedStyle ?? _split : _split,
+                ),
+                showSpotlight: _showSpotlight && !shelves,
                 phoneCinematic: _cinematic,
-                tvCinematic: _tvCinematic,
-                showBrowsePreview: _previewHomeStyle,
+                tvCinematic: browse ? _focusedStyle ?? _tvCinematic : _tvCinematic,
+                showBrowsePreview: browse,
                 tabletMarquee: _marquee,
                 tabletTonightPicks: _tonightPicks,
                 posterDetails: _posterDetails,
                 episodeThumbnails: _episodeThumbnails,
                 livingSpotlight: _page == 1 ? _livingSpotlight : null,
                 nextUpLandscape: _nextUpLandscape,
-                focusedSetting: _previewHomeStyle || _previewPosters ? null : _previewChoice,
-                focusPosters: _previewPosters,
+                focusedSetting: _target.settingId,
+                focusPosters: _target == _Preview.posters || progress,
                 viewportHeight: viewportHeight,
               ),
-              if (_previewEdgeMenu) Positioned.fill(child: IgnorePointer(child: _sampleMenu())),
+              if (_target == _Preview.menu && _edgeMenu) Positioned.fill(child: IgnorePointer(child: _sampleMenu())),
+              if (_target == _Preview.music)
+                Positioned.fill(
+                  child: Center(
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(_themeMusic ? Icons.music_note : Icons.music_off, size: 52),
+                            Text(t.posterDetails.showThemeMusic, style: const TextStyle(fontSize: 24)),
+                            const SizedBox(height: 8),
+                            Text(t.profileSetupGuide.musicDescription, textAlign: TextAlign.center),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
     return Theme(
       data: monoTheme(palette).copyWith(platform: theme.platform),
-      child: viewportHeight == null && !_previewLibraryPicker ? DevicePreviewFrame(child: content) : content,
+      child: viewportHeight == null && !picker ? DevicePreviewFrame(child: content) : content,
+    );
+  }
+
+  Widget _studioPreview() {
+    final visible = _studioDraft.arrangeStudios(studioBrands, (brand) => brand.key);
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(t.studios.title, style: const TextStyle(fontSize: 28)),
+          const SizedBox(height: 16),
+          if (visible.isEmpty) Text(t.messages.noItemsAvailable),
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              for (final brand in visible.take(8))
+                StudioCard(
+                  item: MediaItem.plex(
+                    id: brand.key,
+                    kind: MediaKind.collection,
+                    title: brand.name,
+                    raw: {'customStudio': brand.key},
+                  ),
+                  width: 190,
+                  height: 110,
+                  onTap: () {},
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -1255,7 +1303,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                 child: MediaDetailScreen(
                   key: ValueKey('profile-guide-show-${show.globalKey}'),
                   metadata: show,
-                  previewShowLayout: _showLayout,
+                  previewShowLayout: _focusedLayout ?? _showLayout,
                 ),
               ),
             ),

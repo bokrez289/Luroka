@@ -36,7 +36,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 
 	late final TranslationsZhHant _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsZhHant $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsZhHant(meta: meta ?? this.$meta);
 
 	// Translations
@@ -755,9 +755,32 @@ class _Translations$onboarding$zh_Hant extends Translations$onboarding$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Luroka 私人 QR 碼';
+	@override String get serverType => '伺服器類型';
+	@override String get signInAndSend => '登入並傳送';
+	@override String get connectionSent => '已傳送連線資訊。請在電視上完成設定。';
+	@override String get usePhoneServer => '使用這支手機上的伺服器';
+	@override String get tvSession => '輸入密碼，為電視建立獨立的工作階段。';
+	@override String get chooseLibraries => '選擇媒體庫';
+	@override String get deferAll => '如果稍後選擇，將顯示所有未隱藏且可存取的媒體庫。';
+	@override String get deferSelection => '如果稍後選擇，新的媒體庫不會自動加入已儲存的選擇。';
+	@override String get scanHint => '使用手機上的 Luroka 掃描 QR 碼。';
+	@override String nearbyHint({required Object product}) => '在您的網路中尋找 ${product} 伺服器。';
+	@override String get manualHint => '輸入網址或 IP 位址。';
+	@override String get displaySound => '顯示與音效';
+	@override String get sideMenu => '顯示側邊選單';
+	@override String progress({required Object step, required Object total}) => '第 ${step} 步，共 ${total} 步';
+	@override String get restoreBackup => '還原備份';
+	@override String get method => '您想如何連線？';
+	@override String get nearby => '尋找本機伺服器';
+	@override String get noNearby => '找不到附近的伺服器。';
+	@override String get removeServer => '移除伺服器';
+	@override String get removeTitle => '移除伺服器？';
+	@override String removeMessage({required Object profile, required Object server}) => '要從個人檔案「${profile}」移除伺服器「${server}」嗎？此個人檔案從該伺服器下載的檔案也可能會被刪除。其他個人檔案仍可存取。';
+	@override String get newServer => '剛連線';
 	@override String get connectStep => '01 · 連接';
 	@override String get connectTitle => '歡迎來到Luroka';
-	@override String get connectHint => '登入以將您的圖書館帶到此處。';
+	@override String get connectHint => '選擇媒體伺服器以開始使用。';
 	@override String get serverAddressHint => '輸入您的伺服器位址，或選擇在您的網路上找到的伺服器。';
 	@override String get serverSignInHint => '使用您的伺服器使用者名稱和密碼連接您的圖書館。';
 	@override String get serverAddressTitle => '伺服器位址';
@@ -766,7 +789,7 @@ class _Translations$onboarding$zh_Hant extends Translations$onboarding$zh {
 	@override String get plexHomeHint => '選擇要使用其庫的 Plex 用戶。接下來，您將設定您的 Luroka 設定檔。';
 	@override String get chooseService => '選擇您的服務';
 	@override String get profileStep => '02 · 你的個人資料';
-	@override String get profileTitle => '請隨便一點，就像在自己家一樣。';
+	@override String get profileTitle => '建立您的個人檔案';
 	@override String get profileHint => '為您的 Luroka 個人資料選擇名稱和頭像。您關聯的帳戶保持不變。';
 	@override String get readyStep => '03 · 準備觀看';
 	@override String get readyTitle => '多一點你。';
@@ -1146,15 +1169,15 @@ class _Translations$auth$zh_Hant extends Translations$auth$zh {
 	@override String get pairingHttpTvWarning => '您的手機選擇了 HTTP。此網路上的其他人可能讀取電視的存取權杖和媒體流量。請只使用您信任的網路。建議使用 HTTPS。';
 	@override String get pairingUseHttp => '使用 HTTP';
 	@override String get pairingTvTitle => '使用手機連接 Jellyfin 或 Emby';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => '使用手機設定 ${name}';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => '在手機上開啟 Luroka 設定 → ${section} → ${scan}。此代碼將於五分鐘後失效。';
+	@override String get pairingPhoneIntro => '不必使用遙控器輸入，即可設定媒體伺服器或整合服務。請掃描電視上的 QR 碼並核對數字。';
+	@override String get pairingIntegrationHint => '這些設定已為您的電視加密。請在電視上檢查並完成設定。';
+	@override String get pairingFinishOnTv => '已傳送連線資訊。請在電視上完成設定。';
+	@override String get pairingUsernameOrEmail => '使用者名稱或電子郵件地址';
+	@override String get pairingSeerrOptional => '若只想傳送網址，請將兩個登入欄位留空。';
+	@override String get pairingIntegrationInvalid => '請檢查輸入內容後再試一次。';
+	@override String get pairingSeerrHttpWarning => '電視將透過未加密的連線傳送您的 Seerr 密碼。請僅在信任的網路上繼續操作。';
 	@override String get pairingScanInvitation => '請用手機掃描。邀請將在五分鐘後過期。';
 	@override String get pairingWaitForPhone => '正在等待手機連線…';
 	@override String get pairingComparePhone => '請將此代碼與手機上的代碼比較：';
@@ -4193,10 +4216,10 @@ class _Translations$profileSetupGuide$zh_Hant extends Translations$profileSetupG
 	@override String get phoneSpotlight => '手機電影風格焦點推薦';
 	@override String get phoneSpotlightCinematic => '橫向圖片，標題疊加於上';
 	@override String get phoneSpotlightClassic => '經典海報卡片';
-	@override String get title => '打造專屬使用者設定檔';
+	@override String get title => '個人檔案設定';
 	@override String get description => '為此裝置上的使用者設定檔選擇 Luroka 的外觀和使用方式。您可以稍後在設定中變更。';
-	@override String get appearanceStep => '1 / 2 · 外觀';
-	@override String get homeStep => '2 / 2 · 您的首頁';
+	@override String get appearanceStep => '外觀';
+	@override String get homeStep => '您的首頁';
 	@override String get preview => '預覽';
 	@override String get previewTitle => '您的首頁';
 	@override String get previewPoster => '海報';
@@ -5394,8 +5417,8 @@ extension on TranslationsZhHant {
 			'family.yourPeople' => '你的人',
 			'family.manageHint' => '管理此設備上的人員、兒童的安全和觀看活動。',
 			'family.people' => '人們',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​人', other: '${n}人', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​子', other: '${n} 兒童', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​人', other: '${n}人', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​子', other: '${n} 兒童', ),
 			'family.you' => '你',
 			'family.adult' => '成人',
 			'family.child' => '孩子',
@@ -5690,9 +5713,32 @@ extension on TranslationsZhHant {
 			'settingsRedesign.updateReady' => '下載已驗證。準備安裝。',
 			'settingsRedesign.releaseNotes' => '發行說明',
 			'settingsRedesign.invalidFeed' => '輸入有效的 HTTPS 更新來源位址。',
+			'onboarding.privateQr' => 'Luroka 私人 QR 碼',
+			'onboarding.serverType' => '伺服器類型',
+			'onboarding.signInAndSend' => '登入並傳送',
+			'onboarding.connectionSent' => '已傳送連線資訊。請在電視上完成設定。',
+			'onboarding.usePhoneServer' => '使用這支手機上的伺服器',
+			'onboarding.tvSession' => '輸入密碼，為電視建立獨立的工作階段。',
+			'onboarding.chooseLibraries' => '選擇媒體庫',
+			'onboarding.deferAll' => '如果稍後選擇，將顯示所有未隱藏且可存取的媒體庫。',
+			'onboarding.deferSelection' => '如果稍後選擇，新的媒體庫不會自動加入已儲存的選擇。',
+			'onboarding.scanHint' => '使用手機上的 Luroka 掃描 QR 碼。',
+			'onboarding.nearbyHint' => ({required Object product}) => '在您的網路中尋找 ${product} 伺服器。',
+			'onboarding.manualHint' => '輸入網址或 IP 位址。',
+			'onboarding.displaySound' => '顯示與音效',
+			'onboarding.sideMenu' => '顯示側邊選單',
+			'onboarding.progress' => ({required Object step, required Object total}) => '第 ${step} 步，共 ${total} 步',
+			'onboarding.restoreBackup' => '還原備份',
+			'onboarding.method' => '您想如何連線？',
+			'onboarding.nearby' => '尋找本機伺服器',
+			'onboarding.noNearby' => '找不到附近的伺服器。',
+			'onboarding.removeServer' => '移除伺服器',
+			'onboarding.removeTitle' => '移除伺服器？',
+			'onboarding.removeMessage' => ({required Object profile, required Object server}) => '要從個人檔案「${profile}」移除伺服器「${server}」嗎？此個人檔案從該伺服器下載的檔案也可能會被刪除。其他個人檔案仍可存取。',
+			'onboarding.newServer' => '剛連線',
 			'onboarding.connectStep' => '01 · 連接',
 			'onboarding.connectTitle' => '歡迎來到Luroka',
-			'onboarding.connectHint' => '登入以將您的圖書館帶到此處。',
+			'onboarding.connectHint' => '選擇媒體伺服器以開始使用。',
 			'onboarding.serverAddressHint' => '輸入您的伺服器位址，或選擇在您的網路上找到的伺服器。',
 			'onboarding.serverSignInHint' => '使用您的伺服器使用者名稱和密碼連接您的圖書館。',
 			'onboarding.serverAddressTitle' => '伺服器位址',
@@ -5701,7 +5747,7 @@ extension on TranslationsZhHant {
 			'onboarding.plexHomeHint' => '選擇要使用其庫的 Plex 用戶。接下來，您將設定您的 Luroka 設定檔。',
 			'onboarding.chooseService' => '選擇您的服務',
 			'onboarding.profileStep' => '02 · 你的個人資料',
-			'onboarding.profileTitle' => '請隨便一點，就像在自己家一樣。',
+			'onboarding.profileTitle' => '建立您的個人檔案',
 			'onboarding.profileHint' => '為您的 Luroka 個人資料選擇名稱和頭像。您關聯的帳戶保持不變。',
 			'onboarding.readyStep' => '03 · 準備觀看',
 			'onboarding.readyTitle' => '多一點你。',
@@ -5788,6 +5834,8 @@ extension on TranslationsZhHant {
 			'kids.newEpisodesOfMyShows' => '我的影集新集數',
 			'kids.parentList' => '家長挑選的 MDBList',
 			'kids.parentListHint' => '選擇一份清單放在兒童首頁。只會顯示此個人檔案允許的影片。',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => '新加入的電影和影集媒體庫也會包含在內。關閉此選項可選擇特定媒體庫。',
 			'kids.appearanceSection' => '外觀',
 			'kids.disableParentPin' => '關閉家長 PIN 碼',
@@ -5811,8 +5859,6 @@ extension on TranslationsZhHant {
 			'kids.noTimeLimit' => '無限制',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} 分鐘',
 			'kids.bedtime' => '就寢時間',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => '需要家長 PIN 才能在這些時間內使用此設定檔。',
 			'kids.bedtimeStart' => '就寢時間開始',
 			'kids.bedtimeEnd' => '就寢時間結束',
@@ -6042,15 +6088,15 @@ extension on TranslationsZhHant {
 			'auth.pairingHttpTvWarning' => '您的手機選擇了 HTTP。此網路上的其他人可能讀取電視的存取權杖和媒體流量。請只使用您信任的網路。建議使用 HTTPS。',
 			'auth.pairingUseHttp' => '使用 HTTP',
 			'auth.pairingTvTitle' => '使用手機連接 Jellyfin 或 Emby',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => '使用手機設定 ${name}',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => '在手機上開啟 Luroka 設定 → ${section} → ${scan}。此代碼將於五分鐘後失效。',
+			'auth.pairingPhoneIntro' => '不必使用遙控器輸入，即可設定媒體伺服器或整合服務。請掃描電視上的 QR 碼並核對數字。',
+			'auth.pairingIntegrationHint' => '這些設定已為您的電視加密。請在電視上檢查並完成設定。',
+			'auth.pairingFinishOnTv' => '已傳送連線資訊。請在電視上完成設定。',
+			'auth.pairingUsernameOrEmail' => '使用者名稱或電子郵件地址',
+			'auth.pairingSeerrOptional' => '若只想傳送網址，請將兩個登入欄位留空。',
+			'auth.pairingIntegrationInvalid' => '請檢查輸入內容後再試一次。',
+			'auth.pairingSeerrHttpWarning' => '電視將透過未加密的連線傳送您的 Seerr 密碼。請僅在信任的網路上繼續操作。',
 			'auth.pairingScanInvitation' => '請用手機掃描。邀請將在五分鐘後過期。',
 			'auth.pairingWaitForPhone' => '正在等待手機連線…',
 			'auth.pairingComparePhone' => '請將此代碼與手機上的代碼比較：',
@@ -6302,6 +6348,8 @@ extension on TranslationsZhHant {
 			'settings.videoCodecsDescription' => '未勾選的編解碼器將由伺服器轉碼',
 			'settings.videoCodecsAlwaysAccepted' => '一律接受',
 			'settings.musicQualityTitle' => '音樂品質',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => '字幕樣式',
 			'settings.subtitleStylingDescription' => '調整字幕外觀',
 			'settings.smallSkipDuration' => '短跳過時間',
@@ -6325,8 +6373,6 @@ extension on TranslationsZhHant {
 			'settings.showChapterMarkersOnTimeline' => '在進度條上顯示章節標記',
 			'settings.showChapterMarkersOnTimelineDescription' => '依章節分段顯示進度條',
 			'settings.specialsOrdering' => '特別篇依集數排序',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => '特別篇在影集觀看順序中的播放位置',
 			'settings.specialsOrderingServer' => '依伺服器順序',
 			'settings.specialsOrderingAirDate' => '依播出日期交錯',
@@ -6816,6 +6862,8 @@ extension on TranslationsZhHant {
 			'screenTime.hours' => ({required Object count}) => '${count} 小時',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} 小時 ${minutes} 分鐘',
 			'activityStats.title' => '查看統計數據',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => '時期',
 			'activityStats.last7Days' => '7天',
 			'activityStats.last30Days' => '30天',
@@ -6826,7 +6874,7 @@ extension on TranslationsZhHant {
 			'activityStats.heroDailyAverage' => '日平均',
 			'activityStats.consistency' => '一致性',
 			'activityStats.currentStreak' => '目前連勝',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 天', other: '${n} 天', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 天', other: '${n} 天', ),
 			'activityStats.longestStreak' => '最長連續紀錄',
 			'activityStats.bestDay' => '最好的一天',
 			'activityStats.bestWeek' => '最好的一周',
@@ -6839,8 +6887,6 @@ extension on TranslationsZhHant {
 			'activityStats.hoursTitle' => '按一天中的時間',
 			'activityStats.amLabel' => '是',
 			'activityStats.pmLabel' => '午安',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => '按類別',
 			'activityStats.kindMovie' => '電影',
 			'activityStats.kindTv' => '電視',
@@ -7061,9 +7107,9 @@ extension on TranslationsZhHant {
 			'mediaMenu.deleteAnyway' => '仍要刪除',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '確定要從您的伺服器永久刪除「${title}」嗎？',
 			'mediaMenu.deleteMultipleWarning' => '這將會刪除所有單集及其檔案。',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '這將刪除其中的所有 ${n} 劇集及其檔案。', other: '這會刪除其中全部 ${n} 集及其檔案。', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '該專案儲存為 ${n} 文件，該文件將被刪除。', other: '此項目分散儲存於 ${n} 個檔案中，且全部都會被刪除。', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 其他劇集儲存在同一檔案中，也將被刪除：', other: '另有 ${n} 集儲存在同一檔案中，也會一併被刪除：', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '這將刪除其中的所有 ${n} 劇集及其檔案。', other: '這會刪除其中全部 ${n} 集及其檔案。', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '該專案儲存為 ${n} 文件，該文件將被刪除。', other: '此項目分散儲存於 ${n} 個檔案中，且全部都會被刪除。', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 其他劇集儲存在同一檔案中，也將被刪除：', other: '另有 ${n} 集儲存在同一檔案中，也會一併被刪除：', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka 無法確認此操作會刪除哪些檔案，因此刪除範圍可能超出上方所列的項目。請取消後重試，或仍要刪除。',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '您的伺服器未提供此項目的檔案資訊，因此 Luroka 無法確認此操作會刪除哪些檔案。刪除範圍可能超出上方所列的項目。',
 			'mediaMenu.mediaDeletedSuccessfully' => '媒體已成功刪除',
@@ -7213,7 +7259,7 @@ extension on TranslationsZhHant {
 			'messages.markedAsWatchedOffline' => '已標記為已觀看（將在連線時同步）',
 			'messages.markedAsUnwatchedOffline' => '已標記為未觀看（將在連線時同步）',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => '已自動移除：${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '自動刪除${n}觀看下載', other: '已自動移除 ${n} 個已觀看的下載內容', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '自動刪除${n}觀看下載', other: '已自動移除 ${n} 個已觀看的下載內容', ),
 			'messages.removedFromContinueWatching' => '已從「繼續觀看」中移除',
 			'messages.errorLoading' => ({required Object error}) => '錯誤：${error}',
 			'messages.searchPartialResults' => '部分媒體伺服器無法搜尋。目前顯示可取得的結果。',
@@ -7330,6 +7376,8 @@ extension on TranslationsZhHant {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# 註解',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => '新增行',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => '移除行',
 			'mpvConfig.embeddedVoHint' => '在 Linux 上會忽略 vo、gpu-context 和 gpu-api：嵌入式影片一律透過影片平面上的 vo=libmpv 轉譯，而 gpu-next（ArtCNN 等計算著色器需要它）無法以嵌入式方式執行。',
 			'dialog.confirmAction' => '確認操作',
@@ -7353,8 +7401,6 @@ extension on TranslationsZhHant {
 			'profiles.sectionTitle' => '使用者設定檔',
 			'profiles.summarySingle' => '新增使用者設定檔，以同時管理託管使用者與本地身分',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} 個設定檔 · 使用中：${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} 個設定檔',
 			'profiles.removeConnectionTitle' => '移除連線？',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '將移除 ${displayName} 對 ${connectionLabel} 的存取權限。其他使用者設定檔仍可使用此連線。',
@@ -7506,7 +7552,7 @@ extension on TranslationsZhHant {
 			'discover.tvShow' => '影集',
 			'discover.minutesLeft' => ({required Object minutes}) => '剩餘 ${minutes} 分鐘',
 			'discover.moreLikeThis' => '更多類似內容',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 標題', other: '${n} 部作品', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 標題', other: '${n} 部作品', ),
 			'discover.person.born' => '出生',
 			'discover.person.died' => '死了',
 			'discover.person.birthplace' => '出生地',
@@ -7769,7 +7815,7 @@ extension on TranslationsZhHant {
 			'explore.status.ended' => '已完結',
 			'explore.status.canceled' => '已取消',
 			'explore.status.upcoming' => '即將上線',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 劇集', other: '${n} 集', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 劇集', other: '${n} 集', ),
 			'explore.cast' => '演員陣容',
 			'explore.characters' => '角色',
 			'explore.addToWatchlist' => '新增至待看清單',
@@ -7781,7 +7827,7 @@ extension on TranslationsZhHant {
 			'explore.notInLibrary' => '不在您的媒體庫中',
 			'explore.inTheseLibraries' => '在這些媒體庫中',
 			'explore.checkingLibrary' => '正在檢查您的媒體庫…',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '無法檢查 ${n} 伺服器', other: '無法檢查 ${n} 台伺服器', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '無法檢查 ${n} 伺服器', other: '無法檢查 ${n} 台伺服器', ),
 			'explore.emptyTitle' => '這裡還沒有任何內容',
 			'explore.emptyMessage' => ({required Object source}) => '當 ${source} 有內容時，相關資訊將顯示在此處。',
 			'explore.searchHint' => ({required Object source}) => '搜尋 ${source}',
@@ -7818,7 +7864,7 @@ extension on TranslationsZhHant {
 			'explore.stats.planning' => ({required Object n}) => '${n} 人打算觀看',
 			'explore.stats.favorited' => ({required Object n}) => '${n} 人收藏',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} 的人棄番',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 評論', other: '${n} 則留言', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 評論', other: '${n} 則留言', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} 票',
 			'explore.stats.watching' => ({required Object n}) => '${n} 人正在觀看',
 			'explore.stats.completed' => ({required Object n}) => '${n} 人已看完',
@@ -7844,6 +7890,8 @@ extension on TranslationsZhHant {
 			'explore.sourceMaterial.visualNovel' => '視覺小說',
 			'explore.sourceMaterial.game' => '遊戲',
 			'explore.sourceMaterial.webComic' => '網路漫畫',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => '音樂',
 			'explore.sourceMaterial.otherMedia' => '其他',
 			'explore.creditRole.actor' => '演員',
@@ -7867,8 +7915,6 @@ extension on TranslationsZhHant {
 			'explore.detail.alsoKnownAs' => '又名',
 			'explore.detail.studios' => '製作公司',
 			'explore.detail.country' => '國家',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => '語言',
 			'explore.detail.released' => '發行日期',
 			'explore.detail.physicalRelease' => '光碟發行',
@@ -7887,14 +7933,14 @@ extension on TranslationsZhHant {
 			'explore.detail.crew' => '幕後團隊',
 			'explore.detail.ratings' => '評分',
 			'explore.detail.schedule' => '播出時間',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}用戶推薦', other: '${n} 位使用者推薦', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}用戶推薦', other: '${n} 位使用者推薦', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => '由 ${who} 推薦',
 			'explore.detail.favoritedBy' => ({required Object who}) => '由 ${who} 收藏',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '尚有 ${n} 集未播出',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => '${percent} 的觀眾推薦',
 			'explore.detail.relatedTitles' => '相關作品',
 			'explore.detail.background' => '背景介紹',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 結果', other: '${n} 筆結果', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 結果', other: '${n} 筆結果', ),
 			'liveTv.title' => '直播電視',
 			'liveTv.guide' => '節目表指南',
 			'liveTv.noChannels' => '沒有可用的頻道',
@@ -8041,7 +8087,7 @@ extension on TranslationsZhHant {
 			'music.playNext' => '下一首播放',
 			'music.addToQueue' => '新增至佇列',
 			'music.discNumber' => ({required Object n}) => 'CD ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}軌道', other: '${n} 首', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}軌道', other: '${n} 首', ),
 			'music.nowPlaying' => '正在播放',
 			'music.playingFrom' => ({required Object title}) => '來自 ${title}',
 			'music.queue' => '播放佇列',
@@ -8137,7 +8183,7 @@ extension on TranslationsZhHant {
 			'watchTogether.offsetPlusTenth' => '+100 毫秒',
 			'watchTogether.offsetPlusSecond' => '+1秒',
 			'watchTogether.participants' => '參與者',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 參與者', other: '${n} 參與者', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 參與者', other: '${n} 參與者', ),
 			'watchTogether.hostBadge' => '主持人',
 			'watchTogether.nameYou' => ({required Object name}) => '${name}（你）',
 			'watchTogether.playerIdle' => '閒置的',
@@ -8358,6 +8404,8 @@ extension on TranslationsZhHant {
 			'shaders.shaderImportFailed' => '匯入著色器失敗',
 			'shaders.deleteShader' => '刪除著色器',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '刪除「${name}」？',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => '隨身遙控器',
 			'companionRemote.connectedTo' => ({required Object name}) => '已連線至 ${name}',
 			'companionRemote.unknownDevice' => '未知裝置',
@@ -8381,8 +8429,6 @@ extension on TranslationsZhHant {
 			'companionRemote.pairing.noDevicesHint' => '請在電腦上開啟 Luroka，並確認兩台裝置使用相同的 Wi-Fi 網路',
 			'companionRemote.pairing.availableDevices' => '可用裝置',
 			'companionRemote.pairing.manualConnection' => '手動連線',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => '無法啟動安全連線。請先登入 Plex。',
 			'companionRemote.pairing.validationHostRequired' => '請輸入主機位址',
 			'companionRemote.pairing.validationHostFormat' => '格式必須為 IP 位址:連接埠（例如 192.168.1.100:48632）',
@@ -8822,10 +8868,10 @@ extension on TranslationsZhHant {
 			'profileSetupGuide.phoneSpotlight' => '手機電影風格焦點推薦',
 			'profileSetupGuide.phoneSpotlightCinematic' => '橫向圖片，標題疊加於上',
 			'profileSetupGuide.phoneSpotlightClassic' => '經典海報卡片',
-			'profileSetupGuide.title' => '打造專屬使用者設定檔',
+			'profileSetupGuide.title' => '個人檔案設定',
 			'profileSetupGuide.description' => '為此裝置上的使用者設定檔選擇 Luroka 的外觀和使用方式。您可以稍後在設定中變更。',
-			'profileSetupGuide.appearanceStep' => '1 / 2 · 外觀',
-			'profileSetupGuide.homeStep' => '2 / 2 · 您的首頁',
+			'profileSetupGuide.appearanceStep' => '外觀',
+			'profileSetupGuide.homeStep' => '您的首頁',
 			'profileSetupGuide.preview' => '預覽',
 			'profileSetupGuide.previewTitle' => '您的首頁',
 			'profileSetupGuide.previewPoster' => '海報',
@@ -8872,6 +8918,8 @@ extension on TranslationsZhHant {
 			'addServer.password' => '密碼',
 			'addServer.signIn' => '登入',
 			'addServer.change' => '變更',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => '必填',
 			'addServer.couldNotReachServer' => ({required Object error}) => '無法連線至伺服器：${error}',
 			'addServer.signInFailed' => ({required Object error}) => '登入失敗：${error}',
@@ -8895,8 +8943,6 @@ extension on TranslationsZhHant {
 			'addServer.authResponseIncomplete' => '伺服器傳回的登入回應不完整',
 			'addServer.quickConnectRejected' => 'Quick Connect 遭到伺服器拒絕',
 			'addServer.quickConnectNotJson' => 'Quick Connect 回應不是有效的 JSON',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect 回應缺少代碼或密鑰',
 			'addServer.quickConnectPollRejected' => 'Quick Connect 輪詢遭到伺服器拒絕',
 			'addServer.serverTimedOut' => '伺服器未及時回應',

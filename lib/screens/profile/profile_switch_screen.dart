@@ -100,6 +100,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
         children: [
           if (family) const Positioned.fill(child: KidsSky(style: KidsStyle(maxAge: 7))),
           FocusedScrollScaffold(
+            studio: !family,
             backgroundColor: family ? Colors.transparent : null,
             title: Text(family ? t.kids.title : t.screens.switchProfile),
             automaticallyImplyLeading: !widget.requireSelection,
@@ -117,7 +118,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                             t.kids.whoIsWatching,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: family ? Colors.white : Theme.of(context).colorScheme.onSurface,
+                              color: Colors.white,
                               fontSize: 36,
                               fontWeight: FontWeight.w800,
                               height: 1.15,
@@ -127,10 +128,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
                           Text(
                             t.kids.chooseProfile,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: family ? const Color(0xffc3cde8) : Theme.of(context).colorScheme.onSurfaceVariant,
-                              fontSize: 17,
-                            ),
+                            style: TextStyle(color: const Color(0xffc3cde8), fontSize: 17),
                           ),
                         ],
                       ),
@@ -218,6 +216,7 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
   }
 
   Widget _profileAction(IconData icon, String label, VoidCallback action) => FocusableButton(
+    unfocusedOpacity: 1,
     useBackgroundFocus: true,
     onPressed: _switching ? null : action,
     child: OutlinedButton.icon(onPressed: _switching ? null : action, icon: AppIcon(icon, fill: 1), label: Text(label)),

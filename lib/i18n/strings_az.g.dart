@@ -35,7 +35,7 @@ class TranslationsAz extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsAz _root = this; // ignore: unused_field
 
-	@override 
+	@override
 	TranslationsAz $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsAz(meta: meta ?? this.$meta);
 
 	// Translations
@@ -754,9 +754,32 @@ class _Translations$onboarding$az extends Translations$onboarding$en {
 	final TranslationsAz _root; // ignore: unused_field
 
 	// Translations
+	@override String get privateQr => 'Məxfi Luroka QR kodu';
+	@override String get serverType => 'Server növü';
+	@override String get signInAndSend => 'Daxil ol və göndər';
+	@override String get connectionSent => 'Bağlantı göndərildi. Quraşdırmanı televizorda tamamlayın.';
+	@override String get usePhoneServer => 'Bu telefondakı serverdən istifadə et';
+	@override String get tvSession => 'Televizor üçün ayrıca sessiya yaratmaq üçün parolunuzu daxil edin.';
+	@override String get chooseLibraries => 'Kitabxanaları seç';
+	@override String get deferAll => 'Seçimi sonraya saxlasanız, gizlədilməmiş əlçatan kitabxanalar görünəcək.';
+	@override String get deferSelection => 'Seçimi sonraya saxlasanız, yeni kitabxanalar yadda saxlanmış seçiminizə avtomatik əlavə edilməyəcək.';
+	@override String get scanHint => 'Telefonunuzda Luroka ilə QR kodu skan edin.';
+	@override String nearbyHint({required Object product}) => 'Şəbəkənizdə ${product} serverlərini axtarın.';
+	@override String get manualHint => 'URL və ya IP ünvanı daxil edin.';
+	@override String get displaySound => 'Ekran və səs';
+	@override String get sideMenu => 'Yan menyunu göstər';
+	@override String progress({required Object step, required Object total}) => 'Addım ${step} / ${total}';
+	@override String get restoreBackup => 'Ehtiyat nüsxəni bərpa et';
+	@override String get method => 'Necə qoşulmaq istəyirsiniz?';
+	@override String get nearby => 'Yerli server tap';
+	@override String get noNearby => 'Yaxınlıqda server tapılmadı.';
+	@override String get removeServer => 'Serveri sil';
+	@override String get removeTitle => 'Server silinsin?';
+	@override String removeMessage({required Object server, required Object profile}) => '${server} serveri ${profile} profilindən silinsin? Bu profilin həmin serverdən endirdiyi fayllar da silinə bilər. Digər profillərin girişi saxlanılır.';
+	@override String get newServer => 'Yeni qoşulub';
 	@override String get connectStep => '01 · Qoşulun';
 	@override String get connectTitle => 'Luroka-a xoş gəlmisiniz';
-	@override String get connectHint => 'Kitabxanalarınızı buraya gətirmək üçün daxil olun.';
+	@override String get connectHint => 'Başlamaq üçün media serveri seçin.';
 	@override String get serverAddressHint => 'Server ünvanınızı daxil edin və ya şəbəkənizdə tapılan serveri seçin.';
 	@override String get serverSignInHint => 'Kitabxanalarınızı birləşdirmək üçün server istifadəçi adınızı və şifrənizi istifadə edin.';
 	@override String get serverAddressTitle => 'Server ünvanı';
@@ -765,7 +788,7 @@ class _Translations$onboarding$az extends Translations$onboarding$en {
 	@override String get plexHomeHint => 'Kitabxanalarından istifadə etmək istədiyiniz Plex istifadəçisini seçin. Sonra Luroka profilinizi quraşdıracaqsınız.';
 	@override String get chooseService => 'Xidmətinizi seçin';
 	@override String get profileStep => '02 · Profiliniz';
-	@override String get profileTitle => 'Özünüzü evdə edin.';
+	@override String get profileTitle => 'Profilinizi yaradın';
 	@override String get profileHint => 'Luroka profiliniz üçün ad və avatar seçin. Qoşulmuş hesabınız eyni qalır.';
 	@override String get readyStep => '03 · Baxmağa hazırdır';
 	@override String get readyTitle => 'Bir az daha sən.';
@@ -1145,15 +1168,15 @@ class _Translations$auth$az extends Translations$auth$en {
 	@override String get pairingHttpTvWarning => 'Telefonunuz HTTP seçdi. Bu şəbəkədəki insanlar televizorunuzun giriş tokenini və media trafikini oxuya bilər. Yalnız etibar etdiyiniz şəbəkədən istifadə edin. HTTPS tövsiyə olunur.';
 	@override String get pairingUseHttp => 'HTTP istifadə et';
 	@override String get pairingTvTitle => 'Jellyfin və ya Emby-ni telefonla qoşun';
-	@override String pairingIntegrationTitle({required Object name}) => 'Set up ${name} with your phone';
-	@override String pairingScanIntegration({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.';
-	@override String get pairingPhoneIntro => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.';
-	@override String get pairingIntegrationHint => 'These settings are encrypted for your TV. Review and finish setup there.';
-	@override String get pairingFinishOnTv => 'Sent. Finish setup on your TV.';
-	@override String get pairingUsernameOrEmail => 'Username or email';
-	@override String get pairingSeerrOptional => 'Leave both sign-in fields blank if you only want to send the URL.';
-	@override String get pairingIntegrationInvalid => 'Check the fields and try again.';
-	@override String get pairingSeerrHttpWarning => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.';
+	@override String pairingIntegrationTitle({required Object name}) => '${name} xidmətini telefonla qurun';
+	@override String pairingScanIntegration({required Object section, required Object scan}) => 'Telefonda Luroka ayarlarını açın: ${section} → ${scan}. Kod beş dəqiqə ərzində etibarlıdır.';
+	@override String get pairingPhoneIntro => 'Pultda yazmadan media serverini və ya inteqrasiyanı qurun. Televizordakı kodu skan edin və rəqəmləri müqayisə edin.';
+	@override String get pairingIntegrationHint => 'Bu ayarlar televizorunuz üçün şifrələnib. Orada yoxlayıb quraşdırmanı tamamlayın.';
+	@override String get pairingFinishOnTv => 'Bağlantı göndərildi. Quraşdırmanı televizorda tamamlayın.';
+	@override String get pairingUsernameOrEmail => 'İstifadəçi adı və ya e-poçt';
+	@override String get pairingSeerrOptional => 'Yalnız URL göndərmək üçün hər iki giriş sahəsini boş saxlayın.';
+	@override String get pairingIntegrationInvalid => 'Sahələri yoxlayıb yenidən cəhd edin.';
+	@override String get pairingSeerrHttpWarning => 'Televizor Seerr parolunuzu şifrələnməmiş bağlantı ilə göndərəcək. Yalnız etibar etdiyiniz şəbəkədə davam edin.';
 	@override String get pairingScanInvitation => 'Telefonunuzla skan edin. Dəvətin müddəti beş dəqiqədən sonra bitir.';
 	@override String get pairingWaitForPhone => 'Telefonun qoşulması gözlənilir…';
 	@override String get pairingComparePhone => 'Bu kodu telefonunuzdakı kodla müqayisə edin:';
@@ -4192,10 +4215,10 @@ class _Translations$profileSetupGuide$az extends Translations$profileSetupGuide$
 	@override String get phoneSpotlight => 'Telefonda kinoteatr vitrini';
 	@override String get phoneSpotlightCinematic => 'Üzərində başlıq göstərilən üfüqi şəkil';
 	@override String get phoneSpotlightClassic => 'Klassik poster kartı';
-	@override String get title => 'Profilinizi özünüz edin';
+	@override String get title => 'Profil ayarları';
 	@override String get description => 'Luroka-nun bu cihazda bu profilin necə göründüyünü və hiss etdiyini seçin. Daha sonra Ayarlar bölməsində hər şeyi dəyişə bilərsiniz.';
-	@override String get appearanceStep => '1 / 2 · Görünüş';
-	@override String get homeStep => '2/2 · Əsas ekranınız';
+	@override String get appearanceStep => 'Görünüş';
+	@override String get homeStep => 'Əsas ekranınız';
 	@override String get preview => 'Önizləmə';
 	@override String get previewTitle => 'Eviniz';
 	@override String get previewPoster => 'Poster';
@@ -5393,8 +5416,8 @@ extension on TranslationsAz {
 			'family.yourPeople' => 'Sizin xalqınız',
 			'family.manageHint' => 'Bu cihazda insanları, uşaqların təhlükəsizliyini və baxış fəaliyyətini idarə edin.',
 			'family.people' => 'İnsanlar',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} şəxs', other: '${n} insanlar', ), 
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} uşaq', other: '${n} uşaqlar', ), 
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} şəxs', other: '${n} insanlar', ),
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} uşaq', other: '${n} uşaqlar', ),
 			'family.you' => 'sən',
 			'family.adult' => 'Yetkin',
 			'family.child' => 'Uşaq',
@@ -5689,9 +5712,32 @@ extension on TranslationsAz {
 			'settingsRedesign.updateReady' => 'Yükləmə təsdiqləndi. Quraşdırmağa hazırdır.',
 			'settingsRedesign.releaseNotes' => 'Buraxılış qeydləri',
 			'settingsRedesign.invalidFeed' => 'Etibarlı HTTPS yeniləmə lenti ünvanını daxil edin.',
+			'onboarding.privateQr' => 'Məxfi Luroka QR kodu',
+			'onboarding.serverType' => 'Server növü',
+			'onboarding.signInAndSend' => 'Daxil ol və göndər',
+			'onboarding.connectionSent' => 'Bağlantı göndərildi. Quraşdırmanı televizorda tamamlayın.',
+			'onboarding.usePhoneServer' => 'Bu telefondakı serverdən istifadə et',
+			'onboarding.tvSession' => 'Televizor üçün ayrıca sessiya yaratmaq üçün parolunuzu daxil edin.',
+			'onboarding.chooseLibraries' => 'Kitabxanaları seç',
+			'onboarding.deferAll' => 'Seçimi sonraya saxlasanız, gizlədilməmiş əlçatan kitabxanalar görünəcək.',
+			'onboarding.deferSelection' => 'Seçimi sonraya saxlasanız, yeni kitabxanalar yadda saxlanmış seçiminizə avtomatik əlavə edilməyəcək.',
+			'onboarding.scanHint' => 'Telefonunuzda Luroka ilə QR kodu skan edin.',
+			'onboarding.nearbyHint' => ({required Object product}) => 'Şəbəkənizdə ${product} serverlərini axtarın.',
+			'onboarding.manualHint' => 'URL və ya IP ünvanı daxil edin.',
+			'onboarding.displaySound' => 'Ekran və səs',
+			'onboarding.sideMenu' => 'Yan menyunu göstər',
+			'onboarding.progress' => ({required Object step, required Object total}) => 'Addım ${step} / ${total}',
+			'onboarding.restoreBackup' => 'Ehtiyat nüsxəni bərpa et',
+			'onboarding.method' => 'Necə qoşulmaq istəyirsiniz?',
+			'onboarding.nearby' => 'Yerli server tap',
+			'onboarding.noNearby' => 'Yaxınlıqda server tapılmadı.',
+			'onboarding.removeServer' => 'Serveri sil',
+			'onboarding.removeTitle' => 'Server silinsin?',
+			'onboarding.removeMessage' => ({required Object server, required Object profile}) => '${server} serveri ${profile} profilindən silinsin? Bu profilin həmin serverdən endirdiyi fayllar da silinə bilər. Digər profillərin girişi saxlanılır.',
+			'onboarding.newServer' => 'Yeni qoşulub',
 			'onboarding.connectStep' => '01 · Qoşulun',
 			'onboarding.connectTitle' => 'Luroka-a xoş gəlmisiniz',
-			'onboarding.connectHint' => 'Kitabxanalarınızı buraya gətirmək üçün daxil olun.',
+			'onboarding.connectHint' => 'Başlamaq üçün media serveri seçin.',
 			'onboarding.serverAddressHint' => 'Server ünvanınızı daxil edin və ya şəbəkənizdə tapılan serveri seçin.',
 			'onboarding.serverSignInHint' => 'Kitabxanalarınızı birləşdirmək üçün server istifadəçi adınızı və şifrənizi istifadə edin.',
 			'onboarding.serverAddressTitle' => 'Server ünvanı',
@@ -5700,7 +5746,7 @@ extension on TranslationsAz {
 			'onboarding.plexHomeHint' => 'Kitabxanalarından istifadə etmək istədiyiniz Plex istifadəçisini seçin. Sonra Luroka profilinizi quraşdıracaqsınız.',
 			'onboarding.chooseService' => 'Xidmətinizi seçin',
 			'onboarding.profileStep' => '02 · Profiliniz',
-			'onboarding.profileTitle' => 'Özünüzü evdə edin.',
+			'onboarding.profileTitle' => 'Profilinizi yaradın',
 			'onboarding.profileHint' => 'Luroka profiliniz üçün ad və avatar seçin. Qoşulmuş hesabınız eyni qalır.',
 			'onboarding.readyStep' => '03 · Baxmağa hazırdır',
 			'onboarding.readyTitle' => 'Bir az daha sən.',
@@ -5787,6 +5833,8 @@ extension on TranslationsAz {
 			'kids.newEpisodesOfMyShows' => 'Seriallarımın yeni bölümləri',
 			'kids.parentList' => 'Valideynin seçdiyi MDBList',
 			'kids.parentListHint' => 'Uşaq ana ekranı üçün siyahı seçin. Yalnız bu profildə icazə verilən məzmun göstərilir.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Yeni film və serial kitabxanaları da daxil ediləcək. Müəyyən kitabxanaları seçmək üçün bunu söndürün.',
 			'kids.appearanceSection' => 'Görünüş',
 			'kids.disableParentPin' => 'Valideyn PIN kodunu söndür',
@@ -5810,8 +5858,6 @@ extension on TranslationsAz {
 			'kids.noTimeLimit' => 'Limit yoxdur',
 			'kids.minutesLimit' => ({required Object minutes}) => '${minutes} dəqiqə',
 			'kids.bedtime' => 'Yuxu vaxtı',
-			_ => null,
-		} ?? switch (path) {
 			'kids.bedtimeHint' => 'Bu saatlarda bu profildən istifadə etmək üçün valideyn PIN lazımdır.',
 			'kids.bedtimeStart' => 'Yuxu vaxtı başlayır',
 			'kids.bedtimeEnd' => 'Yuxu vaxtı bitir',
@@ -6041,15 +6087,15 @@ extension on TranslationsAz {
 			'auth.pairingHttpTvWarning' => 'Telefonunuz HTTP seçdi. Bu şəbəkədəki insanlar televizorunuzun giriş tokenini və media trafikini oxuya bilər. Yalnız etibar etdiyiniz şəbəkədən istifadə edin. HTTPS tövsiyə olunur.',
 			'auth.pairingUseHttp' => 'HTTP istifadə et',
 			'auth.pairingTvTitle' => 'Jellyfin və ya Emby-ni telefonla qoşun',
-			'auth.pairingIntegrationTitle' => ({required Object name}) => 'Set up ${name} with your phone',
-			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'On your phone, open Luroka Settings → ${section} → ${scan}. This code expires in five minutes.',
-			'auth.pairingPhoneIntro' => 'Set up a media server or integration without typing on the remote. Scan the TV code and compare the numbers to continue.',
-			'auth.pairingIntegrationHint' => 'These settings are encrypted for your TV. Review and finish setup there.',
-			'auth.pairingFinishOnTv' => 'Sent. Finish setup on your TV.',
-			'auth.pairingUsernameOrEmail' => 'Username or email',
-			'auth.pairingSeerrOptional' => 'Leave both sign-in fields blank if you only want to send the URL.',
-			'auth.pairingIntegrationInvalid' => 'Check the fields and try again.',
-			'auth.pairingSeerrHttpWarning' => 'Your TV will send your Seerr password over an unencrypted connection. Continue only on a network you trust.',
+			'auth.pairingIntegrationTitle' => ({required Object name}) => '${name} xidmətini telefonla qurun',
+			'auth.pairingScanIntegration' => ({required Object section, required Object scan}) => 'Telefonda Luroka ayarlarını açın: ${section} → ${scan}. Kod beş dəqiqə ərzində etibarlıdır.',
+			'auth.pairingPhoneIntro' => 'Pultda yazmadan media serverini və ya inteqrasiyanı qurun. Televizordakı kodu skan edin və rəqəmləri müqayisə edin.',
+			'auth.pairingIntegrationHint' => 'Bu ayarlar televizorunuz üçün şifrələnib. Orada yoxlayıb quraşdırmanı tamamlayın.',
+			'auth.pairingFinishOnTv' => 'Bağlantı göndərildi. Quraşdırmanı televizorda tamamlayın.',
+			'auth.pairingUsernameOrEmail' => 'İstifadəçi adı və ya e-poçt',
+			'auth.pairingSeerrOptional' => 'Yalnız URL göndərmək üçün hər iki giriş sahəsini boş saxlayın.',
+			'auth.pairingIntegrationInvalid' => 'Sahələri yoxlayıb yenidən cəhd edin.',
+			'auth.pairingSeerrHttpWarning' => 'Televizor Seerr parolunuzu şifrələnməmiş bağlantı ilə göndərəcək. Yalnız etibar etdiyiniz şəbəkədə davam edin.',
 			'auth.pairingScanInvitation' => 'Telefonunuzla skan edin. Dəvətin müddəti beş dəqiqədən sonra bitir.',
 			'auth.pairingWaitForPhone' => 'Telefonun qoşulması gözlənilir…',
 			'auth.pairingComparePhone' => 'Bu kodu telefonunuzdakı kodla müqayisə edin:',
@@ -6301,6 +6347,8 @@ extension on TranslationsAz {
 			'settings.videoCodecsDescription' => 'İşarələnməmiş kodekləri server yenidən kodlaşdırır',
 			'settings.videoCodecsAlwaysAccepted' => 'Həmişə qəbul edilir',
 			'settings.musicQualityTitle' => 'Musiqi keyfiyyəti',
+			_ => null,
+		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Altyazı tənzimləmələri',
 			'settings.subtitleStylingDescription' => 'Altyazı görünüşünü özünüləşdirin',
 			'settings.smallSkipDuration' => 'Kiçik ötürmə müddəti',
@@ -6324,8 +6372,6 @@ extension on TranslationsAz {
 			'settings.showChapterMarkersOnTimeline' => 'Zaman çubuğunda hissə işarələrini göstər',
 			'settings.showChapterMarkersOnTimelineDescription' => 'Zaman çubuğunu hissə sərhədlərinə böl',
 			'settings.specialsOrdering' => 'Xüsusi bölmələr epizod sırasına görə',
-			_ => null,
-		} ?? switch (path) {
 			'settings.specialsOrderingDescription' => 'Xüsusi bölmələrin serialın izləmə sırasındakı yeri',
 			'settings.specialsOrderingServer' => 'Server sırasını izlə',
 			'settings.specialsOrderingAirDate' => 'Yayım tarixinə görə qarışdır',
@@ -6815,6 +6861,8 @@ extension on TranslationsAz {
 			'screenTime.hours' => ({required Object count}) => '${count} saat',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} saat ${minutes} dəq',
 			'activityStats.title' => 'Statistikaya baxış',
+			_ => null,
+		} ?? switch (path) {
 			'activityStats.period' => 'Dövr',
 			'activityStats.last7Days' => '7 gün',
 			'activityStats.last30Days' => '30 gün',
@@ -6825,7 +6873,7 @@ extension on TranslationsAz {
 			'activityStats.heroDailyAverage' => 'Gündəlik orta',
 			'activityStats.consistency' => 'Ardıcıllıq',
 			'activityStats.currentStreak' => 'Cari ardıcıllıq',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} gün', other: '${n} gün', ), 
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} gün', other: '${n} gün', ),
 			'activityStats.longestStreak' => 'Ən uzun zolaq',
 			'activityStats.bestDay' => 'Ən yaxşı gün',
 			'activityStats.bestWeek' => 'Ən yaxşı həftə',
@@ -6838,8 +6886,6 @@ extension on TranslationsAz {
 			'activityStats.hoursTitle' => 'Günün vaxtı ilə',
 			'activityStats.amLabel' => 'AM',
 			'activityStats.pmLabel' => 'PM',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.kindsTitle' => 'Kateqoriyaya görə',
 			'activityStats.kindMovie' => 'Filmlər',
 			'activityStats.kindTv' => 'televizor',
@@ -7060,9 +7106,9 @@ extension on TranslationsAz {
 			'mediaMenu.deleteAnyway' => 'Yenə də sil',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} serverinizdən birdəfəlik silinsin?',
 			'mediaMenu.deleteMultipleWarning' => 'Bu bütün seriyaları və faylları əhatə edir.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Bu, içindəki ${n} seriyanı və onun faylını siləcək.', other: 'Bu, içindəki ${n} seriyanı və onların fayllarını siləcək.', ), 
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Bu element ${n} fayl kimi saxlanılır və o silinəcək.', other: 'Bu element ${n} faylda saxlanılır və hamısı silinəcək.', ), 
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Eyni faylda saxlanılan ${n} başqa seriya da silinəcək:', other: 'Eyni faylda saxlanılan ${n} başqa seriya da silinəcək:', ), 
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Bu, içindəki ${n} seriyanı və onun faylını siləcək.', other: 'Bu, içindəki ${n} seriyanı və onların fayllarını siləcək.', ),
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Bu element ${n} fayl kimi saxlanılır və o silinəcək.', other: 'Bu element ${n} faylda saxlanılır və hamısı silinəcək.', ),
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Eyni faylda saxlanılan ${n} başqa seriya da silinəcək:', other: 'Eyni faylda saxlanılan ${n} başqa seriya da silinəcək:', ),
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka bunun hansı faylları siləcəyini yoxlaya bilmədi, ona görə də yuxarıda adı çəkilən elementdən daha çoxunu silə bilər. Ləğv edib təzədən cəhd edin və ya yenə də silin.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Serveriniz bu element üçün fayl təfərrüatlarını təqdim etmədi, ona görə Luroka bunun hansı faylları siləcəyini yoxlaya bilmir. Yuxarıda adı çəkilən elementdən daha çoxunu silə bilər.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media elementi uğurla silindi',
@@ -7212,7 +7258,7 @@ extension on TranslationsAz {
 			'messages.markedAsWatchedOffline' => 'Baxıldı olaraq işarələndi (onlayn olduqda eyniləşdiriləcək)',
 			'messages.markedAsUnwatchedOffline' => 'Baxılmadı olaraq işarələndi (onlayn olduqda eyniləşdiriləcək)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Avtomatik silindi: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Baxılmış ${n} yükləmə avtomatik silindi', other: 'Baxılmış ${n} yükləmə avtomatik silindi', ), 
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Baxılmış ${n} yükləmə avtomatik silindi', other: 'Baxılmış ${n} yükləmə avtomatik silindi', ),
 			'messages.removedFromContinueWatching' => 'İzləməyə davam et-dən silindi',
 			'messages.errorLoading' => ({required Object error}) => 'Xəta: ${error}',
 			'messages.searchPartialResults' => 'Bəzi media serverlərində axtarış aparıla bilmədi. Mövcud nəticələr göstərilir.',
@@ -7329,6 +7375,8 @@ extension on TranslationsAz {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# şərh',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Sətir əlavə et',
+			_ => null,
+		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Sətiri sil',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context və gpu-api Linux-da nəzərə alınmır: daxili video həmişə video müstəvisində vo=libmpv vasitəsilə göstərilir və gpu-next (ArtCNN kimi hesablama şeyderlərinə lazımdır) daxili işləyə bilməz.',
 			'dialog.confirmAction' => 'Əməliyyatı təsdiqlə',
@@ -7352,8 +7400,6 @@ extension on TranslationsAz {
 			'profiles.sectionTitle' => 'Profillər',
 			'profiles.summarySingle' => 'İdarə olunan istifadəçiləri və yerli kimlikləri qarışdırmaq üçün profillər əlavə edin',
 			'profiles.summaryMultipleWithActive' => ({required Object count, required Object activeName}) => '${count} profil · aktiv: ${activeName}',
-			_ => null,
-		} ?? switch (path) {
 			'profiles.summaryMultiple' => ({required Object count}) => '${count} profil',
 			'profiles.removeConnectionTitle' => 'Qoşulma silinsin?',
 			'profiles.removeConnectionMessage' => ({required Object displayName, required Object connectionLabel}) => '${displayName} istifadəçisinin ${connectionLabel} giriş hüququ silinəcək. Digər profillərdə qalacaq.',
@@ -7505,7 +7551,7 @@ extension on TranslationsAz {
 			'discover.tvShow' => 'TV Şou',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} dəq qaldı',
 			'discover.moreLikeThis' => 'Buna bənzərlər',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} başlıq', other: '${n} başlıq', ), 
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} başlıq', other: '${n} başlıq', ),
 			'discover.person.born' => 'anadan olub',
 			'discover.person.died' => 'öldü',
 			'discover.person.birthplace' => 'Doğulduğu yer',
@@ -7768,7 +7814,7 @@ extension on TranslationsAz {
 			'explore.status.ended' => 'Bitdi',
 			'explore.status.canceled' => 'Ləğv edildi',
 			'explore.status.upcoming' => 'Gələcək',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} seriya', other: '${n} seriya', ), 
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} seriya', other: '${n} seriya', ),
 			'explore.cast' => 'Aktyorlar',
 			'explore.characters' => 'Personajlar',
 			'explore.addToWatchlist' => 'İzləmə siyahısına əlavə et',
@@ -7780,7 +7826,7 @@ extension on TranslationsAz {
 			'explore.notInLibrary' => 'Kitabxananızda yoxdur',
 			'explore.inTheseLibraries' => 'Bu kitabxanalarda var',
 			'explore.checkingLibrary' => 'Kitabxananız yoxlanılır...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} serveri yoxlamaq olmadı', other: '${n} serveri yoxlamaq olmadı', ), 
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} serveri yoxlamaq olmadı', other: '${n} serveri yoxlamaq olmadı', ),
 			'explore.emptyTitle' => 'Hələlik burada heç nə yoxdur',
 			'explore.emptyMessage' => ({required Object source}) => '${source} mənbəsindən olan sətirlər burada görünəcək.',
 			'explore.searchHint' => ({required Object source}) => '${source} daxilində axtar',
@@ -7817,7 +7863,7 @@ extension on TranslationsAz {
 			'explore.stats.planning' => ({required Object n}) => '${n} izləməyi planlaşdırır',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favorit',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} izləməyi dayandırdı',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} şərh', other: '${n} şərh', ), 
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} şərh', other: '${n} şərh', ),
 			'explore.stats.votes' => ({required Object n}) => '${n} səs',
 			'explore.stats.watching' => ({required Object n}) => '${n} izləyir',
 			'explore.stats.completed' => ({required Object n}) => '${n} tamamladı',
@@ -7843,6 +7889,8 @@ extension on TranslationsAz {
 			'explore.sourceMaterial.visualNovel' => 'Vizual roman',
 			'explore.sourceMaterial.game' => 'Oyun',
 			'explore.sourceMaterial.webComic' => 'Veb komiks',
+			_ => null,
+		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musiqi',
 			'explore.sourceMaterial.otherMedia' => 'Digər',
 			'explore.creditRole.actor' => 'Aktyor',
@@ -7866,8 +7914,6 @@ extension on TranslationsAz {
 			'explore.detail.alsoKnownAs' => 'Digər adları',
 			'explore.detail.studios' => 'Studiyalar',
 			'explore.detail.country' => 'Ölkə',
-			_ => null,
-		} ?? switch (path) {
 			'explore.detail.language' => 'Dil',
 			'explore.detail.released' => 'Buraxılıb',
 			'explore.detail.physicalRelease' => 'Diskdə',
@@ -7886,14 +7932,14 @@ extension on TranslationsAz {
 			'explore.detail.crew' => 'Heyət',
 			'explore.detail.ratings' => 'Reytinq',
 			'explore.detail.schedule' => 'Cədvəl',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} istifadəçi tövsiyə edir', other: '${n} istifadəçi tövsiyə edir', ), 
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} istifadəçi tövsiyə edir', other: '${n} istifadəçi tövsiyə edir', ),
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} tövsiyə edir',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} favorit edib',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} hələ yayımlanmayıb',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'İzləyicilərin ${percent}-i tövsiyə edir',
 			'explore.detail.relatedTitles' => 'Əlaqəli başlıqlar',
 			'explore.detail.background' => 'Arxa fon',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} nəticə', other: '${n} nəticə', ), 
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} nəticə', other: '${n} nəticə', ),
 			'liveTv.title' => 'Canlı TV',
 			'liveTv.guide' => 'Bələdçi',
 			'liveTv.noChannels' => 'Əlçatan kanal yoxdur',
@@ -8040,7 +8086,7 @@ extension on TranslationsAz {
 			'music.playNext' => 'Növbətini oynat',
 			'music.addToQueue' => 'Növbəyə əlavə et',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} mahnı', other: '${n} mahnı', ), 
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} mahnı', other: '${n} mahnı', ),
 			'music.nowPlaying' => 'İndi oynadılır',
 			'music.playingFrom' => ({required Object title}) => '${title} mənbəsindən oynadılır',
 			'music.queue' => 'Növbə',
@@ -8136,7 +8182,7 @@ extension on TranslationsAz {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'İştirakçılar',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} iştirakçısı', other: '${n} iştirakçıları', ), 
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} iştirakçısı', other: '${n} iştirakçıları', ),
 			'watchTogether.hostBadge' => 'TƏŞKİLATÇI',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Siz)',
 			'watchTogether.playerIdle' => 'Boş',
@@ -8357,6 +8403,8 @@ extension on TranslationsAz {
 			'shaders.shaderImportFailed' => 'Şeyder idxal edilə bilmədi',
 			'shaders.deleteShader' => 'Şeyderi sil',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" silinsin?',
+			_ => null,
+		} ?? switch (path) {
 			'companionRemote.title' => 'Köməkçi pult',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name} cihazına qoşuldu',
 			'companionRemote.unknownDevice' => 'Bilinməyən cihaz',
@@ -8380,8 +8428,6 @@ extension on TranslationsAz {
 			'companionRemote.pairing.noDevicesHint' => 'Masaüstündə Luroka-ni açın və eyni Wi-Fi-dan istifadə edin',
 			'companionRemote.pairing.availableDevices' => 'Əlçatan cihazlar',
 			'companionRemote.pairing.manualConnection' => 'Əl ilə qoşulma',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.pairing.cryptoInitFailed' => 'Təhlükəsiz qoşulma başladılarkən xəta. Əvvəlcə Plex-ə daxil olun.',
 			'companionRemote.pairing.validationHostRequired' => 'Lütfən əsas cihaz ünvanını daxil edin',
 			'companionRemote.pairing.validationHostFormat' => 'Format IP:port şəklində olmalıdır',
@@ -8821,10 +8867,10 @@ extension on TranslationsAz {
 			'profileSetupGuide.phoneSpotlight' => 'Telefonda kinoteatr vitrini',
 			'profileSetupGuide.phoneSpotlightCinematic' => 'Üzərində başlıq göstərilən üfüqi şəkil',
 			'profileSetupGuide.phoneSpotlightClassic' => 'Klassik poster kartı',
-			'profileSetupGuide.title' => 'Profilinizi özünüz edin',
+			'profileSetupGuide.title' => 'Profil ayarları',
 			'profileSetupGuide.description' => 'Luroka-nun bu cihazda bu profilin necə göründüyünü və hiss etdiyini seçin. Daha sonra Ayarlar bölməsində hər şeyi dəyişə bilərsiniz.',
-			'profileSetupGuide.appearanceStep' => '1 / 2 · Görünüş',
-			'profileSetupGuide.homeStep' => '2/2 · Əsas ekranınız',
+			'profileSetupGuide.appearanceStep' => 'Görünüş',
+			'profileSetupGuide.homeStep' => 'Əsas ekranınız',
 			'profileSetupGuide.preview' => 'Önizləmə',
 			'profileSetupGuide.previewTitle' => 'Eviniz',
 			'profileSetupGuide.previewPoster' => 'Poster',
@@ -8871,6 +8917,8 @@ extension on TranslationsAz {
 			'addServer.password' => 'Şifrə',
 			'addServer.signIn' => 'Daxil ol',
 			'addServer.change' => 'Dəyişdir',
+			_ => null,
+		} ?? switch (path) {
 			'addServer.required' => 'Tələb olunur',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Serverə çatmaq olmadı: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Daxil olma uğursuz oldu: ${error}',
@@ -8894,8 +8942,6 @@ extension on TranslationsAz {
 			'addServer.authResponseIncomplete' => 'Serverin giriş cavabı natamam idi',
 			'addServer.quickConnectRejected' => 'Quick Connect server tərəfindən rədd edildi',
 			'addServer.quickConnectNotJson' => 'Quick Connect cavabı etibarlı JSON deyildi',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.quickConnectMissingFields' => 'Quick Connect cavabında kod və ya məxfi açar yoxdur',
 			'addServer.quickConnectPollRejected' => 'Quick Connect sorğulaması server tərəfindən rədd edildi',
 			'addServer.serverTimedOut' => 'Server vaxtında cavab vermədi',

@@ -1,7 +1,7 @@
 name: luroka
 description: "Luroka, a cinematic media client for Plex, Jellyfin, and Emby"
 publish_to: "none"
-version: 1.3.2+2132
+version: 1.3.3+2135
 
 environment:
   # Dart floor stays 3.12: freezed 3.x emits `final` constructor parameters,
@@ -202,6 +202,10 @@ flutter:
     # assets/app_icons/source, which stays out of the bundle.
     - assets/app_icons/previews/
     - assets/branding/kids-treehouse.webp
+    - assets/branding/studio-symbol.svg
+    - assets/branding/wall.webp
+    - assets/branding/wall-mobile.webp
+    - assets/branding/wall-soft.webp
     - assets/branding/kids-world-phone.webp
     - assets/branding/kids-world-tv.webp
   # Registered as UI font families so the Linux build, whose fontconfig may

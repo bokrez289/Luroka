@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/connection/connection_registry.dart';
 import 'package:luroka/database/app_database.dart';
@@ -44,6 +45,9 @@ import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/live_home_preview.dart';
+import 'package:luroka/widgets/studio_card.dart';
+import 'package:luroka/widgets/tv_edge_menu.dart';
+import 'package:luroka/widgets/tv_library_layout_preview.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/io_fakes.dart';
@@ -230,6 +234,36 @@ void main() {
       if (withServer) graph.serverManager.debugRegisterClientForTesting(client, online: true);
       final libraryPicker = find.byKey(const ValueKey('profile-guide-tv-libraries'));
       await tester.ensureVisible(libraryPicker);
+      Future<void> focusRow(Finder row) async {
+        await tester.ensureVisible(row);
+        final focus = find.descendant(of: row, matching: find.byType(Focus));
+        tester
+            .widgetList<Focus>(focus)
+            .firstWhere((f) => f.focusNode?.canRequestFocus == true)
+            .focusNode!
+            .requestFocus();
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> down() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+      }
+
+      await focusRow(libraryPicker);
+      expect(find.byType(TvLibraryLayoutPreview), findsOneWidget);
+      await down();
+      expect(find.byType(TvLibraryLayoutPreview), findsNothing);
+      expect(find.byType(TvEdgeMenu), findsOneWidget);
+      await down();
+      expect(find.byType(TvEdgeMenu), findsNothing);
+      expect(tester.widget<LiveHomePreview>(find.byType(LiveHomePreview)).focusPosters, isTrue);
+      await down();
+      expect(find.text(t.profileSetupGuide.musicDescription), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(tester.widget<LiveHomePreview>(find.byType(LiveHomePreview)).focusPosters, isTrue);
+      await tester.ensureVisible(libraryPicker);
       await tester.tap(libraryPicker);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('tv_library_cinema_title')), findsOneWidget);
@@ -257,7 +291,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('profile-guide-next')));
       await tester.pumpAndSettle();
       expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isTrue);
-      for (final pref in [SettingsService.tvLivingSpotlight, SettingsService.homeEpisodeThumbnails, SettingsService.tvNextUpLandscape]) {
+      for (final pref in [
+        SettingsService.tvLivingSpotlight,
+        SettingsService.homeEpisodeThumbnails,
+        SettingsService.tvNextUpLandscape,
+      ]) {
         final control = find.byKey(ValueKey(pref.key));
         await tester.ensureVisible(control);
         await tester.pumpAndSettle();
@@ -275,6 +313,19 @@ void main() {
       expect(preview.showBrowsePreview, isTrue);
       expect(preview.tvCinematic, isFalse);
       expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isTrue);
+      await focusRow(classic);
+      await down();
+      final progress = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
+      expect(progress.showBrowsePreview, isFalse);
+      expect(progress.layout!.splitContinueWatching, isFalse);
+      await down();
+      expect(tester.widget<LiveHomePreview>(find.byType(LiveHomePreview)).layout!.splitContinueWatching, isTrue);
+      await focusRow(find.byKey(const ValueKey('profile-guide-studios')));
+      expect(find.byType(StudioCard), findsWidgets);
+      await focusRow(find.byKey(const ValueKey('profile-guide-spotlight-trending')));
+      final spotlight = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
+      expect(spotlight.layout!.spotlightSource, HomeSpotlightSource.trending);
+      expect(spotlight.focusedSetting, isNull);
       await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
       final finish = tester.widget<FilledButton>(find.byKey(const ValueKey('profile-guide-next')));
       await tester.runAsync(() async => await (finish.onPressed as dynamic)());
@@ -424,6 +475,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       if (tv) {
+        expect(find.text(t.onboarding.progress(step: 1, total: 2)).hitTestable(), findsOneWidget);
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'guide_page_start');
         final next = find.byKey(const ValueKey('profile-guide-next'));
         final skip = find.byKey(const ValueKey('profile-guide-skip'));
         final music = find.byKey(const ValueKey('profile-guide-music'));
@@ -475,6 +528,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('profile-guide-next')));
       await tester.pumpAndSettle();
       expect(find.text(t.profileSetupGuide.homeStep), findsOneWidget);
+      expect(find.text(t.onboarding.progress(step: 2, total: 2)), findsOneWidget);
+      if (tv) expect(FocusManager.instance.primaryFocus?.debugLabel, 'guide_home_start');
       expect(
         tester.widget<SingleChildScrollView>(find.byKey(const ValueKey('profile-guide-form'))).controller!.offset,
         0,

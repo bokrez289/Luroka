@@ -39,7 +39,7 @@ class _HouseholdSetupScreenState extends State<HouseholdSetupScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _finishing = false);
-        showErrorDialog(context, t.household.saveFailed);
+        await showErrorDialog(context, t.household.saveFailed);
       }
     }
   }
@@ -61,6 +61,7 @@ class _HouseholdSetupScreenState extends State<HouseholdSetupScreen> {
         if (!didPop && widget.onboarding) _finish();
       },
       child: FocusedScrollScaffold(
+        studio: true,
         automaticallyImplyLeading: !widget.onboarding,
         onBackPressed: widget.onboarding ? _finish : null,
         title: Text(widget.onboarding ? t.household.welcome : t.household.profiles),

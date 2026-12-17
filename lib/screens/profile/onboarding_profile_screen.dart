@@ -10,7 +10,6 @@ import '../../navigation/profile_session_screen.dart';
 import '../../profiles/active_profile_binder.dart';
 import '../../profiles/active_profile_provider.dart';
 import '../../profiles/profile.dart';
-import '../../profiles/profile_avatar.dart';
 import '../../profiles/profile_connection.dart';
 import '../../profiles/profile_connection_registry.dart';
 import '../../profiles/profile_registry.dart';
@@ -19,7 +18,7 @@ import '../../services/app_exit_service.dart';
 import '../../utils/error_dialog.dart';
 import '../../utils/platform_detector.dart';
 import '../../widgets/onboarding_scaffold.dart';
-import '../../widgets/profile_avatar_artwork.dart';
+import '../../widgets/studio_profile.dart';
 import '../settings/add_connection_screen.dart';
 import '../settings/source_libraries_screen.dart';
 import '../settings/connection_persistence.dart';
@@ -145,7 +144,8 @@ class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
     if (profile == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => service ? AddConnectionScreen(targetProfile: profile) : const AddLocalProfileScreen(),
+        builder: (_) =>
+            service ? AddConnectionScreen(targetProfile: profile, onboarding: true) : const AddLocalProfileScreen(),
       ),
     );
     if (mounted) setState(() {});
@@ -174,7 +174,8 @@ class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
       context.read<ActiveProfileBinder>().start();
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: widget.sessionBuilder ?? (_) => ProfileSessionScreen(initialPromptHandled: widget.initialPromptHandled),
+          builder:
+              widget.sessionBuilder ?? (_) => ProfileSessionScreen(initialPromptHandled: widget.initialPromptHandled),
         ),
       );
     } catch (_) {
@@ -203,7 +204,6 @@ class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final profile = context.watch<ActiveProfileProvider>().active;
     return PopScope(
       canPop: false,
@@ -218,145 +218,88 @@ class _OnboardingProfileScreenState extends State<OnboardingProfileScreen> {
         child: OnboardingScaffold(
           title: _ready ? t.onboarding.readyTitle : t.onboarding.profileTitle,
           description: _ready ? t.onboarding.readyHint : t.onboarding.profileHint,
-          step: _ready ? t.onboarding.readyStep : t.onboarding.profileStep,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: _ready
-                ? [
-                    if (profile != null)
-                      Row(
-                        children: [
-                          ProfileAvatar(profile: profile, size: 64),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(profile.displayName, style: theme.textTheme.titleLarge),
-                                const SizedBox(height: 4),
-                                Text(
-                                  t.onboarding.connected,
-                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                                ),
-                              ],
-                            ),
+          progress: _ready ? 3 : 2,
+          preview: StudioProfilePreview(name: _name.text.trim(), preset: _preset, showName: _ready),
+          child: Builder(
+            builder: (context) {
+              final theme = Theme.of(context);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _ready
+                    ? [
+                        Row(
+                          children: [
+                            Icon(Icons.check_circle_outline_rounded, color: theme.colorScheme.primary),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(t.onboarding.connected, style: theme.textTheme.titleMedium)),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        _action(t.onboarding.addService, Icons.add_link_rounded, () => _add(service: true)),
+                        const SizedBox(height: 12),
+                        _action(t.household.addProfile, Icons.person_add_alt_1_rounded, () => _add(service: false)),
+                        const SizedBox(height: 12),
+                        _action(t.onboarding.editProfile, Icons.edit_outlined, _edit),
+                        const SizedBox(height: 28),
+                        FocusableButton(
+                          focusNode: _startFocus,
+                          unfocusedOpacity: 1,
+                          borderRadius: 12,
+                          onPressed: _busy ? null : _finish,
+                          child: FilledButton.icon(
+                            key: const ValueKey('onboarding-start-watching'),
+                            onPressed: _busy ? null : _finish,
+                            icon: const Icon(Icons.arrow_forward_rounded),
+                            label: Text(t.profiles.continueButton),
                           ),
-                          Icon(Icons.check_circle_outline_rounded, color: theme.colorScheme.primary),
-                        ],
-                      ),
-                    const SizedBox(height: 28),
-                    _action(t.onboarding.addService, Icons.add_link_rounded, () => _add(service: true)),
-                    const SizedBox(height: 12),
-                    _action(t.household.addProfile, Icons.person_add_alt_1_rounded, () => _add(service: false)),
-                    const SizedBox(height: 12),
-                    _action(t.onboarding.editProfile, Icons.edit_outlined, _edit),
-                    const SizedBox(height: 28),
-                    FocusableButton(
-                      focusNode: _startFocus,
-                      onPressed: _busy ? null : _finish,
-                      child: FilledButton.icon(
-                        key: const ValueKey('onboarding-start-watching'),
-                        onPressed: _busy ? null : _finish,
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(t.profiles.continueButton),
-                      ),
-                    ),
-                  ]
-                : [
-                    Center(child: ProfileAvatarArtwork(preset: _preset, size: 80)),
-                    const SizedBox(height: 24),
-                    Text(t.profiles.profileNameLabel, style: theme.textTheme.labelLarge),
-                    const SizedBox(height: 8),
-                    ProfileNameField(
-                      controller: _name,
-                      focusNode: _nameFocus,
-                      hintText: t.profiles.profileNameHint,
-                      onChanged: () => setState(() {}),
-                      onNavigateDown: PlatformDetector.isTV() ? () => _avatarFocus[_preset]!.requestFocus() : null,
-                    ),
-                    const SizedBox(height: 24),
-                    Text(t.household.avatarGallery, style: theme.textTheme.labelLarge),
-                    const SizedBox(height: 12),
-                    LayoutBuilder(builder: (context, constraints) {
-                      final tv = PlatformDetector.isTV();
-                      final columns = tv ? ((constraints.maxWidth + 10) / 94).floor().clamp(2, 6) : 0;
-                      return Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        for (final (index, preset) in profileAvatarGallery.indexed)
-                          Semantics(
-                            selected: _preset == preset,
-                            label: profilePresetLabel(preset),
-                            child: SizedBox(
-                              width: tv ? (constraints.maxWidth - 10 * (columns - 1)) / columns : null,
-                              child: FocusableButton(
-                              focusNode: _avatarFocus[preset],
-                              autofocus: preset == _preset,
-                              onNavigateLeft: tv ? () {
-                                if (index % columns > 0) _avatarFocus[profileAvatarGallery[index - 1]]!.requestFocus();
-                              } : null,
-                              onNavigateRight: tv ? () {
-                                if (index % columns < columns - 1 && index + 1 < profileAvatarGallery.length) {
-                                  _avatarFocus[profileAvatarGallery[index + 1]]!.requestFocus();
-                                }
-                              } : null,
-                              onNavigateUp: tv ? () {
-                                if (index >= columns) {
-                                  _avatarFocus[profileAvatarGallery[index - columns]]!.requestFocus();
-                                } else {
-                                  _nameFocus.requestFocus();
-                                }
-                              } : null,
-                              onNavigateDown: tv ? () {
-                                if (index + columns < profileAvatarGallery.length) {
-                                  _avatarFocus[profileAvatarGallery[index + columns]]!.requestFocus();
-                                } else if (_name.text.trim().isNotEmpty && profile != null) {
-                                  _continueFocus.requestFocus();
-                                }
-                              } : null,
-                              borderRadius: 16,
-                              onPressed: _busy ? null : () => setState(() => _preset = preset),
-                              child: OutlinedButton(
-                                key: ValueKey('onboarding-avatar-${preset.name}'),
-                                onPressed: _busy ? null : () => setState(() => _preset = preset),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.all(5),
-                                  minimumSize: const Size(58, 58),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                  side: BorderSide(
-                                    color: _preset == preset ? theme.colorScheme.primary : Colors.transparent,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: ProfileAvatarArtwork(preset: preset, size: tv ? 64 : 44),
-                              ),
-                            )),
+                        ),
+                      ]
+                    : [
+                        Text(t.profiles.profileNameLabel, style: theme.textTheme.labelLarge),
+                        const SizedBox(height: 8),
+                        ProfileNameField(
+                          controller: _name,
+                          focusNode: _nameFocus,
+                          hintText: t.profiles.profileNameHint,
+                          onChanged: () => setState(() {}),
+                          onNavigateDown: PlatformDetector.isTV() ? () => _avatarFocus[_preset]!.requestFocus() : null,
+                        ),
+                        const SizedBox(height: 14),
+                        Text(t.household.avatarGallery, style: theme.textTheme.labelLarge),
+                        const SizedBox(height: 12),
+                        StudioAvatarGrid(
+                          keyPrefix: 'onboarding-avatar',
+                          selected: _preset,
+                          nodes: _avatarFocus,
+                          above: _nameFocus,
+                          below: _name.text.trim().isNotEmpty && profile != null ? _continueFocus : null,
+                          onSelect: _busy ? null : (preset) => setState(() => _preset = preset),
+                        ),
+                        const SizedBox(height: 14),
+                        FocusableButton(
+                          focusNode: _continueFocus,
+                          unfocusedOpacity: 1,
+                          borderRadius: 12,
+                          onNavigateUp: PlatformDetector.isTV() ? () => _avatarFocus[_preset]!.requestFocus() : null,
+                          onPressed: _busy || _name.text.trim().isEmpty || profile == null ? null : _save,
+                          child: FilledButton.icon(
+                            key: const ValueKey('onboarding-profile-continue'),
+                            onPressed: _busy || _name.text.trim().isEmpty || profile == null ? null : _save,
+                            iconAlignment: IconAlignment.end,
+                            icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+                            label: Text(t.profiles.continueButton),
                           ),
+                        ),
                       ],
-                    ); }),
-                    const SizedBox(height: 24),
-                    FocusableButton(
-                      focusNode: _continueFocus,
-                      onNavigateUp: PlatformDetector.isTV() ? () => _avatarFocus[_preset]!.requestFocus() : null,
-                      onPressed: _busy || _name.text.trim().isEmpty || profile == null ? null : _save,
-                      child: FilledButton(
-                        key: const ValueKey('onboarding-profile-continue'),
-                        onPressed: _busy || _name.text.trim().isEmpty || profile == null ? null : _save,
-                        child: Text(t.profiles.continueButton),
-                      ),
-                    ),
-                  ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _action(String label, IconData icon, VoidCallback onPressed) => FocusableButton(
-    onPressed: _busy ? null : onPressed,
-    child: OutlinedButton.icon(onPressed: _busy ? null : onPressed, icon: Icon(icon), label: Text(label)),
-  );
+  Widget _action(String label, IconData icon, VoidCallback onPressed) =>
+      StudioChoice(label: label, leading: Icon(icon), onPressed: _busy ? null : onPressed);
 }

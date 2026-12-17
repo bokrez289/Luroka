@@ -34,6 +34,7 @@ import '../utils/navigation_transitions.dart';
 import '../widgets/backend_badge.dart';
 import '../widgets/dialog_action_button.dart';
 import '../widgets/connection_setup_scaffold.dart';
+import '../widgets/onboarding_scaffold.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'auth/plex_pin_auth_flow.dart';
 import 'auth/plex_home_identity_screen.dart';
@@ -320,7 +321,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!mounted) return;
     final added = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => AddJellyfinScreen(dialect: dialect)),
+      MaterialPageRoute(builder: (_) => AddJellyfinScreen(dialect: dialect, onboarding: true)),
     );
     if (!mounted || added != true) return;
     await ProfileAppearanceService.instance.initialize();
@@ -382,9 +383,9 @@ class _AuthScreenState extends State<AuthScreen> {
       canRequestFocus: false,
       onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
       child: ConnectionSetupScaffold(
-        title: _backupRestored ? 'Backup restored' : t.onboarding.connectTitle,
-        description: _backupRestored ? 'Your profiles and settings are ready to load.' : t.onboarding.connectHint,
-        canGoBack: false,
+        title: _backupRestored ? t.onboarding.restoreBackup : t.onboarding.connectTitle,
+        description: _backupRestored ? '' : t.onboarding.connectHint,
+        welcome: true,
         child: _buildAuthBody(),
       ),
     );
@@ -436,6 +437,8 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _buildInitialButtons(BuildContext context, VoidCallback startBrowser, VoidCallback startQr, bool busy) {
     final isTV = PlatformDetector.isTV();
     final isAppleTV = PlatformDetector.isAppleTV();
+    final mobile = PlatformDetector.isMobile(context);
+    final spacious = mobile && MediaQuery.sizeOf(context).height >= 700;
     void startBrowserAfterRecovery() => unawaited(_startPlexAfterRecovery(startBrowser));
     void startQrAfterRecovery() => unawaited(_startPlexAfterRecovery(startQr));
     const jellyfinDialect = MediaBrowserDialect.jellyfin;
@@ -448,8 +451,8 @@ class _AuthScreenState extends State<AuthScreen> {
       children: [
         _serviceChoice(
           backend: MediaBackend.plex,
+          spacious: spacious,
           label: t.auth.signInWithPlex,
-          primary: true,
           autofocus: isTV,
           onPressed: busy
               ? null
@@ -457,38 +460,35 @@ class _AuthScreenState extends State<AuthScreen> {
               ? startQrAfterRecovery
               : startBrowserAfterRecovery,
         ),
-        if (!isTV || !isAppleTV)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: busy
-                  ? null
-                  : isTV
-                  ? startBrowserAfterRecovery
-                  : startQrAfterRecovery,
-              icon: Icon(isTV ? Symbols.open_in_browser_rounded : Symbols.qr_code_rounded, size: 18),
-              label: Text(isTV ? t.auth.useBrowser : t.auth.plexQrSignIn),
-            ),
-          ),
-        const SizedBox(height: 10),
+        SizedBox(height: spacious ? 14 : 10),
         _serviceChoice(
           backend: MediaBackend.jellyfin,
+          spacious: spacious,
           label: t.auth.connectToMediaBrowser(product: jellyfinDialect.productName),
           onPressed: busy ? null : connectToJellyfin,
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: spacious ? 14 : 12),
         _serviceChoice(
           backend: MediaBackend.emby,
+          spacious: spacious,
           label: t.auth.connectToMediaBrowser(product: embyDialect.productName),
           onPressed: busy ? null : connectToEmby,
         ),
-        const SizedBox(height: 12),
-        const Divider(),
-        Text(t.common.options, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 4),
+        if (spacious) const Divider(height: 36, color: Colors.white12) else const SizedBox(height: 12),
         Wrap(
-          spacing: 8,
+          spacing: 6,
+          direction: spacious ? Axis.vertical : Axis.horizontal,
           children: [
+            if (!isTV || !isAppleTV)
+              TextButton.icon(
+                onPressed: busy
+                    ? null
+                    : isTV
+                    ? startBrowserAfterRecovery
+                    : startQrAfterRecovery,
+                icon: Icon(isTV ? Symbols.open_in_browser_rounded : Symbols.qr_code_rounded, size: 18),
+                label: Text(isTV ? 'Plex · ${t.auth.useBrowser}' : t.auth.plexQrSignIn),
+              ),
             if (serverPairingEnabled && !isTV)
               TextButton.icon(
                 onPressed: busy
@@ -500,26 +500,10 @@ class _AuthScreenState extends State<AuthScreen> {
                 label: Text(t.auth.connectTv),
               ),
             TextButton.icon(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      final restored = await restoreFullBackup(context);
-                      if (mounted && restored) await _loadRestoredBackup();
-                    },
+              onPressed: busy ? null : () => _restore(context),
               icon: const Icon(Icons.restore_rounded),
-              label: Text(t.auth.restoreEncryptedBackup),
+              label: Text(t.onboarding.restoreBackup),
             ),
-            if (cloudBackupEnabled)
-              TextButton.icon(
-                onPressed: busy
-                    ? null
-                    : () async {
-                        final restored = await showCloudBackupRestore(context);
-                        if (mounted && restored) await _loadRestoredBackup();
-                      },
-                icon: const Icon(Icons.cloud_download_outlined),
-                label: Text(t.auth.restoreCloudBackup),
-              ),
           ],
         ),
         if (kDebugMode && !isTV) ...[
@@ -548,63 +532,51 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  Future<void> _restore(BuildContext context) async {
+    final cloud = cloudBackupEnabled
+        ? await showScopedDialog<bool>(
+            context: context,
+            builder: (dialog) => SimpleDialog(
+              title: Text(t.onboarding.restoreBackup),
+              children: [
+                for (final remote in [false, true])
+                  TextButton.icon(
+                    autofocus: !remote,
+                    onPressed: () => Navigator.pop(dialog, remote),
+                    icon: Icon(remote ? Icons.cloud_download_outlined : Icons.lock_outline),
+                    label: Text(remote ? t.auth.restoreCloudBackup : t.auth.restoreEncryptedBackup),
+                  ),
+              ],
+            ),
+          )
+        : false;
+    if (!context.mounted || cloud == null) return;
+    final restored = cloud ? await showCloudBackupRestore(context) : await restoreFullBackup(context);
+    if (mounted && restored) await _loadRestoredBackup();
+  }
+
   Widget _serviceChoice({
     required MediaBackend backend,
     required String label,
     required VoidCallback? onPressed,
-    bool primary = false,
     bool autofocus = false,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    final accent = switch (backend) {
-      MediaBackend.plex => const Color(0xffe5a00d),
-      MediaBackend.jellyfin => const Color(0xff9b7bda),
-      MediaBackend.emby => const Color(0xff52b54b),
-    };
-    return FocusableButton(
-      autofocus: autofocus,
-      borderRadius: 16,
-      useBackgroundFocus: true,
-      onPressed: onPressed,
-      child: Material(
-        color: primary ? colors.surfaceContainerHigh : colors.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colors.outlineVariant.withValues(alpha: .6)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: PlatformDetector.isTV() ? 16 : 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: BackendBadge(backend: backend, size: 26, color: accent),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Icon(Symbols.arrow_forward_rounded, size: 20, color: colors.onSurfaceVariant),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+    required bool spacious,
+  }) => StudioChoice(
+    key: ValueKey((backend, onPressed != null)),
+    label: label,
+    spacious: spacious,
+    autofocus: autofocus,
+    onPressed: onPressed,
+    leading: BackendBadge(
+      backend: backend,
+      size: spacious ? 27 : 23,
+      color: switch (backend) {
+        MediaBackend.plex => const Color(0xffffb31b),
+        MediaBackend.jellyfin => const Color(0xffb799ff),
+        MediaBackend.emby => const Color(0xff65cd59),
+      },
+    ),
+  );
 }
 
 @visibleForTesting

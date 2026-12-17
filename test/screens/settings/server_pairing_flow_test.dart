@@ -124,7 +124,7 @@ void main() {
                           onPressed: () async {
                             result = await showTvServerPairing(
                               context,
-                              MediaBrowserDialect.jellyfin,
+                              chooseEmby ? MediaBrowserDialect.emby : MediaBrowserDialect.jellyfin,
                               relay: relay,
                               validationClient: serverHttp,
                               onInvitation: (value) => invitation.value = value.toBrowserUri(),
@@ -152,6 +152,7 @@ void main() {
         );
         await tester.tap(find.text('Start TV pairing'));
         await _pumpUi(tester);
+        expect(find.text('Set up ${chooseEmby ? 'Emby' : 'Jellyfin'} with your phone'), findsOneWidget);
         expect(find.byKey(const ValueKey('server-pairing-invitation')), findsNothing);
         expect(invitation.value!.scheme, 'https');
         expect(invitation.value!.host, 'connect.luroka.app');
@@ -178,10 +179,8 @@ void main() {
         expect(tester.getTopLeft(usernameField).dy - tester.getBottomLeft(urlField).dy, greaterThanOrEqualTo(20));
         expect(tester.getTopLeft(passwordField).dy - tester.getBottomLeft(usernameField).dy, greaterThanOrEqualTo(20));
         expect(find.textContaining('Default: https://'), findsNothing);
-        if (chooseEmby) {
-          await tester.tap(find.text('Emby'));
-          await tester.pump();
-        }
+        final selector = find.widgetWithText(SegmentedButton<String>, 'Emby');
+        expect(tester.widget<SegmentedButton<String>>(selector).selected, {chooseEmby ? 'emby' : 'jellyfin'});
         await tester.enterText(
           find.widgetWithText(TextField, 'Server URL'),
           '${useHttp ? 'http' : 'https'}://media.example',

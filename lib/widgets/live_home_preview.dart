@@ -182,9 +182,10 @@ class LiveHomePreview extends StatelessWidget {
                 rows.isNotEmpty ||
                 displayRows.isEmpty ||
                 livingSpotlight != null)) {
+          final progress = focusedSetting == homeContinueWatchingId;
           final target = focusedSetting == SettingsService.tvNextUpLandscape.key
               ? homeNextUpId
-              : focusedSetting == SettingsService.homeEpisodeThumbnails.key
+              : progress || focusedSetting == SettingsService.homeEpisodeThumbnails.key
               ? homeContinueWatchingId
               : null;
           final tvRows = [...rows];
@@ -194,29 +195,33 @@ class LiveHomePreview extends StatelessWidget {
                   (livingSpotlight != null ||
                       focusedSetting == SettingsService.tvLivingSpotlight.key ||
                       focusedSetting == SettingsService.showHeroSection.key))) {
-            final id = target ?? homeContinueWatchingId;
-            final match = tvRows.indexWhere((row) => row.id == id && row.items.isNotEmpty);
-            final sample = match >= 0
-                ? tvRows.removeAt(match)
-                : MediaHub(
-                    id: id,
-                    title: id == homeNextUpId ? t.discover.nextUp : t.discover.continueWatching,
-                    type: 'episode',
-                    items: List.generate(
-                      5,
-                      (i) => MediaItem.plex(
-                        id: 'preview-$i',
-                        kind: MediaKind.episode,
-                        title: t.discover.tvShow,
-                        grandparentTitle: t.discover.tvShow,
-                        parentIndex: 1,
-                        index: i + 1,
-                        durationMs: 2700000,
-                        viewOffsetMs: id == homeNextUpId ? 0 : (i + 1) * 360000,
+            for (final id in [
+              if (progress && home.splitContinueWatching) homeNextUpId,
+              target ?? homeContinueWatchingId,
+            ]) {
+              final match = tvRows.indexWhere((row) => row.id == id && row.items.isNotEmpty);
+              final sample = match >= 0
+                  ? tvRows.removeAt(match)
+                  : MediaHub(
+                      id: id,
+                      title: id == homeNextUpId ? t.discover.nextUp : t.discover.continueWatching,
+                      type: 'episode',
+                      items: List.generate(
+                        5,
+                        (i) => MediaItem.plex(
+                          id: 'preview-$i',
+                          kind: MediaKind.episode,
+                          title: t.discover.tvShow,
+                          grandparentTitle: t.discover.tvShow,
+                          parentIndex: 1,
+                          index: i + 1,
+                          durationMs: 2700000,
+                          viewOffsetMs: id == homeNextUpId ? 0 : (i + 1) * 360000,
+                        ),
                       ),
-                    ),
-                  );
-            tvRows.insert(0, sample);
+                    );
+              tvRows.insert(0, sample);
+            }
           }
           final tabs = showNavigation
               ? NavigationTab.getVisibleTabs(
@@ -239,7 +244,7 @@ class LiveHomePreview extends StatelessWidget {
               final width = bounds.maxWidth;
               final size = Size(width, viewportHeight ?? width * 9 / 16);
               final dashboard = HomeDashboard(
-                key: ValueKey((showBrowsePreview, target, showHero)),
+                key: ValueKey((showBrowsePreview, focusedSetting, showHero)),
                 rows: showBrowsePreview && rows.isEmpty
                     ? [
                         MediaHub(
