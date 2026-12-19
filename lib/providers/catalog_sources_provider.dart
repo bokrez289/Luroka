@@ -16,6 +16,7 @@ import '../profiles/profile_connection_registry.dart';
 import '../profiles/profile.dart';
 import '../services/base_shared_preferences_service.dart';
 import '../services/kids_profile_service.dart';
+import '../services/poster_ratings.dart';
 import '../services/catalog/library_watchlist_candidates.dart';
 import '../services/catalog/catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
@@ -106,10 +107,9 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     this.plexSessionSupplier,
     bool enablePublicCatalog = false,
     @visibleForTesting String? defaultTmdbCredential,
-  })
-    : _cinemeta = enablePublicCatalog ? CinemetaCatalogSource() : null,
-      _enablePublicCatalog = enablePublicCatalog,
-      _defaultTmdbCredential = defaultTmdbCredential ?? kDefaultTmdbCredential;
+  }) : _cinemeta = enablePublicCatalog ? CinemetaCatalogSource() : null,
+       _enablePublicCatalog = enablePublicCatalog,
+       _defaultTmdbCredential = defaultTmdbCredential ?? kDefaultTmdbCredential;
 
   /// Gates the built-in TMDb credential fallback the same way the Cinemeta
   /// public source is gated: without public catalogs there is no shared-key
@@ -267,6 +267,12 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
         sources.firstOrNull;
   }
 
+  PosterRatings? _posterRatings;
+  PosterRatings get posterRatings => _posterRatings ??= PosterRatings(
+    imdbRatingsForCatalogItem,
+    () => connectedSources.whereType<CinemetaCatalogSource>().isNotEmpty,
+  );
+
   Future<List<MediaRatingSource>> imdbRatingsForCatalogItem(CatalogItem item) async {
     if (KidsProfileService.instance.isActiveKids) return const [];
     return await _cinemeta?.fetchCommunityRatings(item.kind, item.ids) ?? const [];
@@ -387,6 +393,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
   /// Hydrate the per-profile active-source preference and Plex session.
   Future<void> onActiveProfileChanged(String? userUuid) async {
+    _posterRatings = null;
     final generation = ++_profileBindingGeneration;
     _activeUserUuid = userUuid ?? '';
     final prefs = await BaseSharedPreferencesService.sharedCache();

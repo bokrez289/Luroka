@@ -52,6 +52,9 @@ class TvSurfaceStyle extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
         ),
         listTileTheme: theme.listTileTheme.copyWith(
+          titleTextStyle: layout == TvSurfaceLayout.side
+              ? theme.textTheme.bodyLarge?.copyWith(fontSize: 14)
+              : theme.listTileTheme.titleTextStyle,
           minTileHeight: 48,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

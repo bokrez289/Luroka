@@ -76,18 +76,18 @@ void main() {
     expect(refreshes, 0);
   }, variant: TargetPlatformVariant.desktop());
 
-  testWidgets('non-desktop and TV modes ignore the platform chord', (tester) async {
+  testWidgets('non-desktop ignores the chord; desktop TV layout still honors it', (tester) async {
     var refreshes = 0;
     await _pumpHandler(tester, (event) => handlePageRefreshShortcut(event, () => refreshes++));
 
     PlatformDetector.debugSetIsDesktopOSOverride(false);
-    await _sendChord(tester, _platformModifier());
-
-    PlatformDetector.debugSetIsDesktopOSOverride(true);
     TvDetectionService.debugSetAppleTVOverride(true);
     await _sendChord(tester, _platformModifier());
+    expect(refreshes, 0, reason: 'a real TV has no desktop chord');
 
-    expect(refreshes, 0);
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
+    await _sendChord(tester, _platformModifier());
+    expect(refreshes, 1, reason: 'a desktop running the TV layout is still a desktop');
   }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('a refresh-capable current screen is dispatched and a non-refreshable screen is ignored', (tester) async {

@@ -35,17 +35,24 @@ extension _ShowSchedulePresentation on _MediaDetailScreenState {
     unawaited(() async {
       try {
         final items = <MediaItem>[];
-        var offset = 0;
-        while (_canUseDetail && generation == _showContextGeneration) {
-          final page = await client.fetchPlayableDescendantsPage(show.id, start: offset, size: 200, abort: abort);
-          if (!_canUseDetail || generation != _showContextGeneration) return;
-          items.addAll(
-            page.items
-                .where((e) => e.isEpisode)
-                .map((e) => e.copyWith(serverId: show.serverId, serverName: show.serverName)),
-          );
-          offset += page.items.length;
-          if (page.items.isEmpty || offset >= page.totalCount) break;
+        if (client is JellyfinClient && client.backend == MediaBackend.emby) {
+          // History needs watch dates, not Emby's per-episode file and alternate-version lookups.
+          final episodes = await client.fetchClientSideEpisodeQueue(show.id, abort: abort);
+          if (episodes == null) return;
+          items.addAll(episodes);
+        } else {
+          var offset = 0;
+          while (_canUseDetail && generation == _showContextGeneration) {
+            final page = await client.fetchPlayableDescendantsPage(show.id, start: offset, size: 200, abort: abort);
+            if (!_canUseDetail || generation != _showContextGeneration) return;
+            items.addAll(
+              page.items
+                  .where((e) => e.isEpisode)
+                  .map((e) => e.copyWith(serverId: show.serverId, serverName: show.serverName)),
+            );
+            offset += page.items.length;
+            if (page.items.isEmpty || offset >= page.totalCount) break;
+          }
         }
         if (_canUseDetail && generation == _showContextGeneration) {
           if (allowShare) {
@@ -88,7 +95,7 @@ extension _ShowSchedulePresentation on _MediaDetailScreenState {
     if (fallback != null) setStateIfMounted(() => _showSchedule = fallback.schedule);
     if (source == null) return;
     try {
-      final ids = await client.fetchExternalIds(show.id);
+      final ids = await _detailExternalIds(client, show);
       if (!_canUseDetail || generation != _showContextGeneration || ids.imdb == null) return;
       final schedule = await source.fetchShowSchedule(ids.imdb!);
       if (_canUseDetail && generation == _showContextGeneration) {

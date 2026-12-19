@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../media/ids.dart';
 import '../media/library_query.dart';
+import '../media/media_backend.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/media_library.dart';
@@ -113,8 +114,18 @@ class StudiosProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
   bool failed = false;
   StudioGroup? group(String key) => _groups.where((group) => group.key == key).firstOrNull;
 
-  StudioItemsCursor createCursor(List<StudioSource> sources, {StudioSort sort = StudioSort.titleAscending}) =>
-      StudioItemsCursor(sources, isVisible: sourceIsVisible, sort: sort, fetchPage: _fetchPage);
+  StudioItemsCursor createCursor(
+    List<StudioSource> sources, {
+    StudioSort sort = StudioSort.titleAscending,
+    String? search,
+    String? prefix,
+  }) => StudioItemsCursor(
+    sources,
+    isVisible: sourceIsVisible,
+    sort: sort,
+    fetchPage: (source, order, offset, limit, abort) =>
+        _fetchPage(source, order, offset, abort, limit: limit, search: search, prefix: prefix),
+  );
 
   /// Resolve the selected title directly rather than waiting for every page of
   /// the studio's full catalog to download before opening its detail page.
@@ -304,39 +315,72 @@ class StudiosProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     StudioSource source,
     StudioSort sort,
     int offset,
-    AbortController abort,
-  ) async {
+    AbortController abort, {
+    int limit = 40,
+    String? search,
+    String? prefix,
+  }) async {
     abort.throwIfAborted();
     if (!sourceIsVisible(source)) throw StateError('Studio source is no longer visible');
     // Cache only first pages: bounded memory, instant reopen/filter changes,
     // and no speculative walk of an entire large studio catalog.
     final key = (source, sort);
-    final cached = offset == 0 ? _pageCache.remove(key) : null;
+    final cacheable = offset == 0 && search == null && prefix == null;
+    final cached = cacheable ? _pageCache.remove(key) : null;
     if (offset == 0 && cached != null && DateTime.now().difference(cached.at) < const Duration(minutes: 2)) {
       _pageCache[key] = cached;
       return cached.page;
     }
-    Future<LibraryPage<MediaItem>> request(AbortController transportAbort) => source.client
-        .fetchLibraryPagedContent(
-          source.library.id,
-          libraryKind: source.kind,
-          abort: transportAbort,
-          query: LibraryQuery(
-            kind: source.kind,
-            offset: offset,
-            limit: 40,
-            sort:
-                (sort == StudioSort.recentlyAdded && source.kind == MediaKind.show
-                        ? StudioSort.recentlyAddedEpisode
-                        : sort)
-                    .forBackend(source.library.backend),
-            filters: [
-              LibraryFilter(field: 'studio', values: [source.studio.id]),
-            ],
-          ),
-        )
-        .timeout(const Duration(seconds: 15));
-    if (offset != 0) return request(abort);
+    Future<LibraryPage<MediaItem>> request(AbortController owner) async {
+      final transportAbort = AbortController();
+      final finished = Completer<void>();
+      unawaited(
+        Future.any([owner.trigger, finished.future]).then((_) {
+          if (owner.isAborted) transportAbort.abort();
+        }),
+      );
+      try {
+        owner.throwIfAborted();
+        return await source.client
+            .fetchLibraryPagedContent(
+              source.library.id,
+              libraryKind: source.kind,
+              abort: transportAbort,
+              query: LibraryQuery(
+                kind: source.kind,
+                offset: offset,
+                limit: limit,
+                includeMovieIdentity: true,
+                search: search,
+                nameStartsWith: source.library.backend == MediaBackend.plex ? null : prefix,
+                sort:
+                    (sort == StudioSort.recentlyAdded && source.kind == MediaKind.show
+                            ? StudioSort.recentlyAddedEpisode
+                            : sort)
+                        .forBackend(source.library.backend),
+                filters: [
+                  LibraryFilter(field: 'studio', values: [source.studio.id]),
+                  if (prefix != null && source.library.backend == MediaBackend.plex)
+                    LibraryFilter(
+                      field: 'title',
+                      op: LibraryFilterOperator.beginsWith,
+                      values: prefix == '#' ? List.generate(10, (i) => '$i') : [prefix],
+                    ),
+                ],
+              ),
+            )
+            .timeout(
+              const Duration(seconds: 15),
+              onTimeout: () {
+                transportAbort.abort();
+                throw TimeoutException('Studio page timed out', const Duration(seconds: 15));
+              },
+            );
+      } finally {
+        finished.complete();
+      }
+    }
+    if (!cacheable) return request(abort);
     final owner = _pageAbort;
     final future = _pageRequests.putIfAbsent(key, () async {
       final page = await request(owner);
@@ -592,14 +636,19 @@ class StudiosProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
 /// comparing their heads keeps the chosen order correct across libraries, not
 /// merely within each downloaded page. A failed batch is fully retryable.
 class StudioItemsCursor {
-  StudioItemsCursor(List<StudioSource> sources, {required this.isVisible, this.sort = StudioSort.titleAscending, this.fetchPage})
-      : sources = List.of(sources);
+  StudioItemsCursor(
+    List<StudioSource> sources, {
+    required this.isVisible,
+    this.sort = StudioSort.titleAscending,
+    this.fetchPage,
+  }) : sources = List.of(sources);
   final List<StudioSource> sources;
   final bool Function(StudioSource) isVisible;
   final StudioSort sort;
-  final Future<LibraryPage<MediaItem>> Function(StudioSource, StudioSort, int, AbortController)? fetchPage;
+  final Future<LibraryPage<MediaItem>> Function(StudioSource, StudioSort, int, int, AbortController)? fetchPage;
   final Map<int, List<MediaItem>> _buffers = {};
   final Map<int, int> _offsets = {};
+  final Map<int, int> _totals = {};
   final Set<int> _exhausted = {};
   final Set<String> _seen = {};
   final Set<(int, String)> _sourceItems = {};
@@ -607,9 +656,25 @@ class StudioItemsCursor {
   bool get hasMore => sources.indexed.any(
     (entry) => isVisible(entry.$2) && ((_buffers[entry.$1]?.isNotEmpty ?? false) || !_exhausted.contains(entry.$1)),
   );
+
+  // Counts include separate copies until the title groups have been merged.
+  int? get serverTotal {
+    var total = 0;
+    for (final (index, source) in sources.indexed) {
+      if (!isVisible(source)) continue;
+      final count = _totals[index];
+      if (count == null) return null;
+      total += count;
+    }
+    return total;
+  }
+
+  int get publishedCount => _seen.length;
+
   Future<List<MediaItem>> next(AbortController abort, {int limit = 40}) async {
     final buffers = {for (final entry in _buffers.entries) entry.key: List<MediaItem>.of(entry.value)};
     final offsets = Map<int, int>.of(_offsets);
+    final totals = Map<int, int>.of(_totals);
     final exhausted = Set<int>.of(_exhausted);
     final seen = Set<String>.of(_seen);
     final sourceItems = Set<(int, String)>.of(_sourceItems);
@@ -624,6 +689,9 @@ class StudioItemsCursor {
       _offsets
         ..clear()
         ..addAll(offsets);
+      _totals
+        ..clear()
+        ..addAll(totals);
       _exhausted
         ..clear()
         ..addAll(exhausted);
@@ -651,8 +719,10 @@ class StudioItemsCursor {
         abort.throwIfAborted();
         if (pages++ >= 20) throw StateError('Studio source returned too many unusable pages');
         final offset = _offsets[index] ?? 0;
+        // Keep the shared first page small; only Browse All requests larger continuations.
+        final pageSize = offset == 0 ? 40 : limit.clamp(40, 160);
         final page = fetchPage != null
-            ? await fetchPage!(source, sort, offset, abort)
+            ? await fetchPage!(source, sort, offset, pageSize, abort)
             : await source.client
                   .fetchLibraryPagedContent(
                     source.library.id,
@@ -661,7 +731,7 @@ class StudioItemsCursor {
                     query: LibraryQuery(
                       kind: source.kind,
                       offset: offset,
-                      limit: 40,
+                      limit: pageSize,
                       sort:
                           (sort == StudioSort.recentlyAdded && source.kind == MediaKind.show
                                   ? StudioSort.recentlyAddedEpisode
@@ -700,6 +770,10 @@ class StudioItemsCursor {
         }
         _buffers[index] = items;
         _offsets[index] = offset + page.items.length;
+        // A full page plus one is also the sentinel for a missing server total.
+        if (page.items.length != pageSize || page.totalCount != _offsets[index]! + 1) {
+          _totals[index] = page.totalCount;
+        }
         if (page.items.isEmpty || _offsets[index]! >= page.totalCount || newSourceItems == 0) _exhausted.add(index);
       }
     }
@@ -724,7 +798,7 @@ class StudioItemsCursor {
         }
       }
 
-      await Future.wait(List.generate(sources.length.clamp(0, 3), (_) => worker()));
+      if (result.isEmpty) await Future.wait(List.generate(sources.length.clamp(0, 3), (_) => worker()));
       final heads = [
         for (var index = 0; index < sources.length; index++)
           if (isVisible(sources[index]) && (_buffers[index]?.isNotEmpty ?? false)) index,

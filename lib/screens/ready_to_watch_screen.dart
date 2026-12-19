@@ -1,6 +1,26 @@
 part of 'seerr_requests_screen.dart';
 
-enum _ReadyOption { refresh, cleared, clear, notifications }
+enum _ReadyOption { refresh, cleared }
+
+class _ReadyNotificationSwitch extends StatelessWidget {
+  const _ReadyNotificationSwitch();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: ReadyToWatchNotifications.preference,
+    builder: (context, _) => SwitchListTile(
+      secondary: const Icon(Icons.notifications_outlined),
+      title: Text(t.seerr.readyNotifications),
+      value: ReadyToWatchNotifications.enabled,
+      onChanged: (_) async {
+        final changed = await ReadyToWatchNotifications.toggle();
+        if (!changed && context.mounted) {
+          await showErrorDialog(context, t.seerr.readyNotificationsDenied);
+        }
+      },
+    ),
+  );
+}
 
 class _ReadyToWatchScreen extends StatefulWidget {
   const _ReadyToWatchScreen({super.key, required this.requests, required this.unavailable});
@@ -81,7 +101,7 @@ class _ReadyToWatchScreenState extends State<_ReadyToWatchScreen> {
       key: ObjectKey(title.ids),
       future: lookup,
       builder: (context, snapshot) {
-        final score = rating ?? snapshot.data;
+        final score = rating ?? snapshot.data ?? posterRatingFor(item) ?? posterRatingFor(libraryTitle);
         if (score == null && directors.isEmpty) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -191,6 +211,7 @@ class _ReadyToWatchScreenState extends State<_ReadyToWatchScreen> {
     final requests = widget.requests;
     final busy = requests.loading || requests.updating;
     final rows = _readyRows(requests, _cleared);
+    final showCleared = !_cleared && _readyRows(requests, true).isNotEmpty;
     final theme = Theme.of(context);
     final toolbar = Row(
       children: [
@@ -209,20 +230,6 @@ class _ReadyToWatchScreenState extends State<_ReadyToWatchScreen> {
               icon: Icons.inventory_2_outlined,
               label: _cleared ? t.seerr.readyToWatch : t.seerr.showCleared,
             ),
-            if (rows.isNotEmpty)
-              AppMenuItem(
-                value: _ReadyOption.clear,
-                icon: _cleared ? Icons.unarchive_outlined : Icons.done_all,
-                label: _cleared ? t.seerr.restoreCleared : t.seerr.clearReady,
-                enabled: !busy,
-              ),
-            if (ReadyToWatchNotifications.supported)
-              AppMenuItem(
-                value: _ReadyOption.notifications,
-                icon: Icons.notifications_outlined,
-                label: t.seerr.readyNotifications,
-                selected: ReadyToWatchNotifications.enabled,
-              ),
           ],
           onSelected: (choice) async {
             switch (choice) {
@@ -230,13 +237,6 @@ class _ReadyToWatchScreenState extends State<_ReadyToWatchScreen> {
                 await requests.refresh();
               case _ReadyOption.cleared:
                 setState(() => _cleared = !_cleared);
-              case _ReadyOption.clear:
-                await requests.clearReady(restore: _cleared);
-              case _ReadyOption.notifications:
-                final changed = await ReadyToWatchNotifications.toggle();
-                if (!changed && context.mounted) {
-                  await showErrorDialog(context, t.seerr.readyNotificationsDenied);
-                }
             }
           },
         ),
@@ -254,6 +254,21 @@ class _ReadyToWatchScreenState extends State<_ReadyToWatchScreen> {
                   constraints: const BoxConstraints(maxWidth: 640),
                   child: CustomScrollView(
                     slivers: [
+                      if (ReadyToWatchNotifications.supported)
+                        const SliverToBoxAdapter(child: _ReadyNotificationSwitch()),
+                      if (rows.isNotEmpty || showCleared || _cleared)
+                        SliverToBoxAdapter(
+                          child: Wrap(alignment: WrapAlignment.end, children: [
+                            if (showCleared || _cleared)
+                              TextButton(onPressed: () => setState(() => _cleared = !_cleared), child: Text(_cleared ? t.seerr.readyToWatch : t.seerr.showCleared)),
+                            if (rows.isNotEmpty)
+                              TextButton.icon(
+                                icon: Icon(_cleared ? Icons.unarchive_outlined : Icons.done_all),
+                                label: Text(_cleared ? t.seerr.restoreCleared : t.seerr.clearReady),
+                                onPressed: busy ? null : () => requests.clearReady(restore: _cleared),
+                              ),
+                          ]),
+                        ),
                       if (widget.unavailable)
                         SliverToBoxAdapter(
                           child: Padding(padding: const EdgeInsets.all(16), child: Text(t.seerr.notInYourLibraries)),

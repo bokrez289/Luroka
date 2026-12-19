@@ -14,6 +14,7 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/setting_tile.dart';
 import 'package:provider/provider.dart';
 
+import '../test_helpers/cinema_preview.dart';
 import '../test_helpers/prefs.dart';
 
 void main() {
@@ -38,12 +39,17 @@ void main() {
     }
   });
 
-  for (final tv in [false, true]) {
-    testWidgets('${tv ? 'TV' : 'phone'} applies every available dark and light theme', (tester) async {
+  for (final (device, size) in [
+    ('phone', const material.Size(400, 850)),
+    ('tablet', const material.Size(1194, 834)),
+    ('TV', const material.Size(960, 540)),
+  ]) {
+    testWidgets('$device applies every available dark and light theme', (tester) async {
+      await cinemaFonts(tester);
       debugDefaultTargetPlatformOverride = material.TargetPlatform.android;
-      TvDetectionService.debugSetAppleTVOverride(tv);
+      TvDetectionService.debugSetAppleTVOverride(device == 'TV');
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = tv ? const material.Size(1280, 720) : const material.Size(400, 850);
+      tester.view.physicalSize = size;
       addTearDown(() {
         debugDefaultTargetPlatformOverride = null;
         TvDetectionService.debugSetAppleTVOverride(null);
@@ -70,8 +76,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final featured = {...ThemeMode.featuredDark, ...ThemeMode.featuredLight};
-      Future<void> choose(ThemeMode mode) async {
+      for (final mode in ThemeMode.presets) {
         final tile = find.byKey(material.ValueKey(mode));
         await tester.ensureVisible(tile);
         await tester.pumpAndSettle();
@@ -81,22 +86,10 @@ void main() {
         expect(SettingsService.instance.read(SettingsService.themeMode), mode);
         expect(theme.activePalette, palette);
         expect(material.Theme.of(tester.element(find.byType(ThemeSettingsScreen))).scaffoldBackgroundColor, palette.bg);
+        await captureCinema(tester, '$device-${mode.name}');
       }
 
-      for (final mode in featured) {
-        await choose(mode);
-      }
-      final more = find.byKey(const material.ValueKey('more-themes'));
-      await tester.ensureVisible(more);
-      await tester.pumpAndSettle();
-      await tester.tap(more);
-      await tester.pumpAndSettle();
-      for (final mode in [
-        ...ThemeMode.cinemaDark,
-        ...ThemeMode.cinemaLight,
-      ].where((mode) => !featured.contains(mode))) {
-        await choose(mode);
-      }
+      expect(find.byKey(const material.ValueKey('more-themes')), findsNothing);
       expect(tester.takeException(), isNull);
       debugDefaultTargetPlatformOverride = null;
     });

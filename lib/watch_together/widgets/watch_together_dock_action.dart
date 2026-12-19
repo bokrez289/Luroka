@@ -14,6 +14,7 @@ class WatchTogetherDockAction extends StatelessWidget {
     required this.onPressed,
     required this.onNavigateLeft,
     required this.onNavigateRight,
+    this.onNavigateDown,
   });
 
   final FocusNode focusNode;
@@ -21,6 +22,7 @@ class WatchTogetherDockAction extends StatelessWidget {
   final VoidCallback onPressed;
   final VoidCallback onNavigateLeft;
   final VoidCallback onNavigateRight;
+  final VoidCallback? onNavigateDown;
 
   @override
   Widget build(BuildContext context) => FocusableWrapper(
@@ -30,7 +32,7 @@ class WatchTogetherDockAction extends StatelessWidget {
     descendantsAreFocusable: false,
     onSelect: onPressed,
     onNavigateUp: () {},
-    onNavigateDown: onPressed,
+    onNavigateDown: onNavigateDown ?? onPressed,
     onNavigateLeft: onNavigateLeft,
     onNavigateRight: onNavigateRight,
     child: IconButton(

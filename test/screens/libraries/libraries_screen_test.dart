@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:luroka/exceptions/media_server_exceptions.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luroka/widgets/touch_spotlight.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
-import 'package:luroka/focus/focusable_wrapper.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/ids.dart';
 import 'package:luroka/media/library_filter_result.dart';
@@ -16,6 +19,14 @@ import 'package:luroka/media/media_backend.dart';
 import 'package:luroka/media/media_hub.dart';
 import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
+import 'package:luroka/media/media_filter.dart';
+import 'package:luroka/media/media_rating.dart';
+import 'package:luroka/media/media_playlist.dart';
+import 'package:luroka/models/catalog/catalog_item.dart';
+import 'package:luroka/providers/catalog_sources_provider.dart';
+import 'package:luroka/screens/libraries/tv_library_posters.dart';
+import 'package:luroka/screens/libraries/alpha_jump_bar.dart';
+import 'package:luroka/widgets/library_focused_info.dart';
 import 'package:luroka/media/media_library.dart';
 import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/media/media_sort.dart';
@@ -56,6 +67,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import '../../test_helpers/cinema_preview.dart';
 import '../../test_helpers/download_fixtures.dart';
 import '../../test_helpers/library_tab_scaffold.dart';
 import '../../test_helpers/media_items.dart';
@@ -106,87 +118,390 @@ void main() {
 
   tearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
 
-  testWidgets('compact TV library menu preserves grid focus and provides library sections and options', (tester) async {
+  testWidgets('touch library filters by letter, clears on rotation and opens the genre selector', (tester) async {
+    await cinemaFonts(tester);
+    const movies = MediaLibrary(
+      id: 'movies',
+      backend: MediaBackend.jellyfin,
+      title: 'Movies',
+      kind: MediaKind.movie,
+      serverId: 'server-c',
+    );
+    final client = _ManyPagedClient(movies: true);
+    final harness = await _Harness.create(
+      _GatedPreferences({'selected_library_key': movies.globalKey}),
+      clients: [client],
+      libraryOrder: const [movies],
+    );
+    addTearDown(harness.dispose);
+    await harness.pump(tester, settle: false);
+    tester.view.physicalSize = const Size(390, 844);
+    await pumpRequestFrames(tester);
+    await tester.pumpAndSettle();
+    final alphabet = find.byType(AlphaJumpBar);
+    expect(tester.widget<AlphaJumpBar>(alphabet).horizontal, isFalse);
+    await captureCinema(tester, 'full-library-phone');
+    final card = find.byType(FocusableMediaCard).first;
+    expect(tester.widget<FocusableMediaCard>(card).showPosterDetails, isTrue);
+    await tester.tap(find.byTooltip(t.libraries.libraryOptions));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('touch-poster-details')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(card).showPosterDetails, isFalse);
+    await tester.tap(find.byKey(const ValueKey('touch-poster-details')));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(card).showPosterDetails, isTrue);
+    await tester.tap(find.descendant(of: alphabet, matching: find.text('M')));
+    await tester.pumpAndSettle();
+    expect(client.prefix, 'M');
+    tester.view.physicalSize = const Size(1024, 768);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AlphaJumpBar>(alphabet).horizontal, isTrue);
+    await tester.tap(find.descendant(of: alphabet, matching: find.text(t.libraries.all)));
+    await tester.pumpAndSettle();
+    expect(client.prefix, isNull);
+    await captureCinema(tester, 'full-library-tablet');
+    final genres = find.text(t.tonight.genres);
+    await tester.ensureVisible(genres);
+    await tester.pumpAndSettle();
+    await tester.tap(genres);
+    await tester.pumpAndSettle();
+    expect(find.text('Thriller'), findsOneWidget);
+  });
+
+  testWidgets('cinema TV library: two rows, adjustable fields, alphabet, Back and Home', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
-    final client = _PagedClient('server-c');
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+    const movies = MediaLibrary(
+      id: 'movies',
+      backend: MediaBackend.jellyfin,
+      title: 'Movies',
+      kind: MediaKind.movie,
+      serverId: 'server-c',
+    );
+    final client = _ManyPagedClient(movies: true);
+    final harness = await _Harness.create(
+      _GatedPreferences({'selected_library_key': movies.globalKey}),
+      clients: [client],
+      libraryOrder: const [movies],
+    );
+    addTearDown(harness.dispose);
+    final settings = SettingsService.instance;
+    await settings.write(SettingsService.posterDetails, false);
+    await settings.write(SettingsService.tvBrowseDetails, true);
+    expect(settings.read(SettingsService.posterDetails), isFalse);
+    var homes = 0;
+    final preview = Platform.environment['CINEMA_PREVIEW'];
+    if (preview != null) {
+      await tester.runAsync(() async {
+        await (FontLoader('Inter')
+              ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+              ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf')))
+            .load();
+        await (FontLoader(
+          'packages/material_symbols_icons/MaterialSymbolsRounded',
+        )..addFont(rootBundle.load('packages/material_symbols_icons/lib/fonts/MaterialSymbolsRounded.ttf'))).load();
+        await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+      });
+    }
+    final boundary = GlobalKey();
+    final visible = ValueNotifier(true);
+    addTearDown(visible.dispose);
+    final libraryKey = GlobalKey<LibrariesScreenState>();
+    final scores = _BrowseScores();
+    addTearDown(scores.dispose);
+    Future<void> capture(String label) async {
+      if (preview == null) return;
+      final render = tester.renderObject<RenderRepaintBoundary>(find.byKey(boundary));
+      await tester.runAsync(() async {
+        final image = await render.toImage();
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        await File('$preview-$label.png').writeAsBytes(bytes!.buffer.asUint8List());
+        image.dispose();
+      });
+    }
+
+    await harness.pump(
+      tester,
+      boundary: boundary,
+      child: ChangeNotifierProvider<CatalogSourcesProvider>.value(
+        value: scores,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: visible,
+          child: LibrariesScreen(key: libraryKey, onHome: () => homes++, utilities: const SizedBox(width: 120)),
+          builder: (_, active, child) => ExcludeFocus(
+            excluding: !active,
+            child: TickerMode(enabled: active, child: child!),
+          ),
+        ),
+      ),
+    );
+    tester.view.physicalSize = const Size(960, 540);
+    await tester.pumpAndSettle();
+    final cards = find.byType(FocusableMediaCard);
+    final alphabet = find.byType(AlphaJumpBar);
+    final first = tester.widget<FocusableMediaCard>(cards.first);
+    first.focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await capture('grid');
+    expect(tester.getTopLeft(cards.at(6)).dx, closeTo(tester.getTopLeft(cards.first).dx, 1));
+    expect(tester.getBottomLeft(cards.at(11)).dy, lessThan(tester.getTopLeft(alphabet).dy));
+    expect(tester.widget<AlphaJumpBar>(alphabet).horizontal, isTrue);
+    expect(find.text('8.4'), findsWidgets);
+    expect(find.text('7.6'), findsOneWidget);
+    expect(find.text('6.9'), findsOneWidget);
+    scores.ready.complete();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pump();
+    expect(scores.ids, ['tt1234567']);
+    expect(find.text('8.1'), findsOneWidget);
+    expect(first.focusNode!.hasPrimaryFocus, isTrue);
+    expect(find.byIcon(Icons.star_rounded), findsNothing);
+    expect(find.text('6.9'), findsNothing);
+    expect(find.byKey(const ValueKey('tv-library-library')), findsNothing);
+    expect(find.text(t.libraries.all), findsOneWidget);
+    expect(find.textContaining('2025'), findsWidgets);
+    final firstTop = tester.getTopLeft(cards.first).dy;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(cards.first).dy, closeTo(firstTop, .5));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'browse_grid_item_12');
+    final secondRow = find.byWidgetPredicate((w) => w is FocusableMediaCard && (w.item as MediaItem).id == 'movie-6');
+    expect(tester.getTopLeft(secondRow).dy, closeTo(firstTop, 1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tab_chip_browse');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    expect(tester.binding.hasScheduledFrame || first.focusNode!.hasFocus, isTrue);
+    await tester.pumpAndSettle();
+    expect(first.focusNode!.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tab_chip_browse');
+    expect(homes, 0);
+    for (var i = 0; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'library_posters');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await capture('options');
+    expect(find.byType(TvLibraryPosterOptions), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(settings.read(SettingsService.tvBrowseDetails), isFalse);
+    expect(find.byType(TvLibraryCaption), findsNothing);
+    expect(find.text('Z'), findsOneWidget);
+    expect(tester.getBottomLeft(cards.at(11)).dy, lessThan(tester.getTopLeft(find.byType(FocusedMediaInfo)).dy));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(settings.read(SettingsService.tvBrowseDetails), isTrue);
+    expect(settings.read(SettingsService.posterDetails), isFalse);
+    await tester.tap(find.text(t.libraries.filterCategories.year));
+    await tester.pumpAndSettle();
+    expect(settings.read(SettingsService.libraryPosterYear), isFalse);
+    expect(find.textContaining('2025'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(TvLibraryPosterOptions), findsNothing);
+    expect(homes, 0);
+    await tester.tap(find.byKey(const ValueKey('tv-library-filters')));
+    await tester.pumpAndSettle();
+    await capture('filters');
+    expect(tester.getSize(find.text('Unwatched')).height, lessThan(28));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.tonight.genres));
+    await tester.pumpAndSettle();
+    expect(find.text('Thriller'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    if (OverlaySheetController.openSheetCount.value > 0) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+    expect(homes, 0);
+    await settings.write(SettingsService.libraryPosterYear, true);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (size, density, scale) in [
+      (const Size(800, 450), 1, 1.6),
+      (const Size(960, 540), 2, 1.3),
+      (const Size(1280, 720), 4, 1.0),
+      (const Size(1440, 810), 5, 1.0),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await settings.write(SettingsService.libraryDensity, density);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await capture('size$density');
+    }
+    await settings.write(SettingsService.tvBrowseDetails, false);
+    await tester.pumpAndSettle();
+    expect(find.byType(TvLibraryCaption), findsNothing);
+    expect(find.byType(FocusedMediaInfo), findsOneWidget);
+    expect(find.text('Z'), findsOneWidget);
+    expect(find.text(t.libraries.all), findsOneWidget);
+    await capture('art');
+    tester.widget<FocusableMediaCard>(cards.at(3)).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AlphaJumpBar>(alphabet).focusNode!.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'browse_grid_item_3');
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'browse_grid_item_19');
+    await settings.write(SettingsService.libraryDensity, 1);
+    await tester.pumpAndSettle();
+    final selected = find.byWidgetPredicate((w) => w is FocusableMediaCard && (w.item as MediaItem).id == 'movie-19');
+    expect(tester.getCenter(selected).dy, inInclusiveRange(80, 740));
+    expect(tester.widget<FocusableMediaCard>(selected).focusNode!.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(homes, 0);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tab_chip_browse');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(selected).focusNode!.hasPrimaryFocus, isTrue);
+    // Mirror MainScreen's cached, focus-excluded tab during a Search round trip.
+    final position = tester.getCenter(selected);
+    visible.value = false;
+    await tester.pumpAndSettle();
+    visible.value = true;
+    libraryKey.currentState!.onTabShown();
+    libraryKey.currentState!.focusActiveTabIfReady();
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(selected).focusNode!.hasPrimaryFocus, isTrue);
+    expect(tester.getCenter(selected), position);
+    await tester.tap(find.text('T'));
+    await tester.pumpAndSettle();
+    expect(client.prefix, 'T');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(tester.widget<AlphaJumpBar>(alphabet).focusNode!.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(client.prefix, 'U');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(client.prefix, isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(homes, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(homes, 1);
+    await tester.tap(find.byKey(const ValueKey('tv-library-home')));
+    expect(homes, 2);
+    await tester.tap(find.byKey(const ValueKey('tv-library-more')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('compact-library-library')), findsOneWidget);
+    for (final id in [
+      'tab:recommended',
+      'tab:collections',
+      'tab:playlists',
+      'filters',
+      'sort',
+      'captions',
+      'alphabet',
+    ]) {
+      expect(find.byKey(ValueKey('compact-library-$id')), findsNothing);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    final overview = find.byKey(const ValueKey('tv-library-recommended'));
+    expect(
+      tester.getCenter(overview).dx,
+      greaterThan(tester.getCenter(find.byKey(const ValueKey('tv-library-home'))).dx),
+    );
+    expect(
+      tester.getCenter(overview).dx,
+      lessThan(tester.getCenter(find.byKey(const ValueKey('tv-library-browse'))).dx),
+    );
+    await tester.tap(overview);
+    await tester.pumpAndSettle();
+    expect(find.byType(LibraryOverviewPreview), findsOneWidget);
+    await capture('overview');
+    for (final tab in ['collections', 'playlists']) {
+      await tester.tap(find.byKey(ValueKey('tv-library-$tab')));
+      await tester.pumpAndSettle();
+      await capture(tab);
+      expect(find.byKey(const ValueKey('tv-library-catalogue-search')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tv-library-create')), tab == 'playlists' ? findsOneWidget : findsNothing);
+      expect(find.text(t.libraryPolish.titleAscending), findsNothing);
+      expect(tester.widget<AlphaJumpBar>(alphabet).horizontal, isTrue);
+      expect(tester.getTopLeft(cards.first).dy, lessThan(110));
+      await tester.tap(find.byKey(const ValueKey('tv-library-catalogue-sort')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FocusableMediaCard>(cards.first).key, const Key('Bravo'));
+      await tester.tap(find.text('C'));
+      await tester.pumpAndSettle();
+      expect(cards, findsNothing);
+      expect(tester.widget<AlphaJumpBar>(alphabet).focusNode!.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(cards, findsOneWidget);
+      await tester.tap(find.text(t.libraries.all));
+      await tester.pumpAndSettle();
+      expect(cards, findsNWidgets(2));
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('left edge opens drawer from library grid even with a legacy compact preference', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
     final harness = await _Harness.create(
       _GatedPreferences({
+        'compact_tv_library_navigation': true,
+        'tv_edge_navigation_menu': false,
         'selected_library_key': _musicLibrary.globalKey,
         'library_tab_${_musicLibrary.globalKey}': LibraryTabType.browse.name,
       }),
-      clients: [client],
+      clients: [_PagedClient('server-c')],
       libraryOrder: const [_musicLibrary],
     );
     addTearDown(harness.dispose);
-    expect(SettingsService.instance.read(SettingsService.compactTvLibraryNavigation), isFalse);
-    await SettingsService.instance.write(SettingsService.compactTvLibraryNavigation, true);
     await harness.pump(tester);
+    expect(find.byType(FocusableTabChip), findsWidgets);
+    expect(find.byKey(const ValueKey('compact-library-header')), findsNothing);
+    var opened = 0;
+    final navigator = Navigator.of(tester.element(find.byType(LibrariesScreen)));
+    bool open(BuildContext _, String? current) {
+      opened++;
+      return true;
+    }
 
-    expect(find.byKey(const ValueKey('compact-library-header')), findsOneWidget);
-    expect(find.byType(FocusableTabChip), findsNothing);
+    TvEdgeMenuHost.attach(navigator, open);
+    addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
     final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
     card.focusNode!.requestFocus();
     await tester.pump();
-    final focus = FocusManager.instance.primaryFocus;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('compact-library-tab:browse')), findsOneWidget);
-    expect(find.byKey(const ValueKey('compact-library-group')), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    expect(
-      FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<FocusableWrapper>()?.key,
-      const ValueKey('compact-library-tab:collections'),
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(opened, 1);
     expect(find.byKey(const ValueKey('compact-library-tab:browse')), findsNothing);
-    expect(FocusManager.instance.primaryFocus, same(focus));
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('compact-library-group')));
-    await tester.pumpAndSettle();
-    expect(find.text(t.libraries.groupings.title), findsWidgets);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
   });
 
-  for (final compact in [false, true]) {
-    testWidgets('left edge opens drawer from library grid with compact=$compact', (tester) async {
-      TvDetectionService.debugSetAppleTVOverride(true);
-      final harness = await _Harness.create(
-        _GatedPreferences({
-          'selected_library_key': _musicLibrary.globalKey,
-          'library_tab_${_musicLibrary.globalKey}': LibraryTabType.browse.name,
-        }),
-        clients: [_PagedClient('server-c')],
-        libraryOrder: const [_musicLibrary],
-      );
-      addTearDown(harness.dispose);
-      await SettingsService.instance.write(SettingsService.tvEdgeMenu, true);
-      await SettingsService.instance.write(SettingsService.compactTvLibraryNavigation, compact);
-      await harness.pump(tester);
-      var opened = 0;
-      final navigator = Navigator.of(tester.element(find.byType(LibrariesScreen)));
-      bool open(BuildContext _, String? current) {
-        opened++;
-        return true;
-      }
-
-      TvEdgeMenuHost.attach(navigator, open);
-      addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
-      final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
-      card.focusNode!.requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.pump();
-      expect(opened, 1);
-      expect(find.byKey(const ValueKey('compact-library-tab:browse')), findsNothing);
-    });
-  }
-
-  testWidgets('left at a later row wraps on tap and opens the drawer on hold', (tester) async {
+  testWidgets('left at a later row opens the drawer without moving to the previous row', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final harness = await _Harness.create(
       _GatedPreferences({
@@ -197,7 +512,6 @@ void main() {
       libraryOrder: const [_musicLibrary],
     );
     addTearDown(harness.dispose);
-    await SettingsService.instance.write(SettingsService.tvEdgeMenu, true);
     await harness.pump(tester);
     var opened = 0;
     final navigator = Navigator.of(tester.element(find.byType(LibrariesScreen)));
@@ -209,134 +523,34 @@ void main() {
     TvEdgeMenuHost.attach(navigator, open);
     addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
 
-    final edge = tester
-        .widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
-        .firstWhere((card) => card.onKeyEvent != null);
-    final index = int.parse((edge.item as MediaItem).id.split('-').last);
-    edge.focusNode!.requestFocus();
+    final first = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
+    first.focusNode!.requestFocus();
     await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(opened, 0);
-    expect(FocusManager.instance.primaryFocus?.debugLabel, contains('browse_grid_item_${index - 1}'));
-
-    edge.focusNode!.requestFocus();
-    await tester.pump();
+    final edge = FocusManager.instance.primaryFocus;
+    expect(edge, isNot(first.focusNode));
     await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pump(const Duration(milliseconds: 600));
     expect(opened, 1);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
-    expect(FocusManager.instance.primaryFocus, edge.focusNode);
+    expect(FocusManager.instance.primaryFocus, edge);
   });
 
-  testWidgets('switching the TV layout live keeps the default layout and updates grid navigation', (tester) async {
-    TvDetectionService.debugSetAppleTVOverride(true);
-    final harness = await _Harness.create(
-      _GatedPreferences({
-        'selected_library_key': _musicLibrary.globalKey,
-        'library_tab_${_musicLibrary.globalKey}': LibraryTabType.browse.name,
-      }),
-      clients: [_PagedClient('server-c')],
-      libraryOrder: const [_musicLibrary],
-    );
-    addTearDown(harness.dispose);
-    await harness.pump(tester);
-    expect(find.byType(FocusableTabChip), findsWidgets);
-    expect(find.byKey(const ValueKey('compact-library-header')), findsNothing);
-
-    await SettingsService.instance.write(SettingsService.compactTvLibraryNavigation, true);
-    await tester.pumpAndSettle();
-    final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
-    card.focusNode!.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('compact-library-tab:browse')), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    await SettingsService.instance.write(SettingsService.compactTvLibraryNavigation, false);
-    await tester.pumpAndSettle();
-    expect(find.byType(FocusableTabChip), findsWidgets);
-    expect(find.byKey(const ValueKey('compact-library-header')), findsNothing);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('closing the compact menu restores a scrolled grid card without resetting its position', (tester) async {
-    TvDetectionService.debugSetAppleTVOverride(true);
-    final harness = await _Harness.create(
-      _GatedPreferences({
-        'selected_library_key': _musicLibrary.globalKey,
-        'library_tab_${_musicLibrary.globalKey}': LibraryTabType.browse.name,
-      }),
-      clients: [_ManyPagedClient()],
-      libraryOrder: const [_musicLibrary],
-    );
-    addTearDown(harness.dispose);
-    await SettingsService.instance.write(SettingsService.tvEdgeMenu, false);
-    await SettingsService.instance.write(SettingsService.compactTvLibraryNavigation, true);
-    await harness.pump(tester);
-    final scrollable = find.descendant(of: find.byType(LibraryBrowseTab), matching: find.byType(Scrollable)).first;
-    await tester.drag(scrollable, const Offset(0, -800));
-    await tester.pumpAndSettle();
-    final cards = find.byType(FocusableMediaCard).evaluate().where((element) {
-      final box = element.renderObject as RenderBox;
-      final rect = box.localToGlobal(Offset.zero) & box.size;
-      return rect.left < 60 && rect.top >= 100 && rect.bottom <= 720;
-    }).toList();
-    expect(cards, isNotEmpty);
-    final card = cards.first.widget as FocusableMediaCard;
-    card.focusNode!.requestFocus();
-    await tester.pumpAndSettle();
-    final focus = FocusManager.instance.primaryFocus;
-    final position = tester.state<ScrollableState>(scrollable).position;
-    final offset = position.pixels;
-    expect(offset, greaterThan(0));
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('compact-library-tab:browse')), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus, same(focus));
-    expect(position.pixels, closeTo(offset, 0.1));
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('compact TV library menu switches tabs and persists the selection', (tester) async {
-    TvDetectionService.debugSetAppleTVOverride(true);
-    final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
-      clients: [_HubClient()],
-      libraryOrder: const [_libraryA],
-    );
-    addTearDown(harness.dispose);
-    await SettingsService.instance.write(SettingsService.compactTvLibraryNavigation, true);
-    await harness.pump(tester);
-    tester.widget<FocusableWrapper>(find.byKey(const ValueKey('compact-library-header'))).focusNode!.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(harness.controller(tester).index, LibraryTabType.browse.index);
-    expect((await StorageService.getInstance()).getLibraryTab(_libraryA.globalKey), LibraryTabType.browse.name);
-    expect(find.textContaining(' · ${t.lurokaCatalog.browse}'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('Kids combined catalog merges permitted copies and excludes other libraries and adult titles', (tester) async {
+  testWidgets('Kids combined catalog merges permitted copies and excludes other libraries and adult titles', (
+    tester,
+  ) async {
     final kids = KidsProfileService.instance;
     kids.resetForTesting();
     addTearDown(kids.resetForTesting);
     final client = _KidsMoviesClient();
-    final harness = await _Harness.create(_GatedPreferences({}), clients: [client], libraryOrder: [
-      for (final id in ['movies', 'anime', 'blocked']) MediaLibrary(id: id, title: id, kind: MediaKind.movie,
-        serverId: 'server-c', backend: MediaBackend.jellyfin)
-    ]);
+    final harness = await _Harness.create(
+      _GatedPreferences({}),
+      clients: [client],
+      libraryOrder: [
+        for (final id in ['movies', 'anime', 'blocked'])
+          MediaLibrary(id: id, title: id, kind: MediaKind.movie, serverId: 'server-c', backend: MediaBackend.jellyfin),
+      ],
+    );
     addTearDown(harness.dispose);
     await kids.initialize();
     await kids.setParentPin('1234');
@@ -664,7 +878,10 @@ void main() {
     TvDetectionService.debugSetAppleTVOverride(true);
     final client = _HubClient();
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [client],
       libraryOrder: const [_libraryA],
     );
@@ -691,6 +908,51 @@ void main() {
     expect(client.pageRequestCount, loads, reason: 'a kept-alive tab must not reload');
   });
 
+  testWidgets('mobile Overview restores a featured title and adapts the library toolbar on rotation', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    TvDetectionService.debugSetAppleTVOverride(false);
+    final client = _HubClient()
+      ..hubs = [
+        MediaHub(
+          id: 'movies',
+          title: 'Movies',
+          type: 'movie',
+          items: [
+            testMediaItem(id: 'featured', title: 'Featured title', kind: MediaKind.movie, serverId: 'server'),
+            testMediaItem(id: 'next', title: 'Next title', kind: MediaKind.movie, serverId: 'server'),
+          ],
+        ),
+      ];
+    final harness = await _Harness.create(
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
+      clients: [client],
+      libraryOrder: const [_libraryA],
+    );
+    addTearDown(harness.dispose);
+    await harness.pump(tester, settle: false);
+    await pumpRequestFrames(tester);
+    await tester.pumpAndSettle();
+    final picker = find.byKey(const ValueKey('mobile_library_picker_trigger'));
+    final overview = find.text(t.libraryPolish.overview);
+    final initial = tester.widget<TouchSpotlight>(find.byType(TouchSpotlight)).item.id;
+    expect(initial, isIn(['featured', 'next']));
+    expect(tester.getRect(overview).left, greaterThan(tester.getRect(picker).right));
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(overview).top, greaterThan(tester.getRect(picker).bottom));
+    expect(find.byType(TouchSpotlight), findsOneWidget);
+    await tester.drag(find.byType(TouchSpotlight), const Offset(-160, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TouchSpotlight>(find.byType(TouchSpotlight)).item.id, initial == 'featured' ? 'next' : 'featured');
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TouchSpotlight>(find.byType(TouchSpotlight)).item.id, initial);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('TV Overview fits every recommendation poster and preview description', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final client = _HubClient()
@@ -712,7 +974,10 @@ void main() {
           ),
       ];
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [client],
       libraryOrder: const [_libraryA],
     );
@@ -738,8 +1003,11 @@ void main() {
         of: find.byType(LibraryOverviewPreview),
         matching: find.textContaining('A lengthy description'),
       );
+      // Scrolling text is taller than its clipped synopsis viewport.
+      final viewportFinder = find.ancestor(of: summary, matching: find.byKey(const ValueKey('tv-synopsis-scroll')));
+      expect(summary, findsOneWidget);
       expect(
-        tester.getRect(summary).bottom,
+        tester.getRect(viewportFinder.evaluate().isEmpty ? summary : viewportFinder).bottom,
         lessThanOrEqualTo(tester.getRect(find.byType(LibraryOverviewPreview)).bottom),
       );
       if (i < 2) {
@@ -752,7 +1020,10 @@ void main() {
   testWidgets('TV Up from Overview reaches the library tab then top navigation', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [_HubClient()],
       libraryOrder: const [_libraryA],
     );
@@ -777,7 +1048,10 @@ void main() {
   ) async {
     final client = _HubClient();
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [client],
       libraryOrder: const [_libraryA],
     );
@@ -839,7 +1113,10 @@ void main() {
   testWidgets('Recommended live completion does not reclaim focus from a hosted cover', (tester) async {
     final client = _HubClient();
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [client],
       libraryOrder: const [_libraryA],
     );
@@ -880,7 +1157,10 @@ void main() {
   testWidgets('entering the screen while its tab loads focuses the content once it lands', (tester) async {
     final client = _HubClient();
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [client],
       libraryOrder: const [_libraryA],
     );
@@ -908,7 +1188,10 @@ void main() {
   testWidgets('service removals evict Discover and Recommended without bypassing their pacers', (tester) async {
     final client = _HubClient();
     final harness = await _Harness.create(
-      _GatedPreferences({'selected_library_key': _libraryA.globalKey, 'library_tab_${_libraryA.globalKey}': 'recommended'}),
+      _GatedPreferences({
+        'selected_library_key': _libraryA.globalKey,
+        'library_tab_${_libraryA.globalKey}': 'recommended',
+      }),
       clients: [client],
       libraryOrder: const [_libraryA],
     );
@@ -1009,6 +1292,7 @@ final class _Harness {
 
   Future<void> pump(
     WidgetTester tester, {
+    Key? boundary,
     ValueChanged<String>? onLibrarySelected,
     bool settle = true,
     VoidCallback? onFirstPostFrame,
@@ -1041,18 +1325,23 @@ final class _Harness {
         child: InputModeTracker(
           child: MaterialApp(
             theme: monoTheme(MonoPalette.dark),
-            home: OverlaySheetHost(
-              child: MainScreenFocusScope(
-                focusSidebar: onNavigation ?? () {},
-                sideNavigationWidth: 0,
-                child: FocusScope(
-                  child: child ?? (enabled == null
-                      ? LibrariesScreen(onLibrarySelected: onLibrarySelected, kindFilter: kindFilter)
-                      : ValueListenableBuilder<bool>(
-                          valueListenable: enabled,
-                          child: LibrariesScreen(onLibrarySelected: onLibrarySelected, kindFilter: kindFilter),
-                          builder: (_, value, child) => TickerMode(enabled: value, child: child!),
-                        )),
+            home: RepaintBoundary(
+              key: boundary,
+              child: OverlaySheetHost(
+                child: MainScreenFocusScope(
+                  focusSidebar: onNavigation ?? () {},
+                  sideNavigationWidth: 0,
+                  child: FocusScope(
+                    child:
+                        child ??
+                        (enabled == null
+                            ? LibrariesScreen(onLibrarySelected: onLibrarySelected, kindFilter: kindFilter)
+                            : ValueListenableBuilder<bool>(
+                                valueListenable: enabled,
+                                child: LibrariesScreen(onLibrarySelected: onLibrarySelected, kindFilter: kindFilter),
+                                builder: (_, value, child) => TickerMode(enabled: value, child: child!),
+                              )),
+                  ),
                 ),
               ),
             ),
@@ -1169,20 +1458,124 @@ class _KidsMoviesClient extends _PagedClient {
   _KidsMoviesClient() : super('server-c');
   final visited = <String>{};
   @override
-  Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(String libraryId,
-      {required LibraryQuery query, MediaKind? libraryKind, AbortController? abort}) async {
+  Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(
+    String libraryId, {
+    required LibraryQuery query,
+    MediaKind? libraryKind,
+    AbortController? abort,
+  }) async {
     visited.add(libraryId);
     final items = [
       for (final title in libraryId == 'anime' ? ['A', 'Mature', 'Shared feature'] : ['Shared feature', 'Z'])
-        testMediaItem(id: '$libraryId-$title', title: title, year: 2024, serverId: serverId.value,
-          backend: backend).copyWith(contentRating: title == 'Mature' ? 'R' : 'G'),
+        testMediaItem(
+          id: '$libraryId-$title',
+          title: title,
+          year: 2024,
+          serverId: serverId.value,
+          backend: backend,
+        ).copyWith(contentRating: title == 'Mature' ? 'R' : 'G'),
     ];
     return LibraryPage(items: items, totalCount: items.length);
   }
 }
 
+class _BrowseScores extends CatalogSourcesProvider {
+  final ids = <String?>[];
+  final ready = Completer<void>();
+  @override
+  Future<List<MediaRatingSource>> imdbRatingsForCatalogItem(CatalogItem item) async {
+    ids.add(item.ids.imdb);
+    await ready.future;
+    return const [MediaRatingSource(source: 'imdb', value: 8.1)];
+  }
+}
+
 class _ManyPagedClient extends _PagedClient {
-  _ManyPagedClient() : super('server-c');
+  _ManyPagedClient({this.movies = false}) : super('server-c');
+  final bool movies;
+  String? prefix;
+
+  @override
+  Future<List<MediaHub>> fetchLibraryHubs(
+    String libraryId, {
+    required String libraryName,
+    int limit = defaultHubPreviewLimit,
+    bool includePlaybackHubs = true,
+    MediaKind? libraryKind,
+    HubFetchDiagnostics? diagnostics,
+  }) async => [
+    MediaHub(
+      id: 'recent',
+      title: 'Recently Added',
+      type: 'movie',
+      items: [
+        for (var i = 0; i < 10; i++)
+          testMediaItem(
+            id: 'movie-$i',
+            title: 'Cinema $i',
+            kind: MediaKind.movie,
+            serverId: 'server-c',
+            year: 2025,
+            summary: 'The first mission to a distant planet brings an unexpected discovery.',
+            rating: 7.8,
+          ),
+      ],
+    ),
+  ];
+
+  @override
+  Future<LibraryPage<MediaItem>> fetchCollectionsPage(
+    String libraryId, {
+    int? start,
+    int? size,
+    AbortController? abort,
+  }) async => LibraryPage(
+    items: [
+      for (final title in ['Alpha', 'Bravo'])
+        testMediaItem(id: title, title: title, backend: backend, serverId: serverId.value, kind: MediaKind.collection),
+    ],
+    totalCount: 2,
+    offset: 0,
+  );
+
+  @override
+  Future<LibraryPage<MediaPlaylist>> fetchPlaylistsPage({
+    String playlistType = 'video',
+    bool? smart,
+    int? start,
+    int? size,
+    AbortController? abort,
+  }) async => LibraryPage(
+    items: [
+      for (final title in ['Alpha', 'Bravo'])
+        MediaPlaylist(id: title, title: title, backend: backend, serverId: serverId.value, playlistType: playlistType),
+    ],
+    totalCount: 2,
+    offset: 0,
+  );
+
+  @override
+  Future<List<MediaSort>> fetchSortOptions(String libraryId, {String? libraryType}) async =>
+      movies ? const [MediaSort(key: 'SortName', title: 'Title')] : const [];
+
+  @override
+  Future<LibraryFilterResult> fetchLibraryFiltersWithValues(String libraryId, {MediaKind? libraryKind}) async => !movies
+      ? LibraryFilterResult.empty
+      : LibraryFilterResult(
+          filters: [
+            MediaFilter(
+              filter: 'unwatched',
+              filterType: MediaFilterType.boolean,
+              key: '',
+              title: 'Unwatched',
+              type: 'filter',
+            ),
+            MediaFilter(filter: 'genre', filterType: 'tag', key: 'genre', title: 'Genre', type: 'filter'),
+          ],
+          cachedValues: {
+            'genre': [MediaFilterValue(key: 'Thriller', title: 'Thriller')],
+          },
+        );
 
   @override
   Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(
@@ -1190,21 +1583,46 @@ class _ManyPagedClient extends _PagedClient {
     required LibraryQuery query,
     MediaKind? libraryKind,
     AbortController? abort,
-  }) async => LibraryPage<MediaItem>(
-    items: [
-      for (var i = query.offset; i < (query.offset + query.limit).clamp(0, 80); i++)
-        testMediaItem(
-          id: 'artist-$i',
-          backend: MediaBackend.jellyfin,
-          kind: MediaKind.artist,
-          title: 'Artist $i',
-          serverId: serverId.value,
-          serverName: serverName,
-        ),
-    ],
-    totalCount: 80,
-    offset: query.offset,
-  );
+  }) async {
+    prefix = query.nameStartsWith;
+    return LibraryPage<MediaItem>(
+      items: [
+        for (var i = query.offset; i < (query.offset + query.limit).clamp(0, 80); i++)
+          if (movies)
+            testMediaItem(
+              id: 'movie-$i',
+              title: 'Movie $i',
+              backend: backend,
+              serverId: serverId.value,
+              year: 2025,
+              durationMs: 7860000,
+            ).copyWith(
+              raw: i == 3 || i == 31
+                  ? {
+                      'ProviderIds': {'Imdb': i == 3 ? 'tt1234567' : 'tt7654321'},
+                    }
+                  : null,
+              ratings: switch (i) {
+                2 => const [MediaRatingSource(source: 'audience', value: 7.6)],
+                3 => const [MediaRatingSource(source: 'audience', value: 6.9)],
+                31 => null,
+                _ => const [MediaRatingSource(source: 'imdb', value: 8.4)],
+              },
+            )
+          else
+            testMediaItem(
+              id: 'artist-$i',
+              backend: MediaBackend.jellyfin,
+              kind: MediaKind.artist,
+              title: 'Artist $i',
+              serverId: serverId.value,
+              serverName: serverName,
+            ),
+      ],
+      totalCount: 80,
+      offset: query.offset,
+    );
+  }
 }
 
 HubSectionState _rowState(WidgetTester tester, String id) =>

@@ -456,7 +456,7 @@ class _AuthScreenState extends State<AuthScreen> {
           autofocus: isTV,
           onPressed: busy
               ? null
-              : isTV
+              : isTV && !PlatformDetector.isDesktopOS()
               ? startQrAfterRecovery
               : startBrowserAfterRecovery,
         ),

@@ -168,6 +168,8 @@ class MediaBrowserAlphaBarStrategy implements LibraryAlphaBarStrategy {
 
   const MediaBrowserAlphaBarStrategy();
 
+  static final alphabet = [for (final l in _letters) LibraryFirstCharacter(key: l, title: l, size: 1)];
+
   @override
   bool shouldShow({
     required int totalItemCount,
@@ -189,8 +191,7 @@ class MediaBrowserAlphaBarStrategy implements LibraryAlphaBarStrategy {
     required int? typeId,
     required bool descending,
   }) async {
-    final synthetic = [for (final l in _letters) LibraryFirstCharacter(key: l, title: l, size: 1)];
-    return (chars: synthetic, helper: AlphaJumpHelper(synthetic, descending: descending));
+    return (chars: alphabet, helper: AlphaJumpHelper(alphabet, descending: descending));
   }
 
   @override

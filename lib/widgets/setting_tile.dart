@@ -139,7 +139,11 @@ class SettingSwitchTile extends StatelessWidget {
           focusNode: focusNode,
           secondary: AppIcon(icon, fill: 1),
           title: Text(title),
-          subtitle: subtitle != null ? Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis) : null,
+          subtitle: subtitle == null
+              ? null
+              : PlatformDetector.isMobile(context)
+              ? Text(subtitle!, softWrap: true)
+              : Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis),
           value: value,
           onChanged: enabled ? (v) => _writeAndNotify(context, pref, v, onAfterWrite) : null,
         ),
@@ -510,6 +514,9 @@ class _SettingStepperState<T> extends State<SettingStepper<T>> {
     final change = widget.onChanged;
     final posterSize =
         widget.settingId == SettingsService.libraryDensity.key ||
+        widget.settingId == SettingsService.discoverPosterSize.key ||
+        widget.settingId == SettingsService.favoritesPosterSize.key ||
+        widget.settingId == SettingsService.studioPosterSize.key ||
         widget.settingId == SettingsService.homePosterSize.key;
     if (change == null || (_pendingIndex != null && !posterSize)) return;
     final index = _pendingIndex ?? widget.values.indexOf(widget.value);

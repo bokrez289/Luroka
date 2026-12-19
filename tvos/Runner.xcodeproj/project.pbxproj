@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B14000000000000000000001 /* YouTubeKit in Frameworks */ = {isa = PBXBuildFile; productRef = B14000000000000000000002; };
 		0092CB48B2682E3D69B1A09F /* TopShelfFetchContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D44F4361594F517C002DC45 /* TopShelfFetchContractTests.swift */; };
 		013E913372C9904E64697D05 /* ShelfItemMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C339C20E52A6F6F6725EF31F /* ShelfItemMapper.swift */; };
 		055E465F9095D0B6E9B91D46 /* PathProviderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41AA251EF365516E2AC5287 /* PathProviderPlugin.swift */; };
@@ -188,6 +189,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EA0F4264E7B912702C490109 /* MPVKit in Frameworks */,
+				B14000000000000000000001 /* YouTubeKit in Frameworks */,
 				C6A15611158B29B0FF43A960 /* Pods_Runner.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -443,6 +445,7 @@
 			name = Runner;
 			packageProductDependencies = (
 				EA0F4263E7B912702C490108 /* MPVKit */,
+				B14000000000000000000002 /* YouTubeKit */,
 			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
@@ -493,6 +496,7 @@
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
 				CEE842A5A25923620300AB90 /* XCRemoteSwiftPackageReference "mpv-build" */,
+				B14000000000000000000003 /* YouTubeKit */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -1210,6 +1214,11 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		B14000000000000000000003 /* YouTubeKit */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/alexeichhorn/YouTubeKit.git";
+			requirement = {kind = exactVersion; version = 0.4.12; };
+		};
 		CEE842A5A25923620300AB90 /* XCRemoteSwiftPackageReference "mpv-build" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/edde746/mpv-build";
@@ -1221,6 +1230,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		B14000000000000000000002 /* YouTubeKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B14000000000000000000003;
+			productName = YouTubeKit;
+		};
 		EA0F4263E7B912702C490108 /* MPVKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = CEE842A5A25923620300AB90 /* XCRemoteSwiftPackageReference "mpv-build" */;

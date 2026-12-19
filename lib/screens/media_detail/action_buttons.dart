@@ -260,12 +260,26 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
       // For TV shows, play the episode the hero describes (focused on TV,
       // otherwise on-deck); with neither, the first episode of the first season.
       if (metadata.isShow) {
+        final pending = _pendingEmbyResume;
+        // The header can move into the rail while the episode list loads.
+        final playContext = pending == null ? context : this.context;
+        if (pending != null && _tvDetailFocusedEpisode.value == null) {
+          final loading = ScopedLoadingDialogController();
+          loading.show(context, builder: (_) => const Center(child: CircularProgressIndicator()));
+          try {
+            await pending;
+            if (!loading.isVisible) return;
+          } finally {
+            await loading.dismiss();
+          }
+          if (!playContext.mounted || !_canUseDetail || ModalRoute.of(playContext)?.isCurrent != true) return;
+        }
         final episode = _showPlayEpisode();
         if (episode != null) {
           appLogger.d('Playing episode: ${episode.title}');
           if (_showEpisodeState.intent == ShowPlayIntent.replay && _tvDetailFocusedEpisode.value == null) {
             await navigateToVideoPlayer(
-              context,
+              playContext,
               metadata: episode.copyWith(viewOffsetMs: 0),
               initialPosition: Duration.zero,
               explicitStartPolicy: true,
@@ -280,7 +294,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
             return;
           }
           await navigateToVideoPlayerWithRefresh(
-            context,
+            playContext,
             metadata: episode,
             restartBriefProgress: true,
             selectedQualityPreset: qualityPreset,
@@ -336,6 +350,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     }
 
     final primaryTrailer = _getPrimaryTrailer();
+    final remoteTrailer = _remoteTrailers.firstOrNull;
 
     final isKeyboardMode = InputModeTracker.isKeyboardMode(context);
     final colorScheme = Theme.of(context).colorScheme;
@@ -393,9 +408,9 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     final VoidCallback? onPlayTrailer = primaryTrailer != null
         ? () =>
               unawaited(navigateToVideoPlayer(context, metadata: primaryTrailer, isLaunchCurrent: () => _canUseDetail))
-        : _remoteTrailerUrl == null
+        : remoteTrailer == null
         ? null
-        : () => unawaited(_openOnlinePreview(_remoteTrailerUrl!, t.detailComposition.trailer, chooseTrailer: true));
+        : () => unawaited(_openOnlinePreview(remoteTrailer, _metadata.displayTitle));
 
     final subtitleServerId = serverIdOrNull(metadata.serverId);
     final canSearchSubtitles =

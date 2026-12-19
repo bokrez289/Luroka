@@ -57,6 +57,8 @@ class MediaCardSliverLayout extends StatelessWidget {
     required this.itemBuilder,
     this.findChildIndexCallback,
     this.fullBleedImage = false,
+    this.twoRowExtent,
+    this.minPosterWidth,
     this.useWideAspectRatio = false,
     this.shape,
     this.crossAxisExtentForColumnCount,
@@ -76,6 +78,8 @@ class MediaCardSliverLayout extends StatelessWidget {
   /// builds a card with that key, or null.
   final ChildIndexGetter? findChildIndexCallback;
   final bool fullBleedImage;
+  final double? twoRowExtent;
+  final double? minPosterWidth;
   final bool useWideAspectRatio;
   final CardShape? shape;
   final double? Function(double crossAxisExtent)? crossAxisExtentForColumnCount;
@@ -120,6 +124,8 @@ class MediaCardSliverLayout extends StatelessWidget {
             final geometry = MediaGridGeometry.resolve(
               context: context,
               crossAxisExtent: crossAxisExtent,
+              twoRowExtent: twoRowExtent,
+              minPosterWidth: minPosterWidth,
               crossAxisExtentForColumnCount: crossAxisExtentForColumnCount?.call(crossAxisExtent),
               density: density,
               useWideAspectRatio: useWideAspectRatio,

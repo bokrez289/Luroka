@@ -28,6 +28,7 @@ import 'package:luroka/providers/catalog_sources_provider.dart';
 import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/providers/hidden_libraries_provider.dart';
 import 'package:luroka/providers/seerr_account_provider.dart';
+import 'package:luroka/screens/actor_media_screen.dart';
 import 'package:luroka/screens/catalog_item_detail_screen.dart';
 import 'package:luroka/screens/media_detail_screen.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
@@ -51,6 +52,7 @@ import 'package:luroka/widgets/optimized_media_image.dart';
 import 'package:luroka/widgets/seerr_request_sheet.dart';
 import 'package:provider/provider.dart';
 
+import '../test_helpers/cinema_preview.dart';
 import '../test_helpers/library_lookup.dart';
 import '../test_helpers/backend_client_fixtures.dart';
 import 'package:luroka/media/media_server_client.dart';
@@ -241,7 +243,7 @@ Future<SeerrAccountProvider> _seerrAccount(int Function() permissions) async {
 /// permission bitmask through [SeerrCatalogSource.canRequest]. None of these
 /// tests open the request sheet, so no Seerr HTTP is expected.
 SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request, String details = '{}',
-    http.Response Function()? movieResponse}) {
+    http.Response Function()? movieResponse, http.Response Function()? requestResponse}) {
   final client = SeerrClient(
     SeerrSession(
       baseUrl: 'https://seerr.example.com',
@@ -257,7 +259,9 @@ SeerrCatalogSource _seerrSource({int permissions = SeerrPermission.request, Stri
     ),
     onSessionInvalidated: () {},
     httpClient: MockClient(
-      (request) async => movieResponse != null && request.url.path.endsWith('/movie/42')
+      (request) async => requestResponse != null && request.url.path.endsWith('/request')
+          ? requestResponse()
+          : movieResponse != null && request.url.path.endsWith('/movie/42')
           ? movieResponse()
           : http.Response(details, 200, headers: {'content-type': 'application/json'}),
     ),
@@ -476,6 +480,46 @@ void main() {
     expect(find.byType(SeerrRequestSheet), findsOneWidget);
   });
 
+  testWidgets('TCL catalog hero fits both title lines above the metadata at normal and enlarged text', (tester) async {
+    await cinemaFonts(tester);
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const title = 'Avengers: Doomsday World Premiere';
+    await _pumpDetail(
+      tester,
+      _FakeCatalogSource(),
+      item: const CatalogItem(
+        source: CatalogSourceId.seerr,
+        kind: MediaKind.movie,
+        title: title,
+        year: 2026,
+        genres: ['Documentary'],
+        overview: 'Heroes from three distinct universes collide at the World Premiere.',
+        ids: CatalogItemIds(tmdb: 42),
+      ),
+      seerr: _seerrSource(),
+    );
+    for (final scale in [1.0, 1.4]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpAndSettle();
+      final box = find.byKey(const ValueKey('seerr_tv_title'));
+      final text = find.text(title);
+      final painter = TextPainter(
+        text: TextSpan(text: title, style: tester.widget<Text>(text).style),
+        textScaler: MediaQuery.textScalerOf(tester.element(text)),
+        textDirection: TextDirection.ltr,
+        maxLines: 2,
+      )..layout(maxWidth: tester.getSize(box).width);
+      expect(painter.didExceedMaxLines, isFalse);
+      expect(painter.height, lessThanOrEqualTo(tester.getSize(box).height));
+      painter.dispose();
+      expect(tester.getBottomLeft(text).dy, lessThan(tester.getTopLeft(find.text('2026').first).dy));
+      await captureCinema(tester, 'catalog-title-$scale');
+    }
+  });
+
   testWidgets('unavailable MDBList details use the TV hero and fetch Seerr metadata by TMDb id', (tester) async {
     tester.view.physicalSize = const Size(960, 540);
     tester.view.devicePixelRatio = 1;
@@ -611,6 +655,10 @@ void main() {
     expect(members.first.name, 'Lead Actor');
     expect(members.first.imagePath, isNotEmpty);
     expect(members.last.imagePath, isNull);
+    await tester.ensureVisible(find.text('Lead Actor').first);
+    await tester.tap(find.text('Lead Actor').first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ActorMediaScreen>(find.byType(ActorMediaScreen)).actorName, 'Lead Actor');
   });
 
   testWidgets('unavailable Cinemeta title has the TV hero and favorite action', (tester) async {
@@ -712,14 +760,45 @@ void main() {
     );
     await tester.tap(find.byTooltip(t.seerr.notifyMe));
     await tester.pumpAndSettle();
-    expect(find.text(t.seerr.monitoring), findsOneWidget);
-    await tester.tap(find.text(t.seerr.notifyMe).last);
-    await tester.pumpAndSettle();
+    expect(find.text(t.seerr.monitoring), findsNothing);
     expect(find.byType(SeerrRequestSheet), findsNothing);
     expect(find.byTooltip(t.seerr.notificationsOn), findsOneWidget);
     expect(storage.availabilityWatches('alex').single.ids.tmdb, 42);
+    await tester.tap(find.byTooltip(t.seerr.notificationsOn));
+    await tester.pumpAndSettle();
+    expect(storage.availabilityWatches('alex'), isEmpty);
+    expect(find.byTooltip(t.seerr.notifyMe), findsOneWidget);
     expect(storage.availabilityWatches('other'), isEmpty);
     expect(storage.getCatalogFavorites('alex'), isEmpty);
+  });
+
+  testWidgets('a submitted movie request enables its private alert and can be turned off', (tester) async {
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    await tester.runAsync(() => storage.setActiveProfileId('alex'));
+    var submitted = false;
+    final source = _seerrSource(
+      movieResponse: () => http.Response(jsonEncode({
+        'id': 42, 'title': 'Requested movie',
+        'mediaInfo': submitted ? {'status': 3, 'requests': [{'id': 10, 'status': 2}]} : {'status': 1},
+      }), 200, headers: {'content-type': 'application/json'}),
+      requestResponse: () {
+        submitted = true;
+        return http.Response('{"id":10,"status":2}', 201, headers: {'content-type': 'application/json'});
+      },
+    );
+    await _pumpDetail(tester, _FakeCatalogSource(),
+      item: const CatalogItem(source: CatalogSourceId.seerr, kind: MediaKind.movie,
+        title: 'Requested movie', ids: CatalogItemIds(tmdb: 42)), seerr: source);
+    await tester.tap(find.byTooltip(t.seerr.request));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, t.seerr.request));
+    await tester.pumpAndSettle();
+    expect(storage.availabilityWatches('alex').single.ids.tmdb, 42);
+    expect(find.byTooltip(t.seerr.notificationsOn), findsOneWidget);
+    await tester.tap(find.byTooltip(t.seerr.notificationsOn));
+    await tester.pumpAndSettle();
+    expect(storage.availabilityWatches('alex'), isEmpty);
+    expect(find.byTooltip(t.seerr.notifyMe), findsOneWidget);
   });
 
   testWidgets('TV opens a compact status window for a requested movie', (tester) async {
@@ -973,7 +1052,8 @@ void main() {
 
     testWidgets('available Seerr movie offers library recheck instead of request', (tester) async {
       await _pumpDetail(tester, _FakeCatalogSource(), seerr: _seerrSource(details: '{"mediaInfo":{"status":5}}'));
-      expect(find.byTooltip('${t.seerr.statusAvailable} · ${t.common.refresh}'), findsOneWidget);
+      expect(find.byTooltip(t.common.refresh), findsOneWidget);
+      expect(find.text(t.seerr.notInYourLibraries), findsOneWidget);
       expect(find.byTooltip(t.seerr.request), findsNothing);
     });
     testWidgets('appears once the detail load supplies the tmdb id', (tester) async {
@@ -1374,7 +1454,7 @@ void main() {
     expect(find.text(t.discover.moreLikeThis), findsNothing);
   });
 
-  testWidgets('spoiler tags stay hidden until the focusable reveal action is pressed', (tester) async {
+  testWidgets('unmatched Discover titles omit tags and spoiler controls', (tester) async {
     const item = CatalogItem(
       source: CatalogSourceId.trakt,
       kind: MediaKind.movie,
@@ -1389,14 +1469,9 @@ void main() {
 
     await _pumpDetail(tester, source, item: item);
 
-    expect(find.text('Found family'), findsOneWidget);
+    expect(find.text('Found family'), findsNothing);
     expect(find.text('Secret identity'), findsNothing);
-    expect(find.text(t.explore.detail.revealSpoilerTags), findsOneWidget);
-
-    await tester.tap(find.text(t.explore.detail.revealSpoilerTags));
-    await tester.pump();
-
-    expect(find.text('Secret identity'), findsOneWidget);
+    expect(find.text(t.explore.detail.tags), findsNothing);
     expect(find.text(t.explore.detail.revealSpoilerTags), findsNothing);
   });
 
@@ -1848,7 +1923,9 @@ void main() {
     expect(find.textContaining('2,500,000'), findsOneWidget);
   });
 
-  testWidgets('D-pad includes spoiler reveal and outbound links after the main action bar', (tester) async {
+  testWidgets('TV D-pad stops on facts before links and skips unavailable tags', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     const item = CatalogItem(
       source: CatalogSourceId.trakt,
       kind: MediaKind.movie,
@@ -1856,6 +1933,9 @@ void main() {
       ids: CatalogItemIds(tmdb: 21),
       trailerUrl: 'https://example.com/trailer',
       tags: [CatalogTag(name: 'Spoiler', isSpoiler: true)],
+      studios: ['Studio One'],
+      countries: ['US'],
+      credits: [CatalogCredit(name: 'Example Producer', role: CatalogCreditRole.producer)],
       links: [
         CatalogLink(label: 'StreamCo', url: 'https://example.com/watch', isStreaming: true),
         CatalogLink(label: 'Official Site', url: 'https://example.com'),
@@ -1868,9 +1948,18 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_spoiler_tags');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_facts');
+    for (final (key, stop) in [
+      (LogicalKeyboardKey.arrowDown, 'catalog_crew'),
+      (LogicalKeyboardKey.arrowUp, 'catalog_facts'),
+      (LogicalKeyboardKey.arrowDown, 'catalog_crew'),
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, stop);
+    }
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'catalog_external_link_0');
 

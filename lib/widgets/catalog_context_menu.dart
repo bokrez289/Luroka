@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../i18n/strings.g.dart';
 import '../models/catalog/catalog_item.dart';
 import '../providers/catalog_sources_provider.dart';
+import '../screens/trailer_player_screen.dart';
 import '../services/catalog/library_watchlist_candidates.dart';
 import '../services/storage_service.dart';
 import '../utils/catalog_navigation_helper.dart';
@@ -15,7 +16,7 @@ import '../utils/app_logger.dart';
 import '../utils/error_dialog.dart';
 import 'app_menu.dart';
 
-enum _CatalogMenuActionType { viewDetails, toggleWatchlist, toggleFavorite, openUrl }
+enum _CatalogMenuActionType { viewDetails, toggleWatchlist, toggleFavorite, trailer, openUrl }
 
 class _CatalogMenuAction {
   final _CatalogMenuActionType type;
@@ -74,7 +75,7 @@ Future<void> showCatalogItemMenu(BuildContext context, CatalogItem item, {Offset
       AppMenuItem(value: _CatalogMenuAction.viewDetails, label: t.mediaMenu.viewDetails, icon: Symbols.info_rounded),
       if (item.trailerUrl case final trailerUrl? when trailerUrl.isNotEmpty)
         AppMenuItem(
-          value: _CatalogMenuAction(_CatalogMenuActionType.openUrl, url: trailerUrl),
+          value: const _CatalogMenuAction(_CatalogMenuActionType.trailer),
           label: t.explore.detail.watchTrailer,
           icon: Symbols.play_circle_rounded,
         ),
@@ -125,6 +126,10 @@ Future<void> showCatalogItemMenu(BuildContext context, CatalogItem item, {Offset
       } catch (_) {
         if (context.mounted) await showErrorDialog(context, t.explore.watchlistUpdateFailed);
       }
+    case _CatalogMenuActionType.trailer:
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => TrailerPlayerScreen.catalog(item),
+      ));
     case _CatalogMenuActionType.openUrl:
       final url = action.url;
       if (url != null) await _launchCatalogUrl(url);

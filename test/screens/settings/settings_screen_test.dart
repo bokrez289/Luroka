@@ -318,11 +318,12 @@ void main() {
 
     await tester.tap(find.byTooltip(t.lurokaWorkspace.searchSettings));
     await _pumpUi(tester);
-    await tester.enterText(find.byType(TextField), 'emby style');
+    await tester.enterText(find.byType(TextField), 'poster captions');
     await _pumpUi(tester);
-    await tester.tap(find.text(t.libraryPolish.compactTvNavigation).last);
+    await tester.tap(find.text(t.posterDetails.title).last);
     await _pumpUi(tester);
-    expect(find.text(t.libraryPolish.compactTvNavigation), findsOneWidget);
+    expect(find.text(t.posterDetails.title), findsOneWidget);
+    expect(find.text(t.libraryPolish.compactTvNavigation), findsNothing);
     final focused = FocusManager.instance.primaryFocus?.context;
     expect(focused?.findAncestorWidgetOfExactType<FocusableSwitchListTile>()?.title, isA<Text>());
     expect(SettingsService.instance.read(SettingsService.tvSettingsAdvancedMode), isFalse);
@@ -407,12 +408,9 @@ void main() {
     await tester.pumpAndSettle();
     final spotlight = find.text(t.dashboard.showFeatured);
     final preview = find.byKey(const ValueKey('tv-contextual-preview'));
-    final sideMenu = find.descendant(of: preview, matching: find.text(t.tvEdgeMenu.both));
     expect(tester.getTopLeft(preview).dx, greaterThan(tester.getTopLeft(spotlight).dx));
-    expect(sideMenu, findsOneWidget);
-    await SettingsService.instance.write(SettingsService.tvEdgeMenu, false);
-    await tester.pumpAndSettle();
-    expect(sideMenu, findsNothing);
+    expect(find.text(t.tvEdgeMenu.title), findsNothing);
+    expect(find.text(t.tvEdgeMenu.both), findsNothing);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();

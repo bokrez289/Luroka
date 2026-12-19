@@ -17,11 +17,14 @@ import '../models/seerr/seerr_public_settings.dart';
 import '../models/seerr/seerr_request.dart';
 import '../models/seerr/seerr_session.dart';
 import '../models/seerr/seerr_service.dart';
+import '../models/catalog/catalog_item.dart';
 import '../providers/seerr_account_provider.dart';
 import '../services/catalog/seerr_catalog_source.dart';
 import '../services/seerr/seerr_constants.dart';
 import '../services/seerr/seerr_client.dart';
 import '../services/seerr/seerr_exceptions.dart';
+import '../services/storage_service.dart';
+import '../services/kids_profile_service.dart';
 import '../utils/app_logger.dart';
 import '../utils/dialogs.dart';
 import '../utils/error_dialog.dart';
@@ -54,7 +57,12 @@ Future<void> showSeerrRequestSheet(
   required int tmdbId,
   required String title,
   bool alreadyRequested = false,
+  CatalogItem? availabilityItem,
+  StorageService? availabilityStorage,
 }) async {
+  final storage = availabilityStorage ?? context.read<StorageService?>();
+  final profile = availabilityItem == null ? null : storage?.getActiveProfileId();
+  final account = context.read<SeerrAccountProvider?>();
   final close = await OverlaySheetController.showAdaptive<SeerrRequestSheetClose>(
     context,
     tvLayout: kind == MediaKind.movie || alreadyRequested ? TvSurfaceLayout.compact : TvSurfaceLayout.workspace,
@@ -66,6 +74,17 @@ Future<void> showSeerrRequestSheet(
     await showErrorDialog(context, t.seerr.permissionRevoked);
   } else if (close == SeerrRequestSheetClose.submitted && context.mounted) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t.seerr.requestSubmitted)));
+    if (availabilityItem != null && storage != null && profile != null &&
+        storage.getActiveProfileId() == profile && !KidsProfileService.instance.isKids(profile) &&
+        (account == null || identical(account.catalogClient, source.client))) {
+      try {
+        await storage.setAvailabilityWatch(profile, availabilityItem, true);
+      } catch (error) {
+        appLogger.w('Could not save request availability watch', error: error);
+        if (context.mounted) await showErrorDialog(context, t.seerr.watchFailed);
+      }
+    }
+    if (!context.mounted) return;
     final requests = context.read<SeerrRequestsProvider?>();
     if (requests != null) unawaited(requests.refresh());
   }

@@ -213,7 +213,8 @@ class _QueueListState extends State<QueueList> {
       for (final item in queue) '${item.globalKey}#${seen.update(item.globalKey, (v) => v + 1, ifAbsent: () => 0)}',
     ];
 
-    final allowTouchEditing = !PlatformDetector.isTV();
+    // Desktop in TV layout keeps drag/reorder editing with the mouse.
+    final allowTouchEditing = !PlatformDetector.isTV() || PlatformDetector.isDesktopOS();
 
     final list = ReorderableListView.builder(
       scrollController: _scrollController,

@@ -22,7 +22,9 @@ class LibraryCollectionsTab extends BaseLibraryTab<MediaItem> {
     super.isActive,
     super.suppressAutoFocus,
     super.onBack,
+    super.onNavigateToChrome,
     super.onNavigateLibraryMenu,
+    super.cinema,
   });
 
   @override

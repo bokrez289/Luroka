@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import '../i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 import '../providers/discover_provider.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/home_layout_provider.dart';
 import '../providers/hidden_libraries_provider.dart';
+import '../profiles/active_profile_provider.dart';
 import '../providers/libraries_provider.dart';
 import '../providers/home_favorites_snapshot.dart';
 import '../providers/home_taste_provider.dart';
@@ -24,18 +26,7 @@ Future<void> showExpandedSettingsPreview(
   final opener = FocusManager.instance.primaryFocus;
   // Dialog routes are siblings of the page. Retain its profile-owned providers
   // instead of silently falling back to empty/sample content in the larger view.
-  final providers = [
-    ChangeNotifierProvider<HomeFavoritesSnapshot?>.value(value: context.read<HomeFavoritesSnapshot?>()),
-    ChangeNotifierProvider<HomeTasteProvider?>.value(value: context.read<HomeTasteProvider?>()),
-    ChangeNotifierProvider<DiscoverProvider?>.value(value: context.read<DiscoverProvider?>()),
-    ChangeNotifierProvider<CatalogSourcesProvider?>.value(value: context.read<CatalogSourcesProvider?>()),
-    ChangeNotifierProvider<HomeLayoutProvider?>.value(value: context.read<HomeLayoutProvider?>()),
-    ChangeNotifierProvider<HiddenLibrariesProvider?>.value(value: context.read<HiddenLibrariesProvider?>()),
-    ChangeNotifierProvider<LibrariesProvider?>.value(value: context.read<LibrariesProvider?>()),
-    ChangeNotifierProvider<StudiosProvider?>.value(value: context.read<StudiosProvider?>()),
-    ChangeNotifierProvider<TrendingSpotlightProvider?>.value(value: context.read<TrendingSpotlightProvider?>()),
-    ChangeNotifierProvider<MultiServerProvider?>.value(value: context.read<MultiServerProvider?>()),
-  ];
+  final providers = settingsPreviewProviders(context);
   await showDialog<void>(
     context: context,
     useRootNavigator: false,
@@ -47,6 +38,20 @@ Future<void> showExpandedSettingsPreview(
   );
   if (opener?.context != null && opener!.canRequestFocus) opener.requestFocus();
 }
+
+List<ChangeNotifierProvider> settingsPreviewProviders(BuildContext context) => [
+  ChangeNotifierProvider<ActiveProfileProvider?>.value(value: context.read<ActiveProfileProvider?>()),
+  ChangeNotifierProvider<HomeFavoritesSnapshot?>.value(value: context.read<HomeFavoritesSnapshot?>()),
+  ChangeNotifierProvider<HomeTasteProvider?>.value(value: context.read<HomeTasteProvider?>()),
+  ChangeNotifierProvider<DiscoverProvider?>.value(value: context.read<DiscoverProvider?>()),
+  ChangeNotifierProvider<CatalogSourcesProvider?>.value(value: context.read<CatalogSourcesProvider?>()),
+  ChangeNotifierProvider<HomeLayoutProvider?>.value(value: context.read<HomeLayoutProvider?>()),
+  ChangeNotifierProvider<HiddenLibrariesProvider?>.value(value: context.read<HiddenLibrariesProvider?>()),
+  ChangeNotifierProvider<LibrariesProvider?>.value(value: context.read<LibrariesProvider?>()),
+  ChangeNotifierProvider<StudiosProvider?>.value(value: context.read<StudiosProvider?>()),
+  ChangeNotifierProvider<TrendingSpotlightProvider?>.value(value: context.read<TrendingSpotlightProvider?>()),
+  ChangeNotifierProvider<MultiServerProvider?>.value(value: context.read<MultiServerProvider?>()),
+];
 
 class _ExpandedPreview extends StatefulWidget {
   const _ExpandedPreview({required this.content, required this.fillViewport, required this.interactive});
@@ -111,15 +116,22 @@ class _ExpandedPreviewState extends State<_ExpandedPreview> {
               builder: (context, bounds) {
                 if (widget.interactive) return widget.content(bounds.maxHeight);
                 final content = ExcludeFocus(child: IgnorePointer(child: widget.content(bounds.maxHeight)));
-                return SingleChildScrollView(
-                  controller: _scroll,
-                  primary: false,
-                  padding: widget.fillViewport ? EdgeInsets.zero : const EdgeInsets.all(16),
-                  child: widget.fillViewport
-                      ? SizedBox(width: bounds.maxWidth, child: content)
-                      : Center(
-                          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1100), child: content),
-                        ),
+                return Listener(
+                  onPointerSignal: (event) {
+                    if (event is PointerScrollEvent && _homeScroll.hasClients) {
+                      _homeScroll.position.pointerScroll(event.scrollDelta.dy);
+                    }
+                  },
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    primary: false,
+                    padding: widget.fillViewport ? EdgeInsets.zero : const EdgeInsets.all(16),
+                    child: widget.fillViewport
+                        ? SizedBox(width: bounds.maxWidth, child: content)
+                        : Center(
+                            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1100), child: content),
+                          ),
+                  ),
                 );
               },
             ),

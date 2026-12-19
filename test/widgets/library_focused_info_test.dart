@@ -7,7 +7,7 @@ import 'package:luroka/widgets/library_focused_info.dart';
 import '../test_helpers/media_items.dart';
 
 void main() {
-  testWidgets('focused library title shows attributed scores but not an unnamed score', (tester) async {
+  testWidgets('focused library title prefers IMDb and falls back to the server score', (tester) async {
     final item = testMediaItem(id: 'movie', kind: MediaKind.movie, title: 'Movie').copyWith(
       rating: 9,
       ratings: const [
@@ -17,8 +17,9 @@ void main() {
     );
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: FocusedMediaInfo(item: item))));
     expect(find.text('7.3'), findsOneWidget);
+    expect(find.text('9.0'), findsNothing);
     expect(find.text('86%'), findsOneWidget);
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: FocusedMediaInfo(item: item.copyWith(ratings: const [])))));
-    expect(find.text('9.0'), findsNothing);
+    expect(find.text('9.0'), findsOneWidget);
   });
 }

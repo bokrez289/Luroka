@@ -21,6 +21,7 @@ import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
 import 'package:luroka/utils/app_logger.dart' as logging;
 import 'package:luroka/utils/grid_size_calculator.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/app_bar_back_button.dart';
 import 'package:luroka/widgets/focusable_media_card.dart';
 import 'package:luroka/widgets/media_card.dart';
@@ -136,13 +137,51 @@ void main() {
     expect(harness.client.requestedStarts, [0]);
     expect(harness.client.requestedSizes, [200]);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -50000));
+    final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(harness.client.requestedStarts, [0, 200]);
+    position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(harness.client.requestedStarts, [0, 200, 400]);
     expect(harness.client.requestedSizes, [200, 200, 50]);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -50000));
+    position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(find.text('Item 449'), findsOneWidget);
+  });
+
+  testWidgets('phone View All splits the library heading and applies both More controls live', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final items = List.generate(20, (index) => _item(index, backend: MediaBackend.plex));
+    final harness = await _createHarness(items, backend: MediaBackend.plex);
+    await tester.pumpWidget(harness.wrap(
+      HubDetailScreen(hub: MediaHub(
+        id: 'home.recent', title: t.discover.recentlyAddedIn(library: 'Cartoons'), type: 'movie', items: items,
+      )),
+      platform: TargetPlatform.android,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text(t.discover.recentlyAdded), findsOneWidget);
+    expect(find.text('Cartoons'), findsOneWidget);
+    final card = find.byType(MediaCard).first;
+    expect(tester.widget<MediaCard>(card).fullBleedImage, isTrue);
+    expect(tester.widget<MediaCard>(card).showPosterDetails, isTrue);
+    final width = tester.getSize(card).width;
+    await tester.tap(find.byTooltip(t.titlePage.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('touch-poster-size-5')));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(card).width, greaterThan(width));
+    await tester.tap(find.byKey(const ValueKey('touch-poster-details')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<MediaCard>(card).showPosterDetails, isFalse);
+    expect(find.text('Item 0'), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(SettingsService.instance.read(SettingsService.libraryDensity), 5);
+    expect(SettingsService.instance.read(SettingsService.posterDetails), isFalse);
   });
 
   testWidgets('Recently Added groups matching episodes and seasons without counting duplicate copies', (tester) async {
@@ -166,6 +205,8 @@ void main() {
   });
 
   testWidgets('series-only posters show the latest import, excluding older episodes', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     final show = testMediaItem(id: 'show', kind: MediaKind.show, title: 'Series', serverId: 'server_1');
     final harness = await _createHarness([show], backend: MediaBackend.plex);
     harness.client.recent = [
@@ -174,13 +215,27 @@ void main() {
           serverId: 'server_1', parentIndex: 1, index: n).copyWith(addedAt: n * 86400, viewCount: 1),
     ];
     await tester.pumpWidget(harness.wrap(
-      HubDetailScreen(hub: MediaHub(id: 'home.recent', title: 'Recently Added', type: 'show', items: [show])),
+      HubDetailScreen(sizePref: SettingsService.homePosterSize, hub: MediaHub(id: 'home.recent', title: 'Recently Added', type: 'show', items: [show])),
       platform: TargetPlatform.iOS,
     ));
     await tester.pumpAndSettle();
     expect(find.text('S1 E2'), findsOneWidget);
+    expect(find.text('Series'), findsOneWidget);
     expect(find.text('Chapter 2'), findsNothing);
     expect(find.text('Chapter 1'), findsNothing);
+    await tester.tap(find.byTooltip(t.titlePage.more));
+    await tester.pumpAndSettle();
+    expect(find.text(t.tvSettingsV2.posterSize), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(SettingsService.instance.read(SettingsService.homePosterSize), 4);
+    expect(SettingsService.instance.read(SettingsService.libraryDensity), 3);
+    expect(SettingsService.instance.read(SettingsService.discoverPosterSize), 3);
+    expect(SettingsService.instance.read(SettingsService.favoritesPosterSize), 3);
+    expect(SettingsService.instance.read(SettingsService.studioPosterSize), 3);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Series'), findsOneWidget);
   });
 
   testWidgets('phone Recently Added episode grid uses series posters', (tester) async {

@@ -8,6 +8,7 @@ import 'package:luroka/media/media_item.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_rating.dart';
 import 'package:luroka/media/media_server_client.dart';
+import 'package:luroka/media/title_copies.dart';
 import 'package:luroka/services/home_preview_controller.dart';
 import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
@@ -62,6 +63,30 @@ MediaItem item(String id, {String server = 'server', String? summary}) => MediaI
 );
 
 void main() {
+  test('Emby shows the synopsis while IMDb uses the preview identity', () => fakeAsync((clock) {
+    final client = _PreviewClient('server');
+    final rating = Completer<MediaRatingSource?>();
+    String? imdb;
+    final controller = HomePreviewController(
+      resolveClient: (_) => client,
+      lookupImdb: (row, _, _) {
+        imdb = libraryItemExternalIds(row).imdb;
+        return rating.future;
+      },
+    );
+    final movie = MediaItem(id: 'movie', kind: MediaKind.movie, backend: MediaBackend.emby, serverId: 'server');
+    controller.select(movie, rowTitle: 'Movies');
+    clock.elapse(const Duration(milliseconds: 300));
+    client.replies.single.complete(movie.copyWith(summary: 'Plot', raw: {'ProviderIds': {'Imdb': 'tt1234567'}}));
+    clock.flushMicrotasks();
+    expect(imdb, 'tt1234567');
+    expect(controller.value!.item.summary, 'Plot');
+    rating.complete(const MediaRatingSource(source: 'imdb', value: 8.5));
+    clock.flushMicrotasks();
+    expect(controller.value!.item.ratings!.single.value, 8.5);
+    controller.dispose();
+  }));
+
   test('upcoming previews request the real series and preserve the release identity', () => fakeAsync((clock) {
     final client = _Client('server');
     final controller = HomePreviewController(resolveClient: (_) => client);

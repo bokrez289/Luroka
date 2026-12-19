@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
-import 'dart:ui' show SemanticsAction, Tristate;
+import 'dart:ui' show PointerDeviceKind, SemanticsAction, Tristate;
 
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/focus/card_focus_scope.dart';
 import 'package:luroka/focus/focusable_wrapper.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
+import 'package:luroka/utils/platform_detector.dart';
 
 void main() {
   Finder chromeIn(Type type) => find.descendant(of: find.byType(FocusableWrapper), matching: find.byType(type));
@@ -15,6 +17,26 @@ void main() {
   Widget buildWrapper() => Scaffold(
     body: FocusableWrapper(onSelect: () {}, child: const SizedBox(width: 10, height: 10)),
   );
+
+  testWidgets('desktop cards moving under a stationary mouse do not take focus', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(30, 30));
+    addTearDown(mouse.removePointer);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: FocusableWrapper(focusNode: node, onSelect: () {}, child: const SizedBox.square(dimension: 100)),
+      ),
+    ));
+    await tester.pump();
+    expect(node.hasFocus, isFalse);
+    await mouse.moveTo(const Offset(40, 40));
+    await tester.pump();
+    expect(node.hasFocus, isTrue);
+  });
 
   testWidgets('pointer mode builds no focus chrome around the child', (tester) async {
     await tester.pumpWidget(MaterialApp(home: buildWrapper()));
@@ -300,6 +322,76 @@ void main() {
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     expect(_semanticTapNodeCount(tester), 1);
     semantics.dispose();
+  });
+
+  group('desktop pointer activation', () {
+    setUp(() => PlatformDetector.debugSetIsDesktopOSOverride(true));
+    tearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+
+    Widget buildPointerWrapper({required VoidCallback onSelect, VoidCallback? onLongPress, FocusNode? focusNode}) =>
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: FocusableWrapper(
+                focusNode: focusNode,
+                onSelect: onSelect,
+                onLongPress: onLongPress,
+                enableLongPress: onLongPress != null,
+                child: const SizedBox(width: 100, height: 100),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('tap selects and focuses a plain child', (tester) async {
+      var selects = 0;
+      final node = FocusNode(debugLabel: 'pointer-card');
+      addTearDown(node.dispose);
+      await tester.pumpWidget(buildPointerWrapper(onSelect: () => selects++, focusNode: node));
+
+      await tester.tap(find.byType(FocusableWrapper));
+      await tester.pump();
+
+      expect(selects, 1);
+      expect(node.hasFocus, isTrue);
+    });
+
+    testWidgets('secondary tap fires the long-press action, not select', (tester) async {
+      var selects = 0;
+      var longPresses = 0;
+      await tester.pumpWidget(buildPointerWrapper(onSelect: () => selects++, onLongPress: () => longPresses++));
+
+      await tester.tap(find.byType(FocusableWrapper), buttons: kSecondaryMouseButton);
+      await tester.pump();
+
+      expect(longPresses, 1);
+      expect(selects, 0);
+    });
+
+    testWidgets('hover moves focus in pointer mode', (tester) async {
+      final node = FocusNode(debugLabel: 'hover-card');
+      addTearDown(node.dispose);
+      await tester.pumpWidget(buildPointerWrapper(onSelect: () {}, focusNode: node));
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      await tester.pump();
+      await gesture.moveTo(tester.getCenter(find.byType(FocusableWrapper)));
+      await tester.pump();
+
+      expect(node.hasFocus, isTrue);
+    });
+
+    testWidgets('no pointer activation off desktop (TV/mobile unchanged)', (tester) async {
+      PlatformDetector.debugSetIsDesktopOSOverride(false);
+      var selects = 0;
+      await tester.pumpWidget(buildPointerWrapper(onSelect: () => selects++));
+
+      await tester.tap(find.byType(FocusableWrapper));
+      await tester.pump();
+
+      expect(selects, 0);
+    });
   });
 }
 

@@ -16,6 +16,8 @@ import '../services/kids_profile_service.dart';
 import '../services/catalog/catalog_library_matcher.dart';
 import '../services/catalog/tmdb_catalog_source.dart';
 import '../services/catalog/mdblist_catalog_source.dart';
+import '../services/catalog/seerr_catalog_source.dart';
+import '../models/seerr/seerr_media.dart';
 import '../services/catalog/cinemeta_catalog_source.dart';
 import '../services/catalog/community_ratings.dart';
 import '../services/catalog/discovery_shelves.dart';
@@ -78,7 +80,8 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     WikidataAwardsService? awards,
   }) : _awards = awards ?? WikidataAwardsService(),
        _ownsAwards = awards == null {
-    availableOnly = libraryOnly || (SettingsService.instanceOrNull?.read(SettingsService.discoverAvailableOnly) ?? false);
+    availableOnly =
+        libraryOnly || (SettingsService.instanceOrNull?.read(SettingsService.discoverAvailableOnly) ?? false);
     _catalogSources.addListener(_onSourcesChanged);
     _source = _catalogSources.activeSource;
     _shelvesRevision = _catalogSources.discoveryShelvesRevision;
@@ -177,9 +180,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     final projected = <MediaItem>[
       for (final item in items)
         if (!availableOnly || _visibleCopies(item).isNotEmpty)
-          libraryOnly
-              ? _projectLibraryItem(item)
-              : _projectCatalogItem(item),
+          libraryOnly ? _projectLibraryItem(item) : _projectCatalogItem(item),
     ];
     if (!libraryOnly) return projected;
     final seen = <String>{};
@@ -205,12 +206,14 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
   MediaItem _projectCatalogItem(MediaItem item) {
     final copies = _visibleCopies(item);
     final preview = _previews[item.globalKey] ?? item;
-    return _catalogArtworkFallback(preview, copies).copyWith(raw: {
-      ...?preview.raw,
-      if (copies.isNotEmpty || preview.catalogItem?.source == CatalogSourceId.seerr)
-        'lurokaAvailable': copies.isNotEmpty,
-      'lurokaCopyCount': copies.length,
-    });
+    return _catalogArtworkFallback(preview, copies).copyWith(
+      raw: {
+        ...?preview.raw,
+        if (copies.isNotEmpty || preview.catalogItem?.source == CatalogSourceId.seerr)
+          'lurokaAvailable': copies.isNotEmpty,
+        'lurokaCopyCount': copies.length,
+      },
+    );
   }
 
   Future<List<MediaHub>> matchHomeCatalogRows(List<MediaHub> rows, {required bool Function() current}) async {
@@ -229,7 +232,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     final copy = _previews[copies.first.globalKey] ?? copies.first;
     return copy.copyWith(
       ratings: withCommunityRatings(copy.ratings ?? const [], catalogItem.ratings ?? const []),
-      raw: {...?copy.raw, 'lurokaCopies': copies, 'lurokaCopyCount': copies.length},
+      raw: {...?copy.raw, 'lurokaAvailable': true, 'lurokaCopies': copies, 'lurokaCopyCount': copies.length},
     );
   }
 
@@ -243,13 +246,46 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
   List<MediaItem> projectCollection(List<CatalogItem> items) =>
       _projectItems(items.map((item) => item.toMediaItem()).toList());
 
-  Future<void> enrichPreview(MediaItem item) async {
+  // Keep the catalog identity for navigation; use only the visible copy for local artwork and quality.
+  MediaItem tvPreview(MediaItem item) {
+    final copy = libraryOnly ? item : _visibleCopies(item).firstOrNull;
+    if (copy == null) return item;
+    final server = copy.serverId;
+    final logo = copy.clearLogoPath;
+    final client = server == null ? null : servers?.getClientForServer(ServerId(server));
+    return item.copyWith(
+      raw: {...?item.raw, 'lurokaAvailable': true},
+      clearLogoPath: !libraryOnly && client != null && logo != null && logo.isNotEmpty
+          ? client.thumbnailUrl(logo, width: 720)
+          : item.clearLogoPath,
+      genres: item.genres?.isNotEmpty == true ? item.genres : copy.genres,
+      durationMs: item.durationMs ?? copy.durationMs,
+      contentRating: item.contentRating ?? copy.contentRating,
+      mediaVersions: copy.mediaVersions,
+    );
+  }
+
+  final _previewLoads = KeyedFutureCoalescer<(int, String), void>();
+
+  Future<void> enrichPreview(MediaItem item) =>
+      _previewLoads.run((_generation, item.globalKey), () => _enrichPreview(item));
+
+  Future<void> _enrichPreview(MediaItem item) async {
     final source = _source;
     final catalog = item.catalogItem ?? (libraryOnly ? _catalogByCopy[item.globalKey] : null);
-    if (catalog == null || _previews.containsKey(item.globalKey)) return;
+    if (catalog == null || source?.id != catalog.source || _previews.containsKey(item.globalKey)) return;
     final generation = _generation;
+    bool requestable = false;
     final enriched = await () async {
       try {
+        if (source is SeerrCatalogSource && catalog.ids.tmdb != null) {
+          final detail = await source.requestTitle(catalog.kind, catalog.ids.tmdb!);
+          if (detail.item.ids.tmdb != catalog.ids.tmdb) return catalog;
+          requestable =
+              source.canRequest(catalog.kind) &&
+              detail.media?.status(source.client.session.product) != SeerrMediaStatus.blocklisted;
+          return catalog.enrichedWith(detail.item);
+        }
         return source is TmdbCatalogSource
             ? await source.enrichPreview(catalog)
             : source is CinemetaCatalogSource
@@ -260,20 +296,40 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
       }
     }();
     if (isDisposed || generation != _generation) return;
-    _previews[item.globalKey] = libraryOnly
-        ? item.copyWith(
-            ratings: withCommunityRatings(item.ratings ?? const [], enriched.ratings ?? const []),
-            summary: item.summary?.isNotEmpty == true ? item.summary : enriched.overview,
-          )
-        : enriched.toMediaItem();
+    if (libraryOnly) {
+      _previews[item.globalKey] = item.copyWith(
+        ratings: withCommunityRatings(item.ratings ?? const [], enriched.ratings ?? const []),
+        summary: item.summary?.isNotEmpty == true ? item.summary : enriched.overview,
+      );
+    } else {
+      // Detail can add an IMDb ID. Keep the row's original TMDB key for focus and library matching.
+      final preview = enriched.toMediaItem();
+      _previews[item.globalKey] = preview.copyWith(
+        id: item.id,
+        raw: {...?preview.raw, if (requestable) 'lurokaRequestable': true},
+      );
+    }
     _rowsEpoch++;
     safeNotifyListeners();
+  }
+
+  List<MediaItem> playableCopies(MediaItem item) {
+    if (!libraryOnly) return _visibleCopies(item);
+    final copies = item.raw?['lurokaCopies'];
+    return [
+      for (final copy in copies is List ? copies.whereType<MediaItem>() : [item])
+        if ((servers?.onlineServerIds.contains(copy.serverId) ?? true) &&
+            (hiddenLibraries?.allowsItem(copy) ?? true) &&
+            KidsProfileService.instance.allows(copy))
+          copy,
+    ];
   }
 
   List<MediaItem> _visibleCopies(MediaItem item) => [
     for (final copy in _libraryCopies[item.globalKey] ?? const <MediaItem>[])
       if ((servers?.onlineServerIds.contains(copy.serverId) ?? true) &&
-          (hiddenLibraries?.allowsItem(copy) ?? true) && KidsProfileService.instance.allows(copy))
+          (hiddenLibraries?.allowsItem(copy) ?? true) &&
+          KidsProfileService.instance.allows(copy))
         copy,
   ];
 
@@ -496,6 +552,7 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
     final mutationEpochAtStart = _watchlistMutationEpoch;
 
     _state = ExploreLoadState.loading;
+    _previews.clear();
     _availabilityGeneration++;
     _availabilityServerUnavailable = false;
     // Keep verified results visible during a refresh. Source/profile changes
@@ -724,9 +781,8 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
       _replaceMdblistShelf(id, first);
       return await _loadAllPages(
         id,
-        (page) => page == 1
-            ? Future.value(first)
-            : source.fetchList(id, page: page, limit: viewAllPageLimit, sort: sort),
+        (page) =>
+            page == 1 ? Future.value(first) : source.fetchList(id, page: page, limit: viewAllPageLimit, sort: sort),
       );
     } finally {
       if (_pendingSorts[id] == request) _pendingSorts.remove(id);

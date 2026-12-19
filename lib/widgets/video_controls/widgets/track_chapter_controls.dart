@@ -207,12 +207,15 @@ class TrackChapterControls extends StatelessWidget {
     bool? checked,
     bool isActive = false,
     bool wrapLabel = false,
+    // Force icon-only on desktop (e.g. Always on top / Fullscreen, whose long
+    // text captions read like noise in the TV-style player row).
+    bool iconOnly = false,
   }) {
     return VideoControlButton(
       icon: icon,
       tooltip: tooltip,
       semanticLabel: semanticLabel,
-      label: showLabels ? displayLabel ?? semanticLabel : null,
+      label: iconOnly ? null : (showLabels ? displayLabel ?? semanticLabel : null),
       iconSize: _tvVod ? 18 : 24,
       autoScroll: showLabels,
       compact: _tvVod,
@@ -604,6 +607,7 @@ class TrackChapterControls extends StatelessWidget {
               semanticLabel: t.videoControls.alwaysOnTopButton,
               isActive: state.isAlwaysOnTop,
               checked: state.isAlwaysOnTop,
+              iconOnly: PlatformDetector.isDesktopOS(),
               buttons: buttons,
               onPressed: state.onToggleAlwaysOnTop,
             ),
@@ -611,8 +615,8 @@ class TrackChapterControls extends StatelessWidget {
           buttonIndex++;
         }
 
-        // Fullscreen button (desktop only)
-        if (isDesktop && !PlatformDetector.isTV()) {
+        // Fullscreen button (desktop only, TV layout included)
+        if (isDesktop) {
           final currentIndex = buttonIndex;
           buttons.add(
             _buildTrackButton(
@@ -623,6 +627,7 @@ class TrackChapterControls extends StatelessWidget {
                   ? t.videoControls.exitFullscreenButton
                   : t.videoControls.fullscreenButton,
               checked: state.isFullscreen,
+              iconOnly: PlatformDetector.isDesktopOS(),
               buttons: buttons,
               onPressed: state.onToggleFullscreen,
             ),

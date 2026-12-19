@@ -1816,13 +1816,116 @@ void main() {
     const flattenHub = MediaHub(id: 'detail_episodes', title: 'Episodes', type: 'episode', items: <MediaItem>[]);
     expect(rail.leadingItemForHub!(flattenHub), isNull);
   });
-  testWidgets('TV detail reveal still waits for the supplemental sections', (tester) async {
-    // Counterpart to the test above: the early paint does NOT move the TV
-    // reveal. `_isTvDetailReadyToReveal` additionally requires extras, related
-    // hubs, seasons and the first episode page, and those deliberately start
-    // only once the on-deck lookup settles — starting them at the early paint
-    // measured worse, because they contend with it rather than overlap.
-    // Pinned so the phone/desktop win is never restated as an all-platform one.
+  for (final (kind, nextUp) in [(MediaKind.movie, false), (MediaKind.show, true), (MediaKind.show, false)]) {
+    testWidgets('Emby TV ${kind.name} reveals on item response and keeps focus (NextUp: $nextUp)', (tester) async {
+      await SettingsService.getInstance();
+      tester.view.physicalSize = const Size(960, 540);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final item = testMediaItem(
+        kind: kind,
+        backend: MediaBackend.emby,
+        title: 'Fresh title',
+        serverId: 'server_1',
+        libraryId: 'lib',
+        libraryTitle: 'Library',
+      );
+      final season = item.copyWith(id: 'season', kind: MediaKind.season, index: 1, parentId: item.id);
+      final episode = item.copyWith(
+        id: 'resume',
+        kind: MediaKind.episode,
+        parentIndex: 1,
+        index: 3,
+        parentId: season.id,
+        grandparentId: item.id,
+      );
+      final episodes = Completer<List<MediaItem>>();
+      final client = _FakeMediaServerClient(
+        show: item,
+        childrenByParent: {item.id: [season]},
+        childrenPageFutures: {season.id: episodes.future},
+        mediaSourcesById: {
+          item.id: MediaSourceInfo(videoUrl: '', audioTracks: [], subtitleTracks: [], chapters: []),
+        },
+        extras: [item.copyWith(id: 'trailer', kind: MediaKind.clip, raw: {'ExtraType': 'Trailer'})],
+      )
+        ..metadataGate = Completer<void>()
+        ..onDeckGate = Completer<void>()
+        ..extrasGate = Completer<void>()
+        ..onDeckEpisode = nextUp ? episode : null;
+      final observer = _RecordingNavigatorObserver(popVideoPlayerImmediately: true);
+      final multi = testMultiServer(clients: [client]);
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      PlexApiCache.initialize(db);
+      JellyfinApiCache.initialize(db);
+      final manager = DownloadManagerService(
+        database: db,
+        storageService: DownloadStorageService.instance,
+        clientResolver: (serverId, {clientScopeId}) => null,
+      )..recoveryFuture = Future<void>.value();
+      final downloads = DownloadProvider.forTesting(downloadManager: manager, database: db);
+      await downloads.ensureInitialized();
+      final offline = OfflineWatchSyncService(database: db, serverManager: multi.manager);
+      addTearDown(() async {
+        offline.dispose();
+        downloads.dispose();
+        manager.dispose();
+        await db.close();
+      });
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: MultiProvider(
+            providers: [
+              ChangeNotifierProvider<MultiServerProvider>.value(value: multi.provider),
+              ChangeNotifierProvider<DownloadProvider>.value(value: downloads),
+              ChangeNotifierProvider<OfflineWatchSyncService>.value(value: offline),
+            ],
+            child: MaterialApp(
+              theme: monoTheme(MonoPalette.dark),
+              navigatorObservers: [observer],
+              home: withProfileNavigationScope(child: MediaDetailScreen(metadata: item.copyWith(title: 'Grid title'))),
+            ),
+          ),
+        ),
+      );
+      double opacity() => tester.widget<AnimatedOpacity>(find.byKey(tvDetailRevealGateKey)).opacity;
+      await tester.pump();
+      expect(opacity(), 0);
+      client.metadataGate!.complete();
+      await tester.pumpAndSettle();
+      expect(opacity(), 1);
+      expect(client.resolveLibrary, isFalse);
+      expect(find.text('Fresh title'), findsWidgets);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'play_button');
+      if (kind == MediaKind.show) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(observer.lastVideoPlayer, isNull);
+        expect(client.childrenCalls, isEmpty);
+      }
+      client.onDeckGate!.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      if (nextUp) expect(observer.lastVideoPlayer?.metadata.id, episode.id);
+      episodes.complete([episode.copyWith(id: 'watched', index: 2, viewCount: 1), episode]);
+      await tester.pumpAndSettle();
+      expect(client.extrasReads, 1);
+      if (kind == MediaKind.show) {
+        expect(observer.lastVideoPlayer?.metadata.id, episode.id);
+      } else {
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(client.sourceReads, 1);
+        expect(client.itemReads, 0, reason: 'the track probe already has the freshly fetched movie');
+      }
+      client.extrasGate!.complete();
+      await tester.pumpAndSettle();
+      expect(tester.widget<TvBrowseRail>(find.byType(TvBrowseRail)).hubs.last.items.first.id, 'trailer');
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'play_button');
+    });
+  }
+
+  testWidgets('Jellyfin TV detail reveal still waits for the supplemental sections', (tester) async {
+    // Keep the new progressive TV reveal specific to Emby.
     await SettingsService.getInstance();
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1;
@@ -5176,6 +5279,8 @@ class _FakeMediaServerClient implements MediaServerClient {
   /// has already been published.
   Completer<void>? onDeckGate;
   Completer<void>? metadataGate;
+  Completer<void>? extrasGate;
+  bool? resolveLibrary;
   int onDeckReads = 0;
   Object? onDeckError;
 
@@ -5204,7 +5309,7 @@ class _FakeMediaServerClient implements MediaServerClient {
   String? get serverName => 'Server';
 
   @override
-  MediaBackend get backend => MediaBackend.jellyfin;
+  MediaBackend get backend => show.backend == MediaBackend.emby ? MediaBackend.emby : MediaBackend.jellyfin;
 
   @override
   ServerCapabilities get capabilities => ServerCapabilities.jellyfin;
@@ -5213,8 +5318,10 @@ class _FakeMediaServerClient implements MediaServerClient {
   Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
     String id, {
     void Function(MediaItem item)? onItemReady,
+    bool resolveLibrary = true,
     bool? isShow,
   }) async {
+    this.resolveLibrary = resolveLibrary;
     onDeckReads++;
     final error = onDeckError;
     if (error != null) throw error;
@@ -5310,6 +5417,7 @@ class _FakeMediaServerClient implements MediaServerClient {
   @override
   Future<List<MediaItem>> fetchExtras(String id) async {
     extrasReads++;
+    if (extrasGate != null) await extrasGate!.future;
     return extras;
   }
 

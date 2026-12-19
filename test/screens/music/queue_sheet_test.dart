@@ -145,6 +145,10 @@ void main() {
   });
 
   testWidgets('TV queue offers remote-accessible move actions', (tester) async {
+    // Real Apple TV is never a desktop OS; pin that so the Linux test host
+    // does not leak desktop drag editing into the remote simulation.
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     final service = _FakeQueueService([_track('t1', 'Alpha'), _track('t2', 'Beta'), _track('t3', 'Gamma')]);

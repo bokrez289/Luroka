@@ -110,7 +110,7 @@ class _RemainingEpisodesBadgeState extends State<RemainingEpisodesBadge> {
                   : t.referenceDetails.episodesLeft(count: _count!),
               child: ExcludeSemantics(
                 child: PlatformDetector.isTV()
-                    ? UnwatchedCountBadge(count: _count!, size: 20, fontSize: 11, translucent: true)
+                    ? UnwatchedCountBadge(count: _count!, size: 20, fontSize: 11)
                     : UnwatchedCountBadge(count: _count!),
               ),
             ),

@@ -17,7 +17,7 @@ class StudioSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = monoTheme(MonoPalette.lurokaCoral);
+    final theme = monoTheme(MonoPalette.lurokaElectric);
     final size = MediaQuery.sizeOf(context);
     final portrait = size.width < 740 || size.height > size.width;
     return Theme(
@@ -28,15 +28,15 @@ class StudioSurface extends StatelessWidget {
           style: FilledButton.styleFrom(
             minimumSize: const Size(48, 48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            backgroundColor: const Color(0xffff9c80),
-            foregroundColor: const Color(0xff141728),
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
             textStyle: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
       ),
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        backgroundColor: const Color(0xff0e1323),
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -52,7 +52,10 @@ class StudioSurface extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(soft ? 0xdf0e1323 : 0x970e1323), const Color(0xff0e1323)],
+                        colors: [
+                          theme.scaffoldBackgroundColor.withValues(alpha: soft ? .87 : .59),
+                          theme.scaffoldBackgroundColor,
+                        ],
                       ),
                     ),
                     child: Image.asset(
@@ -69,7 +72,7 @@ class StudioSurface extends StatelessWidget {
                 fit: BoxFit.cover,
                 alignment: Alignment.centerLeft,
                 excludeFromSemantics: true,
-                color: soft ? const Color(0xa60e1323) : null,
+                color: soft ? theme.scaffoldBackgroundColor.withValues(alpha: .65) : null,
                 colorBlendMode: BlendMode.srcOver,
               ),
             Padding(
@@ -136,7 +139,7 @@ class StudioHeader extends StatelessWidget {
                 height: 5,
                 margin: const EdgeInsetsDirectional.only(start: 4),
                 decoration: BoxDecoration(
-                  color: i < step! ? const Color(0xffff9878) : const Color(0xff64708c),
+                  color: i < step! ? Theme.of(context).colorScheme.primary : const Color(0xff64708c),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -329,13 +332,14 @@ class StudioChoice extends StatelessWidget {
     child: Builder(
       builder: (context) {
         final focused = Focus.of(context).hasFocus && InputModeTracker.isKeyboardMode(context);
-        final ink = focused ? const Color(0xff131727) : Colors.white;
+        final colors = Theme.of(context).colorScheme;
+        final ink = focused ? colors.surface : colors.onSurface;
         return Material(
-          color: focused ? const Color(0xfffffaf6) : const Color(0xff232c41),
+          color: focused ? colors.onSurface : colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13),
             side: focused
-                ? const BorderSide(color: Color(0xffff936f), width: 2, strokeAlign: 4)
+                ? BorderSide(color: colors.primary, width: 2, strokeAlign: 4)
                 : const BorderSide(color: Colors.white12),
           ),
           child: InkWell(
@@ -349,9 +353,9 @@ class StudioChoice extends StatelessWidget {
                     width: spacious ? 44 : 37,
                     height: spacious ? 44 : 37,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: const Color(0xff131828), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: colors.surfaceDim, borderRadius: BorderRadius.circular(10)),
                     child: IconTheme(
-                      data: const IconThemeData(color: Color(0xffff9978), size: 22),
+                      data: IconThemeData(color: colors.primary, size: 22),
                       child: leading,
                     ),
                   ),

@@ -51,8 +51,13 @@ abstract class BaseLibraryTab<T> extends StatefulWidget {
   /// Used to navigate focus back to the tab bar.
   final VoidCallback? onBack;
 
+  /// Called when UP returns focus from tab content to the library chrome.
+  /// Defaults to [onBack] when null.
+  final VoidCallback? onNavigateToChrome;
+
   /// Optional compact-TV library panel reached from the leading grid edge.
   final VoidCallback? onNavigateLibraryMenu;
+  final bool cinema;
 
   const BaseLibraryTab({
     super.key,
@@ -63,7 +68,9 @@ abstract class BaseLibraryTab<T> extends StatefulWidget {
     this.isActive = false,
     this.suppressAutoFocus = false,
     this.onBack,
+    this.onNavigateToChrome,
     this.onNavigateLibraryMenu,
+    this.cinema = false,
   });
 }
 
@@ -479,7 +486,7 @@ abstract class BaseLibraryTabState<T, W extends BaseLibraryTab<T>> extends State
   /// Fallback for empty/error states, where content has no focusable child.
   @protected
   void focusEmptyState() {
-    widget.onBack?.call();
+    (widget.onNavigateToChrome ?? widget.onBack)?.call();
   }
 
   /// Focus the first item in the tab. Subclasses should override this.

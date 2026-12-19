@@ -51,6 +51,7 @@ class MobileSettingsPreview extends StatelessWidget {
   const MobileSettingsPreview({
     super.key,
     required this.categoryId,
+    this.themeName,
     this.previewFocus,
     this.onReturn,
     this.showBrowsePreview = false,
@@ -58,6 +59,7 @@ class MobileSettingsPreview extends StatelessWidget {
     this.showLibraryPicker = false,
   });
   final String categoryId;
+  final String? themeName;
   final FocusNode? previewFocus;
   final VoidCallback? onReturn;
   final bool showBrowsePreview;
@@ -84,14 +86,62 @@ class MobileSettingsPreview extends StatelessWidget {
       'home' => t.tvSettingsV2.homePreview,
       _ => t.tvSettingsV2.libraryPreview,
     };
+    final homeEditor = categoryId == 'home' && PlatformDetector.isMobile(context);
     void open() => showExpandedSettingsPreview(
       context,
-      preview,
+      homeEditor ? const SingleChildScrollView(child: LiveHomePreview(editor: true)) : preview,
       viewportPreview: showLibraryPicker
           ? (height) => TvLibraryLayoutPreview(viewportHeight: height, interactive: true)
           : null,
-      interactive: showLibraryPicker,
+      interactive: showLibraryPicker || homeEditor,
     );
+    if (themeName != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Material(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: open,
+            borderRadius: BorderRadius.circular(14),
+            child: Row(
+              children: [
+                const SizedBox(width: 10),
+                SizedBox(width: 76, height: 116, child: SettingsPreviewThumbnail(preview: preview, interactive: false)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        themeName!,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: colors.primary),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  key: const ValueKey('expand-settings-preview'),
+                  tooltip: t.common.fullscreen,
+                  icon: const Icon(Icons.open_in_full_rounded, size: 20),
+                  onPressed: open,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Column(

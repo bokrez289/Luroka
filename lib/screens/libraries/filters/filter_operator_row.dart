@@ -5,6 +5,7 @@ import '../../../focus/dpad_navigator.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../media/library_query.dart';
 import '../../../media/media_filter.dart';
+import '../../../utils/platform_detector.dart';
 import '../../../widgets/app_icon.dart';
 import '../../../widgets/focusable_list_tile.dart';
 
@@ -15,7 +16,10 @@ import '../../../widgets/focusable_list_tile.dart';
 /// has to be drawn explicitly or the control reads as "nothing chosen".
 ButtonStyle _segmentStyle(BuildContext context) {
   final colors = Theme.of(context).colorScheme;
+  final tv = PlatformDetector.isTV();
   return SegmentedButton.styleFrom(
+    padding: tv ? const EdgeInsets.symmetric(horizontal: 6) : null,
+    textStyle: tv ? Theme.of(context).textTheme.labelMedium : null,
     // Match FocusableListTile's dense visual density so the segments fit the
     // tile's trailing height cap.
     visualDensity: const VisualDensity(vertical: -3),
@@ -181,6 +185,19 @@ class FilterBooleanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tv = PlatformDetector.isTV();
+    final segments = ExcludeFocus(
+      child: SegmentedButton<bool?>(
+        style: _segmentStyle(context),
+        showSelectedIcon: false,
+        segments: [for (final state in _available) ButtonSegment<bool?>(value: state, label: Text(_label(state)))],
+        selected: {value},
+        onSelectionChanged: (selection) => onChanged(selection.first),
+      ),
+    );
+    // Long translations (e.g. "N'importe lequel") need the whole row.
+    final stacked =
+        tv && (MediaQuery.textScalerOf(context).scale(14) > 17 || _available.any((state) => _label(state).length > 4));
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -200,15 +217,12 @@ class FilterBooleanRow extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         title: Text(filter.title),
-        trailing: ExcludeFocus(
-          child: SegmentedButton<bool?>(
-            style: _segmentStyle(context),
-            showSelectedIcon: false,
-            segments: [for (final state in _available) ButtonSegment<bool?>(value: state, label: Text(_label(state)))],
-            selected: {value},
-            onSelectionChanged: (selection) => onChanged(selection.first),
-          ),
-        ),
+        subtitle: stacked ? Align(alignment: AlignmentDirectional.centerStart, child: segments) : null,
+        trailing: stacked
+            ? null
+            : tv
+            ? SizedBox(width: 48.0 * _available.length, child: segments)
+            : segments,
         onTap: () => _step(1),
       ),
     );

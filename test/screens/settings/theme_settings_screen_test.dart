@@ -92,8 +92,6 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _more(WidgetTester tester) => _tapVisible(tester, find.byKey(const ValueKey('more-themes')));
-
 void main() {
   setUp(() async {
     resetSharedPreferencesForTest();
@@ -103,37 +101,25 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  testWidgets('featured page and More themes expose all available current palettes', (tester) async {
+  testWidgets('only the eight current presets are offered on one page', (tester) async {
     await _mount(tester, SupporterAvailability.hidden);
-    for (final mode in [...settings.ThemeMode.featuredDark, ...settings.ThemeMode.featuredLight]) {
-      expect(_tile(mode), findsOneWidget);
+    for (final mode in settings.ThemeMode.values) {
+      expect(_tile(mode), settings.ThemeMode.presets.contains(mode) ? findsOneWidget : findsNothing, reason: mode.name);
     }
     expect(_checked(settings.ThemeMode.lurokaCoral), isTrue);
-    expect(_tile(settings.ThemeMode.lurokaAurora), findsNothing);
-    await _more(tester);
-    for (final mode in [...settings.ThemeMode.cinemaDark, ...settings.ThemeMode.cinemaLight]
-        .where((mode) => !settings.ThemeMode.featuredDark.contains(mode) &&
-          !settings.ThemeMode.featuredLight.contains(mode) && !mode.isSupporterPerk)) {
-      expect(_tile(mode), findsOneWidget, reason: mode.name);
-    }
-    expect(_tile(settings.ThemeMode.velvetHour), findsOneWidget);
-    expect(_tile(settings.ThemeMode.custom), findsNothing);
-    for (final mode in [settings.ThemeMode.system, settings.ThemeMode.ember, settings.ThemeMode.forest]) {
-      expect(_tile(mode), findsNothing);
-    }
+    expect(find.byKey(const ValueKey('more-themes')), findsNothing);
   });
 
   testWidgets('theme changes apply immediately and survive navigation back', (tester) async {
-    final harness = await _mount(tester, SupporterAvailability.hidden);
-    await _more(tester);
-    await _tapVisible(tester, _tile(settings.ThemeMode.lurokaNocturne));
-    expect(harness.stored, settings.ThemeMode.lurokaNocturne);
-    expect(harness.theme.activePalette, MonoPalette.lurokaNocturne);
-    expect(_checked(settings.ThemeMode.lurokaNocturne), isTrue);
+    final harness = await _mount(tester, SupporterAvailability.hidden, keyboard: true);
+    await _tapVisible(tester, _tile(settings.ThemeMode.lurokaPatina));
+    expect(harness.stored, settings.ThemeMode.lurokaPatina);
+    expect(harness.theme.activePalette, MonoPalette.lurokaPatina);
+    expect(_checked(settings.ThemeMode.lurokaPatina), isTrue);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(harness.theme.activePalette, MonoPalette.lurokaNocturne);
-    expect(find.text(t.lurokaThemes.nocturne), findsOneWidget);
+    expect(harness.theme.activePalette, MonoPalette.lurokaPatina);
+    expect(find.text('launcher'), findsOneWidget);
   });
 
   testWidgets('Graphite and Frost keep the original theme IDs and remain free', (tester) async {
@@ -141,7 +127,7 @@ void main() {
     expect(find.text('Graphite'), findsOneWidget);
     expect(find.text('Frost'), findsOneWidget);
     expect(find.text('Electric'), findsOneWidget);
-    expect(find.text('Obsidian'), findsOneWidget);
+    expect(find.text('OLED'), findsOneWidget);
     for (final mode in [settings.ThemeMode.dark, settings.ThemeMode.light]) {
       await _tapVisible(tester, _tile(mode));
       expect(harness.stored, mode);
@@ -154,7 +140,6 @@ void main() {
   testWidgets('locked theme is marked and a purchase applies it', (tester) async {
     await settings.SettingsService.instance.write(settings.SettingsService.customThemePalette, MonoPalette.plum);
     final harness = await _mount(tester, SupporterAvailability.purchasable, buy: true);
-    await _more(tester);
     expect(find.descendant(of: _tile(settings.ThemeMode.custom), matching: find.byIcon(Symbols.lock_rounded)), findsOneWidget);
     await _tapVisible(tester, _tile(settings.ThemeMode.custom));
     expect(harness.sheetOpened, 1);
@@ -166,7 +151,6 @@ void main() {
 
   testWidgets('declining unlock preserves the old theme and custom editor is protected', (tester) async {
     final harness = await _mount(tester, SupporterAvailability.purchasable);
-    await _more(tester);
     await _tapVisible(tester, _tile(settings.ThemeMode.custom));
     expect(harness.stored, settings.ThemeMode.lurokaCoral);
     await _tapVisible(tester, find.byKey(const ValueKey('theme_edit_custom')));
@@ -174,19 +158,17 @@ void main() {
     expect(find.byType(CustomThemeEditorScreen), findsNothing);
   });
 
-  testWidgets('saved locked theme remains saved and is identified in More themes', (tester) async {
+  testWidgets('saved locked theme remains saved and is identified in the picker', (tester) async {
     await settings.SettingsService.instance.write(settings.SettingsService.customThemePalette, MonoPalette.plum);
     await settings.SettingsService.instance.write(settings.SettingsService.themeMode, settings.ThemeMode.custom);
     final harness = await _mount(tester, SupporterAvailability.purchasable);
-    expect(harness.theme.themeMode, settings.ThemeMode.lurokaCoral);
+    expect(harness.theme.themeMode, settings.ThemeMode.lurokaElectric);
     expect(harness.stored, settings.ThemeMode.custom);
-    await _more(tester);
     expect(find.descendant(of: _tile(settings.ThemeMode.custom), matching: find.text(t.themeEditor.savedLocked)), findsOneWidget);
   });
 
   testWidgets('custom editor starts from the active or saved palette', (tester) async {
     final harness = await _mount(tester, SupporterAvailability.free);
-    await _more(tester);
     await _tapVisible(tester, _tile(settings.ThemeMode.custom));
     expect(tester.widget<CustomThemeEditorScreen>(find.byType(CustomThemeEditorScreen)).initialPalette, MonoPalette.lurokaCoral);
     expect(harness.stored, settings.ThemeMode.lurokaCoral);
@@ -199,24 +181,26 @@ void main() {
     expect(tester.widget<CustomThemeEditorScreen>(find.byType(CustomThemeEditorScreen)).initialPalette, saved);
   });
 
-  testWidgets('TV remote focuses featured theme and then the selected More theme', (tester) async {
+  testWidgets('TV remote lands on the replacement for a retired theme', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     await settings.SettingsService.instance.write(settings.SettingsService.themeMode, settings.ThemeMode.lurokaNocturne);
     final harness = await _mount(tester, SupporterAvailability.free, keyboard: true);
-    expect(harness.theme.themeMode, settings.ThemeMode.lurokaNocturne);
-    expect(find.byKey(const ValueKey('more-themes')), findsOneWidget);
+    expect(harness.theme.themeMode, settings.ThemeMode.dark);
+    expect(harness.stored, settings.ThemeMode.lurokaNocturne);
+    expect(_focusedTile(), settings.ThemeMode.dark);
+    expect(_checked(settings.ThemeMode.dark), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
-    expect(_focusedTile(), settings.ThemeMode.lurokaNocturne);
-    expect(_checked(settings.ThemeMode.lurokaNocturne), isTrue);
+    expect(harness.stored, settings.ThemeMode.lurokaCoral);
   });
 
   testWidgets('mobile marks a locked saved theme and updates its live preview', (tester) async {
     await settings.SettingsService.instance.write(settings.SettingsService.customThemePalette, MonoPalette.plum);
     await settings.SettingsService.instance.write(settings.SettingsService.themeMode, settings.ThemeMode.custom);
     final harness = await _mount(tester, SupporterAvailability.purchasable, buy: true, mobile: true);
-    await _more(tester);
     final tile = _tile(settings.ThemeMode.custom);
     await tester.scrollUntilVisible(tile, 300, scrollable: find.descendant(
       of: find.byKey(const ValueKey('mobile-theme-choices')), matching: find.byType(Scrollable)).first);

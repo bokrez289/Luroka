@@ -276,6 +276,10 @@ class _Translations$detailExtras$uz extends Translations$detailExtras$en {
 	@override String get reviews => 'Sharhlar';
 	@override String get readReview => 'To\'liq sharhni o\'qing';
 	@override String directedBy({required Object name}) => 'Batafsil rejissyor ${name}';
+	@override String get startingPlayback => 'Ijro boshlanmoqda…';
+	@override String get switchingPlayer => 'Pleyer almashtirilmoqda…';
+	@override String get exitTrailer => 'Treylerdan chiqmoqchimisiz?';
+	@override String get tryingAlternate => 'Boshqa video sinab ko‘rilmoqda…';
 	@override String get previewUnavailable => 'Bu oldindan ko‘rishni o‘ynatib bo‘lmadi. Buning o\'rniga uni asl ilovasida ochishingiz mumkin.';
 	@override String get openExternally => 'Asl videoni oching';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$uz extends Translations$settings$en {
 	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Kutubxona zichligi';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Ekran miqyosi';
 	@override String get compact => 'Ixcham';
 	@override String get comfortable => 'Qulay';
@@ -1662,6 +1667,8 @@ class _Translations$settings$uz extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Televizor tartibini saqlang';
 	@override String get forceTvModeReverted => 'Televizor tartibi qaytarildi';
 	@override String get forceTvModeDescription => 'TV interfeysini majburiy yoqish. Avtomatik aniqlanmaydigan qurilmalar uchun. Qayta ishga tushirish talab qilinadi.';
+	@override String get classicDesktopLayout => 'Klassik ish stoli tartibi';
+	@override String get classicDesktopLayoutDescription => 'TV tartibi o\'rniga yon navigatsiyali ish stoli tartibidan foydalaning';
 	@override String get startInFullscreen => 'Toʻliq ekranda boshlash';
 	@override String get startInFullscreenDescription => 'Luroka-ni ochganda toʻliq ekran rejimida ochish';
 	@override String get exitFullscreenOnPlayerClose => 'Pleyer yopilganda toʻliq ekrandan chiqish';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$uz extends Translations$homeLayout$en {
 	@override String get showRow => 'Qatorni ko\'rsatish';
 	@override String get hideRow => 'Qatorni yashirish';
 	@override String get moveUp => 'Yuqoriga siljiting';
+	@override String get moveRow => 'Qatorni ko‘chirish';
 	@override String get moveToTop => 'Eng yuqoriga ko‘chirish';
+	@override String get moveToBottom => 'Eng pastga ko‘chirish';
+	@override String get undo => 'Bekor qilish';
+	@override String get serverArt => 'Server rasmlarini afzal ko‘rish';
+	@override String get minimal => 'Ixcham';
+	@override String get addRow => 'Qator qo‘shish';
+	@override String get cardStyle => 'Karta uslubi';
+	@override String get rowSearch => 'Qatorni topish';
+	@override String get progressHelp => 'Tugallanmagan film va qismlarni ko‘rishda davom eting yoki serialning keyingi qismini boshlang. Ularni birga yoki ikkita alohida qatorda ko‘rsating.';
+	@override String windowDays({required Object count}) => '${count} kun';
 	@override String get moveDown => 'Pastga siljiting';
 	@override String get pinnedCollections => 'Qattiqlashtirilgan kolleksiyalar';
 	@override String get pinInstructions => 'To‘plam menyusini oching va Pin to Bosh sahifa-ni tanlang. Yorliqni olib tashlash uchun bu yerda mahkamlangan to‘plamni tanlang.';
@@ -2195,6 +2212,8 @@ class _Translations$search$uz extends Translations$search$en {
 	final TranslationsUz _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Eng mos natija';
+	@override String get voice => 'Ovozli qidiruv';
 	@override String get hint => 'Filmlar, seriallar, musiqa qidirish...';
 	@override String get tryDifferentTerm => 'Boshqa qidiruv soʻzini kiriting';
 	@override String get searchYourMedia => 'Medialaringizdan qidiring';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$uz extends Translations$seerr$en {
 	@override String get restoreRequest => 'Tiklash';
 	@override String get awaitingApproval => 'Tasdiq kutilmoqda';
 	@override String get needsAttention => 'E’tibor talab qiladi';
-	@override String get availableInSeerr => 'Seerr’da mavjud';
-	@override String get notInYourLibraries => 'Seerr’da mavjud · Kutubxonalaringizda topilmadi';
+	@override String get searchAndRequest => 'Seerr orqali qidirish va so‘rash';
+	@override String get availableInSeerr => 'Seerr bo‘yicha mavjud';
+	@override String get notInYourLibraries => 'Seerr mavjud deb ko‘rsatmoqda, lekin kutubxonalaringizdan topilmadi. Holat eskirgan bo‘lishi mumkin.';
 	@override String get requestHistoryFailed => 'So‘rovlaringiz yuklanmadi';
 	@override String get noMyRequests => 'Ko‘rsatish uchun so‘rov yo‘q';
 	@override String get readyNotifications => 'Ko‘rishga tayyor asarlar haqida bildirishnomalar';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$uz extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Efirga uzatilayotgan eng yaxshi anime';
 	@override String get popularAnime => 'Eng mashhur anime';
 	@override String get trending => 'Ommaboplar';
+	@override String get comingSoon => 'Tez kunda';
 	@override String get upcomingMovies => 'Kutilayotgan filmlar';
 	@override String get upcomingShows => 'Kutilayotgan seriallar';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsUz {
 			'detailExtras.reviews' => 'Sharhlar',
 			'detailExtras.readReview' => 'To\'liq sharhni o\'qing',
 			'detailExtras.directedBy' => ({required Object name}) => 'Batafsil rejissyor ${name}',
+			'detailExtras.startingPlayback' => 'Ijro boshlanmoqda…',
+			'detailExtras.switchingPlayer' => 'Pleyer almashtirilmoqda…',
+			'detailExtras.exitTrailer' => 'Treylerdan chiqmoqchimisiz?',
+			'detailExtras.tryingAlternate' => 'Boshqa video sinab ko‘rilmoqda…',
 			'detailExtras.previewUnavailable' => 'Bu oldindan ko‘rishni o‘ynatib bo‘lmadi. Buning o\'rniga uni asl ilovasida ochishingiz mumkin.',
 			'detailExtras.openExternally' => 'Asl videoni oching',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Endi mavjud sevimlilar soni: ${count}',
@@ -5829,12 +5854,12 @@ extension on TranslationsUz {
 			'kids.approvedTitles' => 'Tasdiqlangan asarlar',
 			'kids.approveForKids' => 'Bolalar uchun tasdiqlash',
 			'kids.watchAgain' => 'Qayta tomosha qilish',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Sevimlilarim',
 			'kids.newEpisodesOfMyShows' => 'Seriallarimning yangi qismlari',
 			'kids.parentList' => 'Ota-ona tanlagan MDBList',
 			'kids.parentListHint' => 'Bolalar bosh sahifasi uchun ro‘yxat tanlang. Faqat ushbu profilda ruxsat etilgan asarlar ko‘rsatiladi.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Yangi film va serial kutubxonalari ham qo‘shiladi. Muayyan kutubxonalarni tanlash uchun buni o‘chiring.',
 			'kids.appearanceSection' => 'Tashqi ko‘rinish',
 			'kids.disableParentPin' => 'Ota-ona PIN kodini o‘chirish',
@@ -6280,6 +6305,7 @@ extension on TranslationsUz {
 			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Kutubxona zichligi',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Ekran miqyosi',
 			'settings.compact' => 'Ixcham',
 			'settings.comfortable' => 'Qulay',
@@ -6342,13 +6368,13 @@ extension on TranslationsUz {
 			'settings.cellularQualityTitle' => 'Mobil tarmoqda standart sifat',
 			'settings.cellularQualitySameAsDefault' => 'Standart sifat bilan bir xil',
 			'settings.directPlayCoveredQuality' => 'Kichik videolarni asl sifatda ijro etish',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Sifat chegarasiga kiruvchi videolarni qayta kodlash oʻrniga toʻgʻridan-toʻgʻri ijro etish',
 			'settings.videoCodecs' => 'Video kodeklar',
 			'settings.videoCodecsDescription' => 'Belgilanmagan kodeklarni server qayta kodlaydi',
 			'settings.videoCodecsAlwaysAccepted' => 'Har doim qabul qilinadi',
 			'settings.musicQualityTitle' => 'Musiqa sifati',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Subtitr sozlamalari',
 			'settings.subtitleStylingDescription' => 'Subtitrlar koʻrinishini moslashtiring',
 			'settings.smallSkipDuration' => 'Kichik oʻtkazish vaqti',
@@ -6548,6 +6574,8 @@ extension on TranslationsUz {
 			'settings.forceTvModeKeepConfirm' => 'Televizor tartibini saqlang',
 			'settings.forceTvModeReverted' => 'Televizor tartibi qaytarildi',
 			'settings.forceTvModeDescription' => 'TV interfeysini majburiy yoqish. Avtomatik aniqlanmaydigan qurilmalar uchun. Qayta ishga tushirish talab qilinadi.',
+			'settings.classicDesktopLayout' => 'Klassik ish stoli tartibi',
+			'settings.classicDesktopLayoutDescription' => 'TV tartibi o\'rniga yon navigatsiyali ish stoli tartibidan foydalaning',
 			'settings.startInFullscreen' => 'Toʻliq ekranda boshlash',
 			'settings.startInFullscreenDescription' => 'Luroka-ni ochganda toʻliq ekran rejimida ochish',
 			'settings.exitFullscreenOnPlayerClose' => 'Pleyer yopilganda toʻliq ekrandan chiqish',
@@ -6832,7 +6860,17 @@ extension on TranslationsUz {
 			'homeLayout.showRow' => 'Qatorni ko\'rsatish',
 			'homeLayout.hideRow' => 'Qatorni yashirish',
 			'homeLayout.moveUp' => 'Yuqoriga siljiting',
+			'homeLayout.moveRow' => 'Qatorni ko‘chirish',
 			'homeLayout.moveToTop' => 'Eng yuqoriga ko‘chirish',
+			'homeLayout.moveToBottom' => 'Eng pastga ko‘chirish',
+			'homeLayout.undo' => 'Bekor qilish',
+			'homeLayout.serverArt' => 'Server rasmlarini afzal ko‘rish',
+			'homeLayout.minimal' => 'Ixcham',
+			'homeLayout.addRow' => 'Qator qo‘shish',
+			'homeLayout.cardStyle' => 'Karta uslubi',
+			'homeLayout.rowSearch' => 'Qatorni topish',
+			'homeLayout.progressHelp' => 'Tugallanmagan film va qismlarni ko‘rishda davom eting yoki serialning keyingi qismini boshlang. Ularni birga yoki ikkita alohida qatorda ko‘rsating.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} kun',
 			'homeLayout.moveDown' => 'Pastga siljiting',
 			'homeLayout.pinnedCollections' => 'Qattiqlashtirilgan kolleksiyalar',
 			'homeLayout.pinInstructions' => 'To‘plam menyusini oching va Pin to Bosh sahifa-ni tanlang. Yorliqni olib tashlash uchun bu yerda mahkamlangan to‘plamni tanlang.',
@@ -6844,6 +6882,8 @@ extension on TranslationsUz {
 			'homeLayout.emptyHint' => 'Qatorlar yashirilishi mumkin. Ularni yana koʻrsatish uchun “Uyni shaxsiylashtirish”ni oching.',
 			'homeLayout.upcomingEpisodes' => 'Kelgusi qismlar',
 			'homeLayout.upcomingFavorites' => 'Sevimlilar',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => 'Avval ko‘rilganlar',
 			'homeLayout.upcomingBoth' => 'Sevimlilar va avval ko‘rilganlar',
 			'homeLayout.upcomingWatchedFavorites' => 'Ko‘rish jarayoni mavjud sevimlilar',
@@ -6861,8 +6901,6 @@ extension on TranslationsUz {
 			'screenTime.hours' => ({required Object count}) => '${count} soat',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} soat ${minutes} min',
 			'activityStats.title' => 'Statistikani ko\'rish',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Davr',
 			'activityStats.last7Days' => '7 kun',
 			'activityStats.last30Days' => '30 kun',
@@ -6929,6 +6967,8 @@ extension on TranslationsUz {
 			'activityStats.playedHint' => 'Qismlar alohida hisoblanadi. Ijro vaqti asar to‘liq ko‘rilganini bildirmaydi.',
 			'activityStats.allHistory' => 'Barcha tarixni ko‘rish',
 			'activityStats.overview' => 'Umumiy ko‘rinish',
+			'search.bestMatch' => 'Eng mos natija',
+			'search.voice' => 'Ovozli qidiruv',
 			'search.hint' => 'Filmlar, seriallar, musiqa qidirish...',
 			'search.tryDifferentTerm' => 'Boshqa qidiruv soʻzini kiriting',
 			'search.searchYourMedia' => 'Medialaringizdan qidiring',
@@ -7356,6 +7396,8 @@ extension on TranslationsUz {
 			'subtitlingStyling.anchorToScreenDescription' => 'Matnli subtitrlarni keng ekranli video ostidagi qora hoshiyalarda koʻrsatish',
 			'subtitlingStyling.bold' => 'Qalin',
 			'subtitlingStyling.italic' => 'Qiya',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Renderlash oʻlchamlari',
 			'subtitlingStyling.renderResolutionScreen' => 'Ekran oʻlchamlari',
 			'subtitlingStyling.renderResolutionVideo' => 'Video oʻlchamlari',
@@ -7375,8 +7417,6 @@ extension on TranslationsUz {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# izoh',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Qator qoʻshish',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Qatorni oʻchirish',
 			'mpvConfig.embeddedVoHint' => 'Linux-da vo, gpu-context va gpu-api e\'tiborga olinmaydi: ichki video har doim video tekisligida vo=libmpv orqali ko\'rsatiladi va gpu-next (ArtCNN kabi compute shaderlar uchun zarur) ichki rejimda ishlay olmaydi.',
 			'dialog.confirmAction' => 'Harakatni tasdiqlash',
@@ -7808,6 +7848,7 @@ extension on TranslationsUz {
 			'explore.rows.airingAnime' => 'Efirga uzatilayotgan eng yaxshi anime',
 			'explore.rows.popularAnime' => 'Eng mashhur anime',
 			'explore.rows.trending' => 'Ommaboplar',
+			'explore.rows.comingSoon' => 'Tez kunda',
 			'explore.rows.upcomingMovies' => 'Kutilayotgan filmlar',
 			'explore.rows.upcomingShows' => 'Kutilayotgan seriallar',
 			'explore.status.airing' => 'Efirda',
@@ -7869,6 +7910,8 @@ extension on TranslationsUz {
 			'explore.stats.completed' => ({required Object n}) => '${n} kishi yakunlagan',
 			'explore.stats.onHold' => ({required Object n}) => '${n} kishi toʻxtatib turibdi',
 			'explore.stats.dropped' => ({required Object n}) => '${n} kishi toʻxtatgan',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Qish',
 			'explore.season.spring' => 'Bahor',
 			'explore.season.summer' => 'Yoz',
@@ -7889,8 +7932,6 @@ extension on TranslationsUz {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Oʻyin',
 			'explore.sourceMaterial.webComic' => 'Veb-komiks',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musiqa',
 			'explore.sourceMaterial.otherMedia' => 'Boshqa',
 			'explore.creditRole.actor' => 'Aktyor',
@@ -8383,6 +8424,8 @@ extension on TranslationsUz {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Yuklab boʻlmadi (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Keyingi ishlov berishda xatolik: ${reason}',
 			'downloads.reasonFileNotSaved' => 'faylni ushbu qurilmada saqlab boʻlmadi',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'qisman yuklab olishni davom ettirib boʻlmadi',
 			'downloads.reasonDeviceStorageFull' => 'ushbu qurilmada xotira qolmadi',
 			'downloads.notificationDownloading' => 'Yuklanmoqda...',
@@ -8403,8 +8446,6 @@ extension on TranslationsUz {
 			'shaders.shaderImportFailed' => 'Sheyderni import qilib boʻlmadi',
 			'shaders.deleteShader' => 'Sheyderni oʻchirish',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" oʻchirilsinmi?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Yordamchi pult',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name} qurilmasiga ulandi',
 			'companionRemote.unknownDevice' => 'Nomaʼlum qurilma',
@@ -8709,8 +8750,9 @@ extension on TranslationsUz {
 			'seerr.restoreRequest' => 'Tiklash',
 			'seerr.awaitingApproval' => 'Tasdiq kutilmoqda',
 			'seerr.needsAttention' => 'E’tibor talab qiladi',
-			'seerr.availableInSeerr' => 'Seerr’da mavjud',
-			'seerr.notInYourLibraries' => 'Seerr’da mavjud · Kutubxonalaringizda topilmadi',
+			'seerr.searchAndRequest' => 'Seerr orqali qidirish va so‘rash',
+			'seerr.availableInSeerr' => 'Seerr bo‘yicha mavjud',
+			'seerr.notInYourLibraries' => 'Seerr mavjud deb ko‘rsatmoqda, lekin kutubxonalaringizdan topilmadi. Holat eskirgan bo‘lishi mumkin.',
 			'seerr.requestHistoryFailed' => 'So‘rovlaringiz yuklanmadi',
 			'seerr.noMyRequests' => 'Ko‘rsatish uchun so‘rov yo‘q',
 			'seerr.readyNotifications' => 'Ko‘rishga tayyor asarlar haqida bildirishnomalar',
@@ -8896,6 +8938,8 @@ extension on TranslationsUz {
 			'animeFavorites.description' => 'Avtomatik aniqlash anime kutubxonasi nomlari va mavjud anime teglari yoki identifikatorlaridan foydalanadi. Kutubxonalarni tanlang va individual sevimlilarni to\'g\'rilang. Tanlovlar profilingiz uchun ushbu qurilmada saqlanadi.',
 			'animeFavorites.libraries' => 'Anime kutubxonalar',
 			'animeFavorites.libraryHint' => 'Anime nomli kutubxonalar avtomatik ravishda tan olinadi. Uning tasnifini o\'zgartirish uchun kutubxonani tanlang.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Sevimli sarlavhalar',
 			'animeFavorites.titleHint' => 'Uni anime sifatida belgilash yoki avtomatik moslikni tuzatish uchun sarlavhani tanlang.',
 			'animeFavorites.automatic' => 'Avtomatik',
@@ -8917,8 +8961,6 @@ extension on TranslationsUz {
 			'addServer.password' => 'Parol',
 			'addServer.signIn' => 'Kirish',
 			'addServer.change' => 'Oʻzgartirish',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Talab qilinadi',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Serverga ulanib boʻlmadi: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Kirish xatoligi: ${error}',

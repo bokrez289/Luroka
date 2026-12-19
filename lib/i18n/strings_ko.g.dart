@@ -276,6 +276,10 @@ class _Translations$detailExtras$ko extends Translations$detailExtras$en {
 	@override String get reviews => '리뷰';
 	@override String get readReview => '전체 리뷰 읽기';
 	@override String directedBy({required Object name}) => '${name} 감독의 작품 더보기';
+	@override String get startingPlayback => '재생 시작 중…';
+	@override String get switchingPlayer => '플레이어 전환 중…';
+	@override String get exitTrailer => '예고편을 종료하시겠습니까?';
+	@override String get tryingAlternate => '다른 동영상 시도 중…';
 	@override String get previewUnavailable => '이 미리보기를 재생할 수 없습니다. 대신 원래 앱에서 열 수 있습니다.';
 	@override String get openExternally => '원본 영상 열기';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$ko extends Translations$settings$en {
 	@override String get darkTheme => '그래파이트';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => '라이브러리 표시 밀도';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => '표시 배율';
 	@override String get compact => '조밀하게';
 	@override String get comfortable => '여유롭게';
@@ -1662,6 +1667,8 @@ class _Translations$settings$ko extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'TV 레이아웃 유지';
 	@override String get forceTvModeReverted => 'TV 레이아웃이 되돌아갔습니다.';
 	@override String get forceTvModeDescription => 'TV 레이아웃을 강제합니다. 자동 감지되지 않는 기기용입니다. 재시작이 필요합니다.';
+	@override String get classicDesktopLayout => '클래식 데스크톱 레이아웃';
+	@override String get classicDesktopLayoutDescription => 'TV 레이아웃 대신 사이드 탐색이 있는 데스크톱 레이아웃 사용';
 	@override String get startInFullscreen => '전체 화면으로 시작';
 	@override String get startInFullscreenDescription => '실행 시 Luroka를 전체 화면 모드로 엽니다';
 	@override String get exitFullscreenOnPlayerClose => '플레이어를 닫을 때 전체 화면 종료';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$ko extends Translations$homeLayout$en {
 	@override String get showRow => '행 표시';
 	@override String get hideRow => '행 숨기기';
 	@override String get moveUp => '위로 이동';
+	@override String get moveRow => '행 이동';
 	@override String get moveToTop => '맨 위로 이동';
+	@override String get moveToBottom => '맨 아래로 이동';
+	@override String get undo => '실행 취소';
+	@override String get serverArt => '서버 이미지 우선 사용';
+	@override String get minimal => '간결하게';
+	@override String get addRow => '행 추가';
+	@override String get cardStyle => '카드 스타일';
+	@override String get rowSearch => '행 검색';
+	@override String get progressHelp => '이어서 보기에는 다 보지 않은 영화와 에피소드가, 다음 보기에는 시리즈의 다음 에피소드가 표시됩니다. 한 행에 모으거나 두 행으로 나눌 수 있습니다.';
+	@override String windowDays({required Object count}) => '${count}일';
 	@override String get moveDown => '아래로 이동';
 	@override String get pinnedCollections => '고정된 컬렉션';
 	@override String get pinInstructions => '컬렉션 메뉴를 열고 Pin를 홈으로 선택하세요. 바로가기를 제거하려면 여기에서 고정된 컬렉션을 선택하세요.';
@@ -2195,6 +2212,8 @@ class _Translations$search$ko extends Translations$search$en {
 	final TranslationsKo _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => '가장 일치하는 결과';
+	@override String get voice => '음성 검색';
 	@override String get hint => '영화, 시리즈, 음악 등을 검색하세요...';
 	@override String get tryDifferentTerm => '다른 검색어를 시도해 보세요';
 	@override String get searchYourMedia => '미디어 검색';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$ko extends Translations$seerr$en {
 	@override String get restoreRequest => '복원';
 	@override String get awaitingApproval => '승인 대기 중';
 	@override String get needsAttention => '확인 필요';
-	@override String get availableInSeerr => 'Seerr에서 이용 가능';
-	@override String get notInYourLibraries => 'Seerr에서 이용 가능 · 내 라이브러리에는 없음';
+	@override String get searchAndRequest => 'Seerr에서 검색 및 요청';
+	@override String get availableInSeerr => 'Seerr에서 이용 가능으로 표시';
+	@override String get notInYourLibraries => 'Seerr에는 이용 가능으로 표시되지만 라이브러리에서 찾을 수 없습니다. 상태 정보가 오래되었을 수 있습니다.';
 	@override String get requestHistoryFailed => '요청을 불러오지 못했어요';
 	@override String get noMyRequests => '표시할 요청이 없어요';
 	@override String get readyNotifications => '시청 가능 알림';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$ko extends Translations$explore$rows$en {
 	@override String get airingAnime => '방영 중인 인기 애니메이션';
 	@override String get popularAnime => '가장 인기 있는 애니메이션';
 	@override String get trending => '지금 뜨는 콘텐츠';
+	@override String get comingSoon => '공개 예정';
 	@override String get upcomingMovies => '개봉 예정 영화';
 	@override String get upcomingShows => '방영 예정 TV 프로그램';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsKo {
 			'detailExtras.reviews' => '리뷰',
 			'detailExtras.readReview' => '전체 리뷰 읽기',
 			'detailExtras.directedBy' => ({required Object name}) => '${name} 감독의 작품 더보기',
+			'detailExtras.startingPlayback' => '재생 시작 중…',
+			'detailExtras.switchingPlayer' => '플레이어 전환 중…',
+			'detailExtras.exitTrailer' => '예고편을 종료하시겠습니까?',
+			'detailExtras.tryingAlternate' => '다른 동영상 시도 중…',
 			'detailExtras.previewUnavailable' => '이 미리보기를 재생할 수 없습니다. 대신 원래 앱에서 열 수 있습니다.',
 			'detailExtras.openExternally' => '원본 영상 열기',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '즐겨찾기 ${count}개를 이제 시청할 수 있습니다',
@@ -5829,12 +5854,12 @@ extension on TranslationsKo {
 			'kids.approvedTitles' => '승인된 작품',
 			'kids.approveForKids' => '키즈용으로 승인',
 			'kids.watchAgain' => '다시 보기',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => '내 즐겨찾기',
 			'kids.newEpisodesOfMyShows' => '즐겨찾는 시리즈의 새 에피소드',
 			'kids.parentList' => '부모님이 고른 MDBList',
 			'kids.parentListHint' => '키즈 홈에 표시할 목록을 선택하세요. 이 프로필에서 허용된 작품만 표시됩니다.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => '새 영화 및 TV 프로그램 라이브러리도 포함됩니다. 특정 라이브러리를 선택하려면 이 옵션을 끄세요.',
 			'kids.appearanceSection' => '화면 꾸미기',
 			'kids.disableParentPin' => '부모 PIN 끄기',
@@ -6280,6 +6305,7 @@ extension on TranslationsKo {
 			'settings.darkTheme' => '그래파이트',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => '라이브러리 표시 밀도',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => '표시 배율',
 			'settings.compact' => '조밀하게',
 			'settings.comfortable' => '여유롭게',
@@ -6342,13 +6368,13 @@ extension on TranslationsKo {
 			'settings.cellularQualityTitle' => '셀룰러에서 기본 화질',
 			'settings.cellularQualitySameAsDefault' => '기본 화질과 동일',
 			'settings.directPlayCoveredQuality' => '작은 동영상을 원본 화질로 재생',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => '화질 제한 내의 동영상은 트랜스코딩하지 않고 Direct Play합니다',
 			'settings.videoCodecs' => '비디오 코덱',
 			'settings.videoCodecsDescription' => '선택 해제한 코덱은 서버가 트랜스코딩합니다',
 			'settings.videoCodecsAlwaysAccepted' => '항상 허용',
 			'settings.musicQualityTitle' => '음악 음질',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => '자막 스타일',
 			'settings.subtitleStylingDescription' => '자막 모양을 사용자 지정합니다',
 			'settings.smallSkipDuration' => '짧은 건너뛰기 시간',
@@ -6548,6 +6574,8 @@ extension on TranslationsKo {
 			'settings.forceTvModeKeepConfirm' => 'TV 레이아웃 유지',
 			'settings.forceTvModeReverted' => 'TV 레이아웃이 되돌아갔습니다.',
 			'settings.forceTvModeDescription' => 'TV 레이아웃을 강제합니다. 자동 감지되지 않는 기기용입니다. 재시작이 필요합니다.',
+			'settings.classicDesktopLayout' => '클래식 데스크톱 레이아웃',
+			'settings.classicDesktopLayoutDescription' => 'TV 레이아웃 대신 사이드 탐색이 있는 데스크톱 레이아웃 사용',
 			'settings.startInFullscreen' => '전체 화면으로 시작',
 			'settings.startInFullscreenDescription' => '실행 시 Luroka를 전체 화면 모드로 엽니다',
 			'settings.exitFullscreenOnPlayerClose' => '플레이어를 닫을 때 전체 화면 종료',
@@ -6832,7 +6860,17 @@ extension on TranslationsKo {
 			'homeLayout.showRow' => '행 표시',
 			'homeLayout.hideRow' => '행 숨기기',
 			'homeLayout.moveUp' => '위로 이동',
+			'homeLayout.moveRow' => '행 이동',
 			'homeLayout.moveToTop' => '맨 위로 이동',
+			'homeLayout.moveToBottom' => '맨 아래로 이동',
+			'homeLayout.undo' => '실행 취소',
+			'homeLayout.serverArt' => '서버 이미지 우선 사용',
+			'homeLayout.minimal' => '간결하게',
+			'homeLayout.addRow' => '행 추가',
+			'homeLayout.cardStyle' => '카드 스타일',
+			'homeLayout.rowSearch' => '행 검색',
+			'homeLayout.progressHelp' => '이어서 보기에는 다 보지 않은 영화와 에피소드가, 다음 보기에는 시리즈의 다음 에피소드가 표시됩니다. 한 행에 모으거나 두 행으로 나눌 수 있습니다.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count}일',
 			'homeLayout.moveDown' => '아래로 이동',
 			'homeLayout.pinnedCollections' => '고정된 컬렉션',
 			'homeLayout.pinInstructions' => '컬렉션 메뉴를 열고 Pin를 홈으로 선택하세요. 바로가기를 제거하려면 여기에서 고정된 컬렉션을 선택하세요.',
@@ -6844,6 +6882,8 @@ extension on TranslationsKo {
 			'homeLayout.emptyHint' => '행이 숨겨질 수 있습니다. 홈 개인화를 열어 다시 표시하세요.',
 			'homeLayout.upcomingEpisodes' => '예정된 에피소드',
 			'homeLayout.upcomingFavorites' => '즐겨찾기',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => '이전에 시청한 콘텐츠',
 			'homeLayout.upcomingBoth' => '즐겨찾기 및 이전에 시청한 콘텐츠',
 			'homeLayout.upcomingWatchedFavorites' => '시청 기록이 있는 즐겨찾기',
@@ -6861,8 +6901,6 @@ extension on TranslationsKo {
 			'screenTime.hours' => ({required Object count}) => '${count}시간',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours}시간 ${minutes}분',
 			'activityStats.title' => '통계 보기',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => '기간',
 			'activityStats.last7Days' => '7일',
 			'activityStats.last30Days' => '30일',
@@ -6929,6 +6967,8 @@ extension on TranslationsKo {
 			'activityStats.playedHint' => '에피소드는 별도로 집계됩니다. 재생 시간은 완료 여부를 나타내지 않습니다.',
 			'activityStats.allHistory' => '전체 기록 보기',
 			'activityStats.overview' => '개요',
+			'search.bestMatch' => '가장 일치하는 결과',
+			'search.voice' => '음성 검색',
 			'search.hint' => '영화, 시리즈, 음악 등을 검색하세요...',
 			'search.tryDifferentTerm' => '다른 검색어를 시도해 보세요',
 			'search.searchYourMedia' => '미디어 검색',
@@ -7356,6 +7396,8 @@ extension on TranslationsKo {
 			'subtitlingStyling.anchorToScreenDescription' => '와이드스크린 비디오 아래의 검은 여백에 텍스트 자막을 표시합니다',
 			'subtitlingStyling.bold' => '굵게',
 			'subtitlingStyling.italic' => '기울임꼴',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => '렌더링 해상도',
 			'subtitlingStyling.renderResolutionScreen' => '화면 해상도',
 			'subtitlingStyling.renderResolutionVideo' => '영상 해상도',
@@ -7375,8 +7417,6 @@ extension on TranslationsKo {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => '줄 추가',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => '줄 제거',
 			'mpvConfig.embeddedVoHint' => 'Linux에서는 vo, gpu-context, gpu-api가 무시됩니다. 내장 동영상은 항상 비디오 평면에서 vo=libmpv로 렌더링되며, gpu-next(ArtCNN 같은 컴퓨트 셰이더에 필요)는 내장 방식으로 실행할 수 없습니다.',
 			'dialog.confirmAction' => '작업 확인',
@@ -7808,6 +7848,7 @@ extension on TranslationsKo {
 			'explore.rows.airingAnime' => '방영 중인 인기 애니메이션',
 			'explore.rows.popularAnime' => '가장 인기 있는 애니메이션',
 			'explore.rows.trending' => '지금 뜨는 콘텐츠',
+			'explore.rows.comingSoon' => '공개 예정',
 			'explore.rows.upcomingMovies' => '개봉 예정 영화',
 			'explore.rows.upcomingShows' => '방영 예정 TV 프로그램',
 			'explore.status.airing' => '방영 중',
@@ -7869,6 +7910,8 @@ extension on TranslationsKo {
 			'explore.stats.completed' => ({required Object n}) => '완료 ${n}명',
 			'explore.stats.onHold' => ({required Object n}) => '보류 ${n}명',
 			'explore.stats.dropped' => ({required Object n}) => '하차 ${n}명',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => '겨울',
 			'explore.season.spring' => '봄',
 			'explore.season.summer' => '여름',
@@ -7889,8 +7932,6 @@ extension on TranslationsKo {
 			'explore.sourceMaterial.visualNovel' => '비주얼 노벨',
 			'explore.sourceMaterial.game' => '게임',
 			'explore.sourceMaterial.webComic' => '웹툰',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => '음악',
 			'explore.sourceMaterial.otherMedia' => '기타',
 			'explore.creditRole.actor' => '배우',
@@ -8383,6 +8424,8 @@ extension on TranslationsKo {
 			'downloads.errorHttpStatus' => ({required Object status}) => '다운로드 실패(HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => '후처리 실패: ${reason}',
 			'downloads.reasonFileNotSaved' => '이 기기에 파일을 저장할 수 없습니다',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => '일부만 받은 다운로드를 이어서 받을 수 없습니다',
 			'downloads.reasonDeviceStorageFull' => '이 기기의 저장 공간이 부족합니다',
 			'downloads.notificationDownloading' => '다운로드 중...',
@@ -8403,8 +8446,6 @@ extension on TranslationsKo {
 			'shaders.shaderImportFailed' => '셰이더 가져오기 실패',
 			'shaders.deleteShader' => '셰이더 삭제',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}"을(를) 삭제하시겠습니까?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => '컴패니언 리모컨',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name}에 연결됨',
 			'companionRemote.unknownDevice' => '알 수 없는 기기',
@@ -8709,8 +8750,9 @@ extension on TranslationsKo {
 			'seerr.restoreRequest' => '복원',
 			'seerr.awaitingApproval' => '승인 대기 중',
 			'seerr.needsAttention' => '확인 필요',
-			'seerr.availableInSeerr' => 'Seerr에서 이용 가능',
-			'seerr.notInYourLibraries' => 'Seerr에서 이용 가능 · 내 라이브러리에는 없음',
+			'seerr.searchAndRequest' => 'Seerr에서 검색 및 요청',
+			'seerr.availableInSeerr' => 'Seerr에서 이용 가능으로 표시',
+			'seerr.notInYourLibraries' => 'Seerr에는 이용 가능으로 표시되지만 라이브러리에서 찾을 수 없습니다. 상태 정보가 오래되었을 수 있습니다.',
 			'seerr.requestHistoryFailed' => '요청을 불러오지 못했어요',
 			'seerr.noMyRequests' => '표시할 요청이 없어요',
 			'seerr.readyNotifications' => '시청 가능 알림',
@@ -8896,6 +8938,8 @@ extension on TranslationsKo {
 			'animeFavorites.description' => '자동 감지에서는 애니메이션 라이브러리 이름과 사용 가능한 애니메이션 태그 또는 ID를 사용합니다. 라이브러리를 선택하고 개별 즐겨찾기를 수정하세요. 프로필에 대한 선택 사항이 이 기기에 저장됩니다.',
 			'animeFavorites.libraries' => '애니메이션 도서관',
 			'animeFavorites.libraryHint' => 'Anime이라는 라이브러리는 자동으로 인식됩니다. 분류를 변경할 라이브러리를 선택하세요.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => '좋아하는 제목',
 			'animeFavorites.titleHint' => '제목을 선택하여 애니메이션으로 표시하거나 자동 일치를 수정하세요.',
 			'animeFavorites.automatic' => '자동',
@@ -8917,8 +8961,6 @@ extension on TranslationsKo {
 			'addServer.password' => '비밀번호',
 			'addServer.signIn' => '로그인',
 			'addServer.change' => '변경',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => '필수',
 			'addServer.couldNotReachServer' => ({required Object error}) => '서버에 연결할 수 없습니다: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => '로그인 실패: ${error}',

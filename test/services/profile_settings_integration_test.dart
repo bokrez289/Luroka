@@ -37,10 +37,17 @@ void main() {
     expect(theme.value, ThemeMode.dark);
     await settings.write(SettingsService.themeMode, ThemeMode.light);
     await settings.write(SettingsService.posterDetails, false);
+    await settings.write(SettingsService.libraryPosterYear, false);
+    await settings.write(SettingsService.tvBrowseDetails, true);
+    expect(settings.read(SettingsService.posterDetails), isFalse);
     await settings.write(SettingsService.seekTimeSmall, 40);
 
     settings.selectProfile('two');
     expect(theme.value, ThemeMode.dark);
+    expect(settings.read(SettingsService.posterDetails), isTrue);
+    expect(settings.read(SettingsService.libraryPosterYear), isTrue);
+    expect(settings.read(SettingsService.tvBrowseDetails), isTrue);
+    await settings.write(SettingsService.tvBrowseDetails, false);
     expect(settings.read(SettingsService.posterDetails), isTrue);
     expect(settings.read(SettingsService.showThemeMusic), isFalse);
     expect(settings.read(SettingsService.seekTimeSmall), 25);
@@ -50,13 +57,18 @@ void main() {
 
     settings.selectProfile('new');
     expect(theme.value, SettingsService.themeMode.resolvedDefault);
-    expect(settings.read(SettingsService.posterDetails), isFalse);
+    expect(settings.read(SettingsService.posterDetails), isTrue);
+    expect(settings.read(SettingsService.tvBrowseDetails), isTrue);
+    await settings.write(SettingsService.posterDetails, false);
+    expect(settings.read(SettingsService.tvBrowseDetails), isFalse);
     expect(settings.read(SettingsService.showThemeMusic), isTrue);
     expect(settings.read(SettingsService.seekTimeSmall), SettingsService.seekTimeSmall.resolvedDefault);
 
     settings.selectProfile('one');
     expect(theme.value, ThemeMode.light);
     expect(settings.read(SettingsService.posterDetails), isFalse);
+    expect(settings.read(SettingsService.libraryPosterYear), isFalse);
+    expect(settings.read(SettingsService.tvBrowseDetails), isTrue);
     expect(settings.read(SettingsService.showThemeMusic), isFalse);
     expect(settings.read(SettingsService.seekTimeSmall), 40);
   });
@@ -99,7 +111,7 @@ void main() {
     settings.selectProfile('one');
     await settings.write(SettingsService.showThemeMusic, false);
     settings.selectProfile('two');
-    await settings.write(SettingsService.posterDetails, true);
+    await settings.write(SettingsService.posterDetails, false);
     final oldView = settings.prefs;
 
     await settings.clearProfileSettingsForLogout(['one', 'two']);
@@ -109,7 +121,7 @@ void main() {
     await settings.write(SettingsService.showThemeMusic, false);
     expect(settings.read(SettingsService.showThemeMusic), isFalse);
     settings.selectProfile('two');
-    expect(settings.read(SettingsService.posterDetails), isFalse);
+    expect(settings.read(SettingsService.posterDetails), isTrue);
   });
 
   test('reset all does not reset another profile’s scoped choices', () async {
@@ -210,6 +222,10 @@ void main() {
   });
 
   test('force-TV mode follows the selected profile before layout listeners refresh', () async {
+    // Non-desktop simulation: desktop always uses the TV pages regardless of
+    // the stored force-TV pref (see PlatformDetector.effectiveForceTv).
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
     TvDetectionService.debugReset();
     addTearDown(TvDetectionService.debugReset);
     await TvDetectionService.getInstance();

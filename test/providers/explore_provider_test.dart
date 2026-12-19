@@ -13,6 +13,8 @@ import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/providers/catalog_sources_provider.dart';
 import 'package:luroka/providers/explore_provider.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
+import 'package:luroka/services/catalog/seerr_catalog_source.dart';
+import 'package:luroka/models/seerr/seerr_media.dart';
 import 'package:luroka/utils/external_ids.dart';
 
 /// Minimal controllable source: rows resolve immediately unless [gate] is
@@ -85,6 +87,32 @@ class _FakeSource implements CatalogSource {
   Future<void> removeFromWatchlist(MediaKind kind, CatalogItemIds ids) async {}
   @override
   void dispose() => watchlist.dispose();
+}
+
+class _Seerr extends _FakeSource implements SeerrCatalogSource {
+  _Seerr() : super(CatalogSourceId.seerr, rows: const [CatalogRowId.trending]);
+
+  int loads = 0;
+  @override
+  bool canRequest(MediaKind kind) => true;
+
+  @override
+  Future<({CatalogItem item, SeerrMediaInfo? media})> requestTitle(MediaKind kind, int tmdbId) async {
+    loads++;
+    return (
+      item: CatalogItem(
+        kind: kind,
+        title: 'Enriched',
+        source: id,
+        ids: CatalogItemIds(tmdb: tmdbId, imdb: 'tt1234567'),
+        genres: const ['Adventure'],
+      ),
+      media: null,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeHubSource extends _FakeSource implements CatalogHubSource {
@@ -190,6 +218,27 @@ Future<void> _pumpMicrotasks() async {
 }
 
 void main() {
+  test('Seerr preview adding an IMDb ID preserves the selected poster and its local match', () async {
+    final source = _Seerr();
+    final sources = _FakeSourcesProvider()..setActive(source);
+    final explore = ExploreProvider(sources, matcher: _Matcher());
+    addTearDown(() {
+      explore.dispose();
+      sources.dispose();
+      source.dispose();
+    });
+    await explore.load();
+    final before = explore.rowHubs.single.hub.items.single;
+    await explore.checkItemAvailability(before);
+    await Future.wait([explore.enrichPreview(before), explore.enrichPreview(before)]);
+    final after = explore.rowHubs.single.hub.items.single;
+    expect(source.loads, 1);
+    expect(after.globalKey, before.globalKey);
+    expect(after.genres, ['Adventure']);
+    expect(after.raw?['lurokaAvailable'], isTrue);
+    expect(explore.tvPreview(after).raw?['lurokaAvailable'], isTrue);
+  });
+
   test('Home marks matched titles and keeps unmatched Cinemeta posters under the Discover filter', () async {
     final sources = _FakeSourcesProvider();
     final matcher = _Matcher();

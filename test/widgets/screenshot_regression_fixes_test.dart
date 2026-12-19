@@ -314,7 +314,7 @@ void main() {
     await SettingsService.instance.write(SettingsService.themeMode, settings.ThemeMode.lurokaOcean);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus, same(focused));
-    expect(Theme.of(first.context!).colorScheme.primary, MonoPalette.lurokaOcean.accent);
+    expect(Theme.of(first.context!).colorScheme.primary, MonoPalette.lurokaElectric.accent);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();

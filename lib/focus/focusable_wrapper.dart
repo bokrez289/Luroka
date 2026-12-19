@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 
+import '../utils/platform_detector.dart';
 import '../widgets/clickable_cursor.dart';
 import '../utils/text_input_diagnostics.dart';
 import 'dpad_navigator.dart';
@@ -118,6 +119,8 @@ class FocusableWrapper extends StatefulWidget {
 
   /// Whether to scroll the widget into view when focused.
   final bool autoScroll;
+  final bool smoothGridScroll;
+  final bool scrollAtEdge;
 
   /// Alignment for auto-scroll (0.0 = start, 0.5 = center, 1.0 = end).
   final double scrollAlignment;
@@ -204,6 +207,8 @@ class FocusableWrapper extends StatefulWidget {
     this.borderRadius = FocusTheme.defaultBorderRadius,
     this.borderRadii,
     this.autoScroll = true,
+    this.smoothGridScroll = false,
+    this.scrollAtEdge = false,
     this.scrollAlignment = 0.5,
     this.useComfortableZone = false,
     this.semanticLabel,
@@ -363,7 +368,11 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
       final itemTop = itemPosition.dy - _focusDecorationPadding;
       final itemBottom = itemPosition.dy + itemHeight + _focusDecorationPadding;
 
-      if (widget.useComfortableZone) {
+      if (widget.scrollAtEdge) {
+        if (itemTop >= -.5 && itemBottom <= viewportHeight + .5 && !scrollable.position.isScrollingNotifier.value) {
+          return;
+        }
+      } else if (widget.useComfortableZone) {
         final comfortZoneTop = viewportHeight * 0.2;
         final comfortZoneBottom = viewportHeight * 0.8;
 
@@ -375,7 +384,7 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
         // close to target position (prevents jitter when navigating horizontally)
         final targetY = viewportHeight * widget.scrollAlignment;
         final distance = (itemVerticalCenter - targetY).abs();
-        if (distance < itemHeight / 2) {
+        if (distance < itemHeight / 2 && !(widget.smoothGridScroll && scrollable.position.isScrollingNotifier.value)) {
           return;
         }
       }
@@ -390,14 +399,36 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
 
       // If item would be near the top edge, add extra scroll to show focus decoration
       final projectedItemTop = itemTop - scrollDelta;
-      if (projectedItemTop < _focusDecorationPadding) {
+      if (widget.scrollAtEdge) {
+        // Keep complete poster rows visible; only reveal the edge being crossed.
+        scrollDelta = itemTop < 0 ? itemTop : (itemBottom - viewportHeight).clamp(0.0, double.infinity);
+      } else if (projectedItemTop < _focusDecorationPadding) {
         scrollDelta -= (_focusDecorationPadding - projectedItemTop);
       }
 
       if (!position.maxScrollExtent.isFinite) return;
       final targetOffset = (currentOffset + scrollDelta).clamp(position.minScrollExtent, position.maxScrollExtent);
 
-      position.animateTo(targetOffset, duration: const Duration(milliseconds: 200), curve: Curves.easeInOut);
+      if (widget.smoothGridScroll) {
+        final moving = position.isScrollingNotifier.value;
+        if (!moving && (targetOffset - currentOffset).abs() < 1) return;
+        if (MediaQuery.disableAnimationsOf(context)) {
+          position.jumpTo(targetOffset);
+          return;
+        }
+        // A held D-pad retargets the current motion. Don't ease in from rest on every repeat.
+        position.animateTo(
+          targetOffset,
+          duration: Duration(milliseconds: moving ? 245 : 320),
+          curve: moving ? Curves.easeOutQuad : const Cubic(.22, .08, .28, 1),
+        );
+      } else if (PlatformDetector.isDesktopOS()) {
+        if ((targetOffset - currentOffset).abs() < 1) return;
+        // Key repeat interrupts the previous reveal; avoid restarting a slow ease-in.
+        position.animateTo(targetOffset, duration: const Duration(milliseconds: 150), curve: Curves.easeOutCubic);
+      } else {
+        position.animateTo(targetOffset, duration: const Duration(milliseconds: 200), curve: Curves.easeInOut);
+      }
     });
   }
 
@@ -574,6 +605,41 @@ class _FocusableWrapperState extends State<FocusableWrapper> with SingleTickerPr
 
     if (widget.onSelect != null || widget.onLongPress != null) {
       result = ClickableCursor(child: result);
+    }
+
+    // Desktop pointer activation. The wrapper's keyboard path (Select key) and
+    // semantics tap above are the only activation on remote/touch surfaces;
+    // a mouse needs real pointer gestures, and many children are plain
+    // containers with no tap handling of their own. Desktop-only so TV and
+    // mobile keep their exact current behavior. The tap recognizers join the
+    // arena instead of replacing the child's: tiles/cards with their own
+    // InkWell/GestureDetector keep their action, plain children get this one.
+    if (PlatformDetector.isDesktopOS() && (widget.onSelect != null || widget.onLongPress != null)) {
+      result = MouseRegion(
+        onHover: (_) {
+          // Scrolling a card under a stationary cursor must not steal D-pad focus.
+          if (widget.canRequestFocus && !_focusNode.hasFocus) _focusNode.requestFocus();
+        },
+        child: GestureDetector(
+          // The wrapper's Semantics above already owns the tap action;
+          // a second semantics node would duplicate it for assistive tech.
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.translucent,
+          onTap: widget.onSelect == null
+              ? null
+              : () {
+                  _focusNode.requestFocus();
+                  widget.onSelect!.call();
+                },
+          onSecondaryTap: widget.onLongPress == null
+              ? null
+              : () {
+                  _focusNode.requestFocus();
+                  widget.onLongPress!.call();
+                },
+          child: result,
+        ),
+      );
     }
 
     return result;

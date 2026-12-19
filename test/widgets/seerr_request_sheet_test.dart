@@ -9,6 +9,8 @@ import 'package:http/testing.dart';
 import 'package:luroka/focus/focusable_button.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/media/media_kind.dart';
+import 'package:luroka/models/catalog/catalog_item.dart';
+import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/models/seerr/seerr_session.dart';
 import 'package:luroka/providers/seerr_account_provider.dart';
 import 'package:luroka/services/catalog/seerr_catalog_source.dart';
@@ -23,6 +25,7 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:provider/provider.dart';
 
 import '../test_helpers/theme.dart';
+import '../test_helpers/prefs.dart';
 
 http.Response _json(Object body, {int status = 200}) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
@@ -162,6 +165,8 @@ Future<void> _pumpSheet(
   required int tmdbId,
   required String title,
   SeerrAccountProvider? account,
+  CatalogItem? availabilityItem,
+  StorageService? availabilityStorage,
 }) async {
   final app = MaterialApp(
     theme: ThemeData(extensions: const [testMonoTokens]),
@@ -178,7 +183,8 @@ Future<void> _pumpSheet(
                       builder: (context) => Center(
                         child: TextButton(
                           onPressed: () =>
-                              showSeerrRequestSheet(context, source: source, kind: kind, tmdbId: tmdbId, title: title),
+                              showSeerrRequestSheet(context, source: source, kind: kind, tmdbId: tmdbId, title: title,
+                                availabilityItem: availabilityItem, availabilityStorage: availabilityStorage),
                           child: const Text('request'),
                         ),
                       ),
@@ -256,6 +262,75 @@ void main() {
 
   setUp(() {
     LocaleSettings.setLocaleSync(AppLocale.en);
+  });
+
+  for (final scenario in ['submitted', 'cancelled', 'failed', 'profile changed']) {
+    testWidgets('request availability watch: $scenario', (tester) async {
+      resetSharedPreferencesForTest();
+      final storage = (await tester.runAsync(StorageService.getInstance))!;
+      await tester.runAsync(() => storage.setActiveProfileId('alice'));
+      const item = CatalogItem(
+        source: CatalogSourceId.seerr,
+        kind: MediaKind.movie,
+        title: 'The Matrix',
+        ids: CatalogItemIds(tmdb: 603),
+      );
+      final source = _source(MockClient((request) async => switch (request.url.path) {
+        '/api/v1/settings/public' => _json(_publicSettings()),
+        '/api/v1/movie/603' => _json({'id': 603, 'title': 'The Matrix', 'mediaInfo': {'status': 1}}),
+        '/api/v1/request' => scenario == 'failed'
+            ? _json({'message': 'Failed'}, status: 500)
+            : _json({'id': 10, 'status': 1}, status: 201),
+        _ => throw StateError('Unexpected request'),
+      }));
+      await _pumpSheet(tester, source: source, kind: item.kind, tmdbId: 603, title: item.title,
+        availabilityItem: item, availabilityStorage: storage);
+      if (scenario == 'profile changed') {
+        await tester.runAsync(() => storage.setActiveProfileId('bob'));
+      }
+      if (scenario == 'cancelled') {
+        OverlaySheetController.closeAdaptive(tester.element(find.byType(SeerrRequestSheet)));
+      } else {
+        await tester.tap(find.widgetWithText(FilledButton, t.seerr.request));
+      }
+      await tester.pumpAndSettle();
+      expect(storage.availabilityWatches('alice').map((item) => item.ids.tmdb),
+          scenario == 'submitted' ? [603] : isEmpty);
+      expect(storage.availabilityWatches('bob'), isEmpty);
+      if (scenario == 'submitted') {
+        await tester.runAsync(() => storage.setAvailabilityWatch('alice', item, false));
+        expect(storage.availabilityWatches('alice'), isEmpty);
+      }
+    });
+  }
+
+  testWidgets('a new series request enables the availability watch', (tester) async {
+    resetSharedPreferencesForTest();
+    final storage = (await tester.runAsync(StorageService.getInstance))!;
+    await tester.runAsync(() => storage.setActiveProfileId('alice'));
+    const item = CatalogItem(
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.show,
+      title: 'Series',
+      ids: CatalogItemIds(tmdb: 42),
+    );
+    final source = _source(MockClient((request) async => switch (request.url.path) {
+      '/api/v1/settings/public' => _json(_publicSettings()),
+      '/api/v1/tv/42' => _json({
+        'id': 42, 'name': 'Series',
+        'seasons': [{'seasonNumber': 1, 'episodeCount': 3, 'name': 'Season 1'}],
+        'mediaInfo': {'status': 1, 'seasons': [], 'requests': []},
+      }),
+      '/api/v1/request' => _json({'id': 10, 'status': 1}, status: 201),
+      _ => throw StateError('Unexpected request'),
+    }));
+    await _pumpSheet(tester, source: source, kind: item.kind, tmdbId: 42, title: item.title,
+      availabilityItem: item, availabilityStorage: storage);
+    await tester.tap(find.text('Season 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, t.seerr.request));
+    await tester.pumpAndSettle();
+    expect(storage.availabilityWatches('alice').single.ids.tmdb, 42);
   });
 
   testWidgets('TV: regular Seerr skips unavailable seasons and can request without scrolling to the end', (

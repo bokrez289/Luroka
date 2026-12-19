@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show KeyRepeatEvent;
 import '../media/home_layout.dart';
 import '../utils/server_label_policy.dart';
 import '../media/media_kind.dart';
@@ -79,15 +80,19 @@ class HubSection extends StatefulWidget {
   final ValueChanged<MediaItem>? onFocusedItemChanged;
   final bool previewOnHover;
   final bool showHeaderIcon;
+  final bool hideHeading;
   final bool compactHomeHeader;
   final bool spotlightShelf;
   final Widget Function(MediaItem item, double width, double height)? cardBuilder;
   final bool forceWideCards;
+  final HomeRowOptions? homeOptions;
   final bool cinemaArtwork;
   final double? maxPosterHeight;
 
   /// Larger, viewport-scaled artwork for the streaming Home catalog.
   final bool streamingHome;
+  final Pref<int>? sizePref;
+  Pref<int> get posterSize => sizePref ?? (streamingHome ? SettingsService.homePosterSize : SettingsService.libraryDensity);
 
   /// Overrides the default media navigation for an item.
   final ValueChanged<MediaItem>? onItemTap;
@@ -139,13 +144,16 @@ class HubSection extends StatefulWidget {
     this.onFocusedItemChanged,
     this.previewOnHover = false,
     this.showHeaderIcon = true,
+    this.hideHeading = false,
     this.compactHomeHeader = false,
     this.spotlightShelf = false,
     this.cardBuilder,
     this.forceWideCards = false,
+    this.homeOptions,
     this.cinemaArtwork = false,
     this.maxPosterHeight,
     this.streamingHome = false,
+    this.sizePref,
     this.onItemTap,
     this.onItemLongPress,
     this.onVerticalNavigation,
@@ -180,6 +188,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
       : isTv
       ? TvLayoutConstants.shelfHorizontalInset
       : 12.0;
+  String? _hoveredItem;
   double get _leadingPadding => _leadingPaddingFor(PlatformDetector.isTV());
   String get _focusMemoryKey {
     final serverId = widget.hub.serverId;
@@ -387,7 +396,8 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
         widget.focusMemory.setForHub(_focusMemoryKey, _focusedIndex);
         _notifyFocusedItemChanged();
         _scrollToIndex(_focusedIndex);
-      } else if (widget.onNavigateToSidebar != null) {
+      } else if (widget.onNavigateToSidebar != null &&
+          !(widget.streamingHome && PlatformDetector.isTV() && event is KeyRepeatEvent)) {
         // At leftmost item: navigate to sidebar
         widget.onNavigateToSidebar!();
       }
@@ -495,19 +505,27 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
     );
   }
 
-  void _navigateToHubDetail(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
+  Future<void> _navigateToHubDetail(BuildContext context) async {
+    final hubId = widget.hub.id;
+    final route = MaterialPageRoute<void>(
         builder: (context) => HubDetailScreen(
           hub: widget.hub,
+          sizePref: widget.posterSize,
           loadItems: widget.loadMoreItems,
           isInContinueWatching: widget.isInContinueWatching,
           usesContinueWatchingAction: widget.usesContinueWatchingAction,
           onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
         ),
-      ),
     );
+    await Navigator.push(context, route);
+    if (!mounted || !widget.streamingHome || !PlatformDetector.isTV()) return;
+    // Wait for route focus restoration before aligning the single-shelf viewport.
+    await route.completed;
+    if (!mounted || widget.hub.id != hubId || ModalRoute.isCurrentOf(this.context) != true ||
+        !TickerMode.valuesOf(this.context).enabled) {
+      return;
+    }
+    requestFocusAt(_focusedIndex);
   }
 
   /// TV shelf cards share [TvBrowseRailLayout.cardWidthFor] so the two
@@ -572,94 +590,100 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
         mainAxisSize: .min,
         children: [
           // Hub header (NOT focusable - titles should not be focusable)
-          Padding(
-            padding: widget.inset
-                ? EdgeInsets.symmetric(vertical: isTv ? 6 : 2)
-                : EdgeInsets.fromLTRB(leadingPadding - 4, isTv ? 6 : 2, 8, isTv ? 8 : 2),
-            child: ExcludeFocus(
-              child: InkWell(
-                highlightColor: mobileHome ? Theme.of(context).colorScheme.primary.withValues(alpha: .08) : null,
-                mouseCursor: widget.hub.more ? SystemMouseCursors.click : MouseCursor.defer,
-                onTap: widget.hub.more ? () => _navigateToHubDetail(context) : null,
-                borderRadius: BorderRadius.circular(tokens(context).radiusSm),
-                child: Padding(
-                  padding: widget.inset
-                      ? const EdgeInsets.symmetric(vertical: 2)
-                      : const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Row(
-                    mainAxisSize: activeShelf ? .max : .min,
-                    children: [
-                      if (compact) ...[
-                        AnimatedOpacity(
-                          duration: headingDuration,
-                          opacity: activeShelf ? 1 : .6,
-                          child: ExcludeSemantics(child: LurokaMark(size: headingSize * 1.15)),
-                        ),
-                        SizedBox(width: headingSize * .4),
-                      ],
-                      if (widget.showHeaderIcon) ...[
-                        AppIcon(widget.icon, fill: 1, size: isTv ? 28 : null),
-                        SizedBox(width: isTv ? 12 : 8),
-                      ],
-                      Flexible(
-                        fit: activeShelf ? FlexFit.tight : FlexFit.loose,
-                        child: AnimatedOpacity(
-                          duration: headingDuration,
-                          opacity: compact && !hasFocus ? .8 : 1,
-                          child: mobileHome
-                              ? MobileShelfHeading(widget.hub.title)
-                              : Text(widget.hub.title, style: titleStyle, overflow: .ellipsis, maxLines: isTv ? 1 : 2),
-                        ),
-                      ),
-                      if (widget.totalResults case final totalResults?) ...[
-                        SizedBox(width: isTv ? 12 : 8),
-                        Text(
-                          t.explore.totalResults(n: totalResults),
-                          maxLines: 1,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.62),
-                            fontSize: isTv ? 17 : null,
-                            fontWeight: FontWeight.w600,
+          if (!widget.hideHeading)
+            Padding(
+              padding: widget.inset
+                  ? EdgeInsets.symmetric(vertical: isTv ? 6 : 2)
+                  : EdgeInsets.fromLTRB(leadingPadding - 4, isTv ? 6 : 2, 8, isTv ? 8 : 2),
+              child: ExcludeFocus(
+                child: InkWell(
+                  highlightColor: mobileHome ? Theme.of(context).colorScheme.primary.withValues(alpha: .08) : null,
+                  mouseCursor: widget.hub.more ? SystemMouseCursors.click : MouseCursor.defer,
+                  onTap: widget.hub.more ? () => _navigateToHubDetail(context) : null,
+                  borderRadius: BorderRadius.circular(tokens(context).radiusSm),
+                  child: Padding(
+                    padding: widget.inset
+                        ? const EdgeInsets.symmetric(vertical: 2)
+                        : const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    child: Row(
+                      mainAxisSize: activeShelf ? .max : .min,
+                      children: [
+                        if (compact) ...[
+                          AnimatedOpacity(
+                            duration: headingDuration,
+                            opacity: activeShelf ? 1 : .6,
+                            child: ExcludeSemantics(child: LurokaMark(size: headingSize * 1.15)),
+                          ),
+                          SizedBox(width: headingSize * .4),
+                        ],
+                        if (widget.showHeaderIcon) ...[
+                          AppIcon(widget.icon, fill: 1, size: isTv ? 28 : null),
+                          SizedBox(width: isTv ? 12 : 8),
+                        ],
+                        Flexible(
+                          fit: activeShelf ? FlexFit.tight : FlexFit.loose,
+                          child: AnimatedOpacity(
+                            duration: headingDuration,
+                            opacity: compact && !hasFocus ? .8 : 1,
+                            child: mobileHome
+                                ? MobileShelfHeading(widget.hub.title)
+                                : Text(
+                                    widget.hub.title,
+                                    style: titleStyle,
+                                    overflow: .ellipsis,
+                                    maxLines: isTv ? 1 : 2,
+                                  ),
                           ),
                         ),
-                      ],
-                      if (widget.showServerName && showServerLabels(context) && widget.hub.serverName != null) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          '•',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                        if (widget.totalResults case final totalResults?) ...[
+                          SizedBox(width: isTv ? 12 : 8),
+                          Text(
+                            t.explore.totalResults(n: totalResults),
+                            maxLines: 1,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.62),
+                              fontSize: isTv ? 17 : null,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          widget.hub.serverName!,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                        ],
+                        if (widget.showServerName && showServerLabels(context) && widget.hub.serverName != null) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            '•',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            ),
                           ),
-                        ),
-                      ],
-                      if (activeShelf && widget.hub.items.length > 1 && _focusedIndex < widget.hub.items.length) ...[
-                        const SizedBox(width: 10),
-                        Text(
-                          '${_focusedIndex + 1} / ${widget.hub.items.length}',
-                          textDirection: TextDirection.ltr,
-                          style: titleStyle?.copyWith(
-                            fontSize: headingSize * .86,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          const SizedBox(width: 8),
+                          Text(
+                            widget.hub.serverName!,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+                            ),
                           ),
-                        ),
+                        ],
+                        if (activeShelf && widget.hub.items.length > 1 && _focusedIndex < widget.hub.items.length) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            '${_focusedIndex + 1} / ${widget.hub.items.length}',
+                            textDirection: TextDirection.ltr,
+                            style: titleStyle?.copyWith(
+                              fontSize: headingSize * .86,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (widget.hub.more && !isKeyboardMode) ...[
+                          const SizedBox(width: 4),
+                          AppIcon(Symbols.chevron_right_rounded, fill: 1, size: isTv ? 26 : 20),
+                        ],
                       ],
-                      if (widget.hub.more && !isKeyboardMode) ...[
-                        const SizedBox(width: 4),
-                        AppIcon(Symbols.chevron_right_rounded, fill: 1, size: isTv ? 26 : 20),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
           if (widget.hub.items.isNotEmpty || widget.hub.more && isKeyboardMode)
             Flexible(
@@ -667,9 +691,8 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                 focusNode: _hubFocusNode,
                 onKeyEvent: _handleKeyEvent,
                 child: SettingsBuilder(
-                  prefs: const [
-                    SettingsService.libraryDensity,
-                    SettingsService.homePosterSize,
+                  prefs: [
+                    widget.posterSize,
                     SettingsService.episodePosterMode,
                     SettingsService.gridSpacing,
                     SettingsService.posterDetails,
@@ -678,11 +701,14 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                     builder: (context, constraints) {
                       final svc = SettingsService.instanceOrNull;
                       if (svc == null) return const SizedBox.shrink();
-                      final density = svc.read(
-                        widget.streamingHome ? SettingsService.homePosterSize : SettingsService.libraryDensity,
-                      );
+                      final density = svc.read(widget.posterSize);
+                      final options = widget.homeOptions;
                       final EpisodePosterMode episodePosterMode =
-                          widget.episodePosterModeOverride ?? svc.read(SettingsService.episodePosterMode);
+                          options?.safeArt == true || options?.style == HomeCardStyle.posters
+                          ? EpisodePosterMode.seriesPoster
+                          : options?.style == HomeCardStyle.landscape
+                          ? EpisodePosterMode.episodeThumbnail
+                          : widget.episodePosterModeOverride ?? svc.read(SettingsService.episodePosterMode);
 
                       final hasEpisodes = widget.hub.items.any((item) => item.usesWideAspectRatio(episodePosterMode));
                       final hasNonEpisodes = widget.hub.items.any(
@@ -701,6 +727,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                       // the mode into usesWideAspectRatio.
                       final useWideLayout =
                           widget.forceWideCards ||
+                          options?.style == HomeCardStyle.landscape ||
                           hasEpisodes && (!hasNonEpisodes || episodePosterMode == EpisodePosterMode.episodeThumbnail);
 
                       // Music hubs render square album/artist artwork
@@ -765,7 +792,24 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                           : 2 / 3;
                       final details = widget.posterDetailsOverride ?? svc.read<bool>(SettingsService.posterDetails);
                       final tvDetails = isTv && widget.streamingHome && (details || landscape);
-                      final cinemaArtwork = tvDetails && widget.isInContinueWatching
+                      final touchPosters =
+                          PlatformDetector.isMobile(context) &&
+                          !useWideLayout &&
+                          widget.hub.items.any((item) => item.kind == MediaKind.movie || item.kind == MediaKind.show);
+                      final overlay =
+                          (isTv || touchPosters) &&
+                          !kids &&
+                          !studio &&
+                          !isSquareHub &&
+                          details &&
+                          (widget.cinemaArtwork ||
+                              !useWideLayout &&
+                                  widget.hub.items.any(
+                                    (item) => item.kind == MediaKind.movie || item.kind == MediaKind.show,
+                                  ));
+                      final cinemaArtwork = overlay || (!isTv && widget.hub.id == homeUpcomingEpisodesId)
+                          ? true
+                          : tvDetails && widget.isInContinueWatching
                           ? false
                           : !isSquareHub && !useWideLayout
                           ? !details
@@ -776,7 +820,9 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                           (isTv && widget.isInContinueWatching && !cinemaArtwork
                               ? math.max(0.0, textScaler.scale(11) - 11) * (tvDetails ? 2.3 : 1.15)
                               : 0);
-                      final captionHeight = studio
+                      final captionHeight = overlay
+                          ? 8.0
+                          : studio
                           ? 6.0
                           : tvDetails && widget.hub.id == homeUpcomingEpisodesId
                           ? textScaler.scale(13) * 2.4 + textScaler.scale(11) * 2.4 + 12
@@ -793,7 +839,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                     : 33) +
                                 captionExtra;
                       final focusExtra = FocusTheme.focusBorderWidth * 2;
-                      final artworkOnly = compact && cinemaArtwork && !details && !useWideLayout;
+                      final artworkOnly = compact && cinemaArtwork && !useWideLayout;
                       final extraHeight = artworkOnly
                           ? focusExtra + 17
                           : captionHeight +
@@ -807,8 +853,13 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                       // Scale within the usable height so the largest density steps don't all hit the same cap.
                       final fitFactor = compact && !studio ? .94 + .06 * LibraryDensity.factor(density) : 1.0;
                       final availableWidth = (constraints.maxHeight - extraHeight) * fitFactor * aspect + 6;
-                      final mobileDetails = widget.streamingHome && !isTv && !useWideLayout && !isSquareHub && details;
-                      final densityScale = isTv ? 0.65 + 0.35 * LibraryDensity.factor(density) : 1.0;
+                      final mobileDetails =
+                          widget.streamingHome && !isTv && !overlay && !useWideLayout && !isSquareHub && details;
+                      final densityScale = !isTv
+                          ? 1.0
+                          : widget.cinemaArtwork && !widget.streamingHome
+                          ? .86 + .14 * LibraryDensity.factor(density)
+                          : .65 + .35 * LibraryDensity.factor(density);
                       final maxHeight = widget.maxPosterHeight;
                       final preferredHeight = maxHeight == null
                           ? double.infinity
@@ -853,6 +904,7 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                         widget.usesContinueWatchingAction,
                         widget.cardBuilder,
                         tvDetails,
+                        overlay,
                         cinemaArtwork,
                       );
 
@@ -985,8 +1037,8 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                         MediaCard(
                                           key: _getMediaCardKey(index),
                                           item:
-                                              (widget.posterDetailsOverride ??
-                                                      svc.read<bool>(SettingsService.posterDetails)) &&
+                                              details &&
+                                                  !overlay &&
                                                   (item.kind == MediaKind.movie || item.kind == MediaKind.show)
                                               ? item.copyWith(raw: {...?item.raw, 'lurokaLibraryCaptions': true})
                                               : item,
@@ -1008,8 +1060,14 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                                 },
                                           viewModeOverride: ViewMode.grid,
                                           cinemaArtwork: cinemaArtwork,
-                                          tvHomeDetails: tvDetails && !cinemaArtwork,
-                                          cardShapeOverride: widget.forceWideCards ? CardShape.wide : null,
+                                          tvHomeDetails: tvDetails,
+                                          showPosterDetails: overlay,
+                                          discoveryPoster: touchPosters && widget.hub.id.startsWith('explore:'),
+                                          showIndicators: options?.indicators ?? true,
+                                          cardShapeOverride:
+                                              widget.forceWideCards || options?.style == HomeCardStyle.landscape
+                                              ? CardShape.wide
+                                              : null,
                                           isInContinueWatching: widget.isInContinueWatching,
                                           usesContinueWatchingAction: widget.usesContinueWatchingAction,
                                           mixedHubContext: isMixedHub,
@@ -1019,7 +1077,20 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                                 ),
                               );
                               return widget.previewOnHover
-                                  ? MouseRegion(onEnter: (_) => widget.onFocusedItemChanged?.call(item), child: card)
+                                  ? MouseRegion(
+                                      onEnter: PlatformDetector.isDesktopOS()
+                                          ? null
+                                          : (_) => widget.onFocusedItemChanged?.call(item),
+                                      onHover: PlatformDetector.isDesktopOS()
+                                          ? (_) {
+                                              if (_hoveredItem == item.globalKey) return;
+                                              _hoveredItem = item.globalKey;
+                                              widget.onFocusedItemChanged?.call(item);
+                                            }
+                                          : null,
+                                      onExit: (_) => _hoveredItem = null,
+                                      child: card,
+                                    )
                                   : card;
                             },
                           ),

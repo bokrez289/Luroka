@@ -1,15 +1,20 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../exceptions/media_server_exceptions.dart';
 import '../focus/focusable_text_field.dart';
+import '../focus/focusable_button.dart';
+import '../focus/key_event_utils.dart';
 import '../i18n/strings.g.dart';
 import '../media/ids.dart';
 import '../media/catalog_item_ref.dart';
 import '../media/media_item.dart';
+import '../media/media_item_types.dart';
 import '../media/show_watch_status.dart';
 import '../providers/grouped_show_watch_state.dart';
 import '../media/media_kind.dart';
@@ -37,9 +42,9 @@ import '../services/search_suggestions.dart';
 import '../services/kids_profile_service.dart';
 import '../widgets/mobile_keyboard_scope.dart';
 import '../services/home_preview_controller.dart';
-import '../widgets/library_focused_info.dart';
-import '../widgets/studio_cinematic_spotlight.dart';
-import '../widgets/studio_spotlight.dart';
+import '../widgets/library_overview_preview.dart';
+import '../widgets/touch_spotlight.dart';
+import '../utils/formatters.dart';
 import '../widgets/tv_screen_insets.dart';
 import '../utils/provider_extensions.dart';
 import '../services/data_aggregation_service.dart';
@@ -60,10 +65,13 @@ import 'libraries/state_messages.dart';
 import 'main_screen.dart';
 import '../navigation/main_screen_scope.dart' show MobileScrollToTop;
 
+part 'tv_search_strip.dart';
+
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, this.seerrOnly = false});
+  const SearchScreen({super.key, this.seerrOnly = false, this.onBack});
 
   final bool seerrOnly;
+  final VoidCallback? onBack;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -89,6 +97,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   String? _focusResultsForQuery;
+  FocusNode? _pendingScopeDown;
   String? _rememberSubmittedQuery;
   final _tvTextInputController = TvTextInputController();
   AbortController? _activeSearchAbort;
@@ -113,7 +122,11 @@ class _SearchScreenState extends State<SearchScreen>
   final Map<String, FocusNode> _recentSearchFocusNodes = {};
   late final FocusNode _clearHistoryFocusNode = FocusNode(debugLabel: 'SearchClearHistory');
   List<String> _recentSearches = const [];
-  final _previewFocus = FocusNode(debugLabel: 'SearchOverview');
+  final _backFocus = FocusNode(debugLabel: 'SearchBack');
+  final _titles = GlobalKey<_SearchStripState>();
+  final _episodes = GlobalKey<_SearchStripState>();
+  static const _textInput = MethodChannel('com.luroka/text_input');
+  bool _voiceAvailable = false;
   late final HomePreviewController _preview;
   List<MediaItem> _suggestions = const [];
   final _suggestionAbort = AbortController();
@@ -122,9 +135,9 @@ class _SearchScreenState extends State<SearchScreen>
   String _cacheScope = '';
   bool _forceSearch = false;
   String _requestQuery = '';
-  final _resultNodes = <String, FocusNode>{};
   final _libraryScopeFocus = FocusNode(debugLabel: 'SearchScopeLibrary');
   final _seerrScopeFocus = FocusNode(debugLabel: 'SearchScopeSeerr');
+  final _trySeerrFocus = FocusNode(debugLabel: 'SearchEmptySeerr');
   bool _searchSeerr = false;
   SeerrCatalogSource? _seerrScopeIdentity;
   final _seerrTitles = <(SeerrCatalogSource, MediaKind, int), Future<CatalogItem>>{};
@@ -151,11 +164,15 @@ class _SearchScreenState extends State<SearchScreen>
     }
     _preview = HomePreviewController(
       includeRatings: true,
+      includeMovieLogo: true,
+      includeShowMetadata: true,
+      preferBackdrops: true,
       resolveClient: (item) => context.tryGetMediaClientForServer(serverIdOrNull(item.serverId)),
       canFetch: () => mounted && TickerMode.valuesOf(context).enabled && (ModalRoute.of(context)?.isCurrent ?? false),
       lookupCatalog: _loadSeerrPreview,
     );
     FocusUtils.requestFocusAfterBuild(this, searchFocusNode);
+    if (Platform.isAndroid) unawaited(_checkVoice());
     if (!widget.seerrOnly) {
       unawaited(_bindHiddenLibraries());
       unawaited(_loadRecentSearches());
@@ -163,19 +180,59 @@ class _SearchScreenState extends State<SearchScreen>
     }
   }
 
+  Future<void> _checkVoice() async {
+    try {
+      final available = await _textInput.invokeMethod<bool>('hasVoiceSearch');
+      if (mounted && available == true) setState(() => _voiceAvailable = true);
+    } on PlatformException {
+      // Some TV firmware disables speech recognition.
+    } on MissingPluginException {
+      return;
+    }
+  }
+
+  Future<void> _voiceSearch() async {
+    final scope = _seerrScopeIdentity;
+    final profile = (await StorageService.getInstance()).getActiveProfileId();
+    if (!mounted || !TickerMode.valuesOf(context).enabled) return;
+    if (PlatformDetector.isTV()) {
+      _tvTextInputController.closeTextInput();
+    } else {
+      searchFocusNode.unfocus();
+    }
+    try {
+      final text = await _textInput.invokeMethod<String>('voiceSearch');
+      if (text == null || text.trim().isEmpty || !mounted) return;
+      final storage = await StorageService.getInstance();
+      if (!mounted ||
+          profile != storage.getActiveProfileId() ||
+          !identical(scope, _seerrScopeIdentity) ||
+          !TickerMode.valuesOf(context).enabled ||
+          ModalRoute.isCurrentOf(context) != true) {
+        return;
+      }
+      submitSearchQuery(text);
+    } on PlatformException {
+      if (mounted) _focusInputForNavigation();
+    }
+  }
+
   Future<MediaItem?> _loadSeerrPreview(MediaItem item) {
     final catalog = item.catalogItem;
     final id = catalog?.ids.tmdb;
     final source = _seerrSource;
-    if (id == null || catalog == null || catalog.source != CatalogSourceId.seerr || source == null ||
+    if (id == null ||
+        catalog == null ||
+        catalog.source != CatalogSourceId.seerr ||
+        source == null ||
         !identical(source, _seerrScopeIdentity)) {
       return Future.value();
     }
     final key = (source, item);
     if (_seerrPreviewCache[key] case final cached?) return cached;
     final sources = context.read<CatalogSourcesProvider>();
-    bool current() => mounted && _searchSeerr && identical(source, _seerrSource) &&
-        identical(source, _seerrScopeIdentity);
+    bool current() =>
+        mounted && _searchSeerr && identical(source, _seerrSource) && identical(source, _seerrScopeIdentity);
     final lookup = () async {
       try {
         final detail = await _seerrTitle(source, item.kind, id);
@@ -259,16 +316,21 @@ class _SearchScreenState extends State<SearchScreen>
     return FutureBuilder<bool>(
       future: availability,
       builder: (context, snapshot) {
-        final personalRequest = context.select<SeerrRequestsProvider?, RequestProgress?>((requests) =>
-            source != null && requests?.connection != null && identical(requests!.connection, source.client)
-                ? requests.searchProgressFor(catalog.kind, catalog.ids.tmdb)
-                : null);
-        return builder(display.copyWith(raw: {
-          ...?display.raw,
-          'lurokaSeerrSearch': true,
-          'lurokaAvailable': snapshot.connectionState == ConnectionState.done && snapshot.data == true,
-          'lurokaSeerrPersonalRequest': ?personalRequest,
-        }));
+        final personalRequest = context.select<SeerrRequestsProvider?, RequestProgress?>(
+          (requests) => source != null && requests?.connection != null && identical(requests!.connection, source.client)
+              ? requests.searchProgressFor(catalog.kind, catalog.ids.tmdb)
+              : null,
+        );
+        return builder(
+          display.copyWith(
+            raw: {
+              ...?display.raw,
+              'lurokaSeerrSearch': true,
+              'lurokaAvailable': snapshot.connectionState == ConnectionState.done && snapshot.data == true,
+              'lurokaSeerrPersonalRequest': ?personalRequest,
+            },
+          ),
+        );
       },
     );
   }
@@ -279,12 +341,10 @@ class _SearchScreenState extends State<SearchScreen>
     _suggestionAbort.abort();
     _suggestionGeneration++;
     _preview.dispose();
-    _previewFocus.dispose();
+    _backFocus.dispose();
     _libraryScopeFocus.dispose();
     _seerrScopeFocus.dispose();
-    for (final node in _resultNodes.values) {
-      node.dispose();
-    }
+    _trySeerrFocus.dispose();
     _hiddenLibraries?.removeListener(_onHiddenLibrariesChanged);
     _allChipFocusNode.dispose();
     _peopleChipFocusNode.dispose();
@@ -352,17 +412,6 @@ class _SearchScreenState extends State<SearchScreen>
         _filteredResults = null;
       });
     }
-  }
-
-  Future<void> _showOverview() async {
-    final item = _preview.value?.item;
-    if (item == null) return;
-    final origin = FocusManager.instance.primaryFocus;
-    await showDialog<void>(
-      context: context,
-      builder: (_) => StudioOverviewDialog(item: item, tint: Theme.of(context).colorScheme.primary),
-    );
-    if (mounted && origin?.context?.mounted == true) origin!.requestFocus();
   }
 
   Future<void> _loadRecentSearches() async {
@@ -481,6 +530,7 @@ class _SearchScreenState extends State<SearchScreen>
             searchResults = partial.hits;
             _applyOutcome(query, partial);
           });
+          _finishScopeDown();
           if (_focusResultsForQuery == query) {
             _focusResultsForQuery = null;
             FocusUtils.requestFocusAfterBuild(this, firstResultFocusNode);
@@ -510,6 +560,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchInvalidated() {
+    _pendingScopeDown = null;
     _activeSearchAbort?.abort();
     _activeSearchAbort = null;
     _pendingSearchOutcome = null;
@@ -517,6 +568,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchError(Object error) {
+    _pendingScopeDown = null;
     _focusResultsForQuery = null;
     _focusedResult = null;
     _preview.clear();
@@ -530,6 +582,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   @override
   void onSearchCleared() {
+    _pendingScopeDown = null;
     _focusResultsForQuery = null;
     _focusedResult = null;
     _pendingSearchOutcome = null;
@@ -578,7 +631,14 @@ class _SearchScreenState extends State<SearchScreen>
     _candidateKinds = _kindsIn(_searchCandidates);
     if (!_hasCandidatesFor(_selectedFilter)) _selectedFilter = const _AllResults();
     _filteredResults = _rankFilteredResults(_selectedFilter, query);
-    final first = _firstMediaResult;
+    final first = _titles.currentState?.hasFocus == true
+        ? _visibleResults
+                  .whereType<MediaSearchHit>()
+                  .where((hit) => hit.globalKey == _focusedResult?.globalKey)
+                  .firstOrNull
+                  ?.item ??
+              _firstMediaResult
+        : _firstMediaResult;
     if (first != null) {
       _selectPreview(first);
     } else {
@@ -591,6 +651,7 @@ class _SearchScreenState extends State<SearchScreen>
     }
 
     _partialSearchFailure = matched?.failedServerIds.isNotEmpty ?? false;
+    _finishScopeDown();
 
     if (_focusResultsForQuery == null || _focusResultsForQuery != query) return;
     _focusResultsForQuery = null;
@@ -607,6 +668,10 @@ class _SearchScreenState extends State<SearchScreen>
     if (query.isEmpty) return;
     if (query == lastSearchedQuery && searchResults.isNotEmpty) {
       _rememberSearch(query);
+      if (PlatformDetector.isTV() && !isSearching) {
+        _focusFirstResult();
+        return;
+      }
     } else {
       _rememberSubmittedQuery = query;
     }
@@ -703,8 +768,18 @@ class _SearchScreenState extends State<SearchScreen>
 
     try {
       final multiServer = context.read<MultiServerProvider>();
-      final updated = await multiServer.getClientForServer(ServerId(serverId))?.fetchItem(source.id);
-      if (!mounted || updated == null) return;
+      final client = multiServer.getClientForServer(ServerId(serverId));
+      final updated = await client?.fetchItem(source.id);
+      if (!mounted ||
+          updated == null ||
+          !identical(client, multiServer.getClientForServer(ServerId(serverId))) ||
+          updated.id != source.id ||
+          updated.kind != source.kind ||
+          updated.backend != source.backend ||
+          updated.serverId != null && updated.serverId != serverId ||
+          !KidsProfileService.instance.allows(updated)) {
+        return;
+      }
       // A fresh Jellyfin `fetchItem` carries no library field, and a
       // library-less row would lose its label; keep the identity
       // and library context the search stamped on the original row.
@@ -718,7 +793,10 @@ class _SearchScreenState extends State<SearchScreen>
       if (filtered != null) {
         replaced = _replaceHitByGlobalKey(filtered, source.globalKey, merged) || replaced;
       }
-      if (_focusedResult?.globalKey == source.globalKey) _selectPreview(merged);
+      if (_focusedResult?.globalKey == source.globalKey) {
+        _focusedResult = merged;
+        _preview.select(merged, rowTitle: t.common.search, alreadyFetched: true);
+      }
       if (replaced) setState(() {});
     } catch (e) {
       appLogger.d('Search item refresh skipped for ${source.globalKey}', error: e);
@@ -727,6 +805,16 @@ class _SearchScreenState extends State<SearchScreen>
 
   void _navigateToSidebar() {
     if (!widget.seerrOnly) MainScreenFocusScope.focusSidebarOf(context);
+  }
+
+  void _leaveSearch() {
+    _pendingScopeDown = null;
+    _focusResultsForQuery = null;
+    if (widget.seerrOnly) {
+      unawaited(Navigator.of(context).maybePop());
+    } else {
+      (widget.onBack ?? _navigateToSidebar)();
+    }
   }
 
   /// Chip and section order. `folder`/`unknown` are not search kinds; clips
@@ -781,7 +869,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   bool _openingResult = false;
-  Future<void> _openSearchResult(MediaItem item) async {
+  Future<void> _openSearchResult(MediaItem item, {bool play = false}) async {
     if (_openingResult) return;
     if (item.catalogItem?.source == CatalogSourceId.seerr &&
         (_seerrSource == null || !identical(_seerrSource, _seerrScopeIdentity))) {
@@ -789,6 +877,10 @@ class _SearchScreenState extends State<SearchScreen>
     }
     _openingResult = true;
     final origin = FocusManager.instance.primaryFocus;
+    final touch = PlatformDetector.isMobile(context);
+    final offset = touch && _mobileScroll.hasClients ? _mobileScroll.offset : null;
+    final query = searchController.text;
+    final scope = _searchSeerr;
     try {
       MediaItem? selected = item;
       if (!item.isCatalogItem && (item.kind == MediaKind.movie || item.kind == MediaKind.show)) {
@@ -818,16 +910,41 @@ class _SearchScreenState extends State<SearchScreen>
         );
       }
       if (!mounted || selected == null) return;
+      if (play && !selected.isCatalogItem) {
+        final target = selected;
+        await playFeaturedVideo(
+          context,
+          target,
+          resolveClient: () =>
+              (_hiddenLibraries?.allowsItem(target) ?? true) ? context.getMediaClientForItemOrNull(target) : null,
+          onRefresh: (source) => unawaited(updateItem(source)),
+        );
+        return;
+      }
       await navigateToMediaItem(context, selected, onRefresh: (source) => unawaited(updateItem(source)));
     } finally {
       _openingResult = false;
-      if (mounted && origin?.context?.mounted == true && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      if (offset != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_mobileScroll.hasClients || query != searchController.text || scope != _searchSeerr) return;
+          final position = _mobileScroll.position;
+          if (position.hasContentDimensions &&
+              !position.isScrollingNotifier.value &&
+              (position.pixels - offset).abs() > 1) {
+            position.jumpTo(offset.clamp(0, position.maxScrollExtent));
+          }
+        });
+      } else if (mounted && origin?.context?.mounted == true && (ModalRoute.of(context)?.isCurrent ?? false)) {
         origin!.requestFocus();
       }
     }
   }
 
-  MediaItem? get _firstMediaResult => _visibleResults.whereType<MediaSearchHit>().firstOrNull?.item;
+  MediaItem? get _firstMediaResult => _visibleResults
+      .whereType<MediaSearchHit>()
+      .where((hit) => !PlatformDetector.isTV() || !hit.item.isEpisode)
+      .firstOrNull
+      ?.item;
 
   /// Chip order: All, the media kinds present, then People.
   List<_SearchFilter> get _filterOptions => [
@@ -901,7 +1018,22 @@ class _SearchScreenState extends State<SearchScreen>
   void _focusFilterChips() => _chipFocusNode(_selectedFilter).requestFocus();
 
   void _focusFirstResult() {
-    if (_visibleResults.isNotEmpty) firstResultFocusNode.requestFocus();
+    if (_visibleResults.isEmpty) return;
+    if (_titles.currentState?.widget.firstFocus != null) {
+      _titles.currentState!.focusSelected();
+    } else if (_episodes.currentState?.widget.firstFocus != null) {
+      _episodes.currentState!.focusSelected();
+    } else {
+      firstResultFocusNode.requestFocus();
+    }
+  }
+
+  void _focusSuggestions() {
+    if (_titles.currentState case final titles?) {
+      titles.focusSelected();
+    } else {
+      firstResultFocusNode.requestFocus();
+    }
   }
 
   void _selectSearchScope(bool seerr) {
@@ -909,6 +1041,7 @@ class _SearchScreenState extends State<SearchScreen>
     final query = searchController.text.trim();
     cancelPendingSearch();
     onSearchInvalidated();
+    _focusResultsForQuery = null;
     _seerrPreviewCache.clear();
     setState(() {
       _searchSeerr = seerr;
@@ -934,17 +1067,35 @@ class _SearchScreenState extends State<SearchScreen>
     }
   }
 
+  void _finishScopeDown() {
+    final origin = _pendingScopeDown;
+    if (origin == null) return;
+    _pendingScopeDown = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          origin.hasFocus &&
+          TickerMode.valuesOf(context).enabled &&
+          ModalRoute.isCurrentOf(context) == true) {
+        _focusContentBelowScope();
+      }
+    });
+  }
+
   void _focusContentBelowScope() {
-    if (_showRecentSearches) {
+    if (isSearching && searchResults.isEmpty) {
+      _pendingScopeDown = FocusManager.instance.primaryFocus;
+    } else if (!_searchSeerr && searchResults.isEmpty && _trySeerrFocus.parent != null) {
+      _trySeerrFocus.requestFocus();
+    } else if (_showRecentSearches) {
       _recentSearchFocusNodes[_recentSearches.first]?.requestFocus();
     } else if (_visibleResults.isNotEmpty) {
       if (_showFilterChips) {
         _focusFilterChips();
       } else {
-        firstResultFocusNode.requestFocus();
+        _focusFirstResult();
       }
     } else if (!_searchSeerr && searchController.text.trim().isEmpty && _suggestions.isNotEmpty) {
-      firstResultFocusNode.requestFocus();
+      _focusSuggestions();
     }
   }
 
@@ -959,37 +1110,36 @@ class _SearchScreenState extends State<SearchScreen>
     }
   }
 
-  Widget _buildSearchScope() => SliverToBoxAdapter(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Row(
-        children: [
-          FocusableTabChip(
-            editorial: PlatformDetector.isTV(),
-            label: t.navigation.libraries,
-            isSelected: !_searchSeerr,
-            focusNode: _libraryScopeFocus,
-            onSelect: () => _selectSearchScope(false),
-            onNavigateLeft: _navigateToSidebar,
-            onNavigateRight: _seerrScopeFocus.requestFocus,
-            onNavigateUp: _focusInputForNavigation,
-            onNavigateDown: _focusContentBelowScope,
-            onBack: _navigateToSidebar,
-          ),
-          const SizedBox(width: 8),
-          FocusableTabChip(
-            editorial: PlatformDetector.isTV(),
-            label: 'Seerr',
-            isSelected: _searchSeerr,
-            focusNode: _seerrScopeFocus,
-            onSelect: () => _selectSearchScope(true),
-            onNavigateLeft: _libraryScopeFocus.requestFocus,
-            onNavigateUp: _focusInputForNavigation,
-            onNavigateDown: _focusContentBelowScope,
-            onBack: _navigateToSidebar,
-          ),
-        ],
-      ),
+  Widget _buildSearchScope() => Padding(
+    padding: PlatformDetector.isTV() ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 0, 16, 12),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FocusableTabChip(
+          editorial: PlatformDetector.isTV() || PlatformDetector.isMobile(context),
+          label: t.navigation.libraries,
+          isSelected: !_searchSeerr,
+          focusNode: _libraryScopeFocus,
+          onSelect: () => _selectSearchScope(false),
+          onNavigateLeft: PlatformDetector.isTV() ? _focusInputForNavigation : _navigateToSidebar,
+          onNavigateRight: _seerrScopeFocus.requestFocus,
+          onNavigateUp: _focusInputForNavigation,
+          onNavigateDown: _focusContentBelowScope,
+          onBack: _leaveSearch,
+        ),
+        const SizedBox(width: 8),
+        FocusableTabChip(
+          editorial: PlatformDetector.isTV() || PlatformDetector.isMobile(context),
+          label: 'Seerr',
+          isSelected: _searchSeerr,
+          focusNode: _seerrScopeFocus,
+          onSelect: () => _selectSearchScope(true),
+          onNavigateLeft: _libraryScopeFocus.requestFocus,
+          onNavigateUp: _focusInputForNavigation,
+          onNavigateDown: _focusContentBelowScope,
+          onBack: _leaveSearch,
+        ),
+      ],
     ),
   );
 
@@ -1058,8 +1208,8 @@ class _SearchScreenState extends State<SearchScreen>
                                 ?.requestFocus();
                           },
                     onNavigateUp: _focusSearchScopeOrInput,
-                    onNavigateDown: _suggestions.isNotEmpty ? firstResultFocusNode.requestFocus : null,
-                    onBack: _navigateToSidebar,
+                    onNavigateDown: _suggestions.isNotEmpty ? _focusSuggestions : null,
+                    onBack: _leaveSearch,
                   ),
                 ],
               ],
@@ -1075,33 +1225,55 @@ class _SearchScreenState extends State<SearchScreen>
     // FocusableChipStateMixin), so left/right neighbors are wired explicitly,
     // like every other tab-chip strip.
     final filters = _filterOptions;
+    final active = _selectedFilter;
     return SliverToBoxAdapter(
       child: Padding(
         // The search field's own bottom padding provides the gap above; the
         // results sliver below shrinks its top padding to match (16/16 visual
         // rhythm around the strip instead of the default 24/24).
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: TabChipStrip(
+        child: Row(
           children: [
-            for (final (index, filter) in filters.indexed) ...[
-              if (index > 0) const SizedBox(width: 8),
-              FocusableTabChip(
-                editorial: PlatformDetector.isTV(),
-                label: _filterLabel(filter),
-                isSelected: _selectedFilter == filter,
-                focusNode: _chipFocusNode(filter),
-                onSelect: () => _selectFilter(filter),
-                onNavigateLeft: index == 0
-                    ? _navigateToSidebar
-                    : () => _chipFocusNode(filters[index - 1]).requestFocus(),
-                onNavigateRight: index < filters.length - 1
-                    ? () => _chipFocusNode(filters[index + 1]).requestFocus()
-                    : null,
-                onNavigateUp: _focusSearchScopeOrInput,
-                onNavigateDown: _focusFirstResult,
-                onBack: _navigateToSidebar,
+            Expanded(
+              child: TabChipStrip(
+                children: [
+                  for (final (index, filter) in filters.indexed) ...[
+                    if (index > 0) const SizedBox(width: 8),
+                    FocusableTabChip(
+                      editorial: PlatformDetector.isTV() || PlatformDetector.isMobile(context),
+                      label: _filterLabel(filter),
+                      isSelected: active == filter,
+                      focusNode: _chipFocusNode(filter),
+                      onSelect: () => _selectFilter(filter),
+                      onNavigateLeft: index == 0
+                          ? _navigateToSidebar
+                          : () => _chipFocusNode(filters[index - 1]).requestFocus(),
+                      onNavigateRight: index < filters.length - 1
+                          ? () => _chipFocusNode(filters[index + 1]).requestFocus()
+                          : null,
+                      onNavigateUp: _focusSearchScopeOrInput,
+                      onNavigateDown: active == filter || !PlatformDetector.isTV()
+                          ? _focusFirstResult
+                          : () {
+                              _selectFilter(filter);
+                              FocusUtils.requestFocusAfterBuild(this, firstResultFocusNode);
+                            },
+                      onBack: _leaveSearch,
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
+            if (PlatformDetector.isTV() || PlatformDetector.isLandscapeTablet(context))
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
+                child: Text(
+                  t.explore.totalResults(n: _visibleResults.length),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+              ),
           ],
         ),
       ),
@@ -1151,6 +1323,181 @@ class _SearchScreenState extends State<SearchScreen>
       return groupedWatch.statusFor(hit.libraryCopies);
     }
 
+    final mobile = PlatformDetector.isMobile(context);
+    final compact = mobile && (MobileKeyboardScope.isVisibleOf(context) || MediaQuery.viewInsetsOf(context).bottom > 0);
+    if (mobile && !suggestions && !compact && !kids.isActiveKids && visible.isNotEmpty) {
+      final settings = SettingsService.instance;
+      final details = settings.read(SettingsService.posterDetails);
+      final hideSpoilers = settings.read(SettingsService.hideSpoilers);
+      final media = visible.whereType<MediaSearchHit>();
+      final titles = media.where((h) => h.item.isMovie || h.item.isShow).toList();
+      final episodes = media.where((h) => h.item.isEpisode).toList();
+      final other = media.where((h) => !h.item.isMovie && !h.item.isShow && !h.item.isEpisode).toList();
+      final people = visible.whereType<PersonSearchHit>().toList();
+      final best = titles.isEmpty || visible.first != titles.first ? null : titles.removeAt(0);
+      final tablet = PlatformDetector.isLandscapeTablet(context);
+      Widget heading(String text) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (!tablet && text == t.search.bestMatch)
+                Flexible(
+                  child: Text(
+                    t.explore.totalResults(n: visible.length),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+
+      Widget card(MediaSearchHit hit, {bool feature = false}) {
+        final item = hit.item;
+        final list = !item.isEpisode && !item.isMovie && !item.isShow;
+        Widget buildCard(MediaItem? enriched) => _seerrLibraryCard(
+          item,
+          libraryScope,
+          multiServer,
+          (display) => FocusableMediaCard(
+            key: ValueKey(item.globalKey),
+            item: display,
+            groupedShowWatchStatus: watchStatus(hit),
+            focusNode: hit == visible.first ? firstResultFocusNode : null,
+            onTap: () => _openSearchResult(item),
+            onRefresh: updateItem,
+            onListRefresh: refresh,
+            disableScale: true,
+            showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
+            libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
+            viewModeOverride: list ? ViewMode.list : ViewMode.grid,
+            fullBleedImage: !list,
+            showPosterDetails: details && !item.isEpisode,
+            episodePosterModeOverride: item.isEpisode ? EpisodePosterMode.episodeThumbnail : null,
+            useEpisodePosterFallback: item.isEpisode,
+            posterCaption: item.isEpisode ? _SearchLabel(item: item, hideSpoilers: hideSpoilers) : null,
+            gridArtwork: !feature
+                ? null
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      LayoutBuilder(
+                        builder: (_, bounds) => _SearchPreview(
+                          item: display,
+                          width: bounds.maxWidth,
+                          preview: _preview,
+                          hideSpoilers: hideSpoilers,
+                        ),
+                      ),
+                      if (!item.isCatalogItem && context.getMediaClientForItemOrNull(item) != null)
+                        PositionedDirectional(
+                          end: 8,
+                          top: 4,
+                          child: IconButton.filled(
+                            tooltip: t.common.play,
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            onPressed: () => _openSearchResult(item, play: true),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
+          displayItem: enriched,
+        );
+        if (item.catalogItem?.source != CatalogSourceId.seerr) return buildCard(null);
+        return FutureBuilder<MediaItem?>(
+          key: ValueKey(item.globalKey),
+          future: _loadSeerrPreview(item),
+          builder: (_, snapshot) => buildCard(snapshot.data),
+        );
+      }
+
+      return SliverLayoutBuilder(
+        builder: (context, space) {
+          final width = space.crossAxisExtent - 24;
+          final columns = touchPosterColumns(context, width);
+          final beside = tablet && best != null ? (columns ~/ 2).clamp(0, titles.length) : 0;
+          Widget grid(List<MediaSearchHit> rows, int count, double ratio) => SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: count,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 6,
+              childAspectRatio: ratio,
+            ),
+            itemCount: rows.length,
+            itemBuilder: (_, i) => card(rows[i]),
+          );
+          final peoplePerRow = tablet ? (width / MediaQuery.textScalerOf(context).scale(245)).floor().clamp(1, 5) : 1;
+          final personRows = SliverList.builder(
+            itemCount: (people.length / peoplePerRow).ceil(),
+            itemBuilder: (_, i) => Row(
+              children: [
+                for (final hit in people.skip(i * peoplePerRow).take(peoplePerRow))
+                  SizedBox(
+                    width: width / peoplePerRow,
+                    child: PersonSearchRow(
+                      key: ValueKey(hit.globalKey),
+                      person: hit.person,
+                      showServerName: showServerName,
+                      focusNode: hit == visible.first ? firstResultFocusNode : null,
+                      onNavigateLeft: _navigateToSidebar,
+                    ),
+                  ),
+              ],
+            ),
+          );
+          return SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 30),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                if (visible.first is PersonSearchHit) ...[heading(t.search.people), personRows],
+                if (best != null) ...[
+                  heading(t.search.bestMatch),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height:
+                          (tablet ? width / columns * 1.5 : width * .58).clamp(203.0, 340.0) +
+                          (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0, 18) * 5,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: card(best, feature: true)),
+                          for (final hit in titles.take(beside))
+                            SizedBox(
+                              width: width / columns,
+                              child: Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: card(hit)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                if (titles.length > beside) ...[
+                  heading(t.accountPreferences.watchedIndicatorOptions.moviesAndShows),
+                  grid(titles.skip(beside).toList(), columns, 2 / 3),
+                ],
+                if (episodes.isNotEmpty) ...[
+                  heading(t.libraries.groupings.episodes),
+                  grid(episodes, (width / 278).round().clamp(1, 5), 16 / 9),
+                ],
+                if (other.isNotEmpty)
+                  SliverList.builder(itemCount: other.length, itemBuilder: (_, i) => card(other[i])),
+                if (people.isNotEmpty && visible.first is! PersonSearchHit) ...[heading(t.search.people), personRows],
+              ],
+            ),
+          );
+        },
+      );
+    }
     if (!isTv || visible.any((hit) => hit is PersonSearchHit)) {
       return buildResultsSliver(
         childCount: visible.length,
@@ -1159,31 +1506,30 @@ class _SearchScreenState extends State<SearchScreen>
         padding: showChips ? const EdgeInsets.fromLTRB(16, 8, 16, 16) : const EdgeInsets.all(16),
         (context, index) {
           final isFirst = index == 0;
-          final onNavigateUp = isFirst
+          final onNavigateUp = isFirst && ownsFirstFocus
               ? (suggestions ? _focusAboveSuggestions : (showChips ? _focusFilterChips : _focusSearchScopeOrInput))
               : null;
           Widget mediaCard(MediaItem item, {ShowWatchStatus? groupedStatus}) => FocusableMediaCard(
-              key: Key(item.globalKey),
-              item: item,
-              groupedShowWatchStatus: groupedStatus,
-              onTap: () => unawaited(_openSearchResult(item)),
-              viewModeOverride: ViewMode.list,
-              compactList: PlatformDetector.isMobile(context) &&
-                  (MobileKeyboardScope.isVisibleOf(context) || MediaQuery.viewInsetsOf(context).bottom > 0),
-              disableScale: true,
-              focusNode: isFirst && ownsFirstFocus ? firstResultFocusNode : null,
-              onRefresh: updateItem,
-              onListRefresh: refresh,
-              onNavigateLeft: _navigateToSidebar,
-              onNavigateUp: onNavigateUp,
-              onFocusChange: isTv
-                  ? (focused) {
-                      if (focused) _selectPreview(item);
-                    }
-                  : null,
-              showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
-              libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
-            );
+            key: Key(item.globalKey),
+            item: item,
+            groupedShowWatchStatus: groupedStatus,
+            onTap: () => unawaited(_openSearchResult(item)),
+            viewModeOverride: ViewMode.list,
+            compactList: compact,
+            disableScale: true,
+            focusNode: isFirst && ownsFirstFocus ? firstResultFocusNode : null,
+            onRefresh: updateItem,
+            onListRefresh: refresh,
+            onNavigateLeft: _navigateToSidebar,
+            onNavigateUp: onNavigateUp,
+            onFocusChange: isTv
+                ? (focused) {
+                    if (focused) _selectPreview(item);
+                  }
+                : null,
+            showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
+            libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
+          );
           return switch (visible[index]) {
             MediaSearchHit(:final item) when item.catalogItem?.source == CatalogSourceId.seerr =>
               FutureBuilder<MediaItem?>(
@@ -1205,77 +1551,123 @@ class _SearchScreenState extends State<SearchScreen>
         },
       );
     }
-    final mediaHits = visible.whereType<MediaSearchHit>().toList();
-    final episodeGrid = mediaHits.isNotEmpty && mediaHits.every((hit) => hit.item.kind == MediaKind.episode);
+    final hits = visible.whereType<MediaSearchHit>();
+    final titles = hits.where((hit) => !hit.item.isEpisode).toList();
+    final episodes = hits.where((hit) => hit.item.isEpisode).toList();
+    final above = suggestions
+        ? _focusAboveSuggestions
+        : showChips
+        ? _focusFilterChips
+        : _focusSearchScopeOrInput;
+    final settings = SettingsService.instance;
+    final hideSpoilers = settings.read(SettingsService.hideSpoilers);
+    final details = _searchSeerr || settings.read(SettingsService.posterDetails);
 
-    return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-      sliver: SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final columns = episodeGrid
-              ? (constraints.crossAxisExtent / 210).floor().clamp(2, 4)
-              : (constraints.crossAxisExtent / 150).floor().clamp(2, 6);
-          final posterDetails = _searchSeerr || SettingsService.instance.read(SettingsService.posterDetails);
-          FocusNode nodeFor(int index) => index == 0 && ownsFirstFocus
-              ? firstResultFocusNode
-              : _resultNodes.putIfAbsent(
-                  mediaHits[index].globalKey,
-                  () => FocusNode(debugLabel: 'SearchResult_$index'),
-                );
-          return SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              childAspectRatio: posterDetails ? 2 / 3.5 : 2 / 3,
-              mainAxisExtent: episodeGrid ? (constraints.crossAxisExtent - (columns - 1) * 18) / columns * 9 / 16 + 47 : null,
-              crossAxisSpacing: 18,
-              mainAxisSpacing: 20,
+    Widget strip(List<MediaSearchHit> rows, {required bool episode}) {
+      final first = !episode || titles.isEmpty;
+      return _SearchStrip(
+        key: episode ? _episodes : _titles,
+        resultsFor: (lastSearchedQuery, _selectedFilter),
+        hits: rows,
+        episode: episode,
+        firstFocus: ownsFirstFocus && first ? firstResultFocusNode : null,
+        builder: (index, node, expandedWidth, select, left, right) {
+          final hit = rows[index];
+          final item = hit.item;
+          return _seerrLibraryCard(
+            item,
+            libraryScope,
+            multiServer,
+            (displayItem) => FocusableMediaCard(
+              key: Key(item.globalKey),
+              item: displayItem,
+              groupedShowWatchStatus: watchStatus(hit),
+              disableScale: true,
+              scrollAtEdge: true,
+              showPosterDetails: !episode && details,
+              fullBleedImage: true,
+              posterCaption: episode
+                  ? _SearchLabel(item: item, hideSpoilers: hideSpoilers)
+                  : expandedWidth != null
+                  ? _SearchPreview(item: item, width: expandedWidth, preview: _preview, hideSpoilers: hideSpoilers)
+                  : !item.isMovie && !item.isShow
+                  ? _SearchLabel(item: item, hideSpoilers: hideSpoilers)
+                  : null,
+              episodePosterModeOverride: episode ? EpisodePosterMode.episodeThumbnail : null,
+              useEpisodePosterFallback: episode,
+              onTap: () => unawaited(_openSearchResult(item)),
+              viewModeOverride: ViewMode.grid,
+              focusNode: node,
+              onRefresh: updateItem,
+              onListRefresh: refresh,
+              onNavigateLeft: left ?? _navigateToSidebar,
+              onNavigateRight: right,
+              onNavigateUp: first ? (ownsFirstFocus ? above : null) : () => _titles.currentState?.focusSelected(),
+              onNavigateDown: !episode && episodes.isNotEmpty ? () => _episodes.currentState?.focusSelected() : null,
+              onBack: _leaveSearch,
+              onFocusChange: (focus) {
+                if (!focus) return;
+                if (!episode) _selectPreview(item);
+                select();
+              },
+              showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
+              libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
             ),
-            itemCount: mediaHits.length,
-            itemBuilder: (context, index) {
-              final hit = mediaHits[index];
-              final item = hit.item;
-              final episode = item.kind == MediaKind.episode;
-              return _seerrLibraryCard(item, libraryScope, multiServer, (displayItem) => FocusableMediaCard(
-                key: Key(item.globalKey),
-                item: displayItem,
-                groupedShowWatchStatus: watchStatus(hit),
-                showPosterDetails: posterDetails || episode,
-                fullBleedImage: !posterDetails && !episode,
-                episodePosterModeOverride: !episode
-                    ? null
-                    : episodeGrid
-                    ? EpisodePosterMode.episodeThumbnail
-                    : EpisodePosterMode.seasonPoster,
-                useEpisodePosterFallback: episode,
-                onTap: () => unawaited(_openSearchResult(item)),
-                viewModeOverride: ViewMode.grid,
-                focusNode: nodeFor(index),
-                onRefresh: updateItem,
-                onListRefresh: refresh,
-                onNavigateLeft: index % columns == 0 ? _navigateToSidebar : null,
-                onNavigateUp: ownsFirstFocus && index < columns
-                    ? (suggestions
-                          ? _focusAboveSuggestions
-                          : (!_showFilterChips ? _focusSearchScopeOrInput : _focusFilterChips))
-                    : null,
-                onFocusChange: (focus) {
-                  if (focus) _selectPreview(item);
-                },
-                showServerName: showServerName && (item.raw?['lurokaCopyCount'] as int? ?? 1) == 1,
-                libraryName: (item.raw?['lurokaCopyCount'] as int? ?? 1) > 1 ? null : libraries.libraryLabelFor(item),
-              ));
-            },
           );
         },
+      );
+    }
+
+    if (_searchSeerr && titles.isNotEmpty && episodes.isEmpty) {
+      return SliverLayoutBuilder(
+        builder: (context, space) => SliverToBoxAdapter(
+          child: SizedBox(
+            height: (space.viewportMainAxisExtent - space.precedingScrollExtent - 16).clamp(
+              space.crossAxisExtent * .23,
+              space.crossAxisExtent * .37,
+            ),
+            child: strip(titles, episode: false),
+          ),
+        ),
+      );
+    }
+
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (titles.isNotEmpty) strip(titles, episode: false),
+          if (episodes.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 10, 22, 2),
+              child: Text(
+                t.libraries.groupings.episodes,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            strip(episodes, episode: true),
+          ],
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return SettingValueBuilder<bool>(
-      pref: SettingsService.posterDetails,
-      builder: (context, _, _) => _buildSearchContent(context),
+    final search = SettingsBuilder(
+      prefs: const [
+        SettingsService.posterDetails,
+        SettingsService.posterRating,
+        SettingsService.hideSpoilers,
+        SettingsService.libraryDensity,
+      ],
+      builder: _buildSearchContent,
+    );
+    if (!PlatformDetector.isTV()) return search;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) => handleBackKeyAction(event, _leaveSearch),
+      child: search,
     );
   }
 
@@ -1293,167 +1685,219 @@ class _SearchScreenState extends State<SearchScreen>
       });
     }
     final showScope = seerr != null && !widget.seerrOnly;
+    final offerSeerr =
+        showScope &&
+        !_searchSeerr &&
+        !isSearching &&
+        !lastSearchFailed &&
+        lastSearchedQuery.isNotEmpty &&
+        lastSearchedQuery == searchController.text.trim();
     final hint = widget.seerrOnly ? t.explore.searchHint(source: seerr!.displayName) : t.search.hint;
     final canShowResults = !_searchSeerr || matchesConnection;
+    final tv = PlatformDetector.isTV();
+
+    final tablet = PlatformDetector.isLandscapeTablet(context);
+    final input = SearchInputField(
+      controller: searchController,
+      focusNode: searchFocusNode,
+      debugLabel: searchDebugLabel,
+      hintText: hint,
+      inline: tv || tablet,
+      tvTextInputController: _tvTextInputController,
+      onVoice: _voiceAvailable ? _voiceSearch : null,
+      onNavigateLeft: tv ? _backFocus.requestFocus : _navigateToSidebar,
+      onNavigateRight: tv && showScope ? _libraryScopeFocus.requestFocus : null,
+      onNavigateUp: tv ? _navigateToSidebar : null,
+      onNavigateDown: showScope ? _focusSearchScopeOrInput : _focusContentBelowScope,
+      onEditingComplete: tv ? handleSearchSubmit : null,
+      onBack: () {
+        if (!tv && searchController.text.isNotEmpty) {
+          searchController.clear();
+        } else {
+          _leaveSearch();
+        }
+      },
+    );
+    final results = CustomScrollView(
+      controller: _mobileScroll,
+      primary: false,
+      slivers: [
+        if (tablet)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: Row(
+                children: [
+                  if (ModalRoute.of(context)?.canPop == true) const BackButton(),
+                  if (!widget.seerrOnly)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .2),
+                      child: Text(
+                        t.common.search,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  const SizedBox(width: 16),
+                  Expanded(child: input),
+                  if (showScope)
+                    Flexible(
+                      child: FittedBox(fit: BoxFit.scaleDown, child: _buildSearchScope()),
+                    ),
+                ],
+              ),
+            ),
+          )
+        else if (!tv) ...[
+          DesktopSliverAppBar(title: Text(widget.seerrOnly ? hint : t.common.search), floating: true),
+          SliverToBoxAdapter(child: input),
+          if (showScope)
+            SliverToBoxAdapter(
+              child: Center(
+                child: FittedBox(fit: BoxFit.scaleDown, child: _buildSearchScope()),
+              ),
+            ),
+        ],
+        if (canShowResults && isSearching && searchResults.isNotEmpty)
+          const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
+        if (!canShowResults)
+          const SliverToBoxAdapter(child: SizedBox.shrink())
+        else if (isSearching && searchResults.isEmpty)
+          LoadingIndicatorBox.sliver
+        else if (_searchSeerr && !hasSearched && searchController.text.trim().isEmpty)
+          SliverFillRemaining(
+            child: StateMessageWidget(
+              message: t.explore.searchPrompt(source: 'Seerr'),
+              icon: Symbols.search_rounded,
+              iconSize: 80,
+            ),
+          )
+        else if (!hasSearched && searchController.text.trim().isEmpty) ...[
+          if (_recentSearches.isNotEmpty) _buildRecentSearches(),
+          if (_suggestions.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Text(t.searchDiscovery.suggestions, style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
+            _buildResultsShelf(context, suggestions: true),
+          ] else if (_recentSearches.isEmpty)
+            SliverFillRemaining(
+              child: StateMessageWidget(
+                message: t.search.searchYourMedia,
+                subtitle: t.search.enterTitleActorOrKeyword,
+                icon: Symbols.search_rounded,
+                iconSize: 80,
+              ),
+            ),
+        ] else if (lastSearchFailed)
+          SliverFillRemaining(
+            child: StateMessageWidget(
+              message: t.explore.searchFailed,
+              subtitle: _searchErrorMessage,
+              icon: Symbols.error_rounded,
+              iconSize: 80,
+            ),
+          )
+        else if (searchResults.isEmpty)
+          SliverFillRemaining(
+            child: StateMessageWidget(
+              message: t.messages.noResultsFound,
+              subtitle: offerSeerr ? t.explore.notInLibrary : t.search.tryDifferentTerm,
+              actionLabel: offerSeerr ? t.seerr.searchAndRequest : null,
+              actionIcon: Symbols.search_rounded,
+              actionFocusNode: _trySeerrFocus,
+              onActionNavigateUp: _focusSearchScopeOrInput,
+              onActionNavigateLeft: _navigateToSidebar,
+              onActionBack: tv ? _leaveSearch : _focusSearchScopeOrInput,
+              onAction: offerSeerr
+                  ? () {
+                      if (!identical(_seerrSource, seerr)) return;
+                      if (_trySeerrFocus.hasFocus) _seerrScopeFocus.requestFocus();
+                      _selectSearchScope(true);
+                    }
+                  : null,
+              icon: Symbols.search_off_rounded,
+              iconSize: 80,
+            ),
+          )
+        else ...[
+          if (_partialSearchFailure)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(t.messages.searchPartialResults),
+              ),
+            ),
+          if (_showFilterChips) _buildFilterChips(),
+          _buildResultsShelf(context),
+        ],
+      ],
+    );
     return Scaffold(
       body: TvScreenInsets(
         child: SafeArea(
-          child: CustomScrollView(
-            controller: _mobileScroll,
-            primary: false,
-            slivers: [
-              DesktopSliverAppBar(title: Text(widget.seerrOnly ? hint : t.common.search), floating: true),
-              SliverToBoxAdapter(
-                child: SearchInputField(
-                  controller: searchController,
-                  focusNode: searchFocusNode,
-                  debugLabel: searchDebugLabel,
-                  hintText: hint,
-                  tvTextInputController: _tvTextInputController,
-                  onNavigateLeft: _navigateToSidebar,
-                  onNavigateUp: PlatformDetector.isTV() ? _navigateToSidebar : null,
-                  onNavigateDown: showScope ? _focusSearchScopeOrInput : _focusContentBelowScope,
-                  onEditingComplete: PlatformDetector.isTV() ? handleSearchSubmit : null,
-                  onBack: () {
-                    if (searchController.text.isNotEmpty) {
-                      searchController.clear();
-                    } else if (widget.seerrOnly) {
-                      unawaited(Navigator.of(context).maybePop());
-                    } else {
-                      _navigateToSidebar();
-                    }
-                  },
+          child: !tv
+              ? results
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 16, 4),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final width = constraints.maxWidth;
+                          return Row(
+                            children: [
+                              FocusableButton(
+                                focusNode: _backFocus,
+                                onPressed: _leaveSearch,
+                                onNavigateLeft: _navigateToSidebar,
+                                onNavigateRight: _focusInputForNavigation,
+                                onNavigateDown: _focusContentBelowScope,
+                                autoScroll: false,
+                                child: IconButton(
+                                  tooltip: t.common.back,
+                                  onPressed: _leaveSearch,
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                ),
+                              ),
+                              if (width > 710)
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(maxWidth: width * .19),
+                                  child: Padding(
+                                    padding: const EdgeInsetsDirectional.only(end: 18),
+                                    child: Text(
+                                      t.common.search,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ),
+                              Expanded(child: input),
+                              if (showScope) ...[
+                                const SizedBox(width: 14),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(maxWidth: width * .35),
+                                  child: FittedBox(fit: BoxFit.scaleDown, child: _buildSearchScope()),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                    Expanded(child: results),
+                  ],
                 ),
-              ),
-              if (showScope) _buildSearchScope(),
-              if (canShowResults && PlatformDetector.isTV() &&
-                  (_focusedResult != null ||
-                      (!_searchSeerr && searchController.text.trim().isEmpty && _suggestions.isNotEmpty)))
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _SearchPreviewHeader(
-                    expandedHeight: MediaQuery.viewInsetsOf(context).bottom > 0
-                        ? 88
-                        : (MediaQuery.sizeOf(context).height * 0.26).clamp(130.0, 210.0),
-                    preview: _preview,
-                    builder: (context, value) {
-                      return StudioCinematicSpotlight(
-                        collapsed: MediaQuery.viewInsetsOf(context).bottom > 0,
-                        item: value.item,
-                        artwork: value.artwork,
-                        client: context.tryGetMediaClientForServer(serverIdOrNull(value.artwork.serverId)),
-                        tint: Theme.of(context).colorScheme.primary,
-                        overviewFocus: _previewFocus,
-                        onOverview: () => unawaited(_showOverview()),
-                        onNavigateUp: _focusInputForNavigation,
-                        onNavigateDown: firstResultFocusNode.requestFocus,
-                      );
-                    },
-                  ),
-                ),
-              if (canShowResults && isSearching && searchResults.isNotEmpty)
-                const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
-              if (!canShowResults)
-                const SliverToBoxAdapter(child: SizedBox.shrink())
-              else if (isSearching && searchResults.isEmpty)
-                LoadingIndicatorBox.sliver
-              else if (_searchSeerr && !hasSearched && searchController.text.trim().isEmpty)
-                SliverFillRemaining(
-                  child: StateMessageWidget(
-                    message: t.explore.searchPrompt(source: 'Seerr'),
-                    icon: Symbols.search_rounded,
-                    iconSize: 80,
-                  ),
-                )
-              else if (!hasSearched && searchController.text.trim().isEmpty) ...[
-                if (_recentSearches.isNotEmpty) _buildRecentSearches(),
-                if (_suggestions.isNotEmpty) ...[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                      child: Text(t.searchDiscovery.suggestions, style: Theme.of(context).textTheme.titleMedium),
-                    ),
-                  ),
-                  _buildResultsShelf(context, suggestions: true),
-                ] else if (_recentSearches.isEmpty)
-                  SliverFillRemaining(
-                    child: StateMessageWidget(
-                      message: t.search.searchYourMedia,
-                      subtitle: t.search.enterTitleActorOrKeyword,
-                      icon: Symbols.search_rounded,
-                      iconSize: 80,
-                    ),
-                  ),
-              ] else if (lastSearchFailed)
-                SliverFillRemaining(
-                  child: StateMessageWidget(
-                    message: t.explore.searchFailed,
-                    subtitle: _searchErrorMessage,
-                    icon: Symbols.error_rounded,
-                    iconSize: 80,
-                  ),
-                )
-              else if (searchResults.isEmpty)
-                SliverFillRemaining(
-                  child: StateMessageWidget(
-                    message: t.messages.noResultsFound,
-                    subtitle: t.search.tryDifferentTerm,
-                    icon: Symbols.search_off_rounded,
-                    iconSize: 80,
-                  ),
-                )
-              else ...[
-                if (_partialSearchFailure)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      child: Text(t.messages.searchPartialResults),
-                    ),
-                  ),
-                if (_showFilterChips) _buildFilterChips(),
-                _buildResultsShelf(context),
-              ],
-            ],
-          ),
         ),
       ),
     );
   }
-}
-
-class _SearchPreviewHeader extends SliverPersistentHeaderDelegate {
-  const _SearchPreviewHeader({required this.expandedHeight, required this.preview, required this.builder});
-
-  final double expandedHeight;
-  final HomePreviewController preview;
-  final Widget Function(BuildContext, HomePreview) builder;
-
-  @override
-  double get minExtent => 58;
-
-  @override
-  double get maxExtent => expandedHeight;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => SizedBox.expand(
-    child: ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: ValueListenableBuilder<HomePreview?>(
-        valueListenable: preview,
-        builder: (context, value, _) {
-          if (value == null) return const SizedBox.shrink();
-          if (shrinkOffset > 0) {
-            return FocusedMediaInfo(key: const ValueKey('search-focused-result-info'), item: value.item);
-          }
-          return builder(context, value);
-        },
-      ),
-    ),
-  );
-
-  @override
-  bool shouldRebuild(covariant _SearchPreviewHeader oldDelegate) =>
-      expandedHeight != oldDelegate.expandedHeight || preview != oldDelegate.preview || builder != oldDelegate.builder;
 }
 
 final class _SearchUnavailableException implements Exception {

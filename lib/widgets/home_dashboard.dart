@@ -16,6 +16,7 @@ import '../media/home_spotlight.dart';
 import '../media/home_taste.dart';
 import '../media/media_hub.dart';
 import '../media/movie_copy_groups.dart';
+import '../screens/libraries/tv_library_posters.dart';
 import 'movie_copy_picker.dart';
 import '../media/media_item.dart';
 import '../media/media_item_types.dart';
@@ -23,6 +24,7 @@ import '../media/media_kind.dart';
 import '../media/media_rating.dart';
 import '../models/catalog/catalog_item.dart';
 import '../providers/catalog_sources_provider.dart';
+import '../providers/home_layout_provider.dart';
 import '../services/catalog/cinemeta_catalog_source.dart';
 import '../media/media_server_client.dart';
 import '../screens/libraries/state_messages.dart';
@@ -49,6 +51,7 @@ import 'studio_card.dart';
 import 'mobile_studios_shelf.dart';
 import 'media_rating_badge.dart';
 import 'poster_loading_placeholder.dart';
+import 'tv_home_startup.dart';
 import 'mobile_home_carousel.dart';
 import 'tv_poster_title.dart';
 import 'settings_builder.dart';
@@ -59,16 +62,13 @@ import 'kids/kids_feature.dart';
 
 List<MediaRatingSource> _homePreviewRatings(MediaItem item) {
   final ratings = mediaRatingsFor(item);
-  final imdb = ratings.where((rating) => rating.source == 'imdb').firstOrNull;
-  final fallback = ratings.where((rating) => rating.source.isEmpty || rating.source == 'audience').firstOrNull;
   return [
-    ?(imdb ?? fallback),
+    ?posterRatingFor(item, ratings: ratings),
     ...ratings.where(
       (rating) => const {'rottenTomatoes', 'rottenTomatoesCritic', 'rottenTomatoesAudience'}.contains(rating.source),
     ),
   ];
 }
-
 
 /// Artwork-led Home. On TV the billboard scrolls away to give lazy shelves
 /// the full viewport; handheld layouts retain their compact preview.
@@ -214,11 +214,36 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   bool _mobileHeroVisible = true;
   double _mobileHeroExtent = 400;
   bool _upcomingViewCheckQueued = false;
+  bool _shelfCheckQueued = false;
+
+  // Restoring a covered route can change the scroll offset or shelf height
+  // after focus is back. Anchor the idle viewport to the actual focused row.
+  void _checkTvShelfAfterLayout() {
+    if (_shelfCheckQueued || !_browsing || !_homeFocused || !_routeCurrent || !widget.active) return;
+    _shelfCheckQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _shelfCheckQueued = false;
+      if (!mounted || !_browsing || !_routeCurrent || !widget.active || !_scroll.hasClients) return;
+      final shelf = _hubKeys[_lastRow]?.currentState;
+      if (shelf == null || !shelf.hasFocus || shelf.widget.hub.id == homeStudiosId) return;
+      if (InputModeTracker.currentMode != InputMode.keyboard) return;
+      final position = _scroll.position;
+      if (!position.hasContentDimensions || position.isScrollingNotifier.value) return;
+      final row = shelf.context.findRenderObject();
+      if (row is! RenderBox || !row.attached || !row.hasSize) return;
+      final top = RenderAbstractViewport.maybeOf(row)?.getOffsetToReveal(row, 0).offset;
+      if (top == null) return;
+      final target = top.clamp(position.minScrollExtent, position.maxScrollExtent);
+      if ((target - position.pixels).abs() > 1) position.jumpTo(target);
+    });
+  }
 
   void _scrollChanged() {
     if (PlatformDetector.isTV()) {
+      _checkTvShelfAfterLayout();
       // A late shelf reveal can scroll past Spotlight even after focus reaches the toolbar.
-      if (!_browsing &&
+      if (widget.previewScrollController == null &&
+          !_browsing &&
           widget.showFeature &&
           _scroll.offset > 0 &&
           InputModeTracker.currentMode == InputMode.keyboard) {
@@ -378,27 +403,22 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
 
   Future<MediaRatingSource?> _lookupHomeImdb(
     MediaItem item,
-    MediaServerClient client,
+    MediaServerClient? client,
     bool Function() isCurrent,
   ) async {
     if (!mounted || !isCurrent() || KidsProfileService.instance.isActiveKids) return null;
-    final source = context
-        .read<CatalogSourcesProvider?>()
-        ?.connectedSources
-        .whereType<CinemetaCatalogSource>()
-        .firstOrNull;
-    if (source == null) return null;
-    try {
-      final ids = await client.fetchExternalIds(item.id).timeout(const Duration(seconds: 4));
-      if (!mounted || !isCurrent() || ids.imdb == null) return null;
-      final ratings = await source
-          .fetchCommunityRatings(item.kind, CatalogItemIds.fromExternal(ids))
-          .timeout(const Duration(seconds: 8));
-      if (!mounted || !isCurrent()) return null;
-      return ratings.where((rating) => rating.source == 'imdb').firstOrNull;
-    } catch (_) {
-      return null;
-    }
+    final sources = context.read<CatalogSourcesProvider?>();
+    if (sources == null) return null;
+    final ratings = sources.posterRatings;
+    return ratings.imdb(
+      item,
+      client,
+      () =>
+          mounted &&
+          isCurrent() &&
+          !KidsProfileService.instance.isActiveKids &&
+          identical(ratings, sources.posterRatings),
+    );
   }
 
   Future<String?> _lookupCatalogBackdrop(
@@ -488,11 +508,20 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
 
   void resetTvShelves() {
     if (!PlatformDetector.isTV()) return;
+    _focusGeneration++;
     widget.focusMemory.clear();
     for (final key in _hubKeys.values) {
       key.currentState?.resetHorizontalScroll();
     }
-    _lastRow = null;
+    setState(() {
+      _lastRow = null;
+      _browsing = !widget.showFeature;
+    });
+    _browsePreview.setActive(_previewActive && _browsing);
+    final generation = _focusGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && generation == _focusGeneration && _scroll.hasClients) _scroll.jumpTo(0);
+    });
     if (!widget.showFeature) _selectFirstBrowseItem();
   }
 
@@ -744,7 +773,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     if (lastIndex >= 0 &&
         (_hubKeys[_lastRow]?.currentState != null ||
             (_readyRequestsFocus.context != null && _rows[lastIndex].id == _readyRequestsId))) {
-      _focusRow(lastIndex);
+      _focusRow(lastIndex, restore: true);
       return true;
     }
     if (_rowIds.isEmpty) return false;
@@ -761,7 +790,14 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     widget.onSidebar();
   }
 
-  void _focusRow(int index) {
+  bool focusStudio(String studioKey) {
+    final index = _rows.indexWhere((row) => row.id == homeStudiosId);
+    if (index < 0 || !_rows[index].items.any((item) => item.raw?['customStudio'] == studioKey)) return false;
+    _focusRow(index, studioKey: studioKey);
+    return true;
+  }
+
+  void _focusRow(int index, {String? studioKey, bool restore = false}) {
     _rotationTimer?.cancel();
     if (index < 0 || index >= _rowIds.length) return;
     if (PlatformDetector.isTV() && !_browsing) {
@@ -775,7 +811,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
             _browsing &&
             generation == _focusGeneration &&
             (focus == null || focus == origin || focus is FocusScopeNode)) {
-          _focusRow(index);
+          _focusRow(index, studioKey: studioKey, restore: restore);
         }
       });
       return;
@@ -796,15 +832,23 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       final state = _hubKeys[key]?.currentState;
       if (state != null) {
         if (!_browsing) _lastRow = key;
-        if (PlatformDetector.isTV()) {
+        if (studioKey != null) {
+          final tile = _rows[index].items.indexWhere((item) => item.raw?['customStudio'] == studioKey);
+          state.requestFocusAt(math.max(0, tile));
+        } else if (PlatformDetector.isTV() && !(restore && _rows[index].id == homeStudiosId)) {
           state.requestFocusAt(0);
         } else {
           state.requestFocusFromMemory();
         }
         return;
       }
-      if (attempt >= 3 || !_scroll.hasClients) return;
+      if (attempt >= (studioKey == null ? 3 : _rows.length * 2) || !_scroll.hasClients) return;
       final position = _scroll.position;
+      if (studioKey != null && attempt == 0 && _lastRow == null && position.pixels > 0) {
+        _scroll.jumpTo(0);
+        WidgetsBinding.instance.addPostFrameCallback((_) => request(attempt + 1));
+        return;
+      }
       final offset = index == 0 ? 0.0 : position.pixels + direction * position.viewportDimension * 0.7;
       _scroll.jumpTo(offset.clamp(0.0, position.maxScrollExtent));
       WidgetsBinding.instance.addPostFrameCallback((_) => request(attempt + 1));
@@ -994,11 +1038,14 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
               SettingsService.homeEpisodeThumbnails,
               SettingsService.tvNextUpLandscape,
             ],
-            builder: (context) => _buildTvHome(
-              context,
-              base,
-              hideSpoilers,
-              widget.previewTvCinematic ?? SettingsService.instance.read(SettingsService.cinematicTvHomePreview),
+            builder: (context) => Provider<PosterClientResolver>.value(
+              value: widget.resolveClient,
+              child: _buildTvHome(
+                context,
+                base,
+                hideSpoilers,
+                widget.previewTvCinematic ?? SettingsService.instance.read(SettingsService.cinematicTvHomePreview),
+              ),
             ),
           ),
         ),
@@ -1166,6 +1213,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                                 ? EpisodePosterMode.episodeThumbnail
                                                 : EpisodePosterMode.seriesPoster)
                                           : EpisodePosterMode.seriesPoster,
+                                      homeOptions: tv
+                                          ? null
+                                          : context.watch<HomeLayoutProvider?>()?.layout.optionsFor(row),
                                       forceWideCards: row.id == homeStudiosId,
                                       cardBuilder: row.id != homeStudiosId
                                           ? null
@@ -1175,6 +1225,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                               height: height,
                                               client: widget.resolveClient(item),
                                               imagePath: item.thumbPath,
+                                              preferServerArt:
+                                                  context.read<HomeLayoutProvider?>()?.layout.optionsFor(row).style ==
+                                                  HomeCardStyle.posters,
                                               onTap: () => widget.onStudioTap?.call(item),
                                             ),
                                       onItemTap: row.id == homeStudiosId
@@ -1374,6 +1427,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                   ? EpisodePosterMode.episodeThumbnail
                                   : EpisodePosterMode.seriesPoster)
                             : EpisodePosterMode.seriesPoster,
+                        homeOptions: context.watch<HomeLayoutProvider?>()?.layout.optionsFor(row),
                         forceWideCards: row.id == homeStudiosId,
                         cardBuilder: row.id != homeStudiosId
                             ? null
@@ -1383,6 +1437,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                 height: height,
                                 client: widget.resolveClient(item),
                                 imagePath: item.thumbPath,
+                                preferServerArt:
+                                    context.read<HomeLayoutProvider?>()?.layout.optionsFor(row).style ==
+                                    HomeCardStyle.posters,
                                 onTap: () => widget.onStudioTap?.call(item),
                               ),
                         onItemTap: row.id == homeStudiosId
@@ -1754,6 +1811,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   bool get _living => widget.previewLivingSpotlight ?? SettingsService.instance.read(SettingsService.tvLivingSpotlight);
 
   bool _wideProgress(MediaHub row) {
+    final style = context.read<HomeLayoutProvider?>()?.layout.optionsFor(row).style;
+    if (style == HomeCardStyle.posters) return false;
+    if (style == HomeCardStyle.landscape) return true;
     if (row.id == homeContinueWatchingId || row.isContinueWatchingHub) {
       return widget.previewEpisodeThumbnails ?? SettingsService.instance.read(SettingsService.homeEpisodeThumbnails);
     }
@@ -1769,6 +1829,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           final scale = (viewport.maxWidth / 1280).clamp(0.75, 2.0);
           final inset = 48.0 * scale;
           final hasPreview = widget.showFeature && !_browsing && (_preview.value != null || widget.featureLoading);
+          context.read<TvHomeStartupState?>()?.homeFrame(
+            ready:
+                widget.errorMessage != null ||
+                (_rows.any((row) => row.items.isNotEmpty) ? !hasPreview || _preview.value != null : !widget.loading),
+          );
           final heroFraction = switch (SettingsService.instance.read(SettingsService.homeHeroSize)) {
             HomeHeroSize.compact => 0.44,
             HomeHeroSize.small => 0.60,
@@ -1777,6 +1842,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           };
           final textScaler = MediaQuery.textScalerOf(context);
           final settings = SettingsService.instance;
+          final layout = context.watch<HomeLayoutProvider?>()?.layout;
           final density = settings.read(SettingsService.homePosterSize).clamp(1, 5);
           final gap = math.max(4.0, settings.read(SettingsService.gridSpacing).gridGap);
           final posterDetails = widget.previewPosterDetails ?? settings.read<bool>(SettingsService.posterDetails);
@@ -1784,15 +1850,24 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           final current = focusedRow >= 0 ? _rows[focusedRow] : _rows.firstOrNull;
           final studioPreview = current?.id == homeStudiosId;
           final singleShelf = _browsing && !studioPreview;
-          final showShelfCue = singleShelf && cinematic && !posterDetails && _rows.length > 1;
-          final cueFontSize = (15 * scale).clamp(12.0, 18.0);
+          if (singleShelf) _checkTvShelfAfterLayout();
+          final showShelfCue = singleShelf && cinematic && _rows.length > 1;
+          final cueFontSize = ((posterDetails ? 14 : 15) * scale).clamp(posterDetails ? 11.0 : 12.0, 18.0);
           final cueSpace = cinematic && _rows.length > 1 ? textScaler.scale(cueFontSize) * 1.25 + 8 : 0.0;
           final cueHeight = showShelfCue ? cueSpace : 0.0;
-          final bottomMargin = singleShelf ? viewport.maxHeight * (showShelfCue ? .025 : .015) : 0.0;
+          final compactCue = showShelfCue && posterDetails;
+          final bottomMargin = compactCue
+              ? math.max(6.0, viewport.maxHeight * .012)
+              : singleShelf
+              ? viewport.maxHeight * (showShelfCue ? .025 : .015)
+              : 0.0;
           final headingHeight = textScaler.scale((MediaQuery.sizeOf(context).width / 68).clamp(14.0, 20.0)) * 1.4 + 16;
           double progressHeight({required bool spotlight}) {
             final width = HubSection.tvProgressWidth(viewport.maxWidth - 2 * inset, gap, density, spotlight: spotlight);
-            return (width - 6) * 9 / 16 + HubSection.tvProgressCaptionHeight(textScaler) + headingHeight + 9;
+            return (width - 6) * 9 / 16 +
+                (posterDetails ? 8 : HubSection.tvProgressCaptionHeight(textScaler)) +
+                headingHeight +
+                9;
           }
 
           final wideFirst = hasPreview && _rows.isNotEmpty && _wideProgress(_rows.first);
@@ -1814,13 +1889,10 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
               );
             } else {
               final adjustment = (3 - density) * .035;
-              final captionReserve = posterDetails ? textScaler.scale(60) + 30 : 22.0;
-              // Reclaim the cue's space for captions first, then shorten the preview if needed.
-              final captions = math.max(0.0, captionReserve - 22 - cueSpace);
               descriptionHeight = math
                   .min(
-                    standardDescriptionHeight + adjustment * viewport.maxHeight - captions,
-                    available - headingHeight - captionReserve - 92 * scale,
+                    standardDescriptionHeight + adjustment * viewport.maxHeight,
+                    available - headingHeight - 22 - 92 * scale,
                   )
                   .clamp(viewport.maxHeight * .25, viewport.maxHeight * .55);
             }
@@ -1838,7 +1910,8 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           final nextRow = showShelfCue && focusedRow >= 0 && focusedRow + 1 < _rows.length
               ? _rows[focusedRow + 1]
               : null;
-          return Column(
+          final desktopToolbar = PlatformDetector.isDesktopOS() && widget.showToolbar;
+          final content = Column(
             children: [
               if (_browsing)
                 SizedBox(
@@ -1855,251 +1928,240 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   ),
                 ),
               Expanded(
-                child: CustomScrollView(
-                  key: const ValueKey('custom_home_dashboard'),
-                  controller: _scroll,
-                  clipBehavior: hasPreview && widget.tvDockHeight > 0 ? Clip.none : Clip.hardEdge,
-                  paintOrder: SliverPaintOrder.lastIsTop,
-                  scrollCacheExtent: ScrollCacheExtent.pixels(viewport.maxHeight),
-                  slivers: [
-                    if (hasPreview)
-                      SliverToBoxAdapter(
-                        child: SizedBox(
-                          key: const ValueKey('home_feature_billboard'),
-                          height: heroHeight,
-                          child: ValueListenableBuilder<HomePreview?>(
-                            valueListenable: _preview,
-                            builder: (context, preview, _) => Stack(
-                              fit: StackFit.expand,
-                              clipBehavior: Clip.none,
-                              children: [
-                                if (preview == null && widget.featureLoading)
-                                  Center(
-                                    child: FocusableButton(
-                                      key: const ValueKey('home_feature_loading'),
-                                      focusNode: _play,
-                                      onPressed: () {},
-                                      onNavigateUp: widget.onToolbar,
-                                      onNavigateDown: _rowIds.isEmpty ? null : () => _focusRow(0),
-                                      onNavigateLeft: _sidebar,
-                                      onBack: _sidebar,
-                                      child: const SizedBox(
-                                        width: 28,
-                                        height: 28,
-                                        child: Icon(Symbols.auto_awesome_rounded),
+                child: Padding(
+                  padding: EdgeInsets.only(top: desktopToolbar && !hasPreview && !_browsing ? 52 * scale : 0),
+                  child: CustomScrollView(
+                    key: const ValueKey('custom_home_dashboard'),
+                    controller: _scroll,
+                    clipBehavior: hasPreview && widget.tvDockHeight > 0 ? Clip.none : Clip.hardEdge,
+                    paintOrder: SliverPaintOrder.lastIsTop,
+                    scrollCacheExtent: ScrollCacheExtent.pixels(viewport.maxHeight),
+                    slivers: [
+                      if (hasPreview)
+                        SliverToBoxAdapter(
+                          child: SizedBox(
+                            key: const ValueKey('home_feature_billboard'),
+                            height: heroHeight,
+                            child: ValueListenableBuilder<HomePreview?>(
+                              valueListenable: _preview,
+                              builder: (context, preview, _) => Stack(
+                                fit: StackFit.expand,
+                                clipBehavior: Clip.none,
+                                children: [
+                                  if (preview == null && widget.featureLoading)
+                                    Center(
+                                      child: FocusableButton(
+                                        key: const ValueKey('home_feature_loading'),
+                                        focusNode: _play,
+                                        onPressed: () {},
+                                        onNavigateUp: widget.onToolbar,
+                                        onNavigateDown: _rowIds.isEmpty ? null : () => _focusRow(0),
+                                        onNavigateLeft: _sidebar,
+                                        onBack: _sidebar,
+                                        child: const SizedBox(
+                                          width: 28,
+                                          height: 28,
+                                          child: Icon(Symbols.auto_awesome_rounded),
+                                        ),
+                                      ),
+                                    ),
+                                  Positioned(
+                                    top: -widget.tvDockHeight,
+                                    left: 0,
+                                    right: 0,
+                                    height: spotlightHeight,
+                                    child: ExcludeSemantics(
+                                      child: IgnorePointer(
+                                        child: _CinematicBackdrop(
+                                          item: preview?.artwork,
+                                          client: preview == null ? null : widget.resolveClient(preview.artwork),
+                                          size: Size(viewport.maxWidth, spotlightHeight),
+                                          base: base,
+                                          hideSpoilers: hideSpoilers,
+                                          billboard: true,
+                                          living: _living,
+                                          zoomIn: _featureIndex.isEven,
+                                          animateLiving:
+                                              _living &&
+                                              _previewActive &&
+                                              _routeCurrent &&
+                                              _appActive &&
+                                              !DevicePerformance.isReduced,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                Positioned(
-                                  top: -widget.tvDockHeight,
-                                  left: 0,
-                                  right: 0,
-                                  height: spotlightHeight,
-                                  child: ExcludeSemantics(
-                                    child: IgnorePointer(
-                                      child: _CinematicBackdrop(
-                                        item: preview?.artwork,
-                                        client: preview == null ? null : widget.resolveClient(preview.artwork),
-                                        size: Size(viewport.maxWidth, spotlightHeight),
-                                        base: base,
-                                        hideSpoilers: hideSpoilers,
-                                        billboard: true,
-                                        living: _living,
-                                        zoomIn: _featureIndex.isEven,
-                                        animateLiving:
-                                            _living &&
-                                            _previewActive &&
-                                            _routeCurrent &&
-                                            _appActive &&
-                                            !DevicePerformance.isReduced,
+                                  if (preview != null)
+                                    Positioned(
+                                      left: inset,
+                                      right: inset,
+                                      top: (widget.showToolbar ? 60 : 8) * scale,
+                                      bottom: (_living && _features.length > 1 ? 46 : 6) * scale,
+                                      child: _previewDetails(
+                                        context,
+                                        preview,
+                                        heroHeight - (widget.showToolbar ? 96 : 52) * scale,
+                                        viewport.maxWidth - inset * 2,
+                                        hideSpoilers,
                                       ),
                                     ),
-                                  ),
-                                ),
-                                if (preview != null)
-                                  Positioned(
-                                    left: inset,
-                                    right: inset,
-                                    top: (widget.showToolbar ? 60 : 8) * scale,
-                                    bottom: (_living && _features.length > 1 ? 46 : 6) * scale,
-                                    child: _previewDetails(
-                                      context,
-                                      preview,
-                                      heroHeight - (widget.showToolbar ? 96 : 52) * scale,
-                                      viewport.maxWidth - inset * 2,
-                                      hideSpoilers,
+                                  if (_features.length > 1)
+                                    Positioned(
+                                      left: _living ? inset : null,
+                                      right: inset,
+                                      bottom: (_living ? 2 : 24) * scale,
+                                      child: Center(child: _featureControls(context, scale)),
                                     ),
-                                  ),
-                                if (widget.showToolbar)
-                                  Positioned(
-                                    top: 0,
-                                    left: inset,
-                                    right: inset,
-                                    height: 48 * scale,
-                                    child: ExcludeFocusTraversal(child: widget.toolbar),
-                                  ),
-                                if (_features.length > 1)
-                                  Positioned(
-                                    left: _living ? inset : null,
-                                    right: inset,
-                                    bottom: (_living ? 2 : 24) * scale,
-                                    child: Center(child: _featureControls(context, scale)),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      )
-                    else if (widget.showToolbar)
-                      SliverToBoxAdapter(
-                        child: SizedBox(
-                          height: 52 * scale,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: inset),
-                            child: ExcludeFocusTraversal(child: widget.toolbar),
+                      if (widget.loading) const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
+                      if (widget.errorMessage != null)
+                        SliverToBoxAdapter(
+                          child: ErrorStateWidget(message: widget.errorMessage!, onRetry: widget.onRetry),
+                        ),
+                      if (!widget.loading && _rows.isEmpty && widget.errorMessage == null)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: StateMessageWidget(
+                            message: t.discover.noContentAvailable,
+                            subtitle: widget.emptySubtitle ?? t.homeLayout.emptyHint,
+                            icon: Symbols.video_library_rounded,
+                            actionLabel: widget.onPersonalize == null ? null : t.homeLayout.title,
+                            onAction: widget.onPersonalize,
                           ),
                         ),
-                      ),
-                    if (widget.loading) const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
-                    if (widget.errorMessage != null)
-                      SliverToBoxAdapter(
-                        child: ErrorStateWidget(message: widget.errorMessage!, onRetry: widget.onRetry),
-                      ),
-                    if (!widget.loading && _rows.isEmpty && widget.errorMessage == null)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: StateMessageWidget(
-                          message: t.discover.noContentAvailable,
-                          subtitle: widget.emptySubtitle ?? t.homeLayout.emptyHint,
-                          icon: Symbols.video_library_rounded,
-                          actionLabel: widget.onPersonalize == null ? null : t.homeLayout.title,
-                          onAction: widget.onPersonalize,
-                        ),
-                      ),
-                    SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: inset),
-                      sliver: SliverList.builder(
-                        itemCount: _rows.length,
-                        findChildIndexCallback: (key) {
-                          if (key is! ValueKey<String>) return null;
-                          final index = _rowIds.indexOf(key.value);
-                          return index < 0 ? null : index;
-                        },
-                        itemBuilder: (context, index) {
-                          final row = _rows[index];
-                          if (row.id == _readyRequestsId) {
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(horizontal: inset),
+                        sliver: SliverList.builder(
+                          itemCount: _rows.length,
+                          findChildIndexCallback: (key) {
+                            if (key is! ValueKey<String>) return null;
+                            final index = _rowIds.indexOf(key.value);
+                            return index < 0 ? null : index;
+                          },
+                          itemBuilder: (context, index) {
+                            final row = _rows[index];
+                            if (row.id == _readyRequestsId) {
+                              return ConstrainedBox(
+                                key: ValueKey(_rowIds[index]),
+                                constraints: BoxConstraints(minHeight: singleShelf ? shelfViewport : 0),
+                                child: Align(alignment: Alignment.topCenter, child: _readyRequestsRow(index)),
+                              );
+                            }
+                            final studio = row.id == homeStudiosId;
+                            final continuing = row.isContinueWatchingHub || row.id == homeContinueWatchingId;
+                            final wide = _wideProgress(row);
                             return ConstrainedBox(
                               key: ValueKey(_rowIds[index]),
-                              constraints: BoxConstraints(minHeight: singleShelf ? shelfViewport : 0),
-                              child: Align(alignment: Alignment.topCenter, child: _readyRequestsRow(index)),
-                            );
-                          }
-                          final studio = row.id == homeStudiosId;
-                          final continuing = row.isContinueWatchingHub || row.id == homeContinueWatchingId;
-                          final wide = _wideProgress(row);
-                          return ConstrainedBox(
-                            key: ValueKey(_rowIds[index]),
-                            constraints: singleShelf && !studio
-                                ? BoxConstraints.tightFor(height: shelfViewport)
-                                : const BoxConstraints(),
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: (_browsing ? 2 : 8) * scale,
-                                bottom:
-                                    (_browsing
-                                        ? 2
-                                        : posterDetails
-                                        ? 12
-                                        : 26) *
-                                    scale,
-                              ),
-                              child: HubSection(
-                                key: _hubKeys[_rowIds[index]],
-                                hub: row,
-                                focusMemory: widget.focusMemory,
-                                icon: hubIconFor(row),
-                                showHeaderIcon: false,
-                                compactHomeHeader: true,
-                                inset: true,
-                                cinemaArtwork: !studio,
-                                forceWideCards: studio || wide,
-                                spotlightShelf: hasPreview,
-                                streamingHome: true,
-                                posterDetailsOverride: widget.previewPosterDetails,
-                                maxPosterHeight: math.min(
-                                  math.max(340 * scale, viewport.maxHeight * .47),
-                                  math.max(
-                                    90,
-                                    (singleShelf && !studio
-                                            ? viewport.maxHeight - standardDescriptionHeight
-                                            : shelfHeight) -
-                                        (_browsing ? (cinematic ? 84 : 104) : 120) * scale -
-                                        math.max(0, textScaler.scale(26) - 26) * 1.3,
-                                  ),
+                              constraints: singleShelf && !studio
+                                  ? BoxConstraints.tightFor(height: shelfViewport)
+                                  : const BoxConstraints(),
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  top: (_browsing ? 2 : 8) * scale,
+                                  bottom:
+                                      (_browsing
+                                          ? 2
+                                          : posterDetails
+                                          ? 12
+                                          : 26) *
+                                      scale,
                                 ),
-                                focusScrollAlignment: _browsing ? 0 : 0.12,
-                                episodePosterModeOverride: wide
-                                    ? EpisodePosterMode.episodeThumbnail
-                                    : EpisodePosterMode.seriesPoster,
-                                cardBuilder: !studio
-                                    ? null
-                                    : (item, width, height) => StudioCard(
-                                        item: item,
-                                        width: width,
-                                        height: height,
-                                        client: widget.resolveClient(item),
-                                        imagePath: item.thumbPath,
-                                        onTap: () => widget.onStudioTap?.call(item),
-                                      ),
-                                onItemTap: studio
-                                    ? widget.onStudioTap
-                                    : continuing
-                                    ? _resumeCopy
-                                    : null,
-                                onItemLongPress: row.id == homeUpcomingEpisodesId
-                                    ? widget.onUpcomingLongPress
-                                    : studio
-                                    ? (_) {}
-                                    : null,
-                                showServerName: widget.showServerName,
-                                onRefresh: widget.onRefresh,
-                                isInContinueWatching: continuing || row.id == homeNextUpId,
-                                usesContinueWatchingAction: row.usesContinueWatchingAction,
-                                onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
-                                loadMoreItems: _loadMore(row),
-                                previewOnHover: true,
-                                onFocusedItemChanged: (item) {
-                                  final rowId = _rowIds[index];
-                                  _warmNeighbors(index, item, artworkSize);
-                                  if (_lastRow != rowId) setState(() => _lastRow = rowId);
-                                  _browsePreview.select(
-                                    item.id == 'studio-directory'
-                                        ? item.copyWith(summary: t.studios.description)
-                                        : item,
-                                    rowTitle: row.title,
-                                    usesContinueWatchingAction: row.usesContinueWatchingAction,
-                                  );
-                                  widget.onFocusedItem?.call(item);
-                                },
-                                onVerticalNavigation: (up) {
-                                  if (up && index == 0) {
-                                    _top();
-                                  } else {
-                                    _focusRow(index + (up ? -1 : 1));
-                                  }
-                                  return true;
-                                },
-                                onNavigateUp: index == 0 ? _top : null,
-                                onNavigateToSidebar: _sidebar,
-                                onBack: _sidebar,
+                                child: HubSection(
+                                  key: _hubKeys[_rowIds[index]],
+                                  hub: row,
+                                  focusMemory: widget.focusMemory,
+                                  icon: hubIconFor(row),
+                                  showHeaderIcon: false,
+                                  compactHomeHeader: true,
+                                  inset: true,
+                                  cinemaArtwork: !studio,
+                                  homeOptions: layout?.optionsFor(row),
+                                  forceWideCards: studio || wide,
+                                  spotlightShelf: hasPreview,
+                                  streamingHome: true,
+                                  posterDetailsOverride: widget.previewPosterDetails,
+                                  maxPosterHeight: math.min(
+                                    math.max(340 * scale, viewport.maxHeight * .47),
+                                    math.max(
+                                      90,
+                                      (singleShelf && !studio
+                                              ? viewport.maxHeight - standardDescriptionHeight
+                                              : shelfHeight) -
+                                          (_browsing ? (cinematic ? 84 : 104) : 120) * scale +
+                                          (compactCue && !studio && !wide ? viewport.maxHeight * .013 : 0) -
+                                          math.max(0, textScaler.scale(26) - 26) * 1.3,
+                                    ),
+                                  ),
+                                  focusScrollAlignment: _browsing ? 0 : 0.12,
+                                  episodePosterModeOverride: wide
+                                      ? EpisodePosterMode.episodeThumbnail
+                                      : EpisodePosterMode.seriesPoster,
+                                  cardBuilder: !studio
+                                      ? null
+                                      : (item, width, height) => StudioCard(
+                                          item: item,
+                                          width: width,
+                                          height: height,
+                                          client: widget.resolveClient(item),
+                                          imagePath: item.thumbPath,
+                                          preferServerArt: layout?.optionsFor(row).style == HomeCardStyle.posters,
+                                          onTap: () => widget.onStudioTap?.call(item),
+                                        ),
+                                  onItemTap: studio
+                                      ? widget.onStudioTap
+                                      : continuing
+                                      ? _resumeCopy
+                                      : null,
+                                  onItemLongPress: row.id == homeUpcomingEpisodesId
+                                      ? widget.onUpcomingLongPress
+                                      : studio
+                                      ? (_) {}
+                                      : null,
+                                  showServerName: widget.showServerName,
+                                  onRefresh: widget.onRefresh,
+                                  isInContinueWatching: continuing || row.id == homeNextUpId,
+                                  usesContinueWatchingAction: row.usesContinueWatchingAction,
+                                  onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
+                                  loadMoreItems: _loadMore(row),
+                                  previewOnHover: true,
+                                  onFocusedItemChanged: (item) {
+                                    final rowId = _rowIds[index];
+                                    _warmNeighbors(index, item, artworkSize);
+                                    if (_lastRow != rowId) setState(() => _lastRow = rowId);
+                                    _browsePreview.select(
+                                      item.id == 'studio-directory'
+                                          ? item.copyWith(summary: t.studios.description)
+                                          : item,
+                                      rowTitle: row.title,
+                                      usesContinueWatchingAction: row.usesContinueWatchingAction,
+                                    );
+                                    widget.onFocusedItem?.call(item);
+                                  },
+                                  onVerticalNavigation: (up) {
+                                    if (up && index == 0) {
+                                      _top();
+                                    } else {
+                                      _focusRow(index + (up ? -1 : 1));
+                                    }
+                                    return true;
+                                  },
+                                  onNavigateUp: index == 0 ? _top : null,
+                                  onNavigateToSidebar: _sidebar,
+                                  onBack: _sidebar,
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    SliverToBoxAdapter(child: SizedBox(height: viewport.maxHeight * 0.35)),
-                  ],
+                      if (!PlatformDetector.isDesktopOS())
+                        SliverToBoxAdapter(child: SizedBox(height: viewport.maxHeight * 0.35)),
+                    ],
+                  ),
                 ),
               ),
               if (showShelfCue)
@@ -2107,37 +2169,61 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   height: cueHeight,
                   child: nextRow == null
                       ? null
-                      : Padding(
-                          padding: EdgeInsets.symmetric(horizontal: inset),
-                          child: Row(
-                            key: const ValueKey('home_next_shelf_cue'),
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: cueFontSize * 1.4,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Opacity(opacity: .6, child: LurokaMark(size: cueFontSize * 1.15)),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  nextRow.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: cueFontSize,
-                                    fontWeight: FontWeight.w600,
-                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .8),
+                      : MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _focusRow(focusedRow + 1),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: inset),
+                              child: Row(
+                                key: const ValueKey('home_next_shelf_cue'),
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: cueFontSize * 1.4,
+                                    color: Theme.of(context).colorScheme.primary,
                                   ),
-                                ),
+                                  const SizedBox(width: 6),
+                                  Opacity(opacity: .6, child: LurokaMark(size: cueFontSize * 1.15)),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      nextRow.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: cueFontSize,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .8),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                 ),
               if (bottomMargin > 0) SizedBox(height: bottomMargin),
+            ],
+          );
+          if (!desktopToolbar) return content;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              content,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 52 * scale,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: inset),
+                  child: ExcludeFocusTraversal(child: widget.toolbar),
+                ),
+              ),
             ],
           );
         },
@@ -2221,7 +2307,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.headlineMedium?.copyWith(
-              fontSize: (cinematic ? 44 : 30) * scale,
+              fontSize: (cinematic ? 32 : 26) * scale,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.6,
             ),
@@ -2253,7 +2339,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
             ),
             Positioned(
               left: inset,
-              top: 12 * scale,
+              top: (PlatformDetector.isDesktopOS() && widget.showToolbar ? 60 : 12) * scale,
               bottom: 10 * scale,
               width: width * 0.65,
               child: Align(
@@ -2454,7 +2540,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       key: const ValueKey('home_browse_title'),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: theme.textTheme.headlineMedium?.copyWith(fontSize: 42 * scale, fontWeight: FontWeight.w700),
+      style: theme.textTheme.headlineMedium?.copyWith(fontSize: 32 * scale, fontWeight: FontWeight.w700),
     );
     return Stack(
       fit: StackFit.expand,
@@ -2816,7 +2902,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   ),
                   fallbackWidth: infoWidth,
                   height: tv
-                      ? (item.clearLogoPath?.isNotEmpty == true ? 130 : 104) * uiScale
+                      ? (item.clearLogoPath?.isNotEmpty == true ? 130 : 76) * uiScale
                       : minimal
                       ? 32
                       : compact
@@ -2835,13 +2921,13 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                       style: TextStyle(
                         color: colors.onSurface,
                         fontSize: tv
-                            ? 48 * uiScale
+                            ? 34 * uiScale
                             : minimal
                             ? 24
                             : compact
                             ? 32
                             : 42,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: tv ? FontWeight.w700 : FontWeight.w800,
                         height: 1.05,
                         letterSpacing: -0.8,
                       ),

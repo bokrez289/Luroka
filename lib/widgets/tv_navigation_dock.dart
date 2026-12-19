@@ -1,9 +1,13 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'tv_edge_menu.dart';
 
 import '../i18n/strings.g.dart';
+import '../utils/desktop_window_padding.dart';
+import '../utils/platform_detector.dart';
 import 'app_icon.dart';
-import 'luroka_mark.dart';
+import 'tv_header.dart';
 import '../focus/focusable_wrapper.dart';
 import '../theme/luroka_motion.dart';
 import '../theme/mono_tokens.dart';
@@ -11,7 +15,7 @@ import '../navigation/navigation_tabs.dart';
 import '../services/kids_profile_service.dart';
 
 /// TV-only horizontal destination dock. Focus movement is independent from
-/// activation: browse the dock, SELECT or DOWN enters the chosen destination.
+/// activation. On Home, Down returns to the page and only Select opens a tab.
 ///
 /// The chrome is a floating stadium: a translucent surface with a hairline
 /// border, and a selection pill that glides between destinations behind the
@@ -57,13 +61,10 @@ class TvNavigationDockState extends State<TvNavigationDock> {
   GlobalKey _itemKey(NavigationTabId id) =>
       _itemKeys.putIfAbsent(id, () => GlobalKey(debugLabel: 'tv_dock_item_${id.name}'));
 
-  void focusActiveItem({bool home = false}) {
+  void focusActiveItem({bool home = false, NavigationTabId? target}) {
     if (widget.tabs.isEmpty) return;
-    final id = home
-        ? widget.tabs.first.id
-        : widget.tabs.any((tab) => tab.id == widget.selected)
-        ? widget.selected
-        : widget.tabs.first.id;
+    final preferred = target ?? widget.selected;
+    final id = !home && widget.tabs.any((tab) => tab.id == preferred) ? preferred : widget.tabs.first.id;
     _node(id).requestFocus();
   }
 
@@ -142,22 +143,38 @@ class TvNavigationDockState extends State<TvNavigationDock> {
     final kids = KidsProfileService.instance.isActiveKids;
     final focusedColor = colors.primary.withValues(alpha: 0.20);
     final pill = _pill;
+    // The transparent macOS titlebar puts the traffic lights over the dock's
+    // leading edge; reserve their space (it collapses in fullscreen, when
+    // the lights auto-hide). MediaQuery-free read at build time.
+    final macStartInset = Platform.isMacOS ? DesktopWindowPadding.macOSLeftCurrent : 0.0;
     return Focus(
       canRequestFocus: false,
       onFocusChange: widget.onFocusWithin,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(),
+      child: TvHeader(
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(start: TvHeader.inset + macStartInset, end: TvHeader.inset),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: LayoutBuilder(
               builder: (context, constraints) => Row(
                 children: [
-                  if (constraints.maxWidth >= 800) ...[
-                    if (!kids) ...[const ExcludeSemantics(child: LurokaMark(size: 24)), const SizedBox(width: 10)],
+                  // The edge menu opens by D-pad-left on TV; a mouse has no
+                  // such gesture, so desktop gets a visible trigger. The
+                  // menu carries entries that are not tabs (Studios, Watch
+                  // Together), so it must stay reachable with a pointer.
+                  if (PlatformDetector.isDesktopOS())
+                    FocusableWrapper(
+                      disableScale: true,
+                      borderRadius: 20,
+                      semanticLabel: t.tvEdgeMenu.title,
+                      onSelect: () => TvEdgeMenuHost.open(context),
+                      onNavigateRight: widget.tabs.isEmpty ? null : () => _node(widget.tabs.first.id).requestFocus(),
+                      child: const Padding(padding: EdgeInsets.all(8), child: Icon(Icons.menu_rounded, size: 22)),
+                    ),
+                  if (constraints.maxWidth >= 800 && !kids) const TvHeaderBrand(),
+                  if (constraints.maxWidth >= 800 && kids) ...[
                     Text(
-                      kids ? t.kids.title : 'LUROKA',
+                      t.kids.title,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         letterSpacing: 2.8,
@@ -216,9 +233,13 @@ class TvNavigationDockState extends State<TvNavigationDock> {
                                     enableLongPress:
                                         tab.id == NavigationTabId.libraries && widget.onLibraryPicker != null,
                                     onLongPress: tab.id == NavigationTabId.libraries ? widget.onLibraryPicker : null,
-                                    onNavigateDown: () => _activate(tab.id),
+                                    onNavigateDown: !kids && widget.selected == NavigationTabId.discover
+                                        ? widget.onContent
+                                        : () => _activate(tab.id),
                                     onNavigateUp: () {},
-                                    onNavigateLeft: index > 0 ? _node(widget.tabs[index - 1].id).requestFocus : () => TvEdgeMenuHost.open(context),
+                                    onNavigateLeft: index > 0
+                                        ? _node(widget.tabs[index - 1].id).requestFocus
+                                        : () => TvEdgeMenuHost.open(context),
                                     onNavigateRight: index < widget.tabs.length - 1
                                         ? _node(widget.tabs[index + 1].id).requestFocus
                                         : widget.onNavigateToTrailing ?? () {},

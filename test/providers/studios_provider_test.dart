@@ -13,13 +13,16 @@ import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/media/media_studio.dart';
 import 'package:luroka/providers/hidden_libraries_provider.dart';
 import 'package:luroka/providers/libraries_provider.dart';
+import 'package:luroka/providers/offline_mode_provider.dart';
 import 'package:luroka/providers/studios_provider.dart';
 import 'package:luroka/utils/media_server_http_client.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/screens/studio_browser_screen.dart';
+import 'package:luroka/screens/libraries/alpha_jump_bar.dart';
 import 'package:luroka/screens/media_detail_screen.dart';
 import 'package:luroka/widgets/studio_spotlight.dart';
+import 'package:luroka/widgets/tv_edge_menu.dart';
 import 'package:luroka/widgets/focusable_media_card.dart';
 import 'package:luroka/media/studio_sort.dart';
 import 'package:luroka/widgets/focusable_tab_chip.dart';
@@ -31,6 +34,12 @@ import 'package:provider/provider.dart';
 import '../test_helpers/multi_server_fixtures.dart';
 import '../test_helpers/prefs.dart';
 
+class _Network extends Fake with ChangeNotifier implements OfflineModeProvider {
+  _Network(this.hasWifiOrEthernet);
+  @override
+  final bool hasWifiOrEthernet;
+}
+
 class StudioTestClient extends Fake implements MediaServerClient, StudioBrowserClient, LatestEpisodeAddedClient {
   StudioTestClient(this.id);
   final String id;
@@ -38,6 +47,7 @@ class StudioTestClient extends Fake implements MediaServerClient, StudioBrowserC
   final facetAborts = <AbortController?>[];
   final facetLimits = <int>[];
   final contentCalls = <LibraryQuery>[];
+  final contentAborts = <AbortController?>[];
   final listings = <String, List<MediaStudio>>{};
   Future<LibraryPage<MediaStudio>> Function()? gate;
   final facetGates = <String, Completer<void>>{};
@@ -86,6 +96,7 @@ class StudioTestClient extends Fake implements MediaServerClient, StudioBrowserC
     AbortController? abort,
   }) async {
     contentCalls.add(query);
+    contentAborts.add(abort);
     await contentGate?.call();
     await pageGate?.call(query);
     await libraryPageGate?.call(libraryId, query);
@@ -510,52 +521,63 @@ void main() {
     );
   });
 
-  testWidgets('phone Browse All fetches another page only when scrolling near the end', (tester) async {
-    TvDetectionService.debugSetAppleTVOverride(false);
-    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final client = StudioTestClient('server')
-      ..listings['movies'] = [const MediaStudio(id: '42', name: 'A24')]
-      ..content = [
-        for (var i = 0; i < 90; i++)
-          MediaItem(
-            id: '$i',
-            backend: MediaBackend.plex,
-            kind: MediaKind.movie,
-            title: 'Movie ${i.toString().padLeft(3, '0')}',
-          ),
-      ];
-    final multi = testMultiServer(clients: [client]).provider;
-    final libraries = StudioTestLibraries([studioLibrary('movies')]);
-    final hidden = HiddenLibrariesProvider();
-    await hidden.ensureInitialized();
-    final provider = StudiosProvider(libraries: libraries, hidden: hidden, servers: multi, isBinding: () => false);
-    addTearDown(provider.dispose);
-    addTearDown(libraries.dispose);
-    addTearDown(hidden.dispose);
-    provider.ensureLoaded();
-    await tester.runAsync(() => settleStudios(provider));
-    await tester.pumpWidget(
-      ChangeNotifierProvider<StudiosProvider>.value(
-        value: provider,
-        child: InputModeTracker(
-          child: MaterialApp(
-            theme: monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.android),
-            home: const StudioBrowserScreen(studioKey: 'a24'),
+  for (final wifi in [false, true]) {
+    testWidgets('phone Browse All shows the server count and limits prefetch (wifi: $wifi)', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(false);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final client = StudioTestClient('server')
+        ..listings['movies'] = [const MediaStudio(id: '42', name: 'A24')]
+        ..content = [
+          for (var i = 0; i < 300; i++)
+            MediaItem(
+              id: '$i',
+              backend: MediaBackend.plex,
+              kind: MediaKind.movie,
+              title: 'Movie ${i.toString().padLeft(3, '0')}',
+            ),
+        ];
+      final multi = testMultiServer(clients: [client]).provider;
+      final libraries = StudioTestLibraries([studioLibrary('movies')]);
+      final hidden = HiddenLibrariesProvider();
+      await hidden.ensureInitialized();
+      final provider = StudiosProvider(libraries: libraries, hidden: hidden, servers: multi, isBinding: () => false);
+      addTearDown(provider.dispose);
+      addTearDown(libraries.dispose);
+      addTearDown(hidden.dispose);
+      provider.ensureLoaded();
+      await tester.runAsync(() => settleStudios(provider));
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<StudiosProvider>.value(value: provider),
+            ChangeNotifierProvider<OfflineModeProvider>.value(value: _Network(wifi)),
+          ],
+          child: InputModeTracker(
+            child: MaterialApp(
+              theme: monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.android),
+              home: const StudioBrowserScreen(studioKey: 'a24'),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('mobile_studio_mode')), findsOneWidget);
-    expect(client.contentCalls.map((query) => query.offset), isNot(contains(40)));
-    final scroll = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
-    scroll.jumpTo(scroll.position.maxScrollExtent);
-    await tester.pumpAndSettle();
-    expect(client.contentCalls.map((query) => query.offset), contains(40));
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mobile_studio_mode')), findsOneWidget);
+      expect(find.text(t.studios.titleCount(count: '300')), findsOneWidget);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      final offsets = client.contentCalls.map((query) => query.offset);
+      expect(offsets, wifi ? contains(40) : isNot(contains(40)));
+      expect(offsets, everyElement(lessThan(200)));
+      final scroll = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(client.contentCalls.map((query) => query.offset), contains(40));
+    });
+  }
 
   testWidgets('studio publishes a responsive library while another is still loading', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
@@ -600,7 +622,7 @@ void main() {
     expect(find.text('Fast title'), findsWidgets);
     gate.complete();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('${t.studios.browseAll}  ›'));
+    await tester.tap(find.text(t.studios.browseAll));
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsNWidgets(2));
   });
@@ -685,12 +707,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('${t.studios.browseAll}  ›'));
+      await tester.tap(find.text(t.studios.browseAll));
       await tester.pumpAndSettle();
     }
 
     await mount(1);
-    await tester.tap(find.text(t.studios.sortTitleAscending));
+    await tester.tap(find.byTooltip(t.studios.sortTitleAscending));
     await tester.pumpAndSettle();
     expect(find.text(t.studios.sortEpisodeAdded), findsNothing);
     await tester.tap(find.text(t.studios.sortNewest));
@@ -698,7 +720,7 @@ void main() {
     expect((await StorageService.getInstance()).getStudioSort(), StudioSort.newest);
     await tester.tap(find.text(t.studios.shows));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(t.studios.sortNewest));
+    await tester.tap(find.byTooltip(t.studios.sortNewest));
     await tester.pumpAndSettle();
     // The seventh option can be below the fold on a TV; reach it with the
     // remote so the test also verifies menu scrolling and focus visibility.
@@ -711,12 +733,12 @@ void main() {
     expect(client.contentCalls.last.sort?.field, 'episode.addedAt');
     await tester.tap(find.text(t.studios.movies));
     await tester.pumpAndSettle();
-    expect(find.text(t.studios.sortNewest), findsOneWidget);
+    expect(find.byTooltip(t.studios.sortNewest), findsOneWidget);
     await mount(2);
-    expect(find.text(t.studios.sortNewest), findsOneWidget);
+    expect(find.byTooltip(t.studios.sortNewest), findsOneWidget);
     await tester.tap(find.text(t.studios.shows));
     await tester.pumpAndSettle();
-    expect(find.text(t.studios.sortEpisodeAdded), findsOneWidget);
+    expect(find.byTooltip(t.studios.sortEpisodeAdded), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -768,31 +790,28 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('${t.studios.browseAll}  ›'));
+    await tester.tap(find.text(t.studios.browseAll));
     await tester.pumpAndSettle();
     List<MediaItem> items() => tester
         .widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
         .map((card) => card.item as MediaItem)
         .toList();
     expect(items().map((item) => item.kind).toSet(), {MediaKind.movie, MediaKind.show});
-    final expandedHero = tester.getSize(find.byType(StudioSpotlight)).height;
+    expect(find.byType(StudioSpotlight), findsNothing);
     final smallPosterWidth = tester.getSize(find.byType(FocusableMediaCard).first).width;
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_item_0');
-    final compactHero = tester.getSize(find.byType(StudioSpotlight)).height;
-    expect(compactHero, lessThan(expandedHero));
-    expect(tester.getSize(find.byType(FocusableMediaCard).first).width, greaterThan(smallPosterWidth));
+    expect(tester.getSize(find.byType(FocusableMediaCard).first).width, smallPosterWidth);
     expect(tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.offset, 0);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_item_0');
-    expect(tester.getSize(find.byType(StudioSpotlight)).height, compactHero);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_filter_0');
-    expect(tester.getSize(find.byType(StudioSpotlight)).height, expandedHero);
+    expect(find.byType(StudioSpotlight), findsNothing);
     await tester.tap(find.text(t.studios.movies));
     await tester.pumpAndSettle();
     expect(items().single.kind, MediaKind.movie);
@@ -811,21 +830,24 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_overview');
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_alphabet');
+    final bar = tester.widget<AlphaJumpBar>(find.byType(AlphaJumpBar));
+    expect(bar.horizontal, isTrue);
+    bar.onJump(bar.firstCharacters.indexWhere((c) => c.key == 'S'));
     await tester.pumpAndSettle();
-    expect(find.byType(StudioOverviewDialog), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('studio_full_synopsis'))).data, 'Show plot');
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(client.contentCalls.last.filters.last.op, LibraryFilterOperator.beginsWith);
+    expect(client.contentCalls.last.filters.last.values, ['S']);
+    expect(client.contentCalls.last.filters.first.field, 'studio');
+    bar.onReset!();
     await tester.pumpAndSettle();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_overview');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_item_0');
 
-    await tester.tap(find.text(t.studios.all));
+    await tester.tap(find.widgetWithText(FocusableTabChip, t.studios.all));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(t.studios.sortTitleAscending));
+    expect(items(), hasLength(2));
+    await tester.tap(find.byTooltip(t.studios.sortTitleAscending));
     await tester.pumpAndSettle();
     await tester.tap(find.text(t.studios.sortTitleDescending));
     await tester.pumpAndSettle();
@@ -889,7 +911,88 @@ void main() {
     expect(items.map((item) => item.id), ['movie', 'show']);
   });
 
-  testWidgets('studio layout fits TV and large-text phones without draining the catalogue', (tester) async {
+  testWidgets('TV Browse All bounds idle prefetch, pauses when covered and resumes near the end', (
+    tester,
+  ) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final client = StudioTestClient('server')
+      ..listings['movies'] = [const MediaStudio(id: '42', name: 'Netflix')]
+      ..content = [
+        for (var i = 0; i < 850; i++)
+          MediaItem(id: '$i', backend: MediaBackend.plex, kind: MediaKind.movie, title: 'Movie $i'),
+      ];
+    final multi = testMultiServer(clients: [client]).provider;
+    final libraries = StudioTestLibraries([studioLibrary('movies')]);
+    final hidden = HiddenLibrariesProvider();
+    await hidden.ensureInitialized();
+    final provider = StudiosProvider(libraries: libraries, hidden: hidden, servers: multi, isBinding: () => false);
+    addTearDown(provider.dispose);
+    addTearDown(libraries.dispose);
+    addTearDown(hidden.dispose);
+    provider.ensureLoaded();
+    await tester.runAsync(() => settleStudios(provider));
+    await tester.pumpWidget(
+      ChangeNotifierProvider<StudiosProvider>.value(
+        value: provider,
+        child: InputModeTracker(
+          child: MaterialApp(
+            theme: monoTheme(MonoPalette.dark),
+            home: const StudioBrowserScreen(studioKey: 'netflix'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.studios.browseAll));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('1 / 850'), findsOneWidget);
+    expect(client.contentCalls.map((query) => query.offset), [0, 40]);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(client.contentCalls.map((query) => query.offset), [0, 40]);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pumpAndSettle();
+    }
+    expect(client.contentCalls.map((query) => query.offset), [0, 40, 200, 360]);
+    expect(tester.widget<SliverGrid>(find.byType(SliverGrid)).delegate.estimatedChildCount, 520);
+    expect(find.text('1 / 850'), findsOneWidget);
+    expect(tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.offset, 0);
+    final opened = <String?>[];
+    bool open(BuildContext _, String? current) {
+      opened.add(current);
+      return true;
+    }
+
+    TvEdgeMenuHost.attach(navigator, open);
+    addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
+    final first = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
+    first.focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(opened, ['studios']);
+    expect(first.focusNode!.hasFocus, isTrue);
+    final scroll = tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!;
+    // Scrolling triggers layout of the newly extended sliver.
+    scroll.jumpTo(500);
+    await tester.pumpAndSettle();
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(client.contentCalls.last.offset, 520);
+  });
+
+  testWidgets('studio fits TVs and large-text phones and reports the full TV count before scrolling', (tester) async {
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     addTearDown(() => tester.view.resetPhysicalSize());
     addTearDown(() => tester.view.resetDevicePixelRatio());
@@ -897,7 +1000,7 @@ void main() {
     final client = StudioTestClient('server')
       ..listings['movies'] = [const MediaStudio(id: '42', name: 'A24')]
       ..content = [
-        for (var i = 0; i < 85; i++)
+        for (var i = 0; i < 165; i++)
           MediaItem(
             id: '$i',
             backend: MediaBackend.plex,
@@ -948,10 +1051,25 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      if (tv && find.text('${t.studios.browseAll}  ›').evaluate().isNotEmpty) {
+      if (tv && find.text(t.studios.browseAll).evaluate().isNotEmpty) {
         expect(tester.takeException(), isNull, reason: 'Landing: $size, scale $textScale');
-        await tester.tap(find.text('${t.studios.browseAll}  ›'));
+        if (size == const Size(960, 540) && margin == 0) {
+          expect(client.contentCalls.map((query) => query.offset), everyElement(0));
+          final pending = Completer<void>();
+          client.pageGate = (query) async {
+            if (query.offset > 0) await pending.future;
+          };
+          await tester.tap(find.text(t.studios.browseAll));
+          await tester.pumpAndSettle();
+          expect(find.text('1 / 165'), findsOneWidget);
+          expect(tester.widget<SliverGrid>(find.byType(SliverGrid)).delegate.estimatedChildCount, 40);
+          pending.complete();
+          client.pageGate = null;
+        } else {
+          await tester.tap(find.text(t.studios.browseAll));
+        }
         await tester.pumpAndSettle();
+        expect(tester.widget<SliverGrid>(find.byType(SliverGrid)).delegate.estimatedChildCount, 165);
       }
       if (!tv && find.byKey(const ValueKey('mobile_studio_browse_all')).evaluate().isNotEmpty) {
         await tester.tap(find.byKey(const ValueKey('mobile_studio_browse_all')));
@@ -975,6 +1093,14 @@ void main() {
         );
       }
       if (tv) {
+        if (size == const Size(960, 540) && margin == 0) {
+          final grid = tester.widget<SliverGrid>(find.byType(SliverGrid));
+          expect((grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount).crossAxisCount, 6);
+          expect(
+            tester.getBottomLeft(find.byType(FocusableMediaCard).at(11)).dy,
+            lessThanOrEqualTo(tester.getTopLeft(find.byType(AlphaJumpBar)).dy),
+          );
+        }
         final firstCard = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
         final first = find.byKey(firstCard.key!);
         firstCard.focusNode!.requestFocus();
@@ -1005,20 +1131,20 @@ void main() {
         await tester.pumpAndSettle();
         final selectedFocus = FocusManager.instance.primaryFocus;
         expect(selectedFocus?.debugLabel, isNot('studio_item_0'));
-        final catalogTop = tester.getTopLeft(find.byType(CustomScrollView)).dy;
         expect(find.byType(StudioEditorialSpotlight), findsNothing);
-        expect(tester.getBottomLeft(find.byType(StudioSpotlight)).dy, lessThanOrEqualTo(catalogTop));
+        expect(find.byType(StudioSpotlight), findsNothing);
         expect(tester.getSize(find.byType(CustomScrollView)).width, greaterThan(size.width * 0.85));
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
         await tester.pumpAndSettle();
-        expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_overview');
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_alphabet');
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await tester.pumpAndSettle();
         expect(FocusManager.instance.primaryFocus, same(selectedFocus));
       }
     }
     expect(client.contentCalls.map((query) => query.offset).toSet(), contains(0));
-    expect(client.contentCalls.map((query) => query.offset), isNot(contains(80)));
+    expect(client.contentCalls.any((query) => query.offset == 40 && query.limit == 160), isTrue);
+    expect(client.contentCalls.map((query) => query.offset), isNot(contains(120)));
     expect(tester.takeException(), isNull);
   });
 
@@ -1065,7 +1191,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('${t.studios.browseAll}  ›'));
+    await tester.tap(find.text(t.studios.browseAll));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FocusableMediaCard).first);
     await tester.pumpAndSettle();
@@ -1141,9 +1267,10 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
-    await tester.tap(find.text('${t.studios.browseAll}  ›'));
+    await tester.tap(find.text(t.studios.browseAll));
     await tester.pump();
     // Copy discovery must work even before catalogue pagination reaches it.
+    expect(find.text('1 / ≈86'), findsOneWidget);
     final poster = find.byType(FocusableMediaCard).first;
     tester.widget<FocusableMediaCard>(poster).focusNode!.requestFocus();
     await tester.pump();
@@ -1165,6 +1292,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'studio_item_0');
     // Cancellation returns to the same single poster, without navigation.
+    expect(find.text('1 / 85'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -1188,6 +1316,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(observer.opened.last.id, 'hd0', reason: 'the title lookup must not poison a later selection');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('timed out studio pages cancel their transport and can be retried', (tester) async {
+    final gate = Completer<void>();
+    final client = StudioTestClient('server')
+      ..listings['movies'] = [const MediaStudio(id: '42', name: 'A24')]
+      ..contentGate = () => gate.future;
+    final multi = testMultiServer(clients: [client]).provider;
+    final libraries = StudioTestLibraries([studioLibrary('movies')]);
+    final hidden = HiddenLibrariesProvider();
+    await hidden.ensureInitialized();
+    final provider = StudiosProvider(libraries: libraries, hidden: hidden, servers: multi, isBinding: () => false);
+    addTearDown(provider.dispose);
+    addTearDown(libraries.dispose);
+    addTearDown(hidden.dispose);
+    provider.ensureLoaded();
+    await tester.pump();
+    await tester.pump();
+    final sources = provider.group('a24')!.sources;
+    final done = provider.loadPreviewPages(sources, StudioSort.titleAscending, AbortController(), (_) {});
+    await tester.pump();
+    expect(client.contentCalls, hasLength(1));
+    final transport = client.contentAborts.single!;
+    await tester.pump(const Duration(seconds: 16));
+    await done;
+    expect(transport.isAborted, isTrue);
+    client.contentGate = null;
+    await provider.loadPreviewPages(sources, StudioSort.titleAscending, AbortController(), (_) {});
+    expect(client.contentCalls, hasLength(2));
+    gate.complete();
   });
 
   test('studio first pages coalesce, survive filter changes and invalidate on library changes', () async {
@@ -1219,6 +1377,8 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(client.contentCalls, hasLength(1));
     cancelled.abort();
+    await Future<void>.delayed(Duration.zero);
+    expect(client.contentAborts.single!.isAborted, isFalse, reason: 'another consumer still needs the shared request');
     pending.complete();
     await firstResult;
     expect((await second).single.id, 'movie');
@@ -1387,7 +1547,9 @@ void main() {
       );
       final cursor = StudioItemsCursor([source], isVisible: (_) => true);
       final abort = AbortController();
+      expect(cursor.serverTotal, isNull);
       final first = await cursor.next(abort);
+      expect(cursor.serverTotal, 85);
       final second = await cursor.next(abort);
       final third = await cursor.next(abort);
       expect([first.length, second.length, third.length], [40, 40, 5]);
@@ -1396,11 +1558,14 @@ void main() {
       expect(first.first.libraryId, 'movies');
       expect(client.contentCalls.map((query) => query.offset), [0, 40, 80]);
       final newSource = StudioSource(
-        library: studioLibrary('additional'), client: StudioTestClient('server'),
-        kind: MediaKind.movie, studio: const MediaStudio(id: '99', name: 'Studio'),
+        library: studioLibrary('additional'),
+        client: StudioTestClient('server'),
+        kind: MediaKind.movie,
+        studio: const MediaStudio(id: '99', name: 'Studio'),
       );
       cursor.sources.add(newSource);
       expect(cursor.hasMore, true);
+      expect(cursor.serverTotal, isNull);
       await cursor.next(abort);
       expect(client.contentCalls.map((query) => query.offset), [0, 40, 80]);
       expect(

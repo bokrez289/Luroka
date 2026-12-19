@@ -34,12 +34,14 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
 
   final StorageService _storage;
   final String? profileId;
+  final previewExtras = ValueNotifier<(List<MediaHub>, List<MediaItem>)>((const [], const []));
   HomeLayout _layout = HomeLayout();
   Future<void> _writes = Future.value();
   late final StreamSubscription<WatchStateEvent> _watchSubscription;
 
   @override
   void dispose() {
+    previewExtras.dispose();
     _watchSubscription.cancel();
     super.dispose();
   }
@@ -48,10 +50,14 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
     if (event.changeType != WatchStateChangeType.progressUpdate || (event.viewOffset ?? 0) <= 0) return;
     final keys = {event.globalKey, for (final id in event.parentChain) buildGlobalKey(event.serverId, id)};
     if (!_layout.hiddenProgress.any(keys.contains)) return;
-    unawaited(_mutate((current) => current.copyWith(hiddenProgress: current.hiddenProgress.difference(keys)))
-        .catchError((Object error, StackTrace stack) {
-      appLogger.w('Could not restore a hidden Home item after playback', error: error, stackTrace: stack);
-    }));
+    unawaited(
+      _mutate((current) => current.copyWith(hiddenProgress: current.hiddenProgress.difference(keys))).catchError((
+        Object error,
+        StackTrace stack,
+      ) {
+        appLogger.w('Could not restore a hidden Home item after playback', error: error, stackTrace: stack);
+      }),
+    );
   }
 
   Future<void> hideProgressItem(MediaItem item) => _mutate((current) {
@@ -134,37 +140,60 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
     return current.copyWith(splitContinueWatching: split, order: order);
   }
 
-  Future<void> setSplitContinueWatching(bool split) => _mutate((current) => _withSplitProgress(current, split));
+  Future<void> setSplitContinueWatching(bool split, {bool reveal = false}) => _mutate(
+    (current) => _withSplitProgress(
+      current,
+      split,
+    ).copyWith(hidden: split && reveal ? current.hidden.difference({homeNextUpKey}) : null),
+  );
 
   Future<void> setSpotlightSource(HomeSpotlightSource source) =>
       _mutate((current) => current.copyWith(spotlightSource: source));
 
-  Future<void> setUpcomingEpisodes({bool? enabled, UpcomingEpisodesSource? source}) =>
-      _mutate((current) => current.copyWith(upcomingEpisodesEnabled: enabled, upcomingEpisodesSource: source));
+  Future<void> setUpcomingEpisodes({bool? enabled, UpcomingEpisodesSource? source, bool reveal = false}) => _mutate(
+    (current) => current.copyWith(
+      upcomingEpisodesEnabled: enabled,
+      upcomingEpisodesSource: source,
+      hidden: reveal && enabled == true && !current.upcomingEpisodesEnabled
+          ? current.hidden.difference({
+              homeRowKey(const MediaHub(id: homeUpcomingEpisodesId, title: '', type: 'episode', items: [])),
+            })
+          : null,
+    ),
+  );
 
-  Future<void> setUpcomingHidden(String key, {String? title, List<String> identityKeys = const []}) => _mutate((current) {
-    final hidden = {...current.hiddenUpcoming};
-    final aliases = {...current.hiddenUpcomingAliases};
-    if (title == null) {
-      hidden.remove(key);
-      aliases.remove(key);
-    } else {
-      hidden[key] = title;
-      if (identityKeys.isNotEmpty) aliases[key] = identityKeys;
-    }
-    return current.copyWith(hiddenUpcoming: hidden, hiddenUpcomingAliases: aliases);
-  });
+  Future<void> setUpcomingHidden(String key, {String? title, List<String> identityKeys = const []}) =>
+      _mutate((current) {
+        final hidden = {...current.hiddenUpcoming};
+        final aliases = {...current.hiddenUpcomingAliases};
+        if (title == null) {
+          hidden.remove(key);
+          aliases.remove(key);
+        } else {
+          hidden[key] = title;
+          if (identityKeys.isNotEmpty) aliases[key] = identityKeys;
+        }
+        return current.copyWith(hiddenUpcoming: hidden, hiddenUpcomingAliases: aliases);
+      });
 
   Future<void> setTonightEnabled(bool enabled) => _mutate((current) => current.copyWith(tonightEnabled: enabled));
 
   Future<void> setTvLibraryLayout(TvLibraryLayout layout) =>
       _mutate((current) => current.copyWith(tvLibraryLayout: layout));
 
-  Future<void> setGuideChoices({HomeSpotlightSource? spotlight, bool? splitProgress, TvLibraryLayout? tvLibraryLayout,
+  Future<void> setGuideChoices({
+    HomeSpotlightSource? spotlight,
+    bool? splitProgress,
+    TvLibraryLayout? tvLibraryLayout,
     Iterable<String>? studioOrder,
-    Iterable<String>? hiddenStudios}) => _mutate(
+    Iterable<String>? hiddenStudios,
+  }) => _mutate(
     (current) => _withSplitProgress(current, splitProgress).copyWith(
-      spotlightSource: spotlight, tvLibraryLayout: tvLibraryLayout, studioOrder: studioOrder, hiddenStudios: hiddenStudios),
+      spotlightSource: spotlight,
+      tvLibraryLayout: tvLibraryLayout,
+      studioOrder: studioOrder,
+      hiddenStudios: hiddenStudios,
+    ),
   );
 
   Future<void> setStudios({required Iterable<String> order, required Iterable<String> hidden}) =>
@@ -185,14 +214,106 @@ class HomeLayoutProvider extends ChangeNotifier with DisposableChangeNotifierMix
     return current.copyWith(order: [...keys, ...current.order.where((key) => !keys.contains(key))]);
   });
 
-  Future<void> setPinned(MediaItem item, bool pinned) => _mutate((current) {
+  Future<void> setPinned(MediaItem item, bool pinned, {bool reveal = false}) => _mutate((current) {
     if (item.kind != MediaKind.collection || item.serverId?.isNotEmpty != true || item.id.isEmpty) return current;
     return current.copyWith(
+      hidden: pinned && reveal
+          ? current.hidden.difference({
+              homeRowKey(const MediaHub(id: homePinnedCollectionsId, title: '', type: 'collection', items: [])),
+            })
+          : null,
       pins: [
         for (final pin in current.pins)
           if (pin.globalKey != item.globalKey) pin,
         if (pinned) item,
       ],
+    );
+  });
+
+  Future<void> changeOption(String key, String field, Object? value) => _mutate((current) {
+    final options = {...current.options};
+    final next = HomeRowOptions.fromJson({...?options[key]?.toJson(), field: value});
+    if (next.toJson().isEmpty) {
+      options.remove(key);
+    } else {
+      options[key] = next;
+    }
+    return current.copyWith(options: options);
+  });
+
+  Future<void> setArtwork(String key, bool episodes) => _mutate((current) {
+    final old = current.options[key];
+    return current.copyWith(
+      options: {
+        ...current.options,
+        key: HomeRowOptions.fromJson({
+          ...?old?.toJson(),
+          'safeArt': !episodes,
+          if (episodes) 'style': HomeCardStyle.landscape.name,
+        }),
+      },
+    );
+  });
+
+  Future<void> reorderPins(int from, int to) => _mutate((current) {
+    final pins = [...current.pins];
+    if (from >= pins.length || to >= pins.length) return current;
+    pins.insert(to, pins.removeAt(from));
+    return current.copyWith(pins: pins);
+  });
+
+  Future<void> restoreArrangement(HomeLayout before) => _mutate(
+    (current) => current.copyWith(
+      order: before.order,
+      hidden: before.hidden,
+      shown: before.shown,
+      options: before.options,
+      splitContinueWatching: before.splitContinueWatching,
+      upcomingEpisodesEnabled: before.upcomingEpisodesEnabled,
+      upcomingEpisodesSource: before.upcomingEpisodesSource,
+      spotlightSource: before.spotlightSource,
+      hiddenUpcoming: before.hiddenUpcoming,
+      hiddenUpcomingAliases: before.hiddenUpcomingAliases,
+      pins: before.pins,
+    ),
+  );
+
+  Future<void> applyPreset(HomePreset preset, List<MediaHub> rows) => _mutate((current) {
+    final eligible = rows
+        .where(
+          (row) =>
+              (!row.id.startsWith('home.catalog:') && !row.id.startsWith('home.mix:')) ||
+              !current.isHidden(row) ||
+              (preset == HomePreset.discovery &&
+                  const {
+                    'home.catalog:trendingMovies',
+                    'home.catalog:trendingShows',
+                    'home.mix:inspired',
+                  }.contains(row.id)),
+        )
+        .toList();
+    bool discovery(MediaHub row) =>
+        row.id.startsWith('home.catalog:') || row.id.startsWith('home.mdblist:') || row.id.startsWith('home.mix:');
+    bool show(MediaHub row) => switch (preset) {
+      HomePreset.minimal => row.id == homeContinueWatchingId || row.id == homeNextUpId || row.isRecentlyAddedHub,
+      HomePreset.library => !discovery(row) && !isSeasonalHomeRow(row),
+      HomePreset.discovery => discovery(row) || !isSeasonalHomeRow(row),
+      HomePreset.studio => !isSeasonalHomeRow(row),
+    };
+    final keys = eligible.map(homeRowKey).toSet();
+    final ordered = [
+      if (preset == HomePreset.discovery) ...eligible.where(discovery),
+      ...eligible.where((row) => preset != HomePreset.discovery || !discovery(row)),
+    ];
+    return current.copyWith(
+      order: [...ordered.map(homeRowKey), ...current.order.where((k) => !keys.contains(k))],
+      hidden: {...current.hidden.difference(keys), ...eligible.where((row) => !show(row)).map(homeRowKey)},
+      shown: {...current.shown.difference(keys), ...eligible.where(show).map(homeRowKey)},
+      spotlightSource: switch (preset) {
+        HomePreset.minimal => HomeSpotlightSource.continueWatching,
+        HomePreset.discovery => HomeSpotlightSource.trending,
+        _ => HomeSpotlightSource.forYou,
+      },
     );
   });
 

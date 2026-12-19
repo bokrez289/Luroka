@@ -63,6 +63,7 @@ List<MediaItem> groupRecentSeries(Iterable<MediaItem> items) {
             grandparentTitle: null,
             rating: null,
             ratings: null,
+            guid: null,
             mediaVersions: null,
             leafCount: null,
             viewedLeafCount: null,

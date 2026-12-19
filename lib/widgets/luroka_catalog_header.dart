@@ -27,71 +27,57 @@ class LurokaCatalogHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 4, 18, 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  t.mobileUi.collection,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              if (!loading || count > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${t.discover.titleCount(n: count)}${countIsLowerBound ? '+' : ''}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.primary),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Row(
-            children: [
-              for (final (index, option) in options.indexed)
+          Expanded(
+            child: Row(
+              children: [
                 Expanded(
-                  flex: options.length == 2 && index == 1 ? 2 : 1,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: FocusableButton(
-                      key: option.anchorKey,
-                      focusNode: option.focusNode,
-                      onPressed: option.onPressed,
-                      onNavigateDown: option.onNavigateDown,
-                      onNavigateUp: option.onNavigateUp,
-                      onBack: option.onBack,
-                      child: OutlinedButton.icon(
-                        onPressed: option.onPressed,
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: colors.surface,
-                          foregroundColor: colors.onSurface,
-                          side: BorderSide(color: colors.onSurface.withValues(alpha: 0.12)),
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                        ),
-                        icon: Icon(option.icon, size: 17),
-                        label: Text(
-                          option.label,
+                  flex: MediaQuery.sizeOf(context).width >= 700 ? 4 : 1,
+                  child: loading && count == 0
+                      ? const SizedBox.shrink()
+                      : Text(
+                          '${t.discover.titleCount(n: count)}${countIsLowerBound ? '+' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
                         ),
+                ),
+                for (final (index, option) in options.indexed)
+                  Flexible(
+                    child: Tooltip(
+                      message: option.label,
+                      child: FocusableButton(
+                        key: option.anchorKey,
+                        focusNode: option.focusNode,
+                        onPressed: option.onPressed,
+                        onNavigateDown: option.onNavigateDown,
+                        onNavigateUp: option.onNavigateUp,
+                        onBack: option.onBack,
+                        child: index == 0 && options.length == 2 && MediaQuery.sizeOf(context).width < 600
+                            ? IconButton(onPressed: option.onPressed, icon: Icon(option.icon))
+                            : TextButton.icon(
+                                onPressed: option.onPressed,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: colors.onSurface,
+                                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                                ),
+                                icon: Icon(option.icon, size: 17),
+                                label: Text(
+                                  option.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                                ),
+                              ),
                       ),
                     ),
                   ),
-                ),
-              ?trailing,
-            ],
+                ?trailing,
+              ],
+            ),
           ),
           if (activeFilters.isNotEmpty)
             SizedBox(

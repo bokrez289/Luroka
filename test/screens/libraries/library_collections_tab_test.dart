@@ -289,12 +289,12 @@ void main() {
   }
 
   group('D-pad grid navigation', () {
-    testWidgets('TV right and left wrap between adjacent grid rows', (tester) async {
+    testWidgets('TV right wraps to the next row and Left there reaches the sidebar', (tester) async {
       TvDetectionService.debugSetAppleTVOverride(true);
-      await SettingsService.instance.write(SettingsService.tvEdgeMenu, false);
+      var opens = 0;
       final harness = _CollectionHarness.plexMovies(collectionCount: 60);
       addTearDown(harness.dispose);
-      await _pumpTab(tester, harness: harness, library: _movieLibrary);
+      await _pumpTab(tester, harness: harness, library: _movieLibrary, focusSidebar: () => opens++);
       final columns = await _enterGridAndFocusFirstCard(tester);
       for (var i = 0; i < columns; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -303,7 +303,7 @@ void main() {
       expect(_cardFor(tester, 'Collection $columns').focusNode!.hasPrimaryFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
-      expect(_cardFor(tester, 'Collection ${columns - 1}').focusNode!.hasPrimaryFocus, isTrue);
+      expect(opens, 1);
     });
     testWidgets('UP moves one row up without resetting the scroll position', (tester) async {
       final harness = _CollectionHarness.plexMovies(collectionCount: 60);

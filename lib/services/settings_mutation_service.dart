@@ -71,7 +71,9 @@ class SettingsMutationService {
     _SettingsEffect(SettingsService.appLocale, _applyAppLocale, rebuildsRoot: true),
     _SettingsEffect(
       SettingsService.forceTvMode,
-      (_, settings, _) async => TvDetectionService.setForceTVSync(settings.read(SettingsService.forceTvMode)),
+      (_, settings, _) async => TvDetectionService.setForceTVSync(
+        PlatformDetector.effectiveForceTv(storedForceTv: settings.read(SettingsService.forceTvMode)),
+      ),
       rebuildsRoot: true,
     ),
     _SettingsEffect(

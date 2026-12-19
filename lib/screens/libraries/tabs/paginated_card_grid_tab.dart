@@ -25,6 +25,9 @@ import '../../../widgets/skeleton_media_card.dart';
 import '../../../widgets/sliver_child_memo.dart';
 import '../../main_screen.dart';
 import 'base_library_tab.dart';
+import '../alpha_jump_bar.dart';
+import '../alpha_jump_helper.dart';
+import '../library_alpha_bar_strategy.dart';
 
 /// Library tabs whose whole body is one paginated grid of media cards.
 ///
@@ -48,13 +51,27 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
   List<T>? _catalogue;
   String? _catalogueLibrary;
   final _searchFocus = FocusNode(debugLabel: 'container_search');
+  final _alphabetFocus = FocusNode(debugLabel: 'container_alphabet');
+  static final _alphabet = MediaBrowserAlphaBarStrategy.alphabet;
+  static final _letters = AlphaJumpHelper(_alphabet).letters;
   final _focusedTitle = ValueNotifier<String>('');
   String? get scopeDescription => null;
 
-  VoidCallback? get onNavigateAboveTools => widget.onBack;
+  VoidCallback? get onNavigateAboveTools => widget.onNavigateToChrome ?? widget.onBack;
   bool get wideContainerCards => false;
   bool get collectionGallery => false;
   bool get hasCatalogueQuery => _query.isNotEmpty;
+  VoidCallback? get createPlaylist => null;
+  String get searchLabel =>
+      createPlaylist != null ? t.libraryPolish.searchPlaylists : t.libraryPolish.searchCollections;
+  String get sortLabel => _descending ? t.libraryPolish.titleDescending : t.libraryPolish.titleAscending;
+  bool get descending => _descending;
+
+  void toggleSort() {
+    setState(() => _descending = !_descending);
+    _reloadCatalogue();
+  }
+
   String _titleOf(T item) => item is MediaItem ? item.displayTitle : (item as MediaPlaylist).title;
   Future<LibraryPage<T>> fetchRawPage(int start, int size, AbortController? abort);
 
@@ -82,12 +99,12 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
     return LibraryPage(items: filtered.skip(start).take(size).toList(), totalCount: filtered.length, offset: start);
   }
 
-  Future<void> _searchCatalogue() async {
+  Future<void> searchCatalogue() async {
     final controller = TextEditingController(text: _query);
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(wideContainerCards ? t.libraryPolish.searchPlaylists : t.libraryPolish.searchCollections),
+        title: Text(searchLabel),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -103,12 +120,16 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
     // Let the closing route finish using its text controller.
     await Future<void>.delayed(const Duration(milliseconds: 250));
     controller.dispose();
-    if (!mounted || result == null || result.trim() == _query) return;
+    if (mounted && result != null) _filter(result.trim());
+  }
+
+  void _filter(String query, {bool prefix = false}) {
+    if (query == _query && prefix == _prefix) return;
     setState(() {
-      _query = result.trim();
-      _prefix = false;
+      _query = query;
+      _prefix = prefix;
     });
-    await loadItems();
+    _reloadCatalogue();
   }
 
   Future<void> _jumpLetter() async {
@@ -127,11 +148,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
       ),
     );
     if (!mounted || letter == null) return;
-    setState(() {
-      _query = letter;
-      _prefix = true;
-    });
-    await loadItems();
+    _filter(letter, prefix: true);
   }
 
   Widget _tools() => Padding(
@@ -148,11 +165,11 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
           children: [
             FocusableButton(
               focusNode: _searchFocus,
-              onPressed: _searchCatalogue,
+              onPressed: searchCatalogue,
               onNavigateDown: focusFirstItem,
               onNavigateUp: onNavigateAboveTools,
               child: TextButton.icon(
-                onPressed: _searchCatalogue,
+                onPressed: searchCatalogue,
                 icon: const Icon(Icons.search),
                 label: Text(_query.isEmpty ? t.common.search : _query),
               ),
@@ -165,20 +182,10 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
               child: TextButton(onPressed: _jumpLetter, child: const Text('A–Z')),
             ),
             FocusableButton(
-              onPressed: () {
-                setState(() => _descending = !_descending);
-                loadItems();
-              },
+              onPressed: toggleSort,
               onNavigateDown: focusFirstItem,
               onNavigateUp: onNavigateAboveTools,
-              child: TextButton.icon(
-                onPressed: () {
-                  setState(() => _descending = !_descending);
-                  loadItems();
-                },
-                icon: const Icon(Icons.sort),
-                label: Text(_descending ? t.libraryPolish.titleDescending : t.libraryPolish.titleAscending),
-              ),
+              child: TextButton.icon(onPressed: toggleSort, icon: const Icon(Icons.sort), label: Text(sortLabel)),
             ),
           ],
         ),
@@ -194,8 +201,83 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
   @override
   Widget build(BuildContext context) {
     final body = super.build(context);
-    if (hasLoadedData && !isLoading && totalSize == 0 && _query.isNotEmpty) return buildContent(const []);
+    if (widget.cinema && hasLoadedData && !isLoading && errorMessage == null && (totalSize > 0 || hasCatalogueQuery)) {
+      final scale = (MediaQuery.sizeOf(context).width / 960).clamp(1.0, 1.55);
+      return Column(
+        children: [
+          Expanded(child: totalSize == 0 ? Center(child: Text(t.messages.noResultsFound)) : body),
+          SizedBox(
+            height: 43 * scale,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 3),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: AlphaJumpBar(
+                      horizontal: true,
+                      focusNode: _alphabetFocus,
+                      firstCharacters: _alphabet,
+                      currentLetter: _prefix ? _query : '',
+                      onJump: (index) {
+                        final letter = _letters[index];
+                        if (_prefix && _query == letter) {
+                          _filter('');
+                        } else {
+                          _filter(letter, prefix: true);
+                        }
+                      },
+                      onReset: () => _filter(''),
+                      onNavigateLeft: _navigateToSidebar,
+                      onBack: () {
+                        if (totalSize == 0) {
+                          widget.onBack?.call();
+                        } else {
+                          focusContentOrChrome();
+                        }
+                      },
+                    ),
+                  ),
+                  SizedBox(width: 18 * scale),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 150 * scale),
+                    child: Text(
+                      '${!_prefix && hasCatalogueQuery ? '$_query · ' : ''}${MaterialLocalizations.of(context).formatDecimal(totalSize)}',
+                      semanticsLabel: '${scopeDescription ?? errorContext}, ${t.explore.totalResults(n: totalSize)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    if (hasLoadedData && !isLoading && errorMessage == null && totalSize == 0 && _query.isNotEmpty) {
+      return buildContent(const []);
+    }
     return body;
+  }
+
+  @override
+  void focusEmptyState() {
+    if (widget.cinema && hasCatalogueQuery && _alphabetFocus.context != null) {
+      _alphabetFocus.requestFocus();
+    } else {
+      super.focusEmptyState();
+    }
+  }
+
+  @override
+  void focusContentOrChrome() {
+    final index = lastFocusedGridIndex;
+    if (widget.cinema && index != null && index < totalSize && _cardFocusNode(index).context != null) {
+      _focusGridItem(index);
+    } else {
+      super.focusContentOrChrome();
+    }
   }
 
   /// Reuses card widgets across delegate swaps so tab-level setStates
@@ -217,6 +299,10 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
   @override
   Future<void> loadItems() {
     _catalogue = null;
+    return _reloadCatalogue();
+  }
+
+  Future<void> _reloadCatalogue() {
     cleanupGridFocusNodes(0);
     _cardMemo.clear();
     // This pipeline bypasses [beginLibraryLoad]; snapshot here so the commit
@@ -230,7 +316,19 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
         releaseLibraryContentEpoch();
         return localizedLoadErrorMessage(error, stackTrace, context: errorContext);
       },
-      onLoaded: (_, _) => markItemsLoaded(epoch),
+      onLoaded: (_, _) {
+        markItemsLoaded(epoch);
+        if (widget.cinema && hasCatalogueQuery && widget.isActive) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted &&
+                widget.isActive &&
+                TickerMode.valuesOf(context).enabled &&
+                ModalRoute.isCurrentOf(context) != false) {
+              focusContentOrChrome();
+            }
+          });
+        }
+      },
     );
   }
 
@@ -282,7 +380,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
             clipBehavior: Clip.none,
             slivers: [
               SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
-              if (PlatformDetector.isTV())
+              if (PlatformDetector.isTV() && !widget.cinema)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
@@ -306,7 +404,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
                     ),
                   ),
                 ),
-              if (PlatformDetector.isTV()) SliverToBoxAdapter(child: _tools()),
+              if (PlatformDetector.isTV() && !widget.cinema) SliverToBoxAdapter(child: _tools()),
               _buildItemsSliver(viewMode, density),
             ],
           ),
@@ -390,19 +488,20 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
     // snapping the list back to the top and dropping focus onto the header.
     final columnCount = position.columnCount;
     final navigateUp = position.isFirstRow
-        ? (PlatformDetector.isTV() ? _searchFocus.requestFocus : widget.onBack)
+        ? (PlatformDetector.isTV() && !widget.cinema
+              ? _searchFocus.requestFocus
+              : widget.onNavigateToChrome ?? widget.onBack)
         : () => _focusGridItem(index - columnCount);
-    final navigateDown = index + columnCount < totalSize ? () => _focusGridItem(index + columnCount) : null;
+    final navigateDown = index + columnCount < totalSize
+        ? () => _focusGridItem(index + columnCount)
+        : widget.cinema
+        ? _alphabetFocus.requestFocus
+        : null;
     final wrap = PlatformDetector.isTV() && position.isGrid;
-    final navigateLeft =
-        position.isFirstColumn &&
-            ((PlatformDetector.isTV() && SettingsService.instance.read(SettingsService.tvEdgeMenu)) ||
-                widget.onNavigateLibraryMenu != null ||
-                !wrap ||
-                index == 0)
-        ? _navigateToSidebar
-        : () => _focusGridItem(index - 1);
-    final navigateRight = (!position.isLastColumn || wrap) && index + 1 < totalSize
+    final navigateLeft = position.isFirstColumn ? _navigateToSidebar : () => _focusGridItem(index - 1);
+    final navigateRight = widget.cinema && (position.isLastColumn || index + 1 == totalSize)
+        ? _alphabetFocus.requestFocus
+        : (!position.isLastColumn || wrap) && index + 1 < totalSize
         ? () => _focusGridItem(index + 1)
         : null;
 
@@ -466,6 +565,7 @@ abstract class PaginatedCardGridTabState<T extends Object, W extends BaseLibrary
 
   @override
   void dispose() {
+    _alphabetFocus.dispose();
     _searchFocus.dispose();
     _focusedTitle.dispose();
     disposePagination();

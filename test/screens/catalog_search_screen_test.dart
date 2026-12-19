@@ -14,6 +14,7 @@ import 'package:luroka/services/catalog/catalog_library_matcher.dart';
 import 'package:luroka/services/data_aggregation_service.dart';
 import 'package:luroka/services/multi_server_manager.dart';
 import 'package:luroka/services/settings_service.dart';
+import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/widgets/app_menu.dart';
@@ -95,6 +96,8 @@ void main() {
     resetSharedPreferencesForTest();
     SettingsService.resetForTesting();
     await SettingsService.getInstance();
+    // Load favorites storage before the menu enters the fake-async widget test.
+    await StorageService.getInstance();
   });
 
   testWidgets('reverting to the last-searched query cancels the pending debounce', (tester) async {

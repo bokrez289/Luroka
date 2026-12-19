@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'tv_home_startup.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:luroka/widgets/app_icon.dart';
 
@@ -343,6 +345,9 @@ class OptimizedMediaImage extends StatelessWidget {
       return _buildFallback(context);
     }
 
+    if (imageType == ImageType.poster || imageType == ImageType.thumb) {
+      context.read<TvHomeStartupState?>()?.track(context, resizedProvider);
+    }
     // Reduced tier: swap in directly, no fade machinery at all.
     if (DevicePerformance.isReduced) {
       return _withArtworkDim(

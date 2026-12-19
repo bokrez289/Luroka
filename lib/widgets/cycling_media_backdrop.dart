@@ -4,11 +4,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../media/media_server_client.dart';
 import '../services/device_performance.dart';
 import '../utils/media_image_helper.dart';
 import 'optimized_media_image.dart';
+import 'tv_home_startup.dart';
 
 Future<bool> _defaultLocalFileExists(File file) => file.exists();
 
@@ -283,6 +285,9 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
   }) {
     final pending = localResolution == LocalFileResolution.pending;
     final provider = path == null || pending ? null : _providerFor(context, path, localFile);
+    if (widget.imageType == ImageType.featureArt && provider != null) {
+      context.read<TvHomeStartupState?>()?.track(context, provider, backdrop: true);
+    }
     if (path != null && provider == null && !pending) _reportMissingProvider(path);
     final fadeDuration = _disableAnimations ? Duration.zero : DevicePerformance.reducedDuration(widget.fadeDuration);
 

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import '../../navigation/main_screen_scope.dart' show MobileScrollToTop;
+import '../../navigation/main_screen_scope.dart' show MainScreenFocusScope, MobileScrollToTop;
 import 'mobile_library_picker.dart';
 import 'package:luroka/widgets/app_icon.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -29,6 +29,10 @@ import '../../widgets/app_menu.dart';
 import '../../widgets/desktop_app_bar.dart';
 import '../../widgets/focusable_tab_chip.dart';
 import '../../widgets/library_management_sheet.dart';
+import '../../widgets/luroka_mark.dart';
+import '../../widgets/tv_edge_menu.dart';
+import '../../widgets/tv_header.dart';
+import '../../widgets/touch_poster_options.dart';
 import '../../services/storage_service.dart';
 import '../../mixins/refreshable.dart';
 import '../../i18n/strings.g.dart';
@@ -39,6 +43,7 @@ import 'tabs/library_browse_tab.dart';
 import 'tabs/library_recommended_tab.dart';
 import 'tabs/library_collections_tab.dart';
 import 'tabs/library_playlists_tab.dart';
+import 'tabs/paginated_card_grid_tab.dart';
 import 'tabs/base_library_tab.dart';
 import '../../utils/server_label_policy.dart';
 
@@ -54,14 +59,29 @@ class LibrariesScreen extends StatefulWidget {
   final VoidCallback? onLibraryOrderChanged;
   final ValueChanged<String>? onLibrarySelected;
   final MediaKind? kindFilter;
+  final VoidCallback? onHome;
+  final VoidCallback? onSidebar;
+  final FocusNode? menuFocus;
+  final VoidCallback? onUtilities;
+  final Widget? utilities;
 
-  const LibrariesScreen({super.key, this.onLibraryOrderChanged, this.onLibrarySelected, this.kindFilter});
+  const LibrariesScreen({
+    super.key,
+    this.onLibraryOrderChanged,
+    this.onLibrarySelected,
+    this.kindFilter,
+    this.onHome,
+    this.onSidebar,
+    this.menuFocus,
+    this.onUtilities,
+    this.utilities,
+  });
 
   @override
-  State<LibrariesScreen> createState() => _LibrariesScreenState();
+  LibrariesScreenState createState() => LibrariesScreenState();
 }
 
-class _LibrariesScreenState extends State<LibrariesScreen>
+class LibrariesScreenState extends State<LibrariesScreen>
     with
         Refreshable,
         ManualRefreshable,
@@ -73,7 +93,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         TabVisibilityAware
     implements MobileScrollToTop {
   final _recommendedTabKey = GlobalKey();
-  final _browseTabKey = GlobalKey();
+  final _browseTabKey = GlobalKey<LibraryBrowseTabState>();
   final _collectionsTabKey = GlobalKey();
   final _playlistsTabKey = GlobalKey();
 
@@ -106,11 +126,24 @@ class _LibrariesScreenState extends State<LibrariesScreen>
   List<FocusNode> get tabChipFocusNodes => _tabFocusNodes;
 
   final _actionBarKey = GlobalKey<FocusableActionBarState>();
-  final _compactHeaderFocus = FocusNode(debugLabel: 'compact_library_header');
-  bool _compactMenuOpen = false;
+  final _cinemaHeaderFocus = FocusNode(debugLabel: 'cinema_header', canRequestFocus: false);
+  bool _libraryOptionsOpen = false;
+  final _headerNodes = <String, FocusNode>{};
+  bool get _cinema => widget.onHome != null;
+  bool get _sidebarBack => widget.onSidebar != null;
+  FocusNode get _activeHeader => getTabChipFocusNode(tabController.index);
 
-  bool get _compactTvNavigation =>
-      PlatformDetector.isTV() && SettingsService.instance.read(SettingsService.compactTvLibraryNavigation);
+  void handleCinemaBack() {
+    if (_sidebarBack) {
+      widget.onSidebar?.call();
+      return;
+    }
+    if (_cinemaHeaderFocus.hasFocus || _activeHeader.context == null) {
+      widget.onHome?.call();
+    } else {
+      focusTabBar();
+    }
+  }
 
   final ScrollController _outerScrollController = ScrollController();
   final _nestedScrollKey = GlobalKey<NestedScrollViewState>();
@@ -150,8 +183,9 @@ class _LibrariesScreenState extends State<LibrariesScreen>
   /// requestFocus alone does not snap a floating SliverAppBar back into view.
   @override
   void focusTabBar() {
-    if (_compactTvNavigation) {
-      _compactHeaderFocus.requestFocus();
+    if (_cinema) {
+      if (!suppressAutoFocus) setState(() => suppressAutoFocus = true);
+      _activeHeader.requestFocus();
       return;
     }
     _resetOuterScroll();
@@ -275,8 +309,11 @@ class _LibrariesScreenState extends State<LibrariesScreen>
       });
     }
 
+    // At rest a D-pad press may be the only event: a post-frame callback
+    // alone won't run until another key schedules a frame.
+    WidgetsBinding.instance.ensureVisualUpdate();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || (_cinema && !TickerMode.valuesOf(context).enabled)) return;
 
       final tabState = _getTabState(tabController.index);
       if (tabState != null) {
@@ -306,8 +343,8 @@ class _LibrariesScreenState extends State<LibrariesScreen>
     // the tab chip without suppressing, so that completion moves it on.
     if (awaitLoad && tabState is BaseLibraryTabState && tabState.isLoading) {
       _resetOuterScroll();
-      if (_compactTvNavigation) {
-        _compactHeaderFocus.requestFocus();
+      if (_cinema) {
+        _activeHeader.requestFocus();
       } else {
         getTabChipFocusNode(tabController.index).requestFocus();
       }
@@ -364,7 +401,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
     if (_visibleTabs[index] != LibraryTabType.browse) return;
     final tabState = _browseTabKey.currentState;
     if (tabState == null) return;
-    (tabState as dynamic).showBrowseOptionsSheet();
+    tabState.showBrowseOptionsSheet();
   }
 
   /// Handle when the browse tab's active-filter state changes
@@ -376,8 +413,13 @@ class _LibrariesScreenState extends State<LibrariesScreen>
   /// Handle when a tab's data has finished loading
   void _handleTabDataLoaded(int tabIndex) {
     _loadedTabs.add(tabIndex);
+    if (mounted &&
+        tabController.index == tabIndex &&
+        (_cinema || PlatformDetector.isMobile(context) && _visibleTabs[tabIndex] == LibraryTabType.browse)) {
+      setState(() {});
+    }
 
-    if (suppressAutoFocus || _compactMenuOpen) return;
+    if (suppressAutoFocus || _libraryOptionsOpen) return;
 
     if (tabController.index == tabIndex && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -401,7 +443,10 @@ class _LibrariesScreenState extends State<LibrariesScreen>
 
   @override
   void dispose() {
-    _compactHeaderFocus.dispose();
+    _cinemaHeaderFocus.dispose();
+    for (final node in _headerNodes.values) {
+      node.dispose();
+    }
     _outerScrollController.dispose();
     for (final node in _tabFocusNodes) {
       node.dispose();
@@ -442,91 +487,51 @@ class _LibrariesScreenState extends State<LibrariesScreen>
   }
 
   String _getTabLabel(LibraryTabType type) => switch (type) {
-    LibraryTabType.recommended => PlatformDetector.isTV() ? t.libraryPolish.overview : t.libraries.tabs.recommended,
-    LibraryTabType.browse => PlatformDetector.isTV() ? t.lurokaCatalog.browse : t.libraries.tabs.browse,
+    LibraryTabType.recommended =>
+      PlatformDetector.isTV() || PlatformDetector.isMobile(context)
+          ? t.libraryPolish.overview
+          : t.libraries.tabs.recommended,
+    LibraryTabType.browse => PlatformDetector.isTV() && !_cinema ? t.lurokaCatalog.browse : t.libraries.tabs.browse,
     LibraryTabType.collections => t.libraries.tabs.collections,
     LibraryTabType.playlists => t.libraries.tabs.playlists,
   };
 
   @override
   void goToPreviousTab() {
-    if (!_compactTvNavigation) return super.goToPreviousTab();
+    if (!_cinema) return super.goToPreviousTab();
     if (tabController.index > 0) tabController.index--;
   }
 
   @override
   void goToNextTab() {
-    if (!_compactTvNavigation) return super.goToNextTab();
+    if (!_cinema) return super.goToNextTab();
     if (tabController.index < tabController.length - 1) tabController.index++;
   }
 
-  Future<void> _openCompactLibraryMenu() async {
-    if (!mounted || _compactMenuOpen || _selectedLibraryGlobalKey == null) return;
+  Future<void> _openLibraryOptions() async {
+    if (!mounted || _libraryOptionsOpen || _selectedLibraryGlobalKey == null) return;
     final libraries = _librariesFor(context.read<LibrariesProvider>().libraries);
     final library = libraries.where((item) => item.globalKey == _selectedLibraryGlobalKey).firstOrNull;
     if (library == null) return;
     final browse = _visibleTabs[tabController.index] == LibraryTabType.browse ? _browseTabKey.currentState : null;
     final returnFocus = FocusManager.instance.primaryFocus;
-    _compactMenuOpen = true;
+    _libraryOptionsOpen = true;
     final choice = await showCompactLibraryMenu(
       context,
       title: library.title,
       entries: [
-        for (final type in _visibleTabs)
-          CompactLibraryMenuEntry(
-            id: 'tab:${type.name}',
-            label: _getTabLabel(type),
-            icon: switch (type) {
-              LibraryTabType.recommended => Symbols.dashboard_rounded,
-              LibraryTabType.browse => Symbols.grid_view_rounded,
-              LibraryTabType.collections => Symbols.collections_rounded,
-              LibraryTabType.playlists => Symbols.playlist_play_rounded,
-            },
-            selected: _visibleTabs[tabController.index] == type,
-          ),
         CompactLibraryMenuEntry(id: 'library', label: t.libraries.selectLibrary, icon: Symbols.folder_open_rounded),
-        if (browse != null) ...[
+        if (browse != null)
           CompactLibraryMenuEntry(id: 'group', label: t.libraries.groupings.title, icon: Symbols.category_rounded),
-          if ((browse as dynamic).hasCompactFilters == true)
-            CompactLibraryMenuEntry(id: 'filters', label: t.libraries.filters, icon: Symbols.filter_alt_rounded),
-          if ((browse as dynamic).hasCompactSort == true)
-            CompactLibraryMenuEntry(id: 'sort', label: t.libraries.sort, icon: Symbols.sort_rounded),
-          if ((browse as dynamic).hasCompactAlphabet == true)
-            const CompactLibraryMenuEntry(id: 'alphabet', label: 'A–Z', icon: Symbols.sort_by_alpha_rounded),
-          if ((browse as dynamic).hasCompactAlphabetFilter == true)
-            CompactLibraryMenuEntry(
-              id: 'clearAlphabet',
-              label: t.libraryPolish.clearFilters,
-              icon: Symbols.filter_alt_off_rounded,
-            ),
-          if (!library.kind.isMusic)
-            CompactLibraryMenuEntry(
-              id: 'captions',
-              label: SettingsService.instance.read(SettingsService.libraryPosterCaptions)
-                  ? t.libraryPolish.hidePosterDetails
-                  : t.libraryPolish.showPosterDetails,
-              icon: Symbols.subtitles_rounded,
-            ),
-        ],
         CompactLibraryMenuEntry(id: 'refresh', label: t.common.refresh, icon: Symbols.refresh_rounded),
         if (!KidsProfileService.instance.isActiveKids)
           CompactLibraryMenuEntry(id: 'manage', label: t.libraries.manageLibraries, icon: Symbols.edit_rounded),
       ],
     );
-    _compactMenuOpen = false;
+    _libraryOptionsOpen = false;
     if (!mounted) return;
     if (choice == null) {
       if (returnFocus?.context?.mounted == true) returnFocus!.requestFocus();
-      return;
-    }
-    if (choice.startsWith('tab:')) {
-      final index = _visibleTabs.indexWhere((type) => type.name == choice.substring(4));
-      if (index >= 0 && index != tabController.index) {
-        suppressAutoFocus = false;
-        tabController.index = index;
-      } else if (returnFocus?.context?.mounted == true) {
-        returnFocus!.requestFocus();
-      }
       return;
     }
     if (returnFocus?.context?.mounted == true) returnFocus!.requestFocus();
@@ -547,20 +552,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
           await _loadLibraryContent(selected);
         }
       case 'group':
-        (browse as dynamic).showCompactGrouping();
-      case 'filters':
-        (browse as dynamic).showCompactFilters();
-      case 'sort':
-        (browse as dynamic).showCompactSort();
-      case 'alphabet':
-        (browse as dynamic).showCompactAlphabet();
-      case 'clearAlphabet':
-        (browse as dynamic).clearCompactAlphabet();
-      case 'captions':
-        await SettingsService.instance.write(
-          SettingsService.libraryPosterCaptions,
-          !SettingsService.instance.read(SettingsService.libraryPosterCaptions),
-        );
+        _browseTabKey.currentState?.showCompactGrouping();
       case 'refresh':
         manualRefresh();
       case 'manage':
@@ -575,6 +567,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
     required bool isActive,
     required int tabIndex,
   }) {
+    final back = _sidebarBack ? () => widget.onSidebar?.call() : focusTabBar;
     return switch (type) {
       LibraryTabType.recommended => LibraryRecommendedTab(
         key: _recommendedTabKey,
@@ -582,9 +575,9 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         isActive: isActive,
         suppressAutoFocus: suppressAutoFocus,
         onDataLoaded: () => _handleTabDataLoaded(tabIndex),
-        onBack: focusTabBar,
-        onNavigateLibraryMenu: _compactTvNavigation ? _openCompactLibraryMenu : null,
+        onBack: back,
         onNavigateToChrome: focusTabBar,
+        onNavigateLibraryMenu: widget.onSidebar,
       ),
       LibraryTabType.browse => LibraryBrowseTab(
         key: _browseTabKey,
@@ -593,29 +586,36 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         isActive: isActive,
         suppressAutoFocus: suppressAutoFocus,
         onDataLoaded: () => _handleTabDataLoaded(tabIndex),
-        onBack: focusTabBar,
-        onNavigateLibraryMenu: _compactTvNavigation ? _openCompactLibraryMenu : null,
-        compactTvNavigation: _compactTvNavigation,
+        onBack: back,
+        onNavigateToChrome: focusTabBar,
+        compactTvNavigation: _cinema,
+        onHome: widget.onHome,
+        onNavigateLibraryMenu: widget.onSidebar,
+        onOptionsChanged: _cinema || PlatformDetector.isMobile(context) ? () => setState(() {}) : null,
         onResetScroll: _resetOuterScroll,
         onFiltersActiveChanged: _handleBrowseFiltersActiveChanged,
       ),
       LibraryTabType.collections => LibraryCollectionsTab(
         key: _collectionsTabKey,
+        cinema: _cinema,
         library: library,
         isActive: isActive,
         suppressAutoFocus: suppressAutoFocus,
         onDataLoaded: () => _handleTabDataLoaded(tabIndex),
-        onBack: focusTabBar,
-        onNavigateLibraryMenu: _compactTvNavigation ? _openCompactLibraryMenu : null,
+        onBack: back,
+        onNavigateToChrome: focusTabBar,
+        onNavigateLibraryMenu: widget.onSidebar,
       ),
       LibraryTabType.playlists => LibraryPlaylistsTab(
         key: _playlistsTabKey,
+        cinema: _cinema,
         library: library,
         isActive: isActive,
         suppressAutoFocus: suppressAutoFocus,
         onDataLoaded: () => _handleTabDataLoaded(tabIndex),
-        onBack: focusTabBar,
-        onNavigateLibraryMenu: _compactTvNavigation ? _openCompactLibraryMenu : null,
+        onBack: back,
+        onNavigateToChrome: focusTabBar,
+        onNavigateLibraryMenu: widget.onSidebar,
       ),
     };
   }
@@ -993,9 +993,191 @@ class _LibrariesScreenState extends State<LibrariesScreen>
   @override
   Widget build(BuildContext context) {
     return SettingsBuilder(
-      prefs: const [SettingsService.groupLibrariesByServer, SettingsService.compactTvLibraryNavigation],
+      prefs: const [SettingsService.groupLibrariesByServer],
       builder: (context) =>
           _buildContent(context, SettingsService.instance.read(SettingsService.groupLibrariesByServer)),
+    );
+  }
+
+  Widget _cinemaHeader(MediaLibrary? library) {
+    final active = _visibleTabs[tabController.index];
+    final state = _browseTabKey.currentState;
+    final browse = active == LibraryTabType.browse && state?.widget.library.globalKey == library?.globalKey
+        ? state
+        : null;
+    final colors = Theme.of(context).colorScheme;
+    final scale = (MediaQuery.sizeOf(context).width / 960).clamp(1.0, 1.55);
+    final actions = <({String id, String label, IconData? icon, VoidCallback tap, FocusNode node})>[];
+    void add(String id, String label, VoidCallback tap, {IconData? icon, FocusNode? node}) {
+      actions.add((
+        id: id,
+        label: label,
+        tap: tap,
+        icon: icon,
+        node: node ?? _headerNodes.putIfAbsent(id, () => FocusNode(debugLabel: 'library_$id')),
+      ));
+    }
+
+    add('home', t.common.home, widget.onHome!);
+    if (library != null) {
+      for (final type in _visibleTabs) {
+        add(type.name, _getTabLabel(type), () {
+          if (active == type) return _focusCurrentTab();
+          suppressAutoFocus = false;
+          tabController.index = _visibleTabs.indexOf(type);
+        }, node: getTabChipFocusNode(_visibleTabs.indexOf(type)));
+        if (type == LibraryTabType.collections && browse?.hasGenres == true) {
+          add('genres', t.tonight.genres, browse!.showGenres);
+        }
+      }
+      if (_getTabState(tabController.index) case final PaginatedCardGridTabState catalogue) {
+        if (catalogue.createPlaylist case final create?) {
+          add('create', t.playlists.create, create, icon: Symbols.add_rounded);
+        }
+        add('catalogue-search', catalogue.searchLabel, catalogue.searchCatalogue, icon: Symbols.manage_search_rounded);
+        add(
+          'catalogue-sort',
+          catalogue.sortLabel,
+          catalogue.toggleSort,
+          icon: catalogue.descending ? Symbols.arrow_upward_rounded : Symbols.sort_rounded,
+        );
+      } else if (active == LibraryTabType.browse) {
+        if (browse != null && browse.hasCompactSort) {
+          add('sort', browse.sortLabel, browse.showCompactSort, icon: Symbols.sort_rounded);
+        }
+        if (browse != null && browse.hasCompactFilters) {
+          add('filters', t.libraries.filters, browse.showCompactFilters, icon: Symbols.tune_rounded);
+        }
+        if (!library.kind.isMusic) {
+          add(
+            'posters',
+            t.posterDetails.title,
+            () => _browseTabKey.currentState?.showPosterOptions(),
+            icon: Symbols.grid_view_rounded,
+          );
+        }
+      }
+    }
+    add(
+      'more',
+      t.libraryPolish.openLibraryMenu,
+      library == null ? _showLibraryManagementSheet : _openLibraryOptions,
+      icon: Symbols.more_horiz_rounded,
+      node: widget.menuFocus,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: TvHeader.inset, vertical: 4),
+      child: Row(
+        children: [
+          if (MainScreenFocusScope.foregroundWidthOf(context) >= 800 + 2 * TvHeader.inset)
+            const TvHeaderBrand()
+          else
+            const LurokaMark(size: 24),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final short = bounds.maxWidth < 730 * scale * MediaQuery.textScalerOf(context).scale(14) / 14;
+                Widget button(int i) {
+                  final action = actions[i];
+                  final selected = active.name == action.id;
+                  final color = selected || action.id == 'filters' && _browseFiltersActive
+                      ? colors.primary
+                      : colors.onSurface;
+                  return FocusableWrapper(
+                    key: ValueKey('tv-library-${action.id}'),
+                    focusNode: action.node,
+                    autoScroll: false,
+                    disableScale: true,
+                    useBackgroundFocus: true,
+                    semanticLabel: action.label,
+                    descendantsAreFocusable: false,
+                    onFocusChange: (focused) {
+                      final target = action.node.context;
+                      if (i > 0 && action.icon == null && focused && target != null) {
+                        Scrollable.ensureVisible(target, alignment: .5);
+                      }
+                    },
+                    onSelect: action.tap,
+                    onBack: _sidebarBack ? widget.onSidebar : widget.onHome,
+                    onNavigateLeft: i == 0
+                        ? () {
+                            if (TvEdgeMenuHost.open(context)) return;
+                            if (_sidebarBack) widget.onSidebar?.call();
+                          }
+                        : actions[i - 1].node.requestFocus,
+                    onNavigateRight: i == actions.length - 1 ? widget.onUtilities : actions[i + 1].node.requestFocus,
+                    onNavigateDown: () => _focusCurrentTab(awaitLoad: true),
+                    child: InkWell(
+                      onTap: action.tap,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: i == 0 ? 13 : (short ? 7 : 10) * scale,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (action.icon != null) Icon(action.icon, color: color, size: 20 * scale),
+                                if (action.icon == null) ...[
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(maxWidth: 116 * scale),
+                                    child: Text(
+                                      action.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: color,
+                                        fontSize: 15 * scale,
+                                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (selected)
+                            Container(
+                              width: 5 * scale,
+                              height: 5 * scale,
+                              decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return Row(
+                  children: [
+                    button(0),
+                    SizedBox(height: 22 * scale, child: const VerticalDivider(width: 8)),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        primary: false,
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (var i = 1; i < actions.length; i++)
+                              if (actions[i].icon == null) button(i),
+                          ],
+                        ),
+                      ),
+                    ),
+                    for (var i = 1; i < actions.length; i++)
+                      if (actions[i].icon != null) button(i),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (widget.utilities != null) widget.utilities!,
+        ],
+      ),
     );
   }
 
@@ -1026,12 +1208,38 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         : null;
 
     final useSideNavigation = PlatformDetector.shouldUseSideNavigation(context);
-    final showMobileTabsRow = selectedLibrary != null && !useSideNavigation;
+    final inlineTabs =
+        selectedLibrary != null &&
+        PlatformDetector.isLandscapeTablet(context) &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
+    final showMobileTabsRow = selectedLibrary != null && !useSideNavigation && !inlineTabs;
     final currentTabIndex = _visibleTabs.isEmpty ? 0 : tabController.index.clamp(0, _visibleTabs.length - 1).toInt();
     final currentTabType = _visibleTabs.isEmpty ? null : _visibleTabs[currentTabIndex];
     final useTvRecommendedBackdrop = PlatformDetector.isTV() && currentTabType == LibraryTabType.recommended;
     final showBrowseOptionsAction =
         selectedLibrary != null && PlatformDetector.isMobile(context) && currentTabType == LibraryTabType.browse;
+    final browse = _browseTabKey.currentState;
+    final showGenres =
+        showBrowseOptionsAction &&
+        browse != null &&
+        browse.widget.library.globalKey == selectedLibrary.globalKey &&
+        browse.hasGenres;
+    Widget mobileTabs() => TabChipStrip(
+      children: [
+        for (int i = 0; i < _visibleTabs.length; i++) ...[
+          buildTabChip(
+            _getTabLabel(_visibleTabs[i]),
+            i,
+            editorial: true,
+            onSelectWhenActive: _focusCurrentTab,
+            onNavigateDown: _focusCurrentTabFromTabBar,
+            onNavigateToActions: () => _actionBarKey.currentState?.requestFocusOnFirst(),
+          ),
+          if (showGenres && _visibleTabs[i] == LibraryTabType.collections)
+            FocusableTabChip(editorial: true, isSelected: false, label: t.tonight.genres, onSelect: browse.showGenres),
+        ],
+      ],
+    );
     final canSelectedLibraryGroupByFolders = context.select<MultiServerProvider, bool>((provider) {
       if (selectedLibrary == null || selectedLibrary.isShared) return false;
       final serverId = serverIdOrNull(selectedLibrary.serverId);
@@ -1047,7 +1255,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
       return MediaQuery.sizeOf(context).center(Offset.zero);
     }
 
-    Future<void> selectKidsLibrary() async {
+    Future<void> selectLibrary() async {
       final selected = await showAdaptiveAppMenu<String>(
         context,
         title: t.libraries.selectLibrary,
@@ -1065,11 +1273,11 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         FocusableAction(
           icon: Symbols.folder_open_rounded,
           tooltip: t.libraries.selectLibrary,
-          onPressed: selectKidsLibrary,
+          onPressed: selectLibrary,
           child: Tooltip(
             message: t.libraries.selectLibrary,
             child: TextButton.icon(
-              onPressed: selectKidsLibrary,
+              onPressed: selectLibrary,
               icon: const Icon(Symbols.folder_open_rounded),
               label: Text(t.libraries.selectLibrary),
             ),
@@ -1079,22 +1287,12 @@ class _LibrariesScreenState extends State<LibrariesScreen>
         FocusableAction(
           icon: Symbols.more_horiz_rounded,
           tooltip: t.libraries.libraryOptions,
-          onPressed: () async {
-            final choice = await showAdaptiveAppMenu<String>(
-              context,
-              title: t.libraries.libraryOptions,
-              entries: [
-                AppMenuItem(value: 'manage', icon: Symbols.edit_rounded, label: t.libraries.manageLibraries),
-                AppMenuItem(value: 'refresh', icon: Symbols.refresh_rounded, label: t.common.refresh),
-                if (showBrowseOptionsAction)
-                  AppMenuItem(value: 'options', icon: Symbols.tune_rounded, label: t.libraries.libraryOptions),
-              ],
-            );
-            if (!mounted) return;
-            if (choice == 'manage') _showLibraryManagementSheet();
-            if (choice == 'refresh') manualRefresh();
-            if (choice == 'options') _showBrowseOptionsForCurrentTab();
-          },
+          onPressed: () => showTouchPosterOptions(context, actions: [
+            if (showBrowseOptionsAction)
+              (icon: Symbols.tune_rounded, label: t.libraries.libraryOptions, action: _showBrowseOptionsForCurrentTab),
+            (icon: Symbols.edit_rounded, label: t.libraries.manageLibraries, action: _showLibraryManagementSheet),
+            (icon: Symbols.refresh_rounded, label: t.common.refresh, action: manualRefresh),
+          ]),
         ),
       if (PlatformDetector.isTV())
         FocusableAction(
@@ -1133,7 +1331,7 @@ class _LibrariesScreenState extends State<LibrariesScreen>
             }
           },
         ),
-      if (!PlatformDetector.isTV() &&
+      if ((!PlatformDetector.isTV() || PlatformDetector.isDesktopOS()) &&
           !PlatformDetector.isMobile(context) &&
           allLibraries.isNotEmpty &&
           !KidsProfileService.instance.isActiveKids)
@@ -1174,13 +1372,24 @@ class _LibrariesScreenState extends State<LibrariesScreen>
                 )
               : null,
         ),
-      if (!PlatformDetector.isTV() && !PlatformDetector.isMobile(context))
+      if ((!PlatformDetector.isTV() || PlatformDetector.isDesktopOS()) && !PlatformDetector.isMobile(context))
         FocusableAction(icon: Symbols.refresh_rounded, tooltip: t.common.refresh, onPressed: manualRefresh),
     ];
 
     Widget appBar({required bool floating}) => DesktopSliverAppBar(
       toolbarHeight: PlatformDetector.isTV() ? (showServerLabels(context) ? 104 : 86) : null,
-      title: _buildAppBarTitle(visibleLibraries, selectedLibrary, groupByServer: groupByServerSetting),
+      title: inlineTabs
+          ? Row(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .26),
+                  child: _buildLibraryDropdownTitle(visibleLibraries, groupByServer: groupByServerSetting),
+                ),
+                const SizedBox(height: 22, child: VerticalDivider(width: 28)),
+                Expanded(child: mobileTabs()),
+              ],
+            )
+          : _buildAppBarTitle(visibleLibraries, selectedLibrary, groupByServer: groupByServerSetting),
       // When showing the tab content, let the app bar float away with the
       // content. Otherwise (loading / empty / error states) keep it pinned so
       // it stays visible over the centered state widget.
@@ -1296,49 +1505,8 @@ class _LibrariesScreenState extends State<LibrariesScreen>
             : null,
         child: Column(
           children: [
-            if (PlatformDetector.isTV())
-              _compactTvNavigation
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FocusableWrapper(
-                          key: const ValueKey('compact-library-header'),
-                          focusNode: _compactHeaderFocus,
-                          onSelect: _openCompactLibraryMenu,
-                          onNavigateLeft: _openCompactLibraryMenu,
-                          onNavigateUp: onTabBarBack,
-                          onNavigateDown: _focusCurrentTab,
-                          onBack: onTabBarBack,
-                          useBackgroundFocus: true,
-                          disableScale: true,
-                          semanticLabel: t.libraryPolish.openLibraryMenu,
-                          descendantsAreFocusable: false,
-                          child: InkWell(
-                            onTap: _openCompactLibraryMenu,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Symbols.menu_rounded, size: 22),
-                                  const SizedBox(width: 10),
-                                  Flexible(
-                                    child: Text(
-                                      '${selectedLibrary.title} · ${_getTabLabel(_visibleTabs[currentTabIndex])}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.titleMedium,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: buildTransparentTvTopBar()),
+            if (PlatformDetector.isTV() && !_cinema)
+              ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: buildTransparentTvTopBar()),
             Expanded(
               child: NestedScrollView(
                 key: _nestedScrollKey,
@@ -1359,25 +1527,8 @@ class _LibrariesScreenState extends State<LibrariesScreen>
                     SliverToBoxAdapter(
                       child: Container(
                         color: Theme.of(context).scaffoldBackgroundColor,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              for (int i = 0; i < _visibleTabs.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                buildTabChip(
-                                  _getTabLabel(_visibleTabs[i]),
-                                  i,
-                                  editorial: PlatformDetector.isMobile(context),
-                                  onSelectWhenActive: _focusCurrentTab,
-                                  onNavigateDown: _focusCurrentTabFromTabBar,
-                                  onNavigateToActions: () => _actionBarKey.currentState?.requestFocusOnFirst(),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        child: mobileTabs(),
                       ),
                     ),
                 ],
@@ -1400,6 +1551,21 @@ class _LibrariesScreenState extends State<LibrariesScreen>
       child: body,
     );
 
-    return Scaffold(body: scrollBody);
+    return Scaffold(
+      body: _cinema
+          ? Column(
+              children: [
+                TvHeader(
+                  child: Focus(
+                    focusNode: _cinemaHeaderFocus,
+                    canRequestFocus: false,
+                    child: _cinemaHeader(selectedLibrary),
+                  ),
+                ),
+                Expanded(child: scrollBody),
+              ],
+            )
+          : scrollBody,
+    );
   }
 }

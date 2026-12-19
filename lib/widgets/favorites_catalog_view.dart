@@ -27,18 +27,24 @@ import '../utils/platform_detector.dart';
 import '../utils/error_dialog.dart';
 import '../screens/anime_favorites_settings_screen.dart';
 import '../screens/libraries/content_state_builder.dart';
+import '../screens/libraries/tv_library_posters.dart';
 import 'app_icon.dart';
 import 'app_menu.dart';
 import 'focusable_media_card.dart';
 import 'focusable_tab_chip.dart';
 import 'loading_indicator_box.dart';
+import 'library_overview_preview.dart';
+import 'touch_spotlight.dart';
+import 'touch_poster_options.dart';
+import 'touch_poster_title.dart';
+import 'luroka_mark.dart';
+import 'tv_header.dart';
 import 'studio_cinematic_spotlight.dart';
 import 'studio_spotlight.dart';
 import 'tv_screen_insets.dart';
 import 'poster_loading_placeholder.dart';
 
-/// Favorites uses the studio catalog's visual language while retaining its
-/// cross-library data source, copy picker and main-navigation escape route.
+/// The TV gallery and touch catalog share filtering, focus memory and copy selection.
 class FavoritesCatalogView extends StatefulWidget {
   const FavoritesCatalogView({
     super.key,
@@ -47,8 +53,12 @@ class FavoritesCatalogView extends StatefulWidget {
     required this.errorMessage,
     required this.resolveClient,
     required this.onOpen,
+    this.onPlay,
     required this.onRefresh,
     required this.onNavigation,
+    this.onSidebar,
+    this.utilities,
+    this.onUtilities,
     this.copyCount,
     this.copiesFor,
     this.libraries = const [],
@@ -59,8 +69,12 @@ class FavoritesCatalogView extends StatefulWidget {
   final String? errorMessage;
   final MediaServerClient? Function(MediaItem) resolveClient;
   final Future<void> Function(MediaItem) onOpen;
+  final Future<void> Function(MediaItem)? onPlay;
   final VoidCallback onRefresh;
   final VoidCallback onNavigation;
+  final VoidCallback? onSidebar;
+  final Widget? utilities;
+  final VoidCallback? onUtilities;
   final int Function(MediaItem)? copyCount;
   final List<MediaItem> Function(MediaItem)? copiesFor;
   final List<MediaLibrary> libraries;
@@ -79,6 +93,10 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   }
 
   final _filters = List.generate(4, (index) => FocusNode(debugLabel: 'favorites_filter_$index'));
+  final _header = FocusNode(debugLabel: 'favorites_header', canRequestFocus: false);
+  bool get _cinema => widget.utilities != null;
+  bool get _sidebarBack => widget.onSidebar != null;
+  final _back = FocusNode(debugLabel: 'favorites_back');
   final _overview = FocusNode(debugLabel: 'favorites_overview');
   final _sortFocus = FocusNode(debugLabel: 'favorites_sort');
   final _viewFocus = FocusNode(debugLabel: 'favorites_view');
@@ -102,6 +120,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   bool _viewInitialized = false;
   bool _collapsed = false;
   bool _active = true;
+  bool _pinnedPreview = false;
   bool _showPreview = false;
   int _selected = 0;
   int _columns = 1;
@@ -122,16 +141,26 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   @override
   void initState() {
     super.initState();
-    for (final node in [..._filters, _overview, _sortFocus, _viewFocus, _watchedFilterFocus, _refreshFocus, _animeSettingsFocus]) {
+    for (final node in [
+      ..._filters,
+      _overview,
+      _sortFocus,
+      _viewFocus,
+      _watchedFilterFocus,
+      _refreshFocus,
+      _animeSettingsFocus,
+    ]) {
       node.addListener(_expandPreviewForControls);
     }
     _preview = HomePreviewController(
       includeRatings: true,
+      includeShowMetadata: true,
+      includeMovieLogo: true,
+      preferBackdrops: true,
       resolveClient: (item) => widget.resolveClient(item),
       canFetch: () =>
           mounted && _active && TickerMode.valuesOf(context).enabled && (ModalRoute.of(context)?.isCurrent ?? false),
     );
-    _commitItems();
     unawaited(_restoreSort());
   }
 
@@ -139,7 +168,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   void didChangeDependencies() {
     super.didChangeDependencies();
     _groupedWatch = context.watch<GroupedShowWatchState?>();
-    if (_hideWatchedShows) _commitItems();
+    if (!_viewInitialized || _hideWatchedShows) _commitItems();
     if (!_viewInitialized) {
       _viewInitialized = true;
       _list =
@@ -187,9 +216,20 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   }
 
   void setActive(bool active) {
+    final returning = active && !_active;
     _active = active;
     _preview.setActive(active);
-    if (active && _syncProfile() && mounted) setState(() {});
+    final changed = active && _syncProfile();
+    if (PlatformDetector.isMobile(context)) {
+      setState(() {
+        if (returning) {
+          _pinnedPreview = false;
+          if (!changed && _visible.length > 1) _select((_selected + 1) % _visible.length);
+        }
+      });
+    } else if (changed) {
+      setState(() {});
+    }
   }
 
   bool _syncProfile() {
@@ -208,6 +248,16 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   void focusContent() {
     if (!mounted || !_active) return;
     _filters[_filterIndex].requestFocus();
+  }
+
+  void focusBeforeUtilities() => _animeSettingsFocus.requestFocus();
+
+  void handleCinemaBack() {
+    if (_header.hasFocus) {
+      widget.onNavigation();
+    } else {
+      focusContent();
+    }
   }
 
   void _commitItems({bool reset = false}) {
@@ -231,8 +281,12 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
         final status = item.kind == MediaKind.show ? _watchStatus(copies) : null;
         final watched = status != null
             ? status.isWatched
-            : copies.isNotEmpty && copies.every((copy) =>
-                copy.kind == MediaKind.show ? copy.unwatchedCount == 0 : copy.isWatched && !copy.hasActiveProgress);
+            : copies.isNotEmpty &&
+                  copies.every(
+                    (copy) => copy.kind == MediaKind.show
+                        ? copy.unwatchedCount == 0
+                        : copy.isWatched && !copy.hasActiveProgress,
+                  );
         if (watched) return false;
       }
       if (_animeOnly) return _animeRules.includesTitle(_copiesFor(item), libraryTitles: libraryTitles);
@@ -241,11 +295,14 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     gridContentVersion++;
     reconcileGridFocusNodes({for (final (index, item) in _visible.indexed) item.globalKey: index});
     final followedIndex = _visible.indexWhere((item) => item.globalKey == followed);
-    _selected = reset || _visible.isEmpty
-        ? 0
-        : followedIndex >= 0
-        ? followedIndex
-        : _selected.clamp(0, _visible.length - 1);
+    if (reset || followedIndex < 0) _pinnedPreview = false;
+    if (reset || followed == null || _visible.isEmpty) {
+      _selected = _visible.length > 1 && PlatformDetector.isMobile(context)
+          ? math.Random().nextInt(_visible.length)
+          : 0;
+    } else {
+      _selected = followedIndex >= 0 ? followedIndex : _selected.clamp(0, _visible.length - 1);
+    }
     if (_visible.isEmpty) {
       _collapsed = false;
       _preview.clear();
@@ -274,6 +331,14 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   void _select(int index) {
     _selected = index;
     _preview.select(_visible[index], rowTitle: t.libraries.filterCategories.favorites);
+  }
+
+  void _pinPreview(int index) {
+    setState(() {
+      _pinnedPreview = true;
+      _select(index);
+    });
+    TouchPosterTitle.prioritize(context, _visible[index].globalKey);
   }
 
   List<MediaItem> _copiesFor(MediaItem item) => widget.copiesFor?.call(item) ?? [item];
@@ -335,6 +400,37 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     StudioSort.recentlyAddedEpisode => t.studios.sortEpisodeAdded,
   };
 
+  Future<void> _options() async {
+    final profile = _animeProfileId;
+    final choice = await showAdaptiveAppMenu<String>(
+      context,
+      title: t.common.options,
+      position: Offset(MediaQuery.sizeOf(context).width - 100, 58),
+      focusFirstItem: true,
+      entries: [
+        AppMenuItem(value: 'anime', icon: Symbols.tune_rounded, label: t.animeFavorites.manage),
+        AppMenuItem(
+          value: 'watched',
+          icon: Symbols.visibility_off_rounded,
+          label: t.downloads.unwatchedOnly,
+          selected: _hideWatchedShows,
+        ),
+        AppMenuItem(value: 'refresh', icon: Symbols.refresh_rounded, label: t.common.refresh),
+        AppMenuItem(
+          value: 'layout',
+          icon: Icons.grid_view_rounded,
+          label: '${t.tvSettingsV2.posterSize} · ${t.posterDetails.title}',
+        ),
+      ],
+    );
+    if (!mounted || !_active || profile != _animeProfileId) return;
+    if (choice == 'anime') await _manageAnime();
+    if (choice == 'watched') _toggleWatchedShows();
+    if (choice == 'refresh') widget.onRefresh();
+    if (mounted && choice == 'layout') await showPosterLayout(context, SettingsService.favoritesPosterSize);
+    if (mounted && _active) _animeSettingsFocus.requestFocus();
+  }
+
   Future<void> _chooseSort() async {
     final picked = await showAdaptiveAppMenu<StudioSort>(
       context,
@@ -385,6 +481,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   }
 
   void _focusOverview() {
+    if (PlatformDetector.isTV()) return focusContent();
     if (_collapsed) setState(() => _collapsed = false);
     if (_showPreview && _preview.value != null) {
       _overview.requestFocus();
@@ -409,6 +506,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   Future<void> _open(int index) async {
     final item = _visible[index];
     await widget.onOpen(item);
+    if (mounted && PlatformDetector.isMobile(context)) return;
     if (!mounted || !_active || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final destination = _visible.indexWhere((candidate) => candidate.globalKey == item.globalKey);
     if (_visible.isEmpty) {
@@ -459,10 +557,83 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
         }
         return;
       }
-      final target = ((index ~/ _columns) * _rowExtent).clamp(0.0, position.maxScrollExtent);
+      final top = (index ~/ _columns) * _rowExtent;
+      final gallery = PlatformDetector.isTV() && !_list;
+      final target = gallery
+          ? position.pixels.clamp(math.max(0.0, top - _rowExtent), top).clamp(0.0, position.maxScrollExtent)
+          : top.clamp(0.0, position.maxScrollExtent);
       if ((position.pixels - target).abs() < 1) return;
-      unawaited(_scroll.animateTo(target, duration: FocusTheme.navigationScrollDuration(), curve: Curves.easeOutCubic));
+      unawaited(
+        _scroll.animateTo(
+          target.toDouble(),
+          duration: FocusTheme.navigationScrollDuration(),
+          curve: Curves.easeOutCubic,
+        ),
+      );
     });
+  }
+
+  Widget _gallery(BuildContext context, BoxConstraints viewport, double textScale) {
+    final theme = Theme.of(context);
+    final split = _visible.isNotEmpty && viewport.maxWidth >= 640 && viewport.maxHeight >= 340;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TvHeader(
+          child: Focus(focusNode: _header, canRequestFocus: false, child: _buildControls(context, viewport.maxWidth)),
+        ),
+        ..._status(theme),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (split)
+                Expanded(
+                  flex: 43,
+                  child: ValueListenableBuilder<HomePreview?>(
+                    key: const ValueKey('favorites_hero'),
+                    valueListenable: _preview,
+                    builder: (context, preview, _) {
+                      if (preview == null) return const SizedBox.shrink();
+                      return LibraryOverviewPreview(
+                        item: preview.item,
+                        artwork: preview.artwork,
+                        client: widget.resolveClient(preview.artwork),
+                        hideSpoilers: SettingsService.instance.read(SettingsService.hideSpoilers),
+                        favorites: true,
+                      );
+                    },
+                  ),
+                ),
+              Expanded(
+                flex: 57,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: Column(
+                    children: [
+                      Expanded(child: _catalog(textScale)),
+                      if (_visible.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: ValueListenableBuilder<HomePreview?>(
+                            valueListenable: _preview,
+                            builder: (_, _, _) => Text(
+                              '${_selected + 1} / ${_visible.length}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildControls(BuildContext context, double width) {
@@ -487,36 +658,165 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
           isSelected: _kind == kind && _animeOnly == anime,
           focusNode: _filters[index],
           onSelect: () => _filter(kind, anime: anime),
-          onNavigateLeft: index == 0 ? widget.onNavigation : _filters[index - 1].requestFocus,
+          onNavigateLeft: index == 0
+              ? (PlatformDetector.isTV() ? _back.requestFocus : widget.onNavigation)
+              : _filters[index - 1].requestFocus,
           onNavigateRight: index == lastFilterIndex ? _sortFocus.requestFocus : _filters[index + 1].requestFocus,
-          onNavigateUp: PlatformDetector.isTV() ? widget.onNavigation : _focusOverview,
-          onNavigateDown: narrow ? _sortFocus.requestFocus : () => _focusIndex(0),
+          onNavigateUp: _cinema
+              ? _back.requestFocus
+              : PlatformDetector.isTV()
+              ? widget.onNavigation
+              : _focusOverview,
+          onNavigateDown: narrow
+              ? _sortFocus.requestFocus
+              : () {
+                  if (_cinema) _filter(kind, anime: anime);
+                  _focusIndex(_cinema ? _selected : 0);
+                },
         ),
     ];
-    final filters = narrow ? Wrap(spacing: 8, runSpacing: 4, children: chips) : TabChipStrip(children: chips);
+    if (PlatformDetector.isTV()) {
+      final theme = Theme.of(context);
+      final actions = [
+        (_sortFocus, Symbols.sort_rounded, _sortLabel(_sort), _chooseSort),
+        (
+          _viewFocus,
+          _list ? Symbols.grid_view_rounded : Symbols.view_list_rounded,
+          _list ? t.settings.gridView : t.settings.listView,
+          _toggleView,
+        ),
+        (_animeSettingsFocus, Symbols.more_horiz_rounded, t.common.options, _options),
+      ];
+      return Padding(
+        padding: _cinema
+            ? const EdgeInsets.symmetric(horizontal: TvHeader.inset, vertical: 4)
+            : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          children: [
+            if (_cinema) ...[
+              if (width >= 800 + 2 * TvHeader.inset) const TvHeaderBrand() else const LurokaMark(size: 24),
+              FocusableTabChip(
+                focusNode: _back,
+                editorial: true,
+                label: t.common.home,
+                isSelected: false,
+                onSelect: widget.onNavigation,
+                onNavigateLeft: () {
+                  if (TvEdgeMenuHost.open(context)) return;
+                  if (_sidebarBack) widget.onSidebar?.call();
+                },
+                onNavigateRight: _filters.first.requestFocus,
+                onNavigateDown: () => _focusIndex(_selected),
+              ),
+              const SizedBox(height: 22, child: VerticalDivider(width: 8)),
+            ] else ...[
+              FocusableButton(
+                autoScroll: false,
+                focusNode: _back,
+                onPressed: widget.onNavigation,
+                onNavigateLeft: () {
+                  if (TvEdgeMenuHost.open(context)) return;
+                  if (_sidebarBack) widget.onSidebar?.call();
+                },
+                onNavigateRight: _filters.first.requestFocus,
+                onNavigateDown: () => _focusIndex(_selected),
+                child: IconButton(
+                  tooltip: t.common.back,
+                  onPressed: widget.onNavigation,
+                  icon: const Icon(Icons.arrow_back_rounded, size: 21),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.favorite_rounded, color: colors.primary, size: 22),
+              if (width > 760) ...[
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: width * .14),
+                  child: Text(
+                    t.libraries.filterCategories.favorites,
+                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 22, child: VerticalDivider(width: 30)),
+            ],
+            Expanded(
+              child: Theme(
+                data: theme.copyWith(
+                  textTheme: theme.textTheme.copyWith(
+                    labelLarge: theme.textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                child: TabChipStrip(children: chips),
+              ),
+            ),
+            for (final (i, (node, icon, label, action)) in actions.indexed)
+              FocusableButton(
+                focusNode: node,
+                autoScroll: false,
+                unfocusedOpacity: 1,
+                onPressed: action,
+                onNavigateLeft: (i == 0 ? _filters[lastFilterIndex] : actions[i - 1].$1).requestFocus,
+                onNavigateRight: i + 1 < actions.length ? actions[i + 1].$1.requestFocus : widget.onUtilities,
+                onNavigateUp: _cinema ? focusContent : widget.onNavigation,
+                onNavigateDown: () => _focusIndex(_selected),
+                child: SizedBox.square(
+                  dimension: width >= 820 ? 42 : 36,
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    key: node == _animeSettingsFocus ? const ValueKey('favorites_options') : null,
+                    tooltip: label,
+                    onPressed: action,
+                    isSelected: node == _animeSettingsFocus && _hideWatchedShows,
+                    icon: AppIcon(
+                      icon,
+                      size: 20,
+                      color: node == _animeSettingsFocus && _hideWatchedShows ? colors.primary : null,
+                    ),
+                  ),
+                ),
+              ),
+            if (_cinema) ...[const SizedBox(height: 22, child: VerticalDivider(width: 14)), widget.utilities!],
+          ],
+        ),
+      );
+    }
+    final mobile = PlatformDetector.isMobile(context);
+    final stacked = narrow && (!mobile || hasAnime || width < 380 || MediaQuery.textScalerOf(context).scale(14) > 15);
+    final filters = stacked ? Wrap(spacing: 8, runSpacing: 4, children: chips) : TabChipStrip(children: chips);
     final actions = [
-      ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: narrow ? math.max(0.0, width - 160) : math.min(250.0, width * 0.4)),
-        child: FocusableButton(
+      if (mobile && !stacked)
+        IconButton(
           focusNode: _sortFocus,
-          autoScroll: false,
-          onPressed: () => unawaited(_chooseSort()),
-          onNavigateLeft: _filters[lastFilterIndex].requestFocus,
-          onNavigateRight: _watchedFilterFocus.requestFocus,
-          onNavigateUp: PlatformDetector.isTV()
-              ? widget.onNavigation
-              : narrow
-              ? _filters[_filterIndex].requestFocus
-              : _focusOverview,
-          onNavigateDown: () => _focusIndex(0),
-          child: TextButton.icon(
+          onPressed: _chooseSort,
+          tooltip: _sortLabel(_sort),
+          icon: const Icon(Icons.sort),
+        )
+      else
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: narrow ? math.max(0.0, width - 160) : math.min(250.0, width * 0.4)),
+          child: FocusableButton(
+            focusNode: _sortFocus,
+            autoScroll: false,
             onPressed: () => unawaited(_chooseSort()),
-            style: TextButton.styleFrom(foregroundColor: colors.onSurface),
-            icon: const AppIcon(Symbols.sort_rounded, size: 18),
-            label: Text(_sortLabel(_sort), maxLines: 1, overflow: TextOverflow.ellipsis),
+            onNavigateLeft: _filters[lastFilterIndex].requestFocus,
+            onNavigateRight: _watchedFilterFocus.requestFocus,
+            onNavigateUp: PlatformDetector.isTV()
+                ? widget.onNavigation
+                : narrow
+                ? _filters[_filterIndex].requestFocus
+                : _focusOverview,
+            onNavigateDown: () => _focusIndex(0),
+            child: TextButton.icon(
+              onPressed: () => unawaited(_chooseSort()),
+              style: TextButton.styleFrom(foregroundColor: colors.onSurface),
+              icon: const AppIcon(Symbols.sort_rounded, size: 18),
+              label: Text(_sortLabel(_sort), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ),
         ),
-      ),
       FocusableButton(
         focusNode: _watchedFilterFocus,
         autoScroll: false,
@@ -527,7 +827,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
         child: IconButton(
           key: const ValueKey('favorites_hide_watched_shows'),
           onPressed: _toggleWatchedShows,
-          tooltip: _hideWatchedShows ? 'Show watched titles' : 'Hide watched titles',
+          tooltip: t.downloads.unwatchedOnly,
           isSelected: _hideWatchedShows,
           icon: const AppIcon(Symbols.visibility_off_rounded, size: 21),
         ),
@@ -552,8 +852,10 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
       ),
     ];
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      child: narrow
+      padding: mobile
+          ? const EdgeInsets.symmetric(horizontal: 6)
+          : const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      child: stacked
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -574,6 +876,8 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
   @override
   void dispose() {
     _focusGeneration++;
+    _header.dispose();
+    _back.dispose();
     _preview.dispose();
     _scroll.dispose();
     for (final node in [
@@ -595,9 +899,122 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
 
   @override
   Widget build(BuildContext context) {
-    return SettingValueBuilder<bool>(
-      pref: SettingsService.posterDetails,
-      builder: (context, _, _) => _buildFavorites(context),
+    return Provider<PosterClientResolver>.value(
+      value: widget.resolveClient,
+      child: SettingsBuilder(
+        prefs: const [SettingsService.posterDetails, SettingsService.hideSpoilers, SettingsService.favoritesPosterSize],
+        builder: _buildFavorites,
+      ),
+    );
+  }
+
+  Widget _touchHero({bool split = false}) => ValueListenableBuilder<HomePreview?>(
+    valueListenable: _preview,
+    builder: (context, preview, _) {
+      if (preview == null || _visible.isEmpty) return const SizedBox.shrink();
+      final item = _visible[_selected];
+      final art = preview.artwork.globalKey == item.globalKey ? preview.artwork : preview.item;
+      return TouchSpotlightCarousel(
+        key: const ValueKey('favorites_hero'),
+        count: _visible.length,
+        index: _selected,
+        active: _active,
+        pinned: _pinnedPreview,
+        gallery: split ? _scroll : null,
+        onChanged: (index) => setState(() => _select(index)),
+        child: TouchSpotlight(
+          favorite: true,
+          item: preview.item,
+          artwork: art,
+          client: widget.resolveClient(art),
+          onDetails: () => widget.onOpen(item),
+          onPlay:
+              widget.onPlay != null &&
+                  widget.resolveClient(item) != null &&
+                  (item.kind == MediaKind.movie || item.kind == MediaKind.show || item.kind == MediaKind.episode)
+              ? () => widget.onPlay!(item)
+              : null,
+        ),
+      );
+    },
+  );
+
+  Widget _touchGallery(BuildContext context, BoxConstraints viewport, double textScale) {
+    final theme = Theme.of(context);
+    final split = PlatformDetector.isLandscapeTablet(context) && viewport.maxHeight > 390 && _visible.isNotEmpty;
+    final header = Padding(
+      padding: const EdgeInsetsDirectional.only(start: 16, end: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              t.libraries.filterCategories.favorites,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+          if (textScale <= 1.3 &&
+              viewport.maxWidth >= 350 &&
+              (_visible.isNotEmpty || !widget.loading && widget.errorMessage == null))
+            Text(t.discover.titleCount(n: _visible.length), style: theme.textTheme.labelMedium),
+          IconButton(
+            key: const ValueKey('favorites_anime_settings'),
+            onPressed: _manageAnime,
+            tooltip: t.animeFavorites.manage,
+            icon: const Icon(Icons.tune),
+          ),
+          IconButton(
+            onPressed: () => showTouchPosterOptions(
+              context,
+              sizePref: SettingsService.favoritesPosterSize,
+              actions: [(icon: Icons.refresh, label: t.common.refresh, action: widget.onRefresh)],
+            ),
+            tooltip: t.titlePage.more,
+            icon: const Icon(Icons.more_horiz_rounded),
+          ),
+        ],
+      ),
+    );
+    final controls = _buildControls(context, viewport.maxWidth);
+    return Column(
+      children: [
+        if (split)
+          Row(
+            children: [
+              SizedBox(width: viewport.maxWidth * .4, child: header),
+              Expanded(child: controls),
+            ],
+          )
+        else
+          header,
+        ..._status(theme),
+        Expanded(
+          child: split
+              ? Row(
+                  children: [
+                    Expanded(flex: 4, child: _touchHero(split: true)),
+                    Expanded(flex: 6, child: _catalog(textScale, split: true)),
+                  ],
+                )
+              : _catalog(
+                  textScale,
+                  header: Column(
+                    children: [
+                      if (_visible.isNotEmpty && viewport.maxHeight >= 390)
+                        SizedBox(
+                          height:
+                              (viewport.maxWidth * .56).clamp(195.0, 340.0) +
+                              (textScale - 1).clamp(0, 2) * 80 +
+                              (_visible.length > 1 ? 18 : 0),
+                          child: _touchHero(),
+                        ),
+                      controls,
+                    ],
+                  ),
+                ),
+        ),
+      ],
     );
   }
 
@@ -607,14 +1024,19 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     final tv = PlatformDetector.isTV();
     return Focus(
       canRequestFocus: false,
-      onKeyEvent: (_, event) => handleBackKeyAction(event, widget.onNavigation),
+      onKeyEvent: (_, event) => handleBackKeyAction(
+        event,
+        _sidebarBack ? widget.onSidebar! : (_cinema ? handleCinemaBack : widget.onNavigation),
+      ),
       child: TvScreenInsets(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, viewport) {
               final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+              if (tv) return _gallery(context, viewport, textScale);
+              if (PlatformDetector.isMobile(context)) return _touchGallery(context, viewport, textScale);
               _showPreview = viewport.maxWidth >= 700 && viewport.maxHeight >= 400 && textScale <= 1.5;
-              final compactHeroHeight = tv && SettingsService.instance.read(SettingsService.posterDetails) ? 0.0 : 88.0;
+              const compactHeroHeight = 88.0;
               final heroHeight = _collapsed ? compactHeroHeight : (viewport.maxHeight * 0.36).clamp(140.0, 280.0);
               return TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: heroHeight),
@@ -680,144 +1102,29 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                       SizedBox(
                         key: const ValueKey('favorites_hero'),
                         height: animatedHeroHeight,
-                         child: animatedHeroHeight < 65 ? null : ValueListenableBuilder<HomePreview?>(
-                          valueListenable: _preview,
-                          builder: (context, preview, _) {
-                            if (preview == null) return const SizedBox.shrink();
-                            return StudioCinematicSpotlight(
-                              item: preview.item,
-                              artwork: preview.artwork,
-                              client: widget.resolveClient(preview.artwork),
-                              tint: colors.primary,
-                              collapsed: _collapsed,
-                              overviewFocus: _overview,
-                              onOverview: () => unawaited(_showOverview()),
-                              onNavigateUp: _refreshFocus.requestFocus,
-                              onNavigateDown: () => _focusIndex(_selected),
-                            );
-                          },
-                        ),
+                        child: animatedHeroHeight < 65
+                            ? null
+                            : ValueListenableBuilder<HomePreview?>(
+                                valueListenable: _preview,
+                                builder: (context, preview, _) {
+                                  if (preview == null) return const SizedBox.shrink();
+                                  return StudioCinematicSpotlight(
+                                    item: preview.item,
+                                    artwork: preview.artwork,
+                                    client: widget.resolveClient(preview.artwork),
+                                    tint: colors.primary,
+                                    collapsed: _collapsed,
+                                    overviewFocus: _overview,
+                                    onOverview: () => unawaited(_showOverview()),
+                                    onNavigateUp: _refreshFocus.requestFocus,
+                                    onNavigateDown: () => _focusIndex(_selected),
+                                  );
+                                },
+                              ),
                       ),
                     _buildControls(context, viewport.maxWidth),
-                    if (widget.errorMessage != null && widget.items.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(widget.errorMessage!, style: theme.textTheme.bodySmall)),
-                            FocusableButton(
-                              focusNode: _retryFocus,
-                              onPressed: widget.onRefresh,
-                              child: TextButton(onPressed: widget.onRefresh, child: Text(t.common.retry)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    SizedBox(
-                      height: 2,
-                      child: widget.loading && _visible.isNotEmpty ? const LinearProgressIndicator(minHeight: 2) : null,
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, bounds) {
-                          const inset = 20.0;
-                          final contentSizedRows = _contentSizedRows;
-                          final gap = tv ? 18.0 : 16.0;
-                          final width = math.max(1.0, bounds.maxWidth - inset * 2);
-                          _columns = _list
-                              ? 1
-                              : tv
-                              ? 5
-                              : (width / 160).floor().clamp(1, 6);
-                          final cellWidth = (width - (_columns - 1) * gap) / _columns;
-                          final caption = _list || !SettingsService.instance.read(SettingsService.posterDetails)
-                              ? 0.0
-                              : 56.0 * textScale;
-                          // Size TV posters for the compact hero's viewport even while the
-                          // hero is expanded or animating. The expanded viewport can show
-                          // only part of a row, rather than shrinking every poster.
-                          final sizingHeight = tv && _showPreview && _visible.isNotEmpty
-                              ? bounds.maxHeight + math.max(0.0, animatedHeroHeight - compactHeroHeight)
-                              : bounds.maxHeight;
-                          final maxHeight = math.max(
-                            48.0,
-                            (sizingHeight - 40) /
-                                    (caption > 0 ? FocusTheme.focusScale : FocusTheme.fullCardFocusScale) -
-                                caption -
-                                8,
-                          );
-                          final posterWidth = tv ? math.min(cellWidth, maxHeight / 1.5) : cellWidth;
-                          final extent = _list ? (tv ? 112.0 : 104.0) * textScale : posterWidth * 1.5 + caption;
-                          _rowExtent = extent + 20;
-                          final geometry = (_columns, extent, bounds.maxHeight);
-                          if (_geometry != geometry) {
-                            _geometry = geometry;
-                            _reveal(_selected);
-                          }
-                          final cards = SliverChildBuilderDelegate(
-                            (context, index) => _buildFavoriteCard(
-                              context,
-                              index,
-                              width: _list ? cellWidth : posterWidth,
-                              height: contentSizedRows ? null : extent,
-                            ),
-                            childCount: _visible.length,
-                            findChildIndexCallback: (key) {
-                              if (key is! ValueKey<String>) return null;
-                              final index = _visible.indexWhere((item) => item.globalKey == key.value);
-                              return index < 0 ? null : index;
-                            },
-                          );
-                          return CustomScrollView(
-                            key: ValueKey(_list ? 'favorites_list' : 'favorites_grid'),
-                            controller: _scroll,
-                            primary: false,
-                            slivers: [
-                              if (widget.loading && widget.items.isEmpty)
-                                if (PlatformDetector.isMobile(context))
-                                  const PosterLoadingSliver()
-                                else
-                                  LoadingIndicatorBox.sliver
-                              else if (widget.errorMessage != null && widget.items.isEmpty)
-                                SliverErrorState(
-                                  message: widget.errorMessage!,
-                                  onRetry: widget.onRefresh,
-                                  actionFocusNode: _retryFocus,
-                                  onActionNavigateUp: focusContent,
-                                  onActionBack: widget.onNavigation,
-                                )
-                              else if (_visible.isEmpty)
-                                SliverEmptyState(
-                                  message: _hideWatchedShows && widget.items.isNotEmpty
-                                      ? 'No titles match. Turn off Hide watched titles to see all favorites.'
-                                      : _animeOnly ? t.animeFavorites.empty : t.messages.noItemsAvailable,
-                                  icon: Symbols.favorite_border_rounded,
-                                  onAction: _animeOnly ? () => unawaited(_manageAnime()) : null,
-                                  actionLabel: _animeOnly ? t.animeFavorites.manage : null,
-                                  actionFocusNode: _animeOnly ? _animeEmptyFocus : null,
-                                  onActionNavigateUp: focusContent,
-                                  onActionBack: widget.onNavigation,
-                                )
-                              else
-                                SliverPadding(
-                                  padding: const EdgeInsets.fromLTRB(inset, 12, inset, 28),
-                                  sliver: contentSizedRows
-                                      ? SliverList(delegate: cards)
-                                      : SliverGrid(
-                                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: _columns,
-                                            mainAxisExtent: extent,
-                                            crossAxisSpacing: gap,
-                                            mainAxisSpacing: 20,
-                                          ),
-                                          delegate: cards,
-                                        ),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
+                    ..._status(theme),
+                    Expanded(child: _catalog(textScale)),
                   ],
                 ),
               );
@@ -828,7 +1135,138 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     );
   }
 
-  Widget _buildFavoriteCard(BuildContext context, int index, {required double width, required double? height}) {
+  List<Widget> _status(ThemeData theme) => [
+    if (widget.errorMessage != null && widget.items.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(widget.errorMessage!, style: theme.textTheme.bodySmall)),
+            FocusableButton(
+              focusNode: _retryFocus,
+              onPressed: widget.onRefresh,
+              child: TextButton(onPressed: widget.onRefresh, child: Text(t.common.retry)),
+            ),
+          ],
+        ),
+      ),
+    SizedBox(
+      height: 2,
+      child: widget.loading && _visible.isNotEmpty ? const LinearProgressIndicator(minHeight: 2) : null,
+    ),
+  ];
+
+  Widget _catalog(double textScale, {Widget? header, bool split = false}) => LayoutBuilder(
+    builder: (context, bounds) {
+      final tv = PlatformDetector.isTV();
+      final touch = PlatformDetector.isMobile(context);
+      final gallery = tv && !_list;
+      final inset = tv || touch ? 10.0 : 20.0;
+      final contentSizedRows = _contentSizedRows;
+      final gap = touch
+          ? 6.0
+          : gallery
+          ? 12.0
+          : 16.0;
+      final width = math.max(1.0, bounds.maxWidth - inset * 2);
+      final density = SettingsService.instance.read(SettingsService.favoritesPosterSize).clamp(1, 5);
+      _columns = _list
+          ? 1
+          : gallery
+          ? 6 - density
+          : touch
+          ? touchPosterColumns(context, width, split: split, sizePref: SettingsService.favoritesPosterSize)
+          : (width / 160).floor().clamp(1, 6);
+      final cellWidth = (width - (_columns - 1) * gap) / _columns;
+      final caption = tv || touch || _list || !SettingsService.instance.read(SettingsService.posterDetails)
+          ? 0.0
+          : 56.0 * textScale;
+      final twoRows = math.max(48.0, (bounds.maxHeight - 2 * inset - gap) / 2);
+      final posterWidth = gallery ? math.min(cellWidth, twoRows / 1.28 * math.max(1.0, (density - 1) / 2)) : cellWidth;
+      final extent = _list
+          ? (tv ? 112.0 : 104.0) * textScale
+          : gallery && density <= 3
+          ? math.min(twoRows, posterWidth * 1.55)
+          : posterWidth * 1.5 + caption;
+      final rowGap = gallery || touch ? gap : 20.0;
+      _rowExtent = extent + rowGap;
+      final geometry = (_columns, extent, bounds.maxHeight);
+      if (_geometry != geometry) {
+        _geometry = geometry;
+        if (!touch) _reveal(_selected);
+      }
+      final cards = SliverChildBuilderDelegate(
+        (context, index) => _buildFavoriteCard(
+          context,
+          index,
+          width: _list ? cellWidth : posterWidth,
+          height: contentSizedRows ? null : extent,
+          split: split,
+        ),
+        childCount: _visible.length,
+        findChildIndexCallback: (key) {
+          if (key is! ValueKey<String>) return null;
+          final index = _visible.indexWhere((item) => item.globalKey == key.value);
+          return index < 0 ? null : index;
+        },
+      );
+      return CustomScrollView(
+        key: ValueKey(_list ? 'favorites_list' : 'favorites_grid'),
+        controller: _scroll,
+        primary: false,
+        slivers: [
+          if (header != null) SliverToBoxAdapter(child: header),
+          if (widget.loading && widget.items.isEmpty)
+            if (PlatformDetector.isMobile(context)) const PosterLoadingSliver() else LoadingIndicatorBox.sliver
+          else if (widget.errorMessage != null && widget.items.isEmpty)
+            SliverErrorState(
+              message: widget.errorMessage!,
+              onRetry: widget.onRefresh,
+              actionFocusNode: _retryFocus,
+              onActionNavigateUp: focusContent,
+              onActionBack: _sidebarBack ? widget.onSidebar : (_cinema ? focusContent : widget.onNavigation),
+            )
+          else if (_visible.isEmpty)
+            SliverEmptyState(
+              message: _hideWatchedShows && widget.items.isNotEmpty
+                  ? '${t.downloads.unwatchedOnly} · ${t.messages.noItemsAvailable}'
+                  : _animeOnly
+                  ? t.animeFavorites.empty
+                  : t.messages.noItemsAvailable,
+              icon: Symbols.favorite_border_rounded,
+              onAction: _animeOnly ? () => unawaited(_manageAnime()) : null,
+              actionLabel: _animeOnly ? t.animeFavorites.manage : null,
+              actionFocusNode: _animeOnly ? _animeEmptyFocus : null,
+              onActionNavigateUp: focusContent,
+              onActionBack: _sidebarBack ? widget.onSidebar : (_cinema ? focusContent : widget.onNavigation),
+            )
+          else
+            SliverPadding(
+              padding: tv ? EdgeInsets.all(inset) : EdgeInsets.fromLTRB(inset, 12, inset, 28),
+              sliver: contentSizedRows
+                  ? SliverList(delegate: cards)
+                  : SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: _columns,
+                        mainAxisExtent: extent,
+                        crossAxisSpacing: gap,
+                        mainAxisSpacing: rowGap,
+                      ),
+                      delegate: cards,
+                    ),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _buildFavoriteCard(
+    BuildContext context,
+    int index, {
+    required double width,
+    required double? height,
+    required bool split,
+  }) {
     final item = _visible[index];
     final copies = item.kind == MediaKind.show ? _copiesFor(item) : const <MediaItem>[];
     if (_active && TickerMode.valuesOf(context).enabled) _groupedWatch?.check(copies);
@@ -841,14 +1279,20 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     return KeyedSubtree(
       key: ValueKey(item.globalKey),
       child: MouseRegion(
-        onEnter: (_) => _select(index),
+        onEnter: PlatformDetector.isMobile(context) ? null : (_) => _select(index),
         child: Padding(
           padding: EdgeInsets.only(bottom: height == null && index < _visible.length - 1 ? 20 : 0),
           child: Align(
             alignment: Alignment.topCenter,
-            child: SizedBox(
+            child: Container(
               width: width,
               height: height,
+              foregroundDecoration: split && index == _selected
+                  ? BoxDecoration(
+                      border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+                      borderRadius: BorderRadius.circular(9),
+                    )
+                  : null,
               child: FocusableMediaCard(
                 groupedShowWatchStatus: _watchStatus(copies),
                 item: item.copyWith(
@@ -860,17 +1304,35 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                 ),
                 focusNode: node,
                 viewModeOverride: _list ? ViewMode.list : ViewMode.grid,
-                fullBleedImage: !_list && !SettingsService.instance.read(SettingsService.posterDetails),
+                fullBleedImage:
+                    !_list &&
+                    (PlatformDetector.isTV() ||
+                        PlatformDetector.isMobile(context) ||
+                        !SettingsService.instance.read(SettingsService.posterDetails)),
+                showPosterDetails:
+                    !_list &&
+                    (PlatformDetector.isTV() || PlatformDetector.isMobile(context)) &&
+                    SettingsService.instance.read(SettingsService.posterDetails),
                 disableScale: _list,
                 autoScroll: false,
                 showServerName: _list,
                 libraryName: _list ? item.libraryTitle : null,
-                onTap: () => unawaited(_open(index)),
+                onTap: () {
+                  if (split && _selected != index) {
+                    _pinPreview(index);
+                  } else {
+                    unawaited(_open(index));
+                  }
+                },
                 onRefresh: (_) => widget.onRefresh(),
                 onFocusChange: (focused) {
                   trackGridItemFocus(index, focused);
                   if (!focused) return;
-                  if (!_collapsed) setState(() => _collapsed = true);
+                  if (PlatformDetector.isMobile(context)) {
+                    if (split && _selected != index) _pinPreview(index);
+                    return;
+                  }
+                  if (!PlatformDetector.isTV() && !_collapsed) setState(() => _collapsed = true);
                   _select(index);
                   _reveal(index);
                   evictDistantFocusNodes(index);
@@ -886,13 +1348,22 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                 },
                 onNavigateLeft: index % _columns == 0
                     ? () {
-                        if (!TvEdgeMenuHost.open(context)) _focusOverview();
+                        if (TvEdgeMenuHost.open(context)) return;
+                        if (_sidebarBack) {
+                          widget.onSidebar?.call();
+                        } else {
+                          _focusOverview();
+                        }
                       }
                     : () => _focusIndex(index - 1),
                 onNavigateRight: () {
                   if (_columns > 1 && index + 1 < _visible.length) _focusIndex(index + 1);
                 },
-                onBack: widget.onNavigation,
+                onBack: _sidebarBack
+                    ? widget.onSidebar
+                    : PlatformDetector.isTV()
+                    ? focusContent
+                    : widget.onNavigation,
               ),
             ),
           ),

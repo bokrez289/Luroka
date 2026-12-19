@@ -50,8 +50,10 @@ class FocusableMediaCard extends StatefulWidget {
 
   /// Render grid cards as image-only full-bleed cards.
   final bool fullBleedImage;
+  final Widget? posterCaption;
   final Widget? gridArtwork;
   final bool showPosterDetails;
+  final bool discoveryPoster;
 
   /// Overrides the silhouette inferred from [item]. Used for container types
   /// such as music collections and playlists.
@@ -67,6 +69,8 @@ class FocusableMediaCard extends StatefulWidget {
   /// Whether to disable the scale animation on focus (e.g. in list view).
   final bool disableScale;
   final bool autoScroll;
+  final bool smoothGridScroll;
+  final bool scrollAtEdge;
   final double scrollAlignment;
 
   /// Optional external focus node for programmatic focus control.
@@ -118,13 +122,17 @@ class FocusableMediaCard extends StatefulWidget {
     this.episodePosterModeOverride,
     this.useEpisodePosterFallback = false,
     this.fullBleedImage = false,
+    this.posterCaption,
     this.gridArtwork,
     this.showPosterDetails = false,
+    this.discoveryPoster = false,
     this.cardShapeOverride,
     this.showServerName = false,
     this.libraryName,
     this.disableScale = false,
     this.autoScroll = true,
+    this.smoothGridScroll = false,
+    this.scrollAtEdge = false,
     this.scrollAlignment = 0.5,
     this.focusNode,
     this.onNavigateUp,
@@ -164,6 +172,8 @@ class _FocusableMediaCardState extends State<FocusableMediaCard> {
       disableScale:
           widget.disableScale || (KidsProfileService.instance.useKidsTheme && KidsStyle.reduceMotion(context)),
       autoScroll: widget.autoScroll,
+      smoothGridScroll: widget.smoothGridScroll,
+      scrollAtEdge: widget.scrollAtEdge,
       scrollAlignment: widget.scrollAlignment,
       focusScale: KidsProfileService.instance.useKidsTheme
           ? 1.035
@@ -194,8 +204,10 @@ class _FocusableMediaCardState extends State<FocusableMediaCard> {
         episodePosterModeOverride: widget.episodePosterModeOverride,
         useEpisodePosterFallback: widget.useEpisodePosterFallback,
         fullBleedImage: widget.fullBleedImage,
+        posterCaption: widget.posterCaption,
         gridArtwork: widget.gridArtwork,
         showPosterDetails: widget.showPosterDetails,
+        discoveryPoster: widget.discoveryPoster,
         cardShapeOverride: widget.cardShapeOverride,
         showServerName: widget.showServerName,
         libraryName: widget.libraryName,

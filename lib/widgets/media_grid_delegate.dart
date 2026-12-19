@@ -156,6 +156,8 @@ class MediaGridGeometry {
     required double crossAxisExtent,
     required int density,
     double? crossAxisExtentForColumnCount,
+    double? twoRowExtent,
+    double? minPosterWidth,
     bool useWideAspectRatio = false,
     bool fullBleedImage = false,
     CardShape? shape,
@@ -178,28 +180,39 @@ class MediaGridGeometry {
       shape: shape,
     );
 
-    final columnCount = GridSizeCalculator.getColumnCount(
+    var columnCount = GridSizeCalculator.getColumnCount(
       crossAxisExtentForColumnCount ?? crossAxisExtent,
       maxCrossAxisExtent,
       crossAxisSpacing: spacing,
     );
+    if (minPosterWidth != null) {
+      final readableColumns = ((crossAxisExtent + spacing) / (minPosterWidth + spacing)).floor();
+      columnCount = columnCount.clamp(1, math.max(1, readableColumns));
+    }
     final itemWidth = GridSizeCalculator.getCellWidthForColumnCount(
       crossAxisExtent,
       columnCount,
       crossAxisSpacing: spacing,
     );
 
+    // Fit both rows including focus clearance on a TV, without making
+    // posters landscape when a very short viewport cannot fit two rows.
+    final height = twoRowExtent == null
+        ? itemWidth / aspectRatio
+        : ((twoRowExtent - 16 - spacing) / 2).clamp(itemWidth * 1.32, itemWidth / aspectRatio);
     return MediaGridGeometry._(
       columnCount: columnCount,
       itemWidth: itemWidth,
-      itemHeight: itemWidth / aspectRatio,
+      itemHeight: height,
       spacing: spacing,
       delegate: SliverGridDelegateWithMaxCrossAxisExtent(
         // When the column count is pinned to a different basis width, the
         // delegate must pack exactly [columnCount] columns into the real
         // extent, so cap cells at the derived width instead.
-        maxCrossAxisExtent: crossAxisExtentForColumnCount != null ? itemWidth : maxCrossAxisExtent,
-        childAspectRatio: aspectRatio,
+        maxCrossAxisExtent: crossAxisExtentForColumnCount != null || minPosterWidth != null
+            ? itemWidth
+            : maxCrossAxisExtent,
+        childAspectRatio: twoRowExtent == null ? aspectRatio : itemWidth / height,
         crossAxisSpacing: spacing,
         mainAxisSpacing: spacing,
       ),

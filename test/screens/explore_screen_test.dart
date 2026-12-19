@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,10 +10,20 @@ import 'package:luroka/providers/seerr_requests_provider.dart';
 import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/models/catalog/catalog_metadata.dart';
+import 'package:luroka/navigation/navigation_tabs.dart';
 import 'package:luroka/providers/catalog_sources_provider.dart';
 import 'package:luroka/providers/explore_provider.dart';
+import 'package:luroka/providers/hidden_libraries_provider.dart';
+import 'package:luroka/providers/libraries_provider.dart';
+import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/screens/explore_screen.dart';
+import 'package:luroka/screens/hub_detail_screen.dart';
+import 'package:luroka/screens/main_screen.dart';
+import 'package:luroka/screens/search_screen.dart';
+import 'package:luroka/services/multi_server_manager.dart';
+import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
+import 'package:luroka/services/catalog/catalog_library_matcher.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
@@ -21,9 +32,14 @@ import 'package:luroka/widgets/search_input_field.dart';
 import 'package:luroka/widgets/fitting_title_text.dart';
 import 'package:luroka/widgets/optimized_media_image.dart' show ClearLogoImage;
 import 'package:luroka/widgets/tv_spotlight_background.dart';
+import 'package:luroka/widgets/tv_navigation_dock.dart';
 import 'package:provider/provider.dart';
 
+import '../test_helpers/cinema_preview.dart';
+import 'package:luroka/widgets/touch_spotlight.dart';
+import 'package:luroka/widgets/hub_section.dart';
 import '../test_helpers/prefs.dart';
+import '../test_helpers/multi_server_fixtures.dart';
 
 class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
   _FakeCatalogSource(
@@ -34,6 +50,7 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
     this.providerHubStyle,
     this.rowItem,
     this.rowTotalResults,
+    this.discoverRows = false,
   });
 
   @override
@@ -47,6 +64,7 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
   final CatalogHubStyle? providerHubStyle;
   final CatalogItem? rowItem;
   final int? rowTotalResults;
+  final bool discoverRows;
   final WatchlistChangeNotifier _watchlistChanges = WatchlistChangeNotifier();
 
   /// Search bookkeeping: [searchTitles] overrides the single default hit so a
@@ -56,7 +74,11 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
   bool searchFails = false;
 
   @override
-  List<CatalogRowId> get supportedRows => const [CatalogRowId.popularMovies];
+  List<CatalogRowId> get supportedRows => [
+    if (discoverRows) CatalogRowId.trending,
+    CatalogRowId.popularMovies,
+    if (discoverRows) ...[CatalogRowId.popularShows, CatalogRowId.upcomingMovies],
+  ];
 
   @override
   bool get supportsWatchlist => false;
@@ -66,6 +88,21 @@ class _FakeCatalogSource implements CatalogSource, CatalogHubSource {
 
   @override
   Future<CatalogPage> fetchRow(CatalogRowId row, {int page = 1, int limit = 25}) async {
+    if (discoverRows) {
+      return CatalogPage(
+        items: [
+          for (int i = 0; i < 6; i++)
+            CatalogItem(
+              source: id,
+              kind: row == CatalogRowId.popularShows ? MediaKind.show : MediaKind.movie,
+              title: '${ExploreProvider.rowTitle(row)} $i',
+              year: 2024,
+              overview: 'A night train carries a group of strangers through the Alps.',
+              ids: CatalogItemIds(tmdb: row.index * 100 + i + 1),
+            ),
+        ],
+      );
+    }
     final item =
         rowItem ??
         (itemId == null
@@ -180,6 +217,11 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   CatalogHubStyle? plexHubStyle,
   SeerrRequestsProvider? requests,
   Size? tabletSize,
+  VoidCallback? onSearchClosed,
+  bool dock = false,
+  bool discoverRows = false,
+  bool globalSearch = false,
+  bool phoneSources = false,
 }) async {
   if (tv != null) TvDetectionService.debugSetAppleTVOverride(tv);
   tester.view.devicePixelRatio = 1;
@@ -193,6 +235,7 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
     traktItemId,
     rowItem: traktItem,
     rowTotalResults: traktTotalResults,
+    discoverRows: discoverRows,
   );
   final mal = _FakeCatalogSource(CatalogSourceId.mal, 'MyAnimeList', malItemId);
   final anilist = _FakeCatalogSource(CatalogSourceId.anilist, 'AniList', 3);
@@ -206,8 +249,23 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
     providerHubStyle: plexHubStyle,
   );
   final seerr = _FakeCatalogSource(CatalogSourceId.seerr, 'Seerr', 7);
-  final sources = _FakeCatalogSourcesProvider([trakt, mal, anilist, simkl, mdblist, plex, seerr]);
-  final explore = ExploreProvider(sources);
+  final cinemeta = _FakeCatalogSource(CatalogSourceId.cinemeta, 'Cinemeta', 8);
+  final sources = _FakeCatalogSourcesProvider([if (phoneSources) cinemeta, trakt, mal, anilist, simkl, mdblist, plex, seerr]);
+  final phoneServer = phoneSources ? testMultiServerProvider(MultiServerManager()) : null;
+  final matcher = phoneServer == null ? null : CatalogLibraryMatcher(phoneServer);
+  final explore = ExploreProvider(sources, matcher: matcher);
+  final actionsKey = GlobalKey<ExploreTvActionsState>();
+  final dockKey = GlobalKey<TvNavigationDockState>();
+  final screenKey = GlobalKey<ExploreScreenState>();
+  final servers = globalSearch ? testMultiServerProvider(MultiServerManager()) : null;
+  final hidden = globalSearch ? HiddenLibrariesProvider() : null;
+  final libraries = globalSearch ? LibrariesProvider() : null;
+  if (servers != null) addTearDown(servers.dispose);
+  if (hidden != null) addTearDown(hidden.dispose);
+  if (libraries != null) addTearDown(libraries.dispose);
+  if (phoneServer != null) addTearDown(phoneServer.dispose);
+  if (matcher != null) addTearDown(matcher.dispose);
+  void enter() => screenKey.currentState?.focusActiveTabIfReady();
   addTearDown(explore.dispose);
   addTearDown(sources.dispose);
   addTearDown(trakt.dispose);
@@ -217,6 +275,7 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   addTearDown(mdblist.dispose);
   addTearDown(plex.dispose);
   addTearDown(seerr.dispose);
+  addTearDown(cinemeta.dispose);
 
   await tester.pumpWidget(
     TranslationProvider(
@@ -224,13 +283,62 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
         providers: [
           ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
           ChangeNotifierProvider<ExploreProvider>.value(value: explore),
+          if (servers != null) ChangeNotifierProvider<MultiServerProvider>.value(value: servers),
+          if (hidden != null) ChangeNotifierProvider<HiddenLibrariesProvider>.value(value: hidden),
+          if (libraries != null) ChangeNotifierProvider<LibrariesProvider>.value(value: libraries),
           if (requests != null) ChangeNotifierProvider<SeerrRequestsProvider>.value(value: requests),
         ],
         child: MaterialApp(
           theme: tabletSize == null
               ? monoTheme(MonoPalette.dark)
               : monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.iOS),
-          home: const ExploreScreen(),
+          home: MainScreenFocusScope(
+            focusSidebar: () => dockKey.currentState?.focusActiveItem(),
+            sideNavigationWidth: 0,
+            onSearchClosed: onSearchClosed,
+            child: !dock
+                ? const ExploreScreen()
+                : Material(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: ExploreScreen(key: screenKey, dockActions: actionsKey),
+                        ),
+                        SizedBox(
+                          height: 64,
+                          child: TvNavigationDock(
+                            key: dockKey,
+                            tabs: NavigationTab.getVisibleTabs(isOffline: false, hasFavorites: true, hasExplore: true)
+                                .where(
+                                  (tab) => ![
+                                    NavigationTabId.settings,
+                                    NavigationTabId.downloads,
+                                    NavigationTabId.search,
+                                  ].contains(tab.id),
+                                )
+                                .toList(),
+                            selected: NavigationTabId.explore,
+                            onSelected: (_) {},
+                            onContent: enter,
+                            onNavigateToTrailing: () => actionsKey.currentState?.focusFirst(),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ExploreTvActions(
+                                  key: actionsKey,
+                                  onBrowseAll: () => screenKey.currentState?.browseActiveShelf(),
+                                  onLeft: () => dockKey.currentState?.focusLastItem(),
+                                  onDown: enter,
+                                ),
+                                const SizedBox(width: 155),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
         ),
       ),
     ),
@@ -280,11 +388,11 @@ void main() {
   }
 
   for (final size in [const Size(768, 1024), const Size(1024, 768)]) {
-    testWidgets('tablet Discovery keeps a reachable source switcher below the title at $size', (tester) async {
+    testWidgets('tablet Discovery keeps a reachable source switcher beside the title at $size', (tester) async {
       final sources = await _pumpExplore(tester, tv: false, tabletSize: size);
       final title = find.text(t.lurokaDiscovery.title);
       final switcher = find.byTooltip(t.explore.selectSource);
-      expect(tester.getRect(switcher).top, greaterThan(tester.getRect(title).bottom));
+      expect(tester.getRect(switcher).left, greaterThan(tester.getRect(title).right));
       await tester.tap(switcher);
       await tester.pumpAndSettle();
       await tester.tap(find.text('MyAnimeList'));
@@ -293,6 +401,90 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final width in [320.0, 344.0, 390.0]) {
+    testWidgets('phone source name fits alongside Discover actions at $width', (tester) async {
+      await tester.runAsync(() => (FontLoader('Inter')
+            ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+            ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf')))
+          .load());
+      await _pumpExplore(tester, tv: false, tabletSize: Size(width, 800), phoneSources: true);
+      final name = find.text('Cinemeta');
+      expect(name, findsOneWidget);
+      expect(tester.renderObject<RenderParagraph>(name).didExceedMaxLines, isFalse);
+      expect(tester.renderObject<RenderParagraph>(find.text(t.lurokaDiscovery.title)).didExceedMaxLines, isFalse);
+      expect(find.byTooltip(t.lurokaDiscovery.filterOwned), findsOneWidget);
+      expect(find.byTooltip(t.titlePage.more), findsOneWidget);
+      await tester.tap(find.byTooltip(t.explore.selectSource));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trakt').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Trakt'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final tablet in [false, true]) {
+    testWidgets('touch Discover swipes and switches provider categories (tablet: $tablet)', (tester) async {
+      await cinemaFonts(tester);
+      await _pumpExplore(
+        tester,
+        tv: false,
+        discoverRows: true,
+        tabletSize: tablet ? const Size(1024, 768) : const Size(390, 844),
+      );
+      final hero = find.byType(TouchSpotlight).hitTestable();
+      expect(tester.widget<TouchSpotlight>(hero).item.title, '${t.explore.rows.trending} 0');
+      await captureCinema(tester, 'discover-${tablet ? 'tablet' : 'phone'}');
+      await tester.fling(hero, Offset(tablet ? -780 : -300, 0), 900);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TouchSpotlight>(hero).item.title, '${t.explore.rows.trending} 1');
+      await tester.tap(find.byKey(const ValueKey('discover_shows')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TouchSpotlight>(hero).item.kind, MediaKind.show);
+      expect(find.byType(HubSection), findsOneWidget);
+    });
+  }
+
+  testWidgets('TV Discover opens global Search and returns to Explore', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+    var closed = 0;
+    await tester.runAsync(StorageService.getInstance);
+    await _pumpExplore(tester, onSearchClosed: () => closed++, globalSearch: true);
+    await tester.tap(find.byTooltip(t.common.search));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SearchScreen>(find.byType(SearchScreen)).seerrOnly, isFalse);
+    expect(tester.widget<SearchInputField>(find.byType(SearchInputField)).focusNode.hasFocus, isTrue);
+    // Dismiss native input before the remote controls the page again.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    expect(closed, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(closed, 1);
+    expect(find.byType(ExploreScreen), findsOneWidget);
+  });
+
+  testWidgets('TV global Search returns to Explore and a distinct quick Back goes Home', (tester) async {
+    var homes = 0;
+    final back = TvSearchBack(active: () => true, home: () => homes++);
+    addTearDown(back.cancel);
+    await tester.runAsync(StorageService.getInstance);
+    await _pumpExplore(tester, onSearchClosed: back.arm, globalSearch: true);
+    final explore = tester.state(find.byType(ExploreScreen));
+    await tester.tap(find.byTooltip(t.common.search));
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchInputField), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(tester.state(find.byType(ExploreScreen)), same(explore));
+    expect(homes, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(homes, 1);
+  });
 
   testWidgets('TV source switcher is reachable from the browse rail and changes source', (tester) async {
     final sources = await _pumpExplore(tester);
@@ -368,25 +560,61 @@ void main() {
     expect(find.text('MDBList Movie'), findsAtLeast(1));
   });
 
-  testWidgets('a null-style Plex provider hub keeps the existing Explore shelf', (tester) async {
-    final sources = await _pumpExplore(tester);
+  testWidgets('Browse all opens the current provider shelf after Back to the dock', (tester) async {
+    final sources = await _pumpExplore(tester, dock: true);
 
     await sources.setActiveSource(CatalogSourceId.plex);
+    await tester.pumpAndSettle();
+    tester.state<ExploreScreenState>(find.byType(ExploreScreen)).focusActiveTabIfReady();
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    expect(find.text('Trending on Plex'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
     expect(find.text('Plex Recommendation'), findsAtLeast(1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_dock_explore');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreMore');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(find.text(t.studios.browseAll), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tester.widget<HubDetailScreen>(find.byType(HubDetailScreen)).hub.title, 'Trending on Plex');
   });
 
-  testWidgets('an explicit shelf-style Plex hub keeps the existing Explore shelf', (tester) async {
-    final sources = await _pumpExplore(tester, plexHubStyle: CatalogHubStyle.shelf);
+  testWidgets('Discover Up reverses Down between shelves and only leaves the first row for the toolbar', (
+    tester,
+  ) async {
+    await cinemaFonts(tester);
+    final sources = await _pumpExplore(tester, plexHubStyle: CatalogHubStyle.shelf, tabletSize: const Size(960, 540));
 
     await sources.setActiveSource(CatalogSourceId.plex);
     await tester.pumpAndSettle();
 
+    expect(find.text('Trending on Plex'), findsNothing);
+    expect(find.text('1 / 2'), findsOneWidget);
+    tester.state<ExploreScreenState>(find.byType(ExploreScreen)).focusActiveTabIfReady();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
     expect(find.text('Trending on Plex'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(find.text('Plex Recommendation'), findsAtLeast(1));
+    await captureCinema(tester, 'discover-row');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text(t.explore.rows.popularMovies), findsOneWidget);
+    expect(tester.widget<TvSpotlightBackground>(find.byType(TvSpotlightBackground)).item?.title, 'Plex Movie');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreSourceSwitcher');
   });
 
   testWidgets('an availability-platforms hub is not rendered as a title shelf', (tester) async {
@@ -407,6 +635,48 @@ void main() {
   });
 
   group('TV catalog spotlight', () {
+    testWidgets('TCL Discover keeps one dock and distinguishes Seerr availability from a library match', (
+      tester,
+    ) async {
+      final requests = _RequestConnection()..connect(true);
+      addTearDown(requests.dispose);
+      await _pumpExplore(
+        tester,
+        dock: true,
+        tabletSize: const Size(960, 540),
+        requests: requests,
+        traktItem: CatalogItem(
+          source: CatalogSourceId.trakt,
+          kind: MediaKind.movie,
+          title: 'The Grand Budapest Hotel',
+          year: 2014,
+          genres: const ['Comedy'],
+          runtimeMinutes: 99,
+          rating: 8.1,
+          overview: 'A hotel concierge and his new lobby boy become friends between the wars.',
+          ids: const CatalogItemIds(tmdb: 120467),
+          serverState: const CatalogServerState(availability: CatalogAvailability.available),
+        ),
+      );
+      final spotlight = find.byType(TvSpotlightBackground);
+      expect(find.text(t.lurokaDiscovery.title), findsOneWidget);
+      expect(find.text(t.seerr.availableInSeerr), findsOneWidget);
+      expect(find.byKey(const ValueKey('media-availability-check')), findsNothing);
+      expect(
+        tester.getBottomLeft(find.descendant(of: spotlight, matching: find.text(t.seerr.availableInSeerr))).dy,
+        lessThan(tester.getTopLeft(find.text(t.explore.rows.popularMovies)).dy),
+      );
+      tester.state<TvNavigationDockState>(find.byType(TvNavigationDock)).focusActiveItem();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'ExploreSourceSwitcher');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_browse_rail');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('prefers logo and banner art, applies the accent tint, and shows the next episode', (tester) async {
       final item = CatalogItem(
         source: CatalogSourceId.trakt,

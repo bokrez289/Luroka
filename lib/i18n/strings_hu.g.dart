@@ -276,6 +276,10 @@ class _Translations$detailExtras$hu extends Translations$detailExtras$en {
 	@override String get reviews => 'Vélemények';
 	@override String get readReview => 'Olvassa el a teljes értékelést';
 	@override String directedBy({required Object name}) => 'További rendező: ${name}';
+	@override String get startingPlayback => 'Lejátszás indítása…';
+	@override String get switchingPlayer => 'Lejátszóváltás…';
+	@override String get exitTrailer => 'Biztosan bezárod az előzetest?';
+	@override String get tryingAlternate => 'Másik videó kipróbálása…';
 	@override String get previewUnavailable => 'Ezt az előnézetet nem lehetett lejátszani. Ehelyett megnyithatja az eredeti alkalmazásban.';
 	@override String get openExternally => 'Nyissa meg az eredeti videót';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Könyvtársűrűség';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Kijelző méretezése';
 	@override String get compact => 'Kompakt';
 	@override String get comfortable => 'Kényelmes';
@@ -1662,6 +1667,8 @@ class _Translations$settings$hu extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Tartsa meg a TV elrendezését';
 	@override String get forceTvModeReverted => 'A TV elrendezése visszaállítva';
 	@override String get forceTvModeDescription => 'TV-elrendezés kényszerítése az automatikus felismeréssel nem rendelkező eszközökön. Újraindítást igényel.';
+	@override String get classicDesktopLayout => 'Klasszikus asztali elrendezés';
+	@override String get classicDesktopLayoutDescription => 'Használja az asztali oldalsávos elrendezést a TV-elrendezés helyett';
 	@override String get startInFullscreen => 'Indítás teljes képernyőn';
 	@override String get startInFullscreenDescription => 'A Luroka megnyitása teljes képernyős módban indításkor';
 	@override String get exitFullscreenOnPlayerClose => 'Kilépés a teljes képernyőből a lejátszó bezárásakor';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$hu extends Translations$homeLayout$en {
 	@override String get showRow => 'Sor megjelenítése';
 	@override String get hideRow => 'Sor elrejtése';
 	@override String get moveUp => 'Lépj felfelé';
+	@override String get moveRow => 'Sor áthelyezése';
 	@override String get moveToTop => 'Áthelyezés a legelejére';
+	@override String get moveToBottom => 'Áthelyezés a legvégére';
+	@override String get undo => 'Visszavonás';
+	@override String get serverArt => 'Szerverképek előnyben részesítése';
+	@override String get minimal => 'Minimális';
+	@override String get addRow => 'Sor hozzáadása';
+	@override String get cardStyle => 'Kártyastílus';
+	@override String get rowSearch => 'Sor keresése';
+	@override String get progressHelp => 'Folytasd a félbehagyott filmeket és epizódokat, vagy indítsd el egy sorozat következő részét. Megjelenítheted őket együtt vagy két külön sorban.';
+	@override String windowDays({required Object count}) => '${count} nap';
 	@override String get moveDown => 'Mozgás lefelé';
 	@override String get pinnedCollections => 'Rögzített gyűjtemények';
 	@override String get pinInstructions => 'Nyissa meg egy gyűjtemény menüjét, és válassza a Pin to Kezdőlap lehetőséget. Válassza ki itt a rögzített gyűjteményt a parancsikon eltávolításához.';
@@ -2195,6 +2212,8 @@ class _Translations$search$hu extends Translations$search$en {
 	final TranslationsHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Legjobb találat';
+	@override String get voice => 'Hangalapú keresés';
 	@override String get hint => 'Keresés filmek, sorozatok és zenék között...';
 	@override String get tryDifferentTerm => 'Próbálj másik keresési kifejezést';
 	@override String get searchYourMedia => 'Keresés a saját médiatartalmak között';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$hu extends Translations$seerr$en {
 	@override String get restoreRequest => 'Visszaállítás';
 	@override String get awaitingApproval => 'Jóváhagyásra vár';
 	@override String get needsAttention => 'Figyelmet igényel';
-	@override String get availableInSeerr => 'Elérhető a Seerrben';
-	@override String get notInYourLibraries => 'Elérhető a Seerrben · A könyvtáraidban nem található';
+	@override String get searchAndRequest => 'Keresés és kérés a Seerren';
+	@override String get availableInSeerr => 'A Seerr szerint elérhető';
+	@override String get notInYourLibraries => 'A Seerr szerint elérhető, de nem található a könyvtáraidban. Az állapot elavult lehet.';
 	@override String get requestHistoryFailed => 'Nem sikerült betölteni az igényléseidet';
 	@override String get noMyRequests => 'Nincs megjeleníthető igénylés';
 	@override String get readyNotifications => 'Értesítések az elérhető címekről';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$hu extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Jelenleg futó top animék';
 	@override String get popularAnime => 'Legnépszerűbb animék';
 	@override String get trending => 'Felkapott';
+	@override String get comingSoon => 'Hamarosan';
 	@override String get upcomingMovies => 'Közelgő filmek';
 	@override String get upcomingShows => 'Közelgő sorozatok';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsHu {
 			'detailExtras.reviews' => 'Vélemények',
 			'detailExtras.readReview' => 'Olvassa el a teljes értékelést',
 			'detailExtras.directedBy' => ({required Object name}) => 'További rendező: ${name}',
+			'detailExtras.startingPlayback' => 'Lejátszás indítása…',
+			'detailExtras.switchingPlayer' => 'Lejátszóváltás…',
+			'detailExtras.exitTrailer' => 'Biztosan bezárod az előzetest?',
+			'detailExtras.tryingAlternate' => 'Másik videó kipróbálása…',
 			'detailExtras.previewUnavailable' => 'Ezt az előnézetet nem lehetett lejátszani. Ehelyett megnyithatja az eredeti alkalmazásban.',
 			'detailExtras.openExternally' => 'Nyissa meg az eredeti videót',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Már ${count} kedvenc elérhető',
@@ -5829,12 +5854,12 @@ extension on TranslationsHu {
 			'kids.approvedTitles' => 'Jóváhagyott címek',
 			'kids.approveForKids' => 'Jóváhagyás gyerekeknek',
 			'kids.watchAgain' => 'Nézd újra',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Kedvenceim',
 			'kids.newEpisodesOfMyShows' => 'Sorozataim új epizódjai',
 			'kids.parentList' => 'Szülő által választott MDBList',
 			'kids.parentListHint' => 'Válassz listát a gyerekek kezdőlapjára. Csak az ebben a profilban engedélyezett címek jelenhetnek meg.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Az új film- és sorozatkönyvtárak is bekerülnek. Kapcsold ki ezt a beállítást, ha konkrét könyvtárakat szeretnél választani.',
 			'kids.appearanceSection' => 'Megjelenés',
 			'kids.disableParentPin' => 'Szülői PIN kikapcsolása',
@@ -6280,6 +6305,7 @@ extension on TranslationsHu {
 			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Könyvtársűrűség',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Kijelző méretezése',
 			'settings.compact' => 'Kompakt',
 			'settings.comfortable' => 'Kényelmes',
@@ -6342,13 +6368,13 @@ extension on TranslationsHu {
 			'settings.cellularQualityTitle' => 'Alapértelmezett minőség mobilhálózaton',
 			'settings.cellularQualitySameAsDefault' => 'Ugyanaz, mint az alapértelmezett minőség',
 			'settings.directPlayCoveredQuality' => 'Kisebb videók lejátszása eredeti minőségben',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'A minőségi korláton belüli videók közvetlen lejátszása átkódolás helyett',
 			'settings.videoCodecs' => 'Videokodekek',
 			'settings.videoCodecsDescription' => 'A nem bejelölt kodekeket a szerver átkódolja',
 			'settings.videoCodecsAlwaysAccepted' => 'Mindig elfogadva',
 			'settings.musicQualityTitle' => 'Zene minősége',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Feliratok stílusa',
 			'settings.subtitleStylingDescription' => 'Feliratok megjelenésének testreszabása',
 			'settings.smallSkipDuration' => 'Kis ugrás időtartama',
@@ -6548,6 +6574,8 @@ extension on TranslationsHu {
 			'settings.forceTvModeKeepConfirm' => 'Tartsa meg a TV elrendezését',
 			'settings.forceTvModeReverted' => 'A TV elrendezése visszaállítva',
 			'settings.forceTvModeDescription' => 'TV-elrendezés kényszerítése az automatikus felismeréssel nem rendelkező eszközökön. Újraindítást igényel.',
+			'settings.classicDesktopLayout' => 'Klasszikus asztali elrendezés',
+			'settings.classicDesktopLayoutDescription' => 'Használja az asztali oldalsávos elrendezést a TV-elrendezés helyett',
 			'settings.startInFullscreen' => 'Indítás teljes képernyőn',
 			'settings.startInFullscreenDescription' => 'A Luroka megnyitása teljes képernyős módban indításkor',
 			'settings.exitFullscreenOnPlayerClose' => 'Kilépés a teljes képernyőből a lejátszó bezárásakor',
@@ -6832,7 +6860,17 @@ extension on TranslationsHu {
 			'homeLayout.showRow' => 'Sor megjelenítése',
 			'homeLayout.hideRow' => 'Sor elrejtése',
 			'homeLayout.moveUp' => 'Lépj felfelé',
+			'homeLayout.moveRow' => 'Sor áthelyezése',
 			'homeLayout.moveToTop' => 'Áthelyezés a legelejére',
+			'homeLayout.moveToBottom' => 'Áthelyezés a legvégére',
+			'homeLayout.undo' => 'Visszavonás',
+			'homeLayout.serverArt' => 'Szerverképek előnyben részesítése',
+			'homeLayout.minimal' => 'Minimális',
+			'homeLayout.addRow' => 'Sor hozzáadása',
+			'homeLayout.cardStyle' => 'Kártyastílus',
+			'homeLayout.rowSearch' => 'Sor keresése',
+			'homeLayout.progressHelp' => 'Folytasd a félbehagyott filmeket és epizódokat, vagy indítsd el egy sorozat következő részét. Megjelenítheted őket együtt vagy két külön sorban.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} nap',
 			'homeLayout.moveDown' => 'Mozgás lefelé',
 			'homeLayout.pinnedCollections' => 'Rögzített gyűjtemények',
 			'homeLayout.pinInstructions' => 'Nyissa meg egy gyűjtemény menüjét, és válassza a Pin to Kezdőlap lehetőséget. Válassza ki itt a rögzített gyűjteményt a parancsikon eltávolításához.',
@@ -6844,6 +6882,8 @@ extension on TranslationsHu {
 			'homeLayout.emptyHint' => 'A sorok rejtve lehetnek. Nyissa meg a Személyre szabás kezdőlapját, hogy újra megjelenjen.',
 			'homeLayout.upcomingEpisodes' => 'Közelgő epizódok',
 			'homeLayout.upcomingFavorites' => 'Kedvencek',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => 'Korábban megtekintett',
 			'homeLayout.upcomingBoth' => 'Kedvencek és korábban megtekintett',
 			'homeLayout.upcomingWatchedFavorites' => 'Kedvencek megtekintési előzménnyel',
@@ -6861,8 +6901,6 @@ extension on TranslationsHu {
 			'screenTime.hours' => ({required Object count}) => '${count} óra',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} óra ${minutes} min',
 			'activityStats.title' => 'Statisztikák megtekintése',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Időszak',
 			'activityStats.last7Days' => '7 nap',
 			'activityStats.last30Days' => '30 nap',
@@ -6929,6 +6967,8 @@ extension on TranslationsHu {
 			'activityStats.playedHint' => 'Az epizódok külön számítanak. A lejátszási idő nem jelenti a cím befejezését.',
 			'activityStats.allHistory' => 'Összes előzmény megtekintése',
 			'activityStats.overview' => 'Áttekintés',
+			'search.bestMatch' => 'Legjobb találat',
+			'search.voice' => 'Hangalapú keresés',
 			'search.hint' => 'Keresés filmek, sorozatok és zenék között...',
 			'search.tryDifferentTerm' => 'Próbálj másik keresési kifejezést',
 			'search.searchYourMedia' => 'Keresés a saját médiatartalmak között',
@@ -7356,6 +7396,8 @@ extension on TranslationsHu {
 			'subtitlingStyling.anchorToScreenDescription' => 'A szöveges feliratok megjelenítése a szélesvásznú videó alatti fekete sávban',
 			'subtitlingStyling.bold' => 'Félkövér',
 			'subtitlingStyling.italic' => 'Dőlt',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Renderelési felbontás',
 			'subtitlingStyling.renderResolutionScreen' => 'Képernyőfelbontás',
 			'subtitlingStyling.renderResolutionVideo' => 'Videófelbontás',
@@ -7375,8 +7417,6 @@ extension on TranslationsHu {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# megjegyzés',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Sor hozzáadása',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Sor eltávolítása',
 			'mpvConfig.embeddedVoHint' => 'A vo, gpu-context és gpu-api beállítások Linuxon figyelmen kívül maradnak: a beágyazott videó mindig a vo=libmpv-n keresztül jelenik meg a videósíkon, a gpu-next (amelyre az ArtCNN-hez hasonló compute shadereknek szükségük van) pedig nem futhat beágyazva.',
 			'dialog.confirmAction' => 'Művelet megerősítése',
@@ -7808,6 +7848,7 @@ extension on TranslationsHu {
 			'explore.rows.airingAnime' => 'Jelenleg futó top animék',
 			'explore.rows.popularAnime' => 'Legnépszerűbb animék',
 			'explore.rows.trending' => 'Felkapott',
+			'explore.rows.comingSoon' => 'Hamarosan',
 			'explore.rows.upcomingMovies' => 'Közelgő filmek',
 			'explore.rows.upcomingShows' => 'Közelgő sorozatok',
 			'explore.status.airing' => 'Adásban',
@@ -7869,6 +7910,8 @@ extension on TranslationsHu {
 			'explore.stats.completed' => ({required Object n}) => '${n} befejezte',
 			'explore.stats.onHold' => ({required Object n}) => '${n} szünetelteti',
 			'explore.stats.dropped' => ({required Object n}) => '${n} felhagyott vele',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Tél',
 			'explore.season.spring' => 'Tavasz',
 			'explore.season.summer' => 'Nyár',
@@ -7889,8 +7932,6 @@ extension on TranslationsHu {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Játék',
 			'explore.sourceMaterial.webComic' => 'Webképregény',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Zene',
 			'explore.sourceMaterial.otherMedia' => 'Egyéb',
 			'explore.creditRole.actor' => 'színész',
@@ -8383,6 +8424,8 @@ extension on TranslationsHu {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'A letöltés nem sikerült (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Az utófeldolgozás nem sikerült: ${reason}',
 			'downloads.reasonFileNotSaved' => 'a fájlt nem sikerült menteni erre az eszközre',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'a részleges letöltést nem sikerült folytatni',
 			'downloads.reasonDeviceStorageFull' => 'az eszközön elfogyott a tárhely',
 			'downloads.notificationDownloading' => 'Letöltés...',
@@ -8403,8 +8446,6 @@ extension on TranslationsHu {
 			'shaders.shaderImportFailed' => 'Nem sikerült a shader importálása',
 			'shaders.deleteShader' => 'Shader törlése',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Törlöd a következőt: "${name}"?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Kísérőtávirányító',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Csatlakoztatva a következőhöz: ${name}',
 			'companionRemote.unknownDevice' => 'Ismeretlen eszköz',
@@ -8709,8 +8750,9 @@ extension on TranslationsHu {
 			'seerr.restoreRequest' => 'Visszaállítás',
 			'seerr.awaitingApproval' => 'Jóváhagyásra vár',
 			'seerr.needsAttention' => 'Figyelmet igényel',
-			'seerr.availableInSeerr' => 'Elérhető a Seerrben',
-			'seerr.notInYourLibraries' => 'Elérhető a Seerrben · A könyvtáraidban nem található',
+			'seerr.searchAndRequest' => 'Keresés és kérés a Seerren',
+			'seerr.availableInSeerr' => 'A Seerr szerint elérhető',
+			'seerr.notInYourLibraries' => 'A Seerr szerint elérhető, de nem található a könyvtáraidban. Az állapot elavult lehet.',
 			'seerr.requestHistoryFailed' => 'Nem sikerült betölteni az igényléseidet',
 			'seerr.noMyRequests' => 'Nincs megjeleníthető igénylés',
 			'seerr.readyNotifications' => 'Értesítések az elérhető címekről',
@@ -8896,6 +8938,8 @@ extension on TranslationsHu {
 			'animeFavorites.description' => 'Az automatikus felismerés animekönyvtár-neveket és elérhető animecímkéket vagy azonosítókat használ. Válasszon könyvtárakat, és javítsa ki az egyéni kedvenceket. A választásokat a rendszer ezen az eszközön menti profiljához.',
 			'animeFavorites.libraries' => 'Anime könyvtárak',
 			'animeFavorites.libraryHint' => 'Az Anime nevű könyvtárakat a rendszer automatikusan felismeri. Válasszon ki egy könyvtárat a besorolás módosításához.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Kedvenc címek',
 			'animeFavorites.titleHint' => 'Válasszon ki egy címet, hogy animeként jelölje meg, vagy javítsa ki az automatikus egyezést.',
 			'animeFavorites.automatic' => 'Automatikus',
@@ -8917,8 +8961,6 @@ extension on TranslationsHu {
 			'addServer.password' => 'Jelszó',
 			'addServer.signIn' => 'Bejelentkezés',
 			'addServer.change' => 'Módosítás',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Kötelező',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Nem sikerült elérni a szervert: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'A bejelentkezés nem sikerült: ${error}',

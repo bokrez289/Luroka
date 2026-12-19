@@ -9,6 +9,7 @@ import '../focus/focusable_button.dart';
 import '../focus/key_event_utils.dart';
 import '../i18n/strings.g.dart';
 import '../media/media_item.dart';
+import '../media/media_item_types.dart';
 import '../media/media_server_client.dart';
 import '../utils/formatters.dart';
 import '../utils/media_image_helper.dart';
@@ -56,7 +57,7 @@ class StudioSpotlight extends StatelessWidget {
       if (item.year != null) '${item.year}',
       if (item.contentRating?.isNotEmpty == true) item.contentRating!,
       if (item.rating != null) '★ ${formatRating(item.rating!)}',
-      if ((item.durationMs ?? 0) > 0) formatDurationTextual(item.durationMs!),
+      if (!item.isShow && (item.durationMs ?? 0) > 0) formatDurationTextual(item.durationMs!),
     ].join('  ·  ');
     final action = FocusableButton(
       focusNode: overviewFocus,
@@ -313,7 +314,7 @@ class _StudioEditorialSpotlightState extends State<StudioEditorialSpotlight> {
       if (widget.item.year != null) '${widget.item.year}',
       if (widget.item.contentRating?.isNotEmpty == true) widget.item.contentRating!,
       if (widget.item.rating != null) '★ ${formatRating(widget.item.rating!)}',
-      if ((widget.item.durationMs ?? 0) > 0) formatDurationTextual(widget.item.durationMs!),
+      if (!widget.item.isShow && (widget.item.durationMs ?? 0) > 0) formatDurationTextual(widget.item.durationMs!),
     ].join('   ·   ');
     return LayoutBuilder(
       builder: (context, constraints) {

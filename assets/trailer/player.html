@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <style>html,body,#player{background:black;margin:0;width:100%;height:100%;overflow:hidden}</style>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    const key = location.hash.slice(1) || 'VIDEO_ID';
+    function send(event) {
+      if (window.Trailer) window.Trailer.postMessage(event);
+      else window.chrome.webview.postMessage(event);
+    }
+    var player;
+    function onYouTubeIframeAPIReady() {
+      if (!/^[\w-]{11}$/.test(key)) return send('error');
+      player = new YT.Player('player', {
+        videoId: key, width: '100%', height: '100%',
+        playerVars: {autoplay: 1, controls: 0, playsinline: 1, rel: 0, fs: 0, origin: 'https://com.bokrez.luroka'},
+        events: {
+          onReady: () => {
+            player.playVideo();
+            setInterval(() => send(`time:${player.getCurrentTime()}:${player.getDuration()}`), 500);
+          },
+          onAutoplayBlocked: () => send('blocked'),
+          onError: () => send('error'),
+          onStateChange: ({data}) => {
+            if (data === 1) send('playing');
+            if (data === 2) send('paused');
+            if (data === 0) send('ended');
+          }
+        }
+      });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && player?.pauseVideo) player.pauseVideo();
+    });
+  </script>
+  <script src="https://www.youtube.com/iframe_api" onerror="send('error')"></script>
+</body>
+</html>

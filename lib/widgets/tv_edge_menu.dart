@@ -1,22 +1,106 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../focus/key_event_utils.dart';
+import '../focus/focus_navigation_intent.dart';
 import '../i18n/strings.g.dart';
+import 'focusable_media_card.dart';
 
 typedef TvEdgeEntry = ({String id, String label, IconData icon});
 
 /// Associates a main shell with its navigator, including routed Studio pages.
 class TvEdgeMenuHost {
   static final _hosts = Expando<bool Function(BuildContext, String?)>();
-  static void attach(NavigatorState navigator, bool Function(BuildContext, String?) open) => _hosts[navigator] = open;
+  static final _search = Expando<void Function(BuildContext)>();
+  static void attach(
+    NavigatorState navigator,
+    bool Function(BuildContext, String?) open, {
+    void Function(BuildContext)? search,
+  }) {
+    _hosts[navigator] = open;
+    _search[navigator] = search;
+  }
+
   static void detach(NavigatorState navigator, bool Function(BuildContext, String?) open) {
-    if (_hosts[navigator] == open) _hosts[navigator] = null;
+    if (_hosts[navigator] == open) {
+      _hosts[navigator] = null;
+      _search[navigator] = null;
+    }
+  }
+
+  static bool openSearch(BuildContext context) {
+    final navigator = Navigator.maybeOf(context);
+    final callback = navigator == null ? null : _search[navigator];
+    if (callback == null) return false;
+    callback(context);
+    return true;
   }
 
   static bool open(BuildContext context, {String? current}) {
+    context.findAncestorStateOfType<_TvEdgeMenuRegionState>()?._cancel();
     final navigator = Navigator.maybeOf(context);
     return navigator != null && (_hosts[navigator]?.call(context, current) ?? false);
   }
+}
+
+/// Watch a held Left before cards consume it, only on TV browsing routes.
+class TvEdgeMenuRegion extends StatefulWidget {
+  const TvEdgeMenuRegion({super.key, required this.child, this.current});
+  final Widget child;
+  final String? current;
+
+  @override
+  State<TvEdgeMenuRegion> createState() => _TvEdgeMenuRegionState();
+}
+
+class _TvEdgeMenuRegionState extends State<TvEdgeMenuRegion> {
+  Timer? _hold;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addEarlyKeyEventHandler(_key);
+  }
+
+  void _cancel() {
+    _hold?.cancel();
+    _hold = null;
+  }
+
+  bool get _browsing =>
+      mounted &&
+      FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<_TvEdgeMenuRegionState>() == this &&
+      ModalRoute.isCurrentOf(context) == true &&
+      !isTextEditingFocused();
+
+  bool get _posterFocused {
+    final focus = FocusManager.instance.primaryFocus;
+    return focus is LockedFocusRowNode ||
+        focus?.context?.findAncestorWidgetOfExactType<FocusableMediaCard>() != null;
+  }
+
+  KeyEventResult _key(KeyEvent event) {
+    if (event is KeyDownEvent || event is KeyUpEvent && event.logicalKey == LogicalKeyboardKey.arrowLeft) _cancel();
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.arrowLeft && _browsing && !_posterFocused) {
+      _hold = Timer(const Duration(milliseconds: 500), () {
+        _hold = null;
+        if (_browsing && !_posterFocused) TvEdgeMenuHost.open(context, current: widget.current);
+      });
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  void dispose() {
+    _cancel();
+    FocusManager.instance.removeEarlyKeyEventHandler(_key);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class TvEdgeMenu extends StatefulWidget {
@@ -209,7 +293,9 @@ class _TvEdgeMenuState extends State<TvEdgeMenu> {
     final settings = widget.entries.where((e) => e.id == 'settings').firstOrNull;
     final library = widget.entries.where((e) => e.id == 'libraries').firstOrNull;
     final more = widget.entries.where(
-      (e) => const {'studios', 'downloads', 'together', 'kidsMovies', 'kidsShows'}.contains(e.id),
+      (e) =>
+          const {'studios', 'downloads', 'together', 'kidsMovies', 'kidsShows'}.contains(e.id) ||
+          (widget.current == 'studios' && e.id == 'search'),
     );
 
     return Align(

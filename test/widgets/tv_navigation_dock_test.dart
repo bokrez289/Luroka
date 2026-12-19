@@ -6,6 +6,7 @@ import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/navigation/navigation_tabs.dart';
 import 'package:luroka/services/device_performance.dart';
 import 'package:luroka/theme/mono_theme.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/tv_navigation_dock.dart';
 
 void main() {
@@ -73,7 +74,7 @@ void main() {
     expect(content, 1);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('TV dock focus moves without activating; Select and Down enter the requested destination', (
+  testWidgets('Home restores a tab without opening it; Down enters Home and only Select opens the destination', (
     tester,
   ) async {
     final key = GlobalKey<TvNavigationDockState>();
@@ -88,7 +89,7 @@ void main() {
               height: 72,
               child: TvNavigationDock(
                 key: key,
-                tabs: NavigationTab.getVisibleTabs(isOffline: false),
+                tabs: NavigationTab.getVisibleTabs(isOffline: false, hasFavorites: true, hasExplore: true),
                 selected: NavigationTabId.discover,
                 onSelected: selected.add,
                 onContent: () => content++,
@@ -103,19 +104,62 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_dock_discover');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_dock_favorites');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    expect(selected, isEmpty);
+    expect(content, 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_dock_libraries');
     expect(selected, isEmpty);
+    key.currentState!.focusActiveItem(home: true);
+    await tester.pumpAndSettle();
+    key.currentState!.focusActiveItem(target: NavigationTabId.libraries);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv_dock_libraries');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    expect(selected, isEmpty);
+    expect(content, 2);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(selected, [NavigationTabId.libraries]);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    expect(selected.last, NavigationTabId.libraries);
     key.currentState!.focusActiveItem(home: true);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    expect(content, 1);
+    expect(content, 3);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('wide TV dock shows the Luroka wordmark', (tester) async {
+  testWidgets('desktop pointer tap activates a dock tab', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+    final selected = <NavigationTabId>[];
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              height: 72,
+              child: TvNavigationDock(
+                tabs: NavigationTab.getVisibleTabs(isOffline: false),
+                selected: NavigationTabId.discover,
+                onSelected: selected.add,
+                onContent: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tab = NavigationTab.getVisibleTabs(isOffline: false).firstWhere((t) => t.id == NavigationTabId.libraries);
+    await tester.tap(find.text(tab.getLabel()).first);
+    await tester.pumpAndSettle();
+
+    expect(selected, [NavigationTabId.libraries]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('wide TV dock keeps the logo without the wordmark', (tester) async {
     tester.view.physicalSize = const Size(1280, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -138,7 +182,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('LUROKA'), findsOneWidget);
+    expect(find.text('LUROKA'), findsNothing);
     expect(find.text('CINEMA'), findsNothing);
     expect(tester.takeException(), isNull);
   });

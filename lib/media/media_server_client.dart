@@ -247,6 +247,9 @@ abstract class MediaServerClient {
     String id, {
     void Function(MediaItem item)? onItemReady,
 
+    /// False when the caller can supply both library fields from its own row.
+    bool resolveLibrary = true,
+
     /// Row-known kind hint: `true` when the navigated-from row was a show.
     /// Lets backends whose on-deck read is a second round trip start it in
     /// parallel with the item fetch instead of after it (speed plan 3.2);

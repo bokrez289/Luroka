@@ -38,16 +38,24 @@ import '../navigation/main_screen_scope.dart' show MobileScrollToTop;
 
 /// Jellyfin/Emby favorites plus the active Plex user's universal watchlist.
 class FavoritesScreen extends StatefulWidget {
-  const FavoritesScreen({super.key});
+  const FavoritesScreen({super.key, this.onHome, this.onSidebar, this.utilities, this.onUtilities});
+
+  final VoidCallback? onHome;
+  final VoidCallback? onSidebar;
+  final Widget? utilities;
+  final VoidCallback? onUtilities;
 
   @override
-  State<FavoritesScreen> createState() => _FavoritesScreenState();
+  State<FavoritesScreen> createState() => FavoritesScreenState();
 }
 
-class _FavoritesScreenState extends State<FavoritesScreen>
+class FavoritesScreenState extends State<FavoritesScreen>
     with TabVisibilityAware, Refreshable, FullRefreshable, FocusableTab
     implements MobileScrollToTop {
   final _catalogKey = GlobalKey<FavoritesCatalogViewState>();
+
+  void handleCinemaBack() => _catalogKey.currentState?.handleCinemaBack();
+  void focusBeforeUtilities() => _catalogKey.currentState?.focusBeforeUtilities();
 
   @override
   void scrollToTop() => _catalogKey.currentState?.scrollToTop();
@@ -318,7 +326,9 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   List<MediaItem> _availableCopies(MediaItem item) {
     final known = _copies.copiesFor(item);
-    return item.kind == MediaKind.show ? context.read<GroupedShowWatchState?>()?.withKnownCopies(known) ?? known : known;
+    return item.kind == MediaKind.show
+        ? context.read<GroupedShowWatchState?>()?.withKnownCopies(known) ?? known
+        : known;
   }
 
   Future<List<Object>> _fetchFavorites(
@@ -444,7 +454,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return stamped(items);
   }
 
-  Future<void> _openFavorite(MediaItem item) async {
+  Future<void> _openFavorite(MediaItem item, {bool play = false}) async {
     if (_choosingCopy) return;
     _choosingCopy = true;
     try {
@@ -452,9 +462,9 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         final catalog = item.catalogItem;
         if (catalog?.source == CatalogSourceId.tmdb &&
             (_sourceRows['catalog-favorites']?.any((entry) => entry.globalKey == item.globalKey) ?? false)) {
-          await Navigator.of(context).push<void>(
-            MaterialPageRoute(builder: (_) => CatalogItemDetailScreen(item: catalog!)),
-          );
+          await Navigator.of(
+            context,
+          ).push<void>(MaterialPageRoute(builder: (_) => CatalogItemDetailScreen(item: catalog!)));
           if (mounted) unawaited(_load(showSpinner: false));
           return;
         }
@@ -471,6 +481,17 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       _copySearchItem = null;
       notifier.dispose();
       if (!mounted || selected == null || !(_sources?.allowsItem(selected) ?? true)) return;
+      if (play) {
+        await playFeaturedVideo(
+          context,
+          selected,
+          resolveClient: () => selected.serverId == null || !(_sources?.allowsItem(selected) ?? true)
+              ? null
+              : context.read<MultiServerProvider>().getClientForServer(ServerId(selected.serverId!)),
+          onRefresh: (_) => unawaited(_load(showSpinner: false)),
+        );
+        return;
+      }
       await navigateToMediaItem(context, selected, onRefresh: (_) => unawaited(_load(showSpinner: false)));
     } finally {
       _choosingCopy = false;
@@ -494,8 +515,12 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             ? null
             : context.read<MultiServerProvider>().getClientForServer(ServerId(item.serverId!)),
         onOpen: _openFavorite,
+        onPlay: (item) => _openFavorite(item, play: true),
         onRefresh: refresh,
-        onNavigation: () => MainScreenFocusScope.focusSidebarOf(context),
+        onNavigation: widget.onHome ?? () => MainScreenFocusScope.focusSidebarOf(context),
+        onSidebar: widget.onSidebar,
+        utilities: widget.utilities,
+        onUtilities: widget.onUtilities,
       ),
     );
   }

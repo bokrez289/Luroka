@@ -276,6 +276,10 @@ class _Translations$detailExtras$ja extends Translations$detailExtras$en {
 	@override String get reviews => 'レビュー';
 	@override String get readReview => '全文を読む';
 	@override String directedBy({required Object name}) => '${name}の他の監督作品';
+	@override String get startingPlayback => '再生を開始しています…';
+	@override String get switchingPlayer => 'プレーヤーを切り替えています…';
+	@override String get exitTrailer => '予告編を終了してもよろしいですか？';
+	@override String get tryingAlternate => '別の動画を試しています…';
 	@override String get previewUnavailable => 'このプレビューは再生できませんでした。代わりに元のアプリで開くことができます。';
 	@override String get openExternally => '元のビデオを開く';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$ja extends Translations$settings$en {
 	@override String get darkTheme => 'グラファイト';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'ライブラリの密度';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => '表示スケール';
 	@override String get compact => 'コンパクト';
 	@override String get comfortable => 'ゆったり';
@@ -1662,6 +1667,8 @@ class _Translations$settings$ja extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'TVレイアウトを保持';
 	@override String get forceTvModeReverted => 'TVレイアウトを元に戻しました';
 	@override String get forceTvModeDescription => 'TVレイアウトを強制します。自動検出しないデバイス向けです。再起動が必要です。';
+	@override String get classicDesktopLayout => 'クラシックなデスクトップレイアウト';
+	@override String get classicDesktopLayoutDescription => 'TVレイアウトの代わりにサイドナビゲーション付きデスクトップレイアウトを使用';
 	@override String get startInFullscreen => '全画面表示で起動';
 	@override String get startInFullscreenDescription => '起動時にLurokaを全画面モードで開きます';
 	@override String get exitFullscreenOnPlayerClose => 'プレイヤーを閉じたときに全画面を終了';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$ja extends Translations$homeLayout$en {
 	@override String get showRow => '行を表示';
 	@override String get hideRow => '行を非表示';
 	@override String get moveUp => '上へ移動';
+	@override String get moveRow => '行を移動';
 	@override String get moveToTop => '先頭へ移動';
+	@override String get moveToBottom => '末尾へ移動';
+	@override String get undo => '元に戻す';
+	@override String get serverArt => 'サーバーの画像を優先';
+	@override String get minimal => 'シンプル';
+	@override String get addRow => '行を追加';
+	@override String get cardStyle => 'カードのスタイル';
+	@override String get rowSearch => '行を検索';
+	@override String get progressHelp => '「視聴を続ける」には途中まで見た映画やエピソード、「次のエピソード」にはシリーズの次の話が表示されます。1 行にまとめるか、2 行に分けられます。';
+	@override String windowDays({required Object count}) => '${count}日間';
 	@override String get moveDown => '下へ移動';
 	@override String get pinnedCollections => 'ピン留めされたコレクション';
 	@override String get pinInstructions => 'コレクションのメニューを開いて「ホームにピン留め」を選択します。ここでピン留めされたコレクションを選択するとショートカットが削除されます。';
@@ -2195,6 +2212,8 @@ class _Translations$search$ja extends Translations$search$en {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => '最も関連性の高い結果';
+	@override String get voice => '音声検索';
 	@override String get hint => '映画、番組、音楽を検索…';
 	@override String get tryDifferentTerm => '別の検索語をお試しください';
 	@override String get searchYourMedia => 'メディアを検索';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$ja extends Translations$seerr$en {
 	@override String get restoreRequest => '元に戻す';
 	@override String get awaitingApproval => '承認待ち';
 	@override String get needsAttention => '確認が必要';
-	@override String get availableInSeerr => 'Seerr では利用可能';
-	@override String get notInYourLibraries => 'Seerr では利用可能 · ライブラリにはありません';
+	@override String get searchAndRequest => 'Seerr で検索してリクエスト';
+	@override String get availableInSeerr => 'Seerr では配信中';
+	@override String get notInYourLibraries => 'Seerr では利用可能ですが、ライブラリに見つかりません。Seerr の情報が古い可能性があります。';
 	@override String get requestHistoryFailed => 'リクエストを読み込めませんでした';
 	@override String get noMyRequests => '表示するリクエストはありません';
 	@override String get readyNotifications => '視聴可能になった作品の通知';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$ja extends Translations$explore$rows$en {
 	@override String get airingAnime => '放送中の注目アニメ';
 	@override String get popularAnime => '人気のアニメ';
 	@override String get trending => 'トレンド';
+	@override String get comingSoon => '近日公開';
 	@override String get upcomingMovies => '近日公開の映画';
 	@override String get upcomingShows => '放送予定の番組';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsJa {
 			'detailExtras.reviews' => 'レビュー',
 			'detailExtras.readReview' => '全文を読む',
 			'detailExtras.directedBy' => ({required Object name}) => '${name}の他の監督作品',
+			'detailExtras.startingPlayback' => '再生を開始しています…',
+			'detailExtras.switchingPlayer' => 'プレーヤーを切り替えています…',
+			'detailExtras.exitTrailer' => '予告編を終了してもよろしいですか？',
+			'detailExtras.tryingAlternate' => '別の動画を試しています…',
 			'detailExtras.previewUnavailable' => 'このプレビューは再生できませんでした。代わりに元のアプリで開くことができます。',
 			'detailExtras.openExternally' => '元のビデオを開く',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'お気に入りの${count}件が視聴可能になりました',
@@ -5829,12 +5854,12 @@ extension on TranslationsJa {
 			'kids.approvedTitles' => '承認済みの作品',
 			'kids.approveForKids' => 'キッズ向けに承認',
 			'kids.watchAgain' => 'もう一度見る',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'お気に入り',
 			'kids.newEpisodesOfMyShows' => 'お気に入りの番組の新着エピソード',
 			'kids.parentList' => '保護者が選んだMDBList',
 			'kids.parentListHint' => 'キッズホームに表示するリストを選んでください。このプロフィールで許可された作品のみ表示されます。',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => '新しい映画・テレビ番組のライブラリも含まれます。特定のライブラリを選ぶには、この設定をオフにしてください。',
 			'kids.appearanceSection' => '外観',
 			'kids.disableParentPin' => '保護者PINをオフにする',
@@ -6280,6 +6305,7 @@ extension on TranslationsJa {
 			'settings.darkTheme' => 'グラファイト',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'ライブラリの密度',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => '表示スケール',
 			'settings.compact' => 'コンパクト',
 			'settings.comfortable' => 'ゆったり',
@@ -6342,13 +6368,13 @@ extension on TranslationsJa {
 			'settings.cellularQualityTitle' => 'モバイルデータ通信時のデフォルト画質',
 			'settings.cellularQualitySameAsDefault' => 'デフォルト画質と同じ',
 			'settings.directPlayCoveredQuality' => '小さい動画をオリジナル画質で再生',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => '画質制限内の動画はトランスコードせずにダイレクト再生します',
 			'settings.videoCodecs' => 'ビデオコーデック',
 			'settings.videoCodecsDescription' => 'チェックを外したコーデックはサーバーがトランスコードします',
 			'settings.videoCodecsAlwaysAccepted' => '常に許可',
 			'settings.musicQualityTitle' => '音楽の音質',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => '字幕スタイル',
 			'settings.subtitleStylingDescription' => '字幕の外観をカスタマイズ',
 			'settings.smallSkipDuration' => '短いスキップ時間',
@@ -6548,6 +6574,8 @@ extension on TranslationsJa {
 			'settings.forceTvModeKeepConfirm' => 'TVレイアウトを保持',
 			'settings.forceTvModeReverted' => 'TVレイアウトを元に戻しました',
 			'settings.forceTvModeDescription' => 'TVレイアウトを強制します。自動検出しないデバイス向けです。再起動が必要です。',
+			'settings.classicDesktopLayout' => 'クラシックなデスクトップレイアウト',
+			'settings.classicDesktopLayoutDescription' => 'TVレイアウトの代わりにサイドナビゲーション付きデスクトップレイアウトを使用',
 			'settings.startInFullscreen' => '全画面表示で起動',
 			'settings.startInFullscreenDescription' => '起動時にLurokaを全画面モードで開きます',
 			'settings.exitFullscreenOnPlayerClose' => 'プレイヤーを閉じたときに全画面を終了',
@@ -6832,7 +6860,17 @@ extension on TranslationsJa {
 			'homeLayout.showRow' => '行を表示',
 			'homeLayout.hideRow' => '行を非表示',
 			'homeLayout.moveUp' => '上へ移動',
+			'homeLayout.moveRow' => '行を移動',
 			'homeLayout.moveToTop' => '先頭へ移動',
+			'homeLayout.moveToBottom' => '末尾へ移動',
+			'homeLayout.undo' => '元に戻す',
+			'homeLayout.serverArt' => 'サーバーの画像を優先',
+			'homeLayout.minimal' => 'シンプル',
+			'homeLayout.addRow' => '行を追加',
+			'homeLayout.cardStyle' => 'カードのスタイル',
+			'homeLayout.rowSearch' => '行を検索',
+			'homeLayout.progressHelp' => '「視聴を続ける」には途中まで見た映画やエピソード、「次のエピソード」にはシリーズの次の話が表示されます。1 行にまとめるか、2 行に分けられます。',
+			'homeLayout.windowDays' => ({required Object count}) => '${count}日間',
 			'homeLayout.moveDown' => '下へ移動',
 			'homeLayout.pinnedCollections' => 'ピン留めされたコレクション',
 			'homeLayout.pinInstructions' => 'コレクションのメニューを開いて「ホームにピン留め」を選択します。ここでピン留めされたコレクションを選択するとショートカットが削除されます。',
@@ -6844,6 +6882,8 @@ extension on TranslationsJa {
 			'homeLayout.emptyHint' => '行が非表示になっている可能性があります。ホームをカスタマイズを開いて再表示してください。',
 			'homeLayout.upcomingEpisodes' => '今後のエピソード',
 			'homeLayout.upcomingFavorites' => 'お気に入り',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => '以前に視聴した作品',
 			'homeLayout.upcomingBoth' => 'お気に入りと以前に視聴した作品',
 			'homeLayout.upcomingWatchedFavorites' => '視聴履歴のあるお気に入り',
@@ -6861,8 +6901,6 @@ extension on TranslationsJa {
 			'screenTime.hours' => ({required Object count}) => '${count}時間',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours}時間${minutes}分',
 			'activityStats.title' => '視聴統計',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => '期間',
 			'activityStats.last7Days' => '7日間',
 			'activityStats.last30Days' => '30日間',
@@ -6929,6 +6967,8 @@ extension on TranslationsJa {
 			'activityStats.playedHint' => 'エピソードは個別に計算されます。再生時間は視聴完了を意味しません。',
 			'activityStats.allHistory' => 'すべての履歴を表示',
 			'activityStats.overview' => '概要',
+			'search.bestMatch' => '最も関連性の高い結果',
+			'search.voice' => '音声検索',
 			'search.hint' => '映画、番組、音楽を検索…',
 			'search.tryDifferentTerm' => '別の検索語をお試しください',
 			'search.searchYourMedia' => 'メディアを検索',
@@ -7356,6 +7396,8 @@ extension on TranslationsJa {
 			'subtitlingStyling.anchorToScreenDescription' => 'ワイドスクリーン映像の下にある黒帯にテキスト字幕を表示します',
 			'subtitlingStyling.bold' => '太字',
 			'subtitlingStyling.italic' => '斜体',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'レンダリング解像度',
 			'subtitlingStyling.renderResolutionScreen' => '画面解像度',
 			'subtitlingStyling.renderResolutionVideo' => '動画解像度',
@@ -7375,8 +7417,6 @@ extension on TranslationsJa {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => '行を追加',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => '行を削除',
 			'mpvConfig.embeddedVoHint' => 'Linux では vo、gpu-context、gpu-api は無視されます。埋め込み動画は常にビデオプレーン上で vo=libmpv を通してレンダリングされ、gpu-next（ArtCNN のようなコンピュートシェーダーに必要）は埋め込みでは実行できません。',
 			'dialog.confirmAction' => '操作の確認',
@@ -7808,6 +7848,7 @@ extension on TranslationsJa {
 			'explore.rows.airingAnime' => '放送中の注目アニメ',
 			'explore.rows.popularAnime' => '人気のアニメ',
 			'explore.rows.trending' => 'トレンド',
+			'explore.rows.comingSoon' => '近日公開',
 			'explore.rows.upcomingMovies' => '近日公開の映画',
 			'explore.rows.upcomingShows' => '放送予定の番組',
 			'explore.status.airing' => '放送中',
@@ -7869,6 +7910,8 @@ extension on TranslationsJa {
 			'explore.stats.completed' => ({required Object n}) => '${n}人が視聴済み',
 			'explore.stats.onHold' => ({required Object n}) => '${n}人が保留中',
 			'explore.stats.dropped' => ({required Object n}) => '${n}人が視聴中止',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => '冬',
 			'explore.season.spring' => '春',
 			'explore.season.summer' => '夏',
@@ -7889,8 +7932,6 @@ extension on TranslationsJa {
 			'explore.sourceMaterial.visualNovel' => 'ビジュアルノベル',
 			'explore.sourceMaterial.game' => 'ゲーム',
 			'explore.sourceMaterial.webComic' => 'Web漫画',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => '音楽',
 			'explore.sourceMaterial.otherMedia' => 'その他',
 			'explore.creditRole.actor' => '俳優',
@@ -8383,6 +8424,8 @@ extension on TranslationsJa {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'ダウンロードに失敗しました（HTTP ${status}）',
 			'downloads.errorPostProcessing' => ({required Object reason}) => '後処理に失敗しました: ${reason}',
 			'downloads.reasonFileNotSaved' => 'このデバイスにファイルを保存できませんでした',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => '途中までのダウンロードを再開できませんでした',
 			'downloads.reasonDeviceStorageFull' => 'このデバイスのストレージが不足しています',
 			'downloads.notificationDownloading' => 'ダウンロード中…',
@@ -8403,8 +8446,6 @@ extension on TranslationsJa {
 			'shaders.shaderImportFailed' => 'シェーダーのインポートに失敗しました',
 			'shaders.deleteShader' => 'シェーダーを削除',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '「${name}」を削除しますか？',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'コンパニオンリモート',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name}に接続中',
 			'companionRemote.unknownDevice' => '不明なデバイス',
@@ -8709,8 +8750,9 @@ extension on TranslationsJa {
 			'seerr.restoreRequest' => '元に戻す',
 			'seerr.awaitingApproval' => '承認待ち',
 			'seerr.needsAttention' => '確認が必要',
-			'seerr.availableInSeerr' => 'Seerr では利用可能',
-			'seerr.notInYourLibraries' => 'Seerr では利用可能 · ライブラリにはありません',
+			'seerr.searchAndRequest' => 'Seerr で検索してリクエスト',
+			'seerr.availableInSeerr' => 'Seerr では配信中',
+			'seerr.notInYourLibraries' => 'Seerr では利用可能ですが、ライブラリに見つかりません。Seerr の情報が古い可能性があります。',
 			'seerr.requestHistoryFailed' => 'リクエストを読み込めませんでした',
 			'seerr.noMyRequests' => '表示するリクエストはありません',
 			'seerr.readyNotifications' => '視聴可能になった作品の通知',
@@ -8896,6 +8938,8 @@ extension on TranslationsJa {
 			'animeFavorites.description' => '自動検出では、アニメ ライブラリ名と利用可能なアニメ タグまたは ID が使用されます。ライブラリを選択し、個々のお気に入りを修正します。プロファイルの選択肢はこのデバイスに保存されます。',
 			'animeFavorites.libraries' => 'アニメライブラリ',
 			'animeFavorites.libraryHint' => 'Anime という名前のライブラリは自動的に認識されます。分類を変更するには、ライブラリを選択します。',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'お気に入りのタイトル',
 			'animeFavorites.titleHint' => 'タイトルを選択してアニメとしてマークするか、自動一致を修正します。',
 			'animeFavorites.automatic' => '自動',
@@ -8917,8 +8961,6 @@ extension on TranslationsJa {
 			'addServer.password' => 'パスワード',
 			'addServer.signIn' => 'サインイン',
 			'addServer.change' => '変更',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => '必須',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'サーバーに接続できませんでした: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'サインインに失敗しました: ${error}',

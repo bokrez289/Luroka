@@ -295,6 +295,8 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// did not actually replace the hubs stays stale and is retried.
   DateTime? _hubsLoadedAt;
 
+  bool get hasFreshHome => _hubsLoadedAt != null && _now().difference(_hubsLoadedAt!) <= staleAfter;
+
   Set<String> get _fullyLoadedServerIds => _loadedOnDeckServerIds.intersection(_loadedHubServerIds);
 
   late final CoalescedLoadCoordinator<String> _loadCoordinator;
@@ -433,8 +435,7 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   bool refreshIfStale() {
     if (isDisposed) return false;
     if (_loadCoordinator.isFullActive) return true;
-    final loadedAt = _hubsLoadedAt;
-    if (loadedAt == null || _now().difference(loadedAt) <= staleAfter) return false;
+    if (_hubsLoadedAt == null || hasFreshHome) return false;
     unawaited(load());
     return true;
   }

@@ -1,5 +1,5 @@
 {
-  "originHash" : "c535d3cdb62bd4e11e67f3c9e68290fa7ee9306634c5f56d2b0396eb75ed41ee",
+  "originHash" : "1779c5174bd0b9198564c57b114f52da86a6f01829da85529a1c58f29ee98c27",
   "pins" : [
     {
       "identity" : "mpv-build",
@@ -7,6 +7,15 @@
       "location" : "https://github.com/edde746/mpv-build",
       "state" : {
         "revision" : "582f6d6e748a87a1536bf5cdad0af97b75725ffb"
+      }
+    },
+    {
+      "identity" : "youtubekit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/alexeichhorn/YouTubeKit.git",
+      "state" : {
+        "revision" : "7618e15c0fe10c8b0aff86b7241cd90cbe447f35",
+        "version" : "0.4.12"
       }
     }
   ],

@@ -276,6 +276,10 @@ class Translations$detailExtras$zh extends Translations$detailExtras$en {
 	@override String get reviews => '评论';
 	@override String get readReview => '阅读完整评论';
 	@override String directedBy({required Object name}) => '更多 ${name} 导演';
+	@override String get startingPlayback => '正在开始播放…';
+	@override String get switchingPlayer => '正在切换播放器…';
+	@override String get exitTrailer => '确定要退出预告片吗？';
+	@override String get tryingAlternate => '正在尝试其他视频…';
 	@override String get previewUnavailable => '该预览无法播放。您可以在其原始应用程序中打开它。';
 	@override String get openExternally => '打开原视频';
 }
@@ -1396,6 +1400,7 @@ class Translations$settings$zh extends Translations$settings$en {
 	@override String get darkTheme => '石墨';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => '媒体库密度';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => '界面缩放';
 	@override String get compact => '紧凑';
 	@override String get comfortable => '舒适';
@@ -1662,6 +1667,8 @@ class Translations$settings$zh extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => '保留电视布局';
 	@override String get forceTvModeReverted => '电视布局已恢复';
 	@override String get forceTvModeDescription => '强制 TV 布局。适用于无法自动检测的设备。需要重启。';
+	@override String get classicDesktopLayout => '经典桌面布局';
+	@override String get classicDesktopLayoutDescription => '使用带侧边导航的桌面布局，而不是 TV 布局';
 	@override String get startInFullscreen => '以全屏模式启动';
 	@override String get startInFullscreenDescription => '启动时以全屏模式打开 Luroka';
 	@override String get exitFullscreenOnPlayerClose => '关闭播放器时退出全屏';
@@ -2070,7 +2077,17 @@ class Translations$homeLayout$zh extends Translations$homeLayout$en {
 	@override String get showRow => '显示行';
 	@override String get hideRow => '隐藏行';
 	@override String get moveUp => '向上移动';
+	@override String get moveRow => '移动行';
 	@override String get moveToTop => '移到最上方';
+	@override String get moveToBottom => '移到最下方';
+	@override String get undo => '撤销';
+	@override String get serverArt => '优先使用服务器图片';
+	@override String get minimal => '极简';
+	@override String get addRow => '添加行';
+	@override String get cardStyle => '卡片样式';
+	@override String get rowSearch => '搜索行';
+	@override String get progressHelp => '“继续观看”显示尚未看完的电影和剧集，“接下来”显示正在追看的剧集的下一集。可合并为一行或分成两行显示。';
+	@override String windowDays({required Object count}) => '${count} 天';
 	@override String get moveDown => '下移';
 	@override String get pinnedCollections => '固定收藏集';
 	@override String get pinInstructions => '打开集合的菜单并选择 Pin 到主页。在此处选择固定集合以删除其快捷方式。';
@@ -2195,6 +2212,8 @@ class Translations$search$zh extends Translations$search$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => '最佳匹配';
+	@override String get voice => '语音搜索';
 	@override String get hint => '搜索电影、剧集、音乐…';
 	@override String get tryDifferentTerm => '尝试不同的搜索词';
 	@override String get searchYourMedia => '搜索媒体';
@@ -4036,8 +4055,9 @@ class Translations$seerr$zh extends Translations$seerr$en {
 	@override String get restoreRequest => '恢复';
 	@override String get awaitingApproval => '等待批准';
 	@override String get needsAttention => '需要处理';
-	@override String get availableInSeerr => 'Seerr 中可用';
-	@override String get notInYourLibraries => 'Seerr 中可用 · 在你的媒体库中未找到';
+	@override String get searchAndRequest => '在 Seerr 搜索并请求';
+	@override String get availableInSeerr => 'Seerr 显示可用';
+	@override String get notInYourLibraries => 'Seerr 显示可用，但在你的媒体库中未找到。Seerr 的状态可能已过期。';
 	@override String get requestHistoryFailed => '无法加载你的请求';
 	@override String get noMyRequests => '没有可显示的请求';
 	@override String get readyNotifications => '可观看通知';
@@ -4788,6 +4808,7 @@ class Translations$explore$rows$zh extends Translations$explore$rows$en {
 	@override String get airingAnime => '热门连载动画';
 	@override String get popularAnime => '最受欢迎动画';
 	@override String get trending => '近期热门';
+	@override String get comingSoon => '即将上线';
 	@override String get upcomingMovies => '即将上映的电影';
 	@override String get upcomingShows => '即将播出的剧集';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsZh {
 			'detailExtras.reviews' => '评论',
 			'detailExtras.readReview' => '阅读完整评论',
 			'detailExtras.directedBy' => ({required Object name}) => '更多 ${name} 导演',
+			'detailExtras.startingPlayback' => '正在开始播放…',
+			'detailExtras.switchingPlayer' => '正在切换播放器…',
+			'detailExtras.exitTrailer' => '确定要退出预告片吗？',
+			'detailExtras.tryingAlternate' => '正在尝试其他视频…',
 			'detailExtras.previewUnavailable' => '该预览无法播放。您可以在其原始应用程序中打开它。',
 			'detailExtras.openExternally' => '打开原视频',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '有 ${count} 个收藏的条目现已可观看',
@@ -5829,12 +5854,12 @@ extension on TranslationsZh {
 			'kids.approvedTitles' => '已批准的内容',
 			'kids.approveForKids' => '批准儿童观看',
 			'kids.watchAgain' => '再看一次',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => '我的收藏',
 			'kids.newEpisodesOfMyShows' => '我的剧集更新',
 			'kids.parentList' => '家长挑选的 MDBList',
 			'kids.parentListHint' => '选择一份列表放在儿童主页。只会显示此资料允许观看的内容。',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => '新添加的电影和剧集媒体库也会包含在内。关闭此选项可选择特定媒体库。',
 			'kids.appearanceSection' => '外观',
 			'kids.disableParentPin' => '关闭家长 PIN 码',
@@ -6280,6 +6305,7 @@ extension on TranslationsZh {
 			'settings.darkTheme' => '石墨',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => '媒体库密度',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => '界面缩放',
 			'settings.compact' => '紧凑',
 			'settings.comfortable' => '舒适',
@@ -6342,13 +6368,13 @@ extension on TranslationsZh {
 			'settings.cellularQualityTitle' => '移动网络默认画质',
 			'settings.cellularQualitySameAsDefault' => '与默认画质相同',
 			'settings.directPlayCoveredQuality' => '以原始画质播放较小视频',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => '已在画质限制内的视频直接播放，而非转码',
 			'settings.videoCodecs' => '视频编解码器',
 			'settings.videoCodecsDescription' => '未勾选的编解码器将由服务器转码',
 			'settings.videoCodecsAlwaysAccepted' => '始终接受',
 			'settings.musicQualityTitle' => '音乐音质',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => '字幕样式',
 			'settings.subtitleStylingDescription' => '调整字幕外观',
 			'settings.smallSkipDuration' => '短跳过时长',
@@ -6548,6 +6574,8 @@ extension on TranslationsZh {
 			'settings.forceTvModeKeepConfirm' => '保留电视布局',
 			'settings.forceTvModeReverted' => '电视布局已恢复',
 			'settings.forceTvModeDescription' => '强制 TV 布局。适用于无法自动检测的设备。需要重启。',
+			'settings.classicDesktopLayout' => '经典桌面布局',
+			'settings.classicDesktopLayoutDescription' => '使用带侧边导航的桌面布局，而不是 TV 布局',
 			'settings.startInFullscreen' => '以全屏模式启动',
 			'settings.startInFullscreenDescription' => '启动时以全屏模式打开 Luroka',
 			'settings.exitFullscreenOnPlayerClose' => '关闭播放器时退出全屏',
@@ -6832,7 +6860,17 @@ extension on TranslationsZh {
 			'homeLayout.showRow' => '显示行',
 			'homeLayout.hideRow' => '隐藏行',
 			'homeLayout.moveUp' => '向上移动',
+			'homeLayout.moveRow' => '移动行',
 			'homeLayout.moveToTop' => '移到最上方',
+			'homeLayout.moveToBottom' => '移到最下方',
+			'homeLayout.undo' => '撤销',
+			'homeLayout.serverArt' => '优先使用服务器图片',
+			'homeLayout.minimal' => '极简',
+			'homeLayout.addRow' => '添加行',
+			'homeLayout.cardStyle' => '卡片样式',
+			'homeLayout.rowSearch' => '搜索行',
+			'homeLayout.progressHelp' => '“继续观看”显示尚未看完的电影和剧集，“接下来”显示正在追看的剧集的下一集。可合并为一行或分成两行显示。',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} 天',
 			'homeLayout.moveDown' => '下移',
 			'homeLayout.pinnedCollections' => '固定收藏集',
 			'homeLayout.pinInstructions' => '打开集合的菜单并选择 Pin 到主页。在此处选择固定集合以删除其快捷方式。',
@@ -6844,6 +6882,8 @@ extension on TranslationsZh {
 			'homeLayout.emptyHint' => '行可能被隐藏。打开个性化主页以再次显示它们。',
 			'homeLayout.upcomingEpisodes' => '即将播出的分集',
 			'homeLayout.upcomingFavorites' => '收藏',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => '之前观看过的作品',
 			'homeLayout.upcomingBoth' => '收藏和之前观看过的作品',
 			'homeLayout.upcomingWatchedFavorites' => '有观看进度的收藏',
@@ -6861,8 +6901,6 @@ extension on TranslationsZh {
 			'screenTime.hours' => ({required Object count}) => '${count} 小时',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} 小时 ${minutes} 分钟',
 			'activityStats.title' => '查看统计数据',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => '时期',
 			'activityStats.last7Days' => '7天',
 			'activityStats.last30Days' => '30天',
@@ -6929,6 +6967,8 @@ extension on TranslationsZh {
 			'activityStats.playedHint' => '分集单独计算。播放时长不代表已看完。',
 			'activityStats.allHistory' => '查看全部历史记录',
 			'activityStats.overview' => '概览',
+			'search.bestMatch' => '最佳匹配',
+			'search.voice' => '语音搜索',
 			'search.hint' => '搜索电影、剧集、音乐…',
 			'search.tryDifferentTerm' => '尝试不同的搜索词',
 			'search.searchYourMedia' => '搜索媒体',
@@ -7356,6 +7396,8 @@ extension on TranslationsZh {
 			'subtitlingStyling.anchorToScreenDescription' => '在宽屏视频下方的黑边中显示文本字幕',
 			'subtitlingStyling.bold' => '粗体',
 			'subtitlingStyling.italic' => '斜体',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => '渲染分辨率',
 			'subtitlingStyling.renderResolutionScreen' => '屏幕分辨率',
 			'subtitlingStyling.renderResolutionVideo' => '视频分辨率',
@@ -7375,8 +7417,6 @@ extension on TranslationsZh {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => '添加行',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => '移除行',
 			'mpvConfig.embeddedVoHint' => 'Linux 上会忽略 vo、gpu-context 和 gpu-api：嵌入式视频始终通过视频平面上的 vo=libmpv 渲染，而 gpu-next（ArtCNN 等计算着色器需要它）无法以嵌入式方式运行。',
 			'dialog.confirmAction' => '确认操作',
@@ -7808,6 +7848,7 @@ extension on TranslationsZh {
 			'explore.rows.airingAnime' => '热门连载动画',
 			'explore.rows.popularAnime' => '最受欢迎动画',
 			'explore.rows.trending' => '近期热门',
+			'explore.rows.comingSoon' => '即将上线',
 			'explore.rows.upcomingMovies' => '即将上映的电影',
 			'explore.rows.upcomingShows' => '即将播出的剧集',
 			'explore.status.airing' => '连载中',
@@ -7869,6 +7910,8 @@ extension on TranslationsZh {
 			'explore.stats.completed' => ({required Object n}) => '${n} 人已看完',
 			'explore.stats.onHold' => ({required Object n}) => '${n} 人搁置',
 			'explore.stats.dropped' => ({required Object n}) => '${n} 人弃番',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => '冬季',
 			'explore.season.spring' => '春季',
 			'explore.season.summer' => '夏季',
@@ -7889,8 +7932,6 @@ extension on TranslationsZh {
 			'explore.sourceMaterial.visualNovel' => '视觉小说',
 			'explore.sourceMaterial.game' => '游戏',
 			'explore.sourceMaterial.webComic' => '网络漫画',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => '音乐',
 			'explore.sourceMaterial.otherMedia' => '其他',
 			'explore.creditRole.actor' => '演员',
@@ -8383,6 +8424,8 @@ extension on TranslationsZh {
 			'downloads.errorHttpStatus' => ({required Object status}) => '下载失败（HTTP ${status}）',
 			'downloads.errorPostProcessing' => ({required Object reason}) => '后处理失败：${reason}',
 			'downloads.reasonFileNotSaved' => '无法将文件保存到此设备',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => '无法继续未完成的下载',
 			'downloads.reasonDeviceStorageFull' => '此设备的存储空间已满',
 			'downloads.notificationDownloading' => '正在下载…',
@@ -8403,8 +8446,6 @@ extension on TranslationsZh {
 			'shaders.shaderImportFailed' => '导入着色器失败',
 			'shaders.deleteShader' => '删除着色器',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '删除“${name}”？',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => '遥控器',
 			'companionRemote.connectedTo' => ({required Object name}) => '已连接到 ${name}',
 			'companionRemote.unknownDevice' => '未知设备',
@@ -8709,8 +8750,9 @@ extension on TranslationsZh {
 			'seerr.restoreRequest' => '恢复',
 			'seerr.awaitingApproval' => '等待批准',
 			'seerr.needsAttention' => '需要处理',
-			'seerr.availableInSeerr' => 'Seerr 中可用',
-			'seerr.notInYourLibraries' => 'Seerr 中可用 · 在你的媒体库中未找到',
+			'seerr.searchAndRequest' => '在 Seerr 搜索并请求',
+			'seerr.availableInSeerr' => 'Seerr 显示可用',
+			'seerr.notInYourLibraries' => 'Seerr 显示可用，但在你的媒体库中未找到。Seerr 的状态可能已过期。',
 			'seerr.requestHistoryFailed' => '无法加载你的请求',
 			'seerr.noMyRequests' => '没有可显示的请求',
 			'seerr.readyNotifications' => '可观看通知',
@@ -8896,6 +8938,8 @@ extension on TranslationsZh {
 			'animeFavorites.description' => '自动检测使用动漫库名称和可用的动漫标签或 ID。选择图书馆并纠正个人最爱。您的个人资料的选择将保存在此设备上。',
 			'animeFavorites.libraries' => '动漫库',
 			'animeFavorites.libraryHint' => '名为 Anime 的库会自动识别。选择一个库以更改其分类。',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => '最喜欢的标题',
 			'animeFavorites.titleHint' => '选择一个标题将其标记为动漫或更正自动匹配。',
 			'animeFavorites.automatic' => '自动',
@@ -8917,8 +8961,6 @@ extension on TranslationsZh {
 			'addServer.password' => '密码',
 			'addServer.signIn' => '登录',
 			'addServer.change' => '更改',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => '必填',
 			'addServer.couldNotReachServer' => ({required Object error}) => '无法连接到服务器：${error}',
 			'addServer.signInFailed' => ({required Object error}) => '登录失败：${error}',

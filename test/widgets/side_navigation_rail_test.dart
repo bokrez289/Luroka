@@ -198,8 +198,14 @@ void main() {
     SettingsService.resetForTesting();
     TvDetectionService.debugSetAppleTVOverride(null);
     TvDetectionService.setForceTVSync(false);
+    // Host tests run on a desktop OS; pin "not desktop" so Apple-TV override
+    // simulations get the TV rail styling they exercise. Desktop-specific
+    // tests opt back in explicitly.
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
+
+  tearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
 
   testWidgets('Favorites destination follows server capability support', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
@@ -282,6 +288,7 @@ void main() {
   });
 
   testWidgets('closed desktop rail shows icon-only pill destinations', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
     await _pumpBasicRail(tester);
 
     // Collapsed destinations are icon-only; labels appear only expanded.

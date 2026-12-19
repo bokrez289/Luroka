@@ -88,53 +88,21 @@ enum ThemeMode {
   lurokaSilverScreen,
   lurokaBlackCherry;
 
-  static const cinemaDark = [
-    lurokaSilverScreen,
-    lurokaBlackCherry,
-    lurokaPatina,
-    lurokaAfterimage,
-    lurokaAurora,
-    lurokaMarquee,
-    lurokaElectric,
-    lurokaMidnight,
-    lurokaNocturne,
-    lurokaCoral,
-    lurokaOcean,
-    lurokaJade,
-    lurokaAmethyst,
-    lurokaObsidian,
-    lurokaBurgundy,
-    lurokaSlate,
-    lurokaEspresso,
-    velvetHour,
-  ];
-  static const cinemaLight = [
-    lurokaLetterpress,
-    lurokaSunrise,
-    lurokaCoastal,
-    lurokaLatte,
-    lurokaSage,
-    lurokaLavender,
-    lurokaPearl,
-    lurokaLinen,
-  ];
+  static const cinemaDark = [lurokaElectric, dark, lurokaCoral, lurokaPatina, oled];
+  static const cinemaLight = [light, lurokaLetterpress, lurokaSage];
+  static const presets = [...cinemaDark, ...cinemaLight];
 
-  /// A concise, varied first page. Other current themes stay in More themes.
-  static const featuredDark = [
-    lurokaCoral,
-    dark,
-    lurokaObsidian,
-    lurokaSilverScreen,
-    lurokaBlackCherry,
-    lurokaElectric,
-    lurokaPatina,
-    lurokaAfterimage,
-    lurokaOcean,
-  ];
-  static const featuredLight = [light, lurokaSunrise, lurokaLetterpress, lurokaCoastal];
-
-  /// Original built-in and preset IDs retained for existing installations.
-  bool get isLegacy => const {system, light, dark, oled, ember, glacier, forest, plum, paper}.contains(this);
+  /// Resolve older free palettes by colour family without rewriting profile data.
+  ThemeMode get currentPreset => switch (this) {
+    lurokaOcean || lurokaAmethyst || lurokaSlate => lurokaElectric,
+    lurokaJade || lurokaAurora => lurokaPatina,
+    lurokaBurgundy || lurokaAfterimage || lurokaBlackCherry || velvetHour => lurokaCoral,
+    lurokaObsidian => oled,
+    lurokaEspresso || lurokaMarquee || lurokaMidnight || lurokaNocturne || lurokaSilverScreen => dark,
+    lurokaLinen || lurokaSunrise || lurokaLatte => lurokaLetterpress,
+    lurokaPearl || lurokaLavender || lurokaCoastal => light,
+    _ => this,
+  };
 
   /// The presets and Custom are Supporter perks; the built-ins are free in
   /// every build.
@@ -361,6 +329,15 @@ const String _legacyAudioDownmixKey = 'audio_downmix';
 const String _legacyDeinterlaceKey = 'deinterlace';
 const String _playerScopeGlobalsResetKey = 'player_scope_globals_reset';
 
+// Inherit existing profiles' choice until they explicitly customize TV Browse.
+class _TvBrowseDetailsPref extends BoolPref {
+  const _TvBrowseDetailsPref(super.key, this.fallback) : super(defaultValue: true);
+  final BoolPref fallback;
+
+  @override
+  bool readFrom(BaseSharedPreferencesService svc) => svc.readBool(key, defaultValue: svc.read(fallback));
+}
+
 /// Migrates from the legacy enum-string format and clamps to 1.5.
 class _LibraryDensityPref extends Pref<int> {
   const _LibraryDensityPref() : super('library_density');
@@ -408,6 +385,34 @@ class AutomotiveUiScale {
   static const double min = 1.0;
   static const double max = 2.0;
   static const double defaultValue = 1.35;
+}
+
+/// Desktop text size scale applied to the app's text styles via MediaQuery.
+class DesktopTextScale {
+  static const double min = 0.8;
+  static const double max = 1.5;
+  static const double defaultValue = 1.0;
+}
+
+class _DesktopTextScalePref extends Pref<double> {
+  const _DesktopTextScalePref() : super('desktop_text_scale');
+  @override
+  double get resolvedDefault => DesktopTextScale.defaultValue;
+  @override
+  double fromJson(Object? value) {
+    if (value is! num || !value.isFinite) throw const FormatException('Expected a finite number');
+    return value.toDouble();
+  }
+
+  @override
+  double readFrom(BaseSharedPreferencesService svc) {
+    final fallback = resolvedDefault;
+    return svc.readDouble(key, defaultValue: fallback).clamp(DesktopTextScale.min, DesktopTextScale.max).toDouble();
+  }
+
+  @override
+  Future<void> writeTo(BaseSharedPreferencesService svc, double value) =>
+      svc.writeDouble(key, value.clamp(DesktopTextScale.min, DesktopTextScale.max).toDouble());
 }
 
 /// Uses a larger default on car displays while honoring and clamping a stored
@@ -808,10 +813,16 @@ class SettingsService extends BaseSharedPreferencesService {
 
   /// Continue Watching / Next Up artwork, independently of other episode cards.
   static const tvLivingSpotlight = BoolPref('luroka_tv_living_spotlight');
-  static const homeEpisodeThumbnails = BoolPref('luroka_home_episode_thumbnails', defaultValueProvider: PlatformDetector.isTV);
+  static const homeEpisodeThumbnails = BoolPref(
+    'luroka_home_episode_thumbnails',
+    defaultValueProvider: PlatformDetector.isTV,
+  );
   static const tvNextUpLandscape = BoolPref('luroka_tv_next_up_landscape', defaultValue: true);
   static const showThemeMusic = BoolPref('show_theme_music', defaultValue: true);
   static const homePosterSize = IntPref('luroka_home_poster_size', defaultValue: 3);
+  static const favoritesPosterSize = IntPref('favorites_poster_size', defaultValue: 3);
+  static const discoverPosterSize = IntPref('discover_poster_size', defaultValue: 3);
+  static const studioPosterSize = IntPref('studio_poster_size', defaultValue: 3);
   static const homeHeroSize = EnumPref<HomeHeroSize>(
     'home_hero_size',
     values: HomeHeroSize.values,
@@ -822,14 +833,24 @@ class SettingsService extends BaseSharedPreferencesService {
   static const groupRecentEpisodes = BoolPref('group_recent_episodes', defaultValue: true);
   static const showRemainingEpisodes = BoolPref('show_remaining_episodes', defaultValue: true);
 
-  static const posterDetails = BoolPref('luroka_library_poster_captions', defaultValue: false);
+  static const posterDetails = BoolPref('luroka_library_poster_captions', defaultValue: true);
   static const catalogEpisodeInfo = BoolPref('luroka_catalog_episode_info', defaultValue: false);
   static const libraryPosterCaptions = posterDetails;
+  static const posterTitle = BoolPref('poster_title', defaultValue: true);
+  static const posterYear = BoolPref('poster_year', defaultValue: true);
+  static const posterRuntime = BoolPref('poster_runtime', defaultValue: true);
+  static const posterRating = BoolPref('poster_rating', defaultValue: true);
+  static const posterFields = [posterTitle, posterYear, posterRuntime, posterRating];
+  static const tvBrowseDetails = _TvBrowseDetailsPref('tv_browse_poster_details', posterDetails);
+  static const libraryPosterTitle = _TvBrowseDetailsPref('library_poster_title', posterTitle);
+  static const libraryPosterYear = _TvBrowseDetailsPref('library_poster_year', posterYear);
+  static const libraryPosterRuntime = _TvBrowseDetailsPref('library_poster_runtime', posterRuntime);
+  static const libraryPosterImdb = _TvBrowseDetailsPref('library_poster_imdb', posterRating);
+  static const libraryPosterFields = [libraryPosterTitle, libraryPosterYear, libraryPosterRuntime, libraryPosterImdb];
   static const focusGlow = BoolPref('focus_glow', defaultValue: true);
   static const useGlobalHubs = BoolPref('use_global_hubs', defaultValue: true);
   static const showServerNameOnHubs = BoolPref('show_server_name_on_hubs');
   static const groupLibrariesByServer = BoolPref('group_libraries_by_server', defaultValue: true);
-  static const compactTvLibraryNavigation = BoolPref('compact_tv_library_navigation', defaultValue: false);
   static const sleepTimerDuration = IntPref('sleep_timer_duration', defaultValue: 30);
   static const cinematicPauseScreen = LegacyBoolEnumPref<PauseScreenMode>(
     'tv_pause_screen_mode',
@@ -1085,7 +1106,6 @@ class SettingsService extends BaseSharedPreferencesService {
   static const showSeasonPostersOnTabs = BoolPref('show_season_posters_on_tabs');
   static const hideSpoilers = BoolPref('hide_spoilers');
   static const showNavBarLabels = BoolPref('show_nav_bar_labels', defaultValue: true);
-  static const tvEdgeMenu = BoolPref('tv_edge_navigation_menu', defaultValue: true);
   static const discoverAvailableOnly = BoolPref('discover_available_only', defaultValue: false);
   static const globalShaderPreset = StringPref('global_shader_preset', defaultValue: 'none');
   static const requireProfileSelectionOnOpen = BoolPref('require_profile_selection_on_open');
@@ -1179,7 +1199,7 @@ class SettingsService extends BaseSharedPreferencesService {
   static const themeMode = EnumPref<ThemeMode>(
     'theme_mode',
     values: ThemeMode.values,
-    defaultValue: ThemeMode.lurokaCoral,
+    defaultValue: ThemeMode.lurokaElectric,
   );
 
   /// The Custom theme's colours, or null until the theme editor first saves
@@ -1215,6 +1235,7 @@ class SettingsService extends BaseSharedPreferencesService {
     defaultValueProvider: _tvAwareGridSpacingDefault,
   );
   static const automotiveUiScale = _AutomotiveUiScalePref();
+  static const desktopTextScale = _DesktopTextScalePref();
   static const tvCornerSpotlightBackdrop = BoolPref('tv_corner_spotlight_backdrop');
   static const backdropBrightness = IntPref('backdrop_brightness', defaultValue: 100);
   static const episodePosterMode = _EpisodePosterModePref();
@@ -1337,6 +1358,9 @@ class SettingsService extends BaseSharedPreferencesService {
     showDetailLayout.key,
     customThemePalette.key,
     posterDetails.key,
+    for (final field in posterFields) field.key,
+    tvBrowseDetails.key,
+    for (final field in libraryPosterFields) field.key,
     groupRecentEpisodes.key,
     showRemainingEpisodes.key,
     showThemeMusic.key,
@@ -1347,12 +1371,14 @@ class SettingsService extends BaseSharedPreferencesService {
     tvLivingSpotlight.key,
     homeHeroSize.key,
     homePosterSize.key,
+    favoritesPosterSize.key,
+    discoverPosterSize.key,
+    studioPosterSize.key,
     tvFullCardLayout.key,
     catalogEpisodeInfo.key,
     focusGlow.key,
     showServerNameOnHubs.key,
     groupLibrariesByServer.key,
-    compactTvLibraryNavigation.key,
     homeSpotlightAutoRotate.key,
     homeSpotlightInterval.key,
     phoneSpotlightSize.key,
@@ -1367,7 +1393,6 @@ class SettingsService extends BaseSharedPreferencesService {
     showSeasonPostersOnTabs.key,
     hideSpoilers.key,
     showNavBarLabels.key,
-    tvEdgeMenu.key,
     discoverAvailableOnly.key,
     libraryDensity.key,
     gridSpacing.key,
@@ -1480,6 +1505,7 @@ class SettingsService extends BaseSharedPreferencesService {
     videoPlayerNavigationEnabled.key,
     playbackBufferTier.key,
     automotiveUiScale.key,
+    desktopTextScale.key,
     autoPip.key,
     useGlobalHubs.key,
     exitFullscreenOnPlayerClose.key,
@@ -1556,7 +1582,9 @@ class SettingsService extends BaseSharedPreferencesService {
   }
 
   void _applyProfilePlatformSettings() {
-    if (_settingsProfileId != null) TvDetectionService.setForceTVSync(read(forceTvMode));
+    if (_settingsProfileId != null) {
+      TvDetectionService.setForceTVSync(PlatformDetector.effectiveForceTv(storedForceTv: read(forceTvMode)));
+    }
   }
 
   Future<void> deleteProfileSettings(String profileId, {Future<void> Function(String key)? remove}) =>
@@ -1569,7 +1597,6 @@ class SettingsService extends BaseSharedPreferencesService {
     ThemeMode? theme,
     AppIconStyle? iconStyleChoice,
     bool? showPosterDetails,
-    bool? useTvEdgeMenu,
     bool? playThemeMusic,
     bool? showSpotlight,
     bool? cinematicSpotlight,
@@ -1588,7 +1615,6 @@ class SettingsService extends BaseSharedPreferencesService {
       if (theme != null) themeMode.key: theme.name,
       if (iconStyleChoice != null) iconStyle.key: iconStyleChoice.name,
       posterDetails.key: ?showPosterDetails,
-      tvEdgeMenu.key: ?useTvEdgeMenu,
       showThemeMusic.key: ?playThemeMusic,
       showHeroSection.key: ?showSpotlight,
       phoneCinematicSpotlight.key: ?cinematicSpotlight,
@@ -1689,6 +1715,9 @@ class SettingsService extends BaseSharedPreferencesService {
   @override
   Future<void> onInit() async {
     _assertCredentialsReadable();
+    for (final pref in [tvBrowseDetails, ...libraryPosterFields]) {
+      listenable(pref.fallback).addListener(() => pref.refreshListenable(this));
+    }
 
     // These keys are retired; a missing key needs no platform write at startup.
     for (final key in ['watch_together_recent_rooms', _legacyUseExoPlayerKey, _legacyCustomRelayUrlKey]) {
@@ -2030,6 +2059,9 @@ class SettingsService extends BaseSharedPreferencesService {
     homeHeroSize,
     backdropBrightness,
     homePosterSize,
+    favoritesPosterSize,
+    discoverPosterSize,
+    studioPosterSize,
     sleepTimerDuration,
     cinematicPauseScreen,
     audioSyncOffset,
@@ -2093,7 +2125,6 @@ class SettingsService extends BaseSharedPreferencesService {
     showSeasonPostersOnTabs,
     hideSpoilers,
     showNavBarLabels,
-    tvEdgeMenu,
     discoverAvailableOnly,
     globalShaderPreset,
     requireProfileSelectionOnOpen,
@@ -2130,6 +2161,7 @@ class SettingsService extends BaseSharedPreferencesService {
     libraryDensity,
     gridSpacing,
     automotiveUiScale,
+    desktopTextScale,
     tvCornerSpotlightBackdrop,
     groupRecentEpisodes,
     showRemainingEpisodes,
@@ -2148,11 +2180,13 @@ class SettingsService extends BaseSharedPreferencesService {
     rewindOnResume,
     tvFullCardLayout,
     libraryPosterCaptions,
+    ...posterFields,
+    tvBrowseDetails,
+    ...libraryPosterFields,
     focusGlow,
     useGlobalHubs,
     showServerNameOnHubs,
     groupLibrariesByServer,
-    compactTvLibraryNavigation,
     rotationLocked,
     subAssOverride,
     subtitleRenderResolution,

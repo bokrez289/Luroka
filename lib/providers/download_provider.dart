@@ -818,9 +818,27 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       if (KidsProfileService.instance.allows(entry.value)) entry.key: entry.value,
   });
 
+  /// Completed owns and in-flight owns, as predicates over [DownloadStatus].
+  static bool _isCompletedDownload(DownloadStatus? status) => status == DownloadStatus.completed;
+
+  /// Owned downloads that are queued, in flight, paused or partial — the
+  /// states the Downloads grid lists alongside completed titles so an active
+  /// download is visible where the user looks for it.
+  static bool _isActiveDownload(DownloadStatus? status) =>
+      status == DownloadStatus.queued ||
+      status == DownloadStatus.downloading ||
+      status == DownloadStatus.paused ||
+      status == DownloadStatus.partial;
+
   /// Get unique TV shows that have downloaded episodes
   /// Returns stored show metadata, or synthesizes from episode metadata as fallback
-  List<MediaItem> get downloadedShows => _downloadedContainers(
+  List<MediaItem> get downloadedShows => _showContainers(_isCompletedDownload);
+
+  /// Shows with an owned download still queued, in flight, paused or partial.
+  List<MediaItem> get activeShows => _showContainers(_isActiveDownload);
+
+  List<MediaItem> _showContainers(bool Function(DownloadStatus?) include) => _downloadedContainers(
+    include: include,
     isLeaf: (meta) => meta.isEpisode,
     containerIdOf: (meta) => meta.grandparentId,
     containerKind: MediaKind.show,
@@ -858,6 +876,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// leaf. [finish] receives each container with its watch-state-applied
   /// leaves.
   List<MediaItem> _downloadedContainers({
+    required bool Function(DownloadStatus?) include,
     required bool Function(MediaItem leaf) isLeaf,
     required String? Function(MediaItem leaf) containerIdOf,
     required MediaKind containerKind,
@@ -871,7 +890,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       final globalKey = entry.key;
       if (!_ownsDownloadKey(globalKey)) continue;
       final meta = _metadataStore.applyWatchState(entry.value);
-      if (_downloads[globalKey]?.status != DownloadStatus.completed || !isLeaf(meta)) continue;
+      if (!include(_downloads[globalKey]?.status) || !isLeaf(meta)) continue;
       final containerId = containerIdOf(meta);
       if (containerId == null) continue;
       final containerKey = buildGlobalKey(ServerId(meta.serverId!), containerId);
@@ -923,22 +942,34 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// identity is inherited from the stored show row so a leaf groups and
   /// filters the same way its containers do.
   List<MediaItem> get downloadedEpisodes =>
-      _completedLeaves(isLeaf: (meta) => meta.isEpisode, containerOf: _showLibraryFallbackFor);
+      _leavesWhere(include: _isCompletedDownload, isLeaf: (meta) => meta.isEpisode, containerOf: _showLibraryFallbackFor);
+
+  /// Episodes with an owned download still queued, in flight, paused or partial.
+  List<MediaItem> get activeEpisodes =>
+      _leavesWhere(include: _isActiveDownload, isLeaf: (meta) => meta.isEpisode, containerOf: _showLibraryFallbackFor);
 
   /// Completed, owned track downloads across every album. Missing library
   /// identity is inherited from the stored album row.
-  List<MediaItem> get downloadedTracks =>
-      _completedLeaves(isLeaf: (meta) => meta.kind == MediaKind.track, containerOf: _albumLibraryFallbackFor);
+  List<MediaItem> get downloadedTracks => _leavesWhere(
+    include: _isCompletedDownload,
+    isLeaf: (meta) => meta.kind == MediaKind.track,
+    containerOf: _albumLibraryFallbackFor,
+  );
 
-  /// Completed, owned downloads matching [isLeaf], watch state applied, with
+  /// Tracks with an owned download still queued, in flight, paused or partial.
+  List<MediaItem> get activeTracks =>
+      _leavesWhere(include: _isActiveDownload, isLeaf: (meta) => meta.kind == MediaKind.track, containerOf: _albumLibraryFallbackFor);
+
+  /// Owned downloads matching [isLeaf] and [include], watch state applied, with
   /// missing library identity filled from the stored row [containerOf] finds.
-  List<MediaItem> _completedLeaves({
+  List<MediaItem> _leavesWhere({
+    required bool Function(DownloadStatus?) include,
     required bool Function(MediaItem meta) isLeaf,
     required MediaItem? Function(MediaItem leaf) containerOf,
   }) {
     final leaves = <MediaItem>[];
     for (final entry in _metadata.entries) {
-      if (!_ownsDownloadKey(entry.key) || _downloads[entry.key]?.status != DownloadStatus.completed) continue;
+      if (!_ownsDownloadKey(entry.key) || !include(_downloads[entry.key]?.status)) continue;
       if (!isLeaf(entry.value)) continue;
       final leaf = _metadataStore.applyWatchState(entry.value);
       leaves.add(_withLibraryFallback(leaf, [?containerOf(leaf)]));
@@ -949,17 +980,28 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// Seasons with downloaded episodes across every show, ordered by season
   /// number. Stored season metadata wins when present; counts and library
   /// identity always come from the downloaded episodes.
-  List<MediaItem> get downloadedSeasons => _downloadedSeasons(null);
+  List<MediaItem> get downloadedSeasons => _downloadedSeasons(null, include: _isCompletedDownload);
+
+  /// Seasons with an owned download still queued, in flight, paused or partial.
+  List<MediaItem> get activeSeasons => _downloadedSeasons(null, include: _isActiveDownload);
 
   /// Seasons with downloaded episodes for one show. Accepts the show's
   /// globalKey (`serverId:ratingKey`); a bare ratingKey matches episodes by
   /// grandparent id on every server.
   List<MediaItem> downloadedSeasonsForShow(String showRatingKey, {MediaItem? showFallback}) =>
-      _downloadedSeasons(showRatingKey, showFallback: showFallback);
+      _downloadedSeasons(showRatingKey, showFallback: showFallback, include: _isCompletedDownload);
 
-  List<MediaItem> _downloadedSeasons(String? showKey, {MediaItem? showFallback}) {
+  List<MediaItem> _downloadedSeasons(
+    String? showKey, {
+    MediaItem? showFallback,
+    required bool Function(DownloadStatus?) include,
+  }) {
     final parsed = showKey == null ? null : parseGlobalKey(showKey);
-    final episodes = downloadedEpisodes.where((episode) {
+    final episodes = _leavesWhere(
+      include: include,
+      isLeaf: (meta) => meta.isEpisode,
+      containerOf: _showLibraryFallbackFor,
+    ).where((episode) {
       if (showKey == null) return true;
       if (parsed != null) {
         return episode.serverId == parsed.serverId.value && episode.grandparentId == parsed.ratingKey;
@@ -1074,12 +1116,17 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     return libraries;
   }
 
-  List<MediaItem> get downloadedMovies {
+  List<MediaItem> get downloadedMovies => _movieDownloads(_isCompletedDownload);
+
+  /// Movies with an owned download still queued, in flight, paused or partial.
+  List<MediaItem> get activeMovies => _movieDownloads(_isActiveDownload);
+
+  List<MediaItem> _movieDownloads(bool Function(DownloadStatus?) include) {
     return _metadata.entries
         .where((entry) {
           if (!_ownsDownloadKey(entry.key)) return false;
           final progress = _downloads[entry.key];
-          return progress?.status == DownloadStatus.completed && entry.value.isMovie;
+          return include(progress?.status) && entry.value.isMovie;
         })
         .map((entry) => _metadataStore.applyWatchState(entry.value))
         .allowedForProfile();
@@ -1204,8 +1251,14 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// track download) and falls back to synthesizing from track fields.
   /// Library identity is inherited from the stamped tracks when the album
   /// metadata lacks it (MediaBrowser album parents carry none).
-  List<MediaItem> get downloadedAlbums {
+  List<MediaItem> get downloadedAlbums => _albumDownloads(_isCompletedDownload);
+
+  /// Albums with an owned track still queued, in flight, paused or partial.
+  List<MediaItem> get activeAlbums => _albumDownloads(_isActiveDownload);
+
+  List<MediaItem> _albumDownloads(bool Function(DownloadStatus?) include) {
     final list = _downloadedContainers(
+      include: include,
       isLeaf: (meta) => meta.kind == MediaKind.track,
       containerIdOf: (meta) => meta.parentId,
       containerKind: MediaKind.album,
@@ -1231,9 +1284,11 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
 
   /// Completed downloaded tracks of the album at [albumGlobalKey], sorted by
   /// disc then track number — the offline playback queue for that album.
-  List<MediaItem> getDownloadedTracksForAlbum(String albumGlobalKey) {
+  List<MediaItem> getDownloadedTracksForAlbum(String albumGlobalKey, {bool includeActive = false}) {
     final album = parseGlobalKey(albumGlobalKey);
     if (album == null) return const <MediaItem>[];
+    bool include(DownloadStatus? status) =>
+        _isCompletedDownload(status) || (includeActive && _isActiveDownload(status));
     final tracks = _metadata.entries
         .where((entry) {
           if (!_ownsDownloadKey(entry.key)) return false;
@@ -1241,7 +1296,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
           return meta.kind == MediaKind.track &&
               meta.serverId == album.serverId.value &&
               meta.parentId == album.ratingKey &&
-              _downloads[entry.key]?.status == DownloadStatus.completed;
+              include(_downloads[entry.key]?.status);
         })
         .map((entry) => _metadataStore.applyWatchState(entry.value))
         .toList();

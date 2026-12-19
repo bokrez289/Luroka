@@ -168,11 +168,21 @@ void main() {
   }, variant: macOSOnly);
 
   testWidgets('a TV host ignores the chord', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
     TvDetectionService.debugSetAppleTVOverride(true);
     final harness = await _pumpShortcut(tester);
 
     await _sendChord(tester, LogicalKeyboardKey.metaLeft);
 
     expect(harness.settingsPushes, 0);
+  }, variant: macOSOnly);
+
+  testWidgets('a desktop using the TV layout keeps its settings shortcut', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    final harness = await _pumpShortcut(tester);
+
+    await _sendChord(tester, LogicalKeyboardKey.metaLeft);
+
+    expect(harness.settingsPushes, 1);
   }, variant: macOSOnly);
 }

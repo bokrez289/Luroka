@@ -6,6 +6,7 @@ import '../focus/key_event_utils.dart';
 import '../i18n/strings.g.dart';
 import '../media/ids.dart';
 import '../media/media_item_types.dart';
+import '../screens/libraries/tv_library_posters.dart';
 import '../providers/discover_provider.dart';
 import '../services/settings_service.dart' hide ThemeMode;
 import '../utils/provider_extensions.dart';
@@ -34,9 +35,9 @@ class AppearanceWorkspaceState extends State<AppearanceWorkspace> {
   bool revealSetting(String? id) {
     final library = [
       SettingsService.posterDetails.key,
+      for (final field in SettingsService.posterFields) field.key,
       SettingsService.catalogEpisodeInfo.key,
       SettingsService.showThemeMusic.key,
-      SettingsService.compactTvLibraryNavigation.key,
       SettingsService.viewMode.key,
       SettingsService.libraryDensity.key,
       SettingsService.gridSpacing.key,
@@ -262,6 +263,7 @@ class LibrarySettingsPreview extends StatelessWidget {
             SettingsService.gridSpacing,
             SettingsService.showWatchedIndicators,
             SettingsService.posterDetails,
+            ...SettingsService.posterFields,
             SettingsService.viewMode,
           ],
           builder: (context) {
@@ -442,6 +444,19 @@ class LibrarySettingsPreview extends StatelessWidget {
                         ),
                       );
                       if (!settings.read(SettingsService.posterDetails)) return artwork;
+                      if (item != null && (item.isMovie || item.isShow)) {
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            artwork,
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: TvLibraryCaption(item: item, fields: posterFields(), lookupById: true),
+                            ),
+                          ],
+                        );
+                      }
+                      if (!settings.read(SettingsService.posterTitle)) return artwork;
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

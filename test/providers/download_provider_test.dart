@@ -1116,6 +1116,56 @@ void main() {
       p.dispose();
     });
 
+    test('active downloads show in the active collections while completed getters stay completed-only', () async {
+      final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
+      await p.ensureInitialized();
+      final activeMovie = testMediaItem(
+        id: 'm-active',
+        kind: MediaKind.movie,
+        title: 'Active Movie',
+        serverId: 'srv',
+      );
+      final doneMovie = testMediaItem(
+        id: 'm-done',
+        kind: MediaKind.movie,
+        title: 'Done Movie',
+        serverId: 'srv',
+      );
+      final episode = testMediaItem(
+        id: 'e-active',
+        kind: MediaKind.episode,
+        title: 'Episode e-active',
+        serverId: 'srv',
+        grandparentId: 'show-1',
+        grandparentTitle: 'Show show-1',
+        parentId: 'season-1',
+        parentIndex: 1,
+        index: 1,
+      );
+      p.debugSeedState(
+        downloads: {
+          'srv:m-active': const DownloadProgress(globalKey: 'srv:m-active', status: DownloadStatus.downloading),
+          'srv:m-done': const DownloadProgress(globalKey: 'srv:m-done', status: DownloadStatus.completed),
+          'srv:e-active': const DownloadProgress(globalKey: 'srv:e-active', status: DownloadStatus.queued),
+        },
+        metadata: {
+          'srv:m-active': activeMovie,
+          'srv:m-done': doneMovie,
+          'srv:e-active': episode,
+        },
+      );
+
+      expect(p.downloadedMovies.map((m) => m.id), ['m-done']);
+      expect(p.activeMovies.map((m) => m.id), ['m-active']);
+      expect(p.downloadedShows, isEmpty);
+      expect(p.activeShows.map((s) => s.id), ['show-1']);
+      expect(p.downloadedEpisodes, isEmpty);
+      expect(p.activeEpisodes.map((e) => e.id), ['e-active']);
+      expect(p.activeSeasons.map((s) => s.id), ['season-1']);
+
+      p.dispose();
+    });
+
     test('queueDownload claims an existing physical download instead of duplicating it', () async {
       final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
       await p.ensureInitialized();

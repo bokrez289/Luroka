@@ -3,7 +3,6 @@ import '../../providers/discover_provider.dart';
 import '../../providers/multi_server_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import '../../widgets/tv_edge_menu.dart';
 import 'package:provider/provider.dart';
 
 import '../../focus/focusable_button.dart';
@@ -54,7 +53,6 @@ class ProfileSetupGuideScreen extends StatefulWidget {
 enum _Preview {
   home,
   libraries,
-  menu,
   posters,
   music,
   details,
@@ -112,11 +110,9 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   late bool _split;
   late bool _episodeThumbnails;
   late ShowDetailLayout _showLayout;
-  late bool _edgeMenu, _initialEdgeMenu;
   MediaItem? _previewShow;
   bool _loadingPreviewShow = false;
   bool _initialized = false;
-  bool _moreThemes = false;
   bool _busy = false;
   int _page = 0;
   final FocusNode _pageStart = FocusNode(debugLabel: 'guide_page_start');
@@ -158,8 +154,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
     _active = context.read<ActiveProfileProvider>();
     _home = context.read<HomeLayoutProvider>();
     _ownerGeneration = _active.committedIdentityGeneration;
-    _theme = _initialTheme = _settings.readForProfile(widget.profileId, settings.SettingsService.themeMode);
-    _edgeMenu = _initialEdgeMenu = _settings.readForProfile(widget.profileId, settings.SettingsService.tvEdgeMenu);
+    _theme = _initialTheme = _settings.readForProfile(widget.profileId, settings.SettingsService.themeMode).currentPreset;
     _posterDetails = _initialPosterDetails = _settings.readForProfile(
       widget.profileId,
       settings.SettingsService.posterDetails,
@@ -243,7 +238,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
         }
         await _settings.saveProfileAppearanceChoices(
           profileId: widget.profileId,
-          useTvEdgeMenu: _edgeMenu != _initialEdgeMenu ? _edgeMenu : null,
           theme: _theme != _initialTheme ? _theme : null,
           showPosterDetails: _posterDetails != _initialPosterDetails ? _posterDetails : null,
           playThemeMusic: _themeMusic != _initialThemeMusic ? _themeMusic : null,
@@ -581,50 +575,26 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
 
   Widget _appearanceChoices(BuildContext context) {
     final tv = PlatformDetector.isTV();
-    final featured = [settings.ThemeMode.lurokaCoral, settings.ThemeMode.dark, settings.ThemeMode.light];
-    final modes = [
-      ...featured,
-      ...{
-        if (_moreThemes) ...settings.ThemeMode.cinemaDark,
-        if (_moreThemes) ...settings.ThemeMode.cinemaLight,
-        _theme,
-      }.where((mode) => !featured.contains(mode) && !mode.isSupporterPerk),
-    ];
+    const modes = settings.ThemeMode.presets;
     void choose(settings.ThemeMode mode) => setState(() {
       _theme = mode;
       _target = _Preview.home;
       _focusedTheme = null;
     });
-    void toggleMore() => setState(() => _moreThemes = !_moreThemes);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(t.settings.theme, style: Theme.of(context).textTheme.titleMedium),
-            _onFocus(
-              _Preview.home,
-              TextButton.icon(
-                key: const ValueKey('profile-guide-more-themes'),
-                onPressed: _busy ? null : toggleMore,
-                icon: Icon(_moreThemes ? Icons.expand_less : Icons.expand_more),
-                iconAlignment: IconAlignment.end,
-                label: Text(_moreThemes ? t.profileSetupGuide.fewerThemes : t.profileSetupGuide.moreThemes),
-              ),
-            ),
-          ],
-        ),
+        Text(t.settings.theme, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, box) {
-            final count = (box.maxWidth / MediaQuery.textScalerOf(context).scale(90)).floor().clamp(1, 3);
+            final count = (box.maxWidth / MediaQuery.textScalerOf(context).scale(102)).floor().clamp(1, 4);
             final width = (box.maxWidth - 12 * (count - 1)) / count;
             return Wrap(
               spacing: 12,
               runSpacing: 12,
               children: [
-                for (final mode in featured)
+                for (final mode in modes)
                   SizedBox(
                     width: width,
                     child: _onFocus(
@@ -633,7 +603,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                         selected: mode == _theme,
                         child: FocusableButton(
                           key: ValueKey('profile-guide-theme-${mode.name}'),
-                          focusNode: mode == _initialTheme || (!modes.contains(_initialTheme) && mode == featured.first)
+                          focusNode: mode == _initialTheme || (!modes.contains(_initialTheme) && mode == modes.first)
                               ? _pageStart
                               : null,
                           unfocusedOpacity: 1,
@@ -675,7 +645,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                                               Icon(
                                                 Icons.check_circle,
                                                 size: 17,
-                                                color: focused ? const Color(0xffb03f23) : const Color(0xffff9c80),
+                                                color: focused ? MonoPalette.light.accent : MonoPalette.lurokaElectric.accent,
                                               ),
                                           ],
                                         ),
@@ -695,24 +665,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
             );
           },
         ),
-        for (final mode in modes.skip(featured.length))
-          _onFocus(
-            _Preview.home,
-            FocusableListTile(
-              key: ValueKey('profile-guide-theme-${mode.name}'),
-              focusNode: mode == _initialTheme ? _pageStart : null,
-              title: Text(themeModeLabel(mode)),
-              leading: PaletteSwatch(palette: ThemeProvider.paletteFor(mode), size: 23, aspectRatio: 1.65),
-              minLeadingWidth: 38,
-              horizontalTitleGap: 12,
-              trailing: _theme == mode
-                  ? Icon(Icons.check_rounded, size: 19, color: Theme.of(context).colorScheme.primary)
-                  : const SizedBox(width: 19),
-              selected: _theme == mode,
-              onTap: _busy ? null : () => choose(mode),
-            ),
-            theme: mode,
-          ),
 
         _guideGroup(t.onboarding.displaySound, [
           if (tv)
@@ -731,22 +683,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                     : (layout) => setState(() {
                         _libraryLayout = layout;
                         _target = _Preview.libraries;
-                      }),
-              ),
-            ),
-          if (tv)
-            _onFocus(
-              _Preview.menu,
-              FocusableSwitchListTile(
-                key: const ValueKey('profile-guide-tv-navigation'),
-                title: Text(t.onboarding.sideMenu),
-                secondary: const Icon(Icons.view_sidebar_outlined, size: 20),
-                value: _edgeMenu,
-                onChanged: _busy
-                    ? null
-                    : (value) => setState(() {
-                        _edgeMenu = value;
-                        _target = _Preview.menu;
                       }),
               ),
             ),
@@ -1201,7 +1137,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                 focusPosters: _target == _Preview.posters || progress,
                 viewportHeight: viewportHeight,
               ),
-              if (_target == _Preview.menu && _edgeMenu) Positioned.fill(child: IgnorePointer(child: _sampleMenu())),
               if (_target == _Preview.music)
                 Positioned.fill(
                   child: Center(
@@ -1261,22 +1196,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
       ),
     );
   }
-
-  Widget _sampleMenu() => TvEdgeMenu(
-    current: 'library:movies',
-    libraryLabel: t.navigation.libraries,
-    libraryEntries: [
-      (id: 'library:movies', label: t.discover.movie, icon: Icons.movie),
-      (id: 'library:shows', label: t.discover.tvShow, icon: Icons.tv),
-    ],
-    entries: [
-      (id: 'libraries', label: t.navigation.libraries, icon: Icons.video_library_outlined),
-      (id: 'studios', label: t.studios.title, icon: Icons.movie_filter_outlined),
-    ],
-    onClose: () {},
-    onChoose: (_) {},
-    autofocus: false,
-  );
 
   Widget _showPreview() {
     final show = _previewShow;

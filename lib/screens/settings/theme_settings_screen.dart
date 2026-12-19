@@ -30,23 +30,21 @@ import 'custom_theme_editor_screen.dart';
 import 'settings_utils.dart';
 
 /// Whether this build carries the perk UI at all. Release builds without a
-/// Supporter mode compile the presets' tiles and the editor out. Debug and
+/// Supporter mode compile the custom tile and the editor out. Debug and
 /// profile builds keep the code so tests can drive it; runtime availability
 /// still hides it there.
 const _perksCompiled = supporterBuildMode != SupporterMode.off || !kReleaseMode;
 
-/// Appearance → Theme: the Luroka dark/light collection, then Supporter presets and the
-/// Custom theme wherever this install offers the perks.
+/// Appearance → Theme: the cinema presets and, where available, the custom editor.
 ///
 /// A pick applies at once, so the screen itself previews it. A locked perk
 /// opens the Supporter sheet first and applies only if that unlocked it.
 class ThemeSettingsScreen extends StatelessWidget {
-  const ThemeSettingsScreen({super.key, this.openSupporterSheet = showSupporterSheet, this.showMore = false});
+  const ThemeSettingsScreen({super.key, this.openSupporterSheet = showSupporterSheet});
 
   /// Offers the Supporter purchase for a locked perk and completes when the
   /// sheet closes.
   final Future<void> Function(BuildContext context) openSupporterSheet;
-  final bool showMore;
 
   @override
   Widget build(BuildContext context) {
@@ -66,20 +64,12 @@ class ThemeSettingsScreen extends StatelessWidget {
     // D-pad/keyboard users land on the theme in use, like the selection
     // dialogs; autofocus only acts when the tile first builds.
     final focusSelected = InputModeTracker.isKeyboardMode(context, listen: false);
-    final featured = {...settings.ThemeMode.featuredDark, ...settings.ThemeMode.featuredLight};
-    final darkModes = showMore
-        ? settings.ThemeMode.cinemaDark.where((mode) => !featured.contains(mode)).toList()
-        : settings.ThemeMode.featuredDark;
-    final lightModes = showMore
-        ? settings.ThemeMode.cinemaLight.where((mode) => !featured.contains(mode)).toList()
-        : settings.ThemeMode.featuredLight;
-    final focusMode = showMore
-        ? (darkModes.contains(current) ||
-                  lightModes.contains(current) ||
-                  (showPerks && current == settings.ThemeMode.custom)
-              ? current
-              : darkModes.first)
-        : (featured.contains(current) ? current : null);
+    const darkModes = settings.ThemeMode.cinemaDark;
+    const lightModes = settings.ThemeMode.cinemaLight;
+    final focusMode =
+        settings.ThemeMode.presets.contains(current) || (showPerks && current == settings.ThemeMode.custom)
+        ? current
+        : darkModes.first;
     final mobile = PlatformDetector.isMobile(context);
 
     _ThemeOptionTile option(settings.ThemeMode mode) => _ThemeOptionTile(
@@ -117,27 +107,7 @@ class ThemeSettingsScreen extends StatelessWidget {
         )
       else
         SettingsGroup(title: t.lurokaThemes.lightThemes, children: [for (final mode in lightModes) option(mode)]),
-      if (!showMore)
-        SettingsGroup(
-          children: [
-            FocusableListTile(
-              key: const ValueKey('more-themes'),
-              leading: const AppIcon(Symbols.palette_rounded, fill: 1),
-              title: Text(t.lurokaThemes.moreThemes),
-              subtitle: Text(
-                featured.contains(current) ? t.lurokaThemes.moreThemesDescription : themeModeLabel(current),
-              ),
-              trailing: const AppIcon(Symbols.chevron_right_rounded, fill: 1),
-              autofocus: focusSelected && focusMode == null,
-              onTap: () => TvSettingsNavigation.push<void>(
-                context,
-                (_) => ThemeSettingsScreen(showMore: true, openSupporterSheet: openSupporterSheet),
-                t.lurokaThemes.moreThemes,
-              ),
-            ),
-          ],
-        ),
-      if (showMore && showPerks) ...[
+      if (showPerks)
         SettingsGroup(
           title: t.themeEditor.custom,
           children: [
@@ -152,7 +122,6 @@ class ThemeSettingsScreen extends StatelessWidget {
             ),
           ],
         ),
-      ],
       const SizedBox(height: 24),
     ];
     if (mobile) {
@@ -160,18 +129,25 @@ class ThemeSettingsScreen extends StatelessWidget {
       final tablet = PlatformDetector.isTablet(context);
       if (tablet && size.width >= 900 && size.width > size.height) {
         return SettingsPage(
-          title: Text(showMore ? t.lurokaThemes.moreThemes : t.settings.theme),
+          title: Text(t.settings.theme),
           previewHeader: const MobileSettingsPreviewFrame(categoryId: 'appearance'),
           children: children,
         );
       }
       return Scaffold(
-        appBar: AppBar(title: Text(showMore ? t.lurokaThemes.moreThemes : t.settings.theme)),
+        appBar: AppBar(title: Text(t.settings.theme)),
         body: SafeArea(
           top: false,
           child: Column(
             children: [
-              if (size.height >= 500) const MobileSettingsPreviewFrame(categoryId: 'appearance'),
+              if (size.height >= 500)
+                if (tablet)
+                  const MobileSettingsPreviewFrame(categoryId: 'appearance')
+                else
+                  SizedBox(
+                    height: 140,
+                    child: MobileSettingsPreview(categoryId: 'appearance', themeName: themeModeLabel(current)),
+                  ),
               Expanded(
                 child: ListView(key: const ValueKey('mobile-theme-choices'), children: children),
               ),
@@ -181,7 +157,7 @@ class ThemeSettingsScreen extends StatelessWidget {
       );
     }
     return SettingsPage(
-      title: Text(showMore ? t.lurokaThemes.moreThemes : t.settings.theme),
+      title: Text(t.settings.theme),
       previewHeader: TvSettingsNavigation.maybeOf(context)?.subpage == true && MediaQuery.sizeOf(context).width >= 800
           ? const TvSettingsPreviewPanel(categoryId: 'appearance', help: AlwaysStoppedAnimation(null), pinned: true)
           : Column(
@@ -189,7 +165,7 @@ class ThemeSettingsScreen extends StatelessWidget {
               children: [
                 Text(t.tvSettingsV2.previewLive, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 12),
-                const Flexible(child: MiniHomePreview()),
+                const Flexible(child: MiniHomePreview(showEmptyExample: true)),
               ],
             ),
       children: children,
@@ -233,7 +209,6 @@ class _MobileThemeGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
@@ -244,114 +219,72 @@ class _MobileThemeGrid extends StatelessWidget {
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, bounds) {
-              final columns = bounds.maxWidth >= 620 ? 3 : 2;
-              return GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: modes.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  mainAxisExtent: 118 + 38 * scale,
-                ),
-                itemBuilder: (context, index) {
-                  final mode = modes[index];
-                  final palette = ThemeProvider.paletteFor(mode)!;
-                  final selected = mode == current;
-                  return Semantics(
-                    key: ValueKey(mode),
-                    label: themeModeLabel(mode),
-                    selected: selected,
-                    button: true,
-                    child: Material(
-                      color: colors.surfaceContainerLow,
-                      clipBehavior: Clip.antiAlias,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
-                          color: selected ? colors.primary : colors.outlineVariant,
-                          width: selected ? 2 : 1,
-                        ),
-                      ),
-                      child: InkWell(
-                        onTap: () => onChoose(mode),
-                        child: Padding(
-                          padding: const EdgeInsets.all(9),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(9),
-                                  child: ColoredBox(
-                                    color: palette.bg,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Icon(Icons.play_circle_filled_rounded, color: palette.accent, size: 15),
-                                              const SizedBox(width: 5),
-                                              Container(
-                                                width: 36,
-                                                height: 4,
-                                                decoration: BoxDecoration(
-                                                  color: palette.text,
-                                                  borderRadius: BorderRadius.circular(4),
-                                                ),
-                                              ),
-                                              const Spacer(),
-                                              if (selected)
-                                                Icon(Icons.check_circle_rounded, color: palette.accent, size: 18),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                for (var n = 0; n < 3; n++) ...[
-                                                  if (n > 0) const SizedBox(width: 5),
-                                                  Expanded(
-                                                    child: Container(
-                                                      decoration: BoxDecoration(
-                                                        color: n == 0
-                                                            ? palette.accent.withValues(alpha: .45)
-                                                            : palette.surface,
-                                                        borderRadius: BorderRadius.circular(5),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              Text(
-                                themeModeLabel(mode),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
-                        ),
+              final columns = (bounds.maxWidth / (136 * scale)).floor().clamp(1, 3);
+              return Column(
+                children: [
+                  for (var start = 0; start < modes.length; start += columns)
+                    Padding(
+                      padding: EdgeInsets.only(top: start == 0 ? 0 : 10),
+                      child: Row(
+                        children: [
+                          for (final mode in modes.skip(start).take(columns)) ...[
+                            if (mode != modes[start]) const SizedBox(width: 10),
+                            Expanded(child: _card(context, mode)),
+                          ],
+                        ],
                       ),
                     ),
-                  );
-                },
+                ],
               );
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, settings.ThemeMode mode) {
+    final palette = ThemeProvider.paletteFor(mode)!;
+    final selected = mode == current;
+    return Semantics(
+      key: ValueKey(mode),
+      selected: selected,
+      button: true,
+      child: Material(
+        color: palette.bg,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: selected ? palette.accent : palette.outline, width: selected ? 2.5 : 1),
+        ),
+        child: InkWell(
+          onTap: () => onChoose(mode),
+          child: Column(
+            children: [
+              SizedBox(height: 88, width: double.infinity, child: PaletteSwatch.preview(palette)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 10, 11),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        themeModeLabel(mode),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelLarge?.copyWith(color: palette.text, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Icon(
+                      selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                      color: palette.accent,
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -400,7 +333,7 @@ class _ThemeOptionTile extends StatelessWidget {
       key: ValueKey(mode),
       leading: palette == null && mode == settings.ThemeMode.custom
           ? const _EmptySwatch()
-          : PaletteSwatch(palette: palette),
+          : PaletteSwatch(palette: palette, aspectRatio: 1.75),
       title: Text(themeModeLabel(mode)),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Row(

@@ -277,6 +277,10 @@ class _Translations$detailExtras$zh_Hant extends Translations$detailExtras$zh {
 	@override String get reviews => '評論';
 	@override String get readReview => '閱讀完整評論';
 	@override String directedBy({required Object name}) => '更多 ${name} 導演';
+	@override String get startingPlayback => '正在開始播放…';
+	@override String get switchingPlayer => '正在切換播放器…';
+	@override String get exitTrailer => '確定要離開預告片嗎？';
+	@override String get tryingAlternate => '正在嘗試其他影片…';
 	@override String get previewUnavailable => '該預覽無法播放。您可以在其原始應用程式中打開它。';
 	@override String get openExternally => '打開原始視頻';
 }
@@ -1397,6 +1401,7 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get darkTheme => '石墨';
 	@override String get oledTheme => 'OLED 純黑';
 	@override String get libraryDensity => '媒體庫版面配置密度';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => '介面縮放';
 	@override String get compact => '緊湊';
 	@override String get comfortable => '舒適';
@@ -1663,6 +1668,8 @@ class _Translations$settings$zh_Hant extends Translations$settings$zh {
 	@override String get forceTvModeKeepConfirm => '保留電視版面';
 	@override String get forceTvModeReverted => '電視版面已恢復';
 	@override String get forceTvModeDescription => '強制使用 TV 介面版面。適用於無法自動辨識 TV 的裝置。需要重新啟動。';
+	@override String get classicDesktopLayout => '經典桌面版面';
+	@override String get classicDesktopLayoutDescription => '使用具側邊導覽的桌面版面，而不是 TV 版面';
 	@override String get startInFullscreen => '以全螢幕模式啟動';
 	@override String get startInFullscreenDescription => '啟動時直接以全螢幕開啟 Luroka';
 	@override String get exitFullscreenOnPlayerClose => '關閉播放器時退出全螢幕';
@@ -2071,7 +2078,17 @@ class _Translations$homeLayout$zh_Hant extends Translations$homeLayout$zh {
 	@override String get showRow => '顯示行';
 	@override String get hideRow => '隱藏行';
 	@override String get moveUp => '向上移動';
+	@override String get moveRow => '移動列';
 	@override String get moveToTop => '移到最上方';
+	@override String get moveToBottom => '移到最下方';
+	@override String get undo => '復原';
+	@override String get serverArt => '優先使用伺服器圖片';
+	@override String get minimal => '極簡';
+	@override String get addRow => '新增列';
+	@override String get cardStyle => '卡片樣式';
+	@override String get rowSearch => '搜尋列';
+	@override String get progressHelp => '「繼續觀看」顯示尚未看完的電影和影集，「接下來」顯示正在追看的影集的下一集。可合併為一列或分成兩列顯示。';
+	@override String windowDays({required Object count}) => '${count} 天';
 	@override String get moveDown => '下移';
 	@override String get pinnedCollections => '固定收藏集';
 	@override String get pinInstructions => '開啟集合的選單並選擇 Pin 到主頁。在此選擇固定集合以刪除其捷徑。';
@@ -2196,6 +2213,8 @@ class _Translations$search$zh_Hant extends Translations$search$zh {
 	final TranslationsZhHant _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => '最佳符合結果';
+	@override String get voice => '語音搜尋';
 	@override String get hint => '搜尋電影、影集、音樂…';
 	@override String get tryDifferentTerm => '嘗試不同的關鍵字';
 	@override String get searchYourMedia => '搜尋媒體庫';
@@ -4037,8 +4056,9 @@ class _Translations$seerr$zh_Hant extends Translations$seerr$zh {
 	@override String get restoreRequest => '還原';
 	@override String get awaitingApproval => '等待核准';
 	@override String get needsAttention => '需要處理';
-	@override String get availableInSeerr => 'Seerr 中可用';
-	@override String get notInYourLibraries => 'Seerr 中可用 · 在你的媒體庫中找不到';
+	@override String get searchAndRequest => '在 Seerr 搜尋並請求';
+	@override String get availableInSeerr => 'Seerr 顯示可用';
+	@override String get notInYourLibraries => 'Seerr 顯示可用，但在你的媒體庫中找不到。Seerr 的狀態可能已過時。';
 	@override String get requestHistoryFailed => '無法載入你的請求';
 	@override String get noMyRequests => '沒有可顯示的請求';
 	@override String get readyNotifications => '可觀看通知';
@@ -4789,6 +4809,7 @@ class _Translations$explore$rows$zh_Hant extends Translations$explore$rows$zh {
 	@override String get airingAnime => '熱門連載動畫';
 	@override String get popularAnime => '最受歡迎的動畫';
 	@override String get trending => '趨勢';
+	@override String get comingSoon => '即將上線';
 	@override String get upcomingMovies => '即將上映的電影';
 	@override String get upcomingShows => '即將播出的影集';
 }
@@ -5394,6 +5415,10 @@ extension on TranslationsZhHant {
 			'detailExtras.reviews' => '評論',
 			'detailExtras.readReview' => '閱讀完整評論',
 			'detailExtras.directedBy' => ({required Object name}) => '更多 ${name} 導演',
+			'detailExtras.startingPlayback' => '正在開始播放…',
+			'detailExtras.switchingPlayer' => '正在切換播放器…',
+			'detailExtras.exitTrailer' => '確定要離開預告片嗎？',
+			'detailExtras.tryingAlternate' => '正在嘗試其他影片…',
 			'detailExtras.previewUnavailable' => '該預覽無法播放。您可以在其原始應用程式中打開它。',
 			'detailExtras.openExternally' => '打開原始視頻',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '有 ${count} 個收藏的項目現已可觀看',
@@ -5830,12 +5855,12 @@ extension on TranslationsZhHant {
 			'kids.approvedTitles' => '已核准的影片',
 			'kids.approveForKids' => '核准兒童觀看',
 			'kids.watchAgain' => '再看一次',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => '我的最愛',
 			'kids.newEpisodesOfMyShows' => '我的影集新集數',
 			'kids.parentList' => '家長挑選的 MDBList',
 			'kids.parentListHint' => '選擇一份清單放在兒童首頁。只會顯示此個人檔案允許的影片。',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => '新加入的電影和影集媒體庫也會包含在內。關閉此選項可選擇特定媒體庫。',
 			'kids.appearanceSection' => '外觀',
 			'kids.disableParentPin' => '關閉家長 PIN 碼',
@@ -6281,6 +6306,7 @@ extension on TranslationsZhHant {
 			'settings.darkTheme' => '石墨',
 			'settings.oledTheme' => 'OLED 純黑',
 			'settings.libraryDensity' => '媒體庫版面配置密度',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => '介面縮放',
 			'settings.compact' => '緊湊',
 			'settings.comfortable' => '舒適',
@@ -6343,13 +6369,13 @@ extension on TranslationsZhHant {
 			'settings.cellularQualityTitle' => '行動網路上的預設畫質',
 			'settings.cellularQualitySameAsDefault' => '與預設畫質相同',
 			'settings.directPlayCoveredQuality' => '以原始畫質播放較小影片',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => '已在畫質限制內的影片直接播放，而非轉碼',
 			'settings.videoCodecs' => '影片編解碼器',
 			'settings.videoCodecsDescription' => '未勾選的編解碼器將由伺服器轉碼',
 			'settings.videoCodecsAlwaysAccepted' => '一律接受',
 			'settings.musicQualityTitle' => '音樂品質',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => '字幕樣式',
 			'settings.subtitleStylingDescription' => '調整字幕外觀',
 			'settings.smallSkipDuration' => '短跳過時間',
@@ -6549,6 +6575,8 @@ extension on TranslationsZhHant {
 			'settings.forceTvModeKeepConfirm' => '保留電視版面',
 			'settings.forceTvModeReverted' => '電視版面已恢復',
 			'settings.forceTvModeDescription' => '強制使用 TV 介面版面。適用於無法自動辨識 TV 的裝置。需要重新啟動。',
+			'settings.classicDesktopLayout' => '經典桌面版面',
+			'settings.classicDesktopLayoutDescription' => '使用具側邊導覽的桌面版面，而不是 TV 版面',
 			'settings.startInFullscreen' => '以全螢幕模式啟動',
 			'settings.startInFullscreenDescription' => '啟動時直接以全螢幕開啟 Luroka',
 			'settings.exitFullscreenOnPlayerClose' => '關閉播放器時退出全螢幕',
@@ -6833,7 +6861,17 @@ extension on TranslationsZhHant {
 			'homeLayout.showRow' => '顯示行',
 			'homeLayout.hideRow' => '隱藏行',
 			'homeLayout.moveUp' => '向上移動',
+			'homeLayout.moveRow' => '移動列',
 			'homeLayout.moveToTop' => '移到最上方',
+			'homeLayout.moveToBottom' => '移到最下方',
+			'homeLayout.undo' => '復原',
+			'homeLayout.serverArt' => '優先使用伺服器圖片',
+			'homeLayout.minimal' => '極簡',
+			'homeLayout.addRow' => '新增列',
+			'homeLayout.cardStyle' => '卡片樣式',
+			'homeLayout.rowSearch' => '搜尋列',
+			'homeLayout.progressHelp' => '「繼續觀看」顯示尚未看完的電影和影集，「接下來」顯示正在追看的影集的下一集。可合併為一列或分成兩列顯示。',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} 天',
 			'homeLayout.moveDown' => '下移',
 			'homeLayout.pinnedCollections' => '固定收藏集',
 			'homeLayout.pinInstructions' => '開啟集合的選單並選擇 Pin 到主頁。在此選擇固定集合以刪除其捷徑。',
@@ -6845,6 +6883,8 @@ extension on TranslationsZhHant {
 			'homeLayout.emptyHint' => '行可能被隱藏。開啟個人化主頁以再次顯示它們。',
 			'homeLayout.upcomingEpisodes' => '即將播出的集數',
 			'homeLayout.upcomingFavorites' => '最愛',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => '先前觀看過的作品',
 			'homeLayout.upcomingBoth' => '最愛與先前觀看過的作品',
 			'homeLayout.upcomingWatchedFavorites' => '有觀看進度的最愛',
@@ -6862,8 +6902,6 @@ extension on TranslationsZhHant {
 			'screenTime.hours' => ({required Object count}) => '${count} 小時',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} 小時 ${minutes} 分鐘',
 			'activityStats.title' => '查看統計數據',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => '時期',
 			'activityStats.last7Days' => '7天',
 			'activityStats.last30Days' => '30天',
@@ -6930,6 +6968,8 @@ extension on TranslationsZhHant {
 			'activityStats.playedHint' => '集數分開計算。播放時間不代表已看完。',
 			'activityStats.allHistory' => '查看全部歷史紀錄',
 			'activityStats.overview' => '概覽',
+			'search.bestMatch' => '最佳符合結果',
+			'search.voice' => '語音搜尋',
 			'search.hint' => '搜尋電影、影集、音樂…',
 			'search.tryDifferentTerm' => '嘗試不同的關鍵字',
 			'search.searchYourMedia' => '搜尋媒體庫',
@@ -7357,6 +7397,8 @@ extension on TranslationsZhHant {
 			'subtitlingStyling.anchorToScreenDescription' => '在寬螢幕影片下方的黑邊顯示文字字幕',
 			'subtitlingStyling.bold' => '粗體',
 			'subtitlingStyling.italic' => '斜體',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => '渲染解析度',
 			'subtitlingStyling.renderResolutionScreen' => '螢幕解析度',
 			'subtitlingStyling.renderResolutionVideo' => '影片解析度',
@@ -7376,8 +7418,6 @@ extension on TranslationsZhHant {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# 註解',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => '新增行',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => '移除行',
 			'mpvConfig.embeddedVoHint' => '在 Linux 上會忽略 vo、gpu-context 和 gpu-api：嵌入式影片一律透過影片平面上的 vo=libmpv 轉譯，而 gpu-next（ArtCNN 等計算著色器需要它）無法以嵌入式方式執行。',
 			'dialog.confirmAction' => '確認操作',
@@ -7809,6 +7849,7 @@ extension on TranslationsZhHant {
 			'explore.rows.airingAnime' => '熱門連載動畫',
 			'explore.rows.popularAnime' => '最受歡迎的動畫',
 			'explore.rows.trending' => '趨勢',
+			'explore.rows.comingSoon' => '即將上線',
 			'explore.rows.upcomingMovies' => '即將上映的電影',
 			'explore.rows.upcomingShows' => '即將播出的影集',
 			'explore.status.airing' => '播出中',
@@ -7870,6 +7911,8 @@ extension on TranslationsZhHant {
 			'explore.stats.completed' => ({required Object n}) => '${n} 人已看完',
 			'explore.stats.onHold' => ({required Object n}) => '${n} 人擱置中',
 			'explore.stats.dropped' => ({required Object n}) => '${n} 人棄番',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => '冬季',
 			'explore.season.spring' => '春季',
 			'explore.season.summer' => '夏季',
@@ -7890,8 +7933,6 @@ extension on TranslationsZhHant {
 			'explore.sourceMaterial.visualNovel' => '視覺小說',
 			'explore.sourceMaterial.game' => '遊戲',
 			'explore.sourceMaterial.webComic' => '網路漫畫',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => '音樂',
 			'explore.sourceMaterial.otherMedia' => '其他',
 			'explore.creditRole.actor' => '演員',
@@ -8384,6 +8425,8 @@ extension on TranslationsZhHant {
 			'downloads.errorHttpStatus' => ({required Object status}) => '下載失敗（HTTP ${status}）',
 			'downloads.errorPostProcessing' => ({required Object reason}) => '後續處理失敗：${reason}',
 			'downloads.reasonFileNotSaved' => '無法將檔案儲存到此裝置',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => '無法繼續未完成的下載',
 			'downloads.reasonDeviceStorageFull' => '此裝置的儲存空間已滿',
 			'downloads.notificationDownloading' => '正在下載…',
@@ -8404,8 +8447,6 @@ extension on TranslationsZhHant {
 			'shaders.shaderImportFailed' => '匯入著色器失敗',
 			'shaders.deleteShader' => '刪除著色器',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '刪除「${name}」？',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => '隨身遙控器',
 			'companionRemote.connectedTo' => ({required Object name}) => '已連線至 ${name}',
 			'companionRemote.unknownDevice' => '未知裝置',
@@ -8710,8 +8751,9 @@ extension on TranslationsZhHant {
 			'seerr.restoreRequest' => '還原',
 			'seerr.awaitingApproval' => '等待核准',
 			'seerr.needsAttention' => '需要處理',
-			'seerr.availableInSeerr' => 'Seerr 中可用',
-			'seerr.notInYourLibraries' => 'Seerr 中可用 · 在你的媒體庫中找不到',
+			'seerr.searchAndRequest' => '在 Seerr 搜尋並請求',
+			'seerr.availableInSeerr' => 'Seerr 顯示可用',
+			'seerr.notInYourLibraries' => 'Seerr 顯示可用，但在你的媒體庫中找不到。Seerr 的狀態可能已過時。',
 			'seerr.requestHistoryFailed' => '無法載入你的請求',
 			'seerr.noMyRequests' => '沒有可顯示的請求',
 			'seerr.readyNotifications' => '可觀看通知',
@@ -8897,6 +8939,8 @@ extension on TranslationsZhHant {
 			'animeFavorites.description' => '自動偵測使用動漫庫名稱和可用的動漫標籤或 ID。選擇圖書館並糾正個人最愛。您的個人資料的選擇將保存在此裝置上。',
 			'animeFavorites.libraries' => '動漫庫',
 			'animeFavorites.libraryHint' => '名為 Anime 的庫會自動辨識。選擇一個庫以更改其分類。',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => '最喜歡的標題',
 			'animeFavorites.titleHint' => '選擇一個標題將其標記為動漫或更正自動匹配。',
 			'animeFavorites.automatic' => '自動',
@@ -8918,8 +8962,6 @@ extension on TranslationsZhHant {
 			'addServer.password' => '密碼',
 			'addServer.signIn' => '登入',
 			'addServer.change' => '變更',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => '必填',
 			'addServer.couldNotReachServer' => ({required Object error}) => '無法連線至伺服器：${error}',
 			'addServer.signInFailed' => ({required Object error}) => '登入失敗：${error}',

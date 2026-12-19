@@ -137,7 +137,9 @@ class _PlexPinAuthFlowState extends State<PlexPinAuthFlow> {
       } else {
         final uri = Uri.parse(url);
         try {
-          final mode = PlatformDetector.isTV() ? LaunchMode.inAppWebView : LaunchMode.inAppBrowserView;
+          final mode = PlatformDetector.isTV() && !PlatformDetector.isDesktopOS()
+              ? LaunchMode.inAppWebView
+              : LaunchMode.inAppBrowserView;
           await launchUrl(uri, mode: mode);
         } catch (_) {
           // Chrome Custom Tabs may not be available — fall back to default

@@ -31,6 +31,7 @@ void main() {
       grandparentThumbPath: '/poster',
       year: 2026,
       summary: 'Episode plot',
+      guid: 'imdb://tt1234567',
       addedAt: 100,
     );
     final rows = groupRecentSeries([episode('a', 'one'), episode('b', 'one'), episode('a', 'two')]);
@@ -40,6 +41,7 @@ void main() {
     expect(rows.first.title, 'Show');
     expect(rows.first.thumbPath, '/poster');
     expect(rows.first.summary, isNull);
+    expect(rows.first.guid, isNull);
     expect(rows.first.year, isNull);
     expect(rows.first.addedAt, 100);
   });

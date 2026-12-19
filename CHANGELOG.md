@@ -2,6 +2,14 @@
 
 All notable changes to Luroka are documented here.
 
+## 1.4.0
+
+- Personalize Home shelves, choose from eight free themes and set poster sizes independently for Home, Libraries, Favorites, Discover and Studios.
+- See Emby descriptions while ratings load. Visible posters now share rating requests to reduce server traffic.
+- Play YouTube trailers inside Luroka on Apple TV. Redesigned controls include ten-second skips and a confirmation before leaving a trailer on TV.
+- Search across libraries from Discover on TV and return to the same browsing position. Improved remote navigation and source switching on smaller screens.
+- Get availability alerts automatically after a successful Seerr request. Select the alert again to opt out.
+
 ## 1.3.3
 
 - Studio now guides you through sign-in, profile creation, library selection and personalization on phones, tablets and TVs.

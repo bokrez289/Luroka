@@ -276,6 +276,10 @@ class _Translations$detailExtras$bg extends Translations$detailExtras$en {
 	@override String get reviews => 'Отзиви';
 	@override String get readReview => 'Прочетете пълния преглед';
 	@override String directedBy({required Object name}) => 'Още режисиран от ${name}';
+	@override String get startingPlayback => 'Стартиране на възпроизвеждането…';
+	@override String get switchingPlayer => 'Смяна на плейъра…';
+	@override String get exitTrailer => 'Сигурни ли сте, че искате да затворите трейлъра?';
+	@override String get tryingAlternate => 'Опит с друго видео…';
 	@override String get previewUnavailable => 'Тази визуализация не може да бъде възпроизведена. Вместо това можете да го отворите в оригиналното му приложение.';
 	@override String get openExternally => 'Отворете оригиналния видеоклип';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$bg extends Translations$settings$en {
 	@override String get darkTheme => 'Графит';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Плътност на библиотеката';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Мащаб на дисплея';
 	@override String get compact => 'Компактна';
 	@override String get comfortable => 'Удобна';
@@ -1662,6 +1667,8 @@ class _Translations$settings$bg extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Запазете оформлението на телевизора';
 	@override String get forceTvModeReverted => 'Оформлението на телевизора е върнато';
 	@override String get forceTvModeDescription => 'Принуди ТВ оформление. За устройства, които не се разпознават автоматично. Изисква рестарт.';
+	@override String get classicDesktopLayout => 'Класическа настолна подредба';
+	@override String get classicDesktopLayoutDescription => 'Използвайте настолната подредба със странична навигация вместо подредбата за ТВ';
 	@override String get startInFullscreen => 'Стартирай на цял екран';
 	@override String get startInFullscreenDescription => 'Отваряй Luroka в режим цял екран при стартиране';
 	@override String get exitFullscreenOnPlayerClose => 'Изход от цял екран при затваряне на плейъра';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$bg extends Translations$homeLayout$en {
 	@override String get showRow => 'Покажи ред';
 	@override String get hideRow => 'Скриване на ред';
 	@override String get moveUp => 'Придвижете се нагоре';
+	@override String get moveRow => 'Преместване на ред';
 	@override String get moveToTop => 'Премести най-отгоре';
+	@override String get moveToBottom => 'Премести най-отдолу';
+	@override String get undo => 'Отмяна';
+	@override String get serverArt => 'Предпочитай изображенията от сървъра';
+	@override String get minimal => 'Минимален';
+	@override String get addRow => 'Добави ред';
+	@override String get cardStyle => 'Стил на картите';
+	@override String get rowSearch => 'Намери ред';
+	@override String get progressHelp => 'Продължете недовършените филми и епизоди или започнете следващия епизод от сериал. Покажете ги заедно или в два отделни реда.';
+	@override String windowDays({required Object count}) => '${count} дни';
 	@override String get moveDown => 'Придвижете се надолу';
 	@override String get pinnedCollections => 'Закачени колекции';
 	@override String get pinInstructions => 'Отворете менюто на колекция и изберете Pin към дома. Изберете фиксирана колекция тук, за да премахнете нейния пряк път.';
@@ -2195,6 +2212,8 @@ class _Translations$search$bg extends Translations$search$en {
 	final TranslationsBg _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Най-добро съвпадение';
+	@override String get voice => 'Гласово търсене';
 	@override String get hint => 'Търсене на филми, сериали, музика...';
 	@override String get tryDifferentTerm => 'Опитайте с различна дума за търсене';
 	@override String get searchYourMedia => 'Търсете в медийното си съдържание';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$bg extends Translations$seerr$en {
 	@override String get restoreRequest => 'Възстанови';
 	@override String get awaitingApproval => 'Чака одобрение';
 	@override String get needsAttention => 'Изисква внимание';
-	@override String get availableInSeerr => 'Налично в Seerr';
-	@override String get notInYourLibraries => 'Налично в Seerr · Не е намерено в библиотеките ти';
+	@override String get searchAndRequest => 'Търси и заяви в Seerr';
+	@override String get availableInSeerr => 'Налично според Seerr';
+	@override String get notInYourLibraries => 'Според Seerr заглавието е налично, но не е намерено в библиотеките ви. Състоянието може да е остаряло.';
 	@override String get requestHistoryFailed => 'Заявките ти не се заредиха';
 	@override String get noMyRequests => 'Няма заявки за показване';
 	@override String get readyNotifications => 'Известия за готови заглавия';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$bg extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Топ излъчвани аниме';
 	@override String get popularAnime => 'Най-популярни аниме';
 	@override String get trending => 'Набиращи популярност';
+	@override String get comingSoon => 'Очаквайте скоро';
 	@override String get upcomingMovies => 'Предстоящи филми';
 	@override String get upcomingShows => 'Предстоящи сериали';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsBg {
 			'detailExtras.reviews' => 'Отзиви',
 			'detailExtras.readReview' => 'Прочетете пълния преглед',
 			'detailExtras.directedBy' => ({required Object name}) => 'Още режисиран от ${name}',
+			'detailExtras.startingPlayback' => 'Стартиране на възпроизвеждането…',
+			'detailExtras.switchingPlayer' => 'Смяна на плейъра…',
+			'detailExtras.exitTrailer' => 'Сигурни ли сте, че искате да затворите трейлъра?',
+			'detailExtras.tryingAlternate' => 'Опит с друго видео…',
 			'detailExtras.previewUnavailable' => 'Тази визуализация не може да бъде възпроизведена. Вместо това можете да го отворите в оригиналното му приложение.',
 			'detailExtras.openExternally' => 'Отворете оригиналния видеоклип',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Вече налични любими заглавия: ${count}',
@@ -5829,12 +5854,12 @@ extension on TranslationsBg {
 			'kids.approvedTitles' => 'Одобрени заглавия',
 			'kids.approveForKids' => 'Одобряване за деца',
 			'kids.watchAgain' => 'Гледай отново',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Моите любими',
 			'kids.newEpisodesOfMyShows' => 'Нови епизоди на моите сериали',
 			'kids.parentList' => 'MDBList, избран от родител',
 			'kids.parentListHint' => 'Изберете списък за детския начален екран. Показват се само заглавията, разрешени за този профил.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Новите библиотеки с филми и сериали също ще бъдат включени. Изключете тази опция, за да изберете конкретни библиотеки.',
 			'kids.appearanceSection' => 'Външен вид',
 			'kids.disableParentPin' => 'Изключване на родителския PIN',
@@ -6280,6 +6305,7 @@ extension on TranslationsBg {
 			'settings.darkTheme' => 'Графит',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Плътност на библиотеката',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Мащаб на дисплея',
 			'settings.compact' => 'Компактна',
 			'settings.comfortable' => 'Удобна',
@@ -6342,13 +6368,13 @@ extension on TranslationsBg {
 			'settings.cellularQualityTitle' => 'Качество по подразбиране при мобилни данни',
 			'settings.cellularQualitySameAsDefault' => 'Същото като качеството по подразбиране',
 			'settings.directPlayCoveredQuality' => 'Пускай по-малките видеа в оригинално качество',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Възпроизвеждай директно видеата, които вече са в рамките на лимита за качество, вместо да ги транскодираш',
 			'settings.videoCodecs' => 'Видео кодеци',
 			'settings.videoCodecsDescription' => 'Сървърът транскодира кодеците без отметка',
 			'settings.videoCodecsAlwaysAccepted' => 'Винаги се приема',
 			'settings.musicQualityTitle' => 'Качество на музиката',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Стил на субтитрите',
 			'settings.subtitleStylingDescription' => 'Настройване на вида на субтитрите',
 			'settings.smallSkipDuration' => 'Малко прескачане',
@@ -6548,6 +6574,8 @@ extension on TranslationsBg {
 			'settings.forceTvModeKeepConfirm' => 'Запазете оформлението на телевизора',
 			'settings.forceTvModeReverted' => 'Оформлението на телевизора е върнато',
 			'settings.forceTvModeDescription' => 'Принуди ТВ оформление. За устройства, които не се разпознават автоматично. Изисква рестарт.',
+			'settings.classicDesktopLayout' => 'Класическа настолна подредба',
+			'settings.classicDesktopLayoutDescription' => 'Използвайте настолната подредба със странична навигация вместо подредбата за ТВ',
 			'settings.startInFullscreen' => 'Стартирай на цял екран',
 			'settings.startInFullscreenDescription' => 'Отваряй Luroka в режим цял екран при стартиране',
 			'settings.exitFullscreenOnPlayerClose' => 'Изход от цял екран при затваряне на плейъра',
@@ -6832,7 +6860,17 @@ extension on TranslationsBg {
 			'homeLayout.showRow' => 'Покажи ред',
 			'homeLayout.hideRow' => 'Скриване на ред',
 			'homeLayout.moveUp' => 'Придвижете се нагоре',
+			'homeLayout.moveRow' => 'Преместване на ред',
 			'homeLayout.moveToTop' => 'Премести най-отгоре',
+			'homeLayout.moveToBottom' => 'Премести най-отдолу',
+			'homeLayout.undo' => 'Отмяна',
+			'homeLayout.serverArt' => 'Предпочитай изображенията от сървъра',
+			'homeLayout.minimal' => 'Минимален',
+			'homeLayout.addRow' => 'Добави ред',
+			'homeLayout.cardStyle' => 'Стил на картите',
+			'homeLayout.rowSearch' => 'Намери ред',
+			'homeLayout.progressHelp' => 'Продължете недовършените филми и епизоди или започнете следващия епизод от сериал. Покажете ги заедно или в два отделни реда.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} дни',
 			'homeLayout.moveDown' => 'Придвижете се надолу',
 			'homeLayout.pinnedCollections' => 'Закачени колекции',
 			'homeLayout.pinInstructions' => 'Отворете менюто на колекция и изберете Pin към дома. Изберете фиксирана колекция тук, за да премахнете нейния пряк път.',
@@ -6844,6 +6882,8 @@ extension on TranslationsBg {
 			'homeLayout.emptyHint' => 'Редовете може да са скрити. Отворете Personalize Начало, за да ги покажете отново.',
 			'homeLayout.upcomingEpisodes' => 'Предстоящи епизоди',
 			'homeLayout.upcomingFavorites' => 'Любими',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => 'Гледани преди',
 			'homeLayout.upcomingBoth' => 'Любими и гледани преди',
 			'homeLayout.upcomingWatchedFavorites' => 'Любими с напредък в гледането',
@@ -6861,8 +6901,6 @@ extension on TranslationsBg {
 			'screenTime.hours' => ({required Object count}) => '${count} ч',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} ч ${minutes} мин',
 			'activityStats.title' => 'Преглед на статистика',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Точка',
 			'activityStats.last7Days' => '7 дни',
 			'activityStats.last30Days' => '30 дни',
@@ -6929,6 +6967,8 @@ extension on TranslationsBg {
 			'activityStats.playedHint' => 'Епизодите се броят отделно. Времето на възпроизвеждане не показва дали заглавието е завършено.',
 			'activityStats.allHistory' => 'Преглед на цялата история',
 			'activityStats.overview' => 'Общ преглед',
+			'search.bestMatch' => 'Най-добро съвпадение',
+			'search.voice' => 'Гласово търсене',
 			'search.hint' => 'Търсене на филми, сериали, музика...',
 			'search.tryDifferentTerm' => 'Опитайте с различна дума за търсене',
 			'search.searchYourMedia' => 'Търсете в медийното си съдържание',
@@ -7356,6 +7396,8 @@ extension on TranslationsBg {
 			'subtitlingStyling.anchorToScreenDescription' => 'Показва текстовите субтитри в черните ленти под широкоекранното видео',
 			'subtitlingStyling.bold' => 'Получер',
 			'subtitlingStyling.italic' => 'Курсив',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Резолюция на изобразяване',
 			'subtitlingStyling.renderResolutionScreen' => 'Резолюция на екрана',
 			'subtitlingStyling.renderResolutionVideo' => 'Резолюция на видеото',
@@ -7375,8 +7417,6 @@ extension on TranslationsBg {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Добави ред',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Премахни ред',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context и gpu-api се игнорират на Linux: вграденото видео винаги се рендерира през vo=libmpv върху видео равнината, а gpu-next (който е нужен за compute шейдъри като ArtCNN) не може да работи вградено.',
 			'dialog.confirmAction' => 'Потвърждение на действие',
@@ -7808,6 +7848,7 @@ extension on TranslationsBg {
 			'explore.rows.airingAnime' => 'Топ излъчвани аниме',
 			'explore.rows.popularAnime' => 'Най-популярни аниме',
 			'explore.rows.trending' => 'Набиращи популярност',
+			'explore.rows.comingSoon' => 'Очаквайте скоро',
 			'explore.rows.upcomingMovies' => 'Предстоящи филми',
 			'explore.rows.upcomingShows' => 'Предстоящи сериали',
 			'explore.status.airing' => 'Излъчва се',
@@ -7869,6 +7910,8 @@ extension on TranslationsBg {
 			'explore.stats.completed' => ({required Object n}) => '${n} завършили',
 			'explore.stats.onHold' => ({required Object n}) => '${n} на пауза',
 			'explore.stats.dropped' => ({required Object n}) => '${n} изоставили',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Зима',
 			'explore.season.spring' => 'Пролет',
 			'explore.season.summer' => 'Лято',
@@ -7889,8 +7932,6 @@ extension on TranslationsBg {
 			'explore.sourceMaterial.visualNovel' => 'Визуална новела',
 			'explore.sourceMaterial.game' => 'Игра',
 			'explore.sourceMaterial.webComic' => 'Уеб комикс',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Музика',
 			'explore.sourceMaterial.otherMedia' => 'Друго',
 			'explore.creditRole.actor' => 'актьор',
@@ -8383,6 +8424,8 @@ extension on TranslationsBg {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Изтеглянето е неуспешно (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Последващата обработка е неуспешна: ${reason}',
 			'downloads.reasonFileNotSaved' => 'файлът не можа да бъде запазен на това устройство',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'частичното изтегляне не можа да бъде продължено',
 			'downloads.reasonDeviceStorageFull' => 'на това устройство няма свободно място',
 			'downloads.notificationDownloading' => 'Изтегляне...',
@@ -8403,8 +8446,6 @@ extension on TranslationsBg {
 			'shaders.shaderImportFailed' => 'Неуспешно импортиране на шейдър',
 			'shaders.deleteShader' => 'Изтрий шейдър',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Да се изтрие ли "${name}"?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Дистанционно управление',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Връзка с ${name}',
 			'companionRemote.unknownDevice' => 'Непознато устройство',
@@ -8709,8 +8750,9 @@ extension on TranslationsBg {
 			'seerr.restoreRequest' => 'Възстанови',
 			'seerr.awaitingApproval' => 'Чака одобрение',
 			'seerr.needsAttention' => 'Изисква внимание',
-			'seerr.availableInSeerr' => 'Налично в Seerr',
-			'seerr.notInYourLibraries' => 'Налично в Seerr · Не е намерено в библиотеките ти',
+			'seerr.searchAndRequest' => 'Търси и заяви в Seerr',
+			'seerr.availableInSeerr' => 'Налично според Seerr',
+			'seerr.notInYourLibraries' => 'Според Seerr заглавието е налично, но не е намерено в библиотеките ви. Състоянието може да е остаряло.',
 			'seerr.requestHistoryFailed' => 'Заявките ти не се заредиха',
 			'seerr.noMyRequests' => 'Няма заявки за показване',
 			'seerr.readyNotifications' => 'Известия за готови заглавия',
@@ -8896,6 +8938,8 @@ extension on TranslationsBg {
 			'animeFavorites.description' => 'Автоматичното откриване използва имена на аниме библиотеки и налични аниме тагове или идентификатори. Изберете библиотеки и коригирайте отделни любими. Изборите се запазват на това устройство за вашия профил.',
 			'animeFavorites.libraries' => 'Аниме библиотеки',
 			'animeFavorites.libraryHint' => 'Библиотеките с име Anime се разпознават автоматично. Изберете библиотека, за да промените нейната класификация.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Любими заглавия',
 			'animeFavorites.titleHint' => 'Изберете заглавие, за да го маркирате като аниме, или коригирайте автоматично съвпадение.',
 			'animeFavorites.automatic' => 'Автоматичен',
@@ -8917,8 +8961,6 @@ extension on TranslationsBg {
 			'addServer.password' => 'Парола',
 			'addServer.signIn' => 'Вход',
 			'addServer.change' => 'Промени',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Задължително',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Сървърът не може да бъде достигнат: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Входът е неуспешен: ${error}',

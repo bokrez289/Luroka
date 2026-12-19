@@ -242,10 +242,10 @@ mixin FocusableDetailScreenMixin<T extends StatefulWidget> on State<T>, GridFocu
         final svc = SettingsService.instance;
         final viewMode = svc.read(SettingsService.viewMode);
         final libraryDensity = svc.read(SettingsService.libraryDensity);
-        final captions = followPosterDetails && svc.read(SettingsService.posterDetails);
+        final captions = (followPosterDetails || PlatformDetector.isTV() && shape == null) && svc.read(SettingsService.posterDetails);
         final fullCardLayout = followPosterDetails
-            ? !captions
-            : PlatformDetector.isTV() && svc.read(SettingsService.tvFullCardLayout);
+            ? !captions || PlatformDetector.isTV()
+            : PlatformDetector.isTV() && (captions || svc.read(SettingsService.tvFullCardLayout));
         final useFullCardLayout = fullCardLayout && shape != CardShape.square;
 
         Widget buildTile(MediaCardSliverPosition position) {

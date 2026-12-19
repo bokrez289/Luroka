@@ -201,6 +201,28 @@ void main() {
     }
   }
 
+  testWidgets('mobile landscape scrolls a clipped episode title but keeps its season fixed', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(false);
+    final item = testMediaItem(
+      kind: MediaKind.episode, title: 'The very long episode name that cannot fit on a landscape card',
+      grandparentTitle: 'Show', parentIndex: 2, index: 4, viewOffsetMs: 300000, durationMs: 3600000,
+    );
+    await SettingsService.instance.write(SettingsService.hideSpoilers, false);
+    await tester.pumpWidget(_TestApp(child: SizedBox(width: 210, height: 168, child: MediaCard(
+      item: item, viewModeOverride: ViewMode.grid, isOffline: true, isInContinueWatching: true,
+      episodePosterModeOverride: EpisodePosterMode.episodeThumbnail,
+    ))));
+    final season = tester.getTopLeft(find.text('S2'));
+    final moving = find.byKey(ValueKey('episode-scroll-${item.globalKey}'));
+    expect(moving, findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    final title = find.descendant(of: moving, matching: find.text(item.title!));
+    final start = tester.getTopLeft(title);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.getTopLeft(title).dx, lessThan(start.dx));
+    expect(tester.getTopLeft(find.text('S2')), season);
+  });
+
   testWidgets('progress episode caption remains visible with poster details enabled', (tester) async {
     final item = testMediaItem(kind: MediaKind.episode, title: 'Episode title', grandparentTitle: 'Show title',
       parentIndex: 2, index: 4);
@@ -334,6 +356,7 @@ void main() {
   });
 
   testWidgets('catalog grid metadata leads with the rating and omits certification', (tester) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
     // Measured on a Pixel 7: at shelf width the full list composition renders
     // `PG-13 • 2006 • 2h 10mi…` and ellipsizes the rating away — the one value
     // this line exists to surface. The grid therefore leads with the rating
@@ -365,6 +388,7 @@ void main() {
   });
 
   testWidgets('plain library grid metadata remains year only', (tester) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
     final item = testMediaItem(
       id: 'library-movie',
       kind: MediaKind.movie,
