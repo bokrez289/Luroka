@@ -3047,6 +3047,8 @@ void main() {
 
     // LEFT moves onto the options slot instead of exiting to the sidebar.
     await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowLeft);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump();
     expect(sidebarRequests, 0);

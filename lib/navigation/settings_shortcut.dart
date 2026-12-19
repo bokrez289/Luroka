@@ -23,12 +23,13 @@ MaterialPageRoute<void> buildSettingsRoute() {
 /// True when [event] is the desktop "open settings" chord — Cmd+, on macOS
 /// (per the HIG,) or Ctrl+, on Windows/Linux. Never matches on
 /// non-desktop form factors: TVs and phones have no settings-shortcut
-/// convention. Uses [defaultTargetPlatform] rather than `Platform.isMacOS`
+/// convention. A desktop running the TV layout is still a desktop, so the
+/// chord stays. Uses [defaultTargetPlatform] rather than `Platform.isMacOS`
 /// so tests can exercise both chords from one host.
 bool isSettingsShortcut(KeyEvent event) {
   if (event is! KeyDownEvent) return false;
   if (event.logicalKey != LogicalKeyboardKey.comma) return false;
-  if (!PlatformDetector.isDesktopOS() || PlatformDetector.isTV()) return false;
+  if (!PlatformDetector.isDesktopOS()) return false;
 
   final isMetaPressed = HardwareKeyboard.instance.isMetaPressed;
   final isControlPressed = HardwareKeyboard.instance.isControlPressed;

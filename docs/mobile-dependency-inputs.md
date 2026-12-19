@@ -9,6 +9,7 @@ corresponding source. See `dependency-notice-audit-20261106.md` and
 
 | Input | Source and pin | Verification in this project |
 | --- | --- | --- |
+| tvOS YouTubeKit | `https://github.com/alexeichhorn/YouTubeKit`, 0.4.12 | SwiftPM revision `7618e15c0fe10c8b0aff86b7241cd90cbe447f35`; [MIT notice](../assets/licenses/YouTubeKit-MIT.txt) |
 | Android mpv AAR | `https://github.com/edde746/mpv-build`, asset `mpv-android-5e70f9120a14.aar`; builder checkout revision `582f6d6e748a87a1536bf5cdad0af97b75725ffb` | SHA-256 `cc1d41945496eb1f93abba7955a766c134c748b804ea67225ac24802db612b8b` in `mpv-build.lock.json` and Gradle verification metadata |
 | Android libass | `https://github.com/edde746/libass`, release `0.18.3` archive `libass-android-0.18.3.zip` | SHA-256 `fc98637752695d7cf9e26b02befaa634dd4cad25a2f38fba80de814bfd310a17` in `android/libass/src/main/cpp/CMakeLists.txt` |
 | Android libdovi | `https://github.com/edde746/libdovi-builds`, release `v2.3.1` | Per-architecture archive digests in `android/app/build.gradle.kts` |

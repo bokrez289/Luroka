@@ -276,6 +276,10 @@ class _Translations$detailExtras$de extends Translations$detailExtras$en {
 	@override String get reviews => 'Kritiken';
 	@override String get readReview => 'Komplette Kritik lesen';
 	@override String directedBy({required Object name}) => 'Mehr von ${name}';
+	@override String get startingPlayback => 'Wiedergabe startet…';
+	@override String get switchingPlayer => 'Player wird gewechselt…';
+	@override String get exitTrailer => 'Möchtest du den Trailer wirklich beenden?';
+	@override String get tryingAlternate => 'Anderes Video wird versucht…';
 	@override String get previewUnavailable => 'Diese Vorschau konnte nicht abgespielt werden. Du kannst sie stattdessen in der Original-App öffnen.';
 	@override String get openExternally => 'Originalvideo öffnen';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get darkTheme => 'Graphit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Darstellungsdichte der Mediathek';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Skalierung';
 	@override String get compact => 'Kompakt';
 	@override String get comfortable => 'Großzügig';
@@ -1662,6 +1667,8 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'TV-Layout behalten';
 	@override String get forceTvModeReverted => 'TV-Layout zurückgesetzt';
 	@override String get forceTvModeDescription => 'TV-Layout erzwingen. Für Geräte ohne automatische Erkennung. Neustart erforderlich.';
+	@override String get classicDesktopLayout => 'Klassisches Desktop-Layout';
+	@override String get classicDesktopLayoutDescription => 'Desktop-Layout mit Seitennavigation statt TV-Layout verwenden';
 	@override String get startInFullscreen => 'Im Vollbildmodus starten';
 	@override String get startInFullscreenDescription => 'Luroka beim Start im Vollbildmodus öffnen';
 	@override String get exitFullscreenOnPlayerClose => 'Vollbild beim Schließen des Players beenden';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$de extends Translations$homeLayout$en {
 	@override String get showRow => 'Reihe einblenden';
 	@override String get hideRow => 'Reihe ausblenden';
 	@override String get moveUp => 'Nach oben';
+	@override String get moveRow => 'Zeile verschieben';
 	@override String get moveToTop => 'Ganz nach oben verschieben';
+	@override String get moveToBottom => 'Ganz nach unten verschieben';
+	@override String get undo => 'Rückgängig';
+	@override String get serverArt => 'Serverbilder bevorzugen';
+	@override String get minimal => 'Minimal';
+	@override String get addRow => 'Reihe hinzufügen';
+	@override String get cardStyle => 'Kartenstil';
+	@override String get rowSearch => 'Reihe suchen';
+	@override String get progressHelp => 'Unter „Weiterschauen“ findest du angefangene Filme und Folgen, unter „Als Nächstes“ die nächste Folge einer Serie. Zeige beides zusammen oder in zwei Reihen an.';
+	@override String windowDays({required Object count}) => '${count} Tage';
 	@override String get moveDown => 'Nach unten';
 	@override String get pinnedCollections => 'Angeheftete Sammlungen';
 	@override String get pinInstructions => 'Öffne das Menü einer Sammlung und wähle An Startseite anheften. Wähle hier eine angeheftete Sammlung, um den shortcut zu entfernen.';
@@ -2195,6 +2212,8 @@ class _Translations$search$de extends Translations$search$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Bester Treffer';
+	@override String get voice => 'Sprachsuche';
 	@override String get hint => 'Filme, Serien und Musik suchen …';
 	@override String get tryDifferentTerm => 'Anderen Suchbegriff versuchen';
 	@override String get searchYourMedia => 'In den eigenen Medien suchen';
@@ -4069,8 +4088,9 @@ class _Translations$seerr$de extends Translations$seerr$en {
 	@override String get restoreRequest => 'Wiederherstellen';
 	@override String get awaitingApproval => 'Wartet auf Genehmigung';
 	@override String get needsAttention => 'Erfordert Aufmerksamkeit';
-	@override String get availableInSeerr => 'In Seerr verfügbar';
-	@override String get notInYourLibraries => 'In Seerr verfügbar · In deinen Bibliotheken nicht gefunden';
+	@override String get searchAndRequest => 'Bei Seerr suchen und anfragen';
+	@override String get availableInSeerr => 'Laut Seerr verfügbar';
+	@override String get notInYourLibraries => 'Seerr meldet den Titel als verfügbar, aber er wurde in deinen Bibliotheken nicht gefunden. Der Status kann veraltet sein.';
 	@override String get requestHistoryFailed => 'Deine Anfragen konnten nicht geladen werden';
 	@override String get noMyRequests => 'Keine Anfragen vorhanden';
 	@override String get readyNotifications => 'Benachrichtigungen für verfügbare Titel';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$de extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Beste derzeit laufende Anime';
 	@override String get popularAnime => 'Beliebteste Anime';
 	@override String get trending => 'Angesagt';
+	@override String get comingSoon => 'Demnächst';
 	@override String get upcomingMovies => 'Kommende Filme';
 	@override String get upcomingShows => 'Kommende Serien';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsDe {
 			'detailExtras.reviews' => 'Kritiken',
 			'detailExtras.readReview' => 'Komplette Kritik lesen',
 			'detailExtras.directedBy' => ({required Object name}) => 'Mehr von ${name}',
+			'detailExtras.startingPlayback' => 'Wiedergabe startet…',
+			'detailExtras.switchingPlayer' => 'Player wird gewechselt…',
+			'detailExtras.exitTrailer' => 'Möchtest du den Trailer wirklich beenden?',
+			'detailExtras.tryingAlternate' => 'Anderes Video wird versucht…',
 			'detailExtras.previewUnavailable' => 'Diese Vorschau konnte nicht abgespielt werden. Du kannst sie stattdessen in der Original-App öffnen.',
 			'detailExtras.openExternally' => 'Originalvideo öffnen',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} Favoriten sind jetzt verfügbar',
@@ -5829,12 +5854,12 @@ extension on TranslationsDe {
 			'kids.approvedTitles' => 'Freigegebene Titel',
 			'kids.approveForKids' => 'Für Kinder freigeben',
 			'kids.watchAgain' => 'Erneut ansehen',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Meine Favoriten',
 			'kids.newEpisodesOfMyShows' => 'Neue Folgen meiner Serien',
 			'kids.parentList' => 'MDBList-Auswahl der Eltern',
 			'kids.parentListHint' => 'Wähle eine Liste für die Kinder-Startseite. Es werden nur Titel angezeigt, die dieses Profil erlaubt.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Neue Film- und Serienbibliotheken werden ebenfalls einbezogen. Deaktiviere dies, um bestimmte Bibliotheken auszuwählen.',
 			'kids.appearanceSection' => 'Darstellung',
 			'kids.disableParentPin' => 'Eltern-PIN deaktivieren',
@@ -6280,6 +6305,7 @@ extension on TranslationsDe {
 			'settings.darkTheme' => 'Graphit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Darstellungsdichte der Mediathek',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Skalierung',
 			'settings.compact' => 'Kompakt',
 			'settings.comfortable' => 'Großzügig',
@@ -6342,13 +6368,13 @@ extension on TranslationsDe {
 			'settings.cellularQualityTitle' => 'Standardqualität im Mobilfunknetz',
 			'settings.cellularQualitySameAsDefault' => 'Wie Standardqualität',
 			'settings.directPlayCoveredQuality' => 'Kleinere Videos in Originalqualität abspielen',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Videos, die bereits innerhalb des Qualitätslimits liegen, per Direct Play abspielen, statt sie zu transkodieren',
 			'settings.videoCodecs' => 'Video-Codecs',
 			'settings.videoCodecsDescription' => 'Nicht ausgewählte Codecs transkodiert der Server',
 			'settings.videoCodecsAlwaysAccepted' => 'Immer akzeptiert',
 			'settings.musicQualityTitle' => 'Musikqualität',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Untertitel-Stil',
 			'settings.subtitleStylingDescription' => 'Aussehen von Untertiteln anpassen',
 			'settings.smallSkipDuration' => 'Kleines Sprungintervall',
@@ -6548,6 +6574,8 @@ extension on TranslationsDe {
 			'settings.forceTvModeKeepConfirm' => 'TV-Layout behalten',
 			'settings.forceTvModeReverted' => 'TV-Layout zurückgesetzt',
 			'settings.forceTvModeDescription' => 'TV-Layout erzwingen. Für Geräte ohne automatische Erkennung. Neustart erforderlich.',
+			'settings.classicDesktopLayout' => 'Klassisches Desktop-Layout',
+			'settings.classicDesktopLayoutDescription' => 'Desktop-Layout mit Seitennavigation statt TV-Layout verwenden',
 			'settings.startInFullscreen' => 'Im Vollbildmodus starten',
 			'settings.startInFullscreenDescription' => 'Luroka beim Start im Vollbildmodus öffnen',
 			'settings.exitFullscreenOnPlayerClose' => 'Vollbild beim Schließen des Players beenden',
@@ -6832,7 +6860,17 @@ extension on TranslationsDe {
 			'homeLayout.showRow' => 'Reihe einblenden',
 			'homeLayout.hideRow' => 'Reihe ausblenden',
 			'homeLayout.moveUp' => 'Nach oben',
+			'homeLayout.moveRow' => 'Zeile verschieben',
 			'homeLayout.moveToTop' => 'Ganz nach oben verschieben',
+			'homeLayout.moveToBottom' => 'Ganz nach unten verschieben',
+			'homeLayout.undo' => 'Rückgängig',
+			'homeLayout.serverArt' => 'Serverbilder bevorzugen',
+			'homeLayout.minimal' => 'Minimal',
+			'homeLayout.addRow' => 'Reihe hinzufügen',
+			'homeLayout.cardStyle' => 'Kartenstil',
+			'homeLayout.rowSearch' => 'Reihe suchen',
+			'homeLayout.progressHelp' => 'Unter „Weiterschauen“ findest du angefangene Filme und Folgen, unter „Als Nächstes“ die nächste Folge einer Serie. Zeige beides zusammen oder in zwei Reihen an.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} Tage',
 			'homeLayout.moveDown' => 'Nach unten',
 			'homeLayout.pinnedCollections' => 'Angeheftete Sammlungen',
 			'homeLayout.pinInstructions' => 'Öffne das Menü einer Sammlung und wähle An Startseite anheften. Wähle hier eine angeheftete Sammlung, um den shortcut zu entfernen.',
@@ -6844,6 +6882,8 @@ extension on TranslationsDe {
 			'homeLayout.emptyHint' => 'Reihen könnten ausgeblendet sein. Öffne Startseite anpassen, um sie wieder einzublenden.',
 			'homeLayout.upcomingEpisodes' => 'Bevorstehende Folgen',
 			'homeLayout.upcomingOff' => 'Aus',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingFavorites' => 'Favoriten',
 			'homeLayout.upcomingWatched' => 'Zuvor angesehen',
 			'homeLayout.upcomingAll' => 'Alle Sendungen',
@@ -6861,8 +6901,6 @@ extension on TranslationsDe {
 			'screenTime.hours' => ({required Object count}) => '${count} Std.',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} Std. ${minutes} Min.',
 			'activityStats.title' => 'Wiedergabestatistiken',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Zeitraum',
 			'activityStats.last7Days' => '7 Tage',
 			'activityStats.last30Days' => '30 Tage',
@@ -6929,6 +6967,8 @@ extension on TranslationsDe {
 			'activityStats.chartScale' => ({required Object duration}) => 'Skala: 0 – ${duration}',
 			'activityStats.titlesPlayedLabel' => 'Abgespielte Titel',
 			'activityStats.playedHint' => 'Episoden werden separat gezählt. Die Wiedergabezeit gibt nicht an, ob eine Episode vollständig angesehen wurde.',
+			'search.bestMatch' => 'Bester Treffer',
+			'search.voice' => 'Sprachsuche',
 			'search.hint' => 'Filme, Serien und Musik suchen …',
 			'search.tryDifferentTerm' => 'Anderen Suchbegriff versuchen',
 			'search.searchYourMedia' => 'In den eigenen Medien suchen',
@@ -7356,6 +7396,8 @@ extension on TranslationsDe {
 			'subtitlingStyling.anchorToScreenDescription' => 'Textuntertitel in den schwarzen Balken unter Breitbildvideos anzeigen',
 			'subtitlingStyling.bold' => 'Fett',
 			'subtitlingStyling.italic' => 'Kursiv',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Render-Auflösung',
 			'subtitlingStyling.renderResolutionScreen' => 'Bildschirmauflösung',
 			'subtitlingStyling.renderResolutionVideo' => 'Videoauflösung',
@@ -7375,8 +7417,6 @@ extension on TranslationsDe {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Zeile hinzufügen',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Zeile entfernen',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context und gpu-api werden unter Linux ignoriert: eingebettetes Video wird immer über vo=libmpv auf der Videoebene gerendert, und gpu-next (das Compute-Shader wie ArtCNN benötigen) kann nicht eingebettet ausgeführt werden.',
 			'dialog.confirmAction' => 'Aktion bestätigen',
@@ -7808,6 +7848,7 @@ extension on TranslationsDe {
 			'explore.rows.airingAnime' => 'Beste derzeit laufende Anime',
 			'explore.rows.popularAnime' => 'Beliebteste Anime',
 			'explore.rows.trending' => 'Angesagt',
+			'explore.rows.comingSoon' => 'Demnächst',
 			'explore.rows.upcomingMovies' => 'Kommende Filme',
 			'explore.rows.upcomingShows' => 'Kommende Serien',
 			'explore.status.airing' => 'Laufend',
@@ -7869,6 +7910,8 @@ extension on TranslationsDe {
 			'explore.stats.completed' => ({required Object n}) => '${n} abgeschlossen',
 			'explore.stats.onHold' => ({required Object n}) => '${n} pausiert',
 			'explore.stats.dropped' => ({required Object n}) => '${n} abgebrochen',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Winter',
 			'explore.season.spring' => 'Frühling',
 			'explore.season.summer' => 'Sommer',
@@ -7889,8 +7932,6 @@ extension on TranslationsDe {
 			'explore.sourceMaterial.visualNovel' => 'Visual Novel',
 			'explore.sourceMaterial.game' => 'Spiel',
 			'explore.sourceMaterial.webComic' => 'Webcomic',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musik',
 			'explore.sourceMaterial.otherMedia' => 'Sonstiges',
 			'explore.creditRole.actor' => 'Schauspieler',
@@ -8383,6 +8424,8 @@ extension on TranslationsDe {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Download fehlgeschlagen (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Nachbearbeitung fehlgeschlagen: ${reason}',
 			'downloads.reasonFileNotSaved' => 'die Datei konnte auf diesem Gerät nicht gespeichert werden',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'der unvollständige Download konnte nicht fortgesetzt werden',
 			'downloads.reasonDeviceStorageFull' => 'auf diesem Gerät ist kein Speicherplatz mehr frei',
 			'downloads.notificationDownloading' => 'Wird heruntergeladen …',
@@ -8403,8 +8446,6 @@ extension on TranslationsDe {
 			'shaders.shaderImportFailed' => 'Shader konnte nicht importiert werden',
 			'shaders.deleteShader' => 'Shader löschen',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" löschen?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Companion-Fernbedienung',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Verbunden mit ${name}',
 			'companionRemote.unknownDevice' => 'Unbekanntes Gerät',
@@ -8724,8 +8765,9 @@ extension on TranslationsDe {
 			'seerr.restoreRequest' => 'Wiederherstellen',
 			'seerr.awaitingApproval' => 'Wartet auf Genehmigung',
 			'seerr.needsAttention' => 'Erfordert Aufmerksamkeit',
-			'seerr.availableInSeerr' => 'In Seerr verfügbar',
-			'seerr.notInYourLibraries' => 'In Seerr verfügbar · In deinen Bibliotheken nicht gefunden',
+			'seerr.searchAndRequest' => 'Bei Seerr suchen und anfragen',
+			'seerr.availableInSeerr' => 'Laut Seerr verfügbar',
+			'seerr.notInYourLibraries' => 'Seerr meldet den Titel als verfügbar, aber er wurde in deinen Bibliotheken nicht gefunden. Der Status kann veraltet sein.',
 			'seerr.requestHistoryFailed' => 'Deine Anfragen konnten nicht geladen werden',
 			'seerr.noMyRequests' => 'Keine Anfragen vorhanden',
 			'seerr.readyNotifications' => 'Benachrichtigungen für verfügbare Titel',
@@ -8896,6 +8938,8 @@ extension on TranslationsDe {
 			'profileSetupGuide.fewerThemes' => 'Weniger Themen',
 			'profileSetupGuide.spotlightHeading' => 'Was soll in Spotlight erscheinen?',
 			'profileSetupGuide.progressHeading' => 'Weiter ansehen und weitermachen',
+			_ => null,
+		} ?? switch (path) {
 			'profileSetupGuide.skip' => 'Verwenden Sie die Standardeinstellungen und beginnen Sie mit dem Anschauen',
 			'profileSetupGuide.finish' => 'Fangen Sie an zu schauen',
 			'profileSetupGuide.back' => 'Zurück',
@@ -8917,8 +8961,6 @@ extension on TranslationsDe {
 			'animeFavorites.include' => 'Anime',
 			'animeFavorites.exclude' => 'Kein Anime',
 			'animeFavorites.automaticIncluded' => 'Automatisch · Anime',
-			_ => null,
-		} ?? switch (path) {
 			'animeFavorites.automaticExcluded' => 'Automatisch · Kein Anime',
 			'animeFavorites.noLibraries' => 'Keine verbundenen Bibliotheken verfügbar.',
 			'animeFavorites.noTitles' => 'Keine Lieblingsfilme oder -sendungen verfügbar.',

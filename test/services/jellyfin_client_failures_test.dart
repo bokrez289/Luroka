@@ -13,6 +13,7 @@ import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_server_client.dart';
 import 'package:luroka/media/media_browser_dialect.dart';
 import 'package:luroka/utils/app_logger.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/services/jellyfin_api_cache.dart';
 import 'package:luroka/services/jellyfin_client.dart';
 import 'package:luroka/utils/log_redaction_manager.dart';
@@ -73,6 +74,26 @@ void main() {
     MemoryLogOutput.clearLogs();
     LogRedactionManager.clearTrackedValues();
     setLoggerLevel(true);
+  });
+
+  test('desktop Home caches by library and clears a shelf on successful empty refresh', () async {
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+    var empty = false;
+    final client = _withMock(MockClient((_) async => jsonResponse([
+      if (!empty) {'Id': 'm1', 'Name': 'First', 'Type': 'Movie'},
+    ])));
+    addTearDown(client.close);
+    Future<void> refresh() async {
+      await client.fetchLibraryHubs('a', libraryName: 'Movies', limit: 12,
+          includePlaybackHubs: false, diagnostics: HubFetchDiagnostics());
+    }
+    await refresh();
+    expect((await client.cachedHomeRow('a', 'Movies', 12))?.items.single.id, 'm1');
+    expect(await client.cachedHomeRow('b', 'Movies', 12), isNull);
+    empty = true;
+    await refresh();
+    expect(await client.cachedHomeRow('a', 'Movies', 12), isNull);
   });
 
   test('shelf identity lookup requests only provider IDs', () async {

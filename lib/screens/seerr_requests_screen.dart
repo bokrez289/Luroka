@@ -277,6 +277,7 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen> {
                                           ),
                                       ],
                                     ),
+                                  if (ReadyToWatchNotifications.supported) const _ReadyNotificationSwitch(),
                                   if (requests.failed || (!busy && rows.isEmpty))
                                     Text(
                                       requests.failed
@@ -339,10 +340,6 @@ class _SeerrRequestsScreenState extends State<SeerrRequestsScreen> {
                                           subtitle: Text(t.seerr.stopWatching),
                                           onTap: () async {
                                             if (!current()) return;
-                                            final confirmed = await showConfirmDialog(context,
-                                              title: t.seerr.stopWatching, message: item.title,
-                                              confirmText: t.seerr.stopWatching);
-                                            if (!context.mounted || !confirmed || !current()) return;
                                             if (isTv) _refreshFocus.requestFocus();
                                             try {
                                               await storage.setAvailabilityWatch(profile, item, false);

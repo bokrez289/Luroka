@@ -711,14 +711,15 @@ void main() {
     final secondCard = find.byWidgetPredicate((widget) => widget is PlaylistItemCard && widget.index == 1);
     expect(tester.widget<PlaylistItemCard>(secondCard).isFocused, isTrue);
 
-    final menu = find.byWidgetPredicate((widget) => widget is AppMenuSheet<Object?>);
+    final menu = find.byWidgetPredicate((widget) => widget is AppMenuList<Object?>);
     expect(menu, findsNothing);
 
     // Gamepad X / context-menu key.
     await tester.sendKeyEvent(LogicalKeyboardKey.gameButtonX);
     await tester.pumpAndSettle();
     expect(menu, findsOneWidget);
-    expect(tester.widget<AppMenuSheet<Object?>>(menu).title, contains('Item 1'));
+    expect(find.text(t.detailComposition.moreActions), findsOneWidget);
+    expect(find.textContaining('Item 1'), findsAtLeastNWidgets(2));
     expect(find.text(t.mediaMenu.markAsWatched), findsOneWidget);
     expect(find.text(t.mediaMenu.rate), findsOneWidget);
 
@@ -734,7 +735,8 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(menu, findsOneWidget);
-    expect(tester.widget<AppMenuSheet<Object?>>(menu).title, contains('Item 1'));
+    expect(find.text(t.detailComposition.moreActions), findsOneWidget);
+    expect(find.textContaining('Item 1'), findsAtLeastNWidgets(2));
   });
 
   testWidgets('pointer drag reorder moves the card through the drag proxy without duplicating its key', (tester) async {

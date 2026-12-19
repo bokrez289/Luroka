@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luroka/i18n/strings.g.dart';
+import 'package:luroka/media/media_backend.dart';
+import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/providers/playback_state_provider.dart';
 import 'package:luroka/services/playback_coordinator.dart';
 import 'package:luroka/screens/video_player_screen.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/utils/video_player_navigation.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:provider/provider.dart';
 
 import '../../test_helpers/media_items.dart';
@@ -105,6 +109,28 @@ void main() {
     }
   });
 
+  testWidgets('TV Back confirms a server-supplied trailer before leaving the player', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    final screen = await _pushHeldPlayer(tester, _TouchExitPlayer(), trailer: true);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text(t.detailExtras.exitTrailer), findsOneWidget);
+    await tester.tap(find.text(t.lurokaPlayerDesign.keepWatching));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(screen.key.currentState, isNotNull);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text(t.common.exitApp));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('Browse'), findsOneWidget);
+  });
+
   // A route pushed onto the player's own navigator inside the exit grace
   // period must not fence the accepted exit: the player leaves by identity
   // and the covering route stays put (#2290).
@@ -182,6 +208,9 @@ class _TouchExitPlayer extends FakeSyncPlayer {
   Future<void> abandonAudioFocus() async {}
 
   @override
+  Future<bool> setVisible(bool visible, {bool restoreOnWindowVisible = false}) async => true;
+
+  @override
   Future<void> pause() async {
     pauseCalls++;
     await pauseGate.future;
@@ -200,6 +229,7 @@ Future<({GlobalKey<VideoPlayerScreenState> key, GlobalKey<NavigatorState> naviga
   WidgetTester tester,
   _TouchExitPlayer player, {
   TargetPlatform? platform,
+  bool trailer = false,
 }) async {
   final key = GlobalKey<VideoPlayerScreenState>();
   final navigator = GlobalKey<NavigatorState>();
@@ -225,7 +255,13 @@ Future<({GlobalKey<VideoPlayerScreenState> key, GlobalKey<NavigatorState> naviga
   );
   unawaited(
     VideoPlayerRoute(
-      builder: (_) => VideoPlayerScreen(key: key, metadata: testMediaItem(), isOffline: true),
+      builder: (_) => VideoPlayerScreen(
+        key: key,
+        metadata: trailer
+            ? testMediaItem(backend: MediaBackend.emby, kind: MediaKind.clip, raw: {'ExtraType': 'Trailer'})
+            : testMediaItem(),
+        isOffline: true,
+      ),
     ).push(navigator.currentState!),
   );
   await tester.pump();

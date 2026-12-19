@@ -48,7 +48,7 @@ class StudioCinematicSpotlight extends StatelessWidget {
       if (item.kind == MediaKind.movie) t.discover.movie,
       if (item.kind == MediaKind.show) t.discover.tvShow,
       if (item.contentRating?.isNotEmpty == true) item.contentRating!,
-      if ((item.durationMs ?? 0) > 0) formatDurationTextual(item.durationMs!),
+      if (item.kind != MediaKind.show && (item.durationMs ?? 0) > 0) formatDurationTextual(item.durationMs!),
     ].join('  ·  ');
     final ratings = mediaRatingsFor(item).toList()
       ..sort((a, b) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/movie_copy_picker.dart';
 import '../i18n/strings.g.dart';
@@ -8,6 +9,7 @@ import '../media/media_item.dart';
 import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
 import '../media/media_playlist.dart';
+import '../media/media_server_client.dart';
 import '../screens/actor_media_screen.dart';
 import '../screens/collection_detail_screen.dart';
 import '../screens/main_screen.dart';
@@ -16,6 +18,7 @@ import '../screens/playlist/playlist_detail_screen.dart';
 import '../services/settings_service.dart';
 import '../services/kids_profile_service.dart';
 import 'error_dialog.dart';
+import 'app_logger.dart';
 import '../utils/global_key_utils.dart';
 import 'catalog_navigation_helper.dart';
 import 'music_navigation.dart';
@@ -166,7 +169,7 @@ Future<MediaNavigationResult> navigateToMediaItem(
   bool playDirectly = false,
 }) async {
   if (KidsProfileService.instance.isActiveKids && (item is! MediaItem || !KidsProfileService.instance.allows(item))) {
-    showErrorDialog(context, t.kids.blocked);
+    unawaited(showErrorDialog(context, t.kids.blocked));
     return MediaNavigationResult.unsupported;
   }
   if (item is MediaPlaylist) {
@@ -277,6 +280,62 @@ Future<MediaNavigationResult> navigateToMediaItem(
   }
 }
 
+/// Explicit Play ignores the user's default card action. Series use the
+/// server's on-deck episode, falling back to the first unwatched episode.
+Future<void> playFeaturedVideo(
+  BuildContext context,
+  MediaItem item, {
+  required MediaServerClient? Function() resolveClient,
+  void Function(MediaItem)? onRefresh,
+}) async {
+  final client = resolveClient();
+  if (client == null) return;
+  final owner = KidsProfileService.instance.activeId;
+  bool current() =>
+      context.mounted && owner == KidsProfileService.instance.activeId && identical(client, resolveClient());
+  if (!KidsProfileService.instance.allows(item)) {
+    await showErrorDialog(context, t.kids.blocked);
+    return;
+  }
+  var target = item;
+  if (item.kind == MediaKind.show) {
+    MediaItem? episode;
+    try {
+      // Featured Play consumes only the episode, never the show's ancestors.
+      final details = await client.fetchItemWithOnDeck(
+        item.id,
+        isShow: true,
+        resolveLibrary: item.backend != MediaBackend.emby,
+      );
+      if (!current()) return;
+      episode = details.onDeckEpisode;
+      if (episode == null) {
+        final page = await client.fetchPlayableDescendantsPage(item.id, start: 0, size: 50);
+        final episodes = page.items.where((e) => e.kind == MediaKind.episode && KidsProfileService.instance.allows(e));
+        final regular = episodes.where((e) => (e.parentIndex ?? 0) > 0);
+        episode =
+            regular.where((e) => (e.viewCount ?? 0) == 0).firstOrNull ?? regular.firstOrNull ?? episodes.firstOrNull;
+      }
+    } catch (error, stack) {
+      appLogger.w('Could not resolve featured show', error: error, stackTrace: stack);
+    }
+    if (!context.mounted || !current()) return;
+    if (episode == null) {
+      await showErrorDialog(
+        context,
+        KidsProfileService.instance.isActiveKids ? t.kids.blocked : t.messages.noEpisodesFoundGeneral,
+      );
+      return;
+    }
+    target = episode.copyWith(
+      serverId: episode.serverId ?? item.serverId,
+      serverName: episode.serverName ?? item.serverName,
+    );
+  }
+  final changed = await navigateToVideoPlayer(context, metadata: target, isLaunchCurrent: current);
+  if (changed == true && current()) onRefresh?.call(item);
+}
+
 Future<MediaNavigationResult> navigateToMediaItemDetails(
   BuildContext context,
   MediaItem mi, {
@@ -285,7 +344,7 @@ Future<MediaNavigationResult> navigateToMediaItemDetails(
   MediaItem? metadataOverride,
 }) async {
   if (!KidsProfileService.instance.allows(mi)) {
-    showErrorDialog(context, t.kids.blocked);
+    unawaited(showErrorDialog(context, t.kids.blocked));
     return MediaNavigationResult.unsupported;
   }
   // Catalog stand-ins (Explore tab) must never reach MediaDetailScreen — it

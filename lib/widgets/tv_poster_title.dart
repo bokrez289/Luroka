@@ -61,6 +61,7 @@ class ScrollingTitle extends StatelessWidget {
     this.enabled = true,
     this.repeat = false,
     this.focusedPoster = false,
+    this.onRevealed,
   });
 
   final Text title;
@@ -69,6 +70,7 @@ class ScrollingTitle extends StatelessWidget {
   final bool enabled;
   final bool repeat;
   final bool focusedPoster;
+  final VoidCallback? onRevealed;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +149,12 @@ class ScrollingTitle extends StatelessWidget {
           direction: direction,
           scrollKey: scrollKey,
           repeat: repeat,
-          delayMs: repeat && !focusedPoster ? 1500 : 700,
+          delayMs: onRevealed != null
+              ? 0
+              : repeat && !focusedPoster
+              ? 1500
+              : 700,
+          onRevealed: onRevealed,
         );
       },
     );
@@ -164,6 +171,7 @@ class _TitleScroll extends StatefulWidget {
     required this.scrollKey,
     required this.repeat,
     required this.delayMs,
+    this.onRevealed,
   });
 
   final Text title;
@@ -173,6 +181,7 @@ class _TitleScroll extends StatefulWidget {
   final Key? scrollKey;
   final bool repeat;
   final int delayMs;
+  final VoidCallback? onRevealed;
 
   @override
   State<_TitleScroll> createState() => _TitleScrollState();
@@ -197,7 +206,7 @@ class _TitleScrollState extends State<_TitleScroll> {
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: delayMs + travelMs),
       onEnd: !widget.repeat
-          ? null
+          ? widget.onRevealed
           : () {
               _endPause = Timer(const Duration(seconds: 3), () => setState(() => _cycle++));
             },

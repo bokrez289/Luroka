@@ -80,6 +80,41 @@ void main() {
     );
   });
 
+  test('Emby skips only the redundant library lookup for a known library', () async {
+    final paths = <String>[];
+    final client = testEmbyClient(handler: (request) async {
+      final path = request.url.path;
+      paths.add(path);
+      if (path == '/Users/user-1/Items/item-1') return jsonResponse(movieRow());
+      if (path == '/Users/user-1/Items/show-1') return jsonResponse({'Id': 'show-1', 'Name': 'Show', 'Type': 'Series'});
+      if (path == '/Shows/NextUp') {
+        return jsonResponse({
+          'Items': [
+            {'Id': 'next', 'Name': 'Episode', 'Type': 'Episode'},
+          ],
+        });
+      }
+      if (path == '/Items/item-1/Ancestors') {
+        return jsonResponse([
+          {'Id': 'lib', 'Name': 'Movies', 'Type': 'CollectionFolder'},
+        ]);
+      }
+      fail('Unexpected request: ${request.url}');
+    });
+    addTearDown(client.close);
+    final movie = await client.fetchItemWithOnDeck('item-1', resolveLibrary: false);
+    expect(movie.item?.id, 'item-1');
+    expect(paths, ['/Users/user-1/Items/item-1']);
+    paths.clear();
+    final show = await client.fetchItemWithOnDeck('show-1', resolveLibrary: false);
+    expect(show.onDeckEpisode?.id, 'next');
+    expect(paths, ['/Users/user-1/Items/show-1', '/Shows/NextUp']);
+    paths.clear();
+    final unknown = await client.fetchItemWithOnDeck('item-1');
+    expect(unknown.item?.libraryTitle, 'Movies');
+    expect(paths, ['/Users/user-1/Items/item-1', '/Items/item-1/Ancestors']);
+  });
+
   test('a stale row falls through to the network and stamps ancestors', () async {
     await seedFreshRow();
     await ageSeededRow();

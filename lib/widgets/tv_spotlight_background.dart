@@ -8,6 +8,7 @@ import '../media/media_item.dart';
 import '../media/media_item_types.dart';
 import '../media/media_server_client.dart';
 import '../services/device_performance.dart';
+import '../theme/luroka_motion.dart';
 import '../utils/content_utils.dart';
 import '../utils/formatters.dart';
 import '../utils/layout_constants.dart';
@@ -35,8 +36,9 @@ class TvSpotlightBackground extends StatelessWidget {
   final String? Function(String? artworkPath)? localArtworkPathResolver;
   final bool allowNetwork;
 
-  /// Optional caller-owned fact appended to the existing metadata line.
-  final Widget? metadataTrailing;
+  final bool discovery;
+  final Widget? status;
+  final bool inlineStatus;
 
   const TvSpotlightBackground({
     super.key,
@@ -50,7 +52,9 @@ class TvSpotlightBackground extends StatelessWidget {
     this.showInfo = true,
     this.localArtworkPathResolver,
     this.allowNetwork = true,
-    this.metadataTrailing,
+    this.discovery = false,
+    this.status,
+    this.inlineStatus = false,
   });
 
   double _scale(BuildContext context) => TvLayoutConstants.scaleOf(context);
@@ -98,31 +102,45 @@ class TvSpotlightBackground extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             RepaintBoundary(
-              child: cornerBackdrop ? _buildCornerBackdrop(backdropSize, backdrop) : blurArtwork(backdrop),
+              child: cornerBackdrop
+                  ? _buildCornerBackdrop(backdropSize, backdrop)
+                  : discovery
+                  ? backdrop
+                  : blurArtwork(backdrop),
             ),
             _buildHorizontalScrim(bgColor, light: light),
             BackdropScrim(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  light ? bgColor.withValues(alpha: 0.92) : Colors.black.withValues(alpha: 0.45),
-                  Colors.transparent,
-                  bgColor.withValues(alpha: 0.96),
-                ],
-                stops: const [0.0, 0.38, 1.0],
+                colors: discovery
+                    ? [
+                        bgColor.withValues(alpha: .88),
+                        bgColor.withValues(alpha: light ? .46 : .06),
+                        Colors.transparent,
+                        bgColor.withValues(alpha: .76),
+                        bgColor,
+                      ]
+                    : [
+                        light ? bgColor.withValues(alpha: 0.92) : Colors.black.withValues(alpha: 0.45),
+                        Colors.transparent,
+                        bgColor.withValues(alpha: 0.96),
+                      ],
+                stops: discovery ? const [0, .22, .39, .66, .90] : const [0.0, 0.38, 1.0],
               ),
             ),
             if (media != null && showInfo)
               Positioned(
                 left: contentLeft ?? TvLayoutConstants.horizontalInset,
-                right: MediaQuery.sizeOf(context).width * 0.43,
+                right: size.width * (discovery ? .50 : .43),
                 top: contentTop,
                 bottom: contentBottom,
                 // The info block still cross-fades via AnimatedSwitcher, but its
                 // saveLayers are bounded to the text region, not the screen.
                 child: AnimatedSwitcher(
-                  duration: DevicePerformance.reducedDuration(const Duration(milliseconds: 280)),
+                  duration: discovery
+                      ? LurokaMotion.of(context)
+                      : DevicePerformance.reducedDuration(const Duration(milliseconds: 280)),
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeOutCubic,
                   // Expand instead of the default loose centered Stack so the
@@ -144,7 +162,7 @@ class TvSpotlightBackground extends StatelessWidget {
                             alignment: .bottomLeft,
                             child: SizedBox(
                               width: constraints.maxWidth,
-                              child: _buildInfo(context, media, constraints.maxWidth),
+                              child: _buildInfo(context, media, constraints.maxWidth, height: constraints.maxHeight),
                             ),
                           ),
                         );
@@ -193,21 +211,44 @@ class TvSpotlightBackground extends StatelessWidget {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: [
-          bgColor.withValues(alpha: light ? 1 : 0.86),
-          bgColor.withValues(alpha: light ? 0.94 : 0.32),
+          bgColor.withValues(
+            alpha: light
+                ? 1
+                : discovery
+                ? .96
+                : 0.86,
+          ),
+          bgColor.withValues(
+            alpha: light
+                ? 0.94
+                : discovery
+                ? .68
+                : 0.32,
+          ),
           Colors.transparent,
         ],
-        stops: const [0.0, 0.56, 1.0],
+        stops: discovery ? const [0, .35, .76] : const [0.0, 0.56, 1.0],
       ),
     );
   }
 
-  Widget _buildInfo(BuildContext context, MediaItem media, double width) {
+  Widget _buildInfo(BuildContext context, MediaItem media, double width, {double height = 0}) {
     final scale = _scale(context);
     final colorScheme = Theme.of(context).colorScheme;
     final shouldHideSpoiler = hideSpoilers && media.shouldHideSpoiler;
     final summary = shouldHideSpoiler ? null : media.summary;
     final title = media.grandparentTitle ?? media.displayTitle;
+    final text = MediaQuery.textScalerOf(context);
+    final lines = discovery
+        ? ((height -
+                      _logoHeight(scale) -
+                      (inlineStatus ? 2 : 3) * _sectionGap(scale) -
+                      text.scale(_metadataFontSize(scale)) * 1.4 -
+                      (status == null || inlineStatus ? 0 : text.scale(15) * 1.4)) /
+                  (text.scale(_summaryFontSize(scale)) * 1.34))
+              .floor()
+              .clamp(1, 4)
+        : 4;
 
     return Column(
       crossAxisAlignment: .start,
@@ -215,15 +256,24 @@ class TvSpotlightBackground extends StatelessWidget {
       children: [
         _buildLogoOrTitle(context, media, title, width),
         SizedBox(height: _sectionGap(scale)),
-        _buildMetadataLine(context, media),
+        if (inlineStatus && status != null)
+          Row(
+            children: [
+              Flexible(flex: 3, child: _buildMetadataLine(context, media)),
+              SizedBox(width: 12 * scale),
+              Flexible(flex: 2, child: status!),
+            ],
+          )
+        else
+          _buildMetadataLine(context, media),
         if (summary != null && summary.isNotEmpty) ...[
           SizedBox(height: _sectionGap(scale)),
           TvSynopsis(
             summary,
             key: ValueKey(media.globalKey),
-            maxLines: 4,
+            maxLines: lines,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.78),
+              color: colorScheme.onSurface.withValues(alpha: discovery ? .94 : .78),
               fontSize: _summaryFontSize(scale),
               height: compact ? 1.34 : 1.45,
             ),
@@ -241,6 +291,7 @@ class TvSpotlightBackground extends StatelessWidget {
             ),
           ),
         ],
+        if (status != null && !inlineStatus) ...[SizedBox(height: _sectionGap(scale)), status!],
       ],
     );
   }
@@ -343,7 +394,11 @@ class TvSpotlightBackground extends StatelessWidget {
 
     final parts = <MetadataLinePart>[];
     if (media.isEpisode && episodeLabel != null) parts.add(MetadataLineText(episodeLabel, dropPriority: 0));
-    if (media.isMovie) {
+    if (discovery) {
+      if (posterRatingFor(media) case final rating?) parts.add(MetadataLineRatings([rating], dropPriority: 0));
+      if (media.year != null) parts.add(MetadataLineText('${media.year}', dropPriority: 0));
+      if (media.genres?.firstOrNull case final genre?) parts.add(MetadataLineText(genre, dropPriority: 3));
+    } else if (media.isMovie) {
       parts.add(MetadataLineText(t.discover.movie, dropPriority: 3));
     } else if (media.isShow) {
       parts.add(MetadataLineText(t.discover.tvShow, dropPriority: 3));
@@ -352,21 +407,21 @@ class TvSpotlightBackground extends StatelessWidget {
     // shows every score the shelf request already returned — no per-item
     // hydration to lengthen it.
     final ratings = mediaRatingsFor(media);
-    if (ratings.isNotEmpty) parts.add(MetadataLineRatings(ratings, dropPriority: 4));
+    if (!discovery && ratings.isNotEmpty) parts.add(MetadataLineRatings(ratings, dropPriority: 4));
     if (media.contentRating != null) {
       parts.add(MetadataLineText(formatContentRating(media.contentRating!), dropPriority: 2));
     }
-    if (media.durationMs != null) {
+    if (!media.isShow && media.durationMs != null) {
       parts.add(MetadataLineText(formatDurationTextual(media.durationMs!), dropPriority: 1));
     }
     if (media.isEpisode && media.originallyAvailableAt != null) {
       parts.add(MetadataLineText(formatFullDate(media.originallyAvailableAt!), dropPriority: 0));
-    } else if (media.year != null) {
+    } else if (!discovery && media.year != null) {
       parts.add(MetadataLineText(media.year.toString(), dropPriority: 0));
     }
 
-    final line = parts.isEmpty
-        ? null
+    return parts.isEmpty
+        ? const SizedBox.shrink()
         : FittedMetadataLine(
             textStyle: textStyle,
             parts: parts,
@@ -374,19 +429,6 @@ class TvSpotlightBackground extends StatelessWidget {
             ratingSpacing: 4 * scale,
             ratingEntrySpacing: 12 * scale,
           );
-    final trailing = metadataTrailing;
-    if (trailing == null) return line ?? const SizedBox.shrink();
-    if (line == null) return trailing;
-    // The trailing fact is caller-owned and always shown; the line fits
-    // itself into whatever width the trailing widget leaves over.
-    return Row(
-      mainAxisSize: .min,
-      children: [
-        Flexible(child: line),
-        Text(FittedMetadataLine.separator, maxLines: 1, style: textStyle),
-        trailing,
-      ],
-    );
   }
 
   double _sectionGap(double scale) => (compact ? 10 : 16) * scale;
@@ -395,9 +437,14 @@ class TvSpotlightBackground extends StatelessWidget {
       (compact ? TvLayoutConstants.compactHeroLogoWidth : TvLayoutConstants.heroLogoWidth) * scale;
 
   double _logoHeight(double scale) =>
-      (compact ? TvLayoutConstants.compactHeroLogoHeight : TvLayoutConstants.heroLogoHeight) * scale;
+      (discovery
+          ? 76
+          : compact
+          ? TvLayoutConstants.compactHeroLogoHeight
+          : TvLayoutConstants.heroLogoHeight) *
+      scale;
 
-  double _titleFontSize(double scale) => (compact ? 36 : 54) * scale;
+  double _titleFontSize(double scale) => (compact && !discovery ? 26 : 34) * scale;
 
   double _metadataFontSize(double scale) => (compact ? 16 : 18) * scale;
 

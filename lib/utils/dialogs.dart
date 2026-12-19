@@ -86,6 +86,14 @@ void dismissDialogsOwnedBy(Route<dynamic> owner) {
   }
 }
 
+Future<bool> confirmTrailerExit(BuildContext context, String title) => showConfirmDialog(
+  context,
+  title: title,
+  message: t.detailExtras.exitTrailer,
+  cancelText: t.lurokaPlayerDesign.keepWatching,
+  confirmText: t.common.exitApp,
+);
+
 /// Shows a confirmation dialog with consistent button sizing and autofocus.
 /// Returns true if user confirmed, false if cancelled.
 Future<bool> showConfirmDialog(

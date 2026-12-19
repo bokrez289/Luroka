@@ -313,13 +313,6 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
       onExitLeft: PlatformDetector.isTV() ? _navigateToSidebar : () => Navigator.of(context).maybePop(),
       searchEntries: [
         search('appearance', t.settings.theme),
-        if (PlatformDetector.isTV())
-          search(
-            'appearance',
-            t.tvEdgeMenu.title,
-            settings.SettingsService.tvEdgeMenu.key,
-            'left drawer side menu top bar',
-          ),
         search(
           'appearance',
           t.settingsRedesign.showLiveTv,
@@ -600,12 +593,6 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
         if (PlatformDetector.isTV())
           search('appearance', t.tvLayout.screenMargins, settings.SettingsService.tvScreenMargin.key),
         if (isTv) ...[
-          search(
-            'home',
-            t.tvEdgeMenu.title,
-            settings.SettingsService.tvEdgeMenu.key,
-            'sidebar top bar dock navigation',
-          ),
           search('library', t.showDetailLayout.title, settings.SettingsService.showDetailLayout.key, 'series details'),
           search('library', t.libraries.tvLayoutTitle, tvLibraryLayoutSettingId),
           search('library', t.settings.showUnwatchedCount, settings.SettingsService.showUnwatchedCount.key),
@@ -624,18 +611,11 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           'density poster size',
         ),
         search('library', t.settings.gridSpacing, settings.SettingsService.gridSpacing.key),
-        if (PlatformDetector.isTV())
-          search(
-            'library',
-            t.libraryPolish.compactTvNavigation,
-            settings.SettingsService.compactTvLibraryNavigation.key,
-            'compact TV library sidebar side menu slide out navigation emby style',
-          ),
         search(
           'library',
           t.posterDetails.title,
           settings.SettingsService.posterDetails.key,
-          'poster captions titles ratings scroll scrolling marquee',
+          'poster captions titles year runtime ratings imdb scroll scrolling marquee ${t.libraries.sortLabels.title} ${t.libraries.filterCategories.year} ${t.libraries.sortLabels.runtime} ${t.libraries.sortLabels.rating}',
         ),
         search(
           'library',

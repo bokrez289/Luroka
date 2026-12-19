@@ -74,7 +74,7 @@ class GeneralSettingsScreen extends StatelessWidget {
                 title: t.settings.requireProfileSelectionOnOpen,
                 subtitle: t.settings.requireProfileSelectionOnOpenDescription,
               ),
-            if ((Platform.isAndroid || PlatformDetector.isDesktopOS()) &&
+            if (Platform.isAndroid &&
                 (!PlatformDetector.isTV() || (SettingsWorkspaceScope.maybeOf(context)?.advanced ?? true)))
               SettingSwitchTile(
                 pref: SettingsService.forceTvMode,

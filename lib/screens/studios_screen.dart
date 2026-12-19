@@ -8,9 +8,23 @@ import '../widgets/desktop_app_bar.dart';
 import '../widgets/poster_loading_placeholder.dart';
 import '../widgets/studio_card.dart';
 import '../widgets/tv_edge_menu.dart';
+import '../widgets/tv_header.dart';
+import '../theme/luroka_motion.dart';
 import '../utils/platform_detector.dart';
 import '../focus/focusable_button.dart';
 import 'studio_browser_screen.dart';
+
+Route<void> studioRoute(BuildContext context, {String? studioKey}) {
+  final page = studioKey == null ? const StudiosScreen() : StudioBrowserScreen(studioKey: studioKey);
+  if (!PlatformDetector.isTV()) return MaterialPageRoute<void>(builder: (_) => page);
+  return PageRouteBuilder<void>(
+    settings: RouteSettings(name: 'studios', arguments: studioKey ?? 'studio-directory'),
+    transitionDuration: LurokaMotion.of(context),
+    reverseTransitionDuration: LurokaMotion.of(context, LurokaMotion.fast),
+    pageBuilder: (_, _, _) => TvEdgeMenuRegion(current: 'studios', child: page),
+    transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+  );
+}
 
 /// A touch-friendly directory over the same library-scoped studio facets as TV.
 class StudiosScreen extends StatefulWidget {
@@ -46,6 +60,7 @@ class _StudiosScreenState extends State<StudiosScreen> {
             slivers: [
               DesktopSliverAppBar(
                 title: Text(t.studios.title),
+                toolbarHeight: PlatformDetector.isTV() ? TvHeader.height : null,
                 pinned: true,
                 actions: [
                   IconButton(
@@ -87,8 +102,7 @@ class _StudiosScreenState extends State<StudiosScreen> {
                         builder: (context, tile) {
                           final group = groups[index];
                           final source = group.sources.first;
-                          void open() => Navigator.of(context).push(MaterialPageRoute<void>(
-                            builder: (_) => StudioBrowserScreen(studioKey: group.key)));
+                          void open() => Navigator.of(context).push(studioRoute(context, studioKey: group.key));
                           final card = StudioCard(
                             item: group.homeItem,
                             width: tile.maxWidth,
@@ -101,7 +115,11 @@ class _StudiosScreenState extends State<StudiosScreen> {
                           return FocusableButton(
                             onPressed: open,
                             onNavigateLeft: index % (bounds.crossAxisExtent / 170).floor().clamp(2, 5) == 0
-                                ? () => TvEdgeMenuHost.open(context, current: 'studios') : null,
+                                ? () {
+                                    if (TvEdgeMenuHost.open(context, current: 'studios')) return;
+                                    if (PlatformDetector.isDesktopOS()) Navigator.of(context).maybePop();
+                                  }
+                                : null,
                             child: card,
                           );
                         },

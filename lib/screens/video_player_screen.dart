@@ -19,6 +19,7 @@ import '../mpv/player/player_native.dart';
 
 import '../services/scrub_preview_source.dart';
 import '../media/media_backend.dart';
+import '../media/media_extra.dart';
 import '../media/media_display_criteria.dart';
 import '../media/media_server_user_profile.dart';
 import '../media/media_item.dart';
@@ -1412,7 +1413,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
       //; the staged chrome handling is TV/desktop behavior (
       // applied it to the phone system-back path too, so back stopped
       // closing the player).
-      exitPlayerBeforeChrome: () => PlatformDetector.isMobile(context) && !PlatformDetector.isTV(),
+      exitPlayerBeforeChrome: () => PlatformDetector.isTV() ? _isTrailer : PlatformDetector.isMobile(context),
       twoStageTvBack: () =>
           PlatformDetector.isTV() && _isPlayerInitialized && player != null && _firstFrame.uiReady.value,
       showTvExitHint: () => _toastController.show(
@@ -1432,7 +1433,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
         videoPlayerNavigationEnabled: videoPlayerNavigationPreference(),
         playerEnteredFullscreen: FullscreenStateManager().scopeOwnsFullscreen,
       ),
-      exitPlayer: () => unawaited(_handleBackButton()),
+      exitPlayer: () => unawaited(_handleBackButton(confirmTrailer: true)),
       navigateHome: _handleHomeButton,
       isActive: () => mounted,
     );
@@ -2346,10 +2347,12 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     return completer.future;
   }
 
+  bool get _isTrailer => mediaExtraCategory(_currentMetadata) == MediaExtraCategory.trailers;
+
   /// Handle back button press. In a Watch Together room this leaves the
   /// player, not the room: the room stops waiting for this user, and a host's
   /// media stops for everyone.
-  Future<void> _handleBackButton({bool navigateHome = false}) async {
+  Future<void> _handleBackButton({bool navigateHome = false, bool confirmTrailer = false}) async {
     final acceptedExit = _routeExitOperation;
     if (acceptedExit != null) return acceptedExit;
     if (!navigateHome && (_episode.showPlayNextDialog || _showStillWatchingPrompt)) {
@@ -2360,6 +2363,10 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     _isHandlingBack = true;
     try {
       if (!mounted) return;
+      if (confirmTrailer && PlatformDetector.isTV() && _isTrailer) {
+        final item = _currentMetadata;
+        if (!await confirmTrailerExit(context, item.displayTitle) || !mounted || item != _currentMetadata) return;
+      }
       await _exitPlayerRoute(navigateHome: navigateHome);
     } finally {
       if (mounted && _routeExitOperation == null) _isHandlingBack = false;

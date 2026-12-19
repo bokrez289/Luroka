@@ -24,6 +24,7 @@ import 'package:luroka/utils/media_server_http_client.dart';
 import 'package:luroka/widgets/studio_card.dart';
 import 'package:luroka/widgets/studio_discovery_view.dart';
 import 'package:luroka/widgets/studio_spotlight.dart';
+import 'package:luroka/widgets/tv_edge_menu.dart';
 import 'package:luroka/widgets/focusable_media_card.dart';
 
 import '../test_helpers/prefs.dart';
@@ -91,31 +92,35 @@ class _Studios extends ChangeNotifier implements StudiosProvider {
     void Function(List<MediaItem>) onPage,
   ) async {}
   @override
-  StudioItemsCursor createCursor(List<StudioSource> sources, {StudioSort sort = StudioSort.titleAscending}) =>
-      StudioItemsCursor(
-        sources,
-        isVisible: (_) => true,
-        sort: sort,
-        fetchPage: (source, _, offset, _) async => LibraryPage(
-          items: offset > 0 || source.library.id != 'movies'
-              ? []
-              : List.generate(
-                  8,
-                  (index) => MediaItem.plex(
-                    id: '$index',
-                    serverId: 'home',
-                    libraryId: 'movies',
-                    kind: MediaKind.movie,
-                    title: 'Studio title $index',
-                    rating: 8.5,
-                    year: 2025,
-                    addedAt: 100 + index,
-                  ),
-                ),
-          totalCount: source.library.id == 'movies' ? 8 : 0,
-          offset: offset,
-        ),
-      );
+  StudioItemsCursor createCursor(
+    List<StudioSource> sources, {
+    StudioSort sort = StudioSort.titleAscending,
+    String? search,
+    String? prefix,
+  }) => StudioItemsCursor(
+    sources,
+    isVisible: (_) => true,
+    sort: sort,
+    fetchPage: (source, _, offset, _, _) async => LibraryPage(
+      items: offset > 0 || source.library.id != 'movies'
+          ? []
+          : List.generate(
+              8,
+              (index) => MediaItem.plex(
+                id: '$index',
+                serverId: 'home',
+                libraryId: 'movies',
+                kind: MediaKind.movie,
+                title: 'Studio title $index',
+                rating: 8.5,
+                year: 2025,
+                addedAt: 100 + index,
+              ),
+            ),
+      totalCount: source.library.id == 'movies' ? 8 : 0,
+      offset: offset,
+    ),
+  );
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -172,6 +177,14 @@ void main() {
       if (tv) {
         await tester.tap(find.textContaining(t.studios.browseAll));
         await tester.pumpAndSettle();
+        final poster = find.byType(FocusableMediaCard).first;
+        final size = tester.getSize(poster);
+        await SettingsService.instance.write(SettingsService.posterDetails, true);
+        await tester.pumpAndSettle();
+        expect(tester.getSize(poster), size);
+        expect(size.width, greaterThan(110));
+        expect(tester.widget<FocusableMediaCard>(poster).showPosterDetails, isTrue);
+        expect(tester.widget<FocusableMediaCard>(poster).fullBleedImage, isTrue);
       }
       final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first);
       card.onTap!();
@@ -182,6 +195,40 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+
+  testWidgets('TV Studio Search opens global Search from Overview and Browse All', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final studios = _Studios();
+    addTearDown(studios.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<StudiosProvider>.value(
+        value: studios,
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.lurokaCoral),
+          home: const StudioBrowserScreen(studioKey: 'dream factory'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    var searches = 0;
+    bool open(BuildContext _, String? current) => true;
+    TvEdgeMenuHost.attach(navigator, open, search: (_) => searches++);
+    addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
+    await tester.tap(find.byTooltip(t.common.search));
+    await tester.pumpAndSettle();
+    expect(searches, 1);
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text(t.studios.browseAll));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(t.common.search));
+    await tester.pumpAndSettle();
+    expect(searches, 2);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 
   testWidgets('phone studios open Browse All and switch to Overview', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -252,10 +299,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('studio_grid')), findsOneWidget);
-      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isTrue);
-      await SettingsService.instance.write(SettingsService.posterDetails, true);
+      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).showPosterDetails, isTrue);
+      await SettingsService.instance.write(SettingsService.posterDetails, false);
       await tester.pumpAndSettle();
-      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isFalse);
+      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isTrue);
+      expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).showPosterDetails, isFalse);
       expect(find.byType(StudioEditorialSpotlight), findsNothing);
       expect(find.text('Netflix').evaluate().length, lessThanOrEqualTo(1));
       expect(tester.getSize(find.byKey(const ValueKey('studio_grid'))).width, greaterThan(size.width * .8));

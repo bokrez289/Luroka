@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/focus/focusable_text_field.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/focus/key_event_utils.dart';
+import 'package:luroka/utils/platform_detector.dart';
 
 void main() {
   testWidgets('unwired single-line fields traverse with arrow keys', (tester) async {
@@ -272,4 +273,43 @@ void main() {
       expect(node.onKeyEvent, same(original));
     });
   }
+
+  testWidgets('desktop TV layout edits through the physical keyboard, no virtual keyboard', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() {
+      PlatformDetector.debugSetIsDesktopOSOverride(null);
+      TvDetectionService.debugSetAppleTVOverride(null);
+    });
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FocusableTextField(
+            controller: controller,
+            // The presentation that forces the TV overlay keyboard on a real
+            // TV; on desktop the platform path must win instead.
+            tvTextInputPresentation: TvTextInputPresentation.flutterOverlay,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(FocusableTextField));
+    await tester.pump();
+
+    await tester.enterText(find.byType(EditableText), 'ab');
+    await tester.pump();
+
+    expect(controller.text, 'ab');
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).readOnly,
+      isFalse,
+      reason: 'desktop TV layout must not inherit the TV read-only-until-activated gate',
+    );
+    expect(find.byType(Dialog), findsNothing, reason: 'no virtual keyboard dialog on desktop');
+  });
 }

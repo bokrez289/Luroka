@@ -7,6 +7,7 @@ import 'mdblist_shelf.dart';
 import 'media_kind.dart';
 import 'show_episode_state.dart';
 import 'title_copies.dart' show foldTitle;
+import '../i18n/strings.g.dart';
 
 const homeContinueWatchingId = 'continue_watching';
 const homeNextUpId = 'home.nextup';
@@ -16,6 +17,7 @@ const homeUpcomingEpisodesId = 'home.upcoming_episodes';
 const homeTonightId = 'home.tonight';
 
 enum HomeSpotlightSource { forYou, trending, continueWatching }
+
 enum UpcomingEpisodesSource { favorites, previouslyWatched, both, watchedFavorites }
 
 /// Includes library identity: split hubs from two libraries may share an identifier.
@@ -86,9 +88,62 @@ List<MediaHub> buildHomeRows({
 
 enum TvLibraryLayout { quickMenu, cinemaShelf, posterGallery }
 
+enum HomeCardStyle { inherit, posters, landscape }
+
+enum HomePreset { studio, minimal, discovery, library }
+
+/// Only store presentation choices, never server responses or artwork URLs.
+class HomeRowOptions {
+  const HomeRowOptions({
+    this.style = HomeCardStyle.inherit,
+    this.limit = 0,
+    this.unwatched = false,
+    this.indicators = true,
+    this.days = 0,
+    this.kind,
+    this.sources = const [],
+    this.safeArt = false,
+  });
+
+  final HomeCardStyle style;
+  final int limit, days;
+  final bool unwatched, indicators, safeArt;
+  final MediaKind? kind;
+  final List<String> sources;
+
+  Map<String, dynamic> toJson() => {
+    if (style != HomeCardStyle.inherit) 'style': style.name,
+    if (limit > 0) 'limit': limit,
+    if (days > 0) 'days': days,
+    if (unwatched) 'unwatched': true,
+    if (!indicators) 'indicators': false,
+    if (safeArt) 'safeArt': true,
+    if (kind != null) 'kind': kind!.name,
+    if (sources.isNotEmpty) 'sources': sources,
+  };
+
+  factory HomeRowOptions.fromJson(Map data) => HomeRowOptions(
+    style: HomeCardStyle.values.asNameMap()[data['style']] ?? HomeCardStyle.inherit,
+    limit: data['limit'] is int && const [5, 10, 15, 16, 20, 30, 32, 48, 50].contains(data['limit']) ? data['limit'] as int : 0,
+    days: data['days'] is int && const [7, 14, 30].contains(data['days']) ? data['days'] as int : 0,
+    unwatched: data['unwatched'] == true,
+    indicators: data['indicators'] != false,
+    safeArt: data['safeArt'] == true,
+    kind: switch (data['kind']) {
+      'movie' => MediaKind.movie,
+      'show' => MediaKind.show,
+      _ => null,
+    },
+    sources: data['sources'] is List
+        ? List.unmodifiable((data['sources'] as List).whereType<String>().toSet())
+        : const [],
+  );
+}
+
 /// Local presentation preferences, independent of upstream's fetch/watch state.
 class HomeLayout {
   HomeLayout({
+    Map<String, HomeRowOptions> options = const {},
     Iterable<String> order = const [],
     Iterable<String> hidden = const [],
     Iterable<String> shown = const [],
@@ -105,7 +160,8 @@ class HomeLayout {
     Map<String, String> hiddenUpcoming = const {},
     Map<String, List<String>> hiddenUpcomingAliases = const {},
     Iterable<MdblistShelf> mdblistShelves = const [],
-  }) : order = List.unmodifiable(order.toSet()),
+  }) : options = Map.unmodifiable(options),
+       order = List.unmodifiable(order.toSet()),
        hidden = Set.unmodifiable(hidden),
        shown = Set.unmodifiable(shown),
        pins = List.unmodifiable(pins),
@@ -119,6 +175,8 @@ class HomeLayout {
        mdblistShelves = List.unmodifiable(mdblistShelves);
 
   final List<String> order;
+  final Map<String, HomeRowOptions> options;
+  HomeRowOptions optionsFor(MediaHub row) => options[homeRowKey(row)] ?? const HomeRowOptions();
   final Set<String> hidden;
   final Set<String> shown;
   final List<MediaItem> pins;
@@ -158,8 +216,11 @@ class HomeLayout {
       final show = item.raw?['upcomingShow'];
       final index = matches.where((i) {
         final previous = visible[i].raw?['upcomingShow'];
-        return show is! MediaItem || previous is! MediaItem || show.year == null ||
-            previous.year == null || show.year == previous.year;
+        return show is! MediaItem ||
+            previous is! MediaItem ||
+            show.year == null ||
+            previous.year == null ||
+            show.year == previous.year;
       }).firstOrNull;
       if (index != null) {
         final first = visible[index];
@@ -179,9 +240,11 @@ class HomeLayout {
     }
     return visible;
   }
+
   final List<MdblistShelf> mdblistShelves;
 
   HomeLayout copyWith({
+    Map<String, HomeRowOptions>? options,
     Iterable<String>? order,
     Iterable<String>? hidden,
     Iterable<String>? shown,
@@ -199,6 +262,7 @@ class HomeLayout {
     Map<String, List<String>>? hiddenUpcomingAliases,
     Iterable<MdblistShelf>? mdblistShelves,
   }) => HomeLayout(
+    options: options ?? this.options,
     order: order ?? this.order,
     hidden: hidden ?? this.hidden,
     shown: shown ?? this.shown,
@@ -219,10 +283,13 @@ class HomeLayout {
 
   bool isHidden(MediaHub hub) =>
       hidden.contains(homeRowKey(hub)) ||
-      ((hub.id.startsWith('home.catalog:') || (!hub.id.startsWith('home.mdblist:') && isSeasonalHomeRow(hub))) &&
+      ((hub.id.startsWith('home.catalog:') ||
+              hub.id.startsWith('home.mix:') ||
+              (!hub.id.startsWith('home.mdblist:') && isSeasonalHomeRow(hub))) &&
           !shown.contains(homeRowKey(hub)));
 
-  bool isProgressHidden(MediaItem item) => hiddenProgress.contains(item.globalKey) ||
+  bool isProgressHidden(MediaItem item) =>
+      hiddenProgress.contains(item.globalKey) ||
       (item.seriesGlobalKey != null && hiddenProgress.contains(item.seriesGlobalKey));
 
   List<T> arrangeStudios<T>(Iterable<T> studios, String Function(T) keyOf) {
@@ -249,8 +316,114 @@ class HomeLayout {
     return List.unmodifiable(indexed.map((entry) => entry.$2));
   }
 
+  /// Optional mixes use the current profile's already loaded library items only.
+  List<MediaHub> mixes(List<MediaHub> hubs, List<MediaItem> onDeck, {bool choices = false}) {
+    if (!choices && !shown.any((key) => key.contains('home.mix:'))) return const [];
+    final seen = <String>{};
+    final pool = [
+      for (final item in [...onDeck, for (final hub in hubs) ...hub.items])
+        if (item.serverId != null &&
+            !isProgressHidden(item) &&
+            (item.kind == MediaKind.movie || item.kind == MediaKind.show) &&
+            seen.add(item.globalKey))
+          item,
+    ];
+    final result = <MediaHub>[];
+    void add(String id, String label, Iterable<MediaItem> items) {
+      final row = MediaHub(id: 'home.mix:$id', title: label, type: 'mixed', items: const []);
+      if (!choices && isHidden(row)) return;
+      final list = items.take(50).toList();
+      if (list.isNotEmpty) result.add(row.copyWith(items: list, size: list.length));
+    }
+
+    add('favorites', t.homeLayout.upcomingFavorites, pool.where((i) => i.isFavorite == true));
+    add(
+      'history',
+      t.activityStats.history,
+      pool.where((i) => (i.lastViewedAt ?? 0) > 0).toList()..sort((a, b) => b.lastViewedAt!.compareTo(a.lastViewedAt!)),
+    );
+    add(
+      'unwatched',
+      '${t.studios.movies} · ${t.downloads.unwatchedOnly}',
+      pool.where((i) => i.kind == MediaKind.movie && i.isUnwatchedOrInProgress),
+    );
+    add(
+      'release',
+      t.libraries.sortLabels.releaseDate,
+      pool.where((i) => i.originallyAvailableAt != null).toList()
+        ..sort((a, b) => b.originallyAvailableAt!.compareTo(a.originallyAvailableAt!)),
+    );
+    final genres = <String, List<MediaItem>>{};
+    final libraries = <String, List<MediaItem>>{};
+    for (final item in pool) {
+      for (final genre in item.genres ?? const <String>[]) {
+        if (genre.trim().isNotEmpty) (genres[genre] ??= []).add(item);
+      }
+      if (item.libraryId != null && item.libraryTitle != null) {
+        (libraries['${item.serverId}:${item.libraryId}'] ??= []).add(item);
+      }
+    }
+    for (final entry in libraries.entries) {
+      add('library:${entry.key}', entry.value.first.libraryTitle!, entry.value);
+    }
+    for (final entry in genres.entries) {
+      add('genre:${entry.key}', entry.key, entry.value);
+    }
+    final watched = onDeck.where((item) => !isProgressHidden(item) && item.genres?.isNotEmpty == true).firstOrNull;
+    if (watched != null) {
+      add(
+        'inspired',
+        t.homeLayout.spotlightInspired,
+        pool.where(
+          (i) => i.globalKey != watched.globalKey && !i.isWatched && (i.genres?.any(watched.genres!.contains) ?? false),
+        ),
+      );
+    }
+    return result;
+  }
+
+  /// The editor, preview and dashboard all start with the same authorized rows.
+  List<MediaHub> presented(List<MediaHub> rows, {DateTime? now}) {
+    final visible = arrange(rows);
+    if (options.isEmpty) return visible;
+    final result = <MediaHub>[];
+    for (final row in visible) {
+      final config = options[homeRowKey(row)];
+      if (config == null) {
+        result.add(row);
+        continue;
+      }
+      Iterable<MediaItem> items = row.items;
+      if (row.isRecentlyAddedHub && config.sources.isNotEmpty) {
+        final seen = <String>{};
+        items = [
+          for (final source in rows)
+            if (source.isRecentlyAddedHub && (source == row || config.sources.contains(homeRowKey(source))))
+              for (final item in source.items)
+                if (seen.add(item.globalKey)) item,
+        ]..sort((a, b) => (b.addedAt ?? 0).compareTo(a.addedAt ?? 0));
+      }
+      if (config.unwatched) items = items.where((item) => item.isUnwatchedOrInProgress);
+      if (config.kind != null) {
+        items = items.where(
+          (item) => item.kind == config.kind || (config.kind == MediaKind.show && item.kind == MediaKind.episode),
+        );
+      }
+      if (row.id == homeUpcomingEpisodesId && config.days > 0) {
+        final today = now ?? DateTime.now();
+        final end = DateTime(today.year, today.month, today.day + config.days);
+        items = items.where((item) => DateTime.tryParse(item.originallyAvailableAt ?? '')?.isBefore(end) ?? false);
+      }
+      if (config.limit > 0) items = items.take(config.limit);
+      final filtered = items.toList();
+      if (filtered.isNotEmpty) result.add(row.copyWith(items: filtered, size: filtered.length));
+    }
+    return result;
+  }
+
   Map<String, dynamic> toJson() => {
     'version': 2,
+    if (options.isNotEmpty) 'rowOptions': {for (final e in options.entries) e.key: e.value.toJson()},
     'order': order,
     'hidden': hidden.toList(),
     'shown': shown.toList(),
@@ -298,6 +471,11 @@ class HomeLayout {
       }
     }
     return HomeLayout(
+      options: {
+        if (json['rowOptions'] case final Map map)
+          for (final e in map.entries)
+            if (e.key is String && e.value is Map) e.key as String: HomeRowOptions.fromJson(e.value as Map),
+      },
       order: strings(json['order']),
       hidden: strings(json['hidden']),
       shown: strings(json['shown']),
@@ -311,9 +489,10 @@ class HomeLayout {
       tonightEnabled: json['tonightEnabled'] != false,
       // Retire the old unbounded-looking choice without disabling the row for
       // people who already selected it.
-      upcomingEpisodesSource: json['upcomingEpisodesSource'] == 'allShows' ? UpcomingEpisodesSource.both : UpcomingEpisodesSource.values
-              .where((value) => value.name == json['upcomingEpisodesSource']).firstOrNull ??
-          UpcomingEpisodesSource.favorites,
+      upcomingEpisodesSource: json['upcomingEpisodesSource'] == 'allShows'
+          ? UpcomingEpisodesSource.both
+          : UpcomingEpisodesSource.values.where((value) => value.name == json['upcomingEpisodesSource']).firstOrNull ??
+                UpcomingEpisodesSource.favorites,
       studioOrder: strings(json['studioOrder']),
       hiddenStudios: strings(json['hiddenStudios']),
       hiddenProgress: strings(json['hiddenProgress']),

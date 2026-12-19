@@ -33,12 +33,7 @@ import '../../widgets/settings_section.dart';
 import 'settings_utils.dart';
 
 /// The fixed palettes the editor can start from and offers quick swatches of.
-const _sourceThemes = [
-  settings.ThemeMode.light,
-  settings.ThemeMode.dark,
-  settings.ThemeMode.oled,
-  settings.ThemeMode.velvetHour,
-];
+const _sourceThemes = settings.ThemeMode.presets;
 
 /// Appearance → Theme → Edit custom theme.
 ///
@@ -210,14 +205,15 @@ class _CustomThemeEditorScreenState extends State<CustomThemeEditorScreen>
       final modeFailure = await mutation.write(context, settings.SettingsService.themeMode, settings.ThemeMode.custom);
       if (!mounted) return;
       final failure = paletteFailure ?? modeFailure;
-      if (failure != null) showErrorDialog(context, failure.display);
+      if (failure != null) await showErrorDialog(context, failure.display);
     } catch (error, stackTrace) {
       appLogger.e('Custom theme save failed', error: error, stackTrace: stackTrace);
       if (!mounted) return;
       setState(() => _saving = false);
-      showErrorDialog(context, t.settings.saveFailed);
+      await showErrorDialog(context, t.settings.saveFailed);
       return;
     }
+    if (!mounted) return;
     setState(() => _leaving = true);
     Navigator.pop(context);
   }

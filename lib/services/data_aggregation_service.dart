@@ -18,6 +18,7 @@ import '../utils/external_ids.dart';
 import '../utils/global_key_utils.dart';
 import '../utils/search_relevance.dart';
 import '../utils/media_server_http_client.dart';
+import '../utils/platform_detector.dart';
 import '../utils/media_server_timeouts.dart';
 import 'local_playback_history.dart';
 import 'multi_server_manager.dart';
@@ -879,7 +880,28 @@ class DataAggregationService {
     // blocking. Results are written back by index so hub order stays the
     // library order regardless of completion order.
     const concurrency = 3;
-    final results = List<List<MediaHub>>.filled(visible.length, const []);
+    final results = List<List<MediaHub>?>.filled(visible.length, null);
+    // A live response (including an empty shelf) always beats a disk preview.
+    final previews = <int, MediaHub>{};
+    var finished = false;
+    void publish() => onPartial?.call([
+      for (final (i, rows) in results.indexed)
+        if (rows != null) ...rows else ?previews[i],
+    ]);
+    if (PlatformDetector.isDesktopOS() && !includePlaybackHubs && onPartial != null && client is JellyfinClient) {
+      unawaited(Future.wait([
+        for (final library in visible)
+          library.kind == MediaKind.artist
+              ? Future<MediaHub?>.value()
+              : client.cachedHomeRow(library.id, library.title, limit),
+      ]).then((rows) {
+        if (finished) return;
+        for (final (i, row) in rows.indexed) {
+          if (row != null && results[i] == null) previews[i] = row;
+        }
+        if (previews.isNotEmpty) publish();
+      }));
+    }
     // Give the first movie and TV shelves a worker before additional
     // libraries of either kind. Keep the published library order intact.
     final queue = <int>{
@@ -916,7 +938,7 @@ class DataAggregationService {
             if (recent != null) selected.add(recent);
           }
           results[index] = selected;
-          if (selected.isNotEmpty) onPartial?.call([for (final rows in results) ...rows]);
+          if (selected.isNotEmpty) publish();
           if (hubs.isNotEmpty || (!diagnostics.failed && !diagnostics.cancelled)) succeeded = true;
         } catch (e, st) {
           if (_isCancellation(e)) {
@@ -934,7 +956,8 @@ class DataAggregationService {
 
     await Future.wait([for (var i = 0; i < concurrency && i < visible.length; i++) worker()]);
 
-    return (hubs: [for (final list in results) ...list], succeeded: succeeded, failed: failed, cancelled: cancelled);
+    finished = true;
+    return (hubs: [for (final list in results) ...?list], succeeded: succeeded, failed: failed, cancelled: cancelled);
   }
 
   static bool _isRecentlyAddedHub(MediaHub hub) {

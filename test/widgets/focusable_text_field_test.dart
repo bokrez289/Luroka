@@ -12,7 +12,11 @@ import 'package:luroka/services/gamepad_service.dart';
 import 'package:luroka/utils/platform_detector.dart';
 
 void main() {
+  // These simulate TV devices; pin the desktop-OS verdict so a desktop test
+  // host (Linux/macOS) does not leak its real platform into the simulation.
+  setUp(() => PlatformDetector.debugSetIsDesktopOSOverride(false));
   tearDown(() {
+    PlatformDetector.debugSetIsDesktopOSOverride(null);
     TvDetectionService.debugSetAppleTVOverride(null);
     TvDetectionService.setForceTVSync(false);
     GamepadService.debugNativeTextInputFocusHandler = null;

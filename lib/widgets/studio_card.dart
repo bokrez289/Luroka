@@ -19,6 +19,7 @@ class StudioCard extends StatelessWidget {
     required this.onTap,
     this.client,
     this.imagePath,
+    this.preferServerArt = false,
   });
   final MediaItem item;
   final double width;
@@ -26,6 +27,7 @@ class StudioCard extends StatelessWidget {
   final VoidCallback onTap;
   final MediaServerClient? client;
   final String? imagePath;
+  final bool preferServerArt;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +87,7 @@ class StudioCard extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: width * .18),
                     child: Image.asset('assets/disney-plus.png', color: Colors.white, semanticLabel: name),
                   )
-                : brand?.logoUrl != null
+                : brand?.logoUrl != null && !(preferServerArt && imagePath != null)
                 ? Padding(
                     padding: PlatformDetector.isTV()
                         ? EdgeInsets.symmetric(horizontal: width * .14, vertical: height * .10)

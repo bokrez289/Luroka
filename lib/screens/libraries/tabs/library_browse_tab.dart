@@ -4,7 +4,6 @@ import '../../../media/ids.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 import '../../../media/library_first_character.dart';
@@ -13,6 +12,10 @@ import '../../../media/kids_grouped_library_pager.dart';
 import '../../../media/media_item.dart';
 import '../../../media/media_kind.dart';
 import '../../../media/media_library.dart';
+import '../../../media/media_rating.dart';
+import '../../../media/title_copies.dart';
+import '../../../models/catalog/catalog_item.dart';
+import '../../../providers/catalog_sources_provider.dart';
 import '../../../providers/multi_server_provider.dart';
 import '../../../providers/hidden_libraries_provider.dart';
 import '../../../services/kids_profile_service.dart';
@@ -34,6 +37,7 @@ import '../../../utils/layout_constants.dart';
 import '../../../utils/media_image_helper.dart';
 import '../../../utils/provider_extensions.dart';
 import '../alpha_jump_bar.dart';
+import '../tv_library_posters.dart';
 import '../alpha_jump_helper.dart';
 import '../alpha_scroll_handle.dart';
 import '../library_browse_grouping.dart';
@@ -61,6 +65,7 @@ import '../filters/filter_summary.dart';
 import '../sort_bottom_sheet.dart';
 import '../../../widgets/app_icon.dart';
 import '../../../widgets/library_focused_info.dart';
+import '../../../widgets/optimized_media_image.dart';
 import '../../../widgets/focusable_list_tile.dart';
 import '../content_state_builder.dart';
 import '../../../services/storage_service.dart';
@@ -96,6 +101,8 @@ class LibraryBrowseTab extends BaseLibraryTab<MediaItem> {
   final ValueChanged<bool>? onFiltersActiveChanged;
   final bool canGroupByFolders;
   final bool compactTvNavigation;
+  final VoidCallback? onHome;
+  final VoidCallback? onOptionsChanged;
 
   const LibraryBrowseTab({
     super.key,
@@ -107,17 +114,20 @@ class LibraryBrowseTab extends BaseLibraryTab<MediaItem> {
     super.isActive,
     super.suppressAutoFocus,
     super.onBack,
+    super.onNavigateToChrome,
     super.onNavigateLibraryMenu,
     this.compactTvNavigation = false,
+    this.onHome,
+    this.onOptionsChanged,
     this.onResetScroll,
     this.onFiltersActiveChanged,
   });
 
   @override
-  State<LibraryBrowseTab> createState() => _LibraryBrowseTabState();
+  State<LibraryBrowseTab> createState() => LibraryBrowseTabState();
 }
 
-class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrowseTab>
+class LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrowseTab>
     with
         ItemUpdatable,
         GridFocusNodeMixin,
@@ -128,9 +138,33 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         PaginatedItemLoader<MediaItem, LibraryBrowseTab>,
         PaginatedItemUpdatable<LibraryBrowseTab>,
         SkeletonUpgradeScheduler {
-  Timer? _edgeHoldTimer;
   String _toGlobalKey(String ratingKey, {required ServerId serverId}) => buildGlobalKey(serverId, ratingKey);
   final _focusedInfo = ValueNotifier<MediaItem?>(null);
+  bool get _cinema => widget.onHome != null && !widget.library.kind.isMusic && widget.library.kind != MediaKind.clip;
+  bool get _posterGrid =>
+      _cinema &&
+      (_selectedGrouping == browseGroupingMovies ||
+          _selectedGrouping == browseGroupingShows ||
+          _selectedGrouping == browseGroupingAll);
+  final _posterQueue = <int>{};
+  final _requestedPosters = <int, MediaItem>{};
+  int _warming = 0;
+  Timer? _ratingDelay;
+  final _posterScores = <String, MediaRatingSource?>{};
+  final _scoreRevision = ValueNotifier<int>(0);
+  final _ratingQueue = <String, MediaItem>{};
+  int _ratingLoads = 0;
+  int? _posterRow;
+  int _direction = 1;
+  bool get _tvGrid =>
+      PlatformDetector.isTV() && (!PlatformDetector.isDesktopOS() || _cinema) && !widget.library.kind.isMusic;
+  bool get _warmPosters =>
+      _tvGrid &&
+      !KidsProfileService.instance.isActiveKids &&
+      SettingsService.instance.read(SettingsService.viewMode) == ViewMode.grid &&
+      (_selectedGrouping == browseGroupingMovies ||
+          _selectedGrouping == browseGroupingShows ||
+          _selectedGrouping == browseGroupingAll);
   KidsGroupedLibraryPager? _kidsGroupedPager;
   bool _choosingKidsCopy = false;
   final _clearFiltersFocus = FocusNode(debugLabel: 'clear_library_filters');
@@ -333,6 +367,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   Map<String, List<MediaFilterValue>> _mediaBrowserFilterValues = const {};
   final ValueNotifier<int> _currentFirstVisibleIndex = ValueNotifier<int>(0);
   LibraryAlphaScrollMetrics _scrollMetrics = LibraryAlphaScrollMetrics.empty;
+  double? _gridViewportHeight;
 
   /// Reuses card widgets across delegate swaps so tab-level setStates
   /// (pagination, watch state, deletions) don't rebuild every realized card
@@ -393,6 +428,11 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
   @override
   void didUpdateWidget(covariant LibraryBrowseTab oldWidget) {
+    if (!widget.isActive) {
+      _posterQueue.clear();
+      _requestedPosters.clear();
+      _posterRow = null;
+    }
     // BaseLibraryTabState reloads during super.didUpdateWidget; refresh this
     // first so first-character requests target the new backend/library.
     if (oldWidget.library.globalKey != widget.library.globalKey ||
@@ -454,7 +494,8 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
   @override
   void dispose() {
-    _edgeHoldTimer?.cancel();
+    _ratingDelay?.cancel();
+    _scoreRevision.dispose();
     _focusedInfo.dispose();
     _clearFiltersFocus.dispose();
     _captionFocus.dispose();
@@ -562,6 +603,22 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
   @override
   void focusContentOrChrome() {
+    if (_cinema &&
+        _selectedGrouping != browseGroupingFolders &&
+        shouldRestoreGridFocus &&
+        loadedItems.containsKey(lastFocusedGridIndex)) {
+      final index = lastFocusedGridIndex!;
+      if (index == 0 ? firstItemFocusNode.context == null : mountedLastFocusedGridNode == null) {
+        _scrollToItemIndex(index);
+      }
+      _focusGridItem(index);
+      return;
+    }
+    if (_cinema && !hasFocusableContent) {
+      if (hasCompactAlphabetFilter && _shouldShowAlphaJumpBar) return _navigateToAlphaJumpBar();
+      (widget.onNavigateToChrome ?? widget.onBack)?.call();
+      return;
+    }
     if (hasFocusableContent) {
       focusFirstItem();
     } else {
@@ -599,6 +656,32 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   void showCompactGrouping() => _showGroupingBottomSheet();
   void showCompactFilters() => _showFiltersBottomSheet();
   void showCompactSort() => _showSortBottomSheet();
+  String get sortLabel {
+    final sort = _selectedSort;
+    if (sort == null) return t.libraries.sort;
+    final key = sort.key.toLowerCase();
+    if (key == 'title' || key == 'sortname' || key.startsWith('titlesort')) {
+      return '${sort.title} ${_isSortDescending ? 'Z–A' : 'A–Z'}';
+    }
+    return '${sort.title} ${_isSortDescending ? '↓' : '↑'}';
+  }
+
+  MediaFilter? get _genre => _filters.where((f) => f.filter.split('.').last == MediaFilterField.genre).firstOrNull;
+  bool get hasGenres => _isFiltersChipVisible && _genre != null;
+  void showGenres() {
+    final controller = OverlaySheetController.of(context);
+    _openFiltersSheet(
+      (builder) => controller.show(tvLayout: TvSurfaceLayout.side, builder: builder),
+      initialFilter: _genre,
+    );
+  }
+
+  void showPosterOptions() {
+    OverlaySheetController.of(
+      context,
+    ).show(tvLayout: TvSurfaceLayout.side, builder: (_) => const TvLibraryPosterOptions());
+  }
+
   void showCompactAlphabet() => _navigateToAlphaJumpBar();
   void clearCompactAlphabet() => _applyMediaBrowserAlphaPrefix(null);
   bool get hasCompactFilters => _isFiltersChipVisible;
@@ -810,6 +893,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
               _filters = result.filters;
               _mediaBrowserFilterValues = result.cachedValues;
             });
+            widget.onOptionsChanged?.call();
           })
           .catchError((Object e, StackTrace st) {
             if (!isCurrentLibraryLoad(generation, libraryGlobalKey)) return;
@@ -909,6 +993,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     final acceptedLibraryGlobalKey = libraryGlobalKey ?? widget.library.globalKey;
     if (!isCurrentLibraryLoad(generation, acceptedLibraryGlobalKey)) return;
     final contentEpoch = epoch ?? snapshotLibraryContentEpoch();
+    _focusedInfo.value = null;
     setState(() {
       isLoading = true;
       // A failed earlier load must not outlive this one: the state slivers
@@ -1010,9 +1095,10 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       final pager = _kidsGroupedPager!;
       return pager.fetch(start, size, abort);
     }
+    final query = _buildQuery(clauses: _selectedFilters, offset: start, limit: size);
     return client.fetchLibraryPagedContent(
       widget.library.id,
-      query: _buildQuery(clauses: _selectedFilters, offset: start, limit: size),
+      query: _posterGrid ? query.copyWith(includeMovieIdentity: true) : query,
       libraryKind: widget.library.kind,
       abort: abort,
     );
@@ -1074,8 +1160,29 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   }
 
   @override
+  void resetPaginationState() {
+    _ratingDelay?.cancel();
+    _ratingQueue.clear();
+    _posterScores.clear();
+    _posterQueue.clear();
+    _requestedPosters.clear();
+    _posterRow = null;
+    _direction = 1;
+    super.resetPaginationState();
+  }
+
+  @override
   void onPageLoaded(int start, List<MediaItem> pageItems) {
-    _prefetchImages(start, pageItems);
+    if (_warmPosters) {
+      // Initial data can arrive before the first grid layout supplies its dimensions.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !widget.isActive || !_scrollMetrics.isUsable || !_warmPosters) return;
+        final row = _posterRow ?? ((_computeVisibleRange()?.firstIndex ?? 0) ~/ _scrollMetrics.columnCount);
+        _queuePosters(row);
+      });
+    } else {
+      _prefetchImages(start, pageItems);
+    }
     if (_kidsGroupedPager != null && pageItems.isNotEmpty) {
       final pager = _kidsGroupedPager;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1339,13 +1446,23 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   /// commit hangs off the sheet's future rather than any one of those paths.
   /// Committing post-frame keeps the reload from stealing focus while the
   /// sheet is still tearing down, exactly as the sort sheet does.
-  void _openFiltersSheet(Future<dynamic> Function(WidgetBuilder builder) open, {VoidCallback? onBack}) {
+  void _openFiltersSheet(
+    Future<dynamic> Function(WidgetBuilder builder) open, {
+    VoidCallback? onBack,
+    MediaFilter? initialFilter,
+  }) {
     var pending = _selectedFilters;
     // The staged edits belong to the library that was open when the editor
     // was: committing them after a library switch would write one library's
     // clauses into another's storage key.
     final owner = widget.library.globalKey;
-    open((_) => _buildFiltersBottomSheet(onChanged: (filters) => pending = filters, onBack: onBack)).then((_) {
+    open(
+      (_) => _buildFiltersBottomSheet(
+        onChanged: (filters) => pending = filters,
+        onBack: onBack,
+        initialFilter: initialFilter,
+      ),
+    ).then((_) {
       if (!mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || owner != widget.library.globalKey) return;
@@ -1355,8 +1472,13 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     });
   }
 
-  Widget _buildFiltersBottomSheet({required ValueChanged<List<LibraryFilter>> onChanged, VoidCallback? onBack}) {
+  Widget _buildFiltersBottomSheet({
+    required ValueChanged<List<LibraryFilter>> onChanged,
+    VoidCallback? onBack,
+    MediaFilter? initialFilter,
+  }) {
     return FiltersBottomSheet(
+      initialFilter: initialFilter,
       filters: _filters,
       selectedFilters: _selectedFilters,
       serverId: widget.library.serverId!,
@@ -1587,7 +1709,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   /// Navigate focus from grid up to the chips bar, or the tab bar on mobile.
   void _navigateToChips() {
     if (_usesMobileBrowseOptions || widget.compactTvNavigation) {
-      widget.onBack?.call();
+      (widget.onNavigateToChrome ?? widget.onBack)?.call();
       return;
     }
     _groupingChipFocusNode.requestFocus();
@@ -1622,7 +1744,9 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   void _leaveAlphaToGrid() {
     final anchor = _alphaEntryGridIndex;
     _alphaEntryGridIndex = null;
-    if (anchor != null && anchor < totalSize) {
+    if (_cinema && !hasFocusableContent) {
+      (widget.onNavigateToChrome ?? widget.onBack)?.call();
+    } else if (anchor != null && anchor < totalSize) {
       _focusGridItem(anchor);
     } else {
       _navigateToGridNearScroll();
@@ -1631,6 +1755,11 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
   /// Whether the device is a phone (not tablet/desktop/TV).
   bool _isPhone(BuildContext context) => PlatformDetector.isPhone(context);
+  bool get _horizontalLetters => PlatformDetector.isLandscapeTablet(context);
+  bool get _compactHandle =>
+      _isPhone(context) &&
+      MediaQuery.orientationOf(context) == Orientation.landscape &&
+      _alphaStrategy is PlexAlphaBarStrategy;
 
   /// Mobile uses a top-bar options action instead of inline browse chips.
   bool get _usesMobileBrowseOptions => PlatformDetector.isMobile(context);
@@ -1658,7 +1787,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
         sortKey: _selectedSort?.key,
         isFolderGrouping: _selectedGrouping == 'folders',
         mediaBrowserAlphaPrefix: _mediaBrowserAlphaPrefix,
-        isPhone: _isPhone(context),
+        isPhone: _compactHandle,
       );
 
   /// Fetch first characters for the current library/filter state
@@ -1693,6 +1822,10 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     // Skip if this tab isn't active so we don't react to a sibling tab's
     // scroll events.
     if (!widget.isActive) return;
+    if (_posterGrid) {
+      _ratingDelay?.cancel();
+      _ratingQueue.clear();
+    }
 
     // Debounced scroll-idle handler: load visible range when scrolling settles
     _scrollIdleTimer?.cancel();
@@ -1703,6 +1836,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       clearPendingRanges();
       final range = _computeVisibleRange();
       if (range != null) {
+        if (_posterGrid) _scheduleVisibleRatings();
         ensureRangeLoaded(range.firstIndex, range.visibleCount, buffer: _activeFetchSize ~/ 2);
         evictDistantItems(range.firstIndex, maxKeep: 500, threshold: 600);
         evictDistantFocusNodes(range.firstIndex, keepCount: _focusNodeKeepCount);
@@ -1771,7 +1905,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   }
 
   double get _catalogHeaderHeight => _usesMobileBrowseOptions
-      ? 100 +
+      ? 56 +
             (widget.library.kind.isMusic ? 52 : 0) +
             (_selectedFilters.isNotEmpty ? 38 * (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(1, 2) : 0) +
             math.max(0, MediaQuery.textScalerOf(context).scale(14) / 14 - 1) * 40
@@ -1808,6 +1942,10 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     _currentFirstVisibleIndex.value = clamped;
 
     _scrollToItemIndex(clamped);
+    if (_cinema) {
+      ensureIndexLoaded(clamped, pageSize: _activeFetchSize);
+      _focusGridItem(clamped);
+    }
   }
 
   /// Apply a MediaBrowser `NameStartsWith` prefix from the alpha bar and
@@ -1823,7 +1961,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       isLoading = true;
     });
     _scheduleTopScrollReset();
-    _loadItems(preserveFocus: _alphaJumpBarFocusNode.hasFocus && nextPrefix != null);
+    _loadItems(preserveFocus: !_cinema && _alphaJumpBarFocusNode.hasFocus && nextPrefix != null);
   }
 
   /// Scroll the current layout so that [index] is visible just below the chrome.
@@ -1864,6 +2002,28 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
+    if (_cinema && _selectedGrouping != browseGroupingFolders) {
+      return Column(
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                _gridViewportHeight = bounds.maxHeight;
+                return ClipRect(child: _buildScrollableContent());
+              },
+            ),
+          ),
+          SettingsBuilder(
+            prefs: const [
+              SettingsService.viewMode,
+              SettingsService.tvBrowseDetails,
+              ...SettingsService.libraryPosterFields,
+            ],
+            builder: _buildCinemaFooter,
+          ),
+        ],
+      );
+    }
 
     // The alpha jump bar is the only overlay; we offset it by the typical app
     // bar height so it isn't obscured by the floating outer header. Using
@@ -1871,6 +2031,34 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     // listening to the handle from a builder fires notifyListeners during the
     // build phase and triggers a setState-in-build assertion.
     final overlayTopPadding = MediaQuery.paddingOf(context).top + kToolbarHeight;
+
+    if (_horizontalLetters && _shouldShowAlphaJumpBar) {
+      return Column(
+        children: [
+          Expanded(child: ClipRect(child: _buildScrollableContent())),
+          SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 48,
+              child: ListenableSelector<String>(
+                listenable: _currentFirstVisibleIndex,
+                selector: () => _alphaLetterFor(_currentFirstVisibleIndex.value),
+                builder: (_, current, _) => AlphaJumpBar(
+                  key: const ValueKey('tablet-library-alphabet'),
+                  horizontal: true,
+                  firstCharacters: _firstCharacters,
+                  onJump: _jumpToIndex,
+                  onReset: _alphaStrategy is MediaBrowserAlphaBarStrategy ? clearCompactAlphabet : null,
+                  currentLetter: current,
+                  descending: _isTitleSortDescending,
+                  focusNode: _alphaJumpBarFocusNode,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Stack(
       children: [
@@ -1890,7 +2078,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
             child: SafeArea(
               top: false,
               bottom: false,
-              child: _isPhone(context)
+              child: _compactHandle
                   ? ListenableSelector<String>(
                       listenable: _currentFirstVisibleIndex,
                       selector: () => _alphaLetterFor(_currentFirstVisibleIndex.value),
@@ -1922,6 +2110,70 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildCinemaFooter(BuildContext context) {
+    final scale = (MediaQuery.sizeOf(context).width / 960).clamp(1.0, 1.55);
+    final showInfo =
+        !_posterGrid ||
+        tvPosterFields() == null ||
+        SettingsService.instance.read(SettingsService.viewMode) == ViewMode.list;
+    final hasLetters = _shouldShowAlphaJumpBar;
+    final textScale = MediaQuery.textScalerOf(context);
+    final infoHeight = math.max(26 * scale, textScale.scale(20) + 6);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: ListenableBuilder(
+        listenable: _focusedInfo,
+        builder: (context, _) {
+          final index = shouldRestoreGridFocus && lastFocusedGridIndex! < totalSize ? lastFocusedGridIndex! : 0;
+          final item = loadedItems[index] ?? _focusedInfo.value;
+          final count = MaterialLocalizations.of(context).formatDecimal;
+          final info = showInfo && item != null
+              ? FocusedMediaInfo(item: item, enrichRatings: true, inline: true)
+              : const SizedBox.shrink();
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showInfo && hasLetters) SizedBox(height: infoHeight, child: info),
+              SizedBox(
+                height: math.max(43 * scale, textScale.scale(20) + 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: hasLetters
+                          ? Padding(
+                              key: const ValueKey('tv-library-alphabet'),
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: AlphaJumpBar(
+                                horizontal: true,
+                                firstCharacters: _firstCharacters,
+                                onJump: _jumpToIndex,
+                                onReset: _alphaStrategy is MediaBrowserAlphaBarStrategy ? clearCompactAlphabet : null,
+                                currentLetter: _alphaLetterFor(index),
+                                descending: _isTitleSortDescending,
+                                focusNode: _alphaJumpBarFocusNode,
+                                onNavigateLeft: _navigateToSidebar,
+                                onBack: _leaveAlphaToGrid,
+                              ),
+                            )
+                          : info,
+                    ),
+                    if (totalSize > 0) ...[
+                      const SizedBox(width: 18),
+                      Text(
+                        '${count(index + 1)} / ${count(totalSize)}',
+                        style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -1979,7 +2231,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
                 pinned: false,
                 delegate: OptionsChipsBarDelegate(builder: (_) => _buildChipsBar()),
               ),
-            if (PlatformDetector.isTV() && !widget.library.kind.isMusic)
+            if (!_cinema && PlatformDetector.isTV() && !widget.library.kind.isMusic)
               SliverPersistentHeader(
                 pinned: true,
                 delegate: LibraryFocusedInfo(_focusedInfo, loadedItems.values.firstOrNull),
@@ -2035,7 +2287,9 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     // The wrapper stays mounted when the bar toggles so the scroll view, and
     // its position, survive.
     scrollView = NestedTabScrollbar(
-      rightInset: _shouldShowAlphaJumpBar && !_isPhone(context) ? _alphaJumpBarLaneWidth : 0,
+      rightInset: !_cinema && _shouldShowAlphaJumpBar && !_compactHandle && !_horizontalLetters
+          ? _alphaJumpBarLaneWidth
+          : 0,
       child: scrollView,
     );
     scrollView = SafeArea(top: false, bottom: false, child: scrollView);
@@ -2098,6 +2352,154 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       return (visibleCount * 3).clamp(100, 500).toInt();
     } catch (_) {
       return _activeFetchSize;
+    }
+  }
+
+  // Use only IDs already delivered with the grid. Never issue a detail request
+  // per poster, and discard waiting work as soon as the viewport moves.
+  void _scheduleVisibleRatings() {
+    _ratingDelay?.cancel();
+    _ratingQueue.clear();
+    if (!_posterGrid || tvPosterFields()?.imdb != true) return;
+    _ratingDelay = Timer(const Duration(milliseconds: 450), () {
+      if (!_canLoadRatings) return;
+      final pos = _innerPosition;
+      if (!_scrollMetrics.isUsable || pos == null || !pos.hasContentDimensions) return;
+      final first = _itemIndexFromScrollOffset(pos.pixels);
+      final end = pos.pixels + pos.viewportDimension;
+      for (var i = first; i < totalSize; i++) {
+        if (_scrollMetrics.scrollOffsetForItemIndex(i, contentStartOffset: _contentStartScrollOffset) >= end) break;
+        final item = loadedItems[i];
+        if (item == null ||
+            (item.kind != MediaKind.movie && item.kind != MediaKind.show) ||
+            item.ratings?.any((r) => r.source == 'imdb') == true) {
+          continue;
+        }
+        final id = libraryItemExternalIds(item).imdb;
+        if (id != null && !_posterScores.containsKey(id)) _ratingQueue[id] = item;
+      }
+      _loadNextRating();
+    });
+  }
+
+  bool get _canLoadRatings =>
+      mounted &&
+      widget.isActive &&
+      _warmPosters &&
+      _posterGrid &&
+      TickerMode.valuesOf(context).enabled &&
+      ModalRoute.isCurrentOf(context) != false &&
+      tvPosterFields()?.imdb == true;
+
+  void _loadNextRating() {
+    if (_ratingQueue.isEmpty || !_canLoadRatings) return;
+    final sources = context.read<CatalogSourcesProvider?>();
+    if (sources == null) return;
+    while (_ratingLoads < 2 && _ratingQueue.isNotEmpty) {
+      final id = _ratingQueue.keys.first;
+      final item = _ratingQueue.remove(id)!;
+      if (!RegExp(r'^tt\d+$').hasMatch(id)) continue;
+      if (_posterScores.length >= 500) _posterScores.remove(_posterScores.keys.first);
+      _posterScores[id] = null;
+      _ratingLoads++;
+      unawaited(_loadPosterRating(sources, item, id));
+    }
+  }
+
+  Future<void> _loadPosterRating(CatalogSourcesProvider sources, MediaItem item, String id) async {
+    try {
+      final scores = await sources.imdbRatingsForCatalogItem(
+        CatalogItem(
+          kind: item.kind,
+          source: CatalogSourceId.cinemeta,
+          title: item.displayTitle,
+          ids: CatalogItemIds(imdb: id),
+        ),
+      );
+      final score = scores.where((r) => r.source == 'imdb' && r.value > 0 && r.value <= 10).firstOrNull;
+      if (mounted && _posterScores.containsKey(id) && score != null) {
+        _posterScores[id] = score;
+        _scoreRevision.value++;
+      }
+    } catch (_) {
+      _posterScores.remove(id);
+    } finally {
+      _ratingLoads--;
+      _loadNextRating();
+    }
+  }
+
+  Widget _posterCaption(MediaItem item, PosterFields fields) {
+    final id = fields.imdb ? libraryItemExternalIds(item).imdb : null;
+    if (id == null || item.ratings?.any((r) => r.source == 'imdb') == true) {
+      return TvLibraryCaption(item: item, fields: fields);
+    }
+    return ListenableSelector<MediaRatingSource?>(
+      listenable: _scoreRevision,
+      selector: () => _posterScores[id],
+      builder: (_, score, _) => TvLibraryCaption(item: item, fields: fields, imdbScore: score, lookupById: true),
+    );
+  }
+
+  // Replace speculative work on every row change. Prioritize visible posters, then
+  // the next four rows in travel order; never enqueue an entire server page.
+  void _queuePosters(int row) {
+    if (_posterGrid) _scheduleVisibleRatings();
+    if (_posterRow != null && row != _posterRow) _direction = row > _posterRow! ? 1 : -1;
+    _posterRow = row;
+    final columns = _scrollMetrics.columnCount;
+    _posterQueue.clear();
+    for (final delta in [0, _direction, -_direction, 2 * _direction, 3 * _direction, 4 * _direction]) {
+      final start = (row + delta) * columns;
+      for (var index = start; index < start + columns; index++) {
+        if (loadedItems.containsKey(index)) _posterQueue.add(index);
+      }
+    }
+    _requestedPosters.removeWhere(
+      (index, item) => !_posterQueue.contains(index) || !identical(loadedItems[index], item),
+    );
+    _posterQueue.removeAll(_requestedPosters.keys);
+    _warmNextPoster();
+  }
+
+  void _warmNextPoster() {
+    if (!mounted ||
+        _posterQueue.isEmpty ||
+        !widget.isActive ||
+        !_warmPosters ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return;
+    }
+    final server = serverIdOrNull(widget.library.serverId);
+    final client = context.tryGetMediaClientForServer(server);
+    if (client == null) return;
+    final mode = SettingsService.instance.read(SettingsService.episodePosterMode);
+    final captions = !_posterGrid && SettingsService.instance.read(SettingsService.libraryPosterCaptions);
+    final width = _scrollMetrics.itemWidth - (captions ? 6 : 0);
+    final height = captions ? width * 1.5 : _scrollMetrics.itemHeight;
+    if (width <= 0 || height <= 0) return;
+    while (_warming < 5 && _posterQueue.isNotEmpty) {
+      final index = _posterQueue.first;
+      _posterQueue.remove(index);
+      final item = loadedItems[index];
+      if (item == null ||
+          item.serverId != widget.library.serverId ||
+          (item.kind != MediaKind.movie && item.kind != MediaKind.show)) {
+        continue;
+      }
+      final path = item.posterThumb(mode: mode);
+      if (path == null || path.isEmpty) continue;
+      final image = OptimizedMediaImage(client: client, imagePath: path, imageType: ImageType.poster);
+      final (_, provider) = image.resolveNetworkImage(context, width, height);
+      if (provider == null) continue;
+      _requestedPosters[index] = item;
+      _warming++;
+      unawaited(
+        precacheImage(provider, context, onError: (_, _) {}).whenComplete(() {
+          _warming--;
+          _warmNextPoster();
+        }),
+      );
     }
   }
 
@@ -2232,7 +2634,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
           ),
       ],
       onNavigateDown: _navigateToGrid,
-      onNavigateUp: widget.onBack,
+      onNavigateUp: widget.onNavigateToChrome ?? widget.onBack,
       onNavigateLeftEdge: _navigateToSidebar,
       onBack: widget.onBack,
     );
@@ -2267,7 +2669,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
               anchorKey: sort.anchorKey,
               focusNode: sort.focusNode,
               icon: sort.icon,
-              label: '${t.mobileLibrary.sort}: $shortSort ${_isSortDescending ? '↓' : '↑'}',
+              label: '$shortSort ${_isSortDescending ? '↓' : '↑'}',
               onPressed: sort.onPressed,
             ),
           if (filter == null && sort == null) grouping,
@@ -2415,6 +2817,8 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
           SettingsService.episodePosterMode,
           SettingsService.tvFullCardLayout,
           SettingsService.libraryPosterCaptions,
+          SettingsService.tvBrowseDetails,
+          ...SettingsService.libraryPosterFields,
         ],
         builder: (context) => _buildItemsSliver(context),
       ),
@@ -2502,9 +2906,17 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     final fullCardLayout = !svc.read(SettingsService.libraryPosterCaptions);
     final itemCount = totalSize;
     final isPhone = _isPhone(context);
-    final topPadding = isPhone ? _gridTopPaddingPhone : _gridTopPadding;
+    final topPadding = _cinema
+        ? 8.0
+        : isPhone
+        ? _gridTopPaddingPhone
+        : _gridTopPadding;
     _effectiveTopPadding = topPadding;
-    final rightPadding = _shouldShowAlphaJumpBar && !isPhone ? _alphaJumpBarLaneWidth + _alphaJumpBarFocusGap : 8.0;
+    final rightPadding = _cinema
+        ? 24.0
+        : _shouldShowAlphaJumpBar && !_compactHandle && !_horizontalLetters
+        ? _alphaJumpBarLaneWidth + _alphaJumpBarFocusGap
+        : 8.0;
 
     final useWideRatio = _selectedGrouping == 'episodes' && episodePosterMode == EpisodePosterMode.episodeThumbnail;
     // Music groupings are homogeneous, so the whole grid shares the square
@@ -2525,13 +2937,23 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     // Full-bleed cards intentionally hide captions. Music artwork alone
     // is not a reliable identity, so artist/album/track grids always keep the
     // standard captioned card while preserving their circular/square artwork.
-    final useFullCardLayout = fullCardLayout && !isMusicGrouping;
+    final touchPosters =
+        _usesMobileBrowseOptions &&
+        _kidsGroupedPager == null &&
+        (_selectedGrouping == browseGroupingMovies ||
+            _selectedGrouping == browseGroupingShows ||
+            _selectedGrouping == browseGroupingAll) &&
+        !isClipLibrary &&
+        !isMusicGrouping;
+    final useFullCardLayout = (fullCardLayout || _posterGrid || touchPosters) && !isMusicGrouping;
+    final fields = _posterGrid ? tvPosterFields() : null;
+    if (fields?.imdb == true && viewMode == ViewMode.grid) _scheduleVisibleRatings();
 
     if (viewMode == ViewMode.list) {
       _setListScrollMetrics(density: libraryDensity, usesWideAspectRatio: useWideRatio, shape: browseShape);
     }
 
-    final hasAlphaBarReservation = rightPadding > 8.0;
+    final hasAlphaBarReservation = !_cinema && rightPadding > 8.0;
     return MediaCardSliverLayout(
       findChildIndexCallback: (key) => _loadedIndexOfId((key as ValueKey<String>).value),
       viewMode: viewMode,
@@ -2541,10 +2963,37 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       useWideAspectRatio: useWideRatio,
       shape: browseShape,
       fullBleedImage: useFullCardLayout,
+      twoRowExtent: _posterGrid && libraryDensity == LibraryDensity.defaultValue ? _gridViewportHeight : null,
       crossAxisExtentForColumnCount: hasAlphaBarReservation
           ? (crossAxisExtent) => crossAxisExtent + (rightPadding - 8.0)
           : null,
+      minPosterWidth: _posterGrid ? MediaQuery.textScalerOf(context).scale(92) : null,
       onGridGeometry: (geometry) {
+        if (_posterGrid &&
+            (_scrollMetrics.itemWidth != geometry.itemWidth || _scrollMetrics.itemHeight != geometry.itemHeight)) {
+          _requestedPosters.clear();
+          _posterRow = null;
+          if (shouldRestoreGridFocus && _scrollMetrics.isUsable) {
+            final index = lastFocusedGridIndex!;
+            final hadFocus = _cardFocusNode(index).hasFocus;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted || !widget.isActive || !shouldRestoreGridFocus || lastFocusedGridIndex != index) return;
+              final position = _innerPosition;
+              if (position == null || !position.hasContentDimensions || !_scrollMetrics.isUsable) return;
+              final top = _scrollMetrics.scrollOffsetForItemIndex(index, contentStartOffset: _contentStartScrollOffset);
+              final bottom = top + _scrollMetrics.itemHeight;
+              if (top < position.pixels || bottom > position.pixels + position.viewportDimension) {
+                position.jumpTo((top - _effectiveTopPadding).clamp(0, position.maxScrollExtent));
+              }
+              if (hadFocus &&
+                  TickerMode.valuesOf(this.context).enabled &&
+                  OverlaySheetController.openSheetCount.value == 0) {
+                _focusGridItem(index);
+              }
+              if (_warmPosters) _queuePosters(index ~/ _scrollMetrics.columnCount);
+            });
+          }
+        }
         _scrollMetrics = LibraryAlphaScrollMetrics(
           columnCount: geometry.columnCount,
           rowHeight: geometry.itemHeight + geometry.spacing,
@@ -2563,6 +3012,9 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
       ),
       gridEpochBuilder: (geometry) => (
         ViewMode.grid,
+        fullCardLayout,
+        touchPosters && svc.read(SettingsService.posterDetails),
+        fields,
         geometry.columnCount,
         itemCount,
         useFullCardLayout,
@@ -2618,6 +3070,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
             columnCount: position.columnCount,
             itemCount: itemCount,
             fullBleedImage: useFullCardLayout,
+            fields: fields,
           ),
         );
       },
@@ -2631,6 +3084,7 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     bool isLastColumn = false,
     bool disableScale = false,
     bool fullBleedImage = false,
+    PosterFields? fields,
     int columnCount = 1,
     int itemCount = 0,
   }) {
@@ -2659,18 +3113,17 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
     VoidCallback? navigateDown;
     if (columnCount > 0 && index + columnCount < itemCount) {
       navigateDown = () => _focusGridItem(index + columnCount);
+    } else if (_cinema && _shouldShowAlphaJumpBar) {
+      navigateDown = () => _navigateToAlphaJumpBar(fromIndex: index);
     }
 
-    VoidCallback? navigateLeft;
-    final edgeShortcut = PlatformDetector.isTV() && SettingsService.instance.read(SettingsService.tvEdgeMenu);
-    if (isFirstColumn &&
-        ((!edgeShortcut && widget.compactTvNavigation) || !(PlatformDetector.isTV() && columnCount > 1 && index > 0))) {
-      navigateLeft = _navigateToSidebar;
-    } else if (index > 0) {
-      navigateLeft = () {
-        if (PlatformDetector.isTV() && isFirstColumn) _scrollToItemIndex(index - 1);
-        _focusGridItem(index - 1);
-      };
+    void leftFromEdge() {
+      if (_cinema && _shouldShowAlphaJumpBar && (hasCompactAlphabetFilter || _hasJumpPin)) {
+        if (TvEdgeMenuHost.open(context)) return;
+        _navigateToAlphaJumpBar(fromIndex: index);
+      } else {
+        _navigateToSidebar();
+      }
     }
 
     VoidCallback? navigateRight;
@@ -2688,46 +3141,37 @@ class _LibraryBrowseTabState extends BaseLibraryTabState<MediaItem, LibraryBrows
 
     return FocusableMediaCard(
       key: Key(item.id),
-      item: SettingsService.instance.read(SettingsService.libraryPosterCaptions)
+      posterCaption: fields != null && (item.kind == MediaKind.movie || item.kind == MediaKind.show)
+          ? _posterCaption(item, fields)
+          : null,
+      item: !_posterGrid && SettingsService.instance.read(SettingsService.libraryPosterCaptions)
           ? item.copyWith(raw: {...?item.raw, 'lurokaLibraryCaptions': true})
           : item,
       focusNode: focusNode,
+      smoothGridScroll: _tvGrid && columnCount > 1,
+      scrollAtEdge: _posterGrid && columnCount > 1,
       viewModeOverride: _usesMobileBrowseOptions ? _mobileBrowseView : null,
       onTap: _kidsGroupedPager == null ? null : () => unawaited(_openKidsTitle(item)),
       disableScale: disableScale,
       onRefresh: updateItem,
       onNavigateUp: navigateUp,
       onNavigateDown: navigateDown,
-      onNavigateLeft: navigateLeft,
-      onKeyEvent: edgeShortcut && isFirstColumn && index > 0
-          ? (node, event) {
-              if (event.logicalKey != LogicalKeyboardKey.arrowLeft) return KeyEventResult.ignored;
-              if (event is KeyDownEvent) {
-                _edgeHoldTimer?.cancel();
-                _edgeHoldTimer = Timer(const Duration(milliseconds: 500), () {
-                  _edgeHoldTimer = null;
-                  if (mounted && node.hasFocus) TvEdgeMenuHost.open(context);
-                });
-              } else if (event is KeyUpEvent && _edgeHoldTimer != null) {
-                _edgeHoldTimer!.cancel();
-                _edgeHoldTimer = null;
-                if (node.hasFocus) navigateLeft?.call();
-              }
-              return KeyEventResult.handled;
-            }
-          : null,
+      onNavigateLeft: isFirstColumn ? leftFromEdge : () => _focusGridItem(index - 1),
       onNavigateRight: navigateRight,
       onBack: widget.onBack,
       onFocusChange: (hasFocus) {
-        if (!hasFocus) {
-          _edgeHoldTimer?.cancel();
-          _edgeHoldTimer = null;
-        }
         trackGridItemFocus(index, hasFocus);
-        if (hasFocus) _focusedInfo.value = item;
+        if (hasFocus) {
+          _focusedInfo.value = item;
+          if (_warmPosters && columnCount > 1 && _posterRow != index ~/ columnCount) {
+            _queuePosters(index ~/ columnCount);
+          }
+        }
       },
       onListRefresh: _loadItems,
       fullBleedImage: fullBleedImage,
+      showPosterDetails:
+          fullBleedImage && _usesMobileBrowseOptions && SettingsService.instance.read(SettingsService.posterDetails),
     );
   }
 

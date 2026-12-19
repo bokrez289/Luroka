@@ -11,6 +11,8 @@ import 'package:luroka/services/device_performance.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/utils/media_image_helper.dart';
 import 'package:luroka/widgets/cycling_media_backdrop.dart';
+import 'package:luroka/widgets/luroka_launch_loader.dart';
+import 'package:luroka/widgets/tv_home_startup.dart';
 import 'package:luroka/widgets/tv_spotlight_background.dart';
 
 import '../test_helpers/prefs.dart';
@@ -181,6 +183,36 @@ void main() {
     await tester.pump(fadeDuration);
     await tester.pump();
   }
+
+  testWidgets('TV launch waits for the displayed billboard to decode and then reveals early', (tester) async {
+    final key = GlobalKey<TvHomeStartupState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TvHomeStartup(
+          key: key,
+          enabled: true,
+          initialSession: true,
+          child: CyclingMediaBackdrop(
+            mediaKey: 'feature',
+            imageType: ImageType.featureArt,
+            imagePaths: [first.path],
+            client: null,
+            imageProviderResolver: (path) => imageProviders[path],
+            width: 320,
+            height: 180,
+            fallbackColor: Colors.black,
+          ),
+        ),
+      ),
+    );
+    key.currentState!.homeFrame(ready: true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LaunchBrandMark), findsOneWidget);
+    await finishImageTransition(tester);
+    expect(find.byType(LaunchBrandMark), findsNothing);
+    expectVisibleBackdrop(tester, first.path);
+  });
 
   testWidgets('a landscape preview skips portrait candidates before they can paint', (tester) async {
     await tester.runAsync(() async {

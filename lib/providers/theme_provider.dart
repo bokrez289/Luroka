@@ -21,7 +21,7 @@ typedef ThemeChoice = ({settings.ThemeMode mode, MonoPalette? palette});
 class ThemeProvider extends ChangeNotifier with DisposableChangeNotifierMixin, WidgetsBindingObserver {
   final SupporterService _supporter;
   late final SettingsBindingOwner _settingsBinding;
-  settings.ThemeMode _storedMode = settings.ThemeMode.lurokaCoral;
+  settings.ThemeMode _storedMode = settings.SettingsService.themeMode.resolvedDefault;
   MonoPalette? _customPalette;
   late ThemeChoice _choice;
   late Brightness _systemBrightness;
@@ -135,7 +135,7 @@ class ThemeProvider extends ChangeNotifier with DisposableChangeNotifierMixin, W
   static ThemeChoice resolve(settings.ThemeMode stored, MonoPalette? customPalette, {required bool unlocked}) {
     final locked = stored.isSupporterPerk && !unlocked;
     final missingCustom = stored == settings.ThemeMode.custom && customPalette == null;
-    final mode = locked || missingCustom ? settings.SettingsService.themeMode.resolvedDefault : stored;
+    final mode = locked || missingCustom ? settings.SettingsService.themeMode.resolvedDefault : stored.currentPreset;
     return (mode: mode, palette: paletteFor(mode, customPalette: customPalette));
   }
 

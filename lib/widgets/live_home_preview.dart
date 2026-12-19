@@ -13,6 +13,9 @@ import '../navigation/navigation_tabs.dart';
 import '../providers/discover_provider.dart';
 import '../providers/catalog_sources_provider.dart';
 import '../providers/home_layout_provider.dart';
+import '../providers/hidden_libraries_provider.dart';
+import '../profiles/active_profile_provider.dart';
+import '../services/kids_profile_service.dart';
 import '../providers/home_favorites_snapshot.dart';
 import '../providers/home_taste_provider.dart';
 import '../providers/multi_server_provider.dart';
@@ -28,6 +31,7 @@ import 'optimized_media_image.dart';
 import 'settings_builder.dart';
 import 'mobile_home_carousel.dart';
 import 'studio_card.dart';
+import 'watched_indicator.dart';
 import 'home_dashboard.dart';
 import '../focus/locked_hub_controller.dart';
 
@@ -37,6 +41,9 @@ class LiveHomePreview extends StatelessWidget {
   const LiveHomePreview({
     super.key,
     this.layout,
+    this.editor = false,
+    this.rowKey,
+    this.focusRowKey,
     this.showSpotlight,
     this.phoneCinematic,
     this.tabletMarquee,
@@ -57,6 +64,9 @@ class LiveHomePreview extends StatelessWidget {
   });
 
   final HomeLayout? layout;
+  final bool editor;
+  final String? rowKey;
+  final String? focusRowKey;
   final bool? showSpotlight;
   final bool? phoneCinematic;
   final bool? tabletMarquee;
@@ -77,6 +87,15 @@ class LiveHomePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<HomeLayoutProvider?>();
+    if (provider == null || (PlatformDetector.isTV() && !editor)) return _preview(context, const [], const []);
+    return ValueListenableBuilder(
+      valueListenable: provider.previewExtras,
+      builder: (context, extras, _) => _preview(context, extras.$1, extras.$2),
+    );
+  }
+
+  Widget _preview(BuildContext context, List<MediaHub> catalog, List<MediaItem> upcoming) {
     final discover = context.watch<DiscoverProvider?>();
     final savedLayout = context.watch<HomeLayoutProvider?>()?.layout;
     final favorites = context.watch<HomeFavoritesSnapshot?>()?.items ?? const <MediaItem>[];
@@ -88,12 +107,29 @@ class LiveHomePreview extends StatelessWidget {
     final phone = PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide < 600;
     final home = layout ?? savedLayout ?? HomeLayout();
     final groups = home.arrangeStudios(studios, (group) => group.key);
-    final homeRows = home.arrange(
+    final kids = KidsProfileService.instance.isActiveKids;
+    final binding = context.watch<ActiveProfileProvider?>()?.isBinding ?? false;
+    final hidden = context.watch<HiddenLibrariesProvider?>()?.hiddenLibraryKeys ?? const <String>{};
+    final homeRows = home.presented(
       buildHomeRows(
-        hubs: discover?.hubs ?? const [],
-        onDeck: discover?.onDeck ?? const [],
-        pins: home.pins,
-        studios: groups.map((group) => group.homeItem).toList(),
+        hubs: [
+          ...?discover?.hubs,
+          if (!kids) ...catalog,
+          if (!kids && discover != null) ...home.mixes(discover.hubs, discover.onDeck),
+        ],
+        onDeck: discover?.onDeck.where((item) => !home.isProgressHidden(item)).toList() ?? const [],
+        pins: binding || kids
+            ? const []
+            : home.pins
+                  .where(
+                    (pin) =>
+                        (servers == null || servers.onlineServerIds.contains(pin.serverId)) &&
+                        !hidden.contains('${pin.serverId}:${pin.libraryId}'),
+                  )
+                  .toList(),
+        studios: kids ? const [] : groups.map((group) => group.homeItem).toList(),
+        upcomingEpisodes: !kids && home.upcomingEpisodesEnabled ? home.visibleUpcoming(upcoming) : const [],
+        upcomingTitle: t.homeLayout.upcomingEpisodes,
         continueWatchingTitle: t.discover.continueWatching,
         nextUpTitle: t.discover.nextUp,
         pinnedTitle: t.homeLayout.pinnedCollections,
@@ -104,7 +140,11 @@ class LiveHomePreview extends StatelessWidget {
     final recent = showBrowsePreview
         ? homeRows.where((row) => row.isRecentlyAddedHub && row.items.isNotEmpty).firstOrNull
         : null;
-    final rows = showBrowsePreview
+    final rows = binding
+        ? <MediaHub>[]
+        : kids
+        ? KidsProfileService.instance.filterHubs(homeRows)
+        : showBrowsePreview
         ? [?recent, ...homeRows.where((row) => row != recent && row.id != homeStudiosId && row.items.isNotEmpty)]
         : focusPosters
         ? homeRows.where((row) => row.id != homeStudiosId && row.items.isNotEmpty).toList()
@@ -121,11 +161,13 @@ class LiveHomePreview extends StatelessWidget {
       includeEmpty: true,
     ).where((row) => row.id == homeContinueWatchingId || row.id == homeNextUpId).toList();
     final placeholderRows = focusPosters ? examples : home.arrange(examples);
-    final visibleRows = rows.isEmpty ? placeholderRows : rows;
+    final visibleRows = rows.isEmpty && !editor ? placeholderRows : rows;
     // Keep the studio shelf visible in the miniature even on a long Home page.
-    final displayRows = visibleRows.take(phone ? 3 : 4).toList();
+    final displayRows = editor
+        ? visibleRows.where((r) => rowKey == null || homeRowKey(r) == rowKey).toList()
+        : visibleRows.take(phone ? 3 : 4).toList();
     final studioRow = visibleRows.where((row) => row.id == homeStudiosId).firstOrNull;
-    if (studioRow != null && !displayRows.contains(studioRow)) {
+    if (!editor && !PlatformDetector.isMobile(context) && studioRow != null && !displayRows.contains(studioRow)) {
       displayRows[displayRows.length - 1] = studioRow;
     }
     final progress = rows
@@ -149,11 +191,17 @@ class LiveHomePreview extends StatelessWidget {
       trendingTitle: t.homeLayout.spotlightTrending,
       inspiredTitle: t.homeLayout.spotlightInspired,
     );
-    final hero = home.spotlightSource == HomeSpotlightSource.trending ? trending.firstOrNull : selected.firstOrNull?.$1;
+    final hero = binding || kids
+        ? null
+        : home.spotlightSource == HomeSpotlightSource.trending
+        ? trending.firstOrNull
+        : selected.firstOrNull?.$1;
 
     return SettingsBuilder(
       prefs: const [
         SettingsService.showHeroSection,
+        SettingsService.hideSpoilers,
+        SettingsService.showWatchedIndicators,
         SettingsService.posterDetails,
         SettingsService.homeEpisodeThumbnails,
         SettingsService.tvNextUpLandscape,
@@ -168,14 +216,27 @@ class LiveHomePreview extends StatelessWidget {
         SettingsService.homeShelfItemCount,
         SettingsService.showExploreTab,
         SettingsService.showLiveTvTab,
-        SettingsService.tvEdgeMenu,
       ],
       builder: (context) {
         final settings = SettingsService.instance;
         final colors = Theme.of(context).colorScheme;
-        final showHero = !showBrowsePreview && (showSpotlight ?? settings.read<bool>(SettingsService.showHeroSection));
+        final showHero =
+            !binding &&
+            !kids &&
+            rowKey == null &&
+            !showBrowsePreview &&
+            (showSpotlight ?? settings.read<bool>(SettingsService.showHeroSection));
         final details = posterDetails ?? settings.read<bool>(SettingsService.posterDetails);
         final wide = episodeThumbnails ?? settings.read<bool>(SettingsService.homeEpisodeThumbnails);
+        if (rowKey != null) {
+          final row = displayRows.firstOrNull;
+          if (row == null) {
+            return Padding(padding: const EdgeInsets.all(16), child: Text(t.tvSettingsV2.previewPlaceholder));
+          }
+          return row.id == homeStudiosId
+              ? _studios(context, groups)
+              : _cards(context, row, details, wide, home.optionsFor(row));
+        }
         if (PlatformDetector.isTV() &&
             (showBrowsePreview ||
                 !showEmptyExample ||
@@ -189,6 +250,12 @@ class LiveHomePreview extends StatelessWidget {
               ? homeContinueWatchingId
               : null;
           final tvRows = [...rows];
+          if (focusRowKey != null) {
+            final index = tvRows.indexWhere((row) => homeRowKey(row) == focusRowKey);
+            if (index < 0) return Center(child: Text(t.tvSettingsV2.previewPlaceholder));
+            // Window the miniature at the edited shelf; the full view keeps the saved order.
+            tvRows.removeRange(0, index);
+          }
           if (target != null ||
               (tvRows.isEmpty &&
                   !showBrowsePreview &&
@@ -238,13 +305,13 @@ class LiveHomePreview extends StatelessWidget {
                       tab.id != NavigationTabId.search,
                 )
               : const <NavigationTab>[];
-          final sideMenu = settings.read(SettingsService.tvEdgeMenu);
+          final rail = editor && showNavigation && PlatformDetector.isDesktopOS();
           return LayoutBuilder(
             builder: (context, bounds) {
               final width = bounds.maxWidth;
               final size = Size(width, viewportHeight ?? width * 9 / 16);
               final dashboard = HomeDashboard(
-                key: ValueKey((showBrowsePreview, focusedSetting, showHero)),
+                key: ValueKey((showBrowsePreview, focusedSetting, showHero, focusRowKey)),
                 rows: showBrowsePreview && rows.isEmpty
                     ? [
                         MediaHub(
@@ -258,7 +325,7 @@ class LiveHomePreview extends StatelessWidget {
                 onDeck: discover?.onDeck ?? const [],
                 toolbar: const SizedBox.shrink(),
                 showToolbar: false,
-                tvDockHeight: showNavigation ? 54 : 0,
+                tvDockHeight: showNavigation && !rail ? 54 : 0,
                 focusMemory: HubFocusMemory(),
                 resolveClient: (item) =>
                     item.serverId == null ? null : context.tryGetMediaClientForServer(ServerId(item.serverId!)),
@@ -293,7 +360,32 @@ class LiveHomePreview extends StatelessWidget {
                     data: MediaQuery.of(context).copyWith(size: size),
                     child: ExcludeFocus(
                       child: IgnorePointer(
-                        child: showNavigation
+                        child: rail
+                            ? Row(
+                                children: [
+                                  SizedBox(
+                                    width: 72,
+                                    child: Column(
+                                      children: [
+                                        const SizedBox(height: 16),
+                                        const LurokaMark(size: 30),
+                                        for (final tab in tabs)
+                                          Flexible(
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(top: 28),
+                                              child: Icon(
+                                                tab.icon,
+                                                color: tab.id == NavigationTabId.discover ? colors.primary : null,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(child: dashboard),
+                                ],
+                              )
+                            : showNavigation
                             ? Stack(
                                 children: [
                                   Positioned.fill(top: 54, child: dashboard),
@@ -320,18 +412,6 @@ class LiveHomePreview extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-                                        if (sideMenu) ...[
-                                          const Spacer(),
-                                          Icon(Icons.menu_open_rounded, color: colors.primary),
-                                          const SizedBox(width: 8),
-                                          Flexible(
-                                            child: Text(
-                                              t.tvEdgeMenu.both,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
                                       ],
                                     ),
                                   ),
@@ -354,6 +434,7 @@ class LiveHomePreview extends StatelessWidget {
         };
         return ExcludeFocus(
           child: IgnorePointer(
+            ignoring: !editor,
             child: DecoratedBox(
               key: previewKey,
               decoration: BoxDecoration(
@@ -391,7 +472,15 @@ class LiveHomePreview extends StatelessWidget {
                         const SizedBox(height: 8),
                         PlatformDetector.isMobile(context)
                             ? phone
-                                  ? _phoneHero(context, hero, home.spotlightSource, selected.firstOrNull?.$2.title)
+                                  ? _phoneHero(
+                                      context,
+                                      hero,
+                                      home.spotlightSource,
+                                      selected.firstOrNull?.$2.title,
+                                      home.spotlightSource == HomeSpotlightSource.trending
+                                          ? trending
+                                          : [for (final entry in selected) entry.$1],
+                                    )
                                   : _tabletHero(
                                       context,
                                       home.spotlightSource == HomeSpotlightSource.trending
@@ -409,17 +498,26 @@ class LiveHomePreview extends StatelessWidget {
                           key: ValueKey('live-home-row-${row.id}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: colors.onSurface, fontSize: 10, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: colors.onSurface,
+                            fontSize: editor ? 16 : 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 4),
-                        if (row.id == homeStudiosId) _studios(context, groups) else _cards(context, row, details, wide),
+                        if (row.id == homeStudiosId)
+                          _studios(context, groups)
+                        else
+                          _cards(context, row, details, wide, home.optionsFor(row)),
                       ],
                       const SizedBox(height: 6),
-                      Text(
-                        t.tvSettingsV2.previewShelfCount(count: settings.read(SettingsService.homeShelfItemCount)),
-                        key: const ValueKey('home-preview-shelf-count'),
-                        style: TextStyle(fontSize: 9, color: colors.onSurfaceVariant),
-                      ),
+                      if (editor && displayRows.isEmpty) Text(t.homeLayout.emptyHint),
+                      if (!editor)
+                        Text(
+                          t.tvSettingsV2.previewShelfCount(count: settings.read(SettingsService.homeShelfItemCount)),
+                          key: const ValueKey('home-preview-shelf-count'),
+                          style: TextStyle(fontSize: 9, color: colors.onSurfaceVariant),
+                        ),
                     ],
                   ),
                 ),
@@ -466,7 +564,7 @@ class LiveHomePreview extends StatelessWidget {
               item.serverId == null ? null : context.tryGetMediaClientForServer(ServerId(item.serverId!)),
           onPlay: (_) {},
           onDetails: (_) {},
-          active: false,
+          active: editor && picks.isNotEmpty,
         ),
       ),
     );
@@ -474,7 +572,13 @@ class LiveHomePreview extends StatelessWidget {
 
   /// Mirrors the phone carousel's portrait poster and separate caption rather
   /// than cropping the artwork into the landscape TV Spotlight.
-  Widget _phoneHero(BuildContext context, MediaItem? item, HomeSpotlightSource source, String? selectedLabel) {
+  Widget _phoneHero(
+    BuildContext context,
+    MediaItem? item,
+    HomeSpotlightSource source,
+    String? selectedLabel,
+    List<MediaItem> picks,
+  ) {
     final colors = Theme.of(context).colorScheme;
     final label = switch (source) {
       HomeSpotlightSource.forYou => t.homeLayout.spotlightForYou,
@@ -496,13 +600,13 @@ class LiveHomePreview extends StatelessWidget {
           child: MobileHomeCarousel(
             key: const ValueKey('live-home-phone-spotlight'),
             cinematicOverride: cinematic,
-            items: [sample],
+            items: editor && picks.isNotEmpty ? picks : [sample],
             label: selectedLabel ?? label,
             resolveClient: (entry) =>
                 entry.serverId == null ? null : context.tryGetMediaClientForServer(ServerId(entry.serverId!)),
             onPlay: (_) {},
             onDetails: (_) {},
-            active: false,
+            active: editor && picks.isNotEmpty,
           ),
         ),
       );
@@ -666,17 +770,101 @@ class LiveHomePreview extends StatelessWidget {
   Widget _image(BuildContext context, MediaItem item, String? path, {BoxFit fit = BoxFit.cover}) => OptimizedMediaImage(
     client: item.serverId == null ? null : context.tryGetMediaClientForServer(ServerId(item.serverId!)),
     imagePath: path,
-    width: 150,
-    height: 100,
+    width: editor ? 440 : 150,
+    height: editor ? 420 : 100,
     fit: fit,
   );
 
-  Widget _cards(BuildContext context, MediaHub row, bool details, bool episodeThumbnails) {
+  Widget _cards(BuildContext context, MediaHub row, bool details, bool episodeThumbnails, HomeRowOptions options) {
     final colors = Theme.of(context).colorScheme;
     final progress = row.id == homeContinueWatchingId || row.id == homeNextUpId;
-    final landscape = progress && episodeThumbnails;
+    final landscape =
+        options.style == HomeCardStyle.landscape ||
+        (options.style == HomeCardStyle.inherit &&
+            progress &&
+            episodeThumbnails &&
+            !options.safeArt &&
+            row.items.any((item) => item.isEpisode));
+    bool safe(MediaItem item) =>
+        item.isEpisode &&
+        (options.safeArt ||
+            !landscape ||
+            (SettingsService.instance.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler));
     final mobile = PlatformDetector.isMobile(context);
     final tablet = mobile && MediaQuery.sizeOf(context).shortestSide >= 600;
+    final density = SettingsService.instance.read<int>(SettingsService.homePosterSize);
+    final factor = LibraryDensity.factor(density);
+    if (editor) {
+      return LayoutBuilder(
+        builder: (context, bounds) {
+          final gap = SettingsService.instance.read(SettingsService.gridSpacing).gridGap.clamp(4.0, 24.0);
+          final width = bounds.maxWidth >= 700
+              ? MediaGridDelegate.cellWidth(
+                  context: context,
+                  availableWidth: bounds.maxWidth,
+                  density: density,
+                  useWideAspectRatio: landscape,
+                )
+              : ((bounds.maxWidth - gap) / (landscape ? 1.75 - factor * .4 : 2.65 - factor * .6)).clamp(
+                  landscape ? 160.0 : 112.0,
+                  landscape ? 420.0 : 260.0,
+                );
+          final height = width / (landscape ? 16 / 9 : 2 / 3);
+          return SizedBox(
+            height: height + (details ? MediaQuery.textScalerOf(context).scale(22) + 6 : 0),
+            child: ListView.separated(
+              key: ValueKey((homeRowKey(row), landscape, density)),
+              scrollDirection: Axis.horizontal,
+              primary: false,
+              itemCount: row.items.length,
+              separatorBuilder: (_, _) => SizedBox(width: gap),
+              itemBuilder: (context, index) {
+                final item = row.items[index];
+                final path = safe(item)
+                    ? item.grandparentThumbPath ?? item.parentThumbPath
+                    : landscape && !item.isEpisode
+                    ? item.artPath ?? item.thumbPath
+                    : item.thumbPath;
+                return SizedBox(
+                  width: width,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: height,
+                        width: width,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              _image(context, item, path),
+                              if (options.indicators) WatchedIndicator(item: item),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (details)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              safe(item) ? item.grandparentTitle ?? '' : item.displayTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+        },
+      );
+    }
     final viewportWidth = MediaQuery.sizeOf(context).width - 20;
     final cardWidth = tablet
         ? MediaGridDelegate.cellWidth(
@@ -717,12 +905,23 @@ class LiveHomePreview extends StatelessWidget {
                               _image(
                                 context,
                                 row.items[i],
-                                row.items[i].isEpisode && !landscape
-                                    ? row.items[i].grandparentThumbPath ??
-                                          row.items[i].parentThumbPath ??
-                                          row.items[i].thumbPath
+                                safe(row.items[i])
+                                    ? row.items[i].grandparentThumbPath ?? row.items[i].parentThumbPath
+                                    : landscape && !row.items[i].isEpisode
+                                    ? row.items[i].artPath ?? row.items[i].thumbPath
                                     : row.items[i].thumbPath,
                               ),
+                              if (options.indicators &&
+                                  row.items[i].hasActiveProgress &&
+                                  (row.items[i].durationMs ?? 0) > 0)
+                                Positioned(
+                                  bottom: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: LinearProgressIndicator(
+                                    value: (row.items[i].viewOffsetMs ?? 0) / row.items[i].durationMs!,
+                                  ),
+                                ),
                               if (!details && episodeLabel(row.items[i]) != null)
                                 Positioned(
                                   left: 0,
@@ -752,9 +951,7 @@ class LiveHomePreview extends StatelessWidget {
                     row.items.isEmpty
                         ? t.profileSetupGuide.previewPoster
                         : (episodeLabel(row.items[i]) ??
-                              (row.items[i].isEpisode && !landscape
-                                  ? row.items[i].grandparentTitle ?? row.items[i].displayTitle
-                                  : row.items[i].displayTitle)),
+                              (safe(row.items[i]) ? row.items[i].grandparentTitle ?? '' : row.items[i].displayTitle)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 8, color: colors.onSurface),
@@ -780,7 +977,12 @@ class LiveHomePreview extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, bounds) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: SizedBox(width: tablet ? slots * cardWidth + (slots - 1) * 5 : bounds.maxWidth * 1.6, child: cards),
+        child: SizedBox(
+          width: tablet
+              ? slots * cardWidth + (slots - 1) * 5
+              : bounds.maxWidth * slots / (landscape ? 1.75 - factor * .4 : 2.65 - factor * .6),
+          child: cards,
+        ),
       ),
     );
   }
@@ -790,10 +992,21 @@ class LiveHomePreview extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final group in groups.take(4)) ...[
+          for (final group in groups.take(editor ? groups.length : 4)) ...[
             StudioCard(
               key: ValueKey('live-home-studio-${group.key}'),
               item: group.homeItem,
+              imagePath: group.homeItem.thumbPath,
+              client: group.homeItem.serverId == null
+                  ? null
+                  : context.tryGetMediaClientForServer(ServerId(group.homeItem.serverId!)),
+              preferServerArt:
+                  context
+                      .watch<HomeLayoutProvider?>()
+                      ?.layout
+                      .optionsFor(const MediaHub(id: homeStudiosId, title: '', type: 'studio', items: []))
+                      .style ==
+                  HomeCardStyle.posters,
               width: 160,
               height: 92,
               onTap: () {},

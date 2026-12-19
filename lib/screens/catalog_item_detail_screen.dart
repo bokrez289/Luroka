@@ -56,13 +56,13 @@ import '../utils/media_navigation_helper.dart';
 import '../utils/platform_detector.dart';
 import '../utils/rating_utils.dart';
 import '../utils/error_dialog.dart';
-import '../utils/dialogs.dart';
 import '../widgets/app_bar_back_button.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/backend_badge.dart';
 import '../widgets/cast_member_strip.dart';
 import '../widgets/collapsible_text.dart';
+import '../widgets/fitting_title_text.dart';
 import '../widgets/tv_poster_title.dart';
 import '../widgets/focusable_list_tile.dart';
 import '../widgets/hub_section.dart';
@@ -107,6 +107,8 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   final _hubFocusMemory = HubFocusMemory();
   final ScrollController _scrollController = ScrollController();
   final _spoilerTagFocusNode = FocusNode(debugLabel: 'catalog_spoiler_tags');
+  final _factsFocus = FocusNode(debugLabel: 'catalog_facts');
+  final _crewFocus = FocusNode(debugLabel: 'catalog_crew');
   final _overviewFocusNode = FocusNode(debugLabel: 'catalog_overview');
   final _backgroundFocusNode = FocusNode(debugLabel: 'catalog_background');
   List<FocusNode> _linkFocusNodes = const [];
@@ -192,6 +194,8 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     _mobileFavoriteFocus.dispose();
     _detailFocus.dispose();
     _spoilerTagFocusNode.dispose();
+    _factsFocus.dispose();
+    _crewFocus.dispose();
     _overviewFocusNode.dispose();
     _backgroundFocusNode.dispose();
     for (final node in _linkFocusNodes) {
@@ -278,10 +282,17 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
   /// Cinemeta's lead credits can be names only. A server may know the actor
   /// from another movie, even when it doesn't have this particular title.
-  Future<void> _loadMissingPortraits() async {
+  int _castSelection = 0;
+
+  Future<void> _loadMissingPortraits() => _lookupCast();
+
+  Future<void> _lookupCast({int? openIndex}) async {
+    final selection = openIndex == null ? null : ++_castSelection;
     final cast = _cast;
     if (cast == null || cast.isEmpty) return;
-    final missing = cast.indexed.where((entry) => entry.$2.imageUrl?.isNotEmpty != true).take(3).toList();
+    final missing = openIndex == null
+        ? cast.indexed.where((entry) => entry.$2.imageUrl?.isNotEmpty != true).take(3).toList()
+        : [(openIndex, cast[openIndex])];
     if (missing.isEmpty) return;
     final servers = context.read<MultiServerProvider>();
     final libraries = context.read<HiddenLibrariesProvider?>();
@@ -310,7 +321,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         }
         for (final (index, member) in missing) {
           if (!mounted || KidsProfileService.instance.isActiveKids) return;
-          if (updated[index].imageUrl?.isNotEmpty == true) continue;
+          if (openIndex == null && updated[index].imageUrl?.isNotEmpty == true) continue;
           final people = await client.searchPeople(member.name, excludedLibraryIds: excluded, abort: _portraitSearch);
           final person = people
               .where(
@@ -324,6 +335,17 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
               !identical(servers.getClientForServer(ServerId(id)), client) ||
               !const SetEquality<String>().equals(selected, libraries?.selectedSourceLibraries) ||
               !const SetEquality<String>().equals(hidden, libraries?.hiddenLibraryKeys ?? const <String>{})) {
+            return;
+          }
+          if (openIndex != null) {
+            if (selection != _castSelection || KidsProfileService.instance.isActiveKids ||
+                ModalRoute.isCurrentOf(context) != true) {
+              return;
+            }
+            if (person == null || person.id.isEmpty) continue;
+            await navigateToPersonMedia(context, personId: person.id, name: person.name,
+              thumbPath: person.thumbPath, characterName: member.secondary, serverId: person.serverId,
+              serverName: person.serverName, backend: person.backend);
             return;
           }
           if (person?.thumbPath?.isNotEmpty != true) continue;
@@ -341,9 +363,12 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         }
       } catch (error) {
         if (!mounted) return;
-        appLogger.d('Library cast portrait unavailable', error: error);
+        appLogger.d('Library cast lookup unavailable', error: error);
       }
-      if (missing.every((entry) => updated[entry.$1].imageUrl?.isNotEmpty == true)) break;
+      if (openIndex == null && missing.every((entry) => updated[entry.$1].imageUrl?.isNotEmpty == true)) break;
+    }
+    if (mounted && selection == _castSelection && ModalRoute.isCurrentOf(context) == true) {
+      await showErrorDialog(context, '${cast[openIndex!].name} · ${t.explore.notInLibrary}');
     }
   }
 
@@ -629,9 +654,10 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
 
   bool get _hasSpoilerTags => _orderedTags.any((tag) => tag.isSpoiler);
 
-  bool get _hasSpoilerReveal => _hasSpoilerTags && !_showSpoilerTags;
+  bool get _hasSpoilerReveal => _hasLibraryMatches && _hasSpoilerTags && !_showSpoilerTags;
 
-  bool get _hasDetailActions => _hasSpoilerReveal || _linkFocusNodes.isNotEmpty;
+  bool get _hasDetailActions => _factsFocus.context != null || _crewFocus.context != null ||
+      _hasSpoilerReveal || _linkFocusNodes.isNotEmpty;
 
   bool get _hasOverview => _item.overview?.trim().isNotEmpty ?? false;
   bool get _waitForTvRequestFocus =>
@@ -703,11 +729,55 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
   }
 
   void _requestFirstDetailActionFocus() {
+    if (_factsFocus.context != null) {
+      _focusFacts();
+    } else {
+      _focusBelowFacts();
+    }
+  }
+
+  void _focusFacts() {
+    _factsFocus.requestFocus();
+    _revealFocusNode(_factsFocus, alignment: .1);
+  }
+
+  void _focusBelowFacts() {
+    if (_crewFocus.context != null) {
+      _focusCrew();
+    } else {
+      _focusBelowCrew();
+    }
+  }
+
+  void _focusCrew() {
+    _crewFocus.requestFocus();
+    _revealFocusNode(_crewFocus, alignment: .1);
+  }
+
+  void _focusAboveCrew() {
+    if (_factsFocus.context != null) {
+      _focusFacts();
+    } else {
+      _focusSectionAboveDetailActions();
+    }
+  }
+
+  void _focusLastInfo() {
+    if (_crewFocus.context != null) {
+      _focusCrew();
+    } else {
+      _focusAboveCrew();
+    }
+  }
+
+  void _focusBelowCrew() {
     if (_hasSpoilerReveal) {
       _spoilerTagFocusNode.requestFocus();
       _revealFocusNode(_spoilerTagFocusNode);
-    } else {
+    } else if (_linkFocusNodes.isNotEmpty) {
       _requestLinkFocus(0);
+    } else {
+      _focusSectionBelowDetailActions();
     }
   }
 
@@ -717,6 +787,8 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     } else if (_hasSpoilerReveal) {
       _spoilerTagFocusNode.requestFocus();
       _revealFocusNode(_spoilerTagFocusNode);
+    } else {
+      _focusLastInfo();
     }
   }
 
@@ -1057,11 +1129,15 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     );
 
     if (matches.isEmpty) {
+      final reported = _requestState?.availability == CatalogAvailability.available ||
+          (_item.source == CatalogSourceId.seerr &&
+              (_item.serverState?.availability == CatalogAvailability.available ||
+               _item.serverState?.availability4k == CatalogAvailability.available));
       if (sources?.hasSourceSelection == true) {
         final status = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            note(t.sourceLibraries.notSelected, icon: Symbols.info_rounded),
+            note(reported && unchecked == 0 ? t.seerr.notInYourLibraries : t.sourceLibraries.notSelected, icon: Symbols.info_rounded),
             if (unchecked > 0) note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded),
           ],
         );
@@ -1137,7 +1213,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       }
       return (
         unchecked == 0
-            ? note(t.explore.notInLibrary, icon: Symbols.info_rounded)
+            ? note(reported ? t.seerr.notInYourLibraries : t.explore.notInLibrary, icon: Symbols.info_rounded)
             : note(t.explore.libraryCheckFailed(n: unchecked), icon: Symbols.cloud_off_rounded),
         null,
       );
@@ -1334,10 +1410,14 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final server = item.serverState;
     if (server != null) {
       if (server.availability case final availability?) {
-        add(availabilityLabel(availability, is4k: false));
+        if (item.source != CatalogSourceId.seerr || availability != CatalogAvailability.available || _matches?.isNotEmpty == true) {
+          add(availabilityLabel(availability, is4k: false));
+        }
       }
       if (server.availability4k case final availability?) {
-        add(availabilityLabel(availability, is4k: true));
+        if (item.source != CatalogSourceId.seerr || availability != CatalogAvailability.available || _matches?.isNotEmpty == true) {
+          add(availabilityLabel(availability, is4k: true));
+        }
       }
       if (server.request case final request?) add(requestStateLabel(request, is4k: false));
       if (server.request4k case final request?) add(requestStateLabel(request, is4k: true));
@@ -1515,7 +1595,16 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     if (item.revenue case final revenue?) add(t.explore.detail.revenue, currency.format(revenue));
     add(t.explore.detail.contentAdvisory, item.contentAdvisory);
     if (facts.isEmpty) return null;
-    return _buildFactGrid(theme, facts);
+    final grid = _buildFactGrid(theme, facts);
+    if (!PlatformDetector.isTV()) return grid;
+    return FocusableWrapper(
+      focusNode: _factsFocus,
+      disableScale: true,
+      autoScroll: false,
+      onNavigateUp: _focusSectionAboveDetailActions,
+      onNavigateDown: _focusBelowFacts,
+      child: Padding(padding: const EdgeInsets.all(10), child: grid),
+    );
   }
 
   Widget? _buildRecommendersSection(ThemeData theme) {
@@ -1551,7 +1640,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       if (names != null) rows.add((label: creditRoleLabel(role), value: names));
     }
     if (rows.isEmpty) return null;
-    return Column(
+    final crew = Column(
       crossAxisAlignment: .start,
       children: [
         Text(t.explore.detail.crew, style: theme.textTheme.titleMedium),
@@ -1559,10 +1648,19 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         _buildFactGrid(theme, rows),
       ],
     );
+    if (!PlatformDetector.isTV()) return crew;
+    return FocusableWrapper(
+      focusNode: _crewFocus,
+      disableScale: true,
+      autoScroll: false,
+      onNavigateUp: _focusAboveCrew,
+      onNavigateDown: _focusBelowCrew,
+      child: Padding(padding: const EdgeInsets.all(10), child: crew),
+    );
   }
 
   Widget? _buildTagsSection(ThemeData theme) {
-    if (_orderedTags.isEmpty) return null;
+    if (!_hasLibraryMatches || _orderedTags.isEmpty) return null;
     final visibleTags = [
       for (final tag in _orderedTags)
         if (!tag.isSpoiler || _showSpoilerTags) tag,
@@ -1580,7 +1678,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
           FocusableButton(
             focusNode: _spoilerTagFocusNode,
             onPressed: _revealSpoilerTags,
-            onNavigateUp: _hasActions || _hasTextStops ? _focusSectionAboveDetailActions : null,
+            onNavigateUp: _focusLastInfo,
             onNavigateDown: _linkFocusNodes.isNotEmpty ? () => _requestLinkFocus(0) : _focusSectionBelowDetailActions,
             child: OutlinedButton.icon(
               onPressed: _revealSpoilerTags,
@@ -1600,7 +1698,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
       _spoilerTagFocusNode.requestFocus();
       _revealFocusNode(_spoilerTagFocusNode);
     } else {
-      _focusSectionAboveDetailActions();
+      _focusLastInfo();
     }
   }
 
@@ -1683,6 +1781,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         SizedBox(height: PlatformDetector.isMobile(context) ? 12 : 4),
         CastMemberStrip(
           key: _castStripKey,
+          onMemberTap: (index) => unawaited(_lookupCast(openIndex: index)),
           circularPortraits: PlatformDetector.isTV(),
           cardWidth: PlatformDetector.isTV() ? 94 * (MediaQuery.sizeOf(context).height / 720).clamp(.85, 2.0) : null,
           members: [
@@ -1879,13 +1978,13 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final pending = status == CatalogRequestState.pending;
     final monitored = status == CatalogRequestState.approved || status == CatalogRequestState.processing;
     final notify = monitored && !partial && !available && !_requestBlocked && !_requestError && !_requestLoading;
-    final icon = notify ? (_watchingAvailability ? Icons.notifications_active : Icons.notifications_outlined) : Symbols.download_rounded;
+    final icon = available ? Icons.refresh : notify ? (_watchingAvailability ? Icons.notifications_active : Icons.notifications_outlined) : Symbols.download_rounded;
     final label = _requestLoading
         ? t.common.loading
         : _requestError
         ? t.lurokaDiscovery.statusRetry
         : available
-        ? '${t.seerr.statusAvailable} · ${t.common.refresh}'
+        ? t.common.refresh
         : _requestBlocked
         ? t.seerr.statusBlocklisted
         : partial
@@ -1928,12 +2027,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
         _sheetOpen = true;
         try {
           final next = !_watchingAvailability;
-          final confirmed = await showConfirmDialog(hostContext,
-            title: next ? t.seerr.alreadyRequested : t.seerr.stopWatching,
-            message: next ? t.seerr.monitoring : item.title,
-            confirmText: next ? t.seerr.notifyMe : t.seerr.stopWatching,
-          );
-          if (!mounted || !confirmed || storage.getActiveProfileId() != profile || _requestSource != source) return;
+          if (_requestSource != source) return;
           await storage.setAvailabilityWatch(profile, item, next);
           if (mounted && storage.getActiveProfileId() == profile) setState(() => _watchingAvailability = next);
         } catch (_) {
@@ -1957,11 +2051,15 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
           tmdbId: item.ids.tmdb!,
           title: item.title,
           alreadyRequested: pending && !partial,
+          availabilityItem: item,
+          availabilityStorage: _favoriteStorage,
         );
       } finally {
         _sheetOpen = false;
       }
       if (mounted && _requestSource == source) {
+        await _loadLocalFavorite();
+        if (!mounted || _requestSource != source) return;
         setState(() => _requestLoading = true);
         await _readRequestStatus(source, item);
       }
@@ -2046,12 +2144,10 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
     final height = (size.height * .73).clamp(320.0, 700.0);
     final overview = item.overview?.trim();
 
-    Widget title() => Text(
+    Widget title() => FittingTitleText(
       item.title,
       key: const ValueKey('seerr_tv_title'),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 42 * scale, height: 1.05, fontWeight: FontWeight.w700),
+      style: TextStyle(fontSize: 42 * scale, height: 1.12, fontWeight: FontWeight.w700),
     );
 
     return SizedBox(
@@ -2074,7 +2170,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                     children: [
                       SizedBox(
                         width: width,
-                        height: 78 * scale,
+                        height: 96 * scale,
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: item.logoUrl?.trim().isNotEmpty == true
@@ -2199,11 +2295,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                       onPressed: () => unawaited(
                         Navigator.of(context).push<void>(
                           MaterialPageRoute(
-                            builder: (_) => TrailerPlayerScreen(
-                              url: trailer,
-                              title: item.title,
-                              alternatives: item.alternateTrailerUrls,
-                            ),
+                            builder: (_) => TrailerPlayerScreen.catalog(item),
                           ),
                         ),
                       ),
@@ -2259,8 +2351,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
             unawaited(
               Navigator.of(context).push<void>(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      TrailerPlayerScreen(url: trailer, title: item.title, alternatives: item.alternateTrailerUrls),
+                  builder: (_) => TrailerPlayerScreen.catalog(item),
                 ),
               ),
             );
@@ -2609,11 +2700,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                                                           onPressed: () => unawaited(
                                                             Navigator.of(context).push<void>(
                                                               MaterialPageRoute(
-                                                                builder: (_) => TrailerPlayerScreen(
-                                                                  url: trailer,
-                                                                  title: item.title,
-                                                                  alternatives: item.alternateTrailerUrls,
-                                                                ),
+                                                                builder: (_) => TrailerPlayerScreen.catalog(item),
                                                               ),
                                                             ),
                                                           ),

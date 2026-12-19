@@ -77,7 +77,7 @@ Spend more time choosing what to watch and less time navigating between servers.
 
 - **One title, fewer duplicates.** Browse a unified poster for matched titles and choose which available library to watch from.
 - **The version you want.** Find and select different versions of a movie.
-- **More behind every title.** Explore trailers, cast information, filmographies and upcoming episodes.
+- **More behind every title.** Explore cast information, filmographies and upcoming episodes. Watch trailers in Luroka, including YouTube trailers on Apple TV without the YouTube app.
 - **More ways to discover.** Browse studios, collections and discovery pages alongside your own libraries.
 
 ## A home that feels like yours

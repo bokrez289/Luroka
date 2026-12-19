@@ -16,11 +16,14 @@ import '../media/studio_discovery.dart';
 import '../services/home_preview_controller.dart';
 import 'app_icon.dart';
 import 'hub_section.dart';
-import 'studio_spotlight.dart';
+import 'library_overview_preview.dart';
+import 'focusable_tab_chip.dart';
 import 'tv_screen_insets.dart';
+import 'tv_edge_menu.dart';
+import 'tv_header.dart';
 import '../utils/platform_detector.dart';
 import 'poster_loading_placeholder.dart';
-import 'studio_cinematic_spotlight.dart';
+import 'touch_spotlight.dart';
 
 class StudioTvHeader extends StatelessWidget {
   const StudioTvHeader({
@@ -31,50 +34,60 @@ class StudioTvHeader extends StatelessWidget {
     required this.backFocus,
     required this.onBack,
     required this.onNavigateDown,
+    this.tabs,
+    this.actions = const [],
+    this.onNavigateRight,
+    this.showCount = true,
   });
 
   final String name;
   final StudioBrand? brand;
-  final int count;
+  final String count;
   final FocusNode backFocus;
   final VoidCallback onBack;
   final VoidCallback onNavigateDown;
+  final List<Widget>? tabs;
+  final List<Widget> actions;
+  final VoidCallback? onNavigateRight;
+  final bool showCount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fallback = Text(
-      name,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+    final fallback = Text(name, maxLines: 1, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700));
+    final header = Padding(
+      padding: EdgeInsets.symmetric(horizontal: tabs == null ? 20 : TvHeader.inset, vertical: 4),
       child: Row(
         children: [
           FocusableButton(
             focusNode: backFocus,
             autoScroll: false,
             onPressed: onBack,
+            onNavigateLeft: () {
+              if (TvEdgeMenuHost.open(context, current: 'studios')) return;
+              if (PlatformDetector.isDesktopOS()) onBack();
+            },
             onNavigateDown: onNavigateDown,
-            onNavigateRight: onNavigateDown,
+            onNavigateRight: onNavigateRight ?? onNavigateDown,
             child: IconButton(
               onPressed: onBack,
               tooltip: t.common.back,
               icon: const AppIcon(Symbols.arrow_back_rounded, size: 22),
             ),
           ),
-          const SizedBox(width: 20),
-          Expanded(
+          SizedBox(width: tabs == null ? 20 : 4),
+          Flexible(
+            fit: tabs == null ? FlexFit.tight : FlexFit.loose,
+            flex: tabs == null ? 1 : 2,
             child: Align(
+              widthFactor: tabs == null ? null : 1,
               alignment: Alignment.centerLeft,
-              child: brand?.logoUrl == null
-                  ? fallback
-                  : SizedBox(
-                      width: 115,
-                      height: 32,
-                      child: CachedNetworkImage(
+              child: SizedBox(
+                width: tabs == null ? 115 : 110,
+                height: tabs == null ? 32 : 28,
+                child: brand?.logoUrl == null
+                    ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: fallback)
+                    : CachedNetworkImage(
                         imageUrl: brand!.logoUrl!,
                         fit: BoxFit.contain,
                         alignment: Alignment.centerLeft,
@@ -82,19 +95,46 @@ class StudioTvHeader extends StatelessWidget {
                         colorBlendMode: BlendMode.srcIn,
                         memCacheWidth: (160 * MediaQuery.devicePixelRatioOf(context)).round().clamp(160, 640),
                         fadeInDuration: Duration.zero,
-                        placeholder: (_, _) => fallback,
-                        errorBuilder: (_, _, _) => fallback,
+                        placeholder: (_, _) =>
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: fallback),
+                        errorBuilder: (_, _, _) =>
+                            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: fallback),
                       ),
-                    ),
+              ),
             ),
           ),
-          Text(
-            t.studios.titleCount(count: count),
-            style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
+          if (tabs != null) ...[
+            const SizedBox(height: 24, child: VerticalDivider(width: 16)),
+            Expanded(
+              flex: 7,
+              child: Theme(
+                data: theme.copyWith(
+                  textTheme: theme.textTheme.copyWith(
+                    labelLarge: theme.textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                child: TabChipStrip(children: tabs!),
+              ),
+            ),
+          ],
+          if (showCount &&
+              (tabs == null ||
+                  MediaQuery.sizeOf(context).width > 750 && MediaQuery.textScalerOf(context).scale(14) < 20))
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .34),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  t.studios.titleCount(count: count),
+                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
+            ),
+          ...actions,
         ],
       ),
     );
+    return tabs == null ? header : TvHeader(child: header);
   }
 }
 
@@ -106,13 +146,16 @@ class StudioDiscoveryView extends StatefulWidget {
     required this.name,
     required this.brand,
     required this.items,
+    this.total,
     required this.discovery,
     required this.loading,
     required this.failed,
     required this.preview,
     required this.resolveClient,
     required this.onSelect,
+    this.onPlay,
     required this.onOpen,
+    required this.onSearch,
     required this.onRefresh,
     required this.onOverview,
     required this.onBrowseAll,
@@ -123,13 +166,16 @@ class StudioDiscoveryView extends StatefulWidget {
   final String name;
   final StudioBrand? brand;
   final List<MediaItem> items;
+  final String? total;
   final StudioDiscovery discovery;
   final bool loading;
   final bool failed;
   final HomePreviewController preview;
   final MediaServerClient? Function(MediaItem) resolveClient;
   final ValueChanged<MediaItem> onSelect;
+  final ValueChanged<MediaItem>? onPlay;
   final ValueChanged<MediaItem> onOpen;
+  final VoidCallback onSearch;
   final ValueChanged<MediaItem> onRefresh;
   final VoidCallback onOverview;
   final VoidCallback onBrowseAll;
@@ -144,12 +190,14 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
   final _back = FocusNode(debugLabel: 'studio_landing_back');
   final _overview = FocusNode(debugLabel: 'studio_landing_overview');
   final _browse = FocusNode(debugLabel: 'studio_browse_all');
+  final _search = FocusNode(debugLabel: 'studio_search');
   final _retry = FocusNode(debugLabel: 'studio_landing_retry');
   final _memory = HubFocusMemory();
   final _scroll = ScrollController();
   final _shelfKeys = <String, GlobalKey<HubSectionState>>{};
   bool _collapsed = false;
   String? _activeShelf;
+  String? _mobileKey;
 
   List<MediaHub> get _hubs {
     final data = widget.discovery;
@@ -179,16 +227,16 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
   @override
   void initState() {
     super.initState();
-    for (final node in [_back, _overview, _browse]) {
+    for (final node in [_back, _overview, _browse, _search]) {
       node.addListener(_expandPreviewForControls);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && PlatformDetector.isTV()) _browse.requestFocus();
+      if (mounted && PlatformDetector.isTV()) _overview.requestFocus();
     });
   }
 
   void _expandPreviewForControls() {
-    if (mounted && _collapsed && [_back, _overview, _browse].any((node) => node.hasFocus)) {
+    if (mounted && _collapsed && [_back, _overview, _browse, _search].any((node) => node.hasFocus)) {
       setState(() {
         _collapsed = false;
         _activeShelf = null;
@@ -221,23 +269,25 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
     _shelfKeys[hubs[index].id]?.currentState?.requestFocusFromMemory();
   }
 
-  void _focusBrowse() {
+  void _focusHeader(FocusNode target) {
     if (_collapsed) setState(() => _collapsed = false);
     _activeShelf = null;
-    _browse.requestFocus();
+    target.requestFocus();
     if (_scroll.hasClients) {
-      _scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic);
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(0);
+      } else {
+        _scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic);
+      }
     }
   }
 
-  void _focusOverview() {
-    _focusBrowse();
-    _overview.requestFocus();
-  }
+  void _focusOverview() => _focusHeader(_overview);
+  void _focusBrowse() => _focusHeader(_browse);
 
   @override
   void dispose() {
-    for (final node in [_back, _overview, _browse, _retry]) {
+    for (final node in [_back, _overview, _browse, _retry, _search]) {
       node.dispose();
     }
     _scroll.dispose();
@@ -249,25 +299,24 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
     if (PlatformDetector.isMobile(context)) return _buildMobile(context);
     final theme = Theme.of(context);
     final hubs = _hubs;
-    final tint = Color(widget.brand?.tint ?? 0xff5289ad);
+    void enter() {
+      if (hubs.isNotEmpty) {
+        _focusShelf(0);
+      } else if (widget.failed) {
+        _retry.requestFocus();
+      }
+    }
+
     return TvScreenInsets(
       child: SafeArea(
         child: LayoutBuilder(
           builder: (context, bounds) {
             final reducedMotion = MediaQuery.disableAnimationsOf(context);
-            final heroHeight = _collapsed ? 88.0 : (bounds.maxHeight * 0.36).clamp(125.0, 310.0);
-            // Include the header, collection toolbar, shelf heading and the
-            // scaled card's bottom outline. Percentage-only poster sizing can
-            // put the first shelf below the screen before it ever has focus.
-            final shelfChrome =
-                156.0 +
-                MediaQuery.textScalerOf(context).scale(22) * 1.6 +
-                (SettingsService.instance.read(SettingsService.posterDetails)
-                    ? MediaQuery.textScalerOf(context).scale(48)
-                    : 0);
+            final heroHeight = (bounds.maxHeight * (_collapsed ? .36 : .45)).clamp(125.0, 410.0);
+            final shelfChrome = 96.0 + MediaQuery.textScalerOf(context).scale(22) * 1.6;
             final posterHeight = math.max(
               48.0,
-              math.min(bounds.maxHeight * 0.31, bounds.maxHeight - heroHeight - shelfChrome),
+              math.min(bounds.maxHeight * .45, bounds.maxHeight - heroHeight - shelfChrome),
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -275,10 +324,47 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
                 StudioTvHeader(
                   name: widget.name,
                   brand: widget.brand,
-                  count: widget.items.length,
+                  count: widget.total ?? '${widget.items.length}',
                   backFocus: _back,
                   onBack: widget.onBack,
-                  onNavigateDown: _focusBrowse,
+                  onNavigateDown: enter,
+                  onNavigateRight: _focusOverview,
+                  tabs: [
+                    FocusableTabChip(
+                      editorial: true,
+                      label: t.libraryPolish.overview,
+                      isSelected: true,
+                      focusNode: _overview,
+                      onSelect: enter,
+                      onNavigateDown: enter,
+                      onNavigateLeft: _back.requestFocus,
+                      onNavigateRight: _focusBrowse,
+                    ),
+                    FocusableTabChip(
+                      editorial: true,
+                      label: t.studios.browseAll,
+                      isSelected: false,
+                      focusNode: _browse,
+                      onSelect: widget.onBrowseAll,
+                      onNavigateDown: enter,
+                      onNavigateLeft: _focusOverview,
+                      onNavigateRight: _search.requestFocus,
+                    ),
+                  ],
+                  actions: [
+                    FocusableButton(
+                      focusNode: _search,
+                      onPressed: widget.onSearch,
+                      onNavigateDown: enter,
+                      onNavigateLeft: _focusBrowse,
+                      autoScroll: false,
+                      child: IconButton(
+                        tooltip: t.common.search,
+                        onPressed: widget.onSearch,
+                        icon: const Icon(Symbols.search_rounded),
+                      ),
+                    ),
+                  ],
                 ),
                 AnimatedContainer(
                   key: const ValueKey('studio_landing_hero'),
@@ -294,55 +380,13 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
                     valueListenable: widget.preview,
                     builder: (context, preview, _) {
                       if (preview == null) return const SizedBox.shrink();
-                      return StudioSpotlight(
+                      return LibraryOverviewPreview(
                         item: preview.item,
                         artwork: preview.artwork,
                         client: widget.resolveClient(preview.artwork),
-                        studioName: widget.name,
-                        tint: tint,
-                        collapsed: _collapsed,
-                        overviewFocus: _overview,
-                        onOverview: widget.onOverview,
-                        onNavigateUp: _back.requestFocus,
-                        onNavigateDown: _focusBrowse,
+                        hideSpoilers: SettingsService.instance.read(SettingsService.hideSpoilers),
                       );
                     },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 4),
-                  child: Row(
-                    children: [
-                      Container(width: 3, height: 15, color: tint),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          t.studios.collection,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            letterSpacing: 1.8,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      FocusableButton(
-                        focusNode: _browse,
-                        autoScroll: false,
-                        onPressed: widget.onBrowseAll,
-                        onNavigateUp: _focusOverview,
-                        onNavigateLeft: _focusOverview,
-                        onNavigateDown: () => hubs.isNotEmpty
-                            ? _focusShelf(0)
-                            : widget.failed
-                            ? _retry.requestFocus()
-                            : null,
-                        child: TextButton.icon(
-                          onPressed: widget.onBrowseAll,
-                          style: TextButton.styleFrom(foregroundColor: theme.colorScheme.onSurface),
-                          icon: const AppIcon(Symbols.grid_view_rounded, size: 18),
-                          label: Text('${t.studios.browseAll}  ›'),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
                 SizedBox(height: 2, child: widget.loading ? const LinearProgressIndicator(minHeight: 2) : null),
@@ -356,13 +400,14 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
                       children: [
                         for (final (index, hub) in hubs.indexed)
                           HubSection(
+                            sizePref: SettingsService.studioPosterSize,
                             key: _shelfKeys.putIfAbsent(hub.id, () => GlobalKey<HubSectionState>()),
                             hub: hub,
                             focusMemory: _memory,
                             icon: Symbols.movie_rounded,
                             showHeaderIcon: false,
                             cinemaArtwork: true,
-                            maxPosterHeight: posterHeight.clamp(48.0, 235.0),
+                            maxPosterHeight: posterHeight,
                             onItemTap: widget.onOpen,
                             onRefresh: widget.onRefresh,
                             onFocusedItemChanged: (item) {
@@ -372,7 +417,7 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
                             },
                             onVerticalNavigation: (up) {
                               if (up && index == 0) {
-                                _focusBrowse();
+                                _focusOverview();
                               } else if (!up && index == hubs.length - 1) {
                                 if (widget.failed) _retry.requestFocus();
                               } else {
@@ -380,9 +425,16 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
                               }
                               return true;
                             },
-                            onNavigateToSidebar: _focusOverview,
-                            onNavigateUp: _focusBrowse,
-                            onBack: widget.onBack,
+                            onNavigateToSidebar: () {
+                              if (TvEdgeMenuHost.open(context, current: 'studios')) return;
+                              if (PlatformDetector.isDesktopOS()) {
+                                widget.onBack();
+                              } else {
+                                _focusOverview();
+                              }
+                            },
+                            onNavigateUp: _focusOverview,
+                            onBack: _focusOverview,
                           ),
                         if (widget.failed)
                           Center(
@@ -432,6 +484,17 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
 
   Widget _buildMobile(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final picks = widget.items;
+    var index = picks.indexWhere((item) => item.globalKey == _mobileKey);
+    if (picks.isNotEmpty && index < 0) {
+      index = math.Random().nextInt(picks.length);
+      final item = picks[index];
+      _mobileKey = item.globalKey;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _mobileKey == item.globalKey && widget.items.contains(item)) widget.onSelect(item);
+      });
+    }
+    final featured = picks.isEmpty ? null : picks[index];
     return SafeArea(
       child: CustomScrollView(
         key: const PageStorageKey('mobile_studio_landing'),
@@ -442,31 +505,48 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
             child: StudioTvHeader(
               name: widget.name,
               brand: widget.brand,
-              count: widget.items.length,
+              count: widget.total ?? '${widget.items.length}',
+              actions: [
+                IconButton(
+                  tooltip: t.common.search,
+                  onPressed: widget.onSearch,
+                  icon: const Icon(Icons.search_rounded),
+                ),
+              ],
               backFocus: _back,
               onBack: widget.onBack,
               onNavigateDown: _focusBrowse,
             ),
           ),
-          if (widget.items.isNotEmpty)
+          if (featured != null)
             SliverToBoxAdapter(
               child: SizedBox(
                 key: const ValueKey('studio_landing_hero'),
-                height: 190 + (scale - 1).clamp(0, 2) * 100,
+                height: (MediaQuery.sizeOf(context).width * .58).clamp(210.0, 345.0) + (scale - 1).clamp(0, 2) * 100 +
+                    (picks.length > 1 ? 18 : 0),
                 child: ValueListenableBuilder<HomePreview?>(
                   valueListenable: widget.preview,
-                  builder: (context, preview, _) => preview == null
-                      ? const SizedBox.shrink()
-                      : StudioCinematicSpotlight(
-                          item: preview.item,
-                          artwork: preview.artwork,
-                          client: widget.resolveClient(preview.artwork),
-                          tint: Color(widget.brand?.tint ?? 0xff5289ad),
-                          overviewFocus: _overview,
-                          onOverview: widget.onOverview,
-                          onNavigateUp: _back.requestFocus,
-                          onNavigateDown: _focusBrowse,
-                        ),
+                  builder: (context, preview, _) {
+                    final client = widget.resolveClient(featured);
+                    return TouchSpotlightCarousel(
+                      active: true,
+                      index: index,
+                      count: picks.length,
+                      onChanged: (next) {
+                        if (next >= picks.length) return;
+                        final item = picks[next];
+                        setState(() => _mobileKey = item.globalKey);
+                        widget.onSelect(item);
+                      },
+                      child: TouchSpotlight(
+                        item: preview?.item.globalKey == featured.globalKey ? preview!.item : featured,
+                        artwork: preview?.artwork.globalKey == featured.globalKey ? preview!.artwork : featured,
+                        client: client,
+                        onDetails: () => widget.onOpen(featured),
+                        onPlay: client == null || widget.onPlay == null ? null : () => widget.onPlay!(featured),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -494,6 +574,7 @@ class _StudioDiscoveryViewState extends State<StudioDiscoveryView> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: HubSection(
+                  sizePref: SettingsService.studioPosterSize,
                   key: _shelfKeys.putIfAbsent(hub.id, () => GlobalKey<HubSectionState>()),
                   hub: hub,
                   focusMemory: _memory,

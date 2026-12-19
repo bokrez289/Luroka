@@ -29,6 +29,9 @@ enum TvTextInputPresentation {
 
 bool _usesTvKeyboard({required TvTextInputPresentation presentation, TextInputType? keyboardType, int? maxLines}) {
   if (!PlatformDetector.isTV()) return false;
+  // Desktop in TV layout still has a physical keyboard: the platform input
+  // path keeps IME composition, paste, and text selection alive there.
+  if (PlatformDetector.isDesktopOS()) return false;
   return switch (presentation) {
     TvTextInputPresentation.automatic =>
       PlatformDetector.isAppleTV() && _isMultilineTextInput(keyboardType: keyboardType, maxLines: maxLines),
@@ -721,7 +724,11 @@ abstract class _FocusableTextInputBase extends StatelessWidget {
 
   bool get _hasTvKeyboard =>
       _usesTvKeyboard(presentation: tvTextInputPresentation, keyboardType: keyboardType, maxLines: maxLines);
-  bool get _usesNativeTvKeyboard => PlatformDetector.isTV() && !_hasTvKeyboard;
+  // The native-TV IME dance (read-only until activated, auto-open policies)
+  // exists for Android/iOS soft keyboards. Desktop in TV layout has a real
+  // keyboard and the platform text-input path, so it behaves like non-TV.
+  bool get _usesNativeTvKeyboard =>
+      PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() && !_hasTvKeyboard;
 
   VoidCallback? get _effectiveOnEditingComplete {
     if (onEditingComplete != null) return onEditingComplete;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,7 @@ import '../i18n/strings.g.dart';
 import '../profiles/active_profile_provider.dart';
 import '../profiles/profile_avatar.dart';
 import '../utils/app_identity.dart';
+import '../utils/desktop_window_padding.dart';
 import '../utils/platform_detector.dart';
 import '../services/settings_service.dart';
 import '../utils/error_dialog.dart';
@@ -404,9 +406,22 @@ class TvSettingsHubState extends State<TvSettingsHub> {
             decoration: tvSettingsBackdrop(theme),
             child: SafeArea(
               child: Padding(
+                // macOS transparent titlebar: keep the header clear of the
+                // traffic lights at the window's top-left.
                 padding: overview
-                    ? tvSettingsInsets(viewportWidth).copyWith(top: 14, bottom: 20)
-                    : const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                    ? tvSettingsInsets(viewportWidth).copyWith(
+                        top: 14,
+                        bottom: 20,
+                        left:
+                            tvSettingsInsets(viewportWidth).left +
+                            (Platform.isMacOS ? DesktopWindowPadding.macOSLeftCurrent : 0.0),
+                      )
+                    : EdgeInsets.fromLTRB(
+                        24 + (Platform.isMacOS ? DesktopWindowPadding.macOSLeftCurrent : 0.0),
+                        12,
+                        24,
+                        20,
+                      ),
                 child: Column(
                   children: [
                     if (overview)
@@ -1114,7 +1129,8 @@ class _MobileSettingsCategoryState extends State<_MobileSettingsCategory> {
   @override
   Widget build(BuildContext context) {
     final showPreview =
-        PlatformDetector.isMobile(context) && const {'appearance', 'home', 'library'}.contains(widget.category.id);
+        PlatformDetector.isMobile(context) && (const {'appearance', 'library'}.contains(widget.category.id) ||
+            (widget.category.id == 'home' && !PlatformDetector.isTablet(context)));
     if (!showPreview) return Builder(builder: widget.category.builder);
     final size = MediaQuery.sizeOf(context);
     final tablet = PlatformDetector.isTablet(context);

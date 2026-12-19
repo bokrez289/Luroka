@@ -33,7 +33,7 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchImage" width="168" height="185"/>
+        <image name="LaunchImage" width="136" height="145"/>
         <namedColor name="LaunchBackground">
             <!-- Fixed launch background (#0E0F12): matches the Android phone
                  splash and the Flutter launch splash, theme-independent. -->

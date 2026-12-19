@@ -42,6 +42,7 @@ import 'package:luroka/widgets/focusable_filter_chip.dart';
 import 'package:luroka/widgets/focusable_media_card.dart';
 
 import '../../test_helpers/backend_client_fixtures.dart';
+import '../../test_helpers/cinema_preview.dart';
 import '../../test_helpers/library_tab_scaffold.dart';
 import '../../test_helpers/media_items.dart';
 import '../../test_helpers/multi_server_fixtures.dart';
@@ -535,7 +536,9 @@ void main() {
   }
 
   testWidgets('Android tablet library applies poster details preference immediately', (tester) async {
+    await cinemaFonts(tester);
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
     final harness = _PlexBrowseHarness();
     addTearDown(harness.dispose);
     await pumpLibraryTab(
@@ -547,13 +550,17 @@ void main() {
     await _pumpUntil(tester, () => harness.pageRequestCount >= 1);
     await pumpRequestFrames(tester);
     expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isTrue);
+    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).showPosterDetails, isFalse);
     await SettingsService.instance.write(SettingsService.posterDetails, true);
     await tester.pumpAndSettle();
-    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).fullBleedImage, isFalse);
+    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).showPosterDetails, isTrue);
+    expect(tester.widget<AlphaJumpBar>(find.byType(AlphaJumpBar)).horizontal, isTrue);
+    await captureCinema(tester, 'library-tablet');
     debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('phone browse defaults to posters and toggles to list independently of global mode', (tester) async {
+    await cinemaFonts(tester);
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await SettingsService.instance.write(SettingsService.viewMode, ViewMode.list);
     final harness = _PlexBrowseHarness();
@@ -567,6 +574,8 @@ void main() {
     await _pumpUntil(tester, () => harness.pageRequestCount >= 1);
     await pumpRequestFrames(tester);
     expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).viewModeOverride, ViewMode.grid);
+    expect(tester.widget<AlphaJumpBar>(find.byType(AlphaJumpBar)).horizontal, isFalse);
+    await captureCinema(tester, 'library-phone');
     await tester.tap(find.byKey(const Key('library-browse-view-toggle')));
     await tester.pumpAndSettle();
     expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).viewModeOverride, ViewMode.list);
@@ -610,6 +619,67 @@ void main() {
     expect(handleRight, size.width - trailingInset);
     expect(cardRights, isNotEmpty);
     expect(cardRights, everyElement(lessThanOrEqualTo(size.width - trailingInset)));
+  });
+
+  testWidgets('TV warms the next poster rows and defers ratings through a direction change', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() {
+      TvDetectionService.debugSetAppleTVOverride(null);
+      PlatformDetector.debugSetIsDesktopOSOverride(null);
+    });
+    final client = _BrowseClient('server-a', 'Movies');
+    final harness = _BrowseHarness(clientA: client);
+    addTearDown(harness.dispose);
+    final movies = [
+      for (var i = 0; i < 100; i++)
+        testMediaItem(
+          id: '$i',
+          title: 'Movie $i',
+          thumbPath: '/poster/$i',
+          serverId: 'server-a',
+          backend: MediaBackend.jellyfin,
+        ),
+    ];
+    client.pageHandler = (_) async => LibraryPage(items: movies, totalCount: movies.length);
+    await pumpLibraryTab(
+      tester,
+      provider: harness.provider,
+      size: const Size(960, 540),
+      tab: LibraryBrowseTab(
+        library: MediaLibrary(
+          id: 'movies',
+          backend: MediaBackend.jellyfin,
+          title: 'Movies',
+          kind: MediaKind.movie,
+          serverId: client.serverId,
+        ),
+        canGroupByFolders: false,
+        isActive: true,
+        compactTvNavigation: true,
+      ),
+    );
+    await pumpRequestFrames(tester);
+    await _enterKeyboardMode(tester);
+    final cards = find.byType(FocusableMediaCard);
+    final top = tester.getTopLeft(cards.first).dy;
+    final columns = cards.evaluate().takeWhile((e) => tester.getTopLeft(find.byWidget(e.widget)).dy == top).length;
+    expect(columns, greaterThan(1));
+    tester.widget<FocusableMediaCard>(cards.first).focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    expect(client.thumbnails, contains('/poster/${columns * 4}'));
+    expect(client.thumbnails, isNot(contains('/poster/99')));
+    client.details.clear();
+    for (final direction in [LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp]) {
+      await tester.sendKeyEvent(direction);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+    }
+    expect(client.thumbnails, contains('/poster/${columns * 6}'));
+    expect(client.details, isEmpty);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(client.details, ['$columns']);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('TV keeps the alpha bar off the screen edge and clear of a focused last-column card', (tester) async {
@@ -981,6 +1051,20 @@ class _PlexBrowseHarness {
 }
 
 class _BrowseClient implements MediaServerClient {
+  final thumbnails = <String>{};
+  final details = <String>[];
+  @override
+  String thumbnailUrl(String? path, {int? width, int? height, bool cover = true}) {
+    if (path != null) thumbnails.add(path);
+    return '';
+  }
+
+  @override
+  Future<MediaItem?> fetchItem(String id) async {
+    details.add(id);
+    return null;
+  }
+
   @override
   final ServerId serverId;
   final String itemTitle;

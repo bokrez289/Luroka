@@ -1,6 +1,12 @@
 part of '../media_detail_screen.dart';
 
 extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
+  // Emby's external-ID lookup otherwise repeats the entire item request.
+  Future<ExternalIds> _detailExternalIds(MediaServerClient client, MediaItem item) async {
+    if (item.backend == MediaBackend.emby && item.raw?['ProviderIds'] is Map) return libraryItemExternalIds(item);
+    return client.fetchExternalIds(item.id);
+  }
+
   Future<void> _loadDetailEnrichment() async {
     if (widget.isOffline || (!_metadata.isMovie && !_metadata.isShow)) return;
     final client = _getMediaClientForMetadata(context);
@@ -19,7 +25,7 @@ extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
         try {
           final source = sources.connectedSources.whereType<CinemetaCatalogSource>().firstOrNull;
           if (source == null) return;
-          final external = await client.fetchExternalIds(_metadata.id);
+          final external = await _detailExternalIds(client, _metadata);
           if (external.imdb == null || !_canUseDetail) return;
           final videos = await source.fetchTitleVideos(_metadata.kind, external.imdb!);
           if (_canUseDetail) setStateIfMounted(() => _keyFreeVideos = videos);
@@ -30,7 +36,7 @@ extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
     }
     if (tmdb != null && !KidsProfileService.instance.isActiveKids) {
       try {
-        final external = await client.fetchExternalIds(_metadata.id);
+        final external = await _detailExternalIds(client, _metadata);
         final data = await tmdb.fetchDetailEnrichment(
           _metadata.kind,
           CatalogItemIds.fromExternal(external),
@@ -40,7 +46,6 @@ extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
         setStateIfMounted(() {
           _onlineVideos = data.videos;
           _detailReviews = [..._serverReviews(), ...data.reviews];
-          _remoteTrailerUrl ??= data.videos.where((v) => v.type.toLowerCase() == 'trailer').firstOrNull?.url;
         });
       } catch (_) {
         /* Enrichment is optional and never blocks local details. */
@@ -135,10 +140,9 @@ extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
         }
       }
     }
-    final remote = _remoteTrailerUrl;
+    final remote = _remoteTrailers.firstOrNull;
     if (remote != null && !videos.any((video) => video.url == remote)) {
-      final uri = Uri.tryParse(remote);
-      final key = uri?.host == 'youtu.be' ? uri?.pathSegments.firstOrNull : uri?.queryParameters['v'];
+      final key = youtubeTrailerKey(remote);
       videos.insert(
         0,
         DetailVideo(
@@ -151,12 +155,7 @@ extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
     }
     final seen = <String>{};
     String identity(String url) {
-      final uri = Uri.tryParse(url);
-      final youtube =
-          uri?.host == 'youtu.be' || uri?.host == 'youtube.com' || uri?.host.endsWith('.youtube.com') == true;
-      return youtube
-          ? 'youtube:${uri?.host == 'youtu.be' ? uri?.pathSegments.firstOrNull : uri?.queryParameters['v']}'
-          : url;
+      return youtubeTrailerKey(url) ?? url;
     }
 
     return [
@@ -226,21 +225,20 @@ extension _DetailEnrichmentPresentation on _MediaDetailScreenState {
     }
   }
 
-  Future<void> _openOnlinePreview(String url, String title, {bool chooseTrailer = false}) async {
+  Future<void> _openOnlinePreview(String url, String title) async {
     if (!_canUseDetail) return;
-    final trailers = [
-      for (final v in [..._onlineVideos, ..._keyFreeVideos])
-        if (v.type.toLowerCase() == 'trailer') v.url,
-      if (_metadata.raw?['RemoteTrailers'] case final List entries)
-        for (final row in entries.whereType<Map>())
-          if (row['Url'] case final String value) value,
-      ?_remoteTrailerUrl,
-    ];
+    final trailers = _remoteTrailers;
+    final selected = trailerCandidates([url]).firstOrNull;
+    final artwork = _metadata.artPath ?? _metadata.thumbPath;
+    final client = _getMediaClientForMetadata(context);
     final route = MaterialPageRoute<void>(
       builder: (_) => TrailerPlayerScreen(
-        url: chooseTrailer ? trailers.firstOrNull ?? url : url,
+        url: url,
         title: title,
-        alternatives: chooseTrailer || trailers.contains(url) ? trailers : const [],
+        artwork: artwork == null ? null : OptimizedMediaImage.thumb(
+          client: client, imagePath: artwork, errorWidget: (_, _, _) => const SizedBox.shrink(),
+        ),
+        alternatives: trailers.contains(selected) ? trailers : const [],
       ),
     );
     await Navigator.of(context).push(route);

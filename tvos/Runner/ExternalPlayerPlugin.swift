@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import YouTubeKit
 
 /// Hands playback to another tvOS app on `com.luroka/external_player`.
 ///
@@ -15,6 +16,26 @@ class ExternalPlayerPlugin: NSObject, FlutterPlugin {
       binaryMessenger: registrar.messenger()
     )
     registrar.addMethodCallDelegate(ExternalPlayerPlugin(), channel: channel)
+    let trailers = FlutterMethodChannel(name: "com.luroka/trailers", binaryMessenger: registrar.messenger())
+    trailers.setMethodCallHandler { call, result in
+      guard call.method == "resolve",
+            let args = call.arguments as? [String: Any],
+            let key = args["key"] as? String,
+            key.utf8.count == 11, key.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil
+      else { return result(FlutterMethodNotImplemented) }
+      Task { @MainActor in
+        let video = YouTube(videoID: key, methods: [.local])
+        var url = try? await video.livestreams.first?.url
+        if url == nil {
+          url = try? await video.streams.filter { $0.isProgressive && $0.isNativelyPlayable }
+            .max { ($0.videoResolution ?? 0) < ($1.videoResolution ?? 0) }?.url
+        }
+        guard let url, url.scheme == "https", url.host?.hasSuffix(".googlevideo.com") == true else {
+          return result(FlutterError(code: "unavailable", message: nil, details: nil))
+        }
+        result(["url": url.absoluteString])
+      }
+    }
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

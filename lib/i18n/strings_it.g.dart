@@ -276,6 +276,10 @@ class _Translations$detailExtras$it extends Translations$detailExtras$en {
 	@override String get reviews => 'Recensioni';
 	@override String get readReview => 'Leggi la recensione completa';
 	@override String directedBy({required Object name}) => 'Altro diretto da ${name}';
+	@override String get startingPlayback => 'Avvio della riproduzione…';
+	@override String get switchingPlayer => 'Cambio del lettore…';
+	@override String get exitTrailer => 'Vuoi davvero uscire dal trailer?';
+	@override String get tryingAlternate => 'Provo un altro video…';
 	@override String get previewUnavailable => 'Impossibile riprodurre questa anteprima. Puoi invece aprirlo nella sua app originale.';
 	@override String get openExternally => 'Apri il video originale';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$it extends Translations$settings$en {
 	@override String get darkTheme => 'Grafite';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Densità della libreria';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Scala di visualizzazione';
 	@override String get compact => 'Compatta';
 	@override String get comfortable => 'Comoda';
@@ -1662,6 +1667,8 @@ class _Translations$settings$it extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Mantieni il layout della TV';
 	@override String get forceTvModeReverted => 'Il layout della TV è stato ripristinato';
 	@override String get forceTvModeDescription => 'Forza il layout TV sui dispositivi che non vengono rilevati automaticamente. Richiede il riavvio.';
+	@override String get classicDesktopLayout => 'Layout desktop classico';
+	@override String get classicDesktopLayoutDescription => 'Usa il layout desktop con navigazione laterale invece del layout TV';
 	@override String get startInFullscreen => 'Avvia a schermo intero';
 	@override String get startInFullscreenDescription => 'Apri Luroka a schermo intero all\'avvio';
 	@override String get exitFullscreenOnPlayerClose => 'Esci dalla modalità a schermo intero alla chiusura del lettore';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$it extends Translations$homeLayout$en {
 	@override String get showRow => 'Mostra riga';
 	@override String get hideRow => 'Nascondi riga';
 	@override String get moveUp => 'Vai su';
+	@override String get moveRow => 'Sposta riga';
 	@override String get moveToTop => 'Sposta in cima';
+	@override String get moveToBottom => 'Sposta in fondo';
+	@override String get undo => 'Annulla';
+	@override String get serverArt => 'Preferisci immagini del server';
+	@override String get minimal => 'Minimale';
+	@override String get addRow => 'Aggiungi riga';
+	@override String get cardStyle => 'Stile schede';
+	@override String get rowSearch => 'Cerca una riga';
+	@override String get progressHelp => 'Continua a guardare permette di riprendere film ed episodi interrotti. A seguire mostra il prossimo episodio di una serie. Scegli una riga unica o due righe separate.';
+	@override String windowDays({required Object count}) => '${count} giorni';
 	@override String get moveDown => 'Spostati giù';
 	@override String get pinnedCollections => 'Collezioni appuntate';
 	@override String get pinInstructions => 'Apri il menu di una raccolta e scegli Pin su Home. Seleziona una raccolta bloccata qui per rimuoverne il collegamento.';
@@ -2195,6 +2212,8 @@ class _Translations$search$it extends Translations$search$en {
 	final TranslationsIt _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Miglior risultato';
+	@override String get voice => 'Ricerca vocale';
 	@override String get hint => 'Cerca film, serie TV e musica...';
 	@override String get tryDifferentTerm => 'Prova altri termini di ricerca';
 	@override String get searchYourMedia => 'Cerca nei tuoi media';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$it extends Translations$seerr$en {
 	@override String get restoreRequest => 'Ripristina';
 	@override String get awaitingApproval => 'In attesa di approvazione';
 	@override String get needsAttention => 'Richiede attenzione';
-	@override String get availableInSeerr => 'Disponibile su Seerr';
-	@override String get notInYourLibraries => 'Disponibile su Seerr · Non trovato nelle tue librerie';
+	@override String get searchAndRequest => 'Cerca e richiedi su Seerr';
+	@override String get availableInSeerr => 'Disponibile secondo Seerr';
+	@override String get notInYourLibraries => 'Seerr lo indica come disponibile, ma non è stato trovato nelle tue librerie. Lo stato potrebbe non essere aggiornato.';
 	@override String get requestHistoryFailed => 'Impossibile caricare le tue richieste';
 	@override String get noMyRequests => 'Nessuna richiesta da mostrare';
 	@override String get readyNotifications => 'Notifiche per i titoli disponibili';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$it extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Migliori anime in onda';
 	@override String get popularAnime => 'Anime più popolari';
 	@override String get trending => 'Di tendenza';
+	@override String get comingSoon => 'Prossimamente';
 	@override String get upcomingMovies => 'Film in arrivo';
 	@override String get upcomingShows => 'Serie TV in arrivo';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsIt {
 			'detailExtras.reviews' => 'Recensioni',
 			'detailExtras.readReview' => 'Leggi la recensione completa',
 			'detailExtras.directedBy' => ({required Object name}) => 'Altro diretto da ${name}',
+			'detailExtras.startingPlayback' => 'Avvio della riproduzione…',
+			'detailExtras.switchingPlayer' => 'Cambio del lettore…',
+			'detailExtras.exitTrailer' => 'Vuoi davvero uscire dal trailer?',
+			'detailExtras.tryingAlternate' => 'Provo un altro video…',
 			'detailExtras.previewUnavailable' => 'Impossibile riprodurre questa anteprima. Puoi invece aprirlo nella sua app originale.',
 			'detailExtras.openExternally' => 'Apri il video originale',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Ora sono disponibili ${count} preferiti',
@@ -5829,12 +5854,12 @@ extension on TranslationsIt {
 			'kids.approvedTitles' => 'Titoli approvati',
 			'kids.approveForKids' => 'Approva per i bambini',
 			'kids.watchAgain' => 'Guarda di nuovo',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'I miei preferiti',
 			'kids.newEpisodesOfMyShows' => 'Nuovi episodi delle mie serie',
 			'kids.parentList' => 'Lista MDBList scelta dai genitori',
 			'kids.parentListHint' => 'Scegli una lista per la Home bambini. Verranno mostrati solo i titoli consentiti per questo profilo.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Saranno incluse anche le nuove librerie di film e serie. Disattiva questa opzione per scegliere librerie specifiche.',
 			'kids.appearanceSection' => 'Aspetto',
 			'kids.disableParentPin' => 'Disattiva il PIN genitore',
@@ -6280,6 +6305,7 @@ extension on TranslationsIt {
 			'settings.darkTheme' => 'Grafite',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Densità della libreria',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Scala di visualizzazione',
 			'settings.compact' => 'Compatta',
 			'settings.comfortable' => 'Comoda',
@@ -6342,13 +6368,13 @@ extension on TranslationsIt {
 			'settings.cellularQualityTitle' => 'Qualità predefinita sulla rete mobile',
 			'settings.cellularQualitySameAsDefault' => 'Come la qualità predefinita',
 			'settings.directPlayCoveredQuality' => 'Riproduci i video più piccoli in qualità originale',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Riproduci direttamente i video già entro il limite di qualità invece di transcodificarli',
 			'settings.videoCodecs' => 'Codec video',
 			'settings.videoCodecsDescription' => 'Il server transcodifica i codec non selezionati',
 			'settings.videoCodecsAlwaysAccepted' => 'Sempre accettato',
 			'settings.musicQualityTitle' => 'Qualità musicale',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Stile sottotitoli',
 			'settings.subtitleStylingDescription' => 'Personalizza l\'aspetto dei sottotitoli',
 			'settings.smallSkipDuration' => 'Salto breve',
@@ -6548,6 +6574,8 @@ extension on TranslationsIt {
 			'settings.forceTvModeKeepConfirm' => 'Mantieni il layout della TV',
 			'settings.forceTvModeReverted' => 'Il layout della TV è stato ripristinato',
 			'settings.forceTvModeDescription' => 'Forza il layout TV sui dispositivi che non vengono rilevati automaticamente. Richiede il riavvio.',
+			'settings.classicDesktopLayout' => 'Layout desktop classico',
+			'settings.classicDesktopLayoutDescription' => 'Usa il layout desktop con navigazione laterale invece del layout TV',
 			'settings.startInFullscreen' => 'Avvia a schermo intero',
 			'settings.startInFullscreenDescription' => 'Apri Luroka a schermo intero all\'avvio',
 			'settings.exitFullscreenOnPlayerClose' => 'Esci dalla modalità a schermo intero alla chiusura del lettore',
@@ -6832,7 +6860,17 @@ extension on TranslationsIt {
 			'homeLayout.showRow' => 'Mostra riga',
 			'homeLayout.hideRow' => 'Nascondi riga',
 			'homeLayout.moveUp' => 'Vai su',
+			'homeLayout.moveRow' => 'Sposta riga',
 			'homeLayout.moveToTop' => 'Sposta in cima',
+			'homeLayout.moveToBottom' => 'Sposta in fondo',
+			'homeLayout.undo' => 'Annulla',
+			'homeLayout.serverArt' => 'Preferisci immagini del server',
+			'homeLayout.minimal' => 'Minimale',
+			'homeLayout.addRow' => 'Aggiungi riga',
+			'homeLayout.cardStyle' => 'Stile schede',
+			'homeLayout.rowSearch' => 'Cerca una riga',
+			'homeLayout.progressHelp' => 'Continua a guardare permette di riprendere film ed episodi interrotti. A seguire mostra il prossimo episodio di una serie. Scegli una riga unica o due righe separate.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} giorni',
 			'homeLayout.moveDown' => 'Spostati giù',
 			'homeLayout.pinnedCollections' => 'Collezioni appuntate',
 			'homeLayout.pinInstructions' => 'Apri il menu di una raccolta e scegli Pin su Home. Seleziona una raccolta bloccata qui per rimuoverne il collegamento.',
@@ -6844,6 +6882,8 @@ extension on TranslationsIt {
 			'homeLayout.emptyHint' => 'Le righe potrebbero essere nascoste. Apri Personalizza casa per mostrarli di nuovo.',
 			'homeLayout.upcomingEpisodes' => 'Prossimi episodi',
 			'homeLayout.upcomingOff' => 'Disattivato',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingFavorites' => 'Preferiti',
 			'homeLayout.upcomingWatched' => 'Visti in precedenza',
 			'homeLayout.upcomingAll' => 'Tutti i programmi',
@@ -6861,8 +6901,6 @@ extension on TranslationsIt {
 			'screenTime.hours' => ({required Object count}) => '${count} ore',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} ora ${minutes} min',
 			'activityStats.title' => 'Visualizzazione delle statistiche',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Periodo',
 			'activityStats.last7Days' => '7 giorni',
 			'activityStats.last30Days' => '30 giorni',
@@ -6929,6 +6967,8 @@ extension on TranslationsIt {
 			'activityStats.chartScale' => ({required Object duration}) => 'Scala: 0 – ${duration}',
 			'activityStats.titlesPlayedLabel' => 'Titoli riprodotti',
 			'activityStats.playedHint' => 'Gli episodi vengono conteggiati separatamente. Il tempo di riproduzione non indica il completamento.',
+			'search.bestMatch' => 'Miglior risultato',
+			'search.voice' => 'Ricerca vocale',
 			'search.hint' => 'Cerca film, serie TV e musica...',
 			'search.tryDifferentTerm' => 'Prova altri termini di ricerca',
 			'search.searchYourMedia' => 'Cerca nei tuoi media',
@@ -7356,6 +7396,8 @@ extension on TranslationsIt {
 			'subtitlingStyling.anchorToScreenDescription' => 'Mostra i sottotitoli testuali nelle bande nere sotto i video in formato panoramico',
 			'subtitlingStyling.bold' => 'Grassetto',
 			'subtitlingStyling.italic' => 'Corsivo',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Risoluzione di rendering',
 			'subtitlingStyling.renderResolutionScreen' => 'Risoluzione dello schermo',
 			'subtitlingStyling.renderResolutionVideo' => 'Risoluzione del video',
@@ -7375,8 +7417,6 @@ extension on TranslationsIt {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Aggiungi riga',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Rimuovi riga',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context e gpu-api vengono ignorati su Linux: il video incorporato viene sempre renderizzato tramite vo=libmpv sul piano video e gpu-next (che gli shader di calcolo come ArtCNN richiedono) non può essere eseguito in modalità incorporata.',
 			'dialog.confirmAction' => 'Conferma azione',
@@ -7808,6 +7848,7 @@ extension on TranslationsIt {
 			'explore.rows.airingAnime' => 'Migliori anime in onda',
 			'explore.rows.popularAnime' => 'Anime più popolari',
 			'explore.rows.trending' => 'Di tendenza',
+			'explore.rows.comingSoon' => 'Prossimamente',
 			'explore.rows.upcomingMovies' => 'Film in arrivo',
 			'explore.rows.upcomingShows' => 'Serie TV in arrivo',
 			'explore.status.airing' => 'In onda',
@@ -7869,6 +7910,8 @@ extension on TranslationsIt {
 			'explore.stats.completed' => ({required Object n}) => '${n} completati',
 			'explore.stats.onHold' => ({required Object n}) => '${n} in pausa',
 			'explore.stats.dropped' => ({required Object n}) => '${n} abbandonati',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Inverno',
 			'explore.season.spring' => 'Primavera',
 			'explore.season.summer' => 'Estate',
@@ -7889,8 +7932,6 @@ extension on TranslationsIt {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Videogioco',
 			'explore.sourceMaterial.webComic' => 'Fumetto web',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musica',
 			'explore.sourceMaterial.otherMedia' => 'Altro',
 			'explore.creditRole.actor' => 'Attore',
@@ -8383,6 +8424,8 @@ extension on TranslationsIt {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Download non riuscito (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Post-elaborazione non riuscita: ${reason}',
 			'downloads.reasonFileNotSaved' => 'non è stato possibile salvare il file su questo dispositivo',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'non è stato possibile riprendere il download parziale',
 			'downloads.reasonDeviceStorageFull' => 'lo spazio di archiviazione di questo dispositivo è esaurito',
 			'downloads.notificationDownloading' => 'Download in corso...',
@@ -8403,8 +8446,6 @@ extension on TranslationsIt {
 			'shaders.shaderImportFailed' => 'Impossibile importare lo shader',
 			'shaders.deleteShader' => 'Elimina shader',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Eliminare "${name}"?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Telecomando',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Connesso a ${name}',
 			'companionRemote.unknownDevice' => 'Dispositivo sconosciuto',
@@ -8709,8 +8750,9 @@ extension on TranslationsIt {
 			'seerr.restoreRequest' => 'Ripristina',
 			'seerr.awaitingApproval' => 'In attesa di approvazione',
 			'seerr.needsAttention' => 'Richiede attenzione',
-			'seerr.availableInSeerr' => 'Disponibile su Seerr',
-			'seerr.notInYourLibraries' => 'Disponibile su Seerr · Non trovato nelle tue librerie',
+			'seerr.searchAndRequest' => 'Cerca e richiedi su Seerr',
+			'seerr.availableInSeerr' => 'Disponibile secondo Seerr',
+			'seerr.notInYourLibraries' => 'Seerr lo indica come disponibile, ma non è stato trovato nelle tue librerie. Lo stato potrebbe non essere aggiornato.',
 			'seerr.requestHistoryFailed' => 'Impossibile caricare le tue richieste',
 			'seerr.noMyRequests' => 'Nessuna richiesta da mostrare',
 			'seerr.readyNotifications' => 'Notifiche per i titoli disponibili',
@@ -8896,6 +8938,8 @@ extension on TranslationsIt {
 			'animeFavorites.description' => 'Il rilevamento automatico utilizza i nomi delle librerie di anime e i tag o gli ID anime disponibili. Scegli le librerie e correggi i singoli preferiti. Le scelte vengono salvate su questo dispositivo per il tuo profilo.',
 			'animeFavorites.libraries' => 'Biblioteche di anime',
 			'animeFavorites.libraryHint' => 'Le librerie denominate Anime vengono riconosciute automaticamente. Seleziona una libreria per modificarne la classificazione.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Titoli preferiti',
 			'animeFavorites.titleHint' => 'Seleziona un titolo per contrassegnarlo come anime o correggere una corrispondenza automatica.',
 			'animeFavorites.automatic' => 'Automatico',
@@ -8917,8 +8961,6 @@ extension on TranslationsIt {
 			'addServer.password' => 'Password',
 			'addServer.signIn' => 'Accedi',
 			'addServer.change' => 'Modifica',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Obbligatorio',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Impossibile raggiungere il server: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Accesso non riuscito: ${error}',

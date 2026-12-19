@@ -49,8 +49,13 @@ import 'media_card_list_layout.dart';
 import 'backend_badge.dart';
 import 'optimized_media_image.dart';
 import 'tv_poster_title.dart';
+import 'touch_poster_title.dart';
+import 'media_rating_badge.dart';
+import '../screens/libraries/tv_library_posters.dart';
 
-Widget _posterTitle(BuildContext context, Text title) => PlatformDetector.isTV() ? TvPosterTitle(title: title) : title;
+Widget _posterTitle(BuildContext context, Text title) => PlatformDetector.isTV()
+    ? TvPosterTitle(title: title)
+    : PlatformDetector.isMobile(context) && title.maxLines == 1 ? TouchPosterTitle(title: title) : title;
 
 const _failedPosterUrlCacheLimit = 512;
 final _failedPosterUrls = <String>{};
@@ -102,7 +107,7 @@ String _buildMediaMetadataLine(MediaItem item, {CatalogItem? catalogItem, bool c
   final chapterStart = item.raw?['detailChapterStart'];
   if (chapterStart is int) return formatDurationTimestamp(Duration(milliseconds: chapterStart));
   if (item.raw?['lurokaLibraryCaptions'] == true) {
-    final imdb = item.ratings?.where((rating) => rating.source.toLowerCase() == 'imdb').firstOrNull;
+    final imdb = posterRatingFor(item);
     return [if (item.year != null) '${item.year}', if (imdb != null) 'IMDb ${formatRating(imdb.value)}'].join(' · ');
   }
   final parts = <String>[];
@@ -116,9 +121,9 @@ String _buildMediaMetadataLine(MediaItem item, {CatalogItem? catalogItem, bool c
   }
 
   String? ratingPart() {
-    if (catalogItem?.source == CatalogSourceId.seerr) {
-      final imdb = item.ratings?.where((rating) => rating.source == 'imdb').firstOrNull;
-      if (imdb != null) return 'IMDb ${formatRating(imdb.value)}';
+    final imdb = posterRatingFor(item);
+    if (imdb != null && (catalogItem?.source == CatalogSourceId.seerr || imdb.source == 'imdb')) {
+      return 'IMDb ${formatRating(imdb.value)}';
     }
     if (item.rating case final rating?) {
       final votes = compact ? null : catalogItem?.votes;
@@ -131,7 +136,7 @@ String _buildMediaMetadataLine(MediaItem item, {CatalogItem? catalogItem, bool c
   if (compact) {
     if (ratingPart() case final rating?) parts.add(rating);
     if (item.year case final year?) parts.add('$year');
-    if (item.durationMs case final durationMs?) parts.add(formatDurationTextual(durationMs));
+    if (item.durationMs case final durationMs? when !item.isShow) parts.add(formatDurationTextual(durationMs));
     return parts.join(' • ');
   }
 
@@ -141,7 +146,7 @@ String _buildMediaMetadataLine(MediaItem item, {CatalogItem? catalogItem, bool c
   }
   if (item.year case final year?) parts.add('$year');
   if (item.editionTitle case final editionTitle?) parts.add(editionTitle);
-  if (item.durationMs case final durationMs?) parts.add(formatDurationTextual(durationMs));
+  if (item.durationMs case final durationMs? when !item.isShow) parts.add(formatDurationTextual(durationMs));
   if (ratingPart() case final rating?) parts.add(rating);
 
   if (catalogItem != null) {
@@ -295,6 +300,7 @@ class MediaCard extends StatefulWidget {
   final ViewMode? viewModeOverride;
   final bool compactList;
   final bool isInContinueWatching;
+  final bool showIndicators;
   final bool usesContinueWatchingAction;
   final String? collectionId; // The collection ID if displaying within a collection
   final bool isOffline; // True for downloaded content without server access
@@ -308,9 +314,11 @@ class MediaCard extends StatefulWidget {
   final EpisodePosterMode? episodePosterModeOverride;
   final bool useEpisodePosterFallback;
   final bool fullBleedImage;
+  final Widget? posterCaption;
   final Widget? gridArtwork;
   final bool cinemaArtwork;
   final bool showPosterDetails;
+  final bool discoveryPoster;
   final bool tvHomeDetails;
   final double artworkTextScale;
 
@@ -342,6 +350,7 @@ class MediaCard extends StatefulWidget {
     this.viewModeOverride,
     this.compactList = false,
     this.isInContinueWatching = false,
+    this.showIndicators = true,
     bool? usesContinueWatchingAction,
     this.collectionId,
     this.isOffline = false,
@@ -352,9 +361,11 @@ class MediaCard extends StatefulWidget {
     this.episodePosterModeOverride,
     this.useEpisodePosterFallback = false,
     this.fullBleedImage = false,
+    this.posterCaption,
     this.gridArtwork,
     this.cinemaArtwork = false,
     this.showPosterDetails = false,
+    this.discoveryPoster = false,
     this.tvHomeDetails = false,
     this.artworkTextScale = 1,
     this.showTitleImplied = false,
@@ -373,7 +384,10 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
   String? _progressEpisodeLabel(Object item) {
     if (item is! MediaItem || !item.isEpisode || !widget.usesContinueWatchingAction) return null;
     final mode = widget.episodePosterModeOverride ?? SettingsService.instance.read(SettingsService.episodePosterMode);
-    if (mode == EpisodePosterMode.episodeThumbnail && !(widget.tvHomeDetails && widget.cardShapeOverride == CardShape.wide)) return null;
+    if (mode == EpisodePosterMode.episodeThumbnail &&
+        !(widget.tvHomeDetails && widget.cardShapeOverride == CardShape.wide)) {
+      return null;
+    }
     return formatSeasonEpisodeLabel(item.parentIndex, item.index) ??
         (item.index != null
             ? 'E${item.index}'
@@ -434,7 +448,11 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
       ].whereType<String>().where((text) => text.isNotEmpty).join(', ');
     }
     final grouped = widget.groupedShowWatchStatus;
-    final isWatched = grouped == null ? mediaItem?.isWatched : grouped.remaining == null ? null : grouped.isWatched;
+    final isWatched = grouped == null
+        ? mediaItem?.isWatched
+        : grouped.remaining == null
+        ? null
+        : grouped.isWatched;
     final viewOffsetMs = mediaItem?.viewOffsetMs;
     final durationMs = mediaItem?.durationMs;
     final locale = LocaleSettings.currentLocale;
@@ -560,6 +578,7 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
         SettingsService.showRemainingEpisodes,
         SettingsService.showWatchedIndicators,
         SettingsService.posterDetails,
+        ...SettingsService.posterFields,
         SettingsService.catalogEpisodeInfo,
       ],
       builder: _buildContent,
@@ -647,12 +666,34 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     required bool preserveDetailSemantics,
   }) {
     if (widget.gridArtwork case final artwork?) {
+      final search = item is MediaItem && item.raw?['lurokaSeerrSearch'] == true;
+      final request = search ? _seerrSearchRequest(item, _catalogItem) : null;
       return Padding(
         padding: const EdgeInsets.all(3),
-        child: _buildTapRegion(context, item, child: CardFocusBorder(
-          borderRadius: 9,
-          child: ClipRRect(borderRadius: BorderRadius.circular(9), child: artwork),
-        )),
+        child: _buildTapRegion(
+          context,
+          item,
+          child: CardFocusBorder(
+            borderRadius: 9,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  artwork,
+                  if (search || _cardCopyCount(item) != null)
+                    _CatalogBadges(
+                      labels: const [],
+                      copyCount: _cardCopyCount(item),
+                      seerrAvailability: search ? request?.label ?? _posterAvailabilityLabel(item, _catalogItem) : null,
+                      personalRequestStatus: request?.status,
+                      inLibrary: request == null && search && item.raw?['lurokaAvailable'] == true,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
     }
     final catalogItem = _catalogItem;
@@ -782,7 +823,8 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
         ? DateTime.tryParse(item.originallyAvailableAt ?? '')
         : null;
     final releaseCount = isTv && item is MediaItem && upcomingDate != null ? upcomingEpisodeBatch(item).length : 0;
-    final remainingItem = widget.usesContinueWatchingAction &&
+    final remainingItem =
+        widget.usesContinueWatchingAction &&
             item is MediaItem &&
             item.isEpisode &&
             SettingsService.instance.read(SettingsService.showRemainingEpisodes)
@@ -791,67 +833,141 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     final requestBadge = _seerrSearchRequest(item, _catalogItem);
     final availability = tvContinue ? null : requestBadge?.label ?? _posterAvailabilityLabel(item, _catalogItem);
     final scoped = _usesScopedSeerrAvailability(item, _catalogItem);
+    final owned = widget.discoveryPoster && item is MediaItem && item.raw?['lurokaAvailable'] == true;
     final available = !scoped && availability != null;
     final recent = item is MediaItem ? (item.raw?['recentEpisodes']) : null;
+    final fields = posterFields();
+    final caption =
+        widget.posterCaption ??
+        ((isTv || PlatformDetector.isMobile(context)) &&
+                fullBleed &&
+                widget.showPosterDetails &&
+                !tvContinue &&
+                item is MediaItem &&
+                (item.isMovie || item.isShow || recent != null && item.isEpisode) &&
+                (recent == null || !isTv || widget.fullBleedImage) &&
+                item.raw?['upcomingShow'] == null
+            ? TvLibraryCaption(
+                item: item, fields: fields, source: _sourceLine(context, item, overlay: true),
+                episodeLabel: recent is List<MediaItem> && recent.isNotEmpty ? _recentEpisodeCode(recent) : null,
+              )
+            : null);
     final overlays = <Widget>[
-      if (recent is List<MediaItem> && recent.isNotEmpty)
-        Positioned(
-          left: 0, right: 0, bottom: 0,
-          child: _RecentEpisodeCaption(recent),
+      if (isTv &&
+          caption is! TvLibraryCaption &&
+          fields.imdb &&
+          widget.showPosterDetails &&
+          item is MediaItem &&
+          !tvContinue &&
+          (recent != null || item.isEpisode) &&
+          item.raw?['upcomingShow'] == null &&
+          remainingItem == null &&
+          _cardCopyCount(item) == null &&
+          badgeLabels.isEmpty)
+        PositionedDirectional(start: 6, top: 6, child: HomePosterBadge(item: item)),
+      if (caption != null)
+        Positioned.fill(
+          child: Align(alignment: Alignment.bottomCenter, child: caption),
         ),
+      if (widget.posterCaption != null &&
+          widget.fullBleedImage &&
+          isTv &&
+          item is MediaItem &&
+          _cardCopyCount(item) == null &&
+          (widget.libraryName != null || widget.showServerName))
+        PositionedDirectional(
+          start: 8,
+          end: 38,
+          top: 8,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
+            child: Padding(padding: const EdgeInsets.all(4), child: _sourceLine(context, item, overlay: true)),
+          ),
+        ),
+      if (recent is List<MediaItem> && recent.isNotEmpty && caption is! TvLibraryCaption &&
+          (isTv || !widget.fullBleedImage || widget.showPosterDetails))
+        Positioned(left: 0, right: 0, bottom: 0, child: _RecentEpisodeCaption(recent)),
       for (final (label, atTop, color) in [
         if (isTv && !widget.tvHomeDetails && upcomingDate != null)
-          (formatUpcomingDate(context, upcomingDate), true,
+          (
+            formatUpcomingDate(context, upcomingDate),
+            true,
             DateUtils.isSameDay(upcomingDate.toLocal(), DateUtils.addDaysToDate(DateTime.now(), 1))
-                ? const Color(0xffedcd83) : Colors.white),
-        if (releaseCount > 1) (t.explore.episodeCount(n: releaseCount), false, Colors.white),
+                ? const Color(0xffedcd83)
+                : Colors.white,
+          ),
+        if (releaseCount > 1) (t.explore.episodeCount(n: releaseCount), widget.tvHomeDetails, Colors.white),
       ])
         PositionedDirectional(
-          start: 5, end: 5, top: atTop ? 5 : null, bottom: atTop ? null : 6,
+          start: 5,
+          end: 5,
+          top: atTop ? 5 : null,
+          bottom: atTop ? null : 6,
           child: Align(
             alignment: AlignmentDirectional.topStart,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .82), borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .82),
+                borderRadius: BorderRadius.circular(6),
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(label, maxLines: 1, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      if (!isTv && item is MediaItem && item.raw?['upcomingShow'] is MediaItem)
+      if ((!isTv || (fullBleed && widget.tvHomeDetails)) && item is MediaItem && item.raw?['upcomingShow'] is MediaItem)
         Positioned(
-          left: 0, right: 0, bottom: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
           child: Container(
             padding: const EdgeInsets.all(10),
-            decoration: const BoxDecoration(gradient: LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Colors.transparent, Color(0xee10131b)],
-            )),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(
-                  item.grandparentTitle ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                ),
-              Text(
-                  _upcomingEpisodeLabel(item),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Color(0xee10131b)],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!isTv)
+                  Text(
+                    item.grandparentTitle ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                  ),
+                Text(
+                  isTv ? formatUpcomingEpisodeLabel(item) ?? '' : _upcomingEpisodeLabel(item),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white70),
                 ),
-              if (upcomingDate != null)
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(_upcomingDateLabel(context, item, upcomingDate), maxLines: 1,
-                    style: const TextStyle(color: Colors.white70)),
-                ),
-            ]),
+                if (isTv && upcomingDate != null) const SizedBox(height: 3),
+                if (upcomingDate != null)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      _upcomingDateLabel(context, item, upcomingDate),
+                      maxLines: 1,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       if (tvContinue)
@@ -882,9 +998,12 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
             item: item,
             scale: widget.artworkTextScale,
             episodeLabel: _progressEpisodeLabel(item),
+            details: widget.tvHomeDetails,
+            landscape: widget.cardShapeOverride == CardShape.wide,
           ),
         ),
       if (!tvContinue &&
+          caption == null &&
           widget.cinemaArtwork &&
           item is MediaItem &&
           item.raw?['upcomingShow'] is! MediaItem &&
@@ -982,26 +1101,34 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
           left: 0,
           right: 0,
           bottom: 0,
-          child: MediaProgressBar(
-            viewOffset: item.viewOffsetMs!,
-            duration: item.durationMs!,
-            minHeight: 3,
-          ),
+          child: MediaProgressBar(viewOffset: item.viewOffsetMs!, duration: item.durationMs!, minHeight: 3),
         ),
-      if (!tvContinue && item is MediaItem && _showsWatchedIndicator(item))
+      if (widget.showIndicators && !tvContinue && item is MediaItem && _showsWatchedIndicator(item))
         WatchedIndicator(
           item: item,
           groupedShowWatchStatus: widget.groupedShowWatchStatus,
           progressHeight: isTv && widget.isInContinueWatching ? 3 : null,
         ),
-      if (available ||
-          (scoped && availability != null) ||
+      if (owned)
+        const PositionedDirectional(
+          top: 6,
+          end: 6,
+          child: DecoratedBox(
+            key: ValueKey('media-availability-check'),
+            decoration: BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
+            child: Padding(
+              padding: EdgeInsets.all(3),
+              child: Icon(Icons.check_rounded, size: 15, color: Color(0xff73eac4)),
+            ),
+          ),
+        ),
+      if ((!owned && availability != null) ||
           (!tvContinue && badgeLabels.isNotEmpty) ||
           _cardCopyCount(item) != null ||
           remainingItem != null)
         _CatalogBadges(
-          available: available,
-          seerrAvailability: scoped ? availability : null,
+          available: available && !owned,
+          seerrAvailability: scoped && !owned ? availability : null,
           inLibrary: requestBadge == null && item is MediaItem && item.raw?['lurokaAvailable'] == true,
           personalRequestStatus: requestBadge?.status,
           copyCount: _cardCopyCount(item),
@@ -1038,6 +1165,13 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
     final tvProgressDetails = PlatformDetector.isTV() && widget.isInContinueWatching && item is MediaItem;
     final landscape = tvProgressDetails && widget.cardShapeOverride == CardShape.wide && widget.tvHomeDetails;
     final tvUpcomingDetails = PlatformDetector.isTV() && item is MediaItem && item.raw?['upcomingShow'] is MediaItem;
+    final showTitle =
+        item is! MediaItem ||
+        !(item.isShow || item.isMovie) ||
+        !(widget.showPosterDetails ||
+            item.raw?['lurokaLibraryCaptions'] == true ||
+            SettingsService.instance.read(SettingsService.posterDetails)) ||
+        SettingsService.instance.read(SettingsService.posterTitle);
     final titleStyle = TextStyle(
       fontWeight: PlatformDetector.isMobile(context) ? .w700 : .w600,
       fontSize: KidsProfileService.instance.useKidsTheme ? 16 : 13,
@@ -1078,7 +1212,8 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
               SizedBox(
                 height: posterHeight != null ? 2 : context.settingsRead(SettingsService.gridSpacing).posterTitleGap,
               ),
-              if (widget.onTap == null &&
+              if (showTitle &&
+                  widget.onTap == null &&
                   progressEpisodeLabel == null &&
                   !tvProgressDetails &&
                   !tvUpcomingDetails &&
@@ -1092,17 +1227,17 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                   style: titleStyle,
                   onTap: () => _navigateToFocusedDetail(context, item, isOffline: widget.isOffline),
                 )
-              else if (!tvUpcomingDetails || widget.tvHomeDetails)
+              else if (showTitle && !tvUpcomingDetails)
                 ExcludeSemantics(
                   child: SizedBox(
                     // Keep the remaining time and progress aligned across one- and two-line titles.
-                    height: tvProgressDetails || tvUpcomingDetails
+                    height: tvProgressDetails
                         ? MediaQuery.textScalerOf(context).scale(titleStyle.fontSize!) * (landscape ? 1.2 : 2.4) + 1
                         : null,
                     child: _posterTitle(
                       context,
                       Text(
-                        (tvProgressDetails || tvUpcomingDetails
+                        (tvProgressDetails
                                 ? (item.isEpisode ? item.grandparentTitle ?? item.displayTitle : item.displayTitle)
                                 : progressEpisodeLabel) ??
                             switch (item) {
@@ -1111,10 +1246,12 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                                 episode.title ?? episode.displayTitle,
                               _ => (item as MediaItem).displayTitle,
                             },
-                        maxLines: landscape ? 1 : tvProgressDetails ||
-                                widget.tvHomeDetails ||
-                                item is MediaPlaylist ||
-                                (item is MediaItem && item.kind == MediaKind.collection)
+                        maxLines: landscape
+                            ? 1
+                            : tvProgressDetails ||
+                                  widget.tvHomeDetails ||
+                                  item is MediaPlaylist ||
+                                  (item is MediaItem && item.kind == MediaKind.collection)
                             ? 2
                             : 1,
                         overflow: .ellipsis,
@@ -1124,7 +1261,12 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                   ),
                 ),
               if (tvProgressDetails)
-                _TvContinueDetails(item: item, episodeLabel: progressEpisodeLabel, allowTwoLines: widget.tvHomeDetails && !landscape, landscape: landscape)
+                _TvContinueDetails(
+                  item: item,
+                  episodeLabel: progressEpisodeLabel,
+                  allowTwoLines: widget.tvHomeDetails && !landscape,
+                  landscape: landscape,
+                )
               else if (tvUpcomingDetails) ...[
                 if (widget.tvHomeDetails) ...[
                   const SizedBox(height: 2),
@@ -1134,21 +1276,42 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                       padding: const EdgeInsets.only(top: 3),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('•  ${formatUpcomingDate(context, date)}', maxLines: 1,
-                          style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 11,
-                            height: 1.2, fontWeight: FontWeight.w600)),
+                        child: Text(
+                          '•  ${formatUpcomingDate(context, date)}',
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: 11,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                 ],
-              ]
-              else if (item is MediaPlaylist)
+              ] else if (item is MediaPlaylist)
                 _MediaCardHelpers.buildPlaylistMeta(context, item)
               else if (item is MediaItem && progressEpisodeLabel != null) ...[
                 if (!(SettingsService.instance.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler) &&
                     item.title?.trim().isNotEmpty == true &&
                     item.title != item.grandparentTitle)
                   _MediaCardHelpers._caption(context, item.title!, scrollTitle: true),
-              ] else if (item is MediaItem)
+              ] else if (item is MediaItem &&
+                  item.isEpisode &&
+                  widget.usesContinueWatchingAction &&
+                  PlatformDetector.isMobile(context) &&
+                  !_impliesShowTitle(item) &&
+                  item.displaySubtitle?.trim().isNotEmpty == true)
+                _buildEpisodeSubtitleRow(
+                  context,
+                  item,
+                  style: _MediaCardHelpers._captionStyle(context),
+                  enableDetailLinks: widget.onTap == null && item.parentId != null,
+                  isOffline: widget.isOffline,
+                  scrollOnMobile: true,
+                  hideTitle: SettingsService.instance.read(SettingsService.hideSpoilers) && item.shouldHideSpoiler,
+                )
+              else if (item is MediaItem)
                 _MediaCardHelpers.buildMetadataSubtitle(
                   context,
                   item,
@@ -1156,40 +1319,35 @@ class MediaCardState extends State<MediaCard> with ContextMenuTapMixin<MediaCard
                   enableDetailLinks: widget.onTap == null,
                   showTitleImplied: _impliesShowTitle(item),
                   catalogItem: _catalogItem,
-                  posterDetails: widget.showPosterDetails,
+                  posterDetails:
+                      widget.showPosterDetails || SettingsService.instance.read(SettingsService.posterDetails),
                 ),
-              if (item is MediaItem &&
-                  ((widget.showServerName && showServerLabels(context) && item.serverName != null) ||
-                      widget.libraryName != null))
-                ExcludeSemantics(
-                  child: Row(
-                    children: [
-                      BackendBadge(
-                        backend: item.backend,
-                        size: 12,
-                        color: tokens(context).textMuted.withValues(alpha: 0.6),
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          [
-                            if (widget.showServerName && showServerLabels(context)) ?item.serverName,
-                            ?widget.libraryName,
-                          ].join(' • '),
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: tokens(context).textMuted.withValues(alpha: 0.6),
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              if (item is MediaItem) ?_sourceLine(context, item),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget? _sourceLine(BuildContext context, MediaItem item, {bool overlay = false}) {
+    final server = widget.showServerName && showServerLabels(context) ? item.serverName : null;
+    if (server == null && widget.libraryName == null) return null;
+    final color = overlay ? Colors.white70 : tokens(context).textMuted.withValues(alpha: .6);
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          BackendBadge(backend: item.backend, size: 12, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              [?server, ?widget.libraryName].join(' • '),
+              maxLines: 1,
+              overflow: .ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color, fontSize: 11),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1412,7 +1570,8 @@ class _MediaCardList extends StatelessWidget {
                           available: available,
                           labels: const [],
                           copyCount: _cardCopyCount(item),
-                          remainingItem: usesContinueWatchingAction && item is MediaItem && (item as MediaItem).isEpisode
+                          remainingItem:
+                              usesContinueWatchingAction && item is MediaItem && (item as MediaItem).isEpisode
                               ? item as MediaItem
                               : null,
                         ),
@@ -1446,8 +1605,10 @@ class _MediaCardList extends StatelessWidget {
                       ExcludeSemantics(
                         child: _ScopedSeerrAvailabilityBadge(
                           label: availability,
-                          inLibrary: requestBadge == null &&
-                              item is MediaItem && (item as MediaItem).raw?['lurokaAvailable'] == true,
+                          inLibrary:
+                              requestBadge == null &&
+                              item is MediaItem &&
+                              (item as MediaItem).raw?['lurokaAvailable'] == true,
                           personalRequestStatus: requestBadge?.status,
                         ),
                       ),
@@ -1651,8 +1812,11 @@ Widget _buildPosterImage(
         ? item.parentThumbPath ?? item.grandparentThumbPath
         : item.posterThumb(mode: episodePosterMode, mixedHubContext: mixedHubContext);
     final episodeFallbacks = searchEpisode
-        ? {if (wideStill) item.parentThumbPath, item.grandparentThumbPath, if (!wideStill) item.thumbPath}.whereType<String>()
-              .where((path) => path.isNotEmpty && path != defaultPosterUrl).toList()
+        ? {
+            if (wideStill) item.parentThumbPath,
+            item.grandparentThumbPath,
+            if (!wideStill) item.thumbPath,
+          }.whereType<String>().where((path) => path.isNotEmpty && path != defaultPosterUrl).toList()
         : const <String>[];
     final defaultFallbackUrl = item.posterThumbFallback(mode: episodePosterMode, mixedHubContext: mixedHubContext);
     final targetPx = knownWidth != null && knownWidth.isFinite && knownWidth > 0
@@ -1690,7 +1854,9 @@ Widget _buildPosterImage(
         artworkDim: artworkDim,
       );
       if (searchEpisode && path == item.thumbPath && path != null && hideSpoilers && item.shouldHideSpoiler) {
-        return ClipRect(child: ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12), child: image));
+        return ClipRect(
+          child: ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12), child: image),
+        );
       }
       return image;
     }
@@ -1705,6 +1871,7 @@ Widget _buildPosterImage(
               ? ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest, child: image)
               : image;
         }
+
         return (_, _, _) => fallback(
           episodeFallbacks.first,
           onError: episodeFallbacks.length < 2 ? null : (_, _, _) => fallback(episodeFallbacks.last),
@@ -1775,7 +1942,14 @@ class _MediaCardHelpers {
     bool posterDetails = false,
   }) {
     if ((posterDetails || mi.raw?['lurokaLibraryCaptions'] == true) && (mi.isMovie || mi.isShow)) {
-      return _caption(context, _buildMediaMetadataLine(mi.copyWith(raw: {...?mi.raw, 'lurokaLibraryCaptions': true})));
+      final fields = posterFields();
+      final rating = fields.imdb ? posterRatingFor(mi) : null;
+      final label = [
+        if (fields.year && mi.year != null) '${mi.year}',
+        if (fields.runtime && mi.isMovie && (mi.durationMs ?? 0) > 0) formatDurationTextual(mi.durationMs!),
+        if (rating != null) 'IMDb ${formatRating(rating.value)}',
+      ].join(' · ');
+      return label.isEmpty ? const SizedBox.shrink() : _caption(context, label);
     }
     final catalogMetadata = catalogItem == null
         ? ''
@@ -1979,25 +2153,32 @@ List<String> _buildCatalogBadgeLabels(
   return labels;
 }
 
+String? _recentEpisodeCode(List<MediaItem> episodes) {
+  final first = episodes.first;
+  final season = first.parentIndex;
+  return episodes.length == 1
+      ? formatSeasonEpisodeLabel(season, first.index)
+      : 'S$season E${episodes.last.index}–E${first.index}';
+}
+
 class _RecentEpisodeCaption extends StatelessWidget {
   const _RecentEpisodeCaption(this.episodes);
   final List<MediaItem> episodes;
 
   @override
   Widget build(BuildContext context) {
-    final first = episodes.first;
-    final single = episodes.length == 1;
-    final season = first.parentIndex;
-    final code = single
-        ? formatSeasonEpisodeLabel(season, first.index)
-        : 'S$season E${episodes.last.index}–E${first.index}';
+    final code = _recentEpisodeCode(episodes);
     if (code == null) return const SizedBox.shrink();
     final tv = PlatformDetector.isTV();
     return DecoratedBox(
       decoration: const BoxDecoration(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Color(0xcc000000), Color(0xf0000000)], stops: [0, .45, 1]),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Color(0xcc000000), Color(0xf0000000)],
+          stops: [0, .45, 1],
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 24, 8, 8),
@@ -2013,7 +2194,12 @@ class _RecentEpisodeCaption extends StatelessWidget {
 }
 
 class _TvContinueDetails extends StatelessWidget {
-  const _TvContinueDetails({required this.item, this.episodeLabel, required this.allowTwoLines, required this.landscape});
+  const _TvContinueDetails({
+    required this.item,
+    this.episodeLabel,
+    required this.allowTwoLines,
+    required this.landscape,
+  });
   final MediaItem item;
   final String? episodeLabel;
   final bool allowTwoLines;
@@ -2028,24 +2214,30 @@ class _TvContinueDetails extends StatelessWidget {
     final time = minutes == null || (landscape && !item.hasActiveProgress)
         ? null
         : landscape
-        ? (minutes < 60 ? t.dashboard.timeLeft(minutes: minutes) : t.dashboard.timeLeftHours(hours: minutes ~/ 60, minutes: minutes % 60))
+        ? (minutes < 60
+              ? t.dashboard.timeLeft(minutes: minutes)
+              : t.dashboard.timeLeftHours(hours: minutes ~/ 60, minutes: minutes % 60))
         : minutes < 60
         ? t.screenTime.minutes(count: minutes)
         : formatDurationTextual(minutes * 60000);
     final episode = landscape ? episodeLabel : episodeLabel?.replaceAll(' ', '');
     final caption = [?episode, ?time].join(' · ');
-    final style = DefaultTextStyle.of(context).style.merge(
-      Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11, height: 1.15),
-    );
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11, height: 1.15));
     return LayoutBuilder(
       builder: (context, bounds) {
-        final split = allowTwoLines && episode != null && time != null &&
+        final split =
+            allowTwoLines &&
+            episode != null &&
+            time != null &&
             cachedSingleLineTextSize(
-              caption,
-              style: style,
-              textScaler: MediaQuery.textScalerOf(context),
-              textDirection: Directionality.of(context),
-            ).width > bounds.maxWidth;
+                  caption,
+                  style: style,
+                  textScaler: MediaQuery.textScalerOf(context),
+                  textDirection: Directionality.of(context),
+                ).width >
+                bounds.maxWidth;
         return Text(
           split ? '$episode\n$time' : caption,
           key: const ValueKey('tv_continue_details_caption'),
@@ -2059,10 +2251,18 @@ class _TvContinueDetails extends StatelessWidget {
 }
 
 class _TvContinueArtwork extends StatelessWidget {
-  const _TvContinueArtwork({required this.item, required this.scale, this.episodeLabel});
+  const _TvContinueArtwork({
+    required this.item,
+    required this.scale,
+    this.episodeLabel,
+    required this.details,
+    required this.landscape,
+  });
   final MediaItem item;
   final double scale;
   final String? episodeLabel;
+  final bool details;
+  final bool landscape;
 
   @override
   Widget build(BuildContext context) {
@@ -2079,17 +2279,27 @@ class _TvContinueArtwork extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _posterTitle(
-          context,
-          Text(
-            episodeLabel ?? (item.isEpisode ? item.grandparentTitle ?? item.displayTitle : item.displayTitle),
-            key: const ValueKey('tv_continue_title'),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white, fontSize: 16 * scale, fontWeight: FontWeight.w600, height: 1.18),
+        if (!details || SettingsService.instance.read(SettingsService.posterTitle))
+          _posterTitle(
+            context,
+            Text(
+              (details ? null : episodeLabel) ??
+                  (item.isEpisode ? item.grandparentTitle ?? item.displayTitle : item.displayTitle),
+              key: const ValueKey('tv_continue_title'),
+              maxLines: details ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: (details ? 13 : 16) * scale,
+                fontWeight: FontWeight.w600,
+                height: 1.18,
+              ),
+            ),
           ),
-        ),
-        if (time != null) ...[
+        if (details) ...[
+          SizedBox(height: 4 * scale),
+          _TvContinueDetails(item: item, episodeLabel: episodeLabel, allowTwoLines: !landscape, landscape: landscape),
+        ] else if (time != null) ...[
           SizedBox(height: 4 * scale),
           Text(
             time,
@@ -2148,7 +2358,10 @@ class _CatalogBadges extends StatelessWidget {
             const DecoratedBox(
               key: ValueKey('media-availability-check'),
               decoration: BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
-              child: Padding(padding: EdgeInsets.all(3), child: Icon(Icons.check_rounded, size: 15, color: Colors.white)),
+              child: Padding(
+                padding: EdgeInsets.all(3),
+                child: Icon(Icons.check_rounded, size: 15, color: Colors.white),
+              ),
             ),
           if (remainingItem != null || (copyCount ?? 0) > 1) ...[
             Row(
@@ -2208,11 +2421,7 @@ class _CatalogBadges extends StatelessWidget {
 }
 
 class _ScopedSeerrAvailabilityBadge extends StatelessWidget {
-  const _ScopedSeerrAvailabilityBadge({
-    required this.label,
-    required this.inLibrary,
-    this.personalRequestStatus,
-  });
+  const _ScopedSeerrAvailabilityBadge({required this.label, required this.inLibrary, this.personalRequestStatus});
 
   final String label;
   final bool inLibrary;
@@ -2233,15 +2442,12 @@ class _ScopedSeerrAvailabilityBadge extends StatelessWidget {
               const Icon(Icons.check_rounded, size: 13, color: Colors.white),
               const SizedBox(width: 4),
             ],
-            Flexible(
-              child: Text(
-                label,
-                style: labelStyle,
-              ),
-            ),
+            Flexible(child: Text(label, style: labelStyle)),
             if (personalRequestStatus case final status?) ...[
               const Text(' · ', style: labelStyle),
-              Flexible(child: Text(status, style: labelStyle.copyWith(color: Colors.white70))),
+              Flexible(
+                child: Text(status, style: labelStyle.copyWith(color: Colors.white70)),
+              ),
             ],
           ],
         ),
@@ -2285,24 +2491,32 @@ Widget _buildEpisodeSubtitleRow(
   required TextStyle? style,
   required bool enableDetailLinks,
   required bool isOffline,
+  bool scrollOnMobile = false,
+  bool hideTitle = false,
 }) {
   final seasonLabel = 'S${mi.parentIndex}';
+  final title = Text(mi.displaySubtitle ?? mi.displayTitle, maxLines: 1, overflow: .ellipsis, style: style);
   return Row(
     children: [
-      if (enableDetailLinks)
-        _ClickableText(
-          text: seasonLabel,
-          style: style,
-          onTap: () => _navigateToFocusedDetail(context, mi, isOffline: isOffline),
-        )
-      else
-        ExcludeSemantics(child: Text(seasonLabel, style: style)),
-      ExcludeSemantics(child: Text('${_episodeNumberSuffix(mi)} · ', style: style)),
-      Expanded(
-        child: ExcludeSemantics(
-          child: _posterTitle(context, Text(mi.displaySubtitle ?? mi.displayTitle, maxLines: 1, overflow: .ellipsis, style: style)),
+      if (mi.parentIndex != null) ...[
+        if (enableDetailLinks)
+          _ClickableText(
+            text: seasonLabel,
+            style: style,
+            onTap: () => _navigateToFocusedDetail(context, mi, isOffline: isOffline),
+          )
+        else
+          ExcludeSemantics(child: Text(seasonLabel, style: style)),
+        ExcludeSemantics(child: Text('${_episodeNumberSuffix(mi)}${hideTitle ? '' : ' · '}', style: style)),
+      ],
+      if (!hideTitle)
+        Expanded(
+          child: ExcludeSemantics(
+            child: scrollOnMobile
+                ? ScrollingTitle(title: title, repeat: true, scrollKey: ValueKey('episode-scroll-${mi.globalKey}'))
+                : _posterTitle(context, title),
+          ),
         ),
-      ),
     ],
   );
 }

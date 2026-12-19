@@ -473,6 +473,18 @@ class Translations$detailExtras$en {
 	/// en: 'More directed by ${name}'
 	String directedBy({required Object name}) => 'More directed by ${name}';
 
+	/// en: 'Starting playback…'
+	String get startingPlayback => 'Starting playback…';
+
+	/// en: 'Switching players…'
+	String get switchingPlayer => 'Switching players…';
+
+	/// en: 'Are you sure you want to exit the trailer?'
+	String get exitTrailer => 'Are you sure you want to exit the trailer?';
+
+	/// en: 'Trying another video…'
+	String get tryingAlternate => 'Trying another video…';
+
 	/// en: 'This preview could not be played. You can open it in its original app instead.'
 	String get previewUnavailable => 'This preview could not be played. You can open it in its original app instead.';
 
@@ -3259,6 +3271,9 @@ class Translations$settings$en {
 	/// en: 'Library Density'
 	String get libraryDensity => 'Library Density';
 
+	/// en: 'Text size'
+	String get desktopTextSize => 'Text size';
+
 	/// en: 'Display Scale'
 	String get displayScale => 'Display Scale';
 
@@ -4068,6 +4083,12 @@ class Translations$settings$en {
 
 	/// en: 'Force TV layout. For devices that don't auto-detect. Requires restart.'
 	String get forceTvModeDescription => 'Force TV layout. For devices that don\'t auto-detect. Requires restart.';
+
+	/// en: 'Classic desktop layout'
+	String get classicDesktopLayout => 'Classic desktop layout';
+
+	/// en: 'Use the desktop side-navigation layout instead of the TV layout'
+	String get classicDesktopLayoutDescription => 'Use the desktop side-navigation layout instead of the TV layout';
 
 	/// en: 'Start in fullscreen'
 	String get startInFullscreen => 'Start in fullscreen';
@@ -5036,8 +5057,38 @@ class Translations$homeLayout$en {
 	/// en: 'Move up'
 	String get moveUp => 'Move up';
 
+	/// en: 'Move row'
+	String get moveRow => 'Move row';
+
 	/// en: 'Move to top'
 	String get moveToTop => 'Move to top';
+
+	/// en: 'Move to bottom'
+	String get moveToBottom => 'Move to bottom';
+
+	/// en: 'Undo'
+	String get undo => 'Undo';
+
+	/// en: 'Prefer server artwork'
+	String get serverArt => 'Prefer server artwork';
+
+	/// en: 'Minimal'
+	String get minimal => 'Minimal';
+
+	/// en: 'Add row'
+	String get addRow => 'Add row';
+
+	/// en: 'Card style'
+	String get cardStyle => 'Card style';
+
+	/// en: 'Find a row'
+	String get rowSearch => 'Find a row';
+
+	/// en: 'Continue Watching lets you pick up unfinished movies and episodes. Next Up shows the next episode of a series. Keep them together or give each its own row.'
+	String get progressHelp => 'Continue Watching lets you pick up unfinished movies and episodes. Next Up shows the next episode of a series. Keep them together or give each its own row.';
+
+	/// en: '$count days'
+	String windowDays({required Object count}) => '${count} days';
 
 	/// en: 'Move down'
 	String get moveDown => 'Move down';
@@ -5323,6 +5374,12 @@ class Translations$search$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Best match'
+	String get bestMatch => 'Best match';
+
+	/// en: 'Voice search'
+	String get voice => 'Voice search';
 
 	/// en: 'Search movies, shows, music...'
 	String get hint => 'Search movies, shows, music...';
@@ -9989,11 +10046,14 @@ class Translations$seerr$en {
 	/// en: 'Needs attention'
 	String get needsAttention => 'Needs attention';
 
-	/// en: 'Available in Seerr'
-	String get availableInSeerr => 'Available in Seerr';
+	/// en: 'Search Seerr to request'
+	String get searchAndRequest => 'Search Seerr to request';
 
-	/// en: 'Available in Seerr · Not found in your libraries'
-	String get notInYourLibraries => 'Available in Seerr · Not found in your libraries';
+	/// en: 'Seerr reports available'
+	String get availableInSeerr => 'Seerr reports available';
+
+	/// en: 'Seerr lists this as available, but we couldn’t find it in your libraries. Seerr’s status may be out of date.'
+	String get notInYourLibraries => 'Seerr lists this as available, but we couldn’t find it in your libraries. Seerr’s status may be out of date.';
 
 	/// en: 'Couldn’t load your requests'
 	String get requestHistoryFailed => 'Couldn’t load your requests';
@@ -11544,6 +11604,9 @@ class Translations$explore$rows$en {
 	/// en: 'Trending'
 	String get trending => 'Trending';
 
+	/// en: 'Coming soon'
+	String get comingSoon => 'Coming soon';
+
 	/// en: 'Upcoming Movies'
 	String get upcomingMovies => 'Upcoming Movies';
 
@@ -12725,6 +12788,10 @@ extension on Translations {
 			'detailExtras.reviews' => 'Reviews',
 			'detailExtras.readReview' => 'Read full review',
 			'detailExtras.directedBy' => ({required Object name}) => 'More directed by ${name}',
+			'detailExtras.startingPlayback' => 'Starting playback…',
+			'detailExtras.switchingPlayer' => 'Switching players…',
+			'detailExtras.exitTrailer' => 'Are you sure you want to exit the trailer?',
+			'detailExtras.tryingAlternate' => 'Trying another video…',
 			'detailExtras.previewUnavailable' => 'This preview could not be played. You can open it in its original app instead.',
 			'detailExtras.openExternally' => 'Open original video',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favorites are now available',
@@ -13150,12 +13217,12 @@ extension on Translations {
 			'detailComposition.castAndCrew' => 'Cast & Crew',
 			'kids.serverAccount' => 'Server & account',
 			'kids.serverAccountHint' => 'Choose where this profile gets its movies and shows.',
+			_ => null,
+		} ?? switch (path) {
 			'kids.useCurrentAccount' => 'Use my current account',
 			'kids.currentAccountHint' => 'Watch progress may be shared with your profile.',
 			'kids.differentAccountHint' => 'Sign in or choose a saved connection in the next step.',
 			'kids.continueToConnection' => 'Continue to connection',
-			_ => null,
-		} ?? switch (path) {
 			'kids.createProfile' => 'Create profile',
 			'kids.manageConnections' => 'Manage connections',
 			'kids.approvedOnly' => 'Only approved titles',
@@ -13612,6 +13679,7 @@ extension on Translations {
 			'settings.darkTheme' => 'Graphite',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Library Density',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Display Scale',
 			'settings.compact' => 'Compact',
 			'settings.comfortable' => 'Comfortable',
@@ -13663,13 +13731,13 @@ extension on Translations {
 			'settings.playerBackend' => 'Player Backend',
 			'settings.playerBackendDescription' => 'mpv plays more formats and enables more features — recommended. ExoPlayer helps if playback fails or stutters on this device.',
 			'settings.exoPlayer' => 'ExoPlayer',
+			_ => null,
+		} ?? switch (path) {
 			'settings.mpv' => 'mpv',
 			'settings.hardwareDecoding' => 'Hardware Decoding',
 			'settings.hardwareDecodingDescription' => 'Use hardware acceleration when available',
 			'settings.playbackBuffer' => 'Playback Buffer',
 			'settings.playbackBufferAuto' => 'Auto (Recommended)',
-			_ => null,
-		} ?? switch (path) {
 			'settings.playbackBufferLarge' => 'Large',
 			'settings.playbackBufferExtraLarge' => 'Extra Large',
 			'settings.playbackBufferDescription' => 'Buffer more ahead to guard against unstable connections.',
@@ -13884,6 +13952,8 @@ extension on Translations {
 			'settings.forceTvModeKeepConfirm' => 'Keep TV layout',
 			'settings.forceTvModeReverted' => 'TV layout reverted',
 			'settings.forceTvModeDescription' => 'Force TV layout. For devices that don\'t auto-detect. Requires restart.',
+			'settings.classicDesktopLayout' => 'Classic desktop layout',
+			'settings.classicDesktopLayoutDescription' => 'Use the desktop side-navigation layout instead of the TV layout',
 			'settings.startInFullscreen' => 'Start in fullscreen',
 			'settings.startInFullscreenDescription' => 'Open Luroka in fullscreen mode at launch',
 			'settings.exitFullscreenOnPlayerClose' => 'Exit fullscreen on player close',
@@ -14173,7 +14243,19 @@ extension on Translations {
 			'homeLayout.showRow' => 'Show row',
 			'homeLayout.hideRow' => 'Hide row',
 			'homeLayout.moveUp' => 'Move up',
+			'homeLayout.moveRow' => 'Move row',
 			'homeLayout.moveToTop' => 'Move to top',
+			_ => null,
+		} ?? switch (path) {
+			'homeLayout.moveToBottom' => 'Move to bottom',
+			'homeLayout.undo' => 'Undo',
+			'homeLayout.serverArt' => 'Prefer server artwork',
+			'homeLayout.minimal' => 'Minimal',
+			'homeLayout.addRow' => 'Add row',
+			'homeLayout.cardStyle' => 'Card style',
+			'homeLayout.rowSearch' => 'Find a row',
+			'homeLayout.progressHelp' => 'Continue Watching lets you pick up unfinished movies and episodes. Next Up shows the next episode of a series. Keep them together or give each its own row.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} days',
 			'homeLayout.moveDown' => 'Move down',
 			'homeLayout.pinnedCollections' => 'Pinned collections',
 			'homeLayout.pinInstructions' => 'Open a collection\'s menu and choose Pin to Home. Select a pinned collection here to remove its shortcut.',
@@ -14182,8 +14264,6 @@ extension on Translations {
 			'homeLayout.reset' => 'Restore default rows',
 			'homeLayout.resetDescription' => 'Restore the original row order and show all rows for this profile? Your pinned collections will be kept.',
 			'homeLayout.saveFailed' => 'Could not save your home layout. Please try again.',
-			_ => null,
-		} ?? switch (path) {
 			'homeLayout.emptyHint' => 'Rows may be hidden. Open Personalize Home to show them again.',
 			'screenTime.title' => 'Screen Time',
 			'screenTime.description' => 'See time spent watching video on this profile',
@@ -14261,6 +14341,8 @@ extension on Translations {
 			'activityStats.chartScale' => ({required Object duration}) => 'Scale: 0 – ${duration}',
 			'activityStats.titlesPlayedLabel' => 'Titles played',
 			'activityStats.playedHint' => 'Episodes count separately. Playback time does not indicate completion.',
+			'search.bestMatch' => 'Best match',
+			'search.voice' => 'Voice search',
 			'search.hint' => 'Search movies, shows, music...',
 			'search.tryDifferentTerm' => 'Try a different search term',
 			'search.searchYourMedia' => 'Search your media',
@@ -14677,6 +14759,8 @@ extension on Translations {
 			'subtitlingStyling.backgroundColor' => 'Background Color',
 			'subtitlingStyling.position' => 'Position',
 			'subtitlingStyling.assOverride' => 'ASS Override',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.overrideScale' => 'Scale',
 			'subtitlingStyling.overrideForce' => 'Force',
 			'subtitlingStyling.overrideStrip' => 'Remove styling',
@@ -14696,8 +14780,6 @@ extension on Translations {
 			'mpvConfig.presets' => 'Presets',
 			'mpvConfig.noPresets' => 'No saved presets',
 			'mpvConfig.saveAsPreset' => 'Save as Preset...',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.presetName' => 'Preset Name',
 			'mpvConfig.presetNameHint' => 'Enter a name for this preset',
 			'mpvConfig.loadPreset' => 'Load',
@@ -15140,6 +15222,7 @@ extension on Translations {
 			'explore.rows.airingAnime' => 'Top Airing Anime',
 			'explore.rows.popularAnime' => 'Most Popular Anime',
 			'explore.rows.trending' => 'Trending',
+			'explore.rows.comingSoon' => 'Coming soon',
 			'explore.rows.upcomingMovies' => 'Upcoming Movies',
 			'explore.rows.upcomingShows' => 'Upcoming Shows',
 			'explore.status.airing' => 'Airing',
@@ -15190,6 +15273,8 @@ extension on Translations {
 			'explore.stats.viewersDay' => ({required Object n}) => '${n} watched today',
 			'explore.stats.viewersWeek' => ({required Object n}) => '${n} watched this week',
 			'explore.stats.viewersMonth' => ({required Object n}) => '${n} watched this month',
+			_ => null,
+		} ?? switch (path) {
 			'explore.stats.viewersYear' => ({required Object n}) => '${n} watched this year',
 			'explore.stats.viewersAllTime' => ({required Object n}) => '${n} viewers',
 			'explore.stats.planning' => ({required Object n}) => '${n} planning to watch',
@@ -15210,8 +15295,6 @@ extension on Translations {
 			'explore.format.tvShort' => 'TV Short',
 			'explore.format.movie' => 'Movie',
 			'explore.format.special' => 'Special',
-			_ => null,
-		} ?? switch (path) {
 			'explore.format.ova' => 'OVA',
 			'explore.format.ona' => 'ONA',
 			'explore.format.music' => 'Music',
@@ -15704,6 +15787,8 @@ extension on Translations {
 			'downloads.groupings.library' => 'Library',
 			'downloads.groupings.collections' => 'Collections',
 			'downloads.unknownLibrary' => 'Unknown library',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.unknownShow' => 'Unknown Show',
 			'downloads.unknownSeason' => 'Unknown Season',
 			'downloads.unknownAlbum' => 'Unknown Album',
@@ -15724,8 +15809,6 @@ extension on Translations {
 			'shaders.noShaderDescription' => 'No video enhancement',
 			'shaders.nvscalerDescription' => 'NVIDIA image scaling for sharper video',
 			'shaders.artcnnVariantNeutral' => 'Neutral',
-			_ => null,
-		} ?? switch (path) {
 			'shaders.artcnnVariantDenoise' => 'Denoise',
 			'shaders.artcnnVariantDenoiseSharpen' => 'Denoise + Sharpen',
 			'shaders.qualityFast' => 'Fast',
@@ -16056,8 +16139,9 @@ extension on Translations {
 			'seerr.restoreRequest' => 'Restore',
 			'seerr.awaitingApproval' => 'Awaiting approval',
 			'seerr.needsAttention' => 'Needs attention',
-			'seerr.availableInSeerr' => 'Available in Seerr',
-			'seerr.notInYourLibraries' => 'Available in Seerr · Not found in your libraries',
+			'seerr.searchAndRequest' => 'Search Seerr to request',
+			'seerr.availableInSeerr' => 'Seerr reports available',
+			'seerr.notInYourLibraries' => 'Seerr lists this as available, but we couldn’t find it in your libraries. Seerr’s status may be out of date.',
 			'seerr.requestHistoryFailed' => 'Couldn’t load your requests',
 			'seerr.noMyRequests' => 'No requests to show',
 			'seerr.readyNotifications' => 'Ready to watch notifications',
@@ -16217,6 +16301,8 @@ extension on Translations {
 			'profileSetupGuide.title' => 'Profile setup',
 			'profileSetupGuide.description' => 'Choose how Luroka looks and feels for this profile on this device. You can change everything later in Settings.',
 			'profileSetupGuide.appearanceStep' => 'Look and feel',
+			_ => null,
+		} ?? switch (path) {
 			'profileSetupGuide.homeStep' => 'Your Home screen',
 			'profileSetupGuide.preview' => 'Preview',
 			'profileSetupGuide.previewTitle' => 'Your Home',
@@ -16238,8 +16324,6 @@ extension on Translations {
 			'profileSetupGuide.createdDescription' => 'Your new profile is ready. Its owner can personalize it the first time they open it.',
 			'profileSetupGuide.switchProfile' => 'Switch to this profile',
 			'profileSetupGuide.stayHere' => 'Stay on current profile',
-			_ => null,
-		} ?? switch (path) {
 			'animeFavorites.filter' => 'Anime',
 			'animeFavorites.manage' => 'Manage anime',
 			'animeFavorites.description' => 'Automatic detection uses anime library names and available anime tags or IDs. Choose libraries and correct individual favorites. Choices are saved on this device for your profile.',

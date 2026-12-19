@@ -8,6 +8,7 @@ import 'package:luroka/media/media_rating.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/tv_spotlight_background.dart';
+import 'package:luroka/widgets/tv_poster_title.dart';
 
 import '../test_helpers/prefs.dart';
 
@@ -15,9 +16,12 @@ import '../test_helpers/prefs.dart';
 /// tab all render through [TvSpotlightBackground]) shows every score the hub
 /// listing already returned. Listings carry the scalar rating pair, so this is
 /// normally one or two entries — never a reason to re-fetch an item.
-Future<void> _pumpSpotlight(WidgetTester tester, MediaItem item) async {
+Future<void> _pumpSpotlight(WidgetTester tester, MediaItem item, {
+  bool discovery = false, bool inlineStatus = false, Widget? status,
+  Size size = const Size(1920, 1080), double contentBottom = 200,
+}) async {
   await SettingsService.getInstance();
-  tester.view.physicalSize = const Size(1920, 1080);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -35,7 +39,10 @@ Future<void> _pumpSpotlight(WidgetTester tester, MediaItem item) async {
               allowNetwork: false,
               compact: true,
               contentTop: 80,
-              contentBottom: 200,
+              contentBottom: contentBottom,
+              discovery: discovery,
+              inlineStatus: inlineStatus,
+              status: status,
             ),
           ),
         ),
@@ -129,5 +136,23 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('Discover puts library status beside metadata and leaves more room for the synopsis', (tester) async {
+    const item = MediaItem.plex(
+      id: 'movie_5', kind: MediaKind.movie, title: 'Preview Movie', year: 2024,
+      summary: 'A long description of this film, with enough detail to fill several lines of the preview.',
+    );
+    await _pumpSpotlight(tester, item, discovery: true, inlineStatus: true, status: const Text('In your library'),
+      size: const Size(960, 540), contentBottom: 260);
+    expect(tester.getCenter(find.text('2024')).dy, closeTo(tester.getCenter(find.text('In your library')).dy, 2));
+    expect(tester.getBottomLeft(find.text('In your library')).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(TvSynopsis)).dy));
+    expect(tester.takeException(), isNull);
+    final inlineLines = tester.widget<TvSynopsis>(find.byType(TvSynopsis)).title.maxLines!;
+    await _pumpSpotlight(tester, item, discovery: true, status: const Text('In your library'),
+      size: const Size(960, 540), contentBottom: 260);
+    final separateLines = tester.widget<TvSynopsis>(find.byType(TvSynopsis)).title.maxLines!;
+    expect(inlineLines, greaterThan(separateLines));
   });
 }

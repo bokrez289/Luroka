@@ -45,9 +45,15 @@ class TrailerChannel(private val activity: Activity) {
               putExtra("key", key)
               putExtra("hasAlternate", call.argument<Boolean>("hasAlternate") == true)
               putExtra("title", call.argument<String>("title"))
+              putExtra("loadingLabel", call.argument<String>("loadingLabel"))
+              putExtra("startingLabel", call.argument<String>("startingLabel"))
               putExtra("playLabel", call.argument<String>("playLabel"))
               putExtra("pauseLabel", call.argument<String>("pauseLabel"))
               putExtra("closeLabel", call.argument<String>("closeLabel"))
+              putExtra("tv", call.argument<Boolean>("tv") == true)
+              for (label in listOf("backLabel", "forwardLabel", "exitQuestion", "keepLabel", "exitLabel")) {
+                putExtra(label, call.argument<String>(label))
+              }
               putExtra("accent", call.argument<Number>("accent")?.toInt() ?: 0xFFFF8066.toInt())
             }, EMBED_REQUEST)
           } catch (_: Exception) {
@@ -99,6 +105,10 @@ class TrailerChannel(private val activity: Activity) {
             result.success(stream)
           } catch (_: CancellationException) {
             result.error("cancelled", "Trailer cancelled", null)
+          } catch (error: LinkageError) {
+            // Older Fire OS runtimes can lack APIs used by the extractor.
+            Log.w("LumoraTrailers", "Resolver incompatible: ${error.javaClass.simpleName}")
+            result.error("unavailable", "Trailer is unavailable", null)
           } catch (error: Exception) {
             // Exceptions can include expiring signed URLs; never send or log them.
             val kinds = generateSequence<Throwable>(error) { it.cause }.take(4)
@@ -157,8 +167,8 @@ class TrailerChannel(private val activity: Activity) {
       if (ready) return
       val region = java.util.Locale.getDefault().country.ifBlank { "US" }
       NewPipe.init(object : Downloader() {
-        private val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS)
-          .readTimeout(20, TimeUnit.SECONDS).callTimeout(30, TimeUnit.SECONDS).build()
+        private val client = OkHttpClient.Builder().connectTimeout(3, TimeUnit.SECONDS)
+          .readTimeout(4, TimeUnit.SECONDS).callTimeout(5, TimeUnit.SECONDS).build()
         override fun execute(request: Request): Response {
           val body = request.dataToSend()?.toRequestBody()
             ?: if (request.httpMethod() in listOf("POST", "PUT", "PATCH")) ByteArray(0).toRequestBody() else null

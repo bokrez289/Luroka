@@ -14,10 +14,89 @@ import 'package:luroka/profiles/profile_registry.dart';
 import 'package:luroka/screens/main_screen.dart';
 import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/widgets/side_navigation_rail.dart';
+import 'package:luroka/widgets/luroka_launch_loader.dart';
+import 'package:luroka/widgets/tv_home_startup.dart';
 
 import '../test_helpers/prefs.dart';
 
 void main() {
+  testWidgets('warm TV opens immediately; remote input skips a stale refresh without activating a hidden title', (
+    tester,
+  ) async {
+    final key = GlobalKey<TvHomeStartupState>();
+    var selections = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TvHomeStartup(
+          key: key,
+          initialSession: false,
+          enabled: true,
+          child: Focus(
+            autofocus: true,
+            onKeyEvent: (_, event) {
+              if (event is KeyDownEvent) selections++;
+              return KeyEventResult.handled;
+            },
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(LaunchBrandMark), findsNothing);
+    final slow = Completer<void>();
+    key.currentState!.waitForRefresh(slow.future);
+    await tester.pump();
+    expect(find.byType(LaunchBrandMark), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    expect(find.byType(LaunchBrandMark), findsNothing);
+    expect(selections, 0);
+    final next = Completer<void>();
+    key.currentState!.waitForRefresh(next.future);
+    slow.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(LaunchBrandMark), findsOneWidget);
+    next.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(LaunchBrandMark), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(selections, 1);
+  });
+
+  testWidgets('a quick second Back after Search goes Home before the restored tab handles it', (tester) async {
+    var homes = 0;
+    var active = true;
+    final back = TvSearchBack(active: () => active, home: () => homes++);
+    addTearDown(back.cancel);
+    await tester.pumpWidget(const MaterialApp(home: Focus(autofocus: true, child: SizedBox())));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+    back.arm();
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    expect(homes, 0);
+    await tester.pump(const Duration(milliseconds: 220));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(homes, 1);
+    expect(back.consume(), isFalse);
+    back.arm();
+    await tester.pump(const Duration(milliseconds: 650));
+    expect(back.consume(), isFalse);
+    back.arm();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(back.consume(), isFalse);
+    back.arm();
+    active = false;
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(homes, 1);
+    active = true;
+    back.arm();
+    expect(back.consume(), isTrue);
+    expect(homes, 2);
+  });
+
   test('side navigation pushes stable foreground off-screen while temporarily expanded', () {
     const viewportWidth = 1280.0;
     const reservedWidth = SideNavigationRailState.tvCollapsedWidth;

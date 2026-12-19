@@ -17,7 +17,9 @@ import '../utils/media_navigation_helper.dart';
 import '../media/media_server_client.dart';
 import '../media/media_sort.dart';
 import '../services/settings_service.dart';
+import '../services/kids_profile_service.dart';
 import '../widgets/settings_builder.dart';
+import '../widgets/touch_poster_options.dart';
 import '../widgets/system_bottom_inset.dart';
 import '../utils/app_logger.dart';
 import '../utils/continuation_pagination_coordinator.dart';
@@ -44,6 +46,7 @@ import 'focusable_detail_screen_mixin.dart';
 /// Screen to display full content of a recommendation hub
 class HubDetailScreen extends StatefulWidget {
   final MediaHub hub;
+  final Pref<int> sizePref;
   final Future<List<MediaItem>> Function()? loadItems;
   final bool isInContinueWatching;
   final bool usesContinueWatchingAction;
@@ -52,6 +55,7 @@ class HubDetailScreen extends StatefulWidget {
   const HubDetailScreen({
     super.key,
     required this.hub,
+    this.sizePref = SettingsService.libraryDensity,
     this.loadItems,
     this.isInContinueWatching = false,
     bool? usesContinueWatchingAction,
@@ -133,6 +137,9 @@ class _HubDetailScreenState extends State<HubDetailScreen>
   List<FocusableAction> getAppBarActions() {
     return [
       FocusableAction(icon: Symbols.swap_vert_rounded, tooltip: t.libraries.sort, onPressed: _showSortBottomSheet),
+      if ((PlatformDetector.isTV() || PlatformDetector.isMobile(context)) && !KidsProfileService.instance.isActiveKids)
+        FocusableAction(icon: Symbols.more_horiz_rounded, tooltip: t.titlePage.more,
+          onPressed: () => showPosterLayout(context, widget.sizePref)),
     ];
   }
 
@@ -537,6 +544,33 @@ class _HubDetailScreenState extends State<HubDetailScreen>
     _loadMoreItems();
   }
 
+  Widget _heading(BuildContext context) {
+    final title = widget.hub.title;
+    if (!PlatformDetector.isMobile(context) || !widget.hub.isRecentlyAddedHub) return Text(title);
+    // The library name can precede or follow the label, depending on locale.
+    final parts = t.discover.recentlyAddedIn(library: '\uFFFC').split('\uFFFC');
+    if (parts.length != 2 || !title.startsWith(parts.first) || !title.endsWith(parts.last) ||
+        title.length <= parts.first.length + parts.last.length) {
+      return Text(title);
+    }
+    final library = title.substring(parts.first.length, title.length - parts.last.length);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 140),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.discover.recentlyAdded, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(library, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PrimaryScrollController(
@@ -557,7 +591,7 @@ class _HubDetailScreenState extends State<HubDetailScreen>
             clipBehavior: Clip.none,
             slivers: [
               CustomAppBar(
-                title: Text(widget.hub.title),
+                title: _heading(context),
                 pinned: true,
                 actions: buildFocusableAppBarActions(),
                 onBackPressed: popFromAppBar,
@@ -570,11 +604,12 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                 SliverFillRemaining(child: Center(child: Text(t.hubDetail.noItemsFound)))
               else
                 SettingsBuilder(
-                  prefs: const [
+                  prefs: [
                     SettingsService.viewMode,
                     SettingsService.episodePosterMode,
-                    SettingsService.libraryDensity,
+                    widget.sizePref,
                     SettingsService.tvFullCardLayout,
+                    SettingsService.posterDetails,
                   ],
                   builder: (context) {
                     final svc = SettingsService.instance;
@@ -582,8 +617,14 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                     final episodePosterMode = PlatformDetector.isMobile(context) && !widget.isInContinueWatching
                         ? EpisodePosterMode.seriesPoster
                         : svc.read(SettingsService.episodePosterMode);
-                    final libraryDensity = svc.read(SettingsService.libraryDensity);
-                    final fullCardLayout = PlatformDetector.isTV() && svc.read(SettingsService.tvFullCardLayout);
+                    final libraryDensity = svc.read(widget.sizePref);
+                    final touchPosters = PlatformDetector.isMobile(context) && !widget.usesContinueWatchingAction &&
+                        !KidsProfileService.instance.isActiveKids &&
+                        _filteredItems.every((item) => item.kind == MediaKind.movie || item.kind == MediaKind.show ||
+                            item.kind == MediaKind.episode && item.raw?['recentEpisodes'] != null);
+                    final captions = (PlatformDetector.isTV() || touchPosters) && svc.read(SettingsService.posterDetails);
+                    final fullCardLayout = touchPosters || captions ||
+                        PlatformDetector.isTV() && svc.read(SettingsService.tvFullCardLayout);
 
                     final hasEpisodes = _filteredItems.any((item) => item.usesWideAspectRatio(episodePosterMode));
                     final hasNonEpisodes = _filteredItems.any((item) => !item.usesWideAspectRatio(episodePosterMode));
@@ -648,6 +689,8 @@ class _HubDetailScreenState extends State<HubDetailScreen>
                           mixedHubContext: isMixedHub,
                           episodePosterModeOverride: episodePosterMode,
                           fullBleedImage: fullCardLayout && position.isGrid,
+                          showPosterDetails: captions && position.isGrid,
+                          discoveryPoster: touchPosters && widget.hub.id.startsWith('explore:'),
                         );
                         if (!position.isGrid || !widget.hub.isRecentlyAddedHub || item.kind != MediaKind.show ||
                             item.raw?['recentEpisodes'] != null || item.serverId == null) {

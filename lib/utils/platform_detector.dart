@@ -223,6 +223,11 @@ class PlatformDetector {
     return TvDetectionService.isTVSync();
   }
 
+  /// The force-TV verdict from stored settings. Desktop always uses the TV
+  /// pages/player (the desktop shell shows them beside a navigation rail);
+  /// everywhere else the stored force-TV pref decides, unchanged.
+  static bool effectiveForceTv({required bool storedForceTv}) => isDesktopOS() ? true : storedForceTv;
+
   /// Whether the device itself is a TV, ignoring the force-TV layout setting.
   /// For what the system draws, such as the launcher; [isTV] decides the app's
   /// own layout.
@@ -348,12 +353,17 @@ class PlatformDetector {
   static bool supportsPictureInPicture() => pictureInPictureAllowed(
     hostSupportsPictureInPicture: Platform.isAndroid || Platform.isIOS || Platform.isMacOS,
     isAppleTv: isAppleTV(),
-    isTv: isTV(),
+    // A desktop in TV layout is still a real windowed OS: macOS PiP stays.
+    isTv: isTV() && !isDesktopOS(),
     isAutomotive: isAutomotive(),
   );
 
-  /// Detects if the device is likely a tablet based on screen size
-  /// Uses diagonal screen size to determine if device is a tablet
+  static bool isLandscapeTablet(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return isMobile(context) && size.width > size.height && size.shortestSide >= 600;
+  }
+
+  /// Detects if the device is likely a tablet based on screen size.
   static bool isTablet(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final diagonal = sqrt(size.width * size.width + size.height * size.height);

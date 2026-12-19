@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,5 +88,39 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
     expect(selected, 1);
+  });
+
+  testWidgets('mouse drag scrubs the slider to the drop position', (tester) async {
+    var value = 0.0;
+    final ends = <double>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => FocusableSlider(
+              value: value,
+              min: 0,
+              max: 10,
+              divisions: 10,
+              onChanged: (next) => setState(() => value = next),
+              onChangeEnd: ends.add,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final center = tester.getCenter(find.byType(Slider));
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.down(Offset(center.dx - 200, center.dy));
+    await tester.pump();
+    await gesture.moveTo(Offset(center.dx + 200, center.dy));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+
+    expect(value, greaterThanOrEqualTo(7), reason: 'mouse drag reaches the right side of the track');
+    expect(ends, isNotEmpty);
   });
 }

@@ -276,6 +276,10 @@ class _Translations$detailExtras$sv extends Translations$detailExtras$en {
 	@override String get reviews => 'Recensioner';
 	@override String get readReview => 'Läs hela recensionen';
 	@override String directedBy({required Object name}) => 'Mer regisserad av ${name}';
+	@override String get startingPlayback => 'Startar uppspelning…';
+	@override String get switchingPlayer => 'Byter spelare…';
+	@override String get exitTrailer => 'Är du säker på att du vill stänga trailern?';
+	@override String get tryingAlternate => 'Provar en annan video…';
 	@override String get previewUnavailable => 'Den här förhandsvisningen kunde inte spelas upp. Du kan öppna den i dess ursprungliga app istället.';
 	@override String get openExternally => 'Öppna originalvideon';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$sv extends Translations$settings$en {
 	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Biblioteksdensitet';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Skalning';
 	@override String get compact => 'Kompakt';
 	@override String get comfortable => 'Luftig';
@@ -1662,6 +1667,8 @@ class _Translations$settings$sv extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Behåll TV-layout';
 	@override String get forceTvModeReverted => 'TV-layout återställd';
 	@override String get forceTvModeDescription => 'Tvinga TV-layout. För enheter som inte upptäcks automatiskt. Kräver omstart.';
+	@override String get classicDesktopLayout => 'Klassisk skrivbordslayout';
+	@override String get classicDesktopLayoutDescription => 'Använd skrivbordslayouten med sidnavigering i stället för tv-layouten';
 	@override String get startInFullscreen => 'Starta i helskärm';
 	@override String get startInFullscreenDescription => 'Öppna Luroka i helskärm vid start';
 	@override String get exitFullscreenOnPlayerClose => 'Avsluta helskärm vid stängning av spelare';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$sv extends Translations$homeLayout$en {
 	@override String get showRow => 'Visa rad';
 	@override String get hideRow => 'Göm rad';
 	@override String get moveUp => 'Flytta uppåt';
+	@override String get moveRow => 'Flytta rad';
 	@override String get moveToTop => 'Flytta längst upp';
+	@override String get moveToBottom => 'Flytta längst ned';
+	@override String get undo => 'Ångra';
+	@override String get serverArt => 'Föredra bilder från servern';
+	@override String get minimal => 'Minimal';
+	@override String get addRow => 'Lägg till rad';
+	@override String get cardStyle => 'Kortstil';
+	@override String get rowSearch => 'Hitta en rad';
+	@override String get progressHelp => 'Fortsätt titta visar filmer och avsnitt som du inte sett klart. Härnäst visar nästa avsnitt i en serie. Visa dem tillsammans eller på varsin rad.';
+	@override String windowDays({required Object count}) => '${count} dagar';
 	@override String get moveDown => 'Flytta ner';
 	@override String get pinnedCollections => 'Fästa samlingar';
 	@override String get pinInstructions => 'Öppna en samlings meny och välj Pin till Hem. Välj en fäst samling här för att ta bort genvägen.';
@@ -2195,6 +2212,8 @@ class _Translations$search$sv extends Translations$search$en {
 	final TranslationsSv _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Bästa träff';
+	@override String get voice => 'Röstsökning';
 	@override String get hint => 'Sök filmer, serier, musik...';
 	@override String get tryDifferentTerm => 'Prova en annan sökterm';
 	@override String get searchYourMedia => 'Sök i dina media';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$sv extends Translations$seerr$en {
 	@override String get restoreRequest => 'Återställ';
 	@override String get awaitingApproval => 'Väntar på godkännande';
 	@override String get needsAttention => 'Kräver uppmärksamhet';
-	@override String get availableInSeerr => 'Tillgänglig i Seerr';
-	@override String get notInYourLibraries => 'Tillgänglig i Seerr · Hittades inte i dina bibliotek';
+	@override String get searchAndRequest => 'Sök och begär via Seerr';
+	@override String get availableInSeerr => 'Tillgänglig enligt Seerr';
+	@override String get notInYourLibraries => 'Seerr visar titeln som tillgänglig, men den hittades inte i dina bibliotek. Statusen kan vara inaktuell.';
 	@override String get requestHistoryFailed => 'Det gick inte att läsa in dina förfrågningar';
 	@override String get noMyRequests => 'Inga förfrågningar att visa';
 	@override String get readyNotifications => 'Aviseringar om titlar som är klara att se';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$sv extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Bästa anime som sänds nu';
 	@override String get popularAnime => 'Mest populära anime';
 	@override String get trending => 'Trendar nu';
+	@override String get comingSoon => 'Kommer snart';
 	@override String get upcomingMovies => 'Kommande filmer';
 	@override String get upcomingShows => 'Kommande serier';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsSv {
 			'detailExtras.reviews' => 'Recensioner',
 			'detailExtras.readReview' => 'Läs hela recensionen',
 			'detailExtras.directedBy' => ({required Object name}) => 'Mer regisserad av ${name}',
+			'detailExtras.startingPlayback' => 'Startar uppspelning…',
+			'detailExtras.switchingPlayer' => 'Byter spelare…',
+			'detailExtras.exitTrailer' => 'Är du säker på att du vill stänga trailern?',
+			'detailExtras.tryingAlternate' => 'Provar en annan video…',
 			'detailExtras.previewUnavailable' => 'Den här förhandsvisningen kunde inte spelas upp. Du kan öppna den i dess ursprungliga app istället.',
 			'detailExtras.openExternally' => 'Öppna originalvideon',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favoriter är nu tillgängliga',
@@ -5829,12 +5854,12 @@ extension on TranslationsSv {
 			'kids.approvedTitles' => 'Godkända titlar',
 			'kids.approveForKids' => 'Godkänn för barn',
 			'kids.watchAgain' => 'Se igen',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Mina favoriter',
 			'kids.newEpisodesOfMyShows' => 'Nya avsnitt av mina serier',
 			'kids.parentList' => 'MDBList vald av en förälder',
 			'kids.parentListHint' => 'Välj en lista för barnens startsida. Bara titlar som tillåts för den här profilen visas.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Nya film- och seriebibliotek inkluderas också. Stäng av detta för att välja specifika bibliotek.',
 			'kids.appearanceSection' => 'Utseende',
 			'kids.disableParentPin' => 'Stäng av föräldra-PIN',
@@ -6280,6 +6305,7 @@ extension on TranslationsSv {
 			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Biblioteksdensitet',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Skalning',
 			'settings.compact' => 'Kompakt',
 			'settings.comfortable' => 'Luftig',
@@ -6342,13 +6368,13 @@ extension on TranslationsSv {
 			'settings.cellularQualityTitle' => 'Standardkvalitet på mobildata',
 			'settings.cellularQualitySameAsDefault' => 'Samma som standardkvalitet',
 			'settings.directPlayCoveredQuality' => 'Spela mindre videor i originalkvalitet',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Direktspela videor som redan ligger inom kvalitetsgränsen i stället för att transkoda dem',
 			'settings.videoCodecs' => 'Videokodekar',
 			'settings.videoCodecsDescription' => 'Kodekar utan bock transkodas av servern',
 			'settings.videoCodecsAlwaysAccepted' => 'Accepteras alltid',
 			'settings.musicQualityTitle' => 'Musikkvalitet',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Utseende för undertexter',
 			'settings.subtitleStylingDescription' => 'Anpassa undertexternas utseende',
 			'settings.smallSkipDuration' => 'Litet hoppsteg',
@@ -6548,6 +6574,8 @@ extension on TranslationsSv {
 			'settings.forceTvModeKeepConfirm' => 'Behåll TV-layout',
 			'settings.forceTvModeReverted' => 'TV-layout återställd',
 			'settings.forceTvModeDescription' => 'Tvinga TV-layout. För enheter som inte upptäcks automatiskt. Kräver omstart.',
+			'settings.classicDesktopLayout' => 'Klassisk skrivbordslayout',
+			'settings.classicDesktopLayoutDescription' => 'Använd skrivbordslayouten med sidnavigering i stället för tv-layouten',
 			'settings.startInFullscreen' => 'Starta i helskärm',
 			'settings.startInFullscreenDescription' => 'Öppna Luroka i helskärm vid start',
 			'settings.exitFullscreenOnPlayerClose' => 'Avsluta helskärm vid stängning av spelare',
@@ -6832,7 +6860,17 @@ extension on TranslationsSv {
 			'homeLayout.showRow' => 'Visa rad',
 			'homeLayout.hideRow' => 'Göm rad',
 			'homeLayout.moveUp' => 'Flytta uppåt',
+			'homeLayout.moveRow' => 'Flytta rad',
 			'homeLayout.moveToTop' => 'Flytta längst upp',
+			'homeLayout.moveToBottom' => 'Flytta längst ned',
+			'homeLayout.undo' => 'Ångra',
+			'homeLayout.serverArt' => 'Föredra bilder från servern',
+			'homeLayout.minimal' => 'Minimal',
+			'homeLayout.addRow' => 'Lägg till rad',
+			'homeLayout.cardStyle' => 'Kortstil',
+			'homeLayout.rowSearch' => 'Hitta en rad',
+			'homeLayout.progressHelp' => 'Fortsätt titta visar filmer och avsnitt som du inte sett klart. Härnäst visar nästa avsnitt i en serie. Visa dem tillsammans eller på varsin rad.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} dagar',
 			'homeLayout.moveDown' => 'Flytta ner',
 			'homeLayout.pinnedCollections' => 'Fästa samlingar',
 			'homeLayout.pinInstructions' => 'Öppna en samlings meny och välj Pin till Hem. Välj en fäst samling här för att ta bort genvägen.',
@@ -6844,6 +6882,8 @@ extension on TranslationsSv {
 			'homeLayout.emptyHint' => 'Rader kan vara dolda. Öppna Anpassa hem för att visa dem igen.',
 			'homeLayout.upcomingEpisodes' => 'Kommande avsnitt',
 			'homeLayout.upcomingOff' => 'Av',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingFavorites' => 'Favoriter',
 			'homeLayout.upcomingWatched' => 'Tittat på tidigare',
 			'homeLayout.upcomingAll' => 'Alla program',
@@ -6861,8 +6901,6 @@ extension on TranslationsSv {
 			'screenTime.hours' => ({required Object count}) => '${count} hr',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} tim ${minutes} min',
 			'activityStats.title' => 'Visa statistik',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Period',
 			'activityStats.last7Days' => '7 dagar',
 			'activityStats.last30Days' => '30 dagar',
@@ -6929,6 +6967,8 @@ extension on TranslationsSv {
 			'activityStats.chartScale' => ({required Object duration}) => 'Skala: 0 – ${duration}',
 			'activityStats.titlesPlayedLabel' => 'Titlar som har spelats upp',
 			'activityStats.playedHint' => 'Avsnitt räknas separat. Uppspelningstiden indikerar inte slutförande.',
+			'search.bestMatch' => 'Bästa träff',
+			'search.voice' => 'Röstsökning',
 			'search.hint' => 'Sök filmer, serier, musik...',
 			'search.tryDifferentTerm' => 'Prova en annan sökterm',
 			'search.searchYourMedia' => 'Sök i dina media',
@@ -7356,6 +7396,8 @@ extension on TranslationsSv {
 			'subtitlingStyling.anchorToScreenDescription' => 'Visa textbaserade undertexter i de svarta fälten under bredbildsvideon',
 			'subtitlingStyling.bold' => 'Fet',
 			'subtitlingStyling.italic' => 'Kursiv',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Renderingsupplösning',
 			'subtitlingStyling.renderResolutionScreen' => 'Skärmupplösning',
 			'subtitlingStyling.renderResolutionVideo' => 'Videoupplösning',
@@ -7375,8 +7417,6 @@ extension on TranslationsSv {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Lägg till rad',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Ta bort rad',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context och gpu-api ignoreras på Linux: inbäddad video renderas alltid via vo=libmpv på videoplanet, och gpu-next (som compute-shaders som ArtCNN behöver) kan inte köras inbäddat.',
 			'dialog.confirmAction' => 'Bekräfta åtgärd',
@@ -7808,6 +7848,7 @@ extension on TranslationsSv {
 			'explore.rows.airingAnime' => 'Bästa anime som sänds nu',
 			'explore.rows.popularAnime' => 'Mest populära anime',
 			'explore.rows.trending' => 'Trendar nu',
+			'explore.rows.comingSoon' => 'Kommer snart',
 			'explore.rows.upcomingMovies' => 'Kommande filmer',
 			'explore.rows.upcomingShows' => 'Kommande serier',
 			'explore.status.airing' => 'Pågår',
@@ -7869,6 +7910,8 @@ extension on TranslationsSv {
 			'explore.stats.completed' => ({required Object n}) => '${n} avslutade',
 			'explore.stats.onHold' => ({required Object n}) => '${n} på paus',
 			'explore.stats.dropped' => ({required Object n}) => '${n} hoppade av',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Vinter',
 			'explore.season.spring' => 'Vår',
 			'explore.season.summer' => 'Sommar',
@@ -7889,8 +7932,6 @@ extension on TranslationsSv {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Spel',
 			'explore.sourceMaterial.webComic' => 'Webbserie',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Musik',
 			'explore.sourceMaterial.otherMedia' => 'Annat',
 			'explore.creditRole.actor' => 'Skådespelare',
@@ -8383,6 +8424,8 @@ extension on TranslationsSv {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Nedladdningen misslyckades (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Efterbehandlingen misslyckades: ${reason}',
 			'downloads.reasonFileNotSaved' => 'filen kunde inte sparas på den här enheten',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'den delvisa nedladdningen kunde inte återupptas',
 			'downloads.reasonDeviceStorageFull' => 'den här enheten har slut på lagringsutrymme',
 			'downloads.notificationDownloading' => 'Laddar ned...',
@@ -8403,8 +8446,6 @@ extension on TranslationsSv {
 			'shaders.shaderImportFailed' => 'Det gick inte att importera shadern',
 			'shaders.deleteShader' => 'Ta bort shader',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Ta bort "${name}"?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Fjärrkontroll',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Ansluten till ${name}',
 			'companionRemote.unknownDevice' => 'Okänd enhet',
@@ -8709,8 +8750,9 @@ extension on TranslationsSv {
 			'seerr.restoreRequest' => 'Återställ',
 			'seerr.awaitingApproval' => 'Väntar på godkännande',
 			'seerr.needsAttention' => 'Kräver uppmärksamhet',
-			'seerr.availableInSeerr' => 'Tillgänglig i Seerr',
-			'seerr.notInYourLibraries' => 'Tillgänglig i Seerr · Hittades inte i dina bibliotek',
+			'seerr.searchAndRequest' => 'Sök och begär via Seerr',
+			'seerr.availableInSeerr' => 'Tillgänglig enligt Seerr',
+			'seerr.notInYourLibraries' => 'Seerr visar titeln som tillgänglig, men den hittades inte i dina bibliotek. Statusen kan vara inaktuell.',
 			'seerr.requestHistoryFailed' => 'Det gick inte att läsa in dina förfrågningar',
 			'seerr.noMyRequests' => 'Inga förfrågningar att visa',
 			'seerr.readyNotifications' => 'Aviseringar om titlar som är klara att se',
@@ -8896,6 +8938,8 @@ extension on TranslationsSv {
 			'animeFavorites.description' => 'Automatisk upptäckt använder anime-biblioteksnamn och tillgängliga anime-taggar eller ID:n. Välj bibliotek och korrigera enskilda favoriter. Val sparas på den här enheten för din profil.',
 			'animeFavorites.libraries' => 'Anime bibliotek',
 			'animeFavorites.libraryHint' => 'Bibliotek med namnet Anime känns igen automatiskt. Välj ett bibliotek för att ändra dess klassificering.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Favorittitlar',
 			'animeFavorites.titleHint' => 'Välj en titel för att markera den som anime eller korrigera en automatisk matchning.',
 			'animeFavorites.automatic' => 'Automatisk',
@@ -8917,8 +8961,6 @@ extension on TranslationsSv {
 			'addServer.password' => 'Lösenord',
 			'addServer.signIn' => 'Logga in',
 			'addServer.change' => 'Ändra',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Krävs',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Kunde inte nå servern: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Det gick inte att logga in: ${error}',

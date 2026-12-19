@@ -1,9 +1,19 @@
 package com.bokrez.luroka
 
-import android.app.Activity
+import android.app.AlertDialog
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -25,12 +35,18 @@ import java.util.Locale
 
 /** Official YouTube iframe fallback, kept inside Lumora. No library session or
  * server credentials are passed into the web player. */
-class TrailerEmbedActivity : Activity() {
+class TrailerEmbedActivity : ComponentActivity() {
+  private val tv by lazy { intent.getBooleanExtra("tv", false) }
+  private val accent by lazy { intent.getIntExtra("accent", 0xFFFF8066.toInt()) }
+  private var exitPrompt: AlertDialog? = null
+  private var resumeOnCancel = false
   private lateinit var web: WebView
-  private lateinit var play: Button
+  private lateinit var play: ImageButton
   private lateinit var seek: SeekBar
   private lateinit var clock: TextView
-  private lateinit var loading: ProgressBar
+  private lateinit var endTime: TextView
+  private lateinit var loading: LinearLayout
+  private lateinit var status: TextView
   private lateinit var header: LinearLayout
   private lateinit var transport: LinearLayout
   private val handler = Handler(Looper.getMainLooper())
@@ -56,9 +72,7 @@ class TrailerEmbedActivity : Activity() {
     }
   }
   private val timeout = Runnable {
-    if (!started && !isFinishing) {
-      if (!watchPage && !intent.getBooleanExtra("hasAlternate", false)) openWatchPage() else fail(0)
-    }
+    if (!started && !isFinishing) fail(0)
   }
 
   @Suppress("SetJavaScriptEnabled", "DEPRECATION")
@@ -71,22 +85,63 @@ class TrailerEmbedActivity : Activity() {
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
       View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-    val accent = intent.getIntExtra("accent", 0xFFFF8066.toInt())
-    val root = LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL
+    if (tv) onBackPressedDispatcher.addCallback(this) { requestExit() }
+    val root = FrameLayout(this).apply {
       setBackgroundColor(Color.BLACK)
     }
-    header = LinearLayout(this).apply { setPadding(dp(16), dp(8), dp(16), dp(8)); gravity = android.view.Gravity.CENTER_VERTICAL }
-    header.addView(button("‹", accent) { finish() }.apply { contentDescription = intent.getStringExtra("closeLabel") })
+    header = LinearLayout(this).apply {
+      gravity = Gravity.CENTER_VERTICAL
+      background = shade(GradientDrawable.Orientation.TOP_BOTTOM)
+    }
+    header.addView(Button(this).apply {
+      text = "×"
+      setTextColor(Color.WHITE)
+      setPadding(0, 0, 0, 0)
+      background = controlBackground()
+      setOnClickListener { requestExit() }
+      contentDescription = intent.getStringExtra("closeLabel")
+      textSize = if (tv) 30f else 26f
+    }, controlSize())
     header.addView(TextView(this).apply {
       text = intent.getStringExtra("title").orEmpty()
-      textSize = 19f; setTextColor(Color.WHITE); setPadding(dp(16), 0, 0, 0)
-      maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-    }, LinearLayout.LayoutParams(0, dp(48), 1f))
-    root.addView(header)
-    loading = ProgressBar(this).apply { isIndeterminate = true; indeterminateTintList = ColorStateList.valueOf(accent) }
-    root.addView(loading, LinearLayout.LayoutParams(dp(36), dp(36)).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL })
-    web = WebView(this).apply {
+      textSize = if (tv) 23f else 18f
+      setTextColor(Color.WHITE); setPaddingRelative(dp(14), 0, 0, 0)
+      typeface = Typeface.DEFAULT_BOLD
+      maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+    }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+    root.addView(header, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+    loading = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      gravity = android.view.Gravity.CENTER_HORIZONTAL
+    }
+    loading.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+      isIndeterminate = true
+      indeterminateTintList = ColorStateList.valueOf(accent)
+    }, LinearLayout.LayoutParams(dp(176), dp(6)))
+    status = TextView(this).apply {
+      text = intent.getStringExtra("loadingLabel")
+      textSize = 15f; setTextColor(Color.WHITE)
+      gravity = android.view.Gravity.CENTER
+      setPadding(dp(16), dp(6), dp(16), dp(6))
+      accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
+    loading.addView(status)
+    root.addView(loading, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+    try {
+      openPreview(root, key)
+    } catch (_: RuntimeException) {
+      fail(0)
+      releaseWeb()
+    } catch (_: LinkageError) {
+      fail(0)
+      releaseWeb()
+    }
+  }
+
+  @Suppress("SetJavaScriptEnabled")
+  private fun openPreview(root: FrameLayout, key: String) {
+    web = WebView(this)
+    web.apply {
       setBackgroundColor(Color.BLACK)
       settings.javaScriptEnabled = true
       settings.domStorageEnabled = true
@@ -97,6 +152,11 @@ class TrailerEmbedActivity : Activity() {
       isFocusable = false
       webChromeClient = WebChromeClient()
       webViewClient = object : WebViewClient() {
+        override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+          fail(0)
+          releaseWeb()
+          return true
+        }
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
           if (!request.isForMainFrame) return false
           if (!watchPage) return true
@@ -108,56 +168,165 @@ class TrailerEmbedActivity : Activity() {
         override fun onPageFinished(view: WebView, url: String) {
           if (watchPage) attachWatchPageTransport()
         }
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+          if (request.isForMainFrame && !started) fail(0)
+        }
       }
       addJavascriptInterface(Bridge(), "LumoraPreview")
     }
-    root.addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-    transport = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), dp(12)) }
+    root.addView(web, 0, FrameLayout.LayoutParams(-1, -1))
+    transport = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL
+      background = shade(GradientDrawable.Orientation.BOTTOM_TOP)
+    }
+    ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+      val safe = insets.getInsetsIgnoringVisibility(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      val gutter = dp(if (tv) 32 else 16)
+      header.setPadding(safe.left + gutter, safe.top + dp(12), safe.right + gutter, dp(28))
+      transport.setPadding(safe.left + gutter, dp(32), safe.right + gutter, safe.bottom + dp(8))
+      insets
+    }
     val buttons = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER }
-    buttons.addView(button("−10 s", accent) { seekTo(position - 10) })
-    play = button(intent.getStringExtra("playLabel") ?: "Play", accent) { toggle() }
-    buttons.addView(play, LinearLayout.LayoutParams(dp(150), dp(48)).apply { setMargins(dp(12), 0, dp(12), 0) })
-    buttons.addView(button("+10 s", accent) { seekTo(position + 10) })
+    buttons.addView(jumpButton(false), controlSize())
+    play = ImageButton(this).apply {
+      background = controlBackground(Color.WHITE)
+      scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+      val inset = dp(if (tv) 15 else 12)
+      setPadding(inset, inset, inset, inset)
+      imageTintList = ColorStateList.valueOf(Color.BLACK)
+      setOnClickListener { toggle() }
+    }
+    updatePlayIcon()
+    val size = dp(if (tv) 72 else 60)
+    val gap = dp(if (tv) 24 else 16)
+    buttons.addView(play, LinearLayout.LayoutParams(size, size).apply { setMargins(gap, 0, gap, 0) })
+    buttons.addView(jumpButton(true), controlSize())
     transport.addView(buttons)
+    val timeline = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+    clock = timeLabel("0:00")
+    endTime = timeLabel("–:––")
     seek = SeekBar(this).apply {
       max = 1000; progressTintList = ColorStateList.valueOf(accent); thumbTintList = ColorStateList.valueOf(accent)
+      progressBackgroundTintList = ColorStateList.valueOf(0x66ffffff)
+      isFocusable = !tv
       setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
         override fun onStartTrackingTouch(bar: SeekBar) { tracking = true; handler.removeCallbacks(hideControls) }
         override fun onStopTrackingTouch(bar: SeekBar) { tracking = false; seekTo(duration * bar.progress / 1000); scheduleHideControls() }
-        override fun onProgressChanged(bar: SeekBar, progress: Int, user: Boolean) {}
+        override fun onProgressChanged(bar: SeekBar, progress: Int, user: Boolean) {
+          if (!user || duration <= 0) return
+          val target = duration * progress / 1000
+          clock.text = format(target)
+          if (!tracking) seekTo(target)
+        }
       })
     }
-    transport.addView(seek, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40)))
-    clock = TextView(this).apply { setTextColor(Color.LTGRAY); gravity = android.view.Gravity.CENTER; textSize = 12f }
-    transport.addView(clock)
-    root.addView(transport)
+    timeline.addView(clock)
+    timeline.addView(seek, LinearLayout.LayoutParams(0, dp(48), 1f))
+    timeline.addView(endTime)
+    transport.addView(timeline)
+    transport.visibility = View.GONE
+    root.addView(transport, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
     setContentView(root)
     // Android's documented loadDataWithBaseURL referrer identifies this app to
     // the iframe and avoids YouTube error 153 (missing client identity).
     val origin = "https://$packageName"
     val html = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
       html,body,#player{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body>
-      <div id="player"></div><script src="https://www.youtube.com/iframe_api"></script><script>
+      <div id="player"></div><script>
       var player;
       function onYouTubeIframeAPIReady(){player=new YT.Player('player',{width:'100%',height:'100%',videoId:'$key',
-        playerVars:{autoplay:1,controls:1,playsinline:1,fs:0,rel:0,origin:'$origin'},events:{
+        playerVars:{autoplay:1,controls:0,playsinline:1,fs:0,rel:0,origin:'$origin'},events:{
           onReady:function(){LumoraPreview.ready();player.playVideo();},
+          onAutoplayBlocked:function(){LumoraPreview.blocked();},
           onStateChange:function(e){LumoraPreview.state(e.data);},
           onError:function(e){LumoraPreview.error(e.data);}
         }});}
       setInterval(function(){if(player&&player.getCurrentTime){LumoraPreview.progress(player.getCurrentTime(),player.getDuration());}},500);
-      </script></body></html>"""
+      </script><script src="https://www.youtube.com/iframe_api" onerror="LumoraPreview.error(0)"></script></body></html>"""
     web.loadDataWithBaseURL(origin, html, "text/html", "UTF-8", null)
-    handler.postDelayed(timeout, 18000)
-    play.requestFocus()
+    handler.postDelayed(timeout, if (intent.getBooleanExtra("hasAlternate", false)) 7500L else 12000L)
   }
 
-  private fun button(label: String, accent: Int, action: () -> Unit) = Button(this).apply {
-    text = label; isAllCaps = false; textSize = 15f; typeface = Typeface.DEFAULT_BOLD
-    setTextColor(Color.WHITE)
-    backgroundTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
-      intArrayOf(accent, 0xFF24212D.toInt()))
-    setOnClickListener { action() }
+  private fun shade(direction: GradientDrawable.Orientation) =
+    GradientDrawable(direction, intArrayOf(0xE6000000.toInt(), 0x99000000.toInt(), Color.TRANSPARENT))
+
+  private fun requestExit() {
+    if (!tv) { finish(); return }
+    if (destroyed || isFinishing || exitPrompt != null) return
+    handler.removeCallbacks(hideControls)
+    resumeOnCancel = playing || (!started && loading.visibility == View.VISIBLE)
+    if (playing) javascript("player.pauseVideo()")
+    val dialog = AlertDialog.Builder(this)
+      .setTitle(intent.getStringExtra("title"))
+      .setMessage(intent.getStringExtra("exitQuestion"))
+      .setNegativeButton(intent.getStringExtra("keepLabel"), null)
+      .setPositiveButton(intent.getStringExtra("exitLabel")) { _, _ -> finish() }
+      .setOnDismissListener {
+        exitPrompt = null
+        if (!destroyed && !isFinishing) {
+          if (resumeOnCancel) javascript("player.playVideo()")
+          showControls(focus = true)
+        }
+      }.create()
+    exitPrompt = dialog
+    dialog.show()
+    dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+      cornerRadius = dp(24).toFloat()
+      setColor(0xFF151820.toInt())
+    })
+    for (id in listOf(AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_POSITIVE)) {
+      dialog.getButton(id).apply {
+        isAllCaps = false
+        setTextColor(Color.WHITE)
+        background = controlBackground()
+        if (id == AlertDialog.BUTTON_NEGATIVE) requestFocus()
+      }
+    }
+  }
+
+  private fun updatePlayIcon() {
+    play.setImageResource(if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
+    play.contentDescription = intent.getStringExtra(if (playing) "pauseLabel" else "playLabel")
+  }
+  private fun controlBackground(idle: Int = 0x99151820.toInt()) = GradientDrawable().apply {
+    cornerRadius = dp(48).toFloat()
+    setColor(idle)
+    setStroke(dp(4), ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed),
+      intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(accent, accent, Color.TRANSPARENT)))
+  }
+
+  private fun timeLabel(initial: String) = TextView(this).apply {
+    text = initial; textSize = if (tv) 16f else 13f
+    setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    fontFeatureSettings = "tnum"
+  }
+  private fun controlSize(): LinearLayout.LayoutParams {
+    val side = dp(if (tv) 54 else 48)
+    return LinearLayout.LayoutParams(side, side)
+  }
+  private fun jumpButton(forward: Boolean) = object : Button(this) {
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = 2.2f; color = Color.WHITE
+    }
+    init {
+      text = "10"; textSize = if (tv) 13f else 12f
+      setPadding(0, dp(3), 0, 0)
+      setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
+      background = controlBackground()
+      contentDescription = intent.getStringExtra(if (forward) "forwardLabel" else "backLabel")
+      setOnClickListener { seekTo(position + if (forward) 10 else -10) }
+    }
+    override fun onDraw(canvas: Canvas) {
+      super.onDraw(canvas)
+      canvas.save()
+      canvas.translate(width / 2f, height / 2f)
+      canvas.scale(width / (if (forward) 48f else -48f), height / 48f)
+      canvas.drawArc(-12f, -11f, 12f, 13f, -34f, 310f, false, stroke)
+      canvas.drawLine(1f, -11f, -3f, -15f, stroke)
+      canvas.drawLine(1f, -11f, -3f, -7f, stroke)
+      canvas.restore()
+    }
   }
   private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
   private fun javascript(code: String) {
@@ -171,6 +340,8 @@ class TrailerEmbedActivity : Activity() {
   private fun openWatchPage() {
     if (watchPage || destroyed) return
     watchPage = true; started = false
+    status.text = intent.getStringExtra("loadingLabel")
+    transport.visibility = View.GONE
     loading.visibility = View.VISIBLE
     web.isFocusable = true; web.isFocusableInTouchMode = true
     // The system TV WebView advertises an embedded "wv" browser. Use its
@@ -178,7 +349,7 @@ class TrailerEmbedActivity : Activity() {
     // iframe and otherwise receives YouTube's unsupported-WebView response.
     web.settings.userAgentString = web.settings.userAgentString
       .replace("; wv", "").replace("Version/4.0 ", "")
-    handler.removeCallbacks(timeout); handler.postDelayed(timeout, 25000)
+    handler.removeCallbacks(timeout); handler.postDelayed(timeout, 12000)
     android.util.Log.i("LumoraTrailers", "Opening in-app YouTube watch page")
     web.loadUrl("https://m.youtube.com/watch?v=$videoKey")
   }
@@ -207,10 +378,10 @@ class TrailerEmbedActivity : Activity() {
   private fun toggle() { javascript(if (playing) "player.pauseVideo()" else "player.playVideo()") }
   private fun scheduleHideControls() {
     handler.removeCallbacks(hideControls)
-    if (playing && started && !tracking && !destroyed) handler.postDelayed(hideControls, 4000)
+    if (playing && started && !tracking && !destroyed && exitPrompt == null) handler.postDelayed(hideControls, 4000)
   }
   private fun showControls(focus: Boolean = false) {
-    if (destroyed) return
+    if (destroyed || loading.visibility == View.VISIBLE) return
     val wasVisible = controlsVisible
     controlsVisible = true
     for (view in listOf(header, transport)) {
@@ -254,6 +425,7 @@ class TrailerEmbedActivity : Activity() {
     return String.format(Locale.US, "%d:%02d", total / 60, total % 60)
   }
   private fun fail(code: Int) {
+    if (destroyed || isFinishing) return
     android.util.Log.w("LumoraTrailers", "Embedded player unavailable (YouTube code $code)")
     setResult(RESULT_CANCELED); finish()
   }
@@ -266,25 +438,47 @@ class TrailerEmbedActivity : Activity() {
     }
     return super.onKeyDown(keyCode, event)
   }
-  override fun onPause() { javascript("player.pauseVideo()"); super.onPause() }
-  @Suppress("DEPRECATION")
-  override fun onDestroy() {
+  override fun onPause() {
+    resumeOnCancel = false
+    javascript("player.pauseVideo()")
+    super.onPause()
+  }
+  private fun releaseWeb() {
+    if (destroyed) return
     destroyed = true; handler.removeCallbacksAndMessages(null)
-    if (::web.isInitialized) { web.removeJavascriptInterface("LumoraPreview"); web.stopLoading(); web.destroy() }
+    exitPrompt?.dismiss()
+    if (::web.isInitialized) {
+      (web.parent as? FrameLayout)?.removeView(web)
+      web.destroy()
+    }
+  }
+  override fun onDestroy() {
+    releaseWeb()
     super.onDestroy()
   }
   inner class Bridge {
+    @JavascriptInterface fun blocked() { handler.post {
+      if (destroyed || started || isFinishing) return@post
+      handler.removeCallbacks(timeout)
+      loading.visibility = View.GONE
+      showControls(focus = true)
+    } }
     @JavascriptInterface fun ready() { handler.post {
       if (destroyed) return@post
-      loading.visibility = View.GONE
+      status.text = intent.getStringExtra("startingLabel")
       android.util.Log.i("LumoraTrailers", "Embedded player ready")
     } }
     @JavascriptInterface fun state(value: Int) { handler.post {
       if (destroyed) return@post
       val wasPlaying = playing
       playing = value == 1
-      play.text = intent.getStringExtra(if (playing) "pauseLabel" else "playLabel") ?: if (playing) "Pause" else "Play"
+      updatePlayIcon()
       if (playing) {
+        if (exitPrompt != null) javascript("player.pauseVideo()")
+        if (!started) {
+          loading.visibility = View.GONE
+          showControls(focus = true)
+        }
         started = true
         handler.removeCallbacks(timeout)
         if (!wasPlaying) {
@@ -300,11 +494,14 @@ class TrailerEmbedActivity : Activity() {
       if (destroyed || !seconds.isFinite() || !length.isFinite()) return@post
       position = seconds; duration = length
       if (!tracking && length > 0) seek.progress = (seconds / length * 1000).toInt().coerceIn(0, 1000)
-      clock.text = "${format(seconds)} / ${format(length)}"
+      if (!tracking) clock.text = format(seconds)
+      if (length > 0) endTime.text = format(length)
     } }
     @JavascriptInterface fun error(code: Int) { handler.post {
       if (destroyed) return@post
-      if (!watchPage && !intent.getBooleanExtra("hasAlternate", false)) openWatchPage() else fail(code)
+      if (!watchPage && (code == 101 || code == 150) && !intent.getBooleanExtra("hasAlternate", false)) {
+        openWatchPage()
+      } else fail(code)
     } }
   }
 }

@@ -161,7 +161,10 @@ class _PlexClient extends _FavoritesClient {
 }
 
 class _SplitShowClient extends _FavoritesClient {
-  _SplitShowClient(MediaItem favorite) : super({'uhd': [favorite]});
+  _SplitShowClient(MediaItem favorite)
+    : super({
+        'uhd': [favorite],
+      });
 
   final matching = Completer<List<MediaItem>>();
   final episodes = <String, List<MediaItem>>{};
@@ -252,7 +255,10 @@ Future<void> _pumpFavorites(
             ChangeNotifierProvider(create: (_) => WatchStateStore()),
             ChangeNotifierProvider(
               create: (context) => GroupedShowWatchState(
-                multiServer, librariesProvider, context.read<HiddenLibrariesProvider>(), context.read<WatchStateStore>(),
+                multiServer,
+                librariesProvider,
+                context.read<HiddenLibrariesProvider>(),
+                context.read<WatchStateStore>(),
               ),
             ),
           ],
@@ -298,13 +304,20 @@ void main() {
     await storage.setActiveProfileId('local-profile');
     await storage.setCatalogFavorite(
       'local-profile',
-      const CatalogItem(source: CatalogSourceId.tmdb, kind: MediaKind.movie, title: 'Saved discovery',
-        ids: CatalogItemIds(tmdb: 123)),
+      const CatalogItem(
+        source: CatalogSourceId.tmdb,
+        kind: MediaKind.movie,
+        title: 'Saved discovery',
+        ids: CatalogItemIds(tmdb: 123),
+      ),
       true,
     );
-    final client = _FavoritesClient({'movies': [_favorite('a', 'Server favorite', 'movies')]});
+    final client = _FavoritesClient({
+      'movies': [_favorite('a', 'Server favorite', 'movies')],
+    });
     await _pumpFavorites(tester, client: client, libraries: [_library('movies', 'Movies')]);
-    final titles = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
+    final titles = tester
+        .widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
         .map((card) => (card.item as MediaItem).title);
     expect(titles, containsAll(['Saved discovery', 'Server favorite']));
   });
@@ -313,107 +326,154 @@ void main() {
     final storage = await StorageService.getInstance();
     await storage.setActiveProfileId('local-profile');
     await _pumpFavorites(tester, client: _FavoritesClient({}), libraries: []);
-    const item = CatalogItem(source: CatalogSourceId.tmdb, kind: MediaKind.movie,
-      title: 'New bookmark', ids: CatalogItemIds(tmdb: 7));
+    const item = CatalogItem(
+      source: CatalogSourceId.tmdb,
+      kind: MediaKind.movie,
+      title: 'New bookmark',
+      ids: CatalogItemIds(tmdb: 7),
+    );
     await storage.setCatalogFavorite('local-profile', item, true);
     await tester.pumpAndSettle();
-    expect(tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
-        .map((card) => (card.item as MediaItem).title), contains('New bookmark'));
+    expect(
+      tester
+          .widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
+          .map((card) => (card.item as MediaItem).title),
+      contains('New bookmark'),
+    );
     await storage.setCatalogFavorite('local-profile', item, false);
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsNothing);
   });
 
   for (final tv in [false, true]) {
-  testWidgets('${tv ? 'TV' : 'phone'} favorite checks unwatched episodes in an unfavorited copy', (tester) async {
-    TvDetectionService.debugSetAppleTVOverride(tv);
-    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-    final uhd = MediaItem.jellyfin(
-      id: 'uhd-show', kind: MediaKind.show, title: 'Three seasons', serverId: _serverId, libraryId: 'uhd',
-      leafCount: 1, viewedLeafCount: 1, raw: {'ProviderIds': {'Imdb': 'tt1234567'}},
-    );
-    final hd = uhd.copyWith(id: 'hd-show', libraryId: 'hd', libraryTitle: 'TV Shows', leafCount: 3, viewedLeafCount: 1);
-    MediaItem episode(String id, int season, {bool watched = false}) => MediaItem.jellyfin(
-      id: id, kind: MediaKind.episode, parentIndex: season, index: 1, viewCount: watched ? 1 : 0,
-    );
-    final client = _SplitShowClient(uhd);
-    client.episodes['uhd-show'] = [episode('uhd-1', 1, watched: true)];
-    client.episodes['hd-show'] = [episode('hd-1', 1), episode('hd-2', 2, watched: true), episode('hd-3', 3)];
-    await _pumpFavorites(
-      tester,
-      client: client,
-      libraries: [
-        _library('uhd', 'TV Shows 4K', kind: MediaKind.show),
-        _library('hd', 'TV Shows', kind: MediaKind.show),
-      ],
-      groupShowWatchState: true,
-    );
-    FocusableMediaCard card() => tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard));
-    expect(card().groupedShowWatchStatus?.remaining, isNull);
-    expect(card().groupedShowWatchStatus?.isWatched, isFalse);
-    await tester.tap(find.byKey(const ValueKey('favorites_hide_watched_shows')));
-    await tester.pumpAndSettle();
-    expect(find.byType(FocusableMediaCard), findsOneWidget);
+    testWidgets('${tv ? 'TV' : 'phone'} favorite checks unwatched episodes in an unfavorited copy', (tester) async {
+      TvDetectionService.debugSetAppleTVOverride(tv);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      final uhd = MediaItem.jellyfin(
+        id: 'uhd-show',
+        kind: MediaKind.show,
+        title: 'Three seasons',
+        serverId: _serverId,
+        libraryId: 'uhd',
+        leafCount: 1,
+        viewedLeafCount: 1,
+        raw: {
+          'ProviderIds': {'Imdb': 'tt1234567'},
+        },
+      );
+      final hd = uhd.copyWith(
+        id: 'hd-show',
+        libraryId: 'hd',
+        libraryTitle: 'TV Shows',
+        leafCount: 3,
+        viewedLeafCount: 1,
+      );
+      MediaItem episode(String id, int season, {bool watched = false}) => MediaItem.jellyfin(
+        id: id,
+        kind: MediaKind.episode,
+        parentIndex: season,
+        index: 1,
+        viewCount: watched ? 1 : 0,
+      );
+      final client = _SplitShowClient(uhd);
+      client.episodes['uhd-show'] = [episode('uhd-1', 1, watched: true)];
+      client.episodes['hd-show'] = [episode('hd-1', 1), episode('hd-2', 2, watched: true), episode('hd-3', 3)];
+      await _pumpFavorites(
+        tester,
+        client: client,
+        libraries: [
+          _library('uhd', 'TV Shows 4K', kind: MediaKind.show),
+          _library('hd', 'TV Shows', kind: MediaKind.show),
+        ],
+        groupShowWatchState: true,
+      );
+      FocusableMediaCard card() => tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard));
+      expect(card().groupedShowWatchStatus?.remaining, isNull);
+      expect(card().groupedShowWatchStatus?.isWatched, isFalse);
+      if (tv) {
+        await tester.tap(find.byKey(const ValueKey('favorites_options')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.downloads.unwatchedOnly));
+      } else {
+        await tester.tap(find.byKey(const ValueKey('favorites_hide_watched_shows')));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(FocusableMediaCard), findsOneWidget);
 
-    client.matching.complete([
-      uhd,
-      hd,
-      hd.copyWith(id: 'hd-alias'),
-      hd.copyWith(id: 'another-series', raw: {'ProviderIds': {'Imdb': 'tt7654321'}}),
-    ]);
-    client.episodes['hd-alias'] = client.episodes['hd-show']!;
-    await tester.pumpAndSettle();
-    expect(card().groupedShowWatchStatus?.remaining, 1);
-    expect((card().item as MediaItem).raw?['lurokaCopyCount'], 2);
-    card().onTap!();
-    await tester.pumpAndSettle();
-    final panel = find.byType(LibrarySelectionPanel);
-    expect(tester.widget<LibrarySelectionPanel>(panel).choices.map((choice) => choice.title),
-        unorderedEquals(['TV Shows', 'TV Shows 4K']));
-    Navigator.of(tester.element(panel)).pop();
-    await tester.pumpAndSettle();
-    final context = tester.element(find.byType(FavoritesScreen));
-    final grouped = context.read<GroupedShowWatchState>();
-    expect(grouped.withKnownCopies([uhd]).map((copy) => copy.id), contains('hd-show'));
-    grouped.check([hd, uhd]);
-    expect(grouped.statusFor([hd, uhd])?.remaining, 1);
-    expect(client.episodeRequests, unorderedEquals(['uhd-show', 'hd-show', 'hd-alias']), reason: 'watch state retains every real record');
+      client.matching.complete([
+        uhd,
+        hd,
+        hd.copyWith(id: 'hd-alias'),
+        hd.copyWith(
+          id: 'another-series',
+          raw: {
+            'ProviderIds': {'Imdb': 'tt7654321'},
+          },
+        ),
+      ]);
+      client.episodes['hd-alias'] = client.episodes['hd-show']!;
+      await tester.pumpAndSettle();
+      expect(card().groupedShowWatchStatus?.remaining, 1);
+      expect((card().item as MediaItem).raw?['lurokaCopyCount'], 2);
+      card().onTap!();
+      await tester.pumpAndSettle();
+      final panel = find.byType(LibrarySelectionPanel);
+      expect(
+        tester.widget<LibrarySelectionPanel>(panel).choices.map((choice) => choice.title),
+        unorderedEquals(['TV Shows', 'TV Shows 4K']),
+      );
+      Navigator.of(tester.element(panel)).pop();
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(FavoritesScreen));
+      final grouped = context.read<GroupedShowWatchState>();
+      expect(grouped.withKnownCopies([uhd]).map((copy) => copy.id), contains('hd-show'));
+      grouped.check([hd, uhd]);
+      expect(grouped.statusFor([hd, uhd])?.remaining, 1);
+      expect(
+        client.episodeRequests,
+        unorderedEquals(['uhd-show', 'hd-show', 'hd-alias']),
+        reason: 'watch state retains every real record',
+      );
 
-    final hidden = context.read<HiddenLibrariesProvider>();
-    await hidden.hideLibrary('$_serverId:hd');
-    await tester.pumpAndSettle();
-    expect(grouped.withKnownCopies([uhd]).map((copy) => copy.id), ['uhd-show']);
-    expect(find.byType(FocusableMediaCard), findsNothing);
-    await hidden.unhideLibrary('$_serverId:hd');
-    await tester.pumpAndSettle();
-    expect(card().groupedShowWatchStatus?.remaining, 1);
+      final hidden = context.read<HiddenLibrariesProvider>();
+      await hidden.hideLibrary('$_serverId:hd');
+      await tester.pumpAndSettle();
+      expect(grouped.withKnownCopies([uhd]).map((copy) => copy.id), ['uhd-show']);
+      expect(find.byType(FocusableMediaCard), findsNothing);
+      await hidden.unhideLibrary('$_serverId:hd');
+      await tester.pumpAndSettle();
+      expect(card().groupedShowWatchStatus?.remaining, 1);
 
-    WatchStateNotifier().notify(
-      WatchStateEvent(
-        itemId: 'hd-3',
-        serverId: ServerId(_serverId),
-        changeType: WatchStateChangeType.watched,
-        parentChain: ['hd-show'],
-        serverAcknowledged: true,
-        isNowWatched: true,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(grouped.statusFor([uhd])?.isWatched, isTrue);
-    expect(find.byType(FocusableMediaCard), findsNothing, reason: 'Hide watched uses the combined episode state');
-    final watchState = context.read<WatchStateStore>();
-    watchState.recordObservations(
-      [(item: episode('hd-3', 3, watched: true).copyWith(serverId: _serverId), clientScope: _serverId)],
-      watermark: watchState.observationWatermark,
-      epoch: watchState.observationEpoch,
-    );
-    await tester.pumpAndSettle();
-    expect(grouped.statusFor([uhd])?.isWatched, isTrue, reason: 'a newer read elsewhere cannot restore a stale badge');
-    client.episodes['hd-show'] = [episode('hd-1', 1, watched: true)];
-    grouped.invalidate();
-    await tester.pumpAndSettle();
-    expect(card().groupedShowWatchStatus?.isWatched, isFalse, reason: 'a partial episode response is not completion');
-  });
+      WatchStateNotifier().notify(
+        WatchStateEvent(
+          itemId: 'hd-3',
+          serverId: ServerId(_serverId),
+          changeType: WatchStateChangeType.watched,
+          parentChain: ['hd-show'],
+          serverAcknowledged: true,
+          isNowWatched: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(grouped.statusFor([uhd])?.isWatched, isTrue);
+      expect(find.byType(FocusableMediaCard), findsNothing, reason: 'Hide watched uses the combined episode state');
+      final watchState = context.read<WatchStateStore>();
+      watchState.recordObservations(
+        [(item: episode('hd-3', 3, watched: true).copyWith(serverId: _serverId), clientScope: _serverId)],
+        watermark: watchState.observationWatermark,
+        epoch: watchState.observationEpoch,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        grouped.statusFor([uhd])?.isWatched,
+        isTrue,
+        reason: 'a newer read elsewhere cannot restore a stale badge',
+      );
+      client.episodes['hd-show'] = [episode('hd-1', 1, watched: true)];
+      grouped.invalidate();
+      await tester.pumpAndSettle();
+      expect(card().groupedShowWatchStatus?.isWatched, isFalse, reason: 'a partial episode response is not completion');
+    });
   }
 
   testWidgets('Favorites hands already loaded items to the profile Spotlight without extra requests', (tester) async {
@@ -513,9 +573,9 @@ void main() {
 
     await _pumpFavorites(tester, client: client, libraries: [_library('movies', 'Movies'), _library('shows', 'Shows')]);
 
-    expect(find.text('Alpha Movie'), findsWidgets);
-    expect(find.text('Beta Movie'), findsOneWidget);
-    expect(find.text('Charlie Show'), findsOneWidget);
+    for (final title in ['Alpha Movie', 'Beta Movie', 'Charlie Show']) {
+      expect(find.descendant(of: find.byType(FocusableMediaCard), matching: find.text(title)), findsOneWidget);
+    }
     expect(client.calls, hasLength(2));
     for (final call in client.calls) {
       final filter = call.query.filters.single;
@@ -537,7 +597,7 @@ void main() {
     final a = _favorite('a', 'Shared movie', 'mixed').copyWith(kind: MediaKind.movie, year: 2026);
     final b = _favorite('b', 'Shared movie', 'anime').copyWith(kind: MediaKind.movie, year: 2026);
     final client = _FavoritesClient({
-      'mixed': [a],
+      'mixed': [a, _favorite('c', 'Other movie', 'mixed').copyWith(kind: MediaKind.movie, year: 2025)],
       'anime': [b],
     });
     await _pumpFavorites(
@@ -546,6 +606,9 @@ void main() {
       libraries: [_library('mixed', 'Movies'), _library('anime', 'Anime Movies')],
     );
     final before = client.calls.length;
+    expect(find.byType(FocusableMediaCard), findsNWidgets(2));
+    await tester.ensureVisible(find.text(t.animeFavorites.filter));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(t.animeFavorites.filter));
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsOneWidget);

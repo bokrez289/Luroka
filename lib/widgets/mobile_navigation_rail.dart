@@ -4,6 +4,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../i18n/strings.g.dart';
 import '../navigation/navigation_tabs.dart';
 import 'app_icon.dart';
+import 'luroka_mark.dart';
+import '../utils/platform_detector.dart';
 
 /// The mobile shell's navigation in landscape: the bottom [NavigationBar]'s
 /// destinations on a leading Material [NavigationRail], so a wide, short
@@ -64,13 +66,21 @@ class MobileNavigationRail extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final height = constraints.maxHeight;
+          final tablet = PlatformDetector.isLandscapeTablet(context);
           final labelled = showLabels && labelsFit(destinations: tabs.length, hasLeading: isOffline, height: height);
           final rail = NavigationRail(
+            minWidth: tablet ? 72 : null,
+            backgroundColor: tablet ? Theme.of(context).scaffoldBackgroundColor : null,
+            indicatorColor: tablet ? Theme.of(context).colorScheme.primary.withValues(alpha: .14) : null,
             selectedIndex: selectedIndex >= 0 ? selectedIndex : null,
             onDestinationSelected: (index) => onDestinationSelected(tabs[index].id),
             labelType: labelled ? NavigationRailLabelType.all : NavigationRailLabelType.none,
             groupAlignment: 0,
-            leading: isOffline ? _reconnectAction(context) : null,
+            leading: isOffline
+                ? _reconnectAction(context)
+                : tablet && height > tabs.length * _labelledExtent + _leadingExtent
+                ? const Padding(padding: EdgeInsets.all(12), child: LurokaMark(size: 26))
+                : null,
             destinations: [for (final tab in tabs) _destination(context, tab)],
           );
           // NavigationRail needs a bounded height. Give it at least the viewport

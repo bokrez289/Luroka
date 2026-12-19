@@ -196,14 +196,14 @@ void main() {
       await storage.setActiveProfileId(first.id);
       await provider.initialize();
       await settings.prepareProfileSettings([first.id, second.id]);
-      await settings.write(SettingsService.posterDetails, true);
+      await settings.write(SettingsService.posterDetails, false);
       final details = settings.listenable(SettingsService.posterDetails);
 
       expect(await provider.activate(second), isTrue);
-      expect(details.value, isFalse);
+      expect(details.value, isTrue);
       await settings.write(SettingsService.showThemeMusic, false);
       expect(await provider.activate(first), isTrue);
-      expect(details.value, isTrue);
+      expect(details.value, isFalse);
       expect(settings.read(SettingsService.showThemeMusic), isTrue);
       expect(await provider.activate(second), isTrue);
       expect(settings.read(SettingsService.showThemeMusic), isFalse);

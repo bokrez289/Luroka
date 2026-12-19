@@ -13,6 +13,14 @@ class StudioTitles {
 
   List<MediaItem> get items => [for (final group in _groups) group.copies.first];
 
+  List<MediaItem> get posters => [
+    for (final group in _groups)
+      if (group.copies.length == 1)
+        group.copies.first
+      else
+        group.copies.first.copyWith(raw: {...?group.copies.first.raw, 'lurokaCopyCount': group.copies.length}),
+  ];
+
   List<MediaItem> copiesFor(MediaItem item) => List.unmodifiable(_byItem[item.globalKey]?.copies ?? [item]);
 
   void addAll(Iterable<MediaItem> items) {

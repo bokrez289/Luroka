@@ -4,27 +4,60 @@
 /// `trailer.id`, Simkl `trailer`, Seerr/TMDB `videos[].key`) and each used to
 /// interpolate the same watch URL, so the host lived in four places.
 ///
-/// The host is deliberately absent from `android/app/src/main/res/xml/
-/// network_security_config.xml`: these URLs are handed to the platform browser
-/// through `url_launcher` and are never fetched by the app's own HTTP stack,
-/// so they are not fixed endpoints to pin. `test/android/
-/// network_security_config_test.dart` enforces that distinction for the
-/// services that *do* make requests.
+/// Only normalized video IDs are handed to the embedded player.
 library;
 
 const _youTubeWatchPrefix = 'https://www.youtube.com/watch?v=';
 
 String? youtubeTrailerKey(String url) {
-  final uri = Uri.tryParse(url);
-  if (uri == null || uri.scheme != 'https') return null;
-  final segments = uri.pathSegments;
-  final key = uri.host == 'youtu.be'
+  final value = url.trim();
+  if (_videoId.hasMatch(value)) return value;
+  final uri = Uri.tryParse(value);
+  if (uri == null || !{'https', 'http'}.contains(uri.scheme) || uri.userInfo.isNotEmpty) return null;
+  final segments = uri.pathSegments.where((part) => part.isNotEmpty).toList();
+  final key = uri.host == 'youtu.be' || uri.host == 'www.youtu.be'
       ? segments.firstOrNull
-      : uri.host == 'youtube.com' || uri.host.endsWith('.youtube.com')
+      : _youtubeHost(uri.host)
       ? uri.queryParameters['v'] ??
-            (segments.length == 2 && const {'embed', 'shorts', 'live'}.contains(segments.first) ? segments.last : null)
+            (segments.length == 2 && const {'embed', 'shorts', 'live', 'v'}.contains(segments.first)
+                ? segments.last
+                : null)
       : null;
-  return key != null && RegExp(r'^[\w-]{11}$').hasMatch(key) ? key : null;
+  return key != null && _videoId.hasMatch(key) ? key : null;
+}
+
+final _videoId = RegExp(r'^[a-zA-Z0-9_-]{11}$');
+
+bool _youtubeHost(String host) =>
+    host == 'youtube.com' ||
+    host.endsWith('.youtube.com') ||
+    host == 'youtube-nocookie.com' ||
+    host.endsWith('.youtube-nocookie.com');
+
+/// Keep the selected trailer first. A failed embed shouldn't retry the same
+/// video under a different provider URL, or pass a watch page to a decoder.
+List<String> trailerCandidates(Iterable<String> references) {
+  final result = <String>{};
+  for (final reference in references) {
+    final value = reference.trim();
+    final key = youtubeTrailerKey(value);
+    if (key != null) {
+      result.add('$_youTubeWatchPrefix$key');
+    } else {
+      final uri = Uri.tryParse(value);
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          uri.host.isEmpty ||
+          uri.userInfo.isNotEmpty ||
+          _youtubeHost(uri.host) ||
+          uri.host == 'youtu.be' ||
+          uri.host == 'www.youtu.be') {
+        continue;
+      }
+      result.add(value);
+    }
+  }
+  return result.toList();
 }
 
 /// Resolves a provider trailer reference to an absolute URL.

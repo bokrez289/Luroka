@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../test_helpers/cinema_preview.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:luroka/exceptions/media_server_exceptions.dart';
 import 'package:luroka/focus/dpad_navigator.dart';
+import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/focus/focusable_text_field.dart';
 import 'package:luroka/focus/key_event_utils.dart';
 import 'package:luroka/i18n/strings.g.dart';
@@ -50,7 +52,7 @@ import 'package:luroka/widgets/loading_indicator_box.dart';
 import 'package:luroka/widgets/person_search_row.dart';
 import 'package:luroka/widgets/mobile_keyboard_scope.dart';
 import 'package:luroka/widgets/library_selection_panel.dart';
-import 'package:luroka/widgets/studio_cinematic_spotlight.dart';
+import 'package:luroka/widgets/library_overview_preview.dart';
 import 'package:luroka/widgets/seerr_request_status.dart';
 import 'package:luroka/media/media_rating.dart';
 import 'package:provider/provider.dart';
@@ -83,14 +85,16 @@ void main() {
 
   for (final tv in [false, true]) {
     testWidgets('dedicated Seerr search uses the library search layout (TV: $tv)', (tester) async {
-      final seerr = _SearchSeerrSource(result: const CatalogItem(
-        source: CatalogSourceId.seerr,
-        kind: MediaKind.movie,
-        title: 'Seerr Movie',
-        year: 2024,
-        ids: CatalogItemIds(tmdb: 123),
-        serverState: CatalogServerState(availability: CatalogAvailability.available),
-      ));
+      final seerr = _SearchSeerrSource(
+        result: const CatalogItem(
+          source: CatalogSourceId.seerr,
+          kind: MediaKind.movie,
+          title: 'Seerr Movie',
+          year: 2024,
+          ids: CatalogItemIds(tmdb: 123),
+          serverState: CatalogServerState(availability: CatalogAvailability.available),
+        ),
+      );
       final sources = _SearchCatalogSources(seerr);
       addTearDown(sources.dispose);
       final requests = _SearchRequests(seerr.client);
@@ -98,7 +102,10 @@ void main() {
       final hidden = HiddenLibrariesProvider();
       addTearDown(hidden.dispose);
       final (_, key) = await _pumpTvSearchScreen(
-        tester, tv: tv, catalogSources: sources, seerrOnly: true,
+        tester,
+        tv: tv,
+        catalogSources: sources,
+        seerrOnly: true,
         size: tv ? const Size(1280, 720) : const Size(390, 844),
         hiddenLibraries: hidden,
         requests: requests,
@@ -117,7 +124,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pumpAndSettle();
       final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard));
-      expect(card.viewModeOverride, tv ? ViewMode.grid : ViewMode.list);
+      expect(card.viewModeOverride, ViewMode.grid);
+      if (!tv) expect(find.text(t.search.bestMatch), findsOneWidget);
       expect((card.item as MediaItem).catalogItem?.source, CatalogSourceId.seerr);
       expect(find.byKey(const ValueKey('media-availability-check')), findsOneWidget);
       expect(find.text(t.lurokaDiscovery.available), findsOneWidget);
@@ -125,9 +133,13 @@ void main() {
       expect(find.text(t.explore.badge.available), findsNothing);
       expect(find.widgetWithText(FocusableTabChip, t.navigation.libraries), findsNothing);
       if (tv) {
+        expect(tester.getSize(find.byType(LibraryOverviewPreview)).width, greaterThan(1100));
         expect(find.descendant(of: find.byType(FocusableMediaCard), matching: find.text('Seerr Movie')), findsWidgets);
-        expect(find.descendant(of: find.byType(FocusableMediaCard), matching: find.textContaining('2024')), findsWidgets);
-        final preview = tester.widget<StudioCinematicSpotlight>(find.byType(StudioCinematicSpotlight)).item;
+        expect(
+          find.descendant(of: find.byType(FocusableMediaCard), matching: find.textContaining('2024')),
+          findsWidgets,
+        );
+        final preview = tester.widget<LibraryOverviewPreview>(find.byType(LibraryOverviewPreview)).item;
         expect(preview.durationMs, 5700000);
         expect(preview.ratings?.single.source, 'imdb');
       } else {
@@ -154,7 +166,7 @@ void main() {
       for (final (progress, label) in [
         (RequestProgress.pending, t.explore.badge.pendingApproval),
         (RequestProgress.processing, t.seerr.statusApproved),
-        (RequestProgress.availableInSeerr, t.seerr.statusAvailable),
+        (RequestProgress.availableInSeerr, t.seerr.availableInSeerr),
       ]) {
         requests.updateProgress(progress);
         await tester.pumpAndSettle();
@@ -179,32 +191,85 @@ void main() {
     final source = _SearchSeerrSource();
     final sources = _SearchCatalogSources(source);
     addTearDown(sources.dispose);
-    final requests = _SearchRequests(source.client, entries: const [
-      SeerrRequestEntry(
-        SeerrRequest(id: 1, status: SeerrRequestStatus.approved, seasons: [
-          SeerrRequestSeason(seasonNumber: 2, episodeNumbers: [4, 2]),
-          SeerrRequestSeason(seasonNumber: 4),
-        ]),
-        show,
-        RequestProgress.processing,
-        {},
-        seasons: {2: RequestProgress.processing, 4: RequestProgress.availableInSeerr},
-      ),
-    ]);
-    addTearDown(requests.dispose);
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
-        ChangeNotifierProvider<SeerrRequestsProvider>.value(value: requests),
+    final requests = _SearchRequests(
+      source.client,
+      entries: const [
+        SeerrRequestEntry(
+          SeerrRequest(
+            id: 1,
+            status: SeerrRequestStatus.approved,
+            seasons: [
+              SeerrRequestSeason(seasonNumber: 2, episodeNumbers: [4, 2]),
+              SeerrRequestSeason(seasonNumber: 4),
+            ],
+          ),
+          show,
+          RequestProgress.processing,
+          {},
+          seasons: {2: RequestProgress.processing, 4: RequestProgress.availableInSeerr},
+        ),
       ],
-      child: const MaterialApp(home: Scaffold(body: SeerrRequestedSeasons(item: show))),
-    ));
+    );
+    addTearDown(requests.dispose);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CatalogSourcesProvider>.value(value: sources),
+          ChangeNotifierProvider<SeerrRequestsProvider>.value(value: requests),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: SeerrRequestedSeasons(item: show)),
+        ),
+      ),
+    );
     expect(find.text(t.seerr.yourRequest), findsOneWidget);
-    expect(find.textContaining('${t.common.seasonNumber(number: 2)} · ${t.seerr.episodesSelected(episodes: '2, 4')}'),
-        findsOneWidget);
-    expect(find.text('${t.common.seasonNumber(number: 4)} · ${t.seerr.statusAvailable}'), findsOneWidget);
+    expect(
+      find.textContaining('${t.common.seasonNumber(number: 2)} · ${t.seerr.episodesSelected(episodes: '2, 4')}'),
+      findsOneWidget,
+    );
+    expect(find.text('${t.common.seasonNumber(number: 4)} · ${t.seerr.availableInSeerr}'), findsOneWidget);
     expect(find.textContaining(t.common.seasonNumber(number: 1)), findsNothing);
   });
+
+  for (final tv in [false, true]) {
+    testWidgets('empty library offers Seerr without sending the query until selected (TV: $tv)', (tester) async {
+      final seerr = _SearchSeerrSource();
+      final sources = _SearchCatalogSources(seerr);
+      addTearDown(sources.dispose);
+      final (_, key) = await _pumpTvSearchScreen(
+        tester,
+        tv: tv,
+        items: [],
+        catalogSources: sources,
+        size: tv ? const Size(1280, 720) : const Size(360, 760),
+      );
+      await tester.pumpAndSettle();
+      (key.currentState! as SearchInputFocusable).submitSearchQuery('missing film');
+      await tester.pumpAndSettle();
+      expect(seerr.queries, isEmpty);
+      if (tv) {
+        tester
+            .widget<FocusableTabChip>(find.widgetWithText(FocusableTabChip, t.navigation.libraries))
+            .focusNode!
+            .requestFocus();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchEmptySeerr');
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      } else {
+        await tester.tap(find.text(t.seerr.searchAndRequest));
+      }
+      await tester.pumpAndSettle();
+      expect(seerr.queries, ['missing film']);
+      expect(find.text(t.seerr.searchAndRequest), findsNothing);
+      if (tv) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
+      }
+    });
+  }
 
   testWidgets('Library and Seerr scope switches reuse the query and ignore stale results', (tester) async {
     final seerr = _SearchSeerrSource();
@@ -237,6 +302,10 @@ void main() {
     expect(find.byKey(const ValueKey('media-availability-check')), findsNothing);
     expect(find.text(t.seerr.availableInSeerr), findsOneWidget);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(card.focusNode!.hasFocus, isTrue);
+
     seerr.gate = Completer<List<CatalogItem>>();
     input.submitSearchQuery('another');
     await tester.pump();
@@ -245,6 +314,115 @@ void main() {
     seerr.gate!.complete([_seerrResult]);
     await tester.pumpAndSettle();
     expect(find.text('Seerr Movie'), findsNothing);
+  });
+
+  testWidgets('Down during a Library to Seerr switch enters the new results without revisiting input', (tester) async {
+    final seerr = _SearchSeerrSource()..gate = Completer<List<CatalogItem>>();
+    final sources = _SearchCatalogSources(seerr);
+    addTearDown(sources.dispose);
+    var returns = 0;
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      catalogSources: sources,
+      onBack: () => returns++,
+      items: [testMediaItem(id: '1', serverId: 'server_1', title: 'Dune', kind: MediaKind.movie)],
+    );
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('Dune');
+    await tester.pumpAndSettle();
+    for (final direction in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.select,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      await tester.sendKeyEvent(direction);
+      await tester.pump();
+    }
+    expect(seerr.queries, ['Dune']);
+    seerr.gate!.complete([_seerrResult]);
+    await tester.pumpAndSettle();
+    final card = tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard));
+    expect((card.item as MediaItem).catalogItem?.source, CatalogSourceId.seerr);
+    expect(card.focusNode!.hasFocus, isTrue);
+    expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(returns, 1);
+    expect(_searchController(tester).text, 'Dune');
+  });
+
+  testWidgets('Seerr TV Shows accepts Down after browsing deep into mixed results', (tester) async {
+    await cinemaFonts(tester);
+    final seerr = _SearchSeerrSource()..gate = Completer<List<CatalogItem>>();
+    final sources = _SearchCatalogSources(seerr);
+    final dock = FocusNode();
+    addTearDown(dock.dispose);
+    addTearDown(sources.dispose);
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      size: const Size(960, 540),
+      dockFocus: dock,
+      catalogSources: sources,
+    );
+    await tester.tap(find.widgetWithText(FocusableTabChip, 'Seerr'));
+    await tester.pumpAndSettle();
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('dark');
+    seerr.gate!.complete([
+      for (var i = 0; i < 20; i++)
+        CatalogItem(
+          source: CatalogSourceId.seerr,
+          kind: i.isEven ? MediaKind.show : MediaKind.movie,
+          title: i == 0 ? 'Dark' : 'Dark ${i.toString().padLeft(2, '0')}',
+          ids: CatalogItemIds(tmdb: 200 + i),
+          year: 2017,
+          overview:
+              'A missing child sets four families on a frantic hunt for answers as they unearth a mind-bending mystery that spans three generations.',
+        ),
+    ]);
+    await tester.pumpAndSettle();
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    for (var i = 0; i < 16; i++) {
+      await press(LogicalKeyboardKey.arrowRight);
+    }
+    expect(tester.widget<LibraryOverviewPreview>(find.byType(LibraryOverviewPreview)).item.title, 'Dark 16');
+    await press(LogicalKeyboardKey.arrowUp);
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.select);
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
+    final preview = find.byType(LibraryOverviewPreview);
+    expect(tester.widget<LibraryOverviewPreview>(preview).item.title, 'Dark');
+    expect(tester.getSize(preview).height, greaterThan(275));
+    expect(tester.getBottomLeft(preview).dy, lessThan(540));
+    await captureCinema(tester, 'seerr');
+    await press(LogicalKeyboardKey.arrowUp);
+    await press(LogicalKeyboardKey.arrowLeft);
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(tester.widget<LibraryOverviewPreview>(preview).item.kind, MediaKind.movie);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
+    for (var i = 0; i < 7; i++) {
+      await press(LogicalKeyboardKey.arrowRight);
+    }
+    await press(LogicalKeyboardKey.arrowUp);
+    await press(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(tester.widget<LibraryOverviewPreview>(preview).item.kind, MediaKind.show);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
+
+    // A pointer can scroll the selected card out of the lazy list while the filter has focus.
+    await press(LogicalKeyboardKey.arrowUp);
+    await tester.drag(preview, const Offset(-1600, 0));
+    await tester.pumpAndSettle();
+    expect(preview, findsNothing);
+    await press(LogicalKeyboardKey.arrowDown);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
+    expect(tester.widget<LibraryOverviewPreview>(preview).item.title, 'Dark');
   });
 
   testWidgets('phone search returns to the library if Seerr disconnects', (tester) async {
@@ -345,6 +523,82 @@ void main() {
     expect(find.text('Title 0'), findsWidgets);
     expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard).first).compactList, isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  for (final tablet in [false, true]) {
+    testWidgets('touch Search groups ranked titles, episodes and people (tablet: $tablet)', (tester) async {
+      await cinemaFonts(tester);
+      final (_, key) = await _pumpTvSearchScreen(
+        tester,
+        tv: false,
+        size: tablet ? const Size(1024, 768) : const Size(390, 844),
+        items: [
+          for (int i = 0; i < 4; i++)
+            testMediaItem(
+              id: 'movie-$i',
+              title: 'Waltz $i',
+              kind: MediaKind.movie,
+              year: 2020 + i,
+              serverId: 'server_1',
+            ).copyWith(summary: 'A pianist returns to Vienna for the final concert of the season.'),
+          testMediaItem(id: 'episode', title: 'Waltz finale', kind: MediaKind.episode, serverId: 'server_1'),
+        ],
+        people: [_christophWaltz()],
+      );
+      (key.currentState! as SearchInputFocusable).submitSearchQuery('Waltz');
+      await tester.pumpAndSettle();
+      final preview = find.byType(LibraryOverviewPreview);
+      expect(find.text(t.search.bestMatch), findsOneWidget);
+      expect(preview, findsOneWidget);
+      final cards = find.byType(FocusableMediaCard);
+      final first = tester.getRect(cards.first);
+      final next = tester.getRect(cards.at(1));
+      expect(tablet ? next.left >= first.right : next.top >= first.bottom, isTrue);
+      await captureCinema(tester, 'search-${tablet ? 'tablet' : 'phone'}');
+      await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(find.byType(PersonSearchRow), findsOneWidget);
+      expect(find.text(t.libraries.groupings.episodes), findsWidgets);
+    });
+  }
+
+  testWidgets('large-text phone Search retains the query and scroll after dismissing copy selection', (tester) async {
+    final items = [
+      for (var i = 0; i < 24; i++)
+        for (var library = 1; library <= 2; library++)
+          testMediaItem(
+            id: '$i-$library',
+            title: 'Title $i',
+            kind: MediaKind.movie,
+            year: 2020,
+            serverId: 'server_1',
+            libraryId: '$library',
+            libraryTitle: 'Library $library',
+          ),
+    ];
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      tv: false,
+      size: const Size(360, 740),
+      items: items,
+      textScale: 1.4,
+      libraries: [_library('1', 'Library 1'), _library('2', 'Library 2')],
+    );
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('Title');
+    await tester.pumpAndSettle();
+    final scroll = tester.widget<CustomScrollView>(find.byType(CustomScrollView).first).controller!;
+    scroll.jumpTo(500);
+    await tester.pumpAndSettle();
+    final offset = scroll.offset;
+    expect(offset, greaterThan(0));
+    await tester.tap(find.byType(FocusableMediaCard).hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(find.byType(LibrarySelectionPanel), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LibrarySelectionPanel), findsNothing);
+    expect(scroll.offset, closeTo(offset, 1));
+    expect(find.text('Title', skipOffstage: false), findsWidgets);
   });
 
   testWidgets('mobile Search scrolls back to its header', (tester) async {
@@ -460,7 +714,7 @@ void main() {
     }
   }
 
-  testWidgets('one poster preference updates Search captions live using actual IMDb attribution only', (tester) async {
+  testWidgets('one poster preference updates TV Search overlays live', (tester) async {
     final movie = testMediaItem(
       id: 'rated',
       title: 'Oppenheimer',
@@ -470,25 +724,29 @@ void main() {
     final (_, key) = await _pumpTvSearchScreen(tester, items: [movie]);
     (key.currentState! as SearchInputFocusable).submitSearchQuery('oppenheimer');
     await tester.pumpAndSettle();
-    expect(find.text('2023 · IMDb 8.3'), findsOneWidget);
+    final score = find.descendant(of: find.byType(FocusableMediaCard), matching: find.text('8.3'));
+    expect(score, findsOneWidget);
+    expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard)).fullBleedImage, isTrue);
     await SettingsService.instance.write(SettingsService.posterDetails, false);
     await tester.pumpAndSettle();
-    expect(find.text('2023 · IMDb 8.3'), findsNothing);
+    expect(score, findsNothing);
     expect(tester.widget<FocusableMediaCard>(find.byType(FocusableMediaCard)).fullBleedImage, isTrue);
     await SettingsService.instance.write(SettingsService.posterDetails, true);
     await tester.pumpAndSettle();
-    expect(find.text('2023 · IMDb 8.3'), findsOneWidget);
+    expect(score, findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('TV Search uses portrait artwork in All and wide stills in Episodes', (tester) async {
-    final show = testMediaItem(
-      id: 'chicago', kind: MediaKind.show, title: 'Chicago Med', serverId: 'server_1',
-    );
+  testWidgets('TV Search separates wide episode stills and returns to the expanded title', (tester) async {
+    final show = testMediaItem(id: 'chicago', kind: MediaKind.show, title: 'Chicago Med', serverId: 'server_1');
     final episode = testMediaItem(
-      id: 'chicago-episode', kind: MediaKind.episode, title: 'A new episode', serverId: 'server_1',
-      grandparentTitle: 'Chicago Med', index: 8,
+      id: 'chicago-episode',
+      kind: MediaKind.episode,
+      title: 'A new episode',
+      serverId: 'server_1',
+      grandparentTitle: 'Chicago Med',
+      index: 8,
     ).copyWith(parentIndex: 12);
     final (_, key) = await _pumpTvSearchScreen(tester, items: [show, episode], size: const Size(1280, 900));
     (key.currentState! as SearchInputFocusable).submitSearchQuery('Chicago Med');
@@ -496,7 +754,18 @@ void main() {
     final episodeCard = find.byWidgetPredicate(
       (widget) => widget is FocusableMediaCard && widget.key == Key(episode.globalKey),
     );
-    expect(tester.widget<FocusableMediaCard>(episodeCard).episodePosterModeOverride, EpisodePosterMode.seasonPoster);
+    expect(
+      tester.widget<FocusableMediaCard>(episodeCard).episodePosterModeOverride,
+      EpisodePosterMode.episodeThumbnail,
+    );
+    final preview = find.byType(LibraryOverviewPreview);
+    expect(tester.getBottomLeft(preview).dy, lessThan(tester.getTopLeft(episodeCard).dy));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FocusableMediaCard>(episodeCard).focusNode!.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
     await tester.tap(find.widgetWithText(FocusableTabChip, t.libraries.groupings.episodes));
     await tester.pumpAndSettle();
     final episodeSize = tester.getSize(episodeCard);
@@ -505,6 +774,11 @@ void main() {
     expect(card.useEpisodePosterFallback, isTrue);
     expect(card.episodePosterModeOverride, EpisodePosterMode.episodeThumbnail);
     expect(find.textContaining('S12 E8'), findsWidgets);
+    expect(find.textContaining('A new episode'), findsOneWidget);
+    await SettingsService.instance.write(SettingsService.hideSpoilers, true);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('A new episode'), findsNothing);
+    expect(find.textContaining('S12 E8'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -629,7 +903,8 @@ void main() {
     expect(client.queries, ['movie']);
   });
 
-  testWidgets('TV search keeps the focused title visible after scrolling past the spotlight', (tester) async {
+  testWidgets('TV search expands the selected title and keeps it visible past the first five results', (tester) async {
+    await cinemaFonts(tester);
     final items = [
       for (var i = 0; i < 60; i++)
         testMediaItem(
@@ -638,22 +913,78 @@ void main() {
           kind: MediaKind.movie,
           title: 'Poster ${i.toString().padLeft(2, '0')}',
           serverId: 'server_1',
+        ).copyWith(
+          year: 2025,
+          rating: 7.3,
+          durationMs: 6680000,
+          summary:
+              'A young cartographer follows an unexpected trail into the wilderness in search of a forgotten city.',
         ),
+      for (var i = 1; i <= 4; i++)
+        testMediaItem(
+          id: 'ep-$i',
+          kind: MediaKind.episode,
+          title: 'Poster story $i',
+          serverId: 'server_1',
+          index: i,
+        ).copyWith(parentIndex: 1),
     ];
-    final (_, key) = await _pumpTvSearchScreen(tester, items: items);
+    final sources = _SearchCatalogSources(_SearchSeerrSource());
+    addTearDown(sources.dispose);
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      items: items,
+      size: const Size(960, 540),
+      catalogSources: sources,
+    );
     (key.currentState! as SearchInputFocusable).submitSearchQuery('Poster');
     await tester.pumpAndSettle();
-    final scroll = tester.widget<CustomScrollView>(find.byType(CustomScrollView));
-    scroll.controller!.jumpTo(900);
+    final cards = find.byType(FocusableMediaCard);
+    expect(tester.getSize(cards.first).width, greaterThan(tester.getSize(cards.at(1)).width * 2));
+    expect(tester.getTopRight(cards.at(4)).dx, lessThanOrEqualTo(960));
+    for (var index = 1; index <= 12; index++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      final preview = find.byType(LibraryOverviewPreview);
+      expect(tester.widget<LibraryOverviewPreview>(preview).item.id, 'poster-$index');
+      expect(tester.getTopLeft(preview).dx, greaterThanOrEqualTo(0));
+      expect(tester.getTopRight(preview).dx, lessThanOrEqualTo(960));
+      if (index == 1) await captureCinema(tester, 'search');
+    }
+    final selected = FocusManager.instance.primaryFocus;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
-    final grid = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard));
-    final card = grid.firstWhere((card) => card.focusNode?.context != null && (card.item as MediaItem).id != 'poster-0');
-    card.focusNode!.requestFocus();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    final strip = find.byKey(const ValueKey('search-focused-result-info'));
-    expect(strip, findsOneWidget);
-    expect(find.descendant(of: strip, matching: find.text((card.item as MediaItem).displayTitle)), findsOneWidget);
-    expect(tester.getTopLeft(strip).dy, greaterThanOrEqualTo(0));
+    expect(FocusManager.instance.primaryFocus, same(selected));
+  });
+
+  testWidgets('a small TV with enlarged text can browse a long strip with rapid remote input', (tester) async {
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      size: const Size(800, 450),
+      textScale: 1.5,
+      items: [
+        for (var i = 0; i < 30; i++)
+          testMediaItem(
+            id: 'm$i',
+            serverId: 'server_1',
+            title: 'Movie ${i.toString().padLeft(2, '0')} with a long title',
+            kind: MediaKind.movie,
+          ).copyWith(year: 2020, rating: 7.3, durationMs: 7100000, summary: 'A feature-length adventure.'),
+      ],
+    );
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('Movie');
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 16; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 75));
+    }
+    await tester.pumpAndSettle();
+    final preview = find.byType(LibraryOverviewPreview);
+    expect(tester.widget<LibraryOverviewPreview>(preview).item.id, 'm16');
+    expect(tester.getTopRight(preview).dx, lessThanOrEqualTo(800));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('TV native Search action before debounce searches immediately', (tester) async {
@@ -923,8 +1254,12 @@ void main() {
 
     // The exact-title match is the first, focused card. Keep the fetch open
     // to observe the screen while the item-only refresh is in flight.
-    final sourceFinder = find.byWidgetPredicate((w) => w is FocusableMediaCard && w.key == Key(serverOneItem.globalKey));
-    final untouchedFinder = find.byWidgetPredicate((w) => w is FocusableMediaCard && w.key == Key(serverTwoItem.globalKey));
+    final sourceFinder = find.byWidgetPredicate(
+      (w) => w is FocusableMediaCard && w.key == Key(serverOneItem.globalKey),
+    );
+    final untouchedFinder = find.byWidgetPredicate(
+      (w) => w is FocusableMediaCard && w.key == Key(serverTwoItem.globalKey),
+    );
     final sourceCardState = tester.state(sourceFinder);
     final untouchedCardState = tester.state(untouchedFinder);
     final focusedNode = FocusManager.instance.primaryFocus;
@@ -1096,7 +1431,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(client.fetchedItemIds, ['movie_1', 'movie_1']);
-    expect(find.widgetWithText(FocusableMediaCard, 'Movie 1 (Refreshed)'), findsOneWidget);
+    expect(
+      tester.widget<LibraryOverviewPreview>(find.byType(LibraryOverviewPreview)).item.title,
+      'Movie 1 (Refreshed)',
+    );
     expect(find.text('Movies'), findsOneWidget);
     final refreshed = tester.widget<FocusableMediaCard>(cardFinder).item as MediaItem;
     expect(refreshed.libraryId, '1');
@@ -1147,6 +1485,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.search.recentSearches), findsNothing);
   });
+
+  testWidgets('TV Search returns to its caller once the keyboard is closed', (tester) async {
+    var returns = 0;
+    await _pumpTvSearchScreen(tester, onBack: () => returns++);
+    await tester.pumpAndSettle();
+    final input = tester.widget<FocusableTextField>(find.byType(FocusableTextField).first);
+    input.tvTextInputController!.focusInputWithoutOpening();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(returns, 1);
+  });
+
+  for (final (label, steps) in [
+    ('SearchKindChipAll', [LogicalKeyboardKey.arrowUp]),
+    ('SearchScopeLibrary', [LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowUp]),
+    (
+      'Search.clear',
+      [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowRight,
+      ],
+    ),
+  ]) {
+    testWidgets('TV Back from $label returns once and retains the query', (tester) async {
+      final sources = _SearchCatalogSources(_SearchSeerrSource());
+      addTearDown(sources.dispose);
+      var returns = 0;
+      final (_, key) = await _pumpTvSearchScreen(
+        tester,
+        items: _mixedKindItems(),
+        catalogSources: sources,
+        onBack: () => returns++,
+      );
+      (key.currentState! as SearchInputFocusable).submitSearchQuery('paw');
+      await tester.pumpAndSettle();
+      for (final step in steps) {
+        await tester.sendKeyEvent(step);
+        await tester.pumpAndSettle();
+      }
+      expect(FocusManager.instance.primaryFocus?.debugLabel, label);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(returns, 1);
+      expect(_searchController(tester).text, 'paw');
+    });
+  }
 
   testWidgets('TV up from results returns to the dock without reopening the keyboard', (tester) async {
     final dock = FocusNode(debugLabel: 'tv_search');
@@ -1226,7 +1613,7 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
   });
 
-  testWidgets('All results keep global relevance order in the immersive shelf', (tester) async {
+  testWidgets('All results keep relevance order within the title and episode rows', (tester) async {
     final (_, key) = await _pumpTvSearchScreen(tester, items: _mixedKindItems());
     await tester.pumpAndSettle();
 
@@ -1237,7 +1624,7 @@ void main() {
     expect(cards, hasLength(3));
     expect(
       cards.map((card) => (card.item as MediaItem).title),
-      orderedEquals(['Paw Patrol Theme', 'Paw Patrol Rescue', 'Paw Patrol: The Movie']),
+      orderedEquals(['Paw Patrol Theme', 'Paw Patrol: The Movie', 'Paw Patrol Rescue']),
     );
     expect(cards.map((card) => card.viewModeOverride), everyElement(ViewMode.grid));
   });
@@ -1253,7 +1640,10 @@ void main() {
 
     await tester.tap(find.widgetWithText(FocusableTabChip, t.libraries.groupings.movies));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(FocusableMediaCard, 'Paw Patrol: The Movie'), findsOneWidget);
+    expect(
+      tester.widget<LibraryOverviewPreview>(find.byType(LibraryOverviewPreview)).item.title,
+      'Paw Patrol: The Movie',
+    );
     expect(find.text('Paw Patrol Rescue'), findsNothing);
     expect(find.text('Paw Patrol Theme'), findsNothing);
     expect(find.byType(FocusableMediaCard), findsOneWidget);
@@ -1300,8 +1690,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FocusableMediaCard), findsOneWidget);
     expect(
-      find.widgetWithText(FocusableMediaCard, 'Underwater Instrumental Extended Version (paw remix)'),
-      findsOneWidget,
+      tester.widget<LibraryOverviewPreview>(find.byType(LibraryOverviewPreview)).item.title,
+      'Underwater Instrumental Extended Version (paw remix)',
     );
   });
 
@@ -1357,7 +1747,13 @@ void main() {
   });
 
   testWidgets('a query that matches only a person shows the person instead of No results', (tester) async {
-    final (client, key) = await _pumpTvSearchScreen(tester, items: [], people: [_christophWaltz()]);
+    var returns = 0;
+    final (client, key) = await _pumpTvSearchScreen(
+      tester,
+      items: [],
+      people: [_christophWaltz()],
+      onBack: () => returns++,
+    );
     await tester.pumpAndSettle();
 
     (key.currentState! as SearchInputFocusable).submitSearchQuery('waltz');
@@ -1366,6 +1762,10 @@ void main() {
     expect(client.queries, ['waltz']);
     expect(find.widgetWithText(PersonSearchRow, 'Christoph Waltz'), findsOneWidget);
     expect(find.text(t.messages.noResultsFound), findsNothing);
+    expect(tester.widget<PersonSearchRow>(find.byType(PersonSearchRow)).focusNode!.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(returns, 1);
   });
 
   testWidgets('tapping a person opens their filmography on their server', (tester) async {
@@ -1485,6 +1885,7 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
   // False pumps a touch/pointer build instead of TV.
   bool tv = true,
   Size size = const Size(1280, 720),
+  double textScale = 1,
   ValueNotifier<bool>? keyboard,
   // When false, no server is registered, so performSearchQuery throws — the
   // path a companion-remote submit hits when the search fails outright.
@@ -1499,8 +1900,14 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
   MediaItem? libraryMatch,
   bool seerrOnly = false,
   FocusNode? dockFocus,
+  VoidCallback? onBack,
 }) async {
   TvDetectionService.debugSetAppleTVOverride(tv);
+  // Exercise the TV remote/IME path rather than the Linux host's physical keyboard.
+  if (tv) {
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+  }
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
   addTearDown(() {
@@ -1557,6 +1964,14 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
         ],
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
+          builder: (context, child) => tv
+              ? InputModeTracker(
+                  child: MediaQuery(
+                    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+                    child: child!,
+                  ),
+                )
+              : child!,
           home: dockFocus != null
               ? MainScreenFocusScope(
                   focusSidebar: dockFocus.requestFocus,
@@ -1569,7 +1984,7 @@ Future<(_FakeMediaServerClient, GlobalKey<State<SearchScreen>>)> _pumpTvSearchSc
                   ),
                 )
               : keyboard == null
-              ? SearchScreen(key: key, seerrOnly: seerrOnly)
+              ? SearchScreen(key: key, seerrOnly: seerrOnly, onBack: onBack)
               : ValueListenableBuilder<bool>(
                   valueListenable: keyboard,
                   builder: (_, visible, _) => Scaffold(
@@ -1623,8 +2038,12 @@ class _SearchSeerrSource implements SeerrCatalogSource {
   @override
   Future<({CatalogItem item, SeerrMediaInfo? media})> requestTitle(MediaKind kind, int tmdbId) async => (
     item: const CatalogItem(
-      source: CatalogSourceId.seerr, kind: MediaKind.movie, title: 'Seerr Movie',
-      ids: CatalogItemIds(tmdb: 123, imdb: 'tt0000123'), runtimeMinutes: 95, certification: 'PG-13',
+      source: CatalogSourceId.seerr,
+      kind: MediaKind.movie,
+      title: 'Seerr Movie',
+      ids: CatalogItemIds(tmdb: 123, imdb: 'tt0000123'),
+      runtimeMinutes: 95,
+      certification: 'PG-13',
     ),
     media: null,
   );
@@ -1655,7 +2074,8 @@ class _SearchRequests extends ChangeNotifier implements SeerrRequestsProvider {
   }
 
   @override
-  RequestProgress? searchProgressFor(MediaKind kind, int? tmdbId) => kind == MediaKind.movie && tmdbId == 123 ? _progress : null;
+  RequestProgress? searchProgressFor(MediaKind kind, int? tmdbId) =>
+      kind == MediaKind.movie && tmdbId == 123 ? _progress : null;
 
   @override
   Iterable<SeerrRequestEntry> requestsFor(MediaKind kind, int? tmdbId) =>

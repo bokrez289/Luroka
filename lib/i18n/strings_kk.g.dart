@@ -276,6 +276,10 @@ class _Translations$detailExtras$kk extends Translations$detailExtras$en {
 	@override String get reviews => 'Пікірлер';
 	@override String get readReview => 'Толық шолуды оқыңыз';
 	@override String directedBy({required Object name}) => 'Толығырақ ${name} режиссері';
+	@override String get startingPlayback => 'Ойнату басталуда…';
+	@override String get switchingPlayer => 'Ойнатқыш ауыстырылуда…';
+	@override String get exitTrailer => 'Трейлерді жабуға сенімдісіз бе?';
+	@override String get tryingAlternate => 'Басқа бейне тексерілуде…';
 	@override String get previewUnavailable => 'Бұл алдын ала қарауды ойнату мүмкін болмады. Оның орнына оны түпнұсқа қолданбасында ашуға болады.';
 	@override String get openExternally => 'Түпнұсқа бейнені ашыңыз';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$kk extends Translations$settings$en {
 	@override String get darkTheme => 'Графит';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Кітапхана тығыздығы';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Дисплей масштабы';
 	@override String get compact => 'Тығыз';
 	@override String get comfortable => 'Ыңғайлы';
@@ -1662,6 +1667,8 @@ class _Translations$settings$kk extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Теледидардың орналасуын сақтаңыз';
 	@override String get forceTvModeReverted => 'Теледидардың орналасуы қалпына келтірілді';
 	@override String get forceTvModeDescription => 'TV интерфейсін мәжбүрлеу. Автоматты түрде анықталмайтын құрылғылар үшін. Қайта іске қосу қажет.';
+	@override String get classicDesktopLayout => 'Классикалық жұмыс үстелі орналасуы';
+	@override String get classicDesktopLayoutDescription => 'ТВ орналасуының орнына бүйірлік навигациясы бар жұмыс үстелі орналасуын пайдаланыңыз';
 	@override String get startInFullscreen => 'Толық экранда бастау';
 	@override String get startInFullscreenDescription => 'Luroka-ді ашқанда толық экран режимінде ашу';
 	@override String get exitFullscreenOnPlayerClose => 'Ойнатқыш жабылғанда толық экраннан шығу';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$kk extends Translations$homeLayout$en {
 	@override String get showRow => 'Жолды көрсету';
 	@override String get hideRow => 'Жолды жасыру';
 	@override String get moveUp => 'Жоғары жылжытыңыз';
+	@override String get moveRow => 'Жолды жылжыту';
 	@override String get moveToTop => 'Ең жоғарыға жылжыту';
+	@override String get moveToBottom => 'Ең төменге жылжыту';
+	@override String get undo => 'Болдырмау';
+	@override String get serverArt => 'Сервер суреттерін қолдану';
+	@override String get minimal => 'Ықшам';
+	@override String get addRow => 'Жол қосу';
+	@override String get cardStyle => 'Карточка стилі';
+	@override String get rowSearch => 'Жол іздеу';
+	@override String get progressHelp => 'Аяқталмаған фильмдер мен эпизодтарды жалғастырыңыз немесе сериалдың келесі бөлімін бастаңыз. Оларды бірге немесе екі бөлек жолда көрсетіңіз.';
+	@override String windowDays({required Object count}) => '${count} күн';
 	@override String get moveDown => 'Төмен жылжытыңыз';
 	@override String get pinnedCollections => 'Бекітілген жинақтар';
 	@override String get pinInstructions => 'Жинақ мәзірін ашып, Pin to Басты бет таңдаңыз. Таңбашаны жою үшін осы жерден бекітілген жинақты таңдаңыз.';
@@ -2195,6 +2212,8 @@ class _Translations$search$kk extends Translations$search$en {
 	final TranslationsKk _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Ең сәйкес нәтиже';
+	@override String get voice => 'Дауыспен іздеу';
 	@override String get hint => 'Фильмдер, сериалдар, музыка іздеу...';
 	@override String get tryDifferentTerm => 'Басқа іздеу сөзін байқап көріңіз';
 	@override String get searchYourMedia => 'Медиафайлдардан іздеу';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$kk extends Translations$seerr$en {
 	@override String get restoreRequest => 'Қалпына келтіру';
 	@override String get awaitingApproval => 'Мақұлдау күтілуде';
 	@override String get needsAttention => 'Назар аудару қажет';
-	@override String get availableInSeerr => 'Seerr-де қолжетімді';
-	@override String get notInYourLibraries => 'Seerr-де қолжетімді · Кітапханаларыңыздан табылмады';
+	@override String get searchAndRequest => 'Seerr арқылы іздеу және сұрау';
+	@override String get availableInSeerr => 'Seerr бойынша қолжетімді';
+	@override String get notInYourLibraries => 'Seerr қолжетімді деп көрсетеді, бірақ кітапханаларыңыздан табылмады. Күй ескірген болуы мүмкін.';
 	@override String get requestHistoryFailed => 'Сұрауларыңыз жүктелмеді';
 	@override String get noMyRequests => 'Көрсететін сұрау жоқ';
 	@override String get readyNotifications => 'Көруге дайын туындылар туралы хабарландырулар';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$kk extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Эфирдегі үздік аниме';
 	@override String get popularAnime => 'Ең танымал аниме';
 	@override String get trending => 'Трендтер';
+	@override String get comingSoon => 'Жақында';
 	@override String get upcomingMovies => 'Күтілетін фильмдер';
 	@override String get upcomingShows => 'Күтілетін сериалдар';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsKk {
 			'detailExtras.reviews' => 'Пікірлер',
 			'detailExtras.readReview' => 'Толық шолуды оқыңыз',
 			'detailExtras.directedBy' => ({required Object name}) => 'Толығырақ ${name} режиссері',
+			'detailExtras.startingPlayback' => 'Ойнату басталуда…',
+			'detailExtras.switchingPlayer' => 'Ойнатқыш ауыстырылуда…',
+			'detailExtras.exitTrailer' => 'Трейлерді жабуға сенімдісіз бе?',
+			'detailExtras.tryingAlternate' => 'Басқа бейне тексерілуде…',
 			'detailExtras.previewUnavailable' => 'Бұл алдын ала қарауды ойнату мүмкін болмады. Оның орнына оны түпнұсқа қолданбасында ашуға болады.',
 			'detailExtras.openExternally' => 'Түпнұсқа бейнені ашыңыз',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Қазір қолжетімді таңдаулылар саны: ${count}',
@@ -5829,12 +5854,12 @@ extension on TranslationsKk {
 			'kids.approvedTitles' => 'Мақұлданған туындылар',
 			'kids.approveForKids' => 'Балаларға мақұлдау',
 			'kids.watchAgain' => 'Қайта көру',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Таңдаулыларым',
 			'kids.newEpisodesOfMyShows' => 'Сериалдарымның жаңа бөлімдері',
 			'kids.parentList' => 'Ата-ана таңдаған MDBList',
 			'kids.parentListHint' => 'Балалардың басты бетіне тізім таңдаңыз. Осы профильге рұқсат етілген туындылар ғана көрсетіледі.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Жаңа фильмдер мен телехикаялар кітапханалары да қосылады. Белгілі кітапханаларды таңдау үшін бұл параметрді өшіріңіз.',
 			'kids.appearanceSection' => 'Сыртқы көрініс',
 			'kids.disableParentPin' => 'Ата-ана PIN кодын өшіру',
@@ -6280,6 +6305,7 @@ extension on TranslationsKk {
 			'settings.darkTheme' => 'Графит',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Кітапхана тығыздығы',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Дисплей масштабы',
 			'settings.compact' => 'Тығыз',
 			'settings.comfortable' => 'Ыңғайлы',
@@ -6342,13 +6368,13 @@ extension on TranslationsKk {
 			'settings.cellularQualityTitle' => 'Мобильді желідегі әдепкі сапа',
 			'settings.cellularQualitySameAsDefault' => 'Әдепкі сапамен бірдей',
 			'settings.directPlayCoveredQuality' => 'Кіші видеоларды түпнұсқа сапада ойнату',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Сапа шегіне сәйкес келетін видеоларды транскодтаудың орнына тікелей ойнату',
 			'settings.videoCodecs' => 'Бейне кодектері',
 			'settings.videoCodecsDescription' => 'Белгіленбеген кодектерді сервер транскодтайды',
 			'settings.videoCodecsAlwaysAccepted' => 'Әрқашан қабылданады',
 			'settings.musicQualityTitle' => 'Музыка сапасы',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Субтитр баптаулары',
 			'settings.subtitleStylingDescription' => 'Субтитрлердің сыртқы келбетін теңшеу',
 			'settings.smallSkipDuration' => 'Шағын өткізіп жіберу уақыты',
@@ -6548,6 +6574,8 @@ extension on TranslationsKk {
 			'settings.forceTvModeKeepConfirm' => 'Теледидардың орналасуын сақтаңыз',
 			'settings.forceTvModeReverted' => 'Теледидардың орналасуы қалпына келтірілді',
 			'settings.forceTvModeDescription' => 'TV интерфейсін мәжбүрлеу. Автоматты түрде анықталмайтын құрылғылар үшін. Қайта іске қосу қажет.',
+			'settings.classicDesktopLayout' => 'Классикалық жұмыс үстелі орналасуы',
+			'settings.classicDesktopLayoutDescription' => 'ТВ орналасуының орнына бүйірлік навигациясы бар жұмыс үстелі орналасуын пайдаланыңыз',
 			'settings.startInFullscreen' => 'Толық экранда бастау',
 			'settings.startInFullscreenDescription' => 'Luroka-ді ашқанда толық экран режимінде ашу',
 			'settings.exitFullscreenOnPlayerClose' => 'Ойнатқыш жабылғанда толық экраннан шығу',
@@ -6832,7 +6860,17 @@ extension on TranslationsKk {
 			'homeLayout.showRow' => 'Жолды көрсету',
 			'homeLayout.hideRow' => 'Жолды жасыру',
 			'homeLayout.moveUp' => 'Жоғары жылжытыңыз',
+			'homeLayout.moveRow' => 'Жолды жылжыту',
 			'homeLayout.moveToTop' => 'Ең жоғарыға жылжыту',
+			'homeLayout.moveToBottom' => 'Ең төменге жылжыту',
+			'homeLayout.undo' => 'Болдырмау',
+			'homeLayout.serverArt' => 'Сервер суреттерін қолдану',
+			'homeLayout.minimal' => 'Ықшам',
+			'homeLayout.addRow' => 'Жол қосу',
+			'homeLayout.cardStyle' => 'Карточка стилі',
+			'homeLayout.rowSearch' => 'Жол іздеу',
+			'homeLayout.progressHelp' => 'Аяқталмаған фильмдер мен эпизодтарды жалғастырыңыз немесе сериалдың келесі бөлімін бастаңыз. Оларды бірге немесе екі бөлек жолда көрсетіңіз.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} күн',
 			'homeLayout.moveDown' => 'Төмен жылжытыңыз',
 			'homeLayout.pinnedCollections' => 'Бекітілген жинақтар',
 			'homeLayout.pinInstructions' => 'Жинақ мәзірін ашып, Pin to Басты бет таңдаңыз. Таңбашаны жою үшін осы жерден бекітілген жинақты таңдаңыз.',
@@ -6844,6 +6882,8 @@ extension on TranslationsKk {
 			'homeLayout.emptyHint' => 'Жолдар жасырылуы мүмкін. Оларды қайта көрсету үшін Жекелендіру үйін ашыңыз.',
 			'homeLayout.upcomingEpisodes' => 'Алдағы бөлімдер',
 			'homeLayout.upcomingFavorites' => 'Таңдаулылар',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => 'Бұрын көрілгендер',
 			'homeLayout.upcomingBoth' => 'Таңдаулылар және бұрын көрілгендер',
 			'homeLayout.upcomingWatchedFavorites' => 'Көру барысы бар таңдаулылар',
@@ -6861,8 +6901,6 @@ extension on TranslationsKk {
 			'screenTime.hours' => ({required Object count}) => '${count} сағ',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} сағ ${minutes} мин',
 			'activityStats.title' => 'Статистиканы қарау',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Кезең',
 			'activityStats.last7Days' => '7 күн',
 			'activityStats.last30Days' => '30 күн',
@@ -6929,6 +6967,8 @@ extension on TranslationsKk {
 			'activityStats.playedHint' => 'Бөлімдер бөлек саналады. Ойнату уақыты туындының аяқталғанын білдірмейді.',
 			'activityStats.allHistory' => 'Барлық тарихты көру',
 			'activityStats.overview' => 'Шолу',
+			'search.bestMatch' => 'Ең сәйкес нәтиже',
+			'search.voice' => 'Дауыспен іздеу',
 			'search.hint' => 'Фильмдер, сериалдар, музыка іздеу...',
 			'search.tryDifferentTerm' => 'Басқа іздеу сөзін байқап көріңіз',
 			'search.searchYourMedia' => 'Медиафайлдардан іздеу',
@@ -7356,6 +7396,8 @@ extension on TranslationsKk {
 			'subtitlingStyling.anchorToScreenDescription' => 'Мәтіндік субтитрлерді кең экранды бейненің астындағы қара жолақтарда көрсету',
 			'subtitlingStyling.bold' => 'Қалың',
 			'subtitlingStyling.italic' => 'Көлбеу',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Рендеринг ажыратымдылығы',
 			'subtitlingStyling.renderResolutionScreen' => 'Экран ажыратымдылығы',
 			'subtitlingStyling.renderResolutionVideo' => 'Видео ажыратымдылығы',
@@ -7375,8 +7417,6 @@ extension on TranslationsKk {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# түсініктеме',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Жол қосу',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Жолды өшіру',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context және gpu-api Linux-те еленбейді: ендірілген бейне әрқашан бейне жазықтығында vo=libmpv арқылы көрсетіледі, ал gpu-next (ArtCNN сияқты compute шейдерлеріне қажет) ендірілген режимде жұмыс істей алмайды.',
 			'dialog.confirmAction' => 'Әрекетті растау',
@@ -7808,6 +7848,7 @@ extension on TranslationsKk {
 			'explore.rows.airingAnime' => 'Эфирдегі үздік аниме',
 			'explore.rows.popularAnime' => 'Ең танымал аниме',
 			'explore.rows.trending' => 'Трендтер',
+			'explore.rows.comingSoon' => 'Жақында',
 			'explore.rows.upcomingMovies' => 'Күтілетін фильмдер',
 			'explore.rows.upcomingShows' => 'Күтілетін сериалдар',
 			'explore.status.airing' => 'Эфирде',
@@ -7869,6 +7910,8 @@ extension on TranslationsKk {
 			'explore.stats.completed' => ({required Object n}) => '${n} аяқтады',
 			'explore.stats.onHold' => ({required Object n}) => '${n} кейінге қалдырды',
 			'explore.stats.dropped' => ({required Object n}) => '${n} тастады',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Қыс',
 			'explore.season.spring' => 'Көктем',
 			'explore.season.summer' => 'Жаз',
@@ -7889,8 +7932,6 @@ extension on TranslationsKk {
 			'explore.sourceMaterial.visualNovel' => 'Визуалды роман',
 			'explore.sourceMaterial.game' => 'Ойын',
 			'explore.sourceMaterial.webComic' => 'Веб-комикс',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Музыка',
 			'explore.sourceMaterial.otherMedia' => 'Басқа',
 			'explore.creditRole.actor' => 'Актер',
@@ -8383,6 +8424,8 @@ extension on TranslationsKk {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Жүктеу сәтсіз аяқталды (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Кейінгі өңдеу сәтсіз аяқталды: ${reason}',
 			'downloads.reasonFileNotSaved' => 'файлды осы құрылғыда сақтау мүмкін болмады',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'ішінара жүктеуді жалғастыру мүмкін болмады',
 			'downloads.reasonDeviceStorageFull' => 'бұл құрылғыда бос орын қалмады',
 			'downloads.notificationDownloading' => 'Жүктелуде...',
@@ -8403,8 +8446,6 @@ extension on TranslationsKk {
 			'shaders.shaderImportFailed' => 'Шейдерді импорттау мүмкін болмады',
 			'shaders.deleteShader' => 'Шейдерді өшіру',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" өшірілсін бе?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Көмекші пульт',
 			'companionRemote.connectedTo' => ({required Object name}) => '${name} құрылғысына қосылды',
 			'companionRemote.unknownDevice' => 'Белгісіз құрылғы',
@@ -8709,8 +8750,9 @@ extension on TranslationsKk {
 			'seerr.restoreRequest' => 'Қалпына келтіру',
 			'seerr.awaitingApproval' => 'Мақұлдау күтілуде',
 			'seerr.needsAttention' => 'Назар аудару қажет',
-			'seerr.availableInSeerr' => 'Seerr-де қолжетімді',
-			'seerr.notInYourLibraries' => 'Seerr-де қолжетімді · Кітапханаларыңыздан табылмады',
+			'seerr.searchAndRequest' => 'Seerr арқылы іздеу және сұрау',
+			'seerr.availableInSeerr' => 'Seerr бойынша қолжетімді',
+			'seerr.notInYourLibraries' => 'Seerr қолжетімді деп көрсетеді, бірақ кітапханаларыңыздан табылмады. Күй ескірген болуы мүмкін.',
 			'seerr.requestHistoryFailed' => 'Сұрауларыңыз жүктелмеді',
 			'seerr.noMyRequests' => 'Көрсететін сұрау жоқ',
 			'seerr.readyNotifications' => 'Көруге дайын туындылар туралы хабарландырулар',
@@ -8896,6 +8938,8 @@ extension on TranslationsKk {
 			'animeFavorites.description' => 'Автоматты анықтау аниме кітапханасының атауларын және қолжетімді аниме тегтерін немесе идентификаторларын пайдаланады. Кітапханаларды таңдап, жеке таңдаулыларды түзетіңіз. Таңдаулар профиліңіз үшін осы құрылғыда сақталады.',
 			'animeFavorites.libraries' => 'Аниме кітапханалары',
 			'animeFavorites.libraryHint' => 'Anime деп аталатын кітапханалар автоматты түрде танылады. Оның классификациясын өзгерту үшін кітапхананы таңдаңыз.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Сүйікті тақырыптар',
 			'animeFavorites.titleHint' => 'Оны аниме ретінде белгілеу немесе автоматты сәйкестікті түзету үшін тақырыпты таңдаңыз.',
 			'animeFavorites.automatic' => 'Автоматты',
@@ -8917,8 +8961,6 @@ extension on TranslationsKk {
 			'addServer.password' => 'Құпия сөз',
 			'addServer.signIn' => 'Кіру',
 			'addServer.change' => 'Өзгерту',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Міндетті',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Серверге қосылу мүмкін болмады: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Кіру қатесі: ${error}',

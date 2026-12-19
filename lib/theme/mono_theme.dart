@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'gapped_track_shape.dart';
 import 'mono_tokens.dart';
-import 'luroka_colors.dart';
 
 /// One of the six colours a [MonoPalette] holds. [id] is the key the custom
 /// theme persists the colour under.
@@ -62,39 +61,42 @@ class MonoPalette {
   /// focus ring.
   final Color accent;
 
-  // Neutral TV surfaces with a restrained blue selection accent.
+  // Frost: diffuse daylight, white cards and cobalt controls.
   static const light = MonoPalette(
-    bg: Color(0xFFF5F6F8),
-    surface: Color(0xFFFFFFFF),
-    outline: Color(0x22000000),
-    text: Color(0xFF17191D),
-    textMuted: Color(0xFF656A73),
-    accent: Color(0xFF265B9D),
+    bg: Color(0xffeaf0fb),
+    surface: Color(0xffffffff),
+    outline: Color(0xffb7c5df),
+    text: Color(0xff101d39),
+    textMuted: Color(0xff495b78),
+    accent: Color(0xff244bc4),
   );
+
+  // Graphite: warm neutral shadows and the amber of a projector lamp.
   static const dark = MonoPalette(
-    bg: Color(0xFF101114),
-    surface: Color(0xFF1B1D22),
-    outline: Color(0x30FFFFFF),
-    text: LurokaColors.ivory,
-    textMuted: Color(0xFFADB2BC),
-    accent: LurokaColors.accent,
+    bg: Color(0xff121211),
+    surface: Color(0xff242321),
+    outline: Color(0xff514d46),
+    text: Color(0xfffff9ef),
+    textMuted: Color(0xffc4beb3),
+    accent: Color(0xffffca75),
   );
+
   static const oled = MonoPalette(
-    bg: Color(0xFF000000), // Pure black for OLED
-    surface: Color(0xFF15171B),
-    outline: Color(0x30FFFFFF),
-    text: LurokaColors.ivory,
-    textMuted: Color(0xFFADB2BC),
-    accent: LurokaColors.accent,
+    bg: Color(0xff000000),
+    surface: Color(0xff101215),
+    outline: Color(0xff373e47),
+    text: Color(0xffeceff3),
+    textMuted: Color(0xffadb6c2),
+    accent: Color(0xff96e2ff),
   );
 
   static const lurokaCoral = MonoPalette(
-    bg: Color(0xff101629),
-    surface: Color(0xff1b2440),
-    outline: Color(0x35d5def5),
-    text: Color(0xfff4f5fc),
-    textMuted: Color(0xffb7c1d9),
-    accent: Color(0xffff967e),
+    bg: Color(0xff1a0e18),
+    surface: Color(0xff321c2a),
+    outline: Color(0xff634050),
+    text: Color(0xfffff4f1),
+    textMuted: Color(0xffdbbac3),
+    accent: Color(0xffff8c80),
   );
   static const lurokaOcean = MonoPalette(
     bg: Color(0xff091b26),
@@ -105,7 +107,6 @@ class MonoPalette {
     accent: Color(0xff77d9f5),
   );
 
-  /// Profile-only kids palette; never overwrites the adult's saved choice.
   static const lurokaAurora = MonoPalette(
     bg: Color(0xff071a1b),
     surface: Color(0xff123337),
@@ -123,12 +124,12 @@ class MonoPalette {
     accent: Color(0xffffcf70),
   );
   static const lurokaElectric = MonoPalette(
-    bg: Color(0xff0c1029),
-    surface: Color(0xff1b2452),
-    outline: Color(0xff465b8b),
-    text: Color(0xfff1f6ff),
-    textMuted: Color(0xffbecae8),
-    accent: Color(0xff80eeed),
+    bg: Color(0xff090d1b),
+    surface: Color(0xff171f36),
+    outline: Color(0xff3e4969),
+    text: Color(0xfff5f7ff),
+    textMuted: Color(0xffb6c1dd),
+    accent: Color(0xffa4afff),
   );
   static const lurokaMidnight = MonoPalette(
     bg: Color(0xff090d12),
@@ -150,12 +151,12 @@ class MonoPalette {
   );
 
   static const lurokaPatina = MonoPalette(
-    bg: Color(0xff091a19),
-    surface: Color(0xff19312e),
-    outline: Color(0xff536e62),
-    text: Color(0xfff6efdf),
-    textMuted: Color(0xffb8c8ba),
-    accent: Color(0xffefa978),
+    bg: Color(0xff061918),
+    surface: Color(0xff11312f),
+    outline: Color(0xff365e58),
+    text: Color(0xffeffcf6),
+    textMuted: Color(0xffacd0c7),
+    accent: Color(0xff6ce6bf),
   );
   static const lurokaAfterimage = MonoPalette(
     bg: Color(0xff100f24),
@@ -166,12 +167,12 @@ class MonoPalette {
     accent: Color(0xffff93be),
   );
   static const lurokaLetterpress = MonoPalette(
-    bg: Color(0xffefe9dc),
-    surface: Color(0xfffffbf2),
-    outline: Color(0xffab9c89),
-    text: Color(0xff2c2421),
-    textMuted: Color(0xff685952),
-    accent: Color(0xff802c40),
+    bg: Color(0xfff5ead7),
+    surface: Color(0xfffffaf1),
+    outline: Color(0xffcfb99f),
+    text: Color(0xff30211e),
+    textMuted: Color(0xff705445),
+    accent: Color(0xff98233e),
   );
 
   static const lurokaSilverScreen = MonoPalette(
@@ -191,6 +192,7 @@ class MonoPalette {
     accent: Color(0xffff89aa),
   );
 
+  /// Profile-only kids palette; never overwrites the adult's saved choice.
   static const lurokaKids = MonoPalette(
     bg: Color(0xff071529),
     surface: Color(0xff14263f),
@@ -307,12 +309,12 @@ class MonoPalette {
     accent: Color(0xff96462c),
   );
   static const lurokaSage = MonoPalette(
-    bg: Color(0xffedf3ed),
-    surface: Color(0xfff8fcf7),
-    outline: Color(0x30354f3d),
-    text: Color(0xff20382c),
-    textMuted: Color(0xff526b5a),
-    accent: Color(0xff286441),
+    bg: Color(0xffe5efe5),
+    surface: Color(0xfff9fcf6),
+    outline: Color(0xffaec7b9),
+    text: Color(0xff132f27),
+    textMuted: Color(0xff456257),
+    accent: Color(0xff056044),
   );
   static const lurokaLavender = MonoPalette(
     bg: Color(0xfff2eff8),

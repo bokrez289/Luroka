@@ -134,10 +134,11 @@ class _FilmographyImdbBadgeState extends State<_FilmographyImdbBadge> {
           );
 
     final local = _imdb(widget.item.ratings);
-    if (local != null || _ratings == null) return badge(local);
+    final fallback = posterRatingFor(widget.item);
+    if (local != null || _ratings == null) return badge(local ?? fallback);
     return StreamBuilder<List<MediaRatingSource>>(
       stream: _ratings,
-      builder: (context, snapshot) => badge(_imdb(snapshot.data)),
+      builder: (context, snapshot) => badge(_imdb(snapshot.data) ?? fallback),
     );
   }
 }

@@ -507,7 +507,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
         break;
       }
     }
-    if (!PlatformDetector.isTV()) rightTarget ??= _volumeFocusNode;
+    if (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS()) rightTarget ??= _volumeFocusNode;
 
     return _handleDirectionalNavigation(event, leftTarget: leftTarget, rightTarget: rightTarget);
   }
@@ -898,8 +898,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                               semanticLabel: t.videoControls.previousButton,
                             ),
                           ),
-                        // Previous chapter
-                        if (!PlatformDetector.isTV())
+                        // Previous chapter (also on desktop TV layout: the
+                        // drawer is a poor substitute for a mouse user)
+                        if (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS())
                           StreamBuilder<String?>(
                             stream: _previousChapterLabelStream,
                             initialData: _getPreviousChapterLabel(widget.player.state.position),
@@ -966,7 +967,7 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                       ],
                       if (!_isLive) ...[
                         // Next chapter
-                        if (!PlatformDetector.isTV())
+                        if (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS())
                           StreamBuilder<String?>(
                             stream: _nextChapterLabelStream,
                             initialData: _getNextChapterLabel(widget.player.state.position),
@@ -1046,8 +1047,9 @@ class DesktopVideoControlsState extends State<DesktopVideoControls> {
                             },
                           ),
                         ),
-                      // Volume control (hidden on TV — hardware handles volume)
-                      if (!PlatformDetector.isTV()) ...[
+                      // Volume control (hidden on remote TVs — hardware handles
+                      // volume; desktop keeps the slider for mouse/keyboard).
+                      if (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS()) ...[
                         VolumeControl(
                           volumeController: widget.volumeController,
                           focusNode: _volumeFocusNode,

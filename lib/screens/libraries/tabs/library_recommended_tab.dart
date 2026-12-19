@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import '../../../media/ids.dart';
 
 import 'package:flutter/material.dart';
@@ -10,10 +11,14 @@ import '../../../focus/locked_hub_controller.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../media/media_hub.dart';
 import '../../../media/media_item.dart';
+import '../../../media/media_item_types.dart';
+import '../../../utils/media_navigation_helper.dart';
+import '../../../widgets/touch_spotlight.dart';
 import '../../../mixins/deletion_aware.dart';
 import '../../../mixins/item_updatable.dart';
 import '../../../mixins/watch_state_aware.dart';
 import '../../../services/settings_service.dart';
+import '../../../services/home_preview_controller.dart';
 import '../../../utils/deletion_notifier.dart';
 import '../../../utils/hub_icons.dart';
 import '../../../utils/media_event_keys.dart';
@@ -24,7 +29,6 @@ import '../../../widgets/hub_section.dart';
 import '../../../widgets/nested_tab_scrollbar.dart';
 import '../../../widgets/settings_builder.dart';
 import '../../../widgets/tv_browse_rail.dart';
-import '../../../widgets/tv_spotlight_scaffold.dart';
 import '../../../widgets/library_overview_preview.dart';
 import '../../main_screen.dart';
 import 'base_library_tab.dart';
@@ -32,8 +36,6 @@ import 'base_library_tab.dart';
 /// Recommended tab for library screen
 /// Shows library-specific hubs and recommendations, including dedicated Continue Watching
 class LibraryRecommendedTab extends BaseLibraryTab<MediaHub> {
-  final VoidCallback? onNavigateToChrome;
-
   const LibraryRecommendedTab({
     super.key,
     required super.library,
@@ -41,8 +43,8 @@ class LibraryRecommendedTab extends BaseLibraryTab<MediaHub> {
     super.isActive,
     super.suppressAutoFocus,
     super.onBack,
+    super.onNavigateToChrome,
     super.onNavigateLibraryMenu,
-    this.onNavigateToChrome,
   });
 
   @override
@@ -54,10 +56,20 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
   /// Navigation belongs to the rendered hub snapshot, never an in-flight load.
   final Map<String, GlobalKey<HubSectionState>> _hubKeysByIdentity = {};
   final _tvBrowseRailKey = GlobalKey<TvBrowseRailState>();
-  final TvSpotlightController _spotlight = TvSpotlightController();
+  late final _spotlight = HomePreviewController(
+    includeShowMetadata: true,
+    includeMovieLogo: true,
+    preferBackdrops: true,
+    resolveClient: (item) =>
+        context.tryGetMediaClientForServer(serverIdOrNull(item.serverId ?? widget.library.serverId)),
+    canFetch: () =>
+        mounted && widget.isActive && TickerMode.valuesOf(context).enabled && ModalRoute.isCurrentOf(context) != false,
+  );
   HubFocusMemory _hubFocusMemory = HubFocusMemory();
+  String? _featuredKey;
+  bool _overviewVisible = false;
 
-  void _setSpotlightItem(MediaItem item) => _spotlight.select(item);
+  void _setSpotlightItem(MediaItem item) => _spotlight.select(item, rowTitle: widget.library.title);
   @override
   void initState() {
     super.initState();
@@ -71,7 +83,11 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
   @override
   void didUpdateWidget(LibraryRecommendedTab oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive != widget.isActive) _spotlight.setActive(widget.isActive);
     if (oldWidget.library.globalKey != widget.library.globalKey) {
+      _spotlight.clear();
+      _featuredKey = null;
+      _overviewVisible = false;
       _hubKeysByIdentity.clear();
       _hubFocusMemory = HubFocusMemory();
     }
@@ -257,10 +273,7 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
   void focusFirstItem() {
     if (PlatformDetector.isTV()) {
       final rail = _tvBrowseRailKey.currentState;
-      if (rail != null) {
-        rail.requestFocus();
-        return;
-      }
+      if (rail != null) return rail.requestFocus();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         final rail = _tvBrowseRailKey.currentState;
@@ -299,19 +312,87 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
           SettingsService.hideSpoilers,
           SettingsService.libraryDensity,
           SettingsService.episodePosterMode,
-          SettingsService.libraryPosterCaptions,
+          SettingsService.posterDetails,
           SettingsService.gridSpacing,
         ],
         builder: (context) => _buildTvContent(items),
       );
     }
 
+    final mobile = PlatformDetector.isMobile(context);
+    final seen = <String>{};
+    final picks = mobile
+        ? _visibleItems
+              .where(
+                (item) =>
+                    (item.isMovie || item.isShow || item.isEpisode) && seen.add(item.seriesGlobalKey ?? item.globalKey),
+              )
+              .toList()
+        : const <MediaItem>[];
+    final visible = widget.isActive && TickerMode.valuesOf(context).enabled;
+    var index = picks.indexWhere((item) => item.globalKey == _featuredKey);
+    if (index >= 0 && visible && !_overviewVisible) index = (index + 1) % picks.length;
+    _overviewVisible = visible;
+    if (index < 0) index = picks.length > 1 ? math.Random().nextInt(picks.length) : 0;
+    final featured = picks.isEmpty ? null : picks[index];
+    _featuredKey = featured?.globalKey;
+    if (featured != null && visible && _spotlight.value?.item.globalKey != featured.globalKey) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.isActive && _featuredKey == featured.globalKey && _visibleItems.contains(featured)) {
+          _setSpotlightItem(featured);
+        }
+      });
+    }
     return NestedTabScrollbar(
       child: CustomScrollView(
         // Allow focus decoration to render outside scroll bounds
         clipBehavior: Clip.none,
         slivers: [
           SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context)),
+          if (featured != null)
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height:
+                    (MediaQuery.sizeOf(context).width * .58).clamp(210.0, 340.0) +
+                    (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0, 24) * 5 +
+                    (picks.length > 1 ? 18 : 0),
+                child: ValueListenableBuilder<HomePreview?>(
+                  valueListenable: _spotlight,
+                  builder: (context, preview, _) {
+                    final current = preview?.item.globalKey == featured.globalKey ? preview : null;
+                    final art = current?.artwork.globalKey == featured.globalKey ? current?.artwork : featured;
+                    final server = serverIdOrNull(featured.serverId ?? widget.library.serverId);
+                    final client = context.tryGetMediaClientForServer(server);
+                    return TouchSpotlightCarousel(
+                      key: ValueKey(widget.library.globalKey),
+                      index: index,
+                      count: picks.length,
+                      active: visible,
+                      onChanged: (next) {
+                        final item = picks[next];
+                        if (!_visibleItems.contains(item)) return;
+                        setState(() => _featuredKey = item.globalKey);
+                        _setSpotlightItem(item);
+                      },
+                      child: TouchSpotlight(
+                        item: current?.item ?? featured,
+                        artwork: art,
+                        client: client,
+                        onDetails: () => navigateToMediaItemDetails(context, featured, onRefresh: updateItem),
+                        onPlay: client == null
+                            ? null
+                            : () => playFeaturedVideo(
+                                context,
+                                featured,
+                                resolveClient: () => context.tryGetMediaClientForServer(server),
+                                onRefresh: updateItem,
+                              ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(0, _focusDecorationPadding, 0, 8),
             sliver: SliverList.builder(
@@ -330,13 +411,15 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
                   hub: hub,
                   focusMemory: _hubFocusMemory,
                   icon: hubIconFor(hub),
+                  showHeaderIcon: !mobile,
+                  inset: mobile,
                   isInContinueWatching: isContinueWatching,
                   usesContinueWatchingAction: usesContinueWatchingAction,
                   onRefresh: updateItem,
                   onRemoveFromContinueWatching: isContinueWatching ? _refreshContinueWatching : null,
                   onVerticalNavigation: (isUp) => _handleVerticalNavigation(hubKeys, index, isUp),
                   onBack: widget.onBack,
-                  onNavigateUp: index == 0 ? widget.onBack : null,
+                  onNavigateUp: index == 0 ? (widget.onNavigateToChrome ?? widget.onBack) : null,
                   onNavigateToSidebar: _navigateToSidebar,
                 );
               },
@@ -351,10 +434,9 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
     final tvHubs = items.where((hub) => hub.items.isNotEmpty).toList();
     return LayoutBuilder(
       builder: (context, bounds) {
-        final previewHeight = (bounds.maxHeight * .34).clamp(140.0, 230.0);
+        final previewHeight = (bounds.maxHeight * .46).clamp(125.0, 390.0);
         final availableHeight = (bounds.maxHeight - previewHeight).clamp(0.0, double.infinity);
         final settings = SettingsService.instance;
-        final fullCard = !settings.read(SettingsService.libraryPosterCaptions);
         final screenSize = MediaQuery.sizeOf(context);
         final scale = TvBrowseRailLayout.scaleForSize(screenSize);
         final width = (bounds.maxWidth - TvBrowseRailLayout.horizontalInsetForScale(scale)).clamp(1.0, double.infinity);
@@ -365,7 +447,7 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
             density: settings.read(SettingsService.libraryDensity),
             episodePosterMode: settings.read(SettingsService.episodePosterMode),
             scale: scale,
-            fullCardLayout: fullCard,
+            fullCardLayout: true,
             gridSpacing: settings.read(SettingsService.gridSpacing),
             tallPosterScale: posterScale,
             widePosterScale: posterScale,
@@ -381,7 +463,7 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
 
         // Fit the largest row within the actual space below the preview, not
         // the full screen height (the library chrome has already consumed it).
-        var lower = 0.35, upper = 0.85;
+        var lower = 0.25, upper = 1.1;
         for (var i = 0; i < 12; i++) {
           final middle = (lower + upper) / 2;
           if (requiredHeight(middle) <= availableHeight) {
@@ -394,14 +476,18 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
           children: [
             SizedBox(
               height: previewHeight,
-              child: ValueListenableBuilder<MediaItem?>(
+              child: ValueListenableBuilder<HomePreview?>(
                 valueListenable: _spotlight,
-                builder: (context, _, _) {
-                  final item = _spotlight.resolve(tvHubs);
+                builder: (context, preview, _) {
+                  final selected = preview?.item;
+                  final item = selected != null && _visibleItems.any((e) => e.globalKey == selected.globalKey)
+                      ? selected
+                      : _visibleItems.firstOrNull;
                   return item == null
                       ? const SizedBox.shrink()
                       : LibraryOverviewPreview(
                           item: item,
+                          artwork: item == selected ? preview?.artwork : null,
                           client: context.tryGetMediaClientForServer(
                             serverIdOrNull(item.serverId ?? widget.library.serverId),
                           ),
@@ -416,9 +502,25 @@ class _LibraryRecommendedTabState extends BaseLibraryTabState<MediaHub, LibraryR
                   : TvBrowseRail(
                       key: _tvBrowseRailKey,
                       hubs: tvHubs,
-                      cinemaArtworkForHub: (_) => !SettingsService.instance.read(SettingsService.libraryPosterCaptions),
-                      fullCardLayoutOverride: !SettingsService.instance.read(SettingsService.libraryPosterCaptions),
-                      libraryPosterCaptions: SettingsService.instance.read(SettingsService.libraryPosterCaptions),
+                      sectionHeading: (hub) => SizedBox(
+                        height: TvBrowseRailLayout.hubStripHeightForScale(scale),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            hub.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: (21 * scale).clamp(16, 29),
+                              height: 1.05,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      cinemaArtworkForHub: (_) => true,
+                      fullCardLayoutOverride: true,
+                      libraryPosterCaptions: SettingsService.instance.read(SettingsService.posterDetails),
                       focusMemory: _hubFocusMemory,
                       iconForHub: (hub, _) =>
                           hub.title.toLowerCase().contains('next up') ? Symbols.playlist_play_rounded : hubIconFor(hub),

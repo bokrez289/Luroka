@@ -12,6 +12,8 @@ class PaletteSwatch extends StatelessWidget {
   final double size;
   final double aspectRatio;
 
+  static Widget preview(MonoPalette? palette) => CustomPaint(painter: _PalettePainter(palette));
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(size * 0.25);
@@ -22,10 +24,7 @@ class PaletteSwatch extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(color: tokens(context).outline),
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: CustomPaint(painter: _PalettePainter(palette)),
-      ),
+      child: ClipRRect(borderRadius: radius, child: preview(palette)),
     );
   }
 }
@@ -59,28 +58,45 @@ class _PalettePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     canvas.drawRect(Offset.zero & size, Paint()..color = p.bg);
-    if (w > h * 1.3) {
-      // Wide theme choices illustrate the page, spotlight, and poster shelves.
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(w * .08, h * .12, w * .84, h * .4), Radius.circular(h * .06)),
-        Paint()..color = p.surface,
+    if (w > h) {
+      // The same little landscape lets people compare sky, shadow and focus colours.
+      final sky = Rect.fromLTWH(0, 0, w, h * .63);
+      final light = LinearGradient(
+        colors: [p.bg, p.surface, Color.lerp(p.surface, p.accent, .46)!],
+        stops: const [0, .38, 1],
       );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(w * .13, h * .22, w * .42, h * .05), const Radius.circular(2)),
-        Paint()..color = p.text,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(w * .13, h * .34, w * .22, h * .08), const Radius.circular(3)),
-        Paint()..color = p.accent,
-      );
-      for (var i = 0; i < 4; i++) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(w * (.08 + i * .22), h * .61, w * .18, h * .28),
-            Radius.circular(h * .04),
-          ),
-          Paint()..color = Color.lerp(p.surface, p.accent, .08 + i * .06)!,
+      canvas.drawRect(sky, Paint()..shader = light.createShader(sky));
+      canvas.drawCircle(Offset(w * .76, h * .3), h * .17, Paint()..color = p.accent);
+      void ridge(List<Offset> peaks, Color color) {
+        final path = Path()..moveTo(0, sky.bottom);
+        for (final peak in peaks) {
+          path.lineTo(peak.dx * w, peak.dy * h);
+        }
+        canvas.drawPath(
+          path
+            ..lineTo(w, sky.bottom)
+            ..close(),
+          Paint()..color = color,
         );
+      }
+
+      ridge(const [
+        Offset(.36, .55),
+        Offset(.61, .26),
+        Offset(.76, .46),
+        Offset(.9, .31),
+        Offset(1, .41),
+      ], Color.lerp(p.bg, p.accent, .28)!);
+      ridge(const [Offset(.44, .45), Offset(.6, .54), Offset(.83, .39), Offset(1, .22)], p.bg);
+      void bar(double x, double y, double width, double height, Color color) => canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(w * x, h * y, w * width, h * height), Radius.circular(h * .035)),
+        Paint()..color = color,
+      );
+      bar(.06, .16, .35, .065, p.text);
+      bar(.06, .28, .23, .035, p.textMuted);
+      bar(.06, .4, .16, .11, p.accent);
+      for (var i = 0; i < 5; i++) {
+        bar(.06 + i * .18, .66, .16, .26, Color.lerp(p.surface, p.accent, i == 0 ? .62 : .08 + .05 * i)!);
       }
       return;
     }

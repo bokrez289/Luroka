@@ -7,11 +7,15 @@ import '../media/media_hub.dart';
 import '../media/media_item.dart';
 import '../media/media_server_client.dart';
 import '../models/catalog/catalog_item.dart';
+import '../models/catalog/catalog_labels.dart';
+import '../models/catalog/catalog_metadata.dart';
 import '../navigation/main_screen_scope.dart';
 import '../services/settings_service.dart';
 import '../utils/debouncer.dart';
 import '../utils/layout_constants.dart';
 import '../utils/formatters.dart';
+import '../utils/media_quality_labels.dart';
+import 'tv_header.dart';
 import 'tv_browse_rail.dart';
 import 'tv_spotlight_background.dart';
 import 'catalog_preview.dart';
@@ -63,6 +67,9 @@ typedef TvSpotlightClientResolver = MediaServerClient? Function(MediaItem? item)
 
 /// Shared full-screen TV backdrop and foreground stack used by hub rails.
 class TvSpotlightScaffold extends StatelessWidget {
+  static Widget? touchStatus(BuildContext context, MediaItem item, {required bool centered}) =>
+      _CatalogSpotlightBackgroundState.catalogStatus(context, item, item.catalogItem, centered: centered, touch: true);
+
   const TvSpotlightScaffold({
     super.key,
     required this.hubs,
@@ -96,22 +103,30 @@ class TvSpotlightScaffold extends StatelessWidget {
         : TvBrowseRailLayout.estimateHeight(
             size: railSize,
             hubs: hubs,
-            density: settings.read(SettingsService.libraryDensity),
+            density: settings.read(discoveryPresentation ? SettingsService.discoverPosterSize : SettingsService.libraryDensity),
             episodePosterMode: settings.read(SettingsService.episodePosterMode),
-            fullCardLayout: framedPreview || settings.read(SettingsService.tvFullCardLayout),
+            fullCardLayout: discoveryPresentation || framedPreview || settings.read(SettingsService.tvFullCardLayout),
             gridSpacing: settings.read(SettingsService.gridSpacing),
             tallPosterScale: discoveryPresentation ? 0.85 : TvBrowseRailLayout.compactTallPosterScale,
             widePosterScale: discoveryPresentation ? 0.85 : TvBrowseRailLayout.compactEpisodeThumbnailScale,
           );
-    final spotlightTop = (size.height * 0.075).clamp(64.0 * scale, 120.0 * scale).toDouble();
-    final minimumSpotlightBottom = railHeight + (8 * scale);
+    final spotlightTop = discoveryPresentation
+        ? TvHeader.height
+        : (size.height * 0.075).clamp(64.0 * scale, 120.0 * scale).toDouble();
+    final minimumSpotlightBottom = discoveryPresentation
+        ? railHeight -
+              TvBrowseRailLayout.hubStripHeightForScale(scale) -
+              (hubs.length > 1 ? TvBrowseRailLayout.nextHubPeekHeightForScale(scale) : 0) +
+              MediaQuery.textScalerOf(context).scale(23) +
+              32
+        : railHeight + 8 * scale;
     final baseSpotlightBottom = (size.height * (discoveryPresentation ? 0.42 : 0.48)).clamp(160.0, 820.0).toDouble();
     final desiredSpotlightBottom = minimumSpotlightBottom > baseSpotlightBottom
         ? minimumSpotlightBottom
         : baseSpotlightBottom;
     final maxSpotlightBottom = (size.height - spotlightTop - (96 * scale)).clamp(0.0, double.infinity).toDouble();
     final spotlightBottom = desiredSpotlightBottom > maxSpotlightBottom ? maxSpotlightBottom : desiredSpotlightBottom;
-    final spotlightLeft = (24 * scale).clamp(18.0, 40.0).toDouble();
+    final spotlightLeft = discoveryPresentation ? TvHeader.inset : (24 * scale).clamp(18.0, 40.0).toDouble();
 
     if (framedPreview) {
       return Material(
@@ -272,7 +287,7 @@ class _CatalogSpotlightBackgroundState extends State<_CatalogSpotlightBackground
     _renderItem = item.copyWith(
       artPath: backdrop ?? item.artPath,
       backdropPaths: backdrop == null ? item.backdropPaths : [backdrop],
-      clearLogoPath: logoUrl != null && logoUrl.isNotEmpty ? logoUrl : null,
+      clearLogoPath: logoUrl != null && logoUrl.isNotEmpty ? logoUrl : item.clearLogoPath,
     );
     _accentColor = _parseAccentColor(catalogItem.accentColor);
   }
@@ -284,16 +299,55 @@ class _CatalogSpotlightBackgroundState extends State<_CatalogSpotlightBackground
     return Color(0xff000000 | int.parse(hex, radix: 16));
   }
 
-  Widget? _buildNextEpisodeMetadata(BuildContext context) {
-    if (widget.item?.raw?['lurokaAvailable'] == true) {
-      return Text(
+  static Widget? catalogStatus(
+    BuildContext context,
+    MediaItem? item,
+    CatalogItem? catalog, {
+    bool centered = false,
+    bool touch = false,
+  }) {
+    final owned = item?.raw?['lurokaAvailable'] == true;
+    final state = catalog?.serverState;
+    final requested = state?.request4k ?? state?.request;
+    final status = [
+      if (owned) ...[
         t.lurokaDiscovery.available,
-        style: Theme.of(
-          context,
-        ).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700),
+        ...buildMediaQualityLabels(item!).take(2),
+      ] else if (state?.availability == CatalogAvailability.available ||
+          state?.availability4k == CatalogAvailability.available)
+        t.seerr.availableInSeerr
+      else if (state?.availability == CatalogAvailability.partiallyAvailable ||
+          state?.availability4k == CatalogAvailability.partiallyAvailable)
+        t.explore.badge.partiallyAvailable,
+      if (requested != null) requestStateLabel(requested, is4k: state?.request4k != null),
+    ];
+    if (!touch && status.isEmpty && item?.raw?['lurokaRequestable'] == true) status.add(t.seerr.request);
+    if (status.isNotEmpty) {
+      return Row(
+        mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start,
+        children: [
+          Icon(
+            owned
+                ? Icons.check_circle_outline_rounded
+                : requested != null
+                ? Icons.schedule_rounded
+                : Icons.info_outline,
+            color: owned ? const Color(0xff73eac4) : Theme.of(context).colorScheme.primary,
+            size: 19,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              status.join('    ·    '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       );
     }
-    final nextEpisode = _catalogItem?.nextEpisode;
+    final nextEpisode = catalog?.nextEpisode;
     if (nextEpisode == null) return null;
     final duration = formatDurationTextual(nextEpisode.timeUntil(DateTime.now()).inMilliseconds);
     final episode = nextEpisode.episode;
@@ -325,7 +379,9 @@ class _CatalogSpotlightBackgroundState extends State<_CatalogSpotlightBackground
       contentBottom: widget.contentBottom,
       contentLeft: widget.contentLeft,
       compact: true,
-      metadataTrailing: _buildNextEpisodeMetadata(context),
+      discovery: true,
+      status: catalogStatus(context, widget.item, _catalogItem),
+      inlineStatus: widget.item?.raw?['lurokaAvailable'] == true,
     );
     if (accentColor == null) return background;
     return Theme(
@@ -355,8 +411,15 @@ class TvToolbarOverlay extends StatelessWidget {
     return SideNavigationBleedBuilder(
       targetBleed: MainScreenFocusScope.sideNavigationBleedOf(context),
       child: ExcludeFocusTraversal(child: child),
-      builder: (context, animatedBleed, child) =>
-          Positioned(top: 0, left: -animatedBleed, width: fullBleedWidth, child: child!),
+      builder: (context, animatedBleed, child) => Positioned(
+        top: 0,
+        left: -animatedBleed,
+        width: fullBleedWidth,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(start: animatedBleed),
+          child: child,
+        ),
+      ),
     );
   }
 }

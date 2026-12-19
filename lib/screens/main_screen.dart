@@ -29,6 +29,8 @@ import '../utils/app_logger.dart';
 import '../widgets/auth_error_banner.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/tv_edge_menu.dart';
+import '../widgets/tv_home_startup.dart';
+import '../providers/discover_provider.dart';
 import 'studios_screen.dart';
 import '../utils/platform_detector.dart';
 import '../utils/error_dialog.dart';
@@ -78,6 +80,7 @@ import '../widgets/navigation_label_fit.dart';
 import '../widgets/mobile_navigation_rail.dart';
 import '../widgets/side_navigation_rail.dart';
 import '../widgets/tv_navigation_dock.dart';
+import '../widgets/tv_header.dart';
 import '../widgets/profile_menu.dart';
 import '../widgets/tv_library_dropdown.dart';
 import '../widgets/system_clock.dart';
@@ -253,6 +256,48 @@ class ContentRefreshResumeGate {
   }
 }
 
+/// A quick second Back belongs to Search, before the restored tab can handle it.
+class TvSearchBack {
+  TvSearchBack({required this.active, required this.home});
+
+  final bool Function() active;
+  final VoidCallback home;
+  Timer? _timer;
+  bool _pressed = false;
+
+  void arm() {
+    cancel();
+    _pressed = false;
+    _timer = Timer(const Duration(milliseconds: 550), cancel);
+    FocusManager.instance.addEarlyKeyEventHandler(_key);
+  }
+
+  KeyEventResult _key(KeyEvent event) {
+    if (!active() || (event is KeyDownEvent && !event.logicalKey.isBackKey)) {
+      cancel();
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _pressed = true;
+    return handleBackKeyAction(event, () {
+      if (_pressed) consume();
+    });
+  }
+
+  bool consume() {
+    if (_timer == null || !active()) return false;
+    cancel();
+    home();
+    return true;
+  }
+
+  void cancel() {
+    if (_timer == null) return;
+    _timer!.cancel();
+    _timer = null;
+    FocusManager.instance.removeEarlyKeyEventHandler(_key);
+  }
+}
+
 @visibleForTesting
 ({double left, double width}) mainScreenSideNavigationContentLayout({
   required double viewportWidth,
@@ -309,8 +354,14 @@ List<NavigationTab> mainScreenBottomNavigationTabs({
   if (!isMobile) return visibleTabs;
   if (isOffline || KidsProfileService.instance.isActiveKids) return visibleTabs;
   const utilities = {NavigationTabId.settings, NavigationTabId.downloads, NavigationTabId.liveTv};
-  final tabs = visibleTabs.where((tab) => !utilities.contains(tab.id) || tab.id == currentTab ||
-      (isTablet && hasDownloads && tab.id == NavigationTabId.downloads)).toList();
+  final tabs = visibleTabs
+      .where(
+        (tab) =>
+            !utilities.contains(tab.id) ||
+            tab.id == currentTab ||
+            (isTablet && hasDownloads && tab.id == NavigationTabId.downloads),
+      )
+      .toList();
   // Utility destinations opened by a startup preference/remote command remain
   // selected, without growing the phone bar beyond five destinations.
   for (final replaceable in [NavigationTabId.explore, NavigationTabId.favorites]) {
@@ -433,7 +484,14 @@ class MainScreen extends StatefulWidget {
   /// would otherwise re-fire it.
   final bool initialPromptHandled;
 
-  const MainScreen({super.key, this.isOfflineMode = false, this.initialPromptHandled = false});
+  final bool initialSession;
+
+  const MainScreen({
+    super.key,
+    this.isOfflineMode = false,
+    this.initialPromptHandled = false,
+    this.initialSession = false,
+  });
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -442,6 +500,8 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen>
     with RouteAware, WindowListener, WidgetsBindingObserver, MountedSetStateMixin {
   NavigationTabId _currentTab = NavigationTabId.discover;
+  NavigationTabId? _searchOrigin;
+  TvSearchBack? _searchBack;
   String? _selectedLibraryGlobalKey;
   Future<void>? _desktopExitFuture;
 
@@ -472,6 +532,7 @@ class _MainScreenState extends State<MainScreen>
   MultiServerProvider? _multiServerProvider;
   CatalogSourcesProvider? _catalogSourcesProvider;
   final _dockProfileFocus = FocusNode(debugLabel: 'tv_profile_menu');
+  final _libraryMenuFocus = FocusNode(debugLabel: 'tv_library_menu');
   final _dockSearchFocus = FocusNode(debugLabel: 'tv_search');
   final _dockReadyFocus = FocusNode(debugLabel: 'tv_ready_to_watch');
   final _dockWatchTogetherFocus = FocusNode(debugLabel: 'tv_watch_together');
@@ -517,6 +578,8 @@ class _MainScreenState extends State<MainScreen>
   final Map<NavigationTabId, GlobalKey> _screenKeys = {for (final id in NavigationTabId.values) id: GlobalKey()};
   final GlobalKey<SideNavigationRailState> _sideNavKey = GlobalKey();
   final _tvDockKey = GlobalKey<TvNavigationDockState>();
+  final _homeStartup = GlobalKey<TvHomeStartupState>();
+  final _exploreActions = GlobalKey<ExploreTvActionsState>();
   NavigatorState? _edgeNavigator;
   bool _edgeOpen = false;
 
@@ -884,7 +947,9 @@ class _MainScreenState extends State<MainScreen>
           _collectionRefreshTimer = null;
           if (!mounted || _isOffline || _activeProfileForListener?.isBinding == true) return;
           final servers = context.read<MultiServerProvider>();
-          unawaited(context.read<DownloadProvider>().syncDownloadCollections(servers.serverManager, servers.onlineServerIds));
+          unawaited(
+            context.read<DownloadProvider>().syncDownloadCollections(servers.serverManager, servers.onlineServerIds),
+          );
         });
       }),
     );
@@ -1161,12 +1226,14 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
+    _searchBack?.cancel();
     _collectionRefreshTimer?.cancel();
     profileNavigationRegistry.detachHome(_showProfileHome);
     final edge = _edgeNavigator;
     if (edge != null) TvEdgeMenuHost.detach(edge, _requestEdgeMenu);
     downloadNotificationNavigation.removeListener(_scheduleDownloadNotification);
     _dockProfileFocus.dispose();
+    _libraryMenuFocus.dispose();
     _dockSearchFocus.dispose();
     _dockReadyFocus.dispose();
     _dockWatchTogetherFocus.dispose();
@@ -1285,6 +1352,11 @@ class _MainScreenState extends State<MainScreen>
     for (final tab in _contentTabs) {
       _onScreen<Refreshable>(tab, (screen) => screen.refresh());
     }
+    if (_tvCinema && _usesTopDock && _currentTab == NavigationTabId.discover && ModalRoute.isCurrentOf(context) == true) {
+      final home = context.read<DiscoverProvider>();
+      final load = home.activeLoad;
+      if (!home.hasFreshHome && load != null) _homeStartup.currentState?.waitForRefresh(load);
+    }
   }
 
   Future<void> _showProfileSelectionOnResume() async {
@@ -1353,17 +1425,34 @@ class _MainScreenState extends State<MainScreen>
     if (!_mountedTabs.contains(tab)) return const SizedBox.shrink();
 
     return switch (tab) {
-      NavigationTabId.discover => DiscoverScreen(key: _screenKeys[tab], onKidsBrowse: (kind) =>
-        _selectTab(kind == MediaKind.movie ? NavigationTabId.kidsMovies : NavigationTabId.kidsShows)),
-      NavigationTabId.favorites => FavoritesScreen(key: _screenKeys[tab]),
-      NavigationTabId.explore => ExploreScreen(key: _screenKeys[tab]),
+      NavigationTabId.discover => DiscoverScreen(
+        key: _screenKeys[tab],
+        onKidsBrowse: (kind) =>
+            _selectTab(kind == MediaKind.movie ? NavigationTabId.kidsMovies : NavigationTabId.kidsShows),
+      ),
+      NavigationTabId.favorites => FavoritesScreen(
+        key: _screenKeys[tab],
+        onHome: _tvCinema ? _returnFromCinema : null,
+        onSidebar: _tvCinema && !_usesTopDock ? _focusSidebar : null,
+        utilities: _tvCinema ? _cinemaUtilities(tab) : null,
+        onUtilities: _focusFirstDockUtility,
+      ),
+      NavigationTabId.explore => ExploreScreen(
+        key: _screenKeys[tab],
+        dockActions: _tvCinema && _usesTopDock ? _exploreActions : null,
+      ),
       NavigationTabId.libraries => LibrariesScreen(
         key: _screenKeys[tab],
+        onHome: _tvCinema ? _returnFromCinema : null,
+        onSidebar: _tvCinema && !_usesTopDock ? _focusSidebar : null,
+        menuFocus: _libraryMenuFocus,
+        onUtilities: _focusFirstDockUtility,
+        utilities: _cinemaUtilities(tab),
         onLibraryOrderChanged: _onLibraryOrderChanged,
         onLibrarySelected: _handleLibrariesScreenSelected,
       ),
       NavigationTabId.liveTv => LiveTvScreen(key: _screenKeys[tab]),
-      NavigationTabId.search => SearchScreen(key: _screenKeys[tab]),
+      NavigationTabId.search => SearchScreen(key: _screenKeys[tab], onBack: _handleSearchBack),
       NavigationTabId.downloads => DownloadsScreen(
         key: _screenKeys[tab],
         offline: _isOffline,
@@ -1598,7 +1687,18 @@ class _MainScreenState extends State<MainScreen>
   }
 
   void _focusSidebar() {
-    if (PlatformDetector.isTV() && _currentTab == NavigationTabId.settings) {
+    if (_usesTopDock) {
+      if (_inTvFavorites) {
+        _onScreen<FocusableTab>(_currentTab, (screen) => screen.focusActiveTabIfReady());
+        return;
+      }
+      if (_inTvLibrary) {
+        _libraryMenuFocus.requestFocus();
+        return;
+      }
+    }
+    if (PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() && _currentTab == NavigationTabId.settings) {
+      if (_tvCinema) return _returnToTvHome();
       _selectTab(NavigationTabId.discover);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focusSidebar();
@@ -1659,7 +1759,11 @@ class _MainScreenState extends State<MainScreen>
     if (context.read<WatchTogetherProvider>().isInSession) {
       _dockWatchTogetherFocus.requestFocus();
     } else {
-      if (_showDockMusic) { _dockMusicFocus.requestFocus(); } else { _tvDockKey.currentState?.focusLastItem(); }
+      if (_showDockMusic) {
+        _dockMusicFocus.requestFocus();
+      } else {
+        _focusBeforeUtilities();
+      }
     }
   }
 
@@ -1669,7 +1773,11 @@ class _MainScreenState extends State<MainScreen>
     } else if (context.read<WatchTogetherProvider>().isInSession) {
       _dockWatchTogetherFocus.requestFocus();
     } else {
-      if (_showDockMusic) { _dockMusicFocus.requestFocus(); } else { _tvDockKey.currentState?.focusLastItem(); }
+      if (_showDockMusic) {
+        _dockMusicFocus.requestFocus();
+      } else {
+        _focusBeforeUtilities();
+      }
     }
   }
 
@@ -1748,6 +1856,10 @@ class _MainScreenState extends State<MainScreen>
 
     final homeTab = tabs.first.id;
     if (_currentTab != homeTab) {
+      if (_usesTopDock && _tvCinema && homeTab == NavigationTabId.discover) {
+        _returnToTvHome();
+        return KeyEventResult.handled;
+      }
       _selectTab(homeTab);
       // Keep the focus ring in step with the new selection; the sidebar scope
       // already has focus, so no post-frame deferral is needed.
@@ -1846,6 +1958,7 @@ class _MainScreenState extends State<MainScreen>
       return KeyEventResult.handled;
     }
 
+    if (_usesTopDock && (_inCinema || _inTvSearch)) return handleBackKeyAction(event, _handleCinemaBack);
     if (!_isSidebarFocused) {
       // Content focused → move to sidebar
       return handleBackKeyAction(event, _focusSidebar);
@@ -1877,7 +1990,9 @@ class _MainScreenState extends State<MainScreen>
     final tabs = _getVisibleTabs(_isOffline);
     final shouldHandle = shouldHandleDesktopRootEscape(
       isDesktop: PlatformDetector.isDesktopOS(),
-      isTV: PlatformDetector.isTV(),
+      // A desktop in TV layout is still a physical keyboard: Escape keeps
+      // its leave-fullscreen meaning instead of becoming remote Back.
+      isTV: PlatformDetector.isTV() && !PlatformDetector.isDesktopOS(),
       isPhysicalKeyboardEvent: event.isPhysicalKeyboardEvent,
       logicalKey: event.logicalKey,
       isCurrentRoute: ModalRoute.of(context)?.isCurrent == true,
@@ -1965,7 +2080,7 @@ class _MainScreenState extends State<MainScreen>
     _updateTvosMenuPassthrough();
     _miniPlayerInsets?.setNavBarSuspended(false);
     if (_currentTab == NavigationTabId.discover) {
-      _onScreen<TabVisibilityAware>(NavigationTabId.discover, (screen) => screen.onTabShown());
+      _onScreen<DiscoverScreenState>(NavigationTabId.discover, (screen) => screen.onRouteShown());
       _onDiscoverBecameVisible();
     }
   }
@@ -2030,6 +2145,10 @@ class _MainScreenState extends State<MainScreen>
     if (!_getVisibleTabs(_isOffline).any((t) => t.id == tab)) return;
 
     final previousTab = _currentTab;
+    if (previousTab != tab) {
+      _searchBack?.cancel();
+      _searchOrigin = _usesTopDock && tab == NavigationTabId.search ? previousTab : null;
+    }
     if (previousTab != tab && PlatformDetector.isMobile(context)) FocusScope.of(context).unfocus();
     final wasMounted = _mountedTabs.contains(tab);
     setState(() {
@@ -2090,7 +2209,9 @@ class _MainScreenState extends State<MainScreen>
     // submit runs the search and focuses results without opening the keyboard.
     if (tab == NavigationTabId.search && focusSearchInput) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _onScreen<SearchInputFocusable>(NavigationTabId.search, (screen) => screen.focusSearchInput());
+        if (mounted && _currentTab == NavigationTabId.search) {
+          _onScreen<SearchInputFocusable>(NavigationTabId.search, (screen) => screen.focusSearchInput());
+        }
       });
     }
   }
@@ -2388,7 +2509,16 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Widget _buildContent(BuildContext context, bool useSideNav) {
-    if (_usesTopDock) return _buildTvShell(context);
+    if (_usesTopDock) {
+      return TvEdgeMenuRegion(
+        child: TvHomeStartup(
+          key: _homeStartup,
+          initialSession: widget.initialSession && _pendingStartupTab == null,
+          enabled: _tvCinema && !_isOffline && _currentTab == NavigationTabId.discover,
+          child: _buildTvShell(context),
+        ),
+      );
+    }
     if (useSideNav) {
       return SettingValueBuilder<bool>(
         pref: SettingsService.alwaysKeepSidebarOpen,
@@ -2548,11 +2678,111 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
+  /// The TV top dock is for actual TV devices. Desktop keeps the TV pages but
+  /// frames them with the side navigation rail instead (kids mode on desktop
+  /// still uses its dock layout).
   bool get _usesTopDock =>
-      PlatformDetector.isTV() ||
+      (PlatformDetector.isTV() && !PlatformDetector.isDesktopOS()) ||
       (KidsProfileService.instance.isActiveKids && PlatformDetector.shouldUseSideNavigation(context));
 
-  Widget _buildTvDockUtilities(BuildContext context) {
+  bool get _tvCinema => PlatformDetector.isTV() && !KidsProfileService.instance.isActiveKids;
+  bool get _inTvLibrary => _tvCinema && _currentTab == NavigationTabId.libraries;
+  bool get _inTvFavorites => _tvCinema && _currentTab == NavigationTabId.favorites;
+  bool get _inTvExplore => _tvCinema && _usesTopDock && _currentTab == NavigationTabId.explore;
+  bool get _inCinema => _inTvLibrary || _inTvFavorites;
+  bool get _inTvSearch => _currentTab == NavigationTabId.search && _usesTopDock;
+
+  Widget _cinemaUtilities(NavigationTabId tab) => Builder(
+    builder: (context) => TickerMode.valuesOf(context).enabled && _currentTab == tab && _inCinema
+        ? _buildTvDockUtilities(context, cinema: true)
+        : const SizedBox.shrink(),
+  );
+
+  void _handleSearchBack() {
+    if (!_usesTopDock) return _focusSidebar();
+    if (!_inTvSearch) return;
+    final origin = _searchOrigin;
+    _selectTab(
+      origin != null && _getVisibleTabs(_isOffline).any((tab) => tab.id == origin) ? origin : NavigationTabId.discover,
+    );
+    _focusContent(restorePreviousFocus: false);
+    _armSearchBack();
+  }
+
+  void _armSearchBack([ModalRoute<dynamic>? origin]) {
+    final shell = ModalRoute.of(context);
+    final target = origin ?? shell;
+    _searchBack?.cancel();
+    _searchBack = TvSearchBack(
+      active: () => mounted && !_isOverlaySheetOpen && target?.isCurrent == true && shell?.isActive == true,
+      home: () {
+        if (target != shell) Navigator.of(context).popUntil((route) => route == shell || route.isFirst);
+        if (_tvCinema && _usesTopDock) return _returnToTvHome(origin: target?.settings);
+        if (_currentTab != NavigationTabId.discover) {
+          _selectTab(NavigationTabId.discover);
+          _focusContent(restorePreviousFocus: false);
+        }
+      },
+    )..arm();
+  }
+
+  void _handleCinemaBack() {
+    if (_inTvSearch) return _handleSearchBack();
+    if (_inTvFavorites) _onScreen<FavoritesScreenState>(_currentTab, (screen) => screen.handleCinemaBack());
+    if (_inTvLibrary) _onScreen<LibrariesScreenState>(_currentTab, (screen) => screen.handleCinemaBack());
+  }
+
+  void _returnFromCinema() {
+    if (!_inCinema) return;
+    if (!_usesTopDock) {
+      _selectTab(NavigationTabId.discover);
+      _focusContent(restorePreviousFocus: false);
+      return;
+    }
+    _returnToTvHome();
+  }
+
+  void _returnToTvHome({RouteSettings? origin}) {
+    final previous = _currentTab;
+    final studio = origin?.name == 'studios' ? origin?.arguments : null;
+    if (previous == NavigationTabId.discover && studio == null) return;
+    // Keep Home from claiming the first shelf while its dock is being remounted.
+    setState(() => _isSidebarFocused = true);
+    if (previous != NavigationTabId.discover) _selectTab(NavigationTabId.discover);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_tvCinema || _currentTab != NavigationTabId.discover || ModalRoute.isCurrentOf(context) != true) {
+        return;
+      }
+      final home = _screenKeys[NavigationTabId.discover]?.currentState;
+      if (studio is String && home is DiscoverScreenState && home.focusStudio(studio)) return;
+      if (previous == NavigationTabId.search && _showDockSearch) {
+        _dockSearchFocus.requestFocus();
+      } else if (previous == NavigationTabId.settings || previous == NavigationTabId.downloads) {
+        _dockProfileFocus.requestFocus();
+      } else {
+        _tvDockKey.currentState?.focusActiveItem(target: previous);
+      }
+    });
+  }
+
+  void _focusBeforeUtilities() {
+    if (_inTvFavorites) {
+      _onScreen<FavoritesScreenState>(_currentTab, (screen) => screen.focusBeforeUtilities());
+    } else if (_inTvLibrary) {
+      _libraryMenuFocus.requestFocus();
+    } else if (_inTvExplore) {
+      _exploreActions.currentState?.focusLast();
+    } else {
+      _tvDockKey.currentState?.focusLastItem();
+    }
+  }
+
+  void _openDockSearch() {
+    _selectTab(NavigationTabId.search);
+    _focusContent(restorePreviousFocus: false);
+  }
+
+  Widget _buildTvDockUtilities(BuildContext context, {bool cinema = false}) {
     final profile = context.watch<ActiveProfileProvider>();
     final watchTogether = context.watch<WatchTogetherProvider>();
     final music = context.watch<MusicPlaybackService?>();
@@ -2571,6 +2801,18 @@ class _MainScreenState extends State<MainScreen>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_inTvExplore)
+          Material(
+            type: MaterialType.transparency,
+            child: ExploreTvActions(
+              key: _exploreActions,
+              onBrowseAll: () =>
+                  _onScreen<ExploreScreenState>(NavigationTabId.explore, (screen) => screen.browseActiveShelf()),
+              onLeft: () => _tvDockKey.currentState?.focusLastItem(),
+              onRight: _focusFirstDockUtility,
+              onDown: () => _focusContent(restorePreviousFocus: false),
+            ),
+          ),
         if (music?.currentTrack case final track?)
           FocusableWrapper(
             key: const ValueKey('tv-now-playing-entry'),
@@ -2579,10 +2821,15 @@ class _MainScreenState extends State<MainScreen>
             borderRadius: 20,
             semanticLabel: '${t.music.nowPlaying}: ${track.displayTitle}',
             onSelect: () => unawaited(openNowPlaying(context)),
-            onNavigateLeft: () => _tvDockKey.currentState?.focusLastItem(),
-            onNavigateRight: watchTogether.isInSession ? _dockWatchTogetherFocus.requestFocus
-                : _showDockSearch ? _dockSearchFocus.requestFocus : _dockProfileFocus.requestFocus,
-            onNavigateDown: () => unawaited(openNowPlaying(context)),
+            onNavigateLeft: _focusBeforeUtilities,
+            onNavigateRight: watchTogether.isInSession
+                ? _dockWatchTogetherFocus.requestFocus
+                : _showDockSearch
+                ? _dockSearchFocus.requestFocus
+                : _dockProfileFocus.requestFocus,
+            onNavigateDown: _tvCinema && _currentTab == NavigationTabId.discover
+                ? _focusContent
+                : () => unawaited(openNowPlaying(context)),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 9, 5),
               child: Row(
@@ -2602,12 +2849,14 @@ class _MainScreenState extends State<MainScreen>
                   const SizedBox(width: 7),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 800 ? 66 : 106),
-                    child: TvPosterTitle(title: Text(
-                      track.displayTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium,
-                    )),
+                    child: TvPosterTitle(
+                      title: Text(
+                        track.displayTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -2620,7 +2869,8 @@ class _MainScreenState extends State<MainScreen>
               focusNode: _dockWatchTogetherFocus,
               color: colors.primary,
               onPressed: _openWatchTogetherRoom,
-              onNavigateLeft: _showDockMusic ? _dockMusicFocus.requestFocus : () => _tvDockKey.currentState?.focusLastItem(),
+              onNavigateDown: _tvCinema && _currentTab == NavigationTabId.discover ? _focusContent : null,
+              onNavigateLeft: _showDockMusic ? _dockMusicFocus.requestFocus : _focusBeforeUtilities,
               onNavigateRight: _showDockSearch ? _dockSearchFocus.requestFocus : _dockProfileFocus.requestFocus,
             ),
           ),
@@ -2630,14 +2880,8 @@ class _MainScreenState extends State<MainScreen>
             disableScale: true,
             borderRadius: 20,
             semanticLabel: t.common.search,
-            onSelect: () {
-              _selectTab(NavigationTabId.search);
-              _focusContent(restorePreviousFocus: false);
-            },
-            onNavigateDown: () {
-              _selectTab(NavigationTabId.search);
-              _focusContent(restorePreviousFocus: false);
-            },
+            onSelect: _openDockSearch,
+            onNavigateDown: _tvCinema && _currentTab == NavigationTabId.discover ? _focusContent : _openDockSearch,
             onNavigateLeft: _focusLeftOfDockSearch,
             onNavigateRight: showReady ? _dockReadyFocus.requestFocus : _dockProfileFocus.requestFocus,
             child: Padding(
@@ -2680,8 +2924,12 @@ class _MainScreenState extends State<MainScreen>
                 : ProfileAvatar(profile: active, size: 28, avatarUrl: profile.avatarUrlFor(active.id)),
           ),
         ),
-        const SizedBox(width: 12),
-        SystemClock(style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.onSurface)),
+        if (!cinema || MediaQuery.sizeOf(context).width >= 900 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+          const SizedBox(width: 12),
+          SystemClock(
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.onSurface),
+          ),
+        ],
       ],
     );
   }
@@ -2710,9 +2958,10 @@ class _MainScreenState extends State<MainScreen>
     if (!context.mounted) return;
     switch (choice) {
       case 'switch_profile':
-        await Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute<void>(builder: (_) => const ProfileSwitchScreen()),
-        );
+        await Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ProfileSwitchScreen()));
       case 'manage_profiles':
         await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FamilySettingsScreen()));
       case 'activity':
@@ -2738,18 +2987,43 @@ class _MainScreenState extends State<MainScreen>
 
   bool _requestEdgeMenu(BuildContext origin, String? current) {
     if (_edgeOpen) return true;
-    if (!mounted || !_usesTopDock || _isOverlaySheetOpen || ModalRoute.of(origin)?.isCurrent != true ||
-        !(SettingsService.instanceOrNull?.read(SettingsService.tvEdgeMenu) ?? true)) {
+    if (!mounted || !_usesTopDock || _isOverlaySheetOpen || ModalRoute.of(origin)?.isCurrent != true) {
       return false;
     }
-    if (!_edgeOpen) unawaited(_openEdgeMenu(origin, current));
+    unawaited(_openEdgeMenu(origin, current));
     return true;
+  }
+
+  Future<void> _openRoutedSearch(BuildContext origin) async {
+    final originRoute = ModalRoute.of(origin);
+    final shellRoute = ModalRoute.of(context);
+    if (!mounted ||
+        originRoute?.isCurrent != true ||
+        shellRoute?.isActive != true ||
+        !_getVisibleTabs(_isOffline).any((tab) => tab.id == NavigationTabId.search)) {
+      return;
+    }
+    final profile = context.read<ActiveProfileProvider>();
+    final owner = profile.committedIdentityGeneration;
+    final previous = FocusManager.instance.primaryFocus;
+    await Navigator.of(origin).push(
+      MaterialPageRoute<void>(
+        builder: (context) => TvEdgeMenuRegion(
+          current: NavigationTabId.search.name,
+          child: SearchScreen(onBack: () => unawaited(Navigator.of(context).maybePop())),
+        ),
+      ),
+    );
+    if (!mounted || !originRoute!.isCurrent || owner != profile.committedIdentityGeneration) return;
+    if (previous?.context?.mounted == true && previous!.canRequestFocus) previous.requestFocus();
+    _armSearchBack(originRoute);
   }
 
   Future<void> _openEdgeMenu(BuildContext origin, String? current) async {
     _edgeOpen = true;
     final previous = FocusManager.instance.primaryFocus;
     final shellRoute = ModalRoute.of(context);
+    final originRoute = ModalRoute.of(origin);
     final navigator = Navigator.of(origin);
     final profile = context.read<ActiveProfileProvider>();
     final owner = profile.committedIdentityGeneration;
@@ -2758,25 +3032,42 @@ class _MainScreenState extends State<MainScreen>
       final tabs = _getVisibleTabs(_isOffline);
       final hidden = context.read<HiddenLibrariesProvider>();
       final libraries = !_isOffline && !kids && hidden.isInitialized
-          ? context.read<LibrariesProvider>().libraries.where((l) => !hidden.hiddenLibraryKeys.contains(l.globalKey)).toList()
+          ? context
+                .read<LibrariesProvider>()
+                .libraries
+                .where((l) => !hidden.hiddenLibraryKeys.contains(l.globalKey))
+                .toList()
           : <MediaLibrary>[];
-      final active = current ?? (_currentTab == NavigationTabId.libraries &&
-          libraries.any((l) => l.globalKey == _selectedLibraryGlobalKey) ? 'library:$_selectedLibraryGlobalKey' : _currentTab.name);
+      final active =
+          current ??
+          (_currentTab == NavigationTabId.libraries && libraries.any((l) => l.globalKey == _selectedLibraryGlobalKey)
+              ? 'library:$_selectedLibraryGlobalKey'
+              : _currentTab.name);
       final choice = await showGeneralDialog<String>(
-        context: origin, useRootNavigator: false, barrierDismissible: true,
+        context: origin,
+        useRootNavigator: false,
+        barrierDismissible: true,
         barrierLabel: MaterialLocalizations.of(origin).modalBarrierDismissLabel,
-        barrierColor: Colors.black38, transitionDuration: const Duration(milliseconds: 160),
+        barrierColor: Colors.black38,
+        transitionDuration: const Duration(milliseconds: 160),
         transitionBuilder: (_, animation, _, child) => SlideTransition(
-          position: Tween(begin: const Offset(-.28, 0), end: Offset.zero).animate(animation), child: child),
+          position: Tween(begin: const Offset(-.28, 0), end: Offset.zero).animate(animation),
+          child: child,
+        ),
         pageBuilder: (dialog, _, _) => TvEdgeMenu(
-          current: active, libraryLabel: t.navigation.libraries,
-          profileAvatar: profile.active == null ? null : ProfileAvatar(
-            profile: profile.active!, size: 30, avatarUrl: profile.avatarUrlFor(profile.active!.id),
-          ),
+          current: active,
+          libraryLabel: t.navigation.libraries,
+          profileAvatar: profile.active == null
+              ? null
+              : ProfileAvatar(profile: profile.active!, size: 30, avatarUrl: profile.avatarUrlFor(profile.active!.id)),
           entries: [
             (id: 'profile', label: profile.active?.displayName ?? t.profiles.sectionTitle, icon: Icons.account_circle),
             for (final tab in tabs.where((tab) => tab.id != NavigationTabId.settings)) ...[
-              (id: tab.id.name, label: tab.id == NavigationTabId.libraries ? t.tvEdgeMenu.allLibraries : tab.getLabel(), icon: tab.icon),
+              (
+                id: tab.id.name,
+                label: tab.id == NavigationTabId.libraries ? t.tvEdgeMenu.allLibraries : tab.getLabel(),
+                icon: tab.icon,
+              ),
               if (tab.id == NavigationTabId.discover && !kids && !_isOffline)
                 (id: 'studios', label: t.studios.title, icon: Icons.movie_filter_outlined),
             ],
@@ -2784,11 +3075,17 @@ class _MainScreenState extends State<MainScreen>
             if (!kids) (id: 'settings', label: t.common.settings, icon: Icons.settings),
           ],
           libraryEntries: [
-            for (final l in libraries) (id: 'library:${l.globalKey}',
-              label: libraries.any((other) => other.globalKey != l.globalKey && other.title == l.title)
-                ? '${l.title} · ${l.serverName ?? l.serverId}' : l.title, icon: Icons.video_library_outlined),
+            for (final l in libraries)
+              (
+                id: 'library:${l.globalKey}',
+                label: libraries.any((other) => other.globalKey != l.globalKey && other.title == l.title)
+                    ? '${l.title} · ${l.serverName ?? l.serverId}'
+                    : l.title,
+                icon: Icons.video_library_outlined,
+              ),
           ],
-          onChoose: (id) => Navigator.pop(dialog, id), onClose: () => Navigator.pop(dialog),
+          onChoose: (id) => Navigator.pop(dialog, id),
+          onClose: () => Navigator.pop(dialog),
         ),
       );
       if (!mounted || owner != profile.committedIdentityGeneration) return;
@@ -2797,16 +3094,28 @@ class _MainScreenState extends State<MainScreen>
         return;
       }
       if (shellRoute == null || !shellRoute.isActive) return;
+      // Keep pushed screens (including Studio Browse All) alive beneath global Search.
+      if (choice == NavigationTabId.search.name && originRoute != null && originRoute != shellRoute) {
+        _edgeOpen = false;
+        if (!origin.mounted) return;
+        await _openRoutedSearch(origin);
+        return;
+      }
       navigator.popUntil((route) => route == shellRoute || route.isFirst);
       if (choice == 'profile') {
         await _openDockProfile(context);
       } else if (choice == 'studios' || choice == 'together') {
         // Release the guard before entering another browse route.
         _edgeOpen = false;
-        unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) =>
-          choice == 'studios' ? const StudiosScreen() : const WatchTogetherScreen())));
+        unawaited(
+          navigator.push<void>(
+            choice == 'studios' ? studioRoute(context) : MaterialPageRoute(builder: (_) => const WatchTogetherScreen()),
+          ),
+        );
       } else if (choice.startsWith('library:')) {
         _selectLibrary(choice.substring(8));
+      } else if (_tvCinema && choice == NavigationTabId.discover.name) {
+        _returnToTvHome(origin: originRoute?.settings);
       } else {
         _selectTab(NavigationTabId.values.byName(choice));
         _focusContent(restorePreviousFocus: false);
@@ -2821,108 +3130,124 @@ class _MainScreenState extends State<MainScreen>
     if (_edgeNavigator != navigator) {
       if (_edgeNavigator != null) TvEdgeMenuHost.detach(_edgeNavigator!, _requestEdgeMenu);
       _edgeNavigator = navigator;
-      TvEdgeMenuHost.attach(navigator, _requestEdgeMenu);
+      TvEdgeMenuHost.attach(navigator, _requestEdgeMenu, search: (origin) => unawaited(_openRoutedSearch(origin)));
     }
     return OverlaySheetHost(
-    onOpenChanged: _handleOverlaySheetOpenChanged,
-    canPop: false,
-    child: Focus(
-      onKeyEvent: (node, event) {
-        for (final handler in [
-          _handleFullscreenShortcut,
-          _handlePageRefreshShortcut,
-          _handleSearchShortcut,
-          _handleSettingsShortcut,
-        ]) {
-          final result = handler(event);
-          if (result == KeyEventResult.handled) return result;
+      onOpenChanged: _handleOverlaySheetOpenChanged,
+      canPop: false,
+      onSystemBack: () {
+        if (BackKeyCoordinator.consumeIfHandled() || _searchBack?.consume() == true) return;
+        if (_inCinema || _inTvSearch) return _handleCinemaBack();
+        if (_inTvExplore) {
+          if (_isSidebarFocused) {
+            _returnToTvHome();
+          } else {
+            _focusSidebar();
+          }
         }
-        return _handleBackKey(event);
       },
-      child: TvScreenInsets(
-        child: LayoutBuilder(
-          builder: (context, constraints) => MainScreenFocusScope(
-            focusSidebar: _focusSidebar,
-            sideNavigationWidth: 0,
-            reservedSideNavigationWidth: 0,
-            foregroundLeft: 0,
-            foregroundWidth: constraints.maxWidth,
-            viewportWidth: constraints.maxWidth,
-            selectLibrary: _selectLibrary,
-            openSettings: _openSettings,
-            child: ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: SafeArea(
-                bottom: true,
-                child: _isOffline && PlatformDetector.isAppleTV()
-                    ? FocusScope(
-                        node: _contentFocusScope,
-                        child: OfflineTvRecoveryScreen(
-                          reconnecting: _isReconnecting,
-                          onReconnect: _triggerReconnect,
-                          onAddServer: KidsProfileService.instance.isActiveKids ? null : _addServerFromOffline,
-                          onSwitchProfile: KidsProfileService.instance.isActiveKids
-                              ? () => Navigator.of(
-                                  context,
-                                  rootNavigator: true,
-                                ).push<void>(MaterialPageRoute(builder: (_) => const ProfileSwitchScreen()))
-                              : null,
-                        ),
-                      )
-                    : Stack(
-                        children: [
-                          Positioned.fill(
-                            top: _currentTab == NavigationTabId.settings ? 0 : 64,
-                            child: FocusScope(node: _contentFocusScope, child: _buildTickerAwareStack(context)),
+      child: Focus(
+        onKeyEvent: (node, event) {
+          for (final handler in [
+            _handleFullscreenShortcut,
+            _handlePageRefreshShortcut,
+            _handleSearchShortcut,
+            _handleSettingsShortcut,
+          ]) {
+            final result = handler(event);
+            if (result == KeyEventResult.handled) return result;
+          }
+          return _handleBackKey(event);
+        },
+        child: TvScreenInsets(
+          child: LayoutBuilder(
+            builder: (context, constraints) => MainScreenFocusScope(
+              focusSidebar: _focusSidebar,
+              sideNavigationWidth: 0,
+              reservedSideNavigationWidth: 0,
+              foregroundLeft: 0,
+              foregroundWidth: constraints.maxWidth,
+              viewportWidth: constraints.maxWidth,
+              selectLibrary: _selectLibrary,
+              openSettings: _openSettings,
+              onSearchClosed: _armSearchBack,
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: SafeArea(
+                  bottom: true,
+                  child: _isOffline && PlatformDetector.isAppleTV()
+                      ? FocusScope(
+                          node: _contentFocusScope,
+                          child: OfflineTvRecoveryScreen(
+                            reconnecting: _isReconnecting,
+                            onReconnect: _triggerReconnect,
+                            onAddServer: KidsProfileService.instance.isActiveKids ? null : _addServerFromOffline,
+                            onSwitchProfile: KidsProfileService.instance.isActiveKids
+                                ? () => Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).push<void>(MaterialPageRoute(builder: (_) => const ProfileSwitchScreen()))
+                                : null,
                           ),
-                          if (_currentTab != NavigationTabId.settings)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              height: 64,
-                              child: FocusScope(
-                                node: _sidebarFocusScope,
-                                child: TvNavigationDock(
-                                  key: _tvDockKey,
-                                  tabs: KidsProfileService.instance.isActiveKids
-                                      ? _getVisibleTabs(_isOffline).where((tab) => tab.id != NavigationTabId.settings).toList()
-                                      : _getVisibleTabs(_isOffline)
-                                            .where(
-                                              (tab) =>
-                                                  tab.id != NavigationTabId.downloads &&
-                                                  tab.id != NavigationTabId.settings &&
-                                                  tab.id != NavigationTabId.search,
-                                            )
-                                            .toList(),
-                                  selected: _currentTab,
-                                  onFocusWithin: (focused) {
-                                    if (focused && !_isSidebarFocused) {
-                                      setState(() => _isSidebarFocused = true);
-                                      _updateTvosMenuPassthrough();
-                                    }
-                                  },
-                                  onContent: _focusContent,
-                                  onNavigateToTrailing: _focusFirstDockUtility,
-                                  trailing: _buildTvDockUtilities(context),
-                                  onSelected: (tab) {
-                                    _selectTab(tab);
-                                    _focusContent(restorePreviousFocus: false);
-                                  },
-                                  onLibraryPicker: _isOffline ? null : () => _showLibraryQuickPicker(context),
+                        )
+                      : Stack(
+                          children: [
+                            Positioned.fill(
+                              top: _currentTab == NavigationTabId.settings || _inCinema || _inTvExplore ? 0 : TvHeader.height,
+                              child: FocusScope(node: _contentFocusScope, child: _buildTickerAwareStack(context)),
+                            ),
+                            if (_currentTab != NavigationTabId.settings && !_inCinema)
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                height: TvHeader.height,
+                                child: FocusScope(
+                                  node: _sidebarFocusScope,
+                                  child: TvNavigationDock(
+                                    key: _tvDockKey,
+                                    tabs: KidsProfileService.instance.isActiveKids
+                                        ? _getVisibleTabs(
+                                            _isOffline,
+                                          ).where((tab) => tab.id != NavigationTabId.settings).toList()
+                                        : _getVisibleTabs(_isOffline)
+                                              .where(
+                                                (tab) =>
+                                                    tab.id != NavigationTabId.downloads &&
+                                                    tab.id != NavigationTabId.settings &&
+                                                    tab.id != NavigationTabId.search,
+                                              )
+                                              .toList(),
+                                    selected: _currentTab,
+                                    onFocusWithin: (focused) {
+                                      if (focused && !_isSidebarFocused) {
+                                        setState(() => _isSidebarFocused = true);
+                                        _updateTvosMenuPassthrough();
+                                      }
+                                    },
+                                    onContent: _focusContent,
+                                    onNavigateToTrailing: _inTvExplore
+                                        ? () => _exploreActions.currentState?.focusFirst()
+                                        : _focusFirstDockUtility,
+                                    trailing: _buildTvDockUtilities(context, cinema: _inTvExplore),
+                                    onSelected: (tab) {
+                                      if (_tvCinema && tab == NavigationTabId.discover) return _returnToTvHome();
+                                      _selectTab(tab);
+                                      _focusContent(restorePreviousFocus: false);
+                                    },
+                                    onLibraryPicker: _isOffline ? null : () => _showLibraryQuickPicker(context),
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
+                          ],
+                        ),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
-
+    );
   }
 
   /// Mobile landscape: the bottom bar's destinations on a leading rail, the

@@ -63,16 +63,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
     final mobile = PlatformDetector.isMobile(context);
     final homeLayout = PlatformDetector.isTV() ? context.watch<HomeLayoutProvider?>() : null;
     final tabletSpotlight = mobile && MediaQuery.sizeOf(context).shortestSide >= 600;
-    final tvNavigation = SettingSelectionTile<bool>(
-      pref: SettingsService.tvEdgeMenu,
-      icon: Symbols.dock_to_left_rounded,
-      title: t.tvEdgeMenu.title,
-      subtitleBuilder: (enabled) => enabled ? t.tvEdgeMenu.both : t.tvEdgeMenu.top,
-      options: [
-        DialogOption(value: false, title: t.tvEdgeMenu.top),
-        DialogOption(value: true, title: t.tvEdgeMenu.both),
-      ],
-    );
     final detailLayout = SettingSelectionTile<ShowDetailLayout>(
       pref: SettingsService.showDetailLayout,
       icon: Symbols.view_list_rounded,
@@ -101,7 +91,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
       children: [
         _themeSelector(),
         if (AppIconSetting.isShown(context)) const AppIconSetting(),
-        if (PlatformDetector.isTV() && !tvWorkspace) tvNavigation,
         _backdropBrightnessSlider(),
         if (PlatformDetector.isTV() && !tvWorkspace) detailLayout,
         if (tvWorkspace && advanced) focusGlow,
@@ -147,6 +136,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
                 ButtonSegment(value: value, label: Text(value == 0 ? t.tvLayout.screenMarginsDefault : '$value%')),
             ],
           ),
+        if (PlatformDetector.isDesktopOS()) _desktopTextScaleSelector(),
         if (PlatformDetector.isAutomotive()) _displayScaleSelector(),
         if (PlatformDetector.isMobile(context) || PlatformDetector.isTV()) _visualEffectsSelector(context),
         if (advanced && (PlatformDetector.isMobile(context) || PlatformDetector.isTV()))
@@ -190,13 +180,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
                   }
                 },
               ),
-            if (PlatformDetector.isTV())
-              SettingSwitchTile(
-                pref: SettingsService.compactTvLibraryNavigation,
-                icon: Symbols.dock_to_left_rounded,
-                title: t.libraryPolish.compactTvNavigation,
-                subtitle: t.libraryPolish.compactTvNavigationDescription,
-              ),
             _densitySelector(),
             _gridSpacingSelector(),
             if (advanced) _episodePosterModeSelector(),
@@ -233,6 +216,29 @@ class AppearanceSettingsScreen extends StatelessWidget {
               icon: Symbols.info_rounded,
               title: t.posterDetails.title,
               subtitle: t.posterDetails.description,
+            ),
+            SettingValueBuilder(
+              pref: SettingsService.posterDetails,
+              builder: (_, enabled, _) => !enabled
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 18),
+                      child: Column(
+                        children: [
+                          for (final (pref, icon, label) in [
+                            (SettingsService.posterTitle, Symbols.title_rounded, t.libraries.sortLabels.title),
+                            (
+                              SettingsService.posterYear,
+                              Symbols.calendar_today_rounded,
+                              t.libraries.filterCategories.year,
+                            ),
+                            (SettingsService.posterRuntime, Symbols.schedule_rounded, t.libraries.sortLabels.runtime),
+                            (SettingsService.posterRating, Symbols.star_rounded, t.libraries.sortLabels.rating),
+                          ])
+                            SettingSwitchTile(pref: pref, icon: icon, title: label),
+                        ],
+                      ),
+                    ),
             ),
             if (advanced)
               SettingSwitchTile(
@@ -304,7 +310,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
             title: t.homeLayout.title,
             settingId: 'customize_home',
             subtitle: t.homeLayout.description,
-            destinationBuilder: (_) => HomeLayoutScreen(includeSpotlight: !categoryWorkspace),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HomeLayoutScreen())),
           ),
         if (!tvWorkspace) shelfSize,
         SettingSwitchTile(
@@ -394,7 +400,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
       title: t.settings.navigation,
       children: [
         if (tvWorkspace) ...[
-          tvNavigation,
           SettingSwitchTile(
             pref: SettingsService.showLiveTvTab,
             icon: Symbols.live_tv_rounded,
@@ -636,6 +641,39 @@ class AppearanceSettingsScreen extends StatelessWidget {
       },
     ),
   );
+
+  Widget _desktopTextScaleSelector() {
+    return SettingValueBuilder<double>(
+      pref: SettingsService.desktopTextScale,
+      builder: (context, scale, _) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Row(
+                children: [
+                  const AppIcon(Symbols.format_size_rounded, fill: 1),
+                  const SizedBox(width: 16),
+                  Text(t.settings.desktopTextSize, style: settingsOptionTitleStyle(context)),
+                  const Spacer(),
+                  Text('${(scale * 100).round()}%', style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FocusableSlider(
+                value: scale,
+                min: DesktopTextScale.min,
+                max: DesktopTextScale.max,
+                divisions: 14,
+                onChanged: (value) => SettingsService.instance.write(SettingsService.desktopTextScale, value),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   Widget _displayScaleSelector() {
     return SettingValueBuilder<double>(

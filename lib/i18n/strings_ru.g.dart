@@ -276,6 +276,10 @@ class _Translations$detailExtras$ru extends Translations$detailExtras$en {
 	@override String get reviews => 'Отзывы';
 	@override String get readReview => 'Читать полный обзор';
 	@override String directedBy({required Object name}) => 'Режиссер: ${name}.';
+	@override String get startingPlayback => 'Запуск воспроизведения…';
+	@override String get switchingPlayer => 'Смена проигрывателя…';
+	@override String get exitTrailer => 'Закрыть трейлер?';
+	@override String get tryingAlternate => 'Пробуем другое видео…';
 	@override String get previewUnavailable => 'Не удалось воспроизвести этот предварительный просмотр. Вместо этого вы можете открыть его в исходном приложении.';
 	@override String get openExternally => 'Открыть оригинальное видео';
 }
@@ -1400,6 +1404,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get darkTheme => 'Графит';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Плотность библиотеки';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Масштаб отображения';
 	@override String get compact => 'Компактный';
 	@override String get comfortable => 'Комфортный';
@@ -1666,6 +1671,8 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Сохранить макет телевизора';
 	@override String get forceTvModeReverted => 'Расположение телевизора возвращено';
 	@override String get forceTvModeDescription => 'Принудительно включить ТВ-интерфейс. Для устройств без автоопределения. Требуется перезапуск.';
+	@override String get classicDesktopLayout => 'Классическая раскладка для рабочего стола';
+	@override String get classicDesktopLayoutDescription => 'Использовать раскладку для рабочего стола с боковой навигацией вместо ТВ-раскладки';
 	@override String get startInFullscreen => 'Запускать в полноэкранном режиме';
 	@override String get startInFullscreenDescription => 'Открывать Luroka в полноэкранном режиме при запуске';
 	@override String get exitFullscreenOnPlayerClose => 'Выходить из полноэкранного режима при закрытии плеера';
@@ -2074,7 +2081,17 @@ class _Translations$homeLayout$ru extends Translations$homeLayout$en {
 	@override String get showRow => 'Показать строку';
 	@override String get hideRow => 'Скрыть строку';
 	@override String get moveUp => 'Вверх';
+	@override String get moveRow => 'Переместить ряд';
 	@override String get moveToTop => 'Переместить в начало';
+	@override String get moveToBottom => 'Переместить в конец';
+	@override String get undo => 'Отменить';
+	@override String get serverArt => 'Предпочитать изображения с сервера';
+	@override String get minimal => 'Минимализм';
+	@override String get addRow => 'Добавить ряд';
+	@override String get cardStyle => 'Стиль карточек';
+	@override String get rowSearch => 'Найти ряд';
+	@override String get progressHelp => 'В разделе «Продолжить просмотр» находятся недосмотренные фильмы и серии, а в разделе «Далее» — следующие серии. Показывайте их вместе или в двух отдельных рядах.';
+	@override String windowDays({required Object count}) => '${count} дней';
 	@override String get moveDown => 'Двигаться вниз';
 	@override String get pinnedCollections => 'Закрепленные коллекции';
 	@override String get pinInstructions => 'Откройте меню коллекции и выберите Pin на главную. Выберите здесь закрепленную коллекцию, чтобы удалить ее ярлык.';
@@ -2201,6 +2218,8 @@ class _Translations$search$ru extends Translations$search$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Лучшее совпадение';
+	@override String get voice => 'Голосовой поиск';
 	@override String get hint => 'Поиск фильмов, сериалов, музыки...';
 	@override String get tryDifferentTerm => 'Попробуйте другой запрос';
 	@override String get searchYourMedia => 'Поиск в вашей медиатеке';
@@ -4062,8 +4081,9 @@ class _Translations$seerr$ru extends Translations$seerr$en {
 	@override String get restoreRequest => 'Восстановить';
 	@override String get awaitingApproval => 'Ожидает одобрения';
 	@override String get needsAttention => 'Требует внимания';
-	@override String get availableInSeerr => 'Доступно в Seerr';
-	@override String get notInYourLibraries => 'Доступно в Seerr · Не найдено в ваших библиотеках';
+	@override String get searchAndRequest => 'Найти и запросить в Seerr';
+	@override String get availableInSeerr => 'Доступно по данным Seerr';
+	@override String get notInYourLibraries => 'По данным Seerr, название доступно, но в ваших библиотеках его нет. Статус мог устареть.';
 	@override String get requestHistoryFailed => 'Не удалось загрузить ваши запросы';
 	@override String get noMyRequests => 'Нет запросов для отображения';
 	@override String get readyNotifications => 'Уведомления о доступных фильмах и сериалах';
@@ -4814,6 +4834,7 @@ class _Translations$explore$rows$ru extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Топ выходящих аниме';
 	@override String get popularAnime => 'Самые популярные аниме';
 	@override String get trending => 'В тренде';
+	@override String get comingSoon => 'Скоро';
 	@override String get upcomingMovies => 'Ожидаемые фильмы';
 	@override String get upcomingShows => 'Ожидаемые сериалы';
 }
@@ -5423,6 +5444,10 @@ extension on TranslationsRu {
 			'detailExtras.reviews' => 'Отзывы',
 			'detailExtras.readReview' => 'Читать полный обзор',
 			'detailExtras.directedBy' => ({required Object name}) => 'Режиссер: ${name}.',
+			'detailExtras.startingPlayback' => 'Запуск воспроизведения…',
+			'detailExtras.switchingPlayer' => 'Смена проигрывателя…',
+			'detailExtras.exitTrailer' => 'Закрыть трейлер?',
+			'detailExtras.tryingAlternate' => 'Пробуем другое видео…',
 			'detailExtras.previewUnavailable' => 'Не удалось воспроизвести этот предварительный просмотр. Вместо этого вы можете открыть его в исходном приложении.',
 			'detailExtras.openExternally' => 'Открыть оригинальное видео',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Теперь доступно избранных: ${count}',
@@ -5859,12 +5884,12 @@ extension on TranslationsRu {
 			'kids.approvedTitles' => 'Одобренные названия',
 			'kids.approveForKids' => 'Одобрить для детей',
 			'kids.watchAgain' => 'Смотреть снова',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Моё избранное',
 			'kids.newEpisodesOfMyShows' => 'Новые серии моих сериалов',
 			'kids.parentList' => 'Список MDBList от родителей',
 			'kids.parentListHint' => 'Выберите список для главного экрана детей. Появятся только названия, разрешённые для этого профиля.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Новые библиотеки фильмов и сериалов также будут включены. Отключите эту опцию, чтобы выбрать определённые библиотеки.',
 			'kids.appearanceSection' => 'Оформление',
 			'kids.disableParentPin' => 'Отключить родительский PIN-код',
@@ -6310,6 +6335,7 @@ extension on TranslationsRu {
 			'settings.darkTheme' => 'Графит',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Плотность библиотеки',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Масштаб отображения',
 			'settings.compact' => 'Компактный',
 			'settings.comfortable' => 'Комфортный',
@@ -6372,13 +6398,13 @@ extension on TranslationsRu {
 			'settings.cellularQualityTitle' => 'Качество по умолчанию в мобильной сети',
 			'settings.cellularQualitySameAsDefault' => 'Как качество по умолчанию',
 			'settings.directPlayCoveredQuality' => 'Воспроизводить меньшие видео в исходном качестве',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Воспроизводить напрямую видео, уже укладывающиеся в ограничение качества, вместо их транскодирования',
 			'settings.videoCodecs' => 'Видеокодеки',
 			'settings.videoCodecsDescription' => 'Кодеки без отметки транскодирует сервер',
 			'settings.videoCodecsAlwaysAccepted' => 'Принимается всегда',
 			'settings.musicQualityTitle' => 'Качество музыки',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Стиль субтитров',
 			'settings.subtitleStylingDescription' => 'Настроить внешний вид субтитров',
 			'settings.smallSkipDuration' => 'Малая перемотка',
@@ -6578,6 +6604,8 @@ extension on TranslationsRu {
 			'settings.forceTvModeKeepConfirm' => 'Сохранить макет телевизора',
 			'settings.forceTvModeReverted' => 'Расположение телевизора возвращено',
 			'settings.forceTvModeDescription' => 'Принудительно включить ТВ-интерфейс. Для устройств без автоопределения. Требуется перезапуск.',
+			'settings.classicDesktopLayout' => 'Классическая раскладка для рабочего стола',
+			'settings.classicDesktopLayoutDescription' => 'Использовать раскладку для рабочего стола с боковой навигацией вместо ТВ-раскладки',
 			'settings.startInFullscreen' => 'Запускать в полноэкранном режиме',
 			'settings.startInFullscreenDescription' => 'Открывать Luroka в полноэкранном режиме при запуске',
 			'settings.exitFullscreenOnPlayerClose' => 'Выходить из полноэкранного режима при закрытии плеера',
@@ -6862,7 +6890,17 @@ extension on TranslationsRu {
 			'homeLayout.showRow' => 'Показать строку',
 			'homeLayout.hideRow' => 'Скрыть строку',
 			'homeLayout.moveUp' => 'Вверх',
+			'homeLayout.moveRow' => 'Переместить ряд',
 			'homeLayout.moveToTop' => 'Переместить в начало',
+			'homeLayout.moveToBottom' => 'Переместить в конец',
+			'homeLayout.undo' => 'Отменить',
+			'homeLayout.serverArt' => 'Предпочитать изображения с сервера',
+			'homeLayout.minimal' => 'Минимализм',
+			'homeLayout.addRow' => 'Добавить ряд',
+			'homeLayout.cardStyle' => 'Стиль карточек',
+			'homeLayout.rowSearch' => 'Найти ряд',
+			'homeLayout.progressHelp' => 'В разделе «Продолжить просмотр» находятся недосмотренные фильмы и серии, а в разделе «Далее» — следующие серии. Показывайте их вместе или в двух отдельных рядах.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} дней',
 			'homeLayout.moveDown' => 'Двигаться вниз',
 			'homeLayout.pinnedCollections' => 'Закрепленные коллекции',
 			'homeLayout.pinInstructions' => 'Откройте меню коллекции и выберите Pin на главную. Выберите здесь закрепленную коллекцию, чтобы удалить ее ярлык.',
@@ -6874,6 +6912,8 @@ extension on TranslationsRu {
 			'homeLayout.emptyHint' => 'Строки могут быть скрыты. Откройте «Персонализация главного экрана», чтобы показать их снова.',
 			'homeLayout.upcomingEpisodes' => 'Скоро выйдут',
 			'homeLayout.upcomingFavorites' => 'Избранное',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingWatched' => 'Просмотренные ранее',
 			'homeLayout.upcomingBoth' => 'Избранное и просмотренные ранее',
 			'homeLayout.upcomingWatchedFavorites' => 'Избранное с историей просмотра',
@@ -6891,8 +6931,6 @@ extension on TranslationsRu {
 			'screenTime.hours' => ({required Object count}) => '${count} час',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} час ${minutes} мин',
 			'activityStats.title' => 'Просмотр статистики',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Период',
 			'activityStats.last7Days' => '7 дней',
 			'activityStats.last30Days' => '30 дней',
@@ -6959,6 +6997,8 @@ extension on TranslationsRu {
 			'activityStats.playedHint' => 'Эпизоды считаются отдельно. Время воспроизведения не означает, что просмотр завершён.',
 			'activityStats.allHistory' => 'Вся история',
 			'activityStats.overview' => 'Обзор',
+			'search.bestMatch' => 'Лучшее совпадение',
+			'search.voice' => 'Голосовой поиск',
 			'search.hint' => 'Поиск фильмов, сериалов, музыки...',
 			'search.tryDifferentTerm' => 'Попробуйте другой запрос',
 			'search.searchYourMedia' => 'Поиск в вашей медиатеке',
@@ -7386,6 +7426,8 @@ extension on TranslationsRu {
 			'subtitlingStyling.anchorToScreenDescription' => 'Показывать текстовые субтитры в чёрных полосах под широкоформатным видео',
 			'subtitlingStyling.bold' => 'Жирный',
 			'subtitlingStyling.italic' => 'Курсив',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Разрешение отрисовки',
 			'subtitlingStyling.renderResolutionScreen' => 'Разрешение экрана',
 			'subtitlingStyling.renderResolutionVideo' => 'Разрешение видео',
@@ -7405,8 +7447,6 @@ extension on TranslationsRu {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Добавить строку',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Удалить строку',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context и gpu-api игнорируются в Linux: встроенное видео всегда отображается через vo=libmpv на видеоплоскости, а gpu-next (нужный для compute-шейдеров вроде ArtCNN) не может работать во встроенном режиме.',
 			'dialog.confirmAction' => 'Подтвердить действие',
@@ -7838,6 +7878,7 @@ extension on TranslationsRu {
 			'explore.rows.airingAnime' => 'Топ выходящих аниме',
 			'explore.rows.popularAnime' => 'Самые популярные аниме',
 			'explore.rows.trending' => 'В тренде',
+			'explore.rows.comingSoon' => 'Скоро',
 			'explore.rows.upcomingMovies' => 'Ожидаемые фильмы',
 			'explore.rows.upcomingShows' => 'Ожидаемые сериалы',
 			'explore.status.airing' => 'Выходит',
@@ -7899,6 +7940,8 @@ extension on TranslationsRu {
 			'explore.stats.completed' => ({required Object n}) => '${n} завершили',
 			'explore.stats.onHold' => ({required Object n}) => '${n} отложили',
 			'explore.stats.dropped' => ({required Object n}) => '${n} бросили',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Зима',
 			'explore.season.spring' => 'Весна',
 			'explore.season.summer' => 'Лето',
@@ -7919,8 +7962,6 @@ extension on TranslationsRu {
 			'explore.sourceMaterial.visualNovel' => 'Визуальная новелла',
 			'explore.sourceMaterial.game' => 'Игра',
 			'explore.sourceMaterial.webComic' => 'Веб-комикс',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Музыка',
 			'explore.sourceMaterial.otherMedia' => 'Другое',
 			'explore.creditRole.actor' => 'Актер',
@@ -8413,6 +8454,8 @@ extension on TranslationsRu {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Не удалось выполнить загрузку (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Не удалось выполнить постобработку: ${reason}',
 			'downloads.reasonFileNotSaved' => 'не удалось сохранить файл на этом устройстве',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'не удалось возобновить частичную загрузку',
 			'downloads.reasonDeviceStorageFull' => 'на этом устройстве закончилось место',
 			'downloads.notificationDownloading' => 'Загрузка...',
@@ -8433,8 +8476,6 @@ extension on TranslationsRu {
 			'shaders.shaderImportFailed' => 'Не удалось импортировать шейдер',
 			'shaders.deleteShader' => 'Удалить шейдер',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Удалить "${name}"?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Пульт управления',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Подключено к ${name}',
 			'companionRemote.unknownDevice' => 'Неизвестное устройство',
@@ -8739,8 +8780,9 @@ extension on TranslationsRu {
 			'seerr.restoreRequest' => 'Восстановить',
 			'seerr.awaitingApproval' => 'Ожидает одобрения',
 			'seerr.needsAttention' => 'Требует внимания',
-			'seerr.availableInSeerr' => 'Доступно в Seerr',
-			'seerr.notInYourLibraries' => 'Доступно в Seerr · Не найдено в ваших библиотеках',
+			'seerr.searchAndRequest' => 'Найти и запросить в Seerr',
+			'seerr.availableInSeerr' => 'Доступно по данным Seerr',
+			'seerr.notInYourLibraries' => 'По данным Seerr, название доступно, но в ваших библиотеках его нет. Статус мог устареть.',
 			'seerr.requestHistoryFailed' => 'Не удалось загрузить ваши запросы',
 			'seerr.noMyRequests' => 'Нет запросов для отображения',
 			'seerr.readyNotifications' => 'Уведомления о доступных фильмах и сериалах',
@@ -8926,6 +8968,8 @@ extension on TranslationsRu {
 			'animeFavorites.description' => 'Автоматическое обнаружение использует имена библиотек аниме и доступные теги или идентификаторы аниме. Выбирайте библиотеки и корректируйте отдельные фавориты. Выборы для вашего профиля сохраняются на этом устройстве.',
 			'animeFavorites.libraries' => 'Библиотеки аниме',
 			'animeFavorites.libraryHint' => 'Библиотеки с именем Anime распознаются автоматически. Выберите библиотеку, чтобы изменить ее классификацию.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Любимые названия',
 			'animeFavorites.titleHint' => 'Выберите заголовок, чтобы пометить его как аниме, или исправьте автоматическое совпадение.',
 			'animeFavorites.automatic' => 'Автоматический',
@@ -8947,8 +8991,6 @@ extension on TranslationsRu {
 			'addServer.password' => 'Пароль',
 			'addServer.signIn' => 'Войти',
 			'addServer.change' => 'Изменить',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Обязательно',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Не удалось связаться с сервером: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Не удалось войти: ${error}',

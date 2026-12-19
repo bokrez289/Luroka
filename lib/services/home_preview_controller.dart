@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../media/media_backend.dart';
 import '../media/media_item.dart';
 import '../media/media_kind.dart';
 import '../media/media_server_client.dart';
 import '../media/media_rating.dart';
+import '../media/title_copies.dart';
 import '../utils/app_logger.dart';
 import '../utils/media_server_http_client.dart';
 import 'kids_profile_service.dart';
@@ -90,7 +92,12 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
     }
   }
 
-  void select(MediaItem item, {required String rowTitle, bool usesContinueWatchingAction = false}) {
+  void select(
+    MediaItem item, {
+    required String rowTitle,
+    bool usesContinueWatchingAction = false,
+    bool alreadyFetched = false,
+  }) {
     if (_disposed) return;
     if (!KidsProfileService.instance.allows(item)) {
       clear();
@@ -109,6 +116,7 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
     _artworkTimer?.cancel();
     _readyGeneration = null;
     final client = _clientFor(item);
+    if (alreadyFetched && client != null) _remember(client, item, item, item);
     final cached = client == null ? null : _cache[(client, item.globalKey)];
     final described = cached == null ? item : _describe(item, cached.enriched);
     value = HomePreview(
@@ -178,8 +186,11 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
         if (!_disposed && _active && !abort.isAborted && generation == _generation && (canFetch?.call() ?? true)) {
           final preview = value!;
           value = HomePreview(
-            item: preview.item, artwork: preview.artwork, classicArtwork: preview.classicArtwork,
-            rowTitle: preview.rowTitle, studioTitles: titles,
+            item: preview.item,
+            artwork: preview.artwork,
+            classicArtwork: preview.classicArtwork,
+            rowTitle: preview.rowTitle,
+            studioTitles: titles,
           );
         }
       } catch (error) {
@@ -262,22 +273,39 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
       // Upcoming cards have synthetic IDs. Only their parent series exists on the server.
       final show = source.raw?['upcomingShow'];
       if (show is MediaItem) {
-        if (show.summary?.trim().isNotEmpty == true || show.serverId != source.serverId || show.backend != source.backend) {
+        if (show.summary?.trim().isNotEmpty == true ||
+            show.serverId != source.serverId ||
+            show.backend != source.backend) {
           return;
         }
         final series = await fetch(show.id);
-        if (_disposed || !_active || generation != _generation || abort.isAborted ||
-            !(canFetch?.call() ?? true) || !identical(client, _clientFor(source)) || series == null || series.id != show.id ||
-            series.kind != MediaKind.show || series.backend != show.backend ||
+        if (_disposed ||
+            !_active ||
+            generation != _generation ||
+            abort.isAborted ||
+            !(canFetch?.call() ?? true) ||
+            !identical(client, _clientFor(source)) ||
+            series == null ||
+            series.id != show.id ||
+            series.kind != MediaKind.show ||
+            series.backend != show.backend ||
             (series.serverId != null && series.serverId != show.serverId) ||
             !KidsProfileService.instance.allows(series)) {
           return;
         }
         final preview = value!;
-        final described = source.copyWith(summary: series.summary, grandparentArtPath: source.grandparentArtPath ?? series.artPath);
+        final described = source.copyWith(
+          summary: series.summary,
+          grandparentArtPath: source.grandparentArtPath ?? series.artPath,
+        );
         _remember(client, source, described, null);
-        value = HomePreview(item: described, artwork: _artworkFor(described), classicArtwork: _classicArtwork(described, null),
-            rowTitle: preview.rowTitle, usesContinueWatchingAction: preview.usesContinueWatchingAction);
+        value = HomePreview(
+          item: described,
+          artwork: _artworkFor(described),
+          classicArtwork: _classicArtwork(described, null),
+          rowTitle: preview.rowTitle,
+          usesContinueWatchingAction: preview.usesContinueWatchingAction,
+        );
         return;
       }
       final fresh = await fetch(source.id);
@@ -299,6 +327,7 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
         return;
       }
       var enriched = fresh;
+      MediaItem? seriesPreview;
       void publish() {
         final preview = value!;
         final described = _describe(source, enriched);
@@ -340,6 +369,7 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
               series.backend == source.backend &&
               (series.serverId == null || series.serverId == source.serverId) &&
               KidsProfileService.instance.allows(series)) {
+            seriesPreview = series;
             enriched = fresh.copyWith(
               genres: fresh.genres?.isNotEmpty == true ? fresh.genres : series.genres,
               directors: fresh.directors?.isNotEmpty == true ? fresh.directors : series.directors,
@@ -363,17 +393,23 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
           identical(client, _clientFor(source));
       if (!current()) return;
       if (lookupImdb != null && enriched.ratings?.any((rating) => rating.source == 'imdb') != true) {
-        final lookupItem = source.kind == MediaKind.episode && seriesId != null && seriesId.isNotEmpty
-            ? MediaItem(
-                id: seriesId,
-                kind: MediaKind.show,
-                backend: source.backend,
-                serverId: source.serverId,
-                title: enriched.grandparentTitle ?? source.grandparentTitle,
-              )
-            : source;
+        var lookupItem = source;
+        if (source.kind == MediaKind.episode && seriesId != null && seriesId.isNotEmpty) {
+          lookupItem = seriesPreview ?? MediaItem(
+            id: seriesId,
+            kind: MediaKind.show,
+            backend: source.backend,
+            serverId: source.serverId,
+            title: enriched.grandparentTitle ?? source.grandparentTitle,
+          );
+        } else if (source.backend == MediaBackend.emby && fresh.kind == source.kind &&
+            libraryItemExternalIds(source).imdb == null) {
+          lookupItem = fresh;
+        }
         if (lookupItem.kind == MediaKind.movie || lookupItem.kind == MediaKind.show) {
-          if (preferBackdrops && !hasArt(value!.item) && hasArt(enriched)) publish();
+          if (source.backend == MediaBackend.emby || (preferBackdrops && !hasArt(value!.item) && hasArt(enriched))) {
+            publish();
+          }
           try {
             final rating = await lookupImdb!(lookupItem, client, current);
             if (!current()) return;

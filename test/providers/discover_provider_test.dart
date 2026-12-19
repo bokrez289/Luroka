@@ -1629,18 +1629,21 @@ void main() {
 
   group('refreshIfStale (#1646)', () {
     test('fresh hubs skip the reload; stale hubs run one full pass', () async {
+      expect(provider.hasFreshHome, isFalse);
       aggregation.onDeckResult = () => [_item('a')];
       aggregation.hubsResult = () => [_hub('hub-1')];
       await provider.load();
 
       // Exactly staleAfter old is still fresh; staleness requires *older*.
       currentTime = currentTime.add(DiscoverProvider.staleAfter);
+      expect(provider.hasFreshHome, isTrue);
       expect(provider.refreshIfStale(), isFalse);
       await pumpEventQueue();
       expect(aggregation.hubCalls, 1);
       expect(aggregation.onDeckCalls, 1);
 
       currentTime = currentTime.add(const Duration(seconds: 1));
+      expect(provider.hasFreshHome, isFalse);
       expect(provider.refreshIfStale(), isTrue);
       await pumpEventQueue();
       expect(aggregation.hubCalls, 2);

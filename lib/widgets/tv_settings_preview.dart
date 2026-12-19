@@ -64,6 +64,7 @@ class TvSettingsPreviewPanel extends StatelessWidget {
             : LiveHomePreview(
                 previewKey: const ValueKey('tv-mini-home-preview'),
                 showNavigation: true,
+                showEmptyExample: theme,
                 focusedSetting: focused?.settingId,
                 showBrowsePreview: showBrowsePreview,
               );
@@ -195,6 +196,7 @@ class TvSettingsPreviewPanel extends StatelessWidget {
                 else if (home || theme)
                   MiniHomePreview(
                     focusedSetting: focused?.settingId,
+                    showEmptyExample: theme,
                     focusNode: previewFocus,
                     onReturn: onReturn,
                     showBrowsePreview: showBrowsePreview,
@@ -218,6 +220,7 @@ class TvSettingsPreviewPanel extends StatelessWidget {
 class MiniHomePreview extends StatelessWidget {
   const MiniHomePreview({
     super.key,
+    this.showEmptyExample = false,
     this.focusedSetting,
     this.focusNode,
     this.onReturn,
@@ -226,6 +229,7 @@ class MiniHomePreview extends StatelessWidget {
   final FocusNode? focusNode;
   final VoidCallback? onReturn;
   final bool showBrowsePreview;
+  final bool showEmptyExample;
   final String? focusedSetting;
   @override
   Widget build(BuildContext context) => AspectRatio(
@@ -233,6 +237,7 @@ class MiniHomePreview extends StatelessWidget {
     child: SettingsPreviewThumbnail(
       preview: LiveHomePreview(
         previewKey: const ValueKey('tv-mini-home-preview'),
+        showEmptyExample: showEmptyExample,
         focusedSetting: focusedSetting,
         showBrowsePreview: showBrowsePreview,
       ),

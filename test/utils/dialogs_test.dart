@@ -332,6 +332,9 @@ void main() {
 
   testWidgets('TV back closes keyboard, restores field focus, then cancels dialog', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
+    // Exercise the TV soft keyboard rather than the test host's desktop input.
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
     await tester.binding.setSurfaceSize(const Size(1280, 720));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final hostContext = await _pumpHost(tester);

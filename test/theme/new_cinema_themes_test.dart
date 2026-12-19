@@ -7,20 +7,34 @@ import '../test_helpers/prefs.dart';
 
 void main() {
   setUp(resetSharedPreferencesForTest);
-  for (final mode in [
-    ThemeMode.lurokaAurora,
-    ThemeMode.lurokaMarquee,
-    ThemeMode.lurokaElectric,
-    ThemeMode.lurokaMidnight,
-    ThemeMode.lurokaNocturne,
-    ThemeMode.lurokaSilverScreen,
-    ThemeMode.lurokaBlackCherry,
-  ]) {
+  test('eight distinct presets, five night and three daylight, with a dark default', () async {
+    final service = await SettingsService.getInstance();
+    expect(ThemeMode.cinemaDark, hasLength(5));
+    expect(ThemeMode.cinemaLight, hasLength(3));
+    expect(ThemeMode.presets.map((m) => ThemeProvider.paletteFor(m)!.accent).toSet(), hasLength(8));
+    expect(service.read(SettingsService.themeMode), ThemeMode.lurokaElectric);
+    expect(ThemeMode.cinemaDark, containsAll([ThemeMode.lurokaElectric, ThemeMode.oled]));
+    expect(ThemeProvider.paletteFor(ThemeMode.oled)!.bg.computeLuminance(), 0);
+  });
+
+  test('older free presets keep their brightness and remain intact in storage', () async {
+    final service = await SettingsService.getInstance();
+    for (final mode in ThemeMode.values) {
+      if (mode == ThemeMode.system || mode.isSupporterPerk || ThemeMode.presets.contains(mode)) continue;
+      await service.write(SettingsService.themeMode, mode);
+      final choice = ThemeProvider.resolveStored(service, unlocked: false);
+      expect(ThemeMode.presets, contains(choice.mode), reason: mode.name);
+      expect(choice.palette!.brightness, ThemeProvider.paletteFor(mode)!.brightness, reason: mode.name);
+      expect(service.read(SettingsService.themeMode), mode);
+    }
+  });
+
+  for (final mode in ThemeMode.cinemaDark) {
     test('${mode.name} persists and has readable TV text and controls', () async {
       final settings = await SettingsService.getInstance();
       await settings.write(SettingsService.themeMode, mode);
       expect(settings.read(SettingsService.themeMode), mode);
-      expect(ThemeMode.cinemaDark, contains(mode));
+      expect(ThemeProvider.paletteFor(mode)!.brightness, Brightness.dark);
       expect(mode.isSupporterPerk, isFalse);
       final palette = ThemeProvider.paletteFor(mode)!;
       final theme = monoTheme(palette);
@@ -35,18 +49,11 @@ void main() {
     });
   }
 
-  for (final mode in [
-    ThemeMode.lurokaSunrise,
-    ThemeMode.lurokaCoastal,
-    ThemeMode.lurokaLatte,
-    ThemeMode.lurokaSage,
-    ThemeMode.lurokaLavender,
-  ]) {
+  for (final mode in ThemeMode.cinemaLight) {
     test('${mode.name} is a free light theme and its selection persists', () async {
       final settings = await SettingsService.getInstance();
       await settings.write(SettingsService.themeMode, mode);
       expect(settings.read(SettingsService.themeMode), mode);
-      expect(ThemeMode.cinemaLight, contains(mode));
       expect(mode.isSupporterPerk, isFalse);
       expect(ThemeProvider.paletteFor(mode)!.brightness, Brightness.light);
     });

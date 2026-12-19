@@ -37,6 +37,7 @@ class MainScreenFocusScope extends InheritedModel<MainScreenScopeAspect> {
   final double? viewportWidth;
   final void Function(String libraryGlobalKey)? selectLibrary;
   final VoidCallback? openSettings;
+  final VoidCallback? onSearchClosed;
 
   const MainScreenFocusScope({
     super.key,
@@ -48,6 +49,7 @@ class MainScreenFocusScope extends InheritedModel<MainScreenScopeAspect> {
     this.viewportWidth,
     this.selectLibrary,
     this.openSettings,
+    this.onSearchClosed,
     required super.child,
   });
 
@@ -63,7 +65,9 @@ class MainScreenFocusScope extends InheritedModel<MainScreenScopeAspect> {
   /// Focuses the sidebar without registering an inherited dependency.
   static void focusSidebarOf(BuildContext context) {
     if (HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.arrowLeft) &&
-        TvEdgeMenuHost.open(context)) return;
+        TvEdgeMenuHost.open(context)) {
+      return;
+    }
     of(context, listen: false)?.focusSidebar();
   }
 

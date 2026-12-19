@@ -226,7 +226,9 @@ void _bootstrapApp() {
 /// never flashes the fallback. That fallback is the same TV-aware default.
 Future<StartupThemeResolution> _resolveStartupTheme() async {
   final settings = await SettingsService.getInstance();
-  await TvDetectionService.getInstance(forceTv: settings.read(SettingsService.forceTvMode));
+  await TvDetectionService.getInstance(
+    forceTv: PlatformDetector.effectiveForceTv(storedForceTv: settings.read(SettingsService.forceTvMode)),
+  );
   final palette = ThemeProvider.resolveStored(settings, unlocked: SupporterService.startupUnlocked(settings)).palette;
   ThemeProvider.applyWindowChromeBrightness(
     ThemeProvider.isDarkFor(palette, WidgetsBinding.instance.platformDispatcher.platformBrightness),
@@ -987,6 +989,9 @@ Future<_StartupDependencies> _initializeStartup(SettingsService settings) async 
       await _optionalGatePhase(StartupPhase.windowManager, () async {
         await windowManager.ensureInitialized();
         if (Platform.isMacOS) await MacOSWindowService.setupCustomTitlebar();
+        // TV layouts assume a ~720p-class surface (dock, hero, shelves); keep
+        // the window from shrinking below what they can lay out.
+        await windowManager.setMinimumSize(const Size(960, 540));
       });
     }
 
@@ -995,7 +1000,9 @@ Future<_StartupDependencies> _initializeStartup(SettingsService settings) async 
     // three have a working sync fallback, so a detection failure is not fatal.
     await _optionalGatePhase(StartupPhase.deviceCapabilities, () async {
       await (
-        TvDetectionService.getInstance(forceTv: settings.read(SettingsService.forceTvMode)),
+        TvDetectionService.getInstance(
+          forceTv: PlatformDetector.effectiveForceTv(storedForceTv: settings.read(SettingsService.forceTvMode)),
+        ),
         DevicePerformance.getInstance(
           override: settings.read(SettingsService.visualEffects),
           fireStickMode: settings.read(SettingsService.fireStickMode),
@@ -2041,10 +2048,19 @@ class _AppShell extends StatelessWidget {
 /// below would leave global snackbars at the car's native density while the rest of the
 /// interface grew.
 Widget rootShell(Widget? child) {
-  return FormFactorScale(
+  final shell = FormFactorScale(
     child: ScaffoldMessenger(
       child: Scaffold(backgroundColor: Colors.transparent, body: child),
     ),
+  );
+  if (!PlatformDetector.isDesktopOS()) return shell;
+  return SettingValueBuilder<double>(
+    pref: SettingsService.desktopTextScale,
+    builder: (context, scale, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+      child: child!,
+    ),
+    child: shell,
   );
 }
 

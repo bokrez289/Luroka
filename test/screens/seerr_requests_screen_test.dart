@@ -56,8 +56,6 @@ void main() {
     expect(find.text(t.seerr.watchingAvailability), findsOneWidget);
     await tester.tap(find.text('Subscribed movie'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(t.seerr.stopWatching).last);
-    await tester.pumpAndSettle();
     expect(storage.availabilityWatches('alex'), isEmpty);
     expect(find.text('Subscribed movie'), findsNothing);
   });
@@ -89,6 +87,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(t.seerr.watchNow), findsNWidgets(2));
+      if (!tv) expect(find.text(t.seerr.clearReady), findsOneWidget);
       expect(find.text(t.seerr.statusProcessing), findsNothing);
       expect(find.text('A show'), findsOneWidget);
       expect(find.text('Ready film'), findsOneWidget);

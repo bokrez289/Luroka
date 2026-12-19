@@ -7,6 +7,7 @@ import '../i18n/strings.g.dart';
 import '../focus/focusable_action_bar.dart';
 import '../providers/explore_provider.dart';
 import '../services/catalog/award_catalog.dart';
+import '../services/settings_service.dart';
 import '../widgets/desktop_app_bar.dart';
 import '../widgets/focusable_list_tile.dart';
 import '../widgets/tv_screen_insets.dart';
@@ -134,7 +135,7 @@ class DiscoveryCollectionsScreen extends StatelessWidget {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) =>
-                                    HubDetailScreen(hub: row.hub, loadItems: () => explore.loadAllForHub(row)),
+                                    HubDetailScreen(hub: row.hub, sizePref: SettingsService.discoverPosterSize, loadItems: () => explore.loadAllForHub(row)),
                               ),
                             ),
                           ),

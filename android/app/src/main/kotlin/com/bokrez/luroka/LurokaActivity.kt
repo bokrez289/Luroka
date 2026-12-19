@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.speech.RecognizerIntent
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.os.Build
@@ -62,11 +63,13 @@ import kotlin.math.roundToInt
  */
 class LurokaActivity : FlutterActivity() {
   private var castPlaybackResult: MethodChannel.Result? = null
+  private var voiceResult: MethodChannel.Result? = null
   private val readyNotifications by lazy { ReadyToWatchNotificationChannel(this) }
 
   companion object {
     private const val TAG = "LurokaActivity"
     private const val CAST_PLAYBACK_REQUEST = 4826
+    private const val VOICE_SEARCH_REQUEST = 4827
     private const val TEXT_INPUT_DIAGNOSTICS_ENABLED = false
 
     // Safety net for a device where the text-editor proxy (see
@@ -633,6 +636,13 @@ class LurokaActivity : FlutterActivity() {
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    if (requestCode == VOICE_SEARCH_REQUEST) {
+      val result = voiceResult
+      voiceResult = null
+      result?.success(if (resultCode == RESULT_OK)
+        data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null)
+      return
+    }
     if (requestCode == CAST_PLAYBACK_REQUEST) {
       val result = castPlaybackResult
       castPlaybackResult = null
@@ -656,6 +666,8 @@ class LurokaActivity : FlutterActivity() {
   }
 
   override fun onDestroy() {
+    voiceResult?.success(null)
+    voiceResult = null
     trailerChannel.dispose()
     externalPlayerChannel.dispose()
     systemBarsInsetsHost?.setOnApplyWindowInsetsListener(null)
@@ -1102,6 +1114,28 @@ class LurokaActivity : FlutterActivity() {
 
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TEXT_INPUT_CHANNEL).setMethodCallHandler { call, result ->
       when (call.method) {
+        "hasVoiceSearch" -> result.success(
+          Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(packageManager) != null
+        )
+        "voiceSearch" -> {
+          if (voiceResult != null) {
+            result.success(null)
+          } else {
+            voiceResult = result
+            try {
+              startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+              }, VOICE_SEARCH_REQUEST)
+            } catch (_: ActivityNotFoundException) {
+              voiceResult = null
+              result.success(null)
+            } catch (_: SecurityException) {
+              voiceResult = null
+              result.success(null)
+            }
+          }
+        }
         "setNativeTextInputFocused" -> {
           val oldValue = nativeTextInputFocused
           nativeTextInputFocused = call.arguments as? Boolean ?: false

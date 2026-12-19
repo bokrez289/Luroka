@@ -398,6 +398,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
             child: CoveredRouteFocusBoundary(
               child: _ProfileSessionNavigator(
                 isOfflineMode: widget.isOfflineMode,
+                initialSession: !_hasBuiltSession && activeId != null,
                 initialPromptHandled: initialPromptHandled,
                 initialIntegrationsPrompt:
                     activeId != null &&
@@ -426,6 +427,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
 class _ProfileSessionNavigator extends StatefulWidget {
   const _ProfileSessionNavigator({
     required this.isOfflineMode,
+    required this.initialSession,
     required this.initialPromptHandled,
     required this.initialIntegrationsPrompt,
     required this.initialPersonalizationPrompt,
@@ -435,6 +437,7 @@ class _ProfileSessionNavigator extends StatefulWidget {
   });
 
   final bool isOfflineMode;
+  final bool initialSession;
   final bool initialPromptHandled;
   final bool initialIntegrationsPrompt;
   final bool initialPersonalizationPrompt;
@@ -563,7 +566,11 @@ class _ProfileSessionNavigatorState extends State<_ProfileSessionNavigator> {
       settings: settings,
       builder: (context) =>
           widget.profileShellBuilder?.call(context) ??
-          MainScreen(isOfflineMode: widget.isOfflineMode, initialPromptHandled: widget.initialPromptHandled),
+          MainScreen(
+            isOfflineMode: widget.isOfflineMode,
+            initialPromptHandled: widget.initialPromptHandled,
+            initialSession: widget.initialSession,
+          ),
     );
   }
 }

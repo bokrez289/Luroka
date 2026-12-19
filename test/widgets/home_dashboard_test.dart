@@ -7,6 +7,9 @@ import 'package:luroka/widgets/media_context_menu.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:luroka/providers/catalog_sources_provider.dart';
+import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/focus/locked_hub_controller.dart';
 import 'package:luroka/i18n/strings.g.dart';
@@ -35,6 +38,7 @@ import 'package:luroka/widgets/media_rating_badge.dart';
 import 'package:luroka/widgets/studio_card.dart';
 import 'package:luroka/widgets/luroka_mark.dart';
 import 'package:luroka/widgets/tv_screen_insets.dart';
+import 'package:luroka/widgets/tv_edge_menu.dart';
 
 import '../test_helpers/media_items.dart';
 import '../test_helpers/prefs.dart';
@@ -50,6 +54,18 @@ MediaItem movie(String id, String title) =>
     );
 
 MediaHub shelf(String id, List<MediaItem> items) => MediaHub(id: id, title: id, type: 'movie', items: items);
+
+class _HomeScores extends CatalogSourcesProvider {
+  final ids = <String?>[];
+  final ready = Completer<void>();
+
+  @override
+  Future<List<MediaRatingSource>> imdbRatingsForCatalogItem(CatalogItem item) async {
+    ids.add(item.ids.imdb);
+    await ready.future;
+    return const [MediaRatingSource(source: 'imdb', value: 7.3)];
+  }
+}
 
 void main() {
   setUpAll(() async {
@@ -88,6 +104,7 @@ void main() {
   Future<GlobalKey<HomeDashboardState>> mount(
     WidgetTester tester, {
     GlobalKey<HomeDashboardState>? dashboardKey,
+    CatalogSourcesProvider? scores,
     Size size = const Size(1280, 720),
     bool tv = true,
     double textScale = 1,
@@ -105,6 +122,7 @@ void main() {
     ValueChanged<MediaItem>? onStudioTap,
     Future<List<MediaItem>> Function(String)? lookupStudio,
     VoidCallback? onReadyRequests,
+    VoidCallback? onSidebar,
     bool tvShell = false,
     bool showToolbar = true,
     bool reduceMotion = false,
@@ -126,62 +144,100 @@ void main() {
             ).copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: reduceMotion),
             child: child!,
           ),
-          home: RepaintBoundary(
-            key: const ValueKey('dashboard_preview'),
-            child: TvScreenInsets(
-              child: Column(
-                children: [
-                  if (tvShell) const SizedBox(height: 72),
-                  Expanded(
-                    child: HomeDashboard(
-                      key: key,
-                      showToolbar: showToolbar,
-                      rows:
-                          rows ??
-                          [
-                            shelf('Movie night', [a, b]),
-                            MediaHub(
-                              id: homeContinueWatchingId,
-                              title: t.discover.continueWatching,
-                              type: 'mixed',
-                              items: [episode],
-                            ),
+          home: TvEdgeMenuRegion(child: ChangeNotifierProvider<CatalogSourcesProvider?>.value(
+            value: scores,
+            child: RepaintBoundary(
+              key: const ValueKey('dashboard_preview'),
+              child: TvScreenInsets(
+                child: Column(
+                  children: [
+                    if (tvShell) const SizedBox(height: 72),
+                    Expanded(
+                      child: HomeDashboard(
+                        key: key,
+                        showToolbar: showToolbar,
+                        rows:
+                            rows ??
+                            [
+                              shelf('Movie night', [a, b]),
+                              MediaHub(
+                                id: homeContinueWatchingId,
+                                title: t.discover.continueWatching,
+                                type: 'mixed',
+                                items: [episode],
+                              ),
+                            ],
+                        onDeck: onDeck ?? [episode],
+                        trendingItems: trendingItems,
+                        spotlightSource: spotlightSource,
+                        viewingSignals: viewingSignals,
+                        featureLoading: featureLoading,
+                        toolbar: const Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Icon(Icons.tune_rounded),
+                            SizedBox(width: 24),
+                            Icon(Icons.account_circle_outlined),
                           ],
-                      onDeck: onDeck ?? [episode],
-                      trendingItems: trendingItems,
-                      spotlightSource: spotlightSource,
-                      viewingSignals: viewingSignals,
-                      featureLoading: featureLoading,
-                      toolbar: const Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [Icon(Icons.tune_rounded), SizedBox(width: 24), Icon(Icons.account_circle_outlined)],
+                        ),
+                        focusMemory: HubFocusMemory(),
+                        resolveClient: (_) => null,
+                        onPlay: onPlay ?? (_) {},
+                        onDetails: onDetails ?? (_) {},
+                        onResume: onResume ?? (_) {},
+                        onStudioTap: onStudioTap,
+                        lookupStudio: lookupStudio == null ? null : (key, _) => lookupStudio(key),
+                        onReadyRequests: onReadyRequests,
+                        onSidebar: onSidebar ?? () {},
+                        onToolbar: () {},
+                        onRefresh: (_) {},
+                        onRemoveFromContinueWatching: () {},
+                        loadMoreItems: (_) => null,
+                        showFeature: showFeature,
                       ),
-                      focusMemory: HubFocusMemory(),
-                      resolveClient: (_) => null,
-                      onPlay: onPlay ?? (_) {},
-                      onDetails: onDetails ?? (_) {},
-                      onResume: onResume ?? (_) {},
-                      onStudioTap: onStudioTap,
-                      lookupStudio: lookupStudio == null ? null : (key, _) => lookupStudio(key),
-                      onReadyRequests: onReadyRequests,
-                      onSidebar: () {},
-                      onToolbar: () {},
-                      onRefresh: (_) {},
-                      onRemoveFromContinueWatching: () {},
-                      loadMoreItems: (_) => null,
-                      showFeature: showFeature,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          )),
         ),
       ),
     );
     await tester.pumpAndSettle();
     return key;
   }
+
+  testWidgets('TV Home fills ratings on unfocused posters and omits series runtime', (tester) async {
+    final scores = _HomeScores();
+    addTearDown(scores.dispose);
+    await SettingsService.instance.write(SettingsService.posterDetails, true);
+    final show = b.copyWith(
+      kind: MediaKind.show,
+      raw: {
+        'ProviderIds': {'Imdb': 'tt1234567'},
+      },
+    );
+    await mount(
+      tester,
+      scores: scores,
+      showFeature: false,
+      onDeck: [],
+      rows: [
+        shelf('New', [a, show]),
+      ],
+    );
+    final other = find.byType(MediaCard).at(1);
+    Finder inPoster(String label) => find.descendant(of: other, matching: find.text(label));
+    expect(inPoster('2026'), findsOneWidget);
+    expect(inPoster('8.4'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(scores.ids, ['tt1234567']);
+    scores.ready.complete();
+    await tester.pumpAndSettle();
+    expect(inPoster('7.3'), findsOneWidget);
+    expect(inPoster('8.4'), findsNothing);
+  });
 
   for (final tv in [false, true]) {
     testWidgets('${tv ? 'TV' : 'phone'} ready requests shortcut follows Continue Watching', (tester) async {
@@ -233,8 +289,9 @@ void main() {
       expect(menus.where((menu) => menu.item == episode && menu.isInContinueWatching), isNotEmpty);
     });
     testWidgets(
-      'upcoming artwork shows the air date and ${tv ? 'shows names with Poster Details' : 'keeps names on phones'}',
+      'upcoming artwork shows the air date and ${tv ? 'only episode numbers with Poster Details' : 'keeps names on phones'}',
       (tester) async {
+        if (tv) await SettingsService.instance.write(SettingsService.posterDetails, false);
         final semantics = tester.ensureSemantics();
         final show = testMediaItem(
           id: 'show',
@@ -282,17 +339,16 @@ void main() {
 
           await SettingsService.instance.write(SettingsService.posterDetails, true);
           await tester.pumpAndSettle();
-          expect(title, findsOneWidget);
+          expect(title, findsNothing);
           expect(episodeInfo, findsOneWidget);
           expect(tester.getBottomLeft(episodeInfo).dy, lessThan(tester.getTopLeft(airDate).dy));
           expect(tester.getBottomLeft(airDate).dy, lessThanOrEqualTo(720));
-          expect(tester.getBottomLeft(title).dy, lessThanOrEqualTo(tester.getTopLeft(episodeInfo).dy));
 
           key.currentState!.requestContentFocus();
           await tester.pumpAndSettle();
-          expect(title, findsOneWidget);
+          expect(title, findsNothing);
           expect(episodeName, findsNothing);
-          expect(find.text('A show'), findsNWidgets(2));
+          expect(find.text('A show'), findsOneWidget);
           expect(find.text(episodeTitle), findsOneWidget);
           await SettingsService.instance.write(SettingsService.hideSpoilers, true);
           // Discover rebuilds HomeDashboard when this preference changes.
@@ -312,6 +368,7 @@ void main() {
   }
 
   testWidgets('a same-day release has one TV poster with the episode range and count', (tester) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
     final show = MediaItem.plex(id: 'murders', kind: MediaKind.show, title: 'Only Murders', serverId: 'server');
     final now = DateTime.now();
     final day = DateTime(now.year, now.month, now.day);
@@ -415,13 +472,11 @@ void main() {
             previous = height;
             final bottom = tester.getBottomLeft(find.byType(HomeDashboard)).dy;
             final cue = find.byKey(const ValueKey('home_next_shelf_cue'));
-            if (!details) {
-              expect(tester.getBottomLeft(cue).dy, lessThan(bottom - 4));
-              expect(tester.getBottomLeft(card).dy, lessThan(tester.getTopLeft(cue).dy));
-            }
+            expect(tester.getBottomLeft(cue).dy, lessThan(bottom - 4));
+            expect(tester.getBottomLeft(card).dy, lessThan(tester.getTopLeft(cue).dy));
             if (landscape || details) {
               final caption = find.byKey(const ValueKey('tv_continue_details_caption'));
-              final limit = details ? bottom : tester.getTopLeft(cue).dy;
+              final limit = tester.getTopLeft(cue).dy;
               expect(tester.getBottomLeft(caption).dy, lessThan(limit));
             }
             expect(tester.takeException(), isNull);
@@ -434,6 +489,7 @@ void main() {
   testWidgets('TV focus follows the row as the preview changes between wide, studio, and portrait cards', (
     tester,
   ) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
     final studio = testMediaItem(
       id: 'a24',
       kind: MediaKind.collection,
@@ -475,6 +531,7 @@ void main() {
   });
 
   testWidgets('TV Home poster details keep artwork size and unwatched count badge', (tester) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, false);
     final show = testMediaItem(
       id: 'show',
       backend: MediaBackend.plex,
@@ -498,8 +555,10 @@ void main() {
     expect(after.width, before.width);
     expect(after.height, before.height);
     expect(after.tvHomeDetails, isTrue);
+    expect(after.cinemaArtwork, isTrue);
+    expect(after.showPosterDetails, isTrue);
     final title = tester.widget<Text>(find.text('A notably long television show title').last);
-    expect(title.maxLines, 2);
+    expect(title.maxLines, 1);
     expect(find.text('187 unwatched episodes'), findsNothing);
     expect(find.text('187'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -537,8 +596,15 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await tester.pumpAndSettle();
         final viewport = tester.getRect(find.byKey(const ValueKey('custom_home_dashboard')));
-        expect(find.byKey(const ValueKey('home_next_shelf_cue')), findsNothing);
-        expect(tester.getTopLeft(find.text(next)).dy, greaterThanOrEqualTo(viewport.bottom));
+        final cue = find.byKey(const ValueKey('home_next_shelf_cue'));
+        if (cinematic) {
+          expect(find.descendant(of: cue, matching: find.text(next)), findsOneWidget);
+          expect(tester.getTopLeft(cue).dy, greaterThanOrEqualTo(viewport.bottom));
+          expect(tester.getBottomLeft(cue).dy, lessThanOrEqualTo(size.height));
+        } else {
+          expect(cue, findsNothing);
+        }
+        expect(tester.getTopLeft(find.text(next).first).dy, greaterThanOrEqualTo(viewport.bottom));
         if (next == 'TV Shows') {
           final caption = find.byKey(const ValueKey('tv_continue_details_caption'));
           expect(tester.widget<Text>(caption).data, contains('30 min'));
@@ -775,6 +841,7 @@ void main() {
 
   for (final size in [const Size(960, 540), const Size(780, 400)]) {
     testWidgets('TV browse keeps the next shelf fully readable at $size', (tester) async {
+      await SettingsService.instance.write(SettingsService.posterDetails, false);
       final key = await mount(
         tester,
         size: size,
@@ -812,7 +879,8 @@ void main() {
     expect(tester.widget<CustomScrollView>(find.byType(CustomScrollView)).paintOrder, SliverPaintOrder.lastIsTop);
     expect(text(tester, 'home_preview_summary'), a.summary);
     expect(text(tester, 'home_preview_metadata'), contains('2026'));
-    expect(find.text('8.4'), findsOneWidget);
+    expect(find.descendant(of: find.byType(MediaCard), matching: find.text('8.4')), findsNWidgets(2));
+    expect(find.text('8.4'), findsNWidgets(3));
     expect(find.text(t.dashboard.jumpBackIn), findsNothing);
     expect(tester.widgetList<HubSection>(find.byType(HubSection)).every((hub) => !hub.showHeaderIcon), isTrue);
     expect(
@@ -908,12 +976,18 @@ void main() {
     final key = await mount(
       tester,
       rows: [
-        MediaHub(id: homeStudiosId, title: t.studios.title, type: 'studio', items: [studio]),
+        MediaHub(id: homeStudiosId, title: t.studios.title, type: 'studio', items: [
+          studio.copyWith(id: 'other', title: 'Other', raw: const {'customStudio': 'other'}),
+          studio,
+        ]),
       ],
       onStudioTap: (item) => selected = item,
     );
-    expect(find.byType(StudioCard), findsOneWidget);
+    expect(find.byType(StudioCard), findsNWidgets(2));
     expect(find.byType(MediaCard), findsNothing);
+    expect(key.currentState!.focusStudio('removed'), isFalse);
+    expect(key.currentState!.focusStudio('a24'), isTrue);
+    await tester.pumpAndSettle();
     key.currentState!.requestContentFocus();
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -1049,6 +1123,24 @@ void main() {
     final preview = tester.getSize(find.byKey(const ValueKey('home_browse_description'))).height;
     final home = tester.getSize(find.byType(HomeDashboard)).height;
     expect(preview / home, closeTo(.49, .01));
+  });
+
+  testWidgets('desktop Home pins its toolbar above the browsing preview', (tester) async {
+    PlatformDetector.debugSetIsDesktopOSOverride(true);
+    addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+    final key = await mount(tester, size: const Size(1280, 720));
+    key.currentState!.requestContentFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home_browse_description')), findsOneWidget);
+    final toolbar = find.byIcon(Icons.tune_rounded);
+    expect(toolbar, findsOneWidget);
+    expect(tester.getTopLeft(toolbar).dy, lessThan(52));
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('home_browse_title'))).dy,
+      greaterThan(tester.getBottomLeft(toolbar).dy),
+    );
   });
 
   testWidgets('TV browse tries the movie logo and keeps readable text if it cannot load', (tester) async {
@@ -1479,10 +1571,17 @@ void main() {
   for (final (size, markSize) in [(const Size(320, 640), 16.0), (const Size(1024, 1366), 20.0)]) {
     testWidgets('Home fits branded translated shelf headings at $size', (tester) async {
       const title = 'Kürzlich zur Filmsammlung hinzugefügt';
-      await mount(tester, size: size, tv: false, textScale: 1.5, showFeature: false, rows: [
-        shelf(title, [a, b]),
-        MediaHub(id: homeStudiosId, title: t.studios.title, type: 'studio', items: [movie('studio', 'Disney')]),
-      ]);
+      await mount(
+        tester,
+        size: size,
+        tv: false,
+        textScale: 1.5,
+        showFeature: false,
+        rows: [
+          shelf(title, [a, b]),
+          MediaHub(id: homeStudiosId, title: t.studios.title, type: 'studio', items: [movie('studio', 'Disney')]),
+        ],
+      );
       for (final label in [title, t.studios.title]) {
         final heading = find.widgetWithText(MobileShelfHeading, label);
         final icon = find.descendant(of: heading, matching: find.byType(LurokaMark));
@@ -1554,6 +1653,87 @@ void main() {
     expect(text(tester, 'home_browse_title'), a.title);
   });
 
+  testWidgets('TV Back from Browse All realigns the originating Home shelf', (tester) async {
+    await SettingsService.instance.write(SettingsService.posterDetails, true);
+    final cartoons = List.generate(15, (i) => movie('cartoon-$i', 'Cartoon $i'));
+    final key = await mount(
+      tester,
+      size: const Size(960, 540),
+      tvShell: true,
+      showToolbar: false,
+      rows: [
+        shelf('Movies', [a]),
+        shelf('Anime', [b]),
+        MediaHub(id: 'shows', title: 'Recently Added in Cartoons', type: 'show', items: cartoons, more: true),
+        shelf('Asian', [a]),
+      ],
+    );
+    key.currentState!.requestContentFocus();
+    await tester.pumpAndSettle();
+    for (final direction in [
+      ...List.filled(3, LogicalKeyboardKey.arrowDown),
+      ...List.filled(cartoons.length, LogicalKeyboardKey.arrowRight),
+    ]) {
+      await tester.sendKeyEvent(direction);
+      await tester.pumpAndSettle();
+    }
+    final header = find.text('Recently Added in Cartoons').first;
+    final before = tester.getTopLeft(header);
+    final position = Scrollable.of(tester.element(header), axis: Axis.vertical).position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    expect(nav.canPop(), isTrue);
+    // Reproduce the clipped shelf offset while Home is covered.
+    position.jumpTo(position.pixels + 80);
+    await tester.pump();
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(header), before);
+    // A late scroll restore on the TCL exposed the preceding row after the pop.
+    position.jumpTo(position.pixels - 120);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(header), before);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'hub_shows');
+    final viewport = find.byKey(const ValueKey('custom_home_dashboard'));
+    final inset = before.dy - tester.getTopLeft(viewport).dy;
+    await SettingsService.instance.write(SettingsService.homePosterSize, 5);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(header).dy - tester.getTopLeft(viewport).dy, closeTo(inset, 1));
+    final cue = find.byKey(const ValueKey('home_next_shelf_cue'));
+    expect(find.descendant(of: cue, matching: find.text('Asian')), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(text(tester, 'home_browse_title'), cartoons.last.title);
+  });
+
+  for (final showFeature in [true, false]) {
+    testWidgets('returning to the Home tab resets the TV viewport (spotlight: $showFeature)', (tester) async {
+      final key = await mount(tester, size: const Size(960, 540), showFeature: showFeature, rows: [
+        for (var i = 0; i < 6; i++) shelf('Shelf $i', [movie('$i', 'Title $i')]),
+      ]);
+      key.currentState!.requestContentFocus();
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 4; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+      }
+      final scroll = tester.widget<CustomScrollView>(find.byKey(const ValueKey('custom_home_dashboard'))).controller!;
+      expect(scroll.offset, greaterThan(0));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      key.currentState!.resetTvShelves();
+      await tester.pumpAndSettle();
+      expect(scroll.offset, 0);
+      if (showFeature) {
+        expect(find.byKey(const ValueKey('home_feature_billboard')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home_browse_description')), findsNothing);
+      } else {
+        expect(text(tester, 'home_browse_title'), 'Title 0');
+      }
+    });
+  }
+
   testWidgets('TV vertical movement always starts the next shelf at its first item', (tester) async {
     final key = await mount(
       tester,
@@ -1574,6 +1754,64 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(text(tester, 'home_browse_title'), a.title);
+  });
+
+  testWidgets('TV vertical movement enters Studios at its first item in both directions', (tester) async {
+    final studios = [
+      for (var i = 0; i < 3; i++)
+        movie('studio-$i', 'Studio $i').copyWith(raw: {'customStudio': 'studio-$i'}),
+    ];
+    final key = await mount(tester, showFeature: false, rows: [
+      shelf('First', [a, b, movie('c', 'Third')]),
+      MediaHub(id: homeStudiosId, title: 'Studios', type: 'studio', items: studios),
+      shelf('Last', [a, b]),
+    ]);
+    key.currentState!.requestContentFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(text(tester, 'home_browse_title'), 'Studio 0');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(text(tester, 'home_browse_title'), 'Studio 1');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(text(tester, 'home_browse_title'), 'Studio 0');
+  });
+
+  testWidgets('holding Left stops at the first Home card until a new press', (tester) async {
+    var sidebarOpens = 0;
+    var heldOpens = 0;
+    final key = await mount(tester, showFeature: false, onSidebar: () => sidebarOpens++, rows: [
+      shelf('First', [a, b, movie('c', 'Third')]),
+    ]);
+    key.currentState!.requestContentFocus();
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    bool open(BuildContext _, String? current) {
+      heldOpens++;
+      return true;
+    }
+    TvEdgeMenuHost.attach(navigator, open);
+    addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(heldOpens, 0);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(text(tester, 'home_browse_title'), a.title);
+    expect(sidebarOpens, 0);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    expect(sidebarOpens, 1);
   });
 
   for (final size in [const Size(360, 640), const Size(390, 740)]) {

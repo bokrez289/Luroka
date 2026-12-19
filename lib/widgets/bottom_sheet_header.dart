@@ -84,9 +84,15 @@ class BottomSheetHeader extends StatelessWidget {
       resolvedLeading = AppIcon(icon!, fill: 1, color: iconColor);
     }
 
-    final tvSurface = TvSurfaceStyle.layoutOf(context) != null;
+    final layout = TvSurfaceStyle.layoutOf(context);
+    final tvSurface = layout != null;
     final effectiveTitleStyle =
-        titleStyle ?? TextStyle(fontSize: tvSurface ? 22 : 18, fontWeight: .bold, color: titleColor);
+        titleStyle ??
+        TextStyle(
+          fontSize: tvSurface && layout != TvSurfaceLayout.side ? 22 : 18,
+          fontWeight: .bold,
+          color: titleColor,
+        );
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: tvSurface ? 10 : 8),

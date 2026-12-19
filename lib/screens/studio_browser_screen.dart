@@ -5,7 +5,6 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../widgets/settings_builder.dart';
 import '../widgets/tv_edge_menu.dart';
-import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
@@ -23,6 +22,10 @@ import '../media/studio_sort.dart';
 import '../media/studio_titles.dart';
 import '../mixins/grid_focus_node_mixin.dart';
 import '../providers/studios_provider.dart';
+import '../providers/offline_mode_provider.dart';
+import '../widgets/touch_spotlight.dart';
+import '../widgets/touch_poster_options.dart';
+import 'search_screen.dart';
 import '../services/home_preview_controller.dart';
 import '../services/settings_service.dart';
 import '../services/storage_service.dart';
@@ -31,7 +34,6 @@ import '../utils/media_navigation_helper.dart';
 import '../utils/media_server_http_client.dart';
 import '../utils/app_logger.dart';
 import '../utils/platform_detector.dart';
-import '../utils/text_measure_cache.dart';
 import '../widgets/app_icon.dart';
 import '../widgets/app_menu.dart';
 import '../widgets/focusable_list_tile.dart';
@@ -43,6 +45,9 @@ import '../widgets/tv_screen_insets.dart';
 import '../widgets/studio_spotlight.dart';
 import '../widgets/studio_discovery_view.dart';
 import '../widgets/movie_copy_picker.dart';
+import 'libraries/alpha_jump_bar.dart';
+import 'libraries/tv_library_posters.dart';
+import 'libraries/library_alpha_bar_strategy.dart';
 
 class StudioBrowserScreen extends StatefulWidget {
   const StudioBrowserScreen({super.key, required this.studioKey});
@@ -63,7 +68,13 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
   final _moreFocus = FocusNode(debugLabel: 'studio_more');
   final _backFocus = FocusNode(debugLabel: 'studio_back');
   final _overviewFocus = FocusNode(debugLabel: 'studio_overview');
-  int _selectedIndex = 0;
+  final _alpha = FocusNode(debugLabel: 'studio_alphabet');
+  final _searchFocus = FocusNode(debugLabel: 'studio_catalog_search');
+  final _layoutFocus = FocusNode(debugLabel: 'studio_layout');
+  String? _prefix;
+  String? _search;
+  final _position = ValueNotifier(0);
+  int get _selectedIndex => _position.value;
   MediaKind? _kind;
   StudioSort _sort = StudioSort.titleAscending;
   bool _list = false;
@@ -73,18 +84,18 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
   List<MediaItem> _items = [];
   StudioTitles _titles = StudioTitles();
   Future<void>? _loadTask;
+  Timer? _prefetch;
   bool _opening = false;
   bool _sourcesChangedWhileOpening = false;
   bool _loading = false;
   bool _failed = false;
   bool _browseAll = false;
   bool _presentationInitialized = false;
-  bool _collapsedHero = false;
   bool _landingInteracted = false;
   bool _cursorHasPublished = false;
   StudioDiscovery _discovery = StudioDiscovery(const []);
   Object? _sourcesKey;
-  (StudioSort, MediaKind?)? _catalogQuery;
+  (StudioSort, MediaKind?, String?, String?)? _catalogQuery;
   bool _extendedSources = false;
   String _name = '';
   int _columns = 1;
@@ -105,19 +116,19 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
   void initState() {
     super.initState();
     _scroll.addListener(_onCatalogScroll);
-    for (final node in [..._filters, _sortFocus, _gridFocus, _listFocus, _backFocus, _overviewFocus]) {
-      node.addListener(_expandPreviewForControls);
-    }
     _studios = context.read<StudiosProvider>();
     _preview = HomePreviewController(
       includeRatings: true,
+      includeMovieLogo: true,
+      preferBackdrops: true,
       resolveClient: (item) => _sourceFor(item)?.client,
-      canFetch: () => mounted && (ModalRoute.of(context)?.isCurrent ?? false),
+      canFetch: () =>
+          mounted && !(PlatformDetector.isTV() && _browseAll) && (ModalRoute.of(context)?.isCurrent ?? false),
     );
     _studios.addListener(_changed);
     unawaited(_restoreSort());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !PlatformDetector.isTV()) _filters.first.requestFocus();
+      if (mounted && !PlatformDetector.isTV() && !PlatformDetector.isMobile(context)) _filters.first.requestFocus();
     });
   }
 
@@ -128,21 +139,48 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
       _presentationInitialized = true;
       if (PlatformDetector.isMobile(context)) _browseAll = true;
     }
-  }
-
-  void _onCatalogScroll() {
-    if (!mounted || !PlatformDetector.isMobile(context) || !_browseAll || !_scroll.hasClients) return;
-    if (_scroll.position.extentAfter < _scroll.position.viewportDimension * 1.5 &&
-        !_opening && !_loading && !_failed && _cursor?.hasMore == true) {
-      unawaited(_load());
+    if (_browseAll &&
+        (PlatformDetector.isTV() || PlatformDetector.isMobile(context)) &&
+        ModalRoute.isCurrentOf(context) == true) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onCatalogScroll());
     }
   }
 
-  void _expandPreviewForControls() {
-    if (mounted &&
-        _collapsedHero &&
-        [..._filters, _sortFocus, _gridFocus, _listFocus, _backFocus, _overviewFocus].any((node) => node.hasFocus)) {
-      setState(() => _collapsedHero = false);
+  bool get _canPrefetch =>
+      mounted &&
+      _browseAll &&
+      !_opening &&
+      !_loading &&
+      !_failed &&
+      _cursor?.hasMore == true &&
+      TickerMode.valuesOf(context).enabled &&
+      ModalRoute.isCurrentOf(context) == true;
+
+  bool get _wifi =>
+      PlatformDetector.isMobile(context) && context.read<OfflineModeProvider?>()?.hasWifiOrEthernet == true;
+
+  // Stop speculative TV loads after the 40-title preview and three 160-title batches.
+  // Near-end navigation still fetches subsequent pages on demand.
+  bool get _canWarmCatalog => PlatformDetector.isTV() ? _items.length < 520 : _wifi && _items.length < 200;
+
+  void _onCatalogScroll() {
+    if (!_canPrefetch || !_scroll.hasClients) return;
+    final tv = PlatformDetector.isTV();
+    if (!tv && !PlatformDetector.isMobile(context)) return;
+    final position = _scroll.position;
+    if (!position.hasContentDimensions) return;
+    // Count loaded titles directly: the sliver may still report the previous page's extent.
+    final nearEnd = tv
+        ? _items.length - (position.pixels / _rowExtent).floor() * _columns < 64
+        : position.extentAfter < position.viewportDimension * 1.5;
+    if (nearEnd) {
+      unawaited(_load());
+    } else if (_canWarmCatalog && _prefetch == null) {
+      // Leave room for scrolling and poster requests between metadata batches.
+      _prefetch = Timer(const Duration(milliseconds: 150), () {
+        _prefetch = null;
+        if (_canPrefetch && _canWarmCatalog) unawaited(_load());
+      });
     }
   }
 
@@ -195,13 +233,15 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
         sources.map((source) => (source.library.globalKey, source.client, source.kind, source.studio.id)),
       ),
     );
-    final query = (_sort, _kind);
+    final query = (_sort, _kind, _search, _prefix);
     if (key == _sourcesKey && query == _catalogQuery) return;
     _sourcesKey = key;
     Object identity(StudioSource s) => (s.library.globalKey, s.client, s.kind, s.studio.id);
     final cursor = _cursor;
     final current = sources.map(identity).toSet();
-    if (cursor != null && _catalogQuery == query && cursor.sources.isNotEmpty &&
+    if (cursor != null &&
+        _catalogQuery == query &&
+        cursor.sources.isNotEmpty &&
         cursor.sources.every((s) => current.contains(identity(s)))) {
       final known = cursor.sources.map(identity).toSet();
       cursor.sources.addAll(sources.where((s) => !known.contains(identity(s))));
@@ -217,13 +257,13 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
     _abort = AbortController();
     _focusGeneration++;
     _pendingFocus = null;
-    _cursor = _studios.createCursor(sources, sort: _sort);
+    _cursor = _studios.createCursor(sources, sort: _sort, search: _search, prefix: _prefix);
     _loadTask = null;
     _titles = StudioTitles();
     _cursorHasPublished = false;
     _items = [];
     _discovery = StudioDiscovery(const []);
-    _selectedIndex = 0;
+    _position.value = 0;
     _loading = false;
     _failed = false;
     _preview.clear();
@@ -234,27 +274,30 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
     final previewAbort = _abort;
     final previewCursor = _cursor;
     final previewTimer = Stopwatch()..start();
-    if (!PlatformDetector.isMobile(context) || !_browseAll) unawaited(
-      _studios.loadPreviewPages(sources, _sort, previewAbort, (items) {
-        if (!mounted || previewAbort.isAborted || previewCursor != _cursor || _cursorHasPublished || _opening) return;
-        setState(() {
-          _titles.addAll(items);
-          _items = [
-            for (final item in _titles.items)
-              item.copyWith(raw: {...?item.raw, 'lurokaCopyCount': _titles.copiesFor(item).length}),
-          ];
-          if (_sort != StudioSort.recentlyAddedEpisode && _sort != StudioSort.recentlyAdded) _items.sort(_sort.compare);
-          reconcileGridFocusNodes({for (final (index, item) in _items.indexed) item.globalKey: index});
-          _discovery = StudioDiscovery(_items);
-        });
-        appLogger.d('Studio timing: ${_items.length} preview titles in ${previewTimer.elapsedMilliseconds}ms');
-        if (_preview.value == null && _items.isNotEmpty) _select(_items.first);
-      }),
-    );
+    if (_search == null && _prefix == null && (!PlatformDetector.isMobile(context) || !_browseAll)) {
+      unawaited(
+        _studios.loadPreviewPages(sources, _sort, previewAbort, (items) {
+          if (!mounted || previewAbort.isAborted || previewCursor != _cursor || _cursorHasPublished || _opening) return;
+          setState(() {
+            _titles.addAll(items);
+            _items = _titles.posters;
+            if (_sort != StudioSort.recentlyAddedEpisode && _sort != StudioSort.recentlyAdded) {
+              _items.sort(_sort.compare);
+            }
+            reconcileGridFocusNodes({for (final (index, item) in _items.indexed) item.globalKey: index});
+            _discovery = StudioDiscovery(_items);
+          });
+          appLogger.d('Studio timing: ${_items.length} preview titles in ${previewTimer.elapsedMilliseconds}ms');
+          if (_preview.value == null && _items.isNotEmpty) _select(_items.first);
+        }),
+      );
+    }
     unawaited(_load());
   }
 
   Future<void> _load() {
+    _prefetch?.cancel();
+    _prefetch = null;
     if (_cursor?.hasMore != true) return Future<void>.value();
     return _loadTask ??= _loadAll();
   }
@@ -270,38 +313,48 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
     try {
       while (cursor.hasMore) {
         final previousCount = _items.length;
-        final items = await cursor.next(abort);
+        final items = await cursor.next(
+          abort,
+          limit: _browseAll && PlatformDetector.isTV()
+              ? 160
+              : _browseAll && previousCount > 0 && _wifi
+              ? 80
+              : 40,
+        );
         if (!mounted || abort.isAborted || cursor != _cursor) return;
         final offset = _scroll.hasClients ? _scroll.offset : 0.0;
         final anchorIndex = ((_rowExtent > 0 ? (offset - _gridTopInset) / _rowExtent : 0).floor() * _columns)
-            .clamp(0, math.max(0, _items.length - 1)).toInt();
+            .clamp(0, math.max(0, _items.length - 1))
+            .toInt();
         final anchor = _browseAll && offset > 0 && _items.isNotEmpty ? _items[anchorIndex].globalKey : null;
+        final selection = _browseAll && _items.isNotEmpty ? _items[_selectedIndex].globalKey : null;
         setState(() {
           if (!_cursorHasPublished) {
             _cursorHasPublished = true;
             _titles = StudioTitles();
           }
           _titles.addAll(items);
-          _items = [
-            for (final item in _titles.items)
-              item.copyWith(raw: {...?item.raw, 'lurokaCopyCount': _titles.copiesFor(item).length}),
-          ];
+          _items = _titles.posters;
           if (_extendedSources || (_sort != StudioSort.recentlyAddedEpisode && _sort != StudioSort.recentlyAdded)) {
             _items.sort(_sort.compare);
           }
-          reconcileGridFocusNodes({for (final (index, item) in _items.indexed) item.globalKey: index});
+          final indices = {for (final (index, item) in _items.indexed) item.globalKey: index};
+          reconcileGridFocusNodes(indices);
+          if (selection != null) _position.value = indices[selection] ?? 0;
           if (_discovery.featured == null) _discovery = StudioDiscovery(_items);
         });
         if (anchor != null) {
           final index = _items.indexWhere((item) => item.globalKey == anchor);
           final delta = (index ~/ _columns - anchorIndex ~/ _columns) * _rowExtent;
-          if (index >= 0 && delta != 0) WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || abort.isAborted || !_scroll.hasClients) return;
-            final pos = _scroll.position;
-            _scroll.jumpTo((pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent));
-          });
+          if (index >= 0 && delta != 0) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted || abort.isAborted || !_scroll.hasClients) return;
+              final pos = _scroll.position;
+              _scroll.jumpTo((pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent));
+            });
+          }
         }
-        if (_preview.value == null && _items.isNotEmpty) {
+        if (_preview.value == null && _items.isNotEmpty && !(PlatformDetector.isTV() && _browseAll)) {
           _select(PlatformDetector.isTV() && !_browseAll ? _discovery.featured! : _items.first);
         }
         final pending = _pendingFocus;
@@ -322,13 +375,11 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
         // Yield so the current batch paints before any further work.
         await Future<void>.delayed(Duration.zero);
         if (!mounted || abort.isAborted || cursor != _cursor) return;
-        // Fetch the next batch when navigation approaches the loaded edge.
-        // Do not drain thousands of titles while the user reads the first page.
-        if (_items.isNotEmpty) break;
+        if (_items.isNotEmpty && _pendingFocus == null) break;
       }
       setState(() {
         _loading = false;
-        _discovery = StudioDiscovery(_items);
+        if (!_browseAll || !PlatformDetector.isTV()) _discovery = StudioDiscovery(_items);
       });
       if (PlatformDetector.isTV() && !_browseAll && !_landingInteracted && _discovery.featured != null) {
         _select(_discovery.featured!);
@@ -350,7 +401,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
     }
   }
 
-  Future<void> _open(MediaItem item) async {
+  Future<void> _open(MediaItem item, {bool play = false}) async {
     if (_opening) return;
     _opening = true;
     final abort = _titleLookupAbort;
@@ -417,7 +468,11 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
       lookup.abort();
       state.dispose();
       if (!mounted || abort.isAborted || selected == null || _sourceFor(selected) == null) return;
-      await navigateToMediaItem(context, selected, onRefresh: (source) => unawaited(_refreshItem(source)));
+      if (play) {
+        await playFeaturedVideo(context, selected, resolveClient: () => _sourceFor(selected)?.client, onRefresh: _refreshItem);
+      } else {
+        await navigateToMediaItem(context, selected, onRefresh: _refreshItem);
+      }
     } catch (error, stackTrace) {
       if (mounted && !abort.isAborted) {
         appLogger.w('Studio title lookup failed', error: error, stackTrace: stackTrace);
@@ -460,12 +515,12 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
 
   void _select(MediaItem item) {
     final index = _items.indexWhere((current) => current.globalKey == item.globalKey);
-    if (index >= 0) _selectedIndex = index;
+    if (index >= 0) _position.value = index;
+    if (_browseAll && PlatformDetector.isTV()) return;
     _preview.select(item, rowTitle: _name);
   }
 
   void _focusOverview() {
-    if (_collapsedHero) setState(() => _collapsedHero = false);
     if (_preview.value == null) {
       _backFocus.requestFocus();
     } else {
@@ -501,10 +556,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
       _studios.invalidatePages();
       setState(() {
         _titles.replace(item);
-        _items = [
-          for (final item in _titles.items)
-            item.copyWith(raw: {...?item.raw, 'lurokaCopyCount': _titles.copiesFor(item).length}),
-        ];
+        _items = _titles.posters;
         _discovery = StudioDiscovery(_items);
       });
       if (_preview.value?.item.globalKey == item.globalKey) _select(item);
@@ -555,8 +607,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
       unawaited(_load());
       return;
     }
-    // Warm one next batch before the remote reaches the last three rows.
-    if (!_loading && !_failed && index >= _items.length - _columns * 3 && _cursor?.hasMore == true) {
+    if (!_loading && !_failed && index >= _items.length - 60 && _cursor?.hasMore == true) {
       unawaited(_load());
     }
     index = index.clamp(0, _items.length - 1);
@@ -606,22 +657,170 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
   void _showCatalog() {
     setState(() {
       _browseAll = true;
-      _collapsedHero = false;
+      _position.value = 0;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _filters[_filterIndex].requestFocus();
-      final pending = _loadTask;
-      if (pending == null) {
-        unawaited(_load());
-      } else {
-        unawaited(
-          pending.then((_) {
-            if (mounted && _browseAll && !_opening && !_failed) unawaited(_load());
-          }),
-        );
-      }
+      if (!mounted || !_browseAll) return;
+      if (!PlatformDetector.isMobile(context)) _filters[_filterIndex].requestFocus();
+      _onCatalogScroll();
     });
+  }
+
+  Future<void> _searchStudio() async {
+    if (PlatformDetector.isTV() && TvEdgeMenuHost.openSearch(context)) return;
+    if (PlatformDetector.isMobile(context)) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (context) => SearchScreen(onBack: () => Navigator.of(context).maybePop())),
+      );
+      return;
+    }
+    var text = _search ?? '';
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('${t.common.search} · $_name'),
+        content: TextFormField(
+          initialValue: text,
+          autofocus: true,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(hintText: t.libraryPolish.searchHint),
+          onChanged: (value) => text = value,
+          onFieldSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, ''), child: Text(t.common.clear)),
+          TextButton(onPressed: () => Navigator.pop(context, text), child: Text(t.common.search)),
+        ],
+      ),
+    );
+    if (!mounted || result == null) return;
+    if (!_browseAll) _showCatalog();
+    _setQuery(search: result.trim().isEmpty ? null : result.trim());
+  }
+
+  void _setQuery({String? search, String? prefix}) {
+    _search = search;
+    _prefix = prefix;
+    _changed();
+  }
+
+  void _enterGrid() {
+    if (_items.isEmpty && !_failed && !_loading) {
+      _alpha.requestFocus();
+    } else {
+      _focusIndex(_selectedIndex);
+    }
+  }
+
+  Widget _tvHeader(StudioBrand? brand) {
+    Widget action(FocusNode node, IconData icon, String label, VoidCallback tap, FocusNode left, FocusNode? right) =>
+        FocusableButton(
+          focusNode: node,
+          autoScroll: false,
+          unfocusedOpacity: 1,
+          onPressed: tap,
+          onNavigateLeft: left.requestFocus,
+          onNavigateRight: right?.requestFocus,
+          onNavigateDown: _enterGrid,
+          child: IconButton(tooltip: label, onPressed: tap, icon: AppIcon(icon, size: 21)),
+        );
+    return StudioTvHeader(
+      name: _name,
+      brand: brand,
+      count: _catalogTotal,
+      showCount: false,
+      backFocus: _backFocus,
+      onBack: _back,
+      onNavigateDown: _enterGrid,
+      onNavigateRight: _filters.first.requestFocus,
+      tabs: [
+        for (final (index, (kind, label)) in [
+          (null, t.studios.all),
+          (MediaKind.movie, t.studios.movies),
+          (MediaKind.show, t.studios.shows),
+        ].indexed)
+          FocusableTabChip(
+            editorial: true,
+            label: label,
+            isSelected: _kind == kind,
+            focusNode: _filters[index],
+            onSelect: () => _kind == kind ? _enterGrid() : _filter(kind),
+            onNavigateLeft: index > 0 ? _filters[index - 1].requestFocus : _backFocus.requestFocus,
+            onNavigateRight: index < 2 ? _filters[index + 1].requestFocus : _sortFocus.requestFocus,
+            onNavigateDown: _enterGrid,
+          ),
+      ],
+      actions: [
+        action(_sortFocus, Symbols.sort_rounded, _sortLabel(_sort), _chooseSort, _filters.last, _gridFocus),
+        action(
+          _gridFocus,
+          _list ? Symbols.grid_view_rounded : Symbols.view_list_rounded,
+          _list ? t.settings.gridView : t.settings.listView,
+          () => _view(!_list),
+          _sortFocus,
+          _searchFocus,
+        ),
+        action(_searchFocus, Symbols.search_rounded, t.common.search, _searchStudio, _gridFocus, _layoutFocus),
+        action(_layoutFocus, Symbols.more_horiz_rounded, t.titlePage.more, () => showPosterLayout(context, SettingsService.studioPosterSize), _searchFocus, null),
+      ],
+    );
+  }
+
+  String get _catalogTotal {
+    final cursor = _cursor;
+    if (cursor == null || !cursor.hasMore) return '${_items.length}';
+    final total = cursor.serverTotal;
+    if (total == null) return '…';
+    final duplicateRisk =
+        cursor.sources.map((s) => s.kind).toSet().length < cursor.sources.length ||
+        cursor.publishedCount > _items.length;
+    return '${duplicateRisk ? '≈' : ''}$total';
+  }
+
+  Widget _alphabet() {
+    final letters = MediaBrowserAlphaBarStrategy.alphabet;
+    final scale = (MediaQuery.sizeOf(context).width / 960).clamp(1.0, 1.55);
+    return SizedBox(
+      height: 42 * scale,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
+        child: Row(
+          children: [
+            Expanded(
+              child: AlphaJumpBar(
+                horizontal: true,
+                focusNode: _alpha,
+                firstCharacters: letters,
+                currentLetter: _prefix ?? '',
+                onJump: (index) {
+                  final letter = letters[index].key;
+                  _setQuery(prefix: _prefix == letter ? null : letter);
+                },
+                onReset: _setQuery,
+                onNavigateLeft: () {
+                  if (TvEdgeMenuHost.open(context, current: 'studios')) return;
+                  if (PlatformDetector.isDesktopOS()) _back();
+                },
+                onBack: () => _items.isEmpty ? _filters[_filterIndex].requestFocus() : _enterGrid(),
+              ),
+            ),
+            const SizedBox(width: 14),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 150 * scale),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _position,
+                builder: (_, index, _) => Text(
+                  '${_search == null ? '' : '$_search · '}${_items.isEmpty ? 0 : index + 1} / $_catalogTotal',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _mobileCatalogControls(BuildContext context) {
@@ -673,7 +872,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          if (!compact) const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
@@ -719,6 +918,11 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                   icon: AppIcon(_list ? Symbols.grid_view_rounded : Symbols.view_list_rounded, size: 20),
                 ),
               ),
+              IconButton(
+                tooltip: t.titlePage.more,
+                onPressed: () => showPosterLayout(context, SettingsService.studioPosterSize),
+                icon: const Icon(Icons.more_horiz_rounded),
+              ),
             ],
           ),
         ],
@@ -732,14 +936,20 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
       return;
     }
     if (PlatformDetector.isTV() && _browseAll) {
+      _prefetch?.cancel();
+      _prefetch = null;
       setState(() {
         _browseAll = false;
-        _collapsedHero = false;
+        _discovery = StudioDiscovery(_items);
+        _landingInteracted = false;
       });
-      if (_kind != null) {
+      if (_kind != null || _prefix != null || _search != null) {
         _kind = null;
+        _prefix = _search = null;
         _sort = _storage?.getStudioSort() ?? StudioSort.titleAscending;
         _changed();
+      } else if (_discovery.featured case final item?) {
+        _select(item);
       }
       return;
     }
@@ -748,11 +958,16 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
 
   @override
   void dispose() {
+    _prefetch?.cancel();
     _focusGeneration++;
     _abort.abort();
     _titleLookupAbort.abort();
     _studios.removeListener(_changed);
     _preview.dispose();
+    _position.dispose();
+    _alpha.dispose();
+    _searchFocus.dispose();
+    _layoutFocus.dispose();
     _scroll.dispose();
     for (final node in [..._filters, _sortFocus, _gridFocus, _listFocus, _moreFocus, _backFocus, _overviewFocus]) {
       node.dispose();
@@ -763,9 +978,17 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
 
   @override
   Widget build(BuildContext context) {
-    return SettingsBuilder(
-      prefs: const [SettingsService.posterDetails, SettingsService.libraryDensity, SettingsService.gridSpacing],
-      builder: _buildStudioContent,
+    return Provider<PosterClientResolver>.value(
+      value: (item) => _sourceFor(item)?.client,
+      child: SettingsBuilder(
+        prefs: const [
+          SettingsService.posterDetails,
+          SettingsService.studioPosterSize,
+          SettingsService.gridSpacing,
+          SettingsService.hideSpoilers,
+        ],
+        builder: _buildStudioContent,
+      ),
     );
   }
 
@@ -776,7 +999,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
     final tv = PlatformDetector.isTV();
     final mobile = PlatformDetector.isMobile(context);
     return PopScope<void>(
-      canPop: !PlatformDetector.isMobile(context) || _browseAll,
+      canPop: tv ? !_browseAll : !mobile || _browseAll,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -784,18 +1007,13 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
         canPop: true,
         child: Focus(
           canRequestFocus: false,
-          onKeyEvent: (_, event) {
-            if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.arrowLeft &&
-                (_backFocus.hasFocus || _overviewFocus.hasFocus) && TvEdgeMenuHost.open(context, current: 'studios')) {
-              return KeyEventResult.handled;
-            }
-            return handleBackKeyAction(event, _back);
-          },
+          onKeyEvent: (_, event) => handleBackKeyAction(event, _back),
           child: Scaffold(
             body: (tv || PlatformDetector.isMobile(context)) && !_browseAll
                 ? StudioDiscoveryView(
                     name: _name,
                     brand: brand,
+                    total: _catalogTotal,
                     items: _items,
                     discovery: _discovery,
                     loading: _loading,
@@ -807,6 +1025,8 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                       _select(item);
                     },
                     onOpen: (item) => unawaited(_open(item)),
+                    onPlay: (item) => unawaited(_open(item, play: true)),
+                    onSearch: _searchStudio,
                     onRefresh: (item) => unawaited(_refreshItem(item)),
                     onOverview: () => unawaited(_showOverview()),
                     onBrowseAll: _showCatalog,
@@ -873,7 +1093,6 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                               final compact = viewport.maxHeight < 500;
                               final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
                               final gallery = !tv && !mobile && viewport.maxWidth >= 1000 && viewport.maxHeight >= 600;
-                              final tablet = mobile && MediaQuery.sizeOf(context).shortestSide >= 600;
                               final showBrandLogo = !compact && viewport.maxWidth >= 600 && brand?.logoUrl != null;
                               final compactSpotlight =
                                   !tv && (viewport.maxWidth < 700 || viewport.maxHeight < 420 || scale > 1.5);
@@ -881,13 +1100,22 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (tv)
+                                    _tvHeader(brand)
+                                  else if (mobile)
                                     StudioTvHeader(
                                       name: _name,
                                       brand: brand,
-                                      count: _items.length,
+                                      count: _catalogTotal,
                                       backFocus: _backFocus,
                                       onBack: _back,
-                                      onNavigateDown: () => _filters[_filterIndex].requestFocus(),
+                                      onNavigateDown: _filters.first.requestFocus,
+                                      actions: [
+                                        IconButton(
+                                          tooltip: t.common.search,
+                                          onPressed: _searchStudio,
+                                          icon: const Icon(Icons.search_rounded),
+                                        ),
+                                      ],
                                     )
                                   else
                                     Container(
@@ -990,7 +1218,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                         ],
                                       ),
                                     ),
-                                  if (!gallery && !mobile)
+                                  if (!gallery && !mobile && !tv)
                                     ValueListenableBuilder<HomePreview?>(
                                       valueListenable: _preview,
                                       builder: (context, preview, _) {
@@ -1002,7 +1230,6 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                           studioName: _name,
                                           tint: Color(brand?.tint ?? 0xff5289ad),
                                           compact: compactSpotlight,
-                                          collapsed: tv && _collapsedHero,
                                           overviewFocus: _overviewFocus,
                                           onOverview: () => unawaited(_showOverview()),
                                           onNavigateUp: _backFocus.requestFocus,
@@ -1016,24 +1243,17 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                     : const Duration(milliseconds: 240),
                                                 curve: Curves.easeOutCubic,
                                                 onEnd: () => _revealCard(_selectedIndex),
-                                                height: tv && _collapsedHero
-                                                    ? 88
-                                                    : (viewport.maxHeight * (tv ? 0.32 : 0.36)).clamp(
-                                                        tv && viewport.maxHeight < 460 ? 100.0 : 160.0,
-                                                        tv ? 360.0 : 300.0,
-                                                      ),
+                                                height: (viewport.maxHeight * .36).clamp(160.0, 300.0),
                                                 child: spotlight,
                                               );
                                       },
                                     ),
                                   if (mobile)
                                     _mobileCatalogControls(context)
-                                  else
+                                  else if (!tv)
                                     Padding(
                                       padding: EdgeInsets.symmetric(horizontal: gallery ? 36 : 20, vertical: 8),
-                                      child: _StudioControls(
-                                        tv: tv,
-                                        sortLabel: _sortLabel(_sort),
+                                      child: TabChipStrip(
                                         children: [
                                           for (final (index, (kind, label)) in [
                                             (null, t.studios.all),
@@ -1058,7 +1278,6 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                             ),
                                           ],
                                           const SizedBox(width: 22),
-                                          if (tv) const Spacer(),
                                           FocusableButton(
                                             focusNode: _sortFocus,
                                             onPressed: _chooseSort,
@@ -1074,53 +1293,36 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                             ),
                                           ),
                                           const SizedBox(width: 18),
-                                          if (tv)
-                                            FocusableButton(
-                                              focusNode: _gridFocus,
-                                              autoScroll: false,
-                                              onPressed: () => _view(!_list),
-                                              onNavigateLeft: _sortFocus.requestFocus,
-                                              onNavigateDown: () => _focusIndex(0),
-                                              onNavigateUp: _focusOverview,
-                                              child: IconButton(
-                                                onPressed: () => _view(!_list),
-                                                tooltip: _list ? t.settings.gridView : t.settings.listView,
-                                                icon: AppIcon(
-                                                  _list ? Symbols.grid_view_rounded : Symbols.view_list_rounded,
-                                                  size: 21,
-                                                ),
-                                              ),
-                                            )
-                                          else
-                                            FocusableTabChip(
-                                              editorial: tv,
-                                              label: t.settings.gridView,
-                                              isSelected: !_list,
-                                              focusNode: _gridFocus,
-                                              onSelect: () => _view(false),
-                                              onNavigateLeft: _sortFocus.requestFocus,
-                                              onNavigateRight: _listFocus.requestFocus,
-                                              onNavigateDown: () => _focusIndex(0),
-                                              onNavigateUp: _focusOverview,
-                                            ),
-                                          if (!tv) const SizedBox(width: 8),
-                                          if (!tv)
-                                            FocusableTabChip(
-                                              editorial: tv,
-                                              label: t.settings.listView,
-                                              isSelected: _list,
-                                              focusNode: _listFocus,
-                                              onSelect: () => _view(true),
-                                              onNavigateLeft: _gridFocus.requestFocus,
-                                              onNavigateDown: () => _focusIndex(0),
-                                              onNavigateUp: _focusOverview,
-                                            ),
+                                          FocusableTabChip(
+                                            editorial: tv,
+                                            label: t.settings.gridView,
+                                            isSelected: !_list,
+                                            focusNode: _gridFocus,
+                                            onSelect: () => _view(false),
+                                            onNavigateLeft: _sortFocus.requestFocus,
+                                            onNavigateRight: _listFocus.requestFocus,
+                                            onNavigateDown: () => _focusIndex(0),
+                                            onNavigateUp: _focusOverview,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          FocusableTabChip(
+                                            editorial: tv,
+                                            label: t.settings.listView,
+                                            isSelected: _list,
+                                            focusNode: _listFocus,
+                                            onSelect: () => _view(true),
+                                            onNavigateLeft: _gridFocus.requestFocus,
+                                            onNavigateDown: () => _focusIndex(0),
+                                            onNavigateUp: _focusOverview,
+                                          ),
                                         ],
                                       ),
                                     ),
                                   SizedBox(
                                     height: 2,
-                                    child: _loading ? const LinearProgressIndicator(minHeight: 2) : null,
+                                    child: _loading && (!tv || _items.isEmpty)
+                                        ? const LinearProgressIndicator(minHeight: 2)
+                                        : null,
                                   ),
                                   Expanded(
                                     child: Row(
@@ -1150,16 +1352,20 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                           child: LayoutBuilder(
                                             builder: (context, constraints) {
                                               final inset = mobile
-                                                  ? 16.0
+                                                  ? 10.0
                                                   : gallery
                                                   ? 28.0
                                                   : 20.0;
                                               final gap = tv
-                                                  ? 18.0
+                                                  ? SettingsService.instance
+                                                            .read(SettingsService.gridSpacing)
+                                                            .gridGap
+                                                            .clamp(2.0, 10.0) +
+                                                        6
                                                   : gallery
                                                   ? 24.0
                                                   : mobile
-                                                  ? 10.0
+                                                  ? 6.0
                                                   : 16.0;
                                               final width = constraints.maxWidth - inset * 2;
                                               final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -1167,22 +1373,20 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                   ? 1
                                                   : gallery
                                                   ? (viewport.maxWidth >= 1700 ? 4 : 3)
-                                                  : (width /
-                                                            (tv
-                                                                ? 200
-                                                                : tablet
-                                                                ? 150
-                                                                : mobile
-                                                                ? 110
-                                                                : 160))
-                                                        .floor()
-                                                        .clamp(1, tv ? 5 : 6);
-                                              final topInset = gallery ? 24.0 : 12.0;
-                                              const bottomInset = 24.0;
-                                              // Keep the whole focused card (including its caption and
-                                              // scale animation) inside the actual overscan-safe viewport.
-                                              // Cap its width within the existing spacious columns rather
-                                              // than adding more posters when vertical room is tight.
+                                                  : mobile
+                                                  ? touchPosterColumns(context, width, sizePref: SettingsService.studioPosterSize)
+                                                  : (width / (tv ? 200 : 160)).floor().clamp(1, tv ? 5 : 6);
+                                              final topInset = tv
+                                                  ? 8.0
+                                                  : gallery
+                                                  ? 24.0
+                                                  : 12.0;
+                                              final bottomInset = tv ? 8.0 : 24.0;
+                                              final rowGap = tv || mobile && !_list
+                                                  ? gap
+                                                  : gallery
+                                                  ? 28.0
+                                                  : 20.0;
                                               final maxExtent = math.max(
                                                 1.0,
                                                 (constraints.maxHeight - topInset - bottomInset) /
@@ -1190,39 +1394,39 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                     4,
                                               );
                                               final captionExtent =
-                                                  !_list &&
-                                                      !SettingsService.instance.read(SettingsService.posterDetails)
+                                                  tv ||
+                                                      mobile && !_list ||
+                                                      !_list &&
+                                                          !SettingsService.instance.read(SettingsService.posterDetails)
                                                   ? 0.0
                                                   : 48 * math.max(1.0, scale);
-                                              // Pack columns around the actual height-limited poster width.
-                                              // Fixed sparse columns left large empty gutters when posters
-                                              // shrank to fit below the spotlight and filter controls.
+                                              final density = SettingsService.instance.read(
+                                                SettingsService.studioPosterSize,
+                                              );
                                               if (tv && !_list) {
-                                                _columns =
-                                                    (8 - SettingsService.instance.read(SettingsService.libraryDensity))
-                                                        .clamp(3, 7)
-                                                        .toInt();
+                                                _columns = (9 - density - ((scale - 1).clamp(0, 1) * 2).round()).clamp(
+                                                  3,
+                                                  8,
+                                                );
                                               }
                                               final cellWidth = (width - (_columns - 1) * gap) / _columns;
                                               final posterWidth = mobile
                                                   ? cellWidth
                                                   : math.min(
                                                       cellWidth,
-                                                      math.max(1.0, (maxExtent - captionExtent) / 1.5) *
-                                                          (tv
-                                                              ? 0.65 +
-                                                                    0.35 *
-                                                                        LibraryDensity.factor(
-                                                                          SettingsService.instance.read(
-                                                                            SettingsService.libraryDensity,
-                                                                          ),
-                                                                        )
-                                                              : 1.0),
+                                                      math.max(1.0, (maxExtent - captionExtent) / 1.5),
                                                     );
+                                              final twoRows =
+                                                  (constraints.maxHeight - topInset - bottomInset - rowGap) / 2;
                                               final extent = _list
                                                   ? (tv ? 112.0 : 104.0) * math.max(1.0, scale)
+                                                  : tv &&
+                                                        density == LibraryDensity.defaultValue &&
+                                                        scale <= 1.1 &&
+                                                        twoRows >= posterWidth * 1.30
+                                                  ? math.min(twoRows, posterWidth * 1.5)
                                                   : posterWidth * 1.5 + captionExtent;
-                                              _rowExtent = extent + (gallery ? 28 : 20);
+                                              _rowExtent = extent + rowGap;
                                               _cardExtent = extent;
                                               _gridTopInset = topInset;
                                               final geometry = (_columns, extent, constraints.maxHeight, topInset);
@@ -1242,7 +1446,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                           crossAxisCount: _columns,
                                                           mainAxisExtent: extent,
                                                           crossAxisSpacing: gap,
-                                                          mainAxisSpacing: gallery ? 28 : 20,
+                                                          mainAxisSpacing: rowGap,
                                                         ),
                                                         itemCount: _columns,
                                                         itemBuilder: (context, index) => Align(
@@ -1292,7 +1496,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                         crossAxisCount: _columns,
                                                         mainAxisExtent: extent,
                                                         crossAxisSpacing: gap,
-                                                        mainAxisSpacing: gallery ? 28 : 20,
+                                                        mainAxisSpacing: rowGap,
                                                       ),
                                                       itemCount: _items.length,
                                                       findChildIndexCallback: (key) {
@@ -1328,7 +1532,15 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                                 ),
                                                                 fullBleedImage:
                                                                     !_list &&
-                                                                    !SettingsService.instance.read(
+                                                                    (tv ||
+                                                                        mobile ||
+                                                                        !SettingsService.instance.read(
+                                                                          SettingsService.posterDetails,
+                                                                        )),
+                                                                showPosterDetails:
+                                                                    (tv || mobile) &&
+                                                                    !_list &&
+                                                                    SettingsService.instance.read(
                                                                       SettingsService.posterDetails,
                                                                     ),
                                                                 onTap: () => unawaited(_open(item)),
@@ -1342,20 +1554,13 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                                 onFocusChange: (focused) {
                                                                   trackGridItemFocus(index, focused);
                                                                   if (!focused) return;
-                                                                  if (tv && !_collapsedHero) {
-                                                                    setState(() => _collapsedHero = true);
-                                                                  }
                                                                   _revealCard(index);
                                                                   _select(item);
                                                                   evictDistantFocusNodes(index);
                                                                 },
+                                                                onBack: tv ? _filters[_filterIndex].requestFocus : null,
                                                                 onNavigateUp: index < _columns
-                                                                    ? () {
-                                                                        if (_collapsedHero) {
-                                                                          setState(() => _collapsedHero = false);
-                                                                        }
-                                                                        _filters[_filterIndex].requestFocus();
-                                                                      }
+                                                                    ? _filters[_filterIndex].requestFocus
                                                                     : () => _focusIndex(index - _columns),
                                                                 onNavigateDown: () {
                                                                   if (index + _columns < _items.length ||
@@ -1363,16 +1568,28 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                                     _focusIndex(index + _columns);
                                                                   } else if (_failed) {
                                                                     _moreFocus.requestFocus();
+                                                                  } else if (tv) {
+                                                                    _alpha.requestFocus();
                                                                   }
                                                                 },
                                                                 onNavigateLeft: index % _columns == 0
                                                                     ? () {
-                                                                        if (!TvEdgeMenuHost.open(context, current: 'studios')) _focusOverview();
+                                                                        if (!TvEdgeMenuHost.open(
+                                                                          context,
+                                                                          current: 'studios',
+                                                                        )) {
+                                                                          if (tv) return _alpha.requestFocus();
+                                                                          _focusOverview();
+                                                                        }
                                                                       }
                                                                     : () => _focusIndex(index - 1),
                                                                 onNavigateRight:
-                                                                    ((index + 1) % _columns != 0 || (tv && !_list)) &&
-                                                                        index + 1 < _items.length
+                                                                    tv &&
+                                                                        ((index + 1) % _columns == 0 ||
+                                                                            index + 1 == _items.length)
+                                                                    ? _alpha.requestFocus
+                                                                    : (index + 1) % _columns != 0 &&
+                                                                          index + 1 < _items.length
                                                                     ? () => _focusIndex(index + 1)
                                                                     : () {},
                                                               ),
@@ -1391,10 +1608,12 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                                       ),
                                                     ),
                                                   if (_loading && _items.isNotEmpty && mobile)
-                                                    const SliverToBoxAdapter(child: Padding(
-                                                      padding: EdgeInsets.all(12),
-                                                      child: Center(child: CircularProgressIndicator()),
-                                                    )),
+                                                    const SliverToBoxAdapter(
+                                                      child: Padding(
+                                                        padding: EdgeInsets.all(12),
+                                                        child: Center(child: CircularProgressIndicator()),
+                                                      ),
+                                                    ),
                                                 ],
                                               );
                                             },
@@ -1403,6 +1622,7 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
                                       ],
                                     ),
                                   ),
+                                  if (tv) _alphabet(),
                                 ],
                               );
                             },
@@ -1416,37 +1636,4 @@ class _StudioBrowserScreenState extends State<StudioBrowserScreen> with GridFocu
       ),
     );
   }
-}
-
-class _StudioControls extends StatelessWidget {
-  const _StudioControls({required this.tv, required this.sortLabel, required this.children});
-  final bool tv;
-  final String sortLabel;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, bounds) {
-      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-      if (PlatformDetector.isMobile(context) && bounds.maxWidth < 600) {
-        final controls = children.where((child) => child is! SizedBox && child is! Spacer).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(spacing: 8, runSpacing: 4, children: controls.take(3).toList()),
-            Wrap(spacing: 8, runSpacing: 4, children: controls.skip(3).toList()),
-          ],
-        );
-      }
-      double labelWidth(String label) => cachedSingleLineTextSize(
-        label,
-        style: Theme.of(context).textTheme.labelLarge ?? const TextStyle(fontSize: 14),
-        textScaler: MediaQuery.textScalerOf(context),
-        textDirection: Directionality.of(context),
-      ).width;
-      final extraSortWidth = math.max(0.0, labelWidth(sortLabel) - labelWidth(t.studios.sortTitleAscending));
-      if (tv && bounds.maxWidth >= 650 * scale + extraSortWidth) return Row(children: children);
-      return TabChipStrip(children: children.where((child) => child is! Spacer).toList());
-    },
-  );
 }

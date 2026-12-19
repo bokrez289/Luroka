@@ -19,6 +19,19 @@ List<MediaRatingSource> mediaRatingsFor(MediaItem item, {MediaItem? fallbackItem
   return available.where((rating) => rating.source != 'audience' && rating.source.isNotEmpty).toList();
 }
 
+/// Prefer the attributed score; the server's 0–10 rating fills the same
+/// visual slot without changing its source in storage or accessibility labels.
+MediaRatingSource? posterRatingFor(MediaItem item, {List<MediaRatingSource>? ratings}) {
+  final scores = ratings ?? mediaRatingsFor(item);
+  for (final source in ['imdb', 'audience', '']) {
+    for (final score in scores) {
+      if (score.source.toLowerCase() == source && score.value > 0 && score.value <= 10) return score;
+    }
+  }
+  final value = item.rating;
+  return value != null && value > 0 && value <= 10 ? MediaRatingSource(source: '', value: value) : null;
+}
+
 /// Formatted value for [rating] — the brand badge's own formatting where the
 /// source has one, otherwise the neutral 0-10 rendering.
 String mediaRatingLabel(MediaRatingSource rating) =>

@@ -21,6 +21,8 @@ class AlphaJumpBar extends StatefulWidget {
   final List<LibraryFirstCharacter> firstCharacters;
   final void Function(int targetIndex) onJump;
   final bool descending;
+  final bool horizontal;
+  final VoidCallback? onReset;
 
   /// The letter currently visible at the top of the grid, derived from the
   /// actual item's sort title by the parent widget.
@@ -36,6 +38,8 @@ class AlphaJumpBar extends StatefulWidget {
     required this.onJump,
     required this.currentLetter,
     this.descending = false,
+    this.horizontal = false,
+    this.onReset,
     this.focusNode,
     this.onNavigateLeft,
     this.onNavigateRight,
@@ -97,7 +101,7 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
 
   void _clampHighlight() {
     if (_displayed.isNotEmpty) {
-      _highlightedIndex = _highlightedIndex.clamp(0, _displayed.length - 1);
+      _highlightedIndex = _highlightedIndex.clamp(widget.onReset == null ? 0 : -1, _displayed.length - 1);
     } else {
       _highlightedIndex = 0;
     }
@@ -143,7 +147,7 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
   void _debouncedJump() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 150), () {
-      if (_highlightedIndex < _displayed.length) {
+      if (_highlightedIndex >= 0 && _highlightedIndex < _displayed.length) {
         _jumpToLetter(_displayed[_highlightedIndex]);
       }
     });
@@ -158,7 +162,9 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
 
   KeyEventResult _handleKeyEvent(FocusNode _, KeyEvent event) {
     final selectResult = handleOneShotSelect(event, () {
-      if (_highlightedIndex < _displayed.length) {
+      if (_highlightedIndex == -1) {
+        widget.onReset?.call();
+      } else if (_highlightedIndex < _displayed.length) {
         _jumpToLetter(_displayed[_highlightedIndex]);
       }
     });
@@ -172,17 +178,29 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
       return KeyEventResult.ignored;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-      if (_highlightedIndex > 0) {
+    if (widget.horizontal &&
+        (event.logicalKey == LogicalKeyboardKey.arrowUp || event.logicalKey == LogicalKeyboardKey.arrowDown)) {
+      widget.onBack?.call();
+      return KeyEventResult.handled;
+    }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final previous = rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
+    final next = rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight;
+    if (event.logicalKey == (widget.horizontal ? previous : LogicalKeyboardKey.arrowUp)) {
+      if (_highlightedIndex > (widget.onReset == null ? 0 : -1)) {
         setState(() => _highlightedIndex--);
         if (!PlatformDetector.isTV()) _debouncedJump();
+      } else if (widget.horizontal && !rtl) {
+        widget.onNavigateLeft?.call();
       }
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+    if (event.logicalKey == (widget.horizontal ? next : LogicalKeyboardKey.arrowDown)) {
       if (_highlightedIndex < _displayed.length - 1) {
         setState(() => _highlightedIndex++);
         if (!PlatformDetector.isTV()) _debouncedJump();
+      } else if (widget.horizontal && rtl) {
+        widget.onNavigateLeft?.call();
       }
       return KeyEventResult.handled;
     }
@@ -210,12 +228,110 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
           if (hasFocus) {
             final displayed = _nearestDisplayed(widget.currentLetter);
             final idx = _displayed.indexOf(displayed);
-            if (idx >= 0) _highlightedIndex = idx;
+            // Selecting the active letter again resets the filter.
+            if (idx >= 0) {
+              _highlightedIndex = idx;
+            } else if (widget.horizontal) {
+              _highlightedIndex = 0;
+            }
           }
         });
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
+          if (widget.horizontal) {
+            _updateDisplayed(constraints.maxWidth);
+            final current = _nearestDisplayed(widget.currentLetter);
+            final size = constraints.maxHeight.clamp(20.0, 40.0);
+            final resetFocused = _hasFocus && _highlightedIndex == -1;
+            return Semantics(
+              label: t.accessibility.alphabetNavigation,
+              container: true,
+              explicitChildNodes: true,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _hasFocus ? colorScheme.surfaceContainerHighest : null,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    if (widget.onReset != null)
+                      Flexible(
+                        flex: 2,
+                        fit: FlexFit.tight,
+                        child: Semantics(
+                          button: true,
+                          selected: current.isEmpty,
+                          child: GestureDetector(
+                            onTap: widget.onReset,
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: resetFocused ? colorScheme.primary : null,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  t.libraries.all,
+                                  style: TextStyle(
+                                    fontSize: size * .42,
+                                    fontWeight: FontWeight.w600,
+                                    color: resetFocused
+                                        ? colorScheme.onPrimary
+                                        : current.isEmpty
+                                        ? colorScheme.primary
+                                        : colorScheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    for (final (i, letter) in _displayed.indexed)
+                      Expanded(
+                        child: Builder(
+                          builder: (context) {
+                            final active = _hasFocus ? _highlightedIndex == i : letter == current;
+                            return Semantics(
+                              button: true,
+                              selected: active,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => _jumpToLetter(letter),
+                                child: Center(
+                                  child: Container(
+                                    width: size,
+                                    height: size,
+                                    alignment: Alignment.center,
+                                    decoration: active
+                                        ? BoxDecoration(shape: BoxShape.circle, color: colorScheme.primary)
+                                        : null,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        letter,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: size * .42,
+                                          fontWeight: active ? FontWeight.bold : FontWeight.w500,
+                                          color: active ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }
           _updateDisplayed(constraints.maxHeight);
 
           if (_displayed.isEmpty) return const SizedBox.shrink();
@@ -235,7 +351,7 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
               child: GestureDetector(
                 excludeFromSemantics: true,
                 behavior: HitTestBehavior.opaque,
-                onTapDown: (details) {
+                onTapUp: (details) {
                   final idx = _letterIndexFromDy(details.localPosition.dy, constraints.maxHeight);
                   setState(() => _highlightedIndex = idx);
                   _jumpToLetter(_displayed[idx]);
@@ -244,7 +360,11 @@ class _AlphaJumpBarState extends State<AlphaJumpBar> {
                   final idx = _letterIndexFromDy(details.localPosition.dy, constraints.maxHeight);
                   if (idx != _highlightedIndex) {
                     setState(() => _highlightedIndex = idx);
-                    _jumpToLetter(_displayed[idx]);
+                    if (PlatformDetector.isMobile(context)) {
+                      _debouncedJump();
+                    } else {
+                      _jumpToLetter(_displayed[idx]);
+                    }
                   }
                 },
                 child: Container(

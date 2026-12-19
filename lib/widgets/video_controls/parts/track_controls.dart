@@ -153,7 +153,8 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
     );
     final canSwitchSourceSubtitles = versionQuality.canSwitch && versionQuality.sourceSubtitleTracks.isNotEmpty;
     final client = context.tryGetMediaClientForServer(serverIdOrNull(widget.metadata.serverId));
-    final supportsServerUpload = client is SubtitleUploadTransport && (client as SubtitleUploadTransport).supportsSubtitleUpload;
+    final supportsServerUpload =
+        client is SubtitleUploadTransport && (client as SubtitleUploadTransport).supportsSubtitleUpload;
     return TrackControlsState(
       availableVersions: versionQuality.availableVersions,
       selectedMediaIndex: widget.selectedMediaIndex,
@@ -179,7 +180,9 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       isRotationLocked: _isRotationLocked,
       isFullscreen: FullscreenStateManager().isFullscreen,
       isAlwaysOnTop: _isAlwaysOnTop,
-      onTogglePIPMode: (_isPipSupported && !PlatformDetector.isTV()) ? widget.onTogglePIPMode : null,
+      onTogglePIPMode: (_isPipSupported && (!PlatformDetector.isTV() || PlatformDetector.isDesktopOS()))
+          ? widget.onTogglePIPMode
+          : null,
       onCycleBoxFitMode: widget.onCycleBoxFitMode,
       onVideoZoomChanged: widget.onVideoZoomChanged,
       onResetVideoZoom: widget.onResetVideoZoom,
@@ -216,7 +219,10 @@ extension _PlexVideoControlsTrackMethods on _PlexVideoControlsState {
       onSubtitleDownloaded: _onSubtitleDownloaded,
       onSubtitleDownloadedWithBaseline: _onSubtitleDownloaded,
       subtitleSearchSupported: (client?.capabilities.externalSubtitleSearch ?? false) || supportsServerUpload,
-      canUploadSubtitles: !widget.isOfflinePlayback && !widget.isLive && widget.metadata.id.isNotEmpty &&
+      canUploadSubtitles:
+          !widget.isOfflinePlayback &&
+          !widget.isLive &&
+          widget.metadata.id.isNotEmpty &&
           (widget.metadata.isMovie || widget.metadata.isEpisode) &&
           (supportsServerUpload || client?.backend == MediaBackend.emby),
     );

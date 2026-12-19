@@ -36,6 +36,7 @@ typedef FilterValuesLoader = Future<List<MediaFilterValue>> Function(MediaFilter
 /// on pointer platforms; both paths render this same widget, so the surfaces
 /// cannot drift apart.
 class FiltersBottomSheet extends StatefulWidget {
+  final MediaFilter? initialFilter;
   final List<MediaFilter> filters;
   final List<LibraryFilter> selectedFilters;
   final ValueChanged<List<LibraryFilter>> onFiltersChanged;
@@ -59,6 +60,7 @@ class FiltersBottomSheet extends StatefulWidget {
     required this.loadFilterValues,
     this.onBack,
     this.cachedValues,
+    this.initialFilter,
   });
 
   @override
@@ -83,6 +85,11 @@ class _FiltersBottomSheetState extends State<FiltersBottomSheet> {
     _selection = List<LibraryFilter>.of(widget.selectedFilters);
     _sortFilters();
     _initialFocusNode = FocusNode(debugLabel: 'FiltersBottomSheetInitialFocus');
+    if (widget.initialFilter case final filter?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.filters.contains(filter)) unawaited(_openFilter(filter));
+      });
+    }
   }
 
   @override

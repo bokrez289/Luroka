@@ -222,15 +222,9 @@ void main() {
     await tester.tap(find.text(t.settings.theme));
     await tester.pumpAndSettle();
     expect(find.byType(ThemeSettingsScreen), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('more-themes')));
+    await tester.ensureVisible(find.byKey(const ValueKey(settings.ThemeMode.lurokaPatina)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('more-themes')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey(settings.ThemeMode.lurokaNocturne)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey(settings.ThemeMode.lurokaNocturne)));
-    await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.tap(find.byKey(const ValueKey(settings.ThemeMode.lurokaPatina)));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();

@@ -76,7 +76,8 @@ void main() {
   });
 
   test('Seerr is the default for a connected profile until it chooses another source', () async {
-    final provider = CatalogSourcesProvider(enablePublicCatalog: true, defaultTmdbCredential: '');
+    final provider = CatalogSourcesProvider(enablePublicCatalog: true, defaultTmdbCredential: '',
+      plexSessionSupplier: () async => const PlexDiscoverSession(accessToken: 'token', clientIdentifier: 'client'));
     final account = SeerrAccountProvider();
     final trackers = TrackersProvider();
     addTearDown(provider.dispose);
@@ -98,6 +99,10 @@ void main() {
     ));
     provider.update(trackers, account);
     expect(provider.activeSource?.id, CatalogSourceId.seerr);
+
+    await provider.setActiveSource(CatalogSourceId.plex);
+    await provider.onActiveProfileChanged('with-seerr');
+    expect(provider.activeSource?.id, CatalogSourceId.plex);
 
     await provider.setActiveSource(CatalogSourceId.cinemeta);
     await provider.onActiveProfileChanged('with-seerr');

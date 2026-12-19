@@ -803,9 +803,8 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
   /// OnDeck semantics: returns the resume episode when one exists, or S1E1
   /// when the user hasn't started. Movies and other kinds short-circuit.
   ///
-  /// The detail payload carries no library field of any kind, so the owning
-  /// CollectionFolder takes a `/Items/{id}/Ancestors` round trip of its own
-  /// — best-effort, like the search stamp it mirrors.
+  /// Unless the caller already knows the library, the owning CollectionFolder
+  /// takes a best-effort `/Items/{id}/Ancestors` round trip of its own.
   ///
   /// The chain stays sequential — firing requests together measured no
   /// better, because they contend rather than overlap (`/Shows/NextUp` went
@@ -816,6 +815,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
   Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
     String id, {
     void Function(MediaItem item)? onItemReady,
+    bool resolveLibrary = true,
     bool? isShow,
   }) async {
     final item = await fetchItem(id);
@@ -833,7 +833,7 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
             ...jellyfinImageQueryParameters,
           })
         : null;
-    final stamped = isOfflineMode ? item : await _withLibraryFromAncestors(item);
+    final stamped = isOfflineMode || !resolveLibrary ? item : await _withLibraryFromAncestors(item);
     if (item.kind != MediaKind.show) return (item: stamped, onDeckEpisode: null);
     final nextUp = await nextUpFuture!;
     final onDeckEpisode = nextUp.isEmpty ? null : _mapItem(nextUp.first);
@@ -854,11 +854,11 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
   final Map<String, Future<MediaItem?>> _inFlightItems = {};
 
   Future<MediaItem?> fetchPreviewItem(String id, {required AbortController abort}) async {
+    const fields = 'Overview,Genres,People,ProductionYear,OfficialRating,PremiereDate,RecursiveItemCount';
+    final previewFields = backend == MediaBackend.emby ? '$fields,ProviderIds' : fields;
     final response = await _http.get(
       '/Users/${_segment(connection.userId)}/Items/${_segment(id)}',
-      queryParameters: {
-        'Fields': 'Overview,Genres,People,ProductionYear,OfficialRating,PremiereDate,RecursiveItemCount',
-      },
+      queryParameters: {'Fields': previewFields},
       abort: abort,
       timeout: const Duration(seconds: 8),
     );
@@ -870,6 +870,23 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     await _prepareKidsRows([data]);
     abort.throwIfAborted();
     return KidsProfileService.instance.allowedItem(_mapItem(data));
+  }
+
+  /// Poster rows need scores and provider IDs, not individual playback DTOs.
+  Future<Map<String, MediaItem>> fetchPosterScores(Set<String> ids, AbortController abort) async {
+    if (ids.isEmpty || isOfflineMode || KidsProfileService.instance.isActiveKids) return const {};
+    final response = await _getItemsResponse('/Items', {
+      'userId': connection.userId,
+      'Ids': ids.join(','),
+      'Limit': '${ids.length}',
+      'Fields': 'ProviderIds,CommunityRating,OfficialRating',
+      'EnableImages': 'false',
+      'EnableUserData': 'false',
+      'EnableTotalRecordCount': 'false',
+    }, null, abort: abort, allowEndpointFailover: false);
+    throwIfHttpError(response);
+    abort.throwIfAborted();
+    return {for (final item in _mapItems(_itemsArray(response.data))) if (ids.contains(item.id)) item.id: item};
   }
 
   @override
@@ -2241,7 +2258,8 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
       }
     }
 
-    await Future.wait(List.generate(visible.length.clamp(0, 3), (_) => worker()));
+    const maxWorkers = 3;
+    await Future.wait(List.generate(visible.length.clamp(0, maxWorkers), (_) => worker()));
     if (succeeded == 0 && firstError != null) Error.throwWithStackTrace(firstError!, firstStack!);
     return _mergeContinueWatchingAndNextUp(
       resume: resume,
@@ -2491,6 +2509,32 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     );
   }
 
+  String _homeRowKey(String id, int limit) => 'home/latest/${_segment(connection.userId)}/${_segment(id)}/$limit';
+
+  Future<MediaHub?> cachedHomeRow(String id, String name, int limit) async {
+    try {
+      final data = await cache.getIfFresh(
+        ServerId(cacheServerId), _homeRowKey(id, limit), maxAge: const Duration(hours: 6),
+      );
+      if (data == null) return null;
+      final items = _itemsArray(data);
+      if (items.isEmpty) return null;
+      return JellyfinMappers.syntheticHub(
+        mapItem: _libraryRowMapper(id, name),
+        identifier: 'library.$id.recent',
+        title: t.discover.recentlyAddedIn(library: name),
+        type: 'mixed',
+        items: items,
+        previewLimit: limit,
+        serverId: serverId,
+        serverName: serverName,
+      );
+    } catch (e) {
+      appLogger.d('Home preview unavailable: $e');
+      return null;
+    }
+  }
+
   /// Latest + Continue Watching + Next Up row set shared by the home and
   /// per-library surfaces. Both scopes issue the same three requests in the
   /// same order and synthesise the same three rows; they differ only in
@@ -2540,6 +2584,14 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
 
     if (!includePlaybackHubs) {
       final latest = await latestFuture;
+      if (PlatformDetector.isDesktopOS() && parentId != null && diagnostics != null &&
+          !diagnostics.failed && !diagnostics.cancelled) {
+        try {
+          await cache.put(ServerId(cacheServerId), _homeRowKey(parentId, limit), {'Items': latest});
+        } catch (e) {
+          appLogger.d('Could not save Home preview: $e');
+        }
+      }
       return [hub('recent', recentTitle, 'mixed', latest)].where((h) => h.items.isNotEmpty).toList();
     }
 

@@ -541,6 +541,15 @@ class DownloadsScreenState extends State<DownloadsScreen>
   }
 }
 
+
+/// Completed plus still-active (queued/downloading/paused/partial) items for a
+/// Downloads grid collection, de-duplicated by global key (completed wins).
+List<MediaItem> _withActiveDownloads(List<MediaItem> completed, List<MediaItem> active) {
+  if (!PlatformDetector.isDesktopOS()) return completed;
+  final seen = {for (final item in completed) item.globalKey};
+  return [...completed, for (final item in active) if (seen.add(item.globalKey)) item];
+}
+
 enum DownloadType { all, tvShows, movies }
 
 @visibleForTesting
@@ -626,13 +635,16 @@ class _DownloadsGridContentState extends State<_DownloadsGridContent>
   /// kind (shows/movies).
   List<MediaItem> _items(DownloadProvider provider) {
     final raw = switch (widget.type) {
-      DownloadType.all => [...provider.downloadedShows, ...provider.downloadedMovies],
+      DownloadType.all => [
+        ..._withActiveDownloads(provider.downloadedShows, provider.activeShows),
+        ..._withActiveDownloads(provider.downloadedMovies, provider.activeMovies),
+      ],
       DownloadType.tvShows => switch (selectedGrouping) {
-        browseGroupingSeasons => provider.downloadedSeasons,
-        browseGroupingEpisodes => provider.downloadedEpisodes,
-        _ => provider.downloadedShows,
+        browseGroupingSeasons => _withActiveDownloads(provider.downloadedSeasons, provider.activeSeasons),
+        browseGroupingEpisodes => _withActiveDownloads(provider.downloadedEpisodes, provider.activeEpisodes),
+        _ => _withActiveDownloads(provider.downloadedShows, provider.activeShows),
       },
-      DownloadType.movies => provider.downloadedMovies,
+      DownloadType.movies => _withActiveDownloads(provider.downloadedMovies, provider.activeMovies),
     };
     final items = applyDownloadsOptions(provider, raw);
     return selectedGrouping == browseGroupingCollections ? groupDownloadsByCollection(provider, items) : items;
@@ -942,10 +954,13 @@ class _DownloadedMusicContentState extends State<_DownloadedMusicContent>
   /// header plus its tracks in disc/track order. The album list itself is
   /// filtered and sorted by the active options.
   List<_MusicListEntry> _rowModels(DownloadProvider provider) {
-    final albums = applyDownloadsOptions(provider, provider.downloadedAlbums);
+    final albums = applyDownloadsOptions(
+      provider,
+      _withActiveDownloads(provider.downloadedAlbums, provider.activeAlbums),
+    );
     final rows = <_MusicListEntry>[];
     for (final album in albums) {
-      final tracks = provider.getDownloadedTracksForAlbum(album.globalKey);
+      final tracks = provider.getDownloadedTracksForAlbum(album.globalKey, includeActive: PlatformDetector.isDesktopOS());
       if (tracks.isEmpty) continue;
       rows.add(_MusicListEntry.header(album));
       for (var i = 0; i < tracks.length; i++) {
@@ -1059,7 +1074,10 @@ class _DownloadedMusicContentState extends State<_DownloadedMusicContent>
   /// The flat all-tracks list. Track numbers stay hidden — they are
   /// album-relative and read as a sorting bug in a cross-album list.
   List<Widget> _tracksSlivers(DownloadProvider provider, double bottomInset) {
-    final tracks = applyDownloadsOptions(provider, provider.downloadedTracks);
+    final tracks = applyDownloadsOptions(
+      provider,
+      _withActiveDownloads(provider.downloadedTracks, provider.activeTracks),
+    );
     if (tracks.isEmpty) return [_emptySliver()];
 
     return [
@@ -1098,7 +1116,10 @@ class _DownloadedMusicContentState extends State<_DownloadedMusicContent>
     required int density,
     required bool fullCardLayout,
   }) {
-    final albums = applyDownloadsOptions(provider, provider.downloadedAlbums);
+    final albums = applyDownloadsOptions(
+      provider,
+      _withActiveDownloads(provider.downloadedAlbums, provider.activeAlbums),
+    );
     final sections = bucketDownloadsByLibrary(
       albums,
       serverNameOf: (serverId) =>

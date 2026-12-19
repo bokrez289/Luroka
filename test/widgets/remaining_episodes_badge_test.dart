@@ -152,7 +152,12 @@ void main() {
       final copies = find.byKey(const ValueKey('media-copy-count'));
       expect(find.descendant(of: remaining, matching: find.byType(UnwatchedCountBadge)), findsOneWidget);
       final badge = tester.widget<UnwatchedCountBadge>(find.descendant(of: remaining, matching: find.byType(UnwatchedCountBadge)));
-      expect(badge.translucent, tv);
+      if (tv) {
+        final label = tester.widget<Text>(find.descendant(of: remaining, matching: find.text('2')));
+        final circle = tester.widget<Container>(find.descendant(of: remaining, matching: find.byType(Container)));
+        expect((circle.decoration! as BoxDecoration).color!.computeLuminance(), greaterThan(.5));
+        expect(label.style!.color!.computeLuminance(), lessThan(.1));
+      }
       expect(badge.size, tv ? 20 : 24);
       expect(find.descendant(of: remaining, matching: find.text('2')), findsOneWidget);
       expect(find.descendant(of: copies, matching: find.byIcon(Icons.file_copy_rounded)), findsOneWidget);

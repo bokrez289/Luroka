@@ -5000,6 +5000,7 @@ class PlexClient
   Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
     String id, {
     void Function(MediaItem item)? onItemReady,
+    bool resolveLibrary = true,
     bool? isShow,
   }) async {
     try {

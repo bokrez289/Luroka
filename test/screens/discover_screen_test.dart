@@ -70,6 +70,9 @@ import 'package:luroka/widgets/tv_browse_rail.dart';
 import 'package:luroka/widgets/system_clock.dart';
 import 'package:luroka/widgets/hub_section.dart';
 import 'package:luroka/widgets/home_dashboard.dart';
+import 'package:luroka/widgets/media_card.dart';
+import 'package:luroka/widgets/luroka_launch_loader.dart';
+import 'package:luroka/widgets/tv_home_startup.dart';
 import 'package:luroka/widgets/mobile_home_carousel.dart';
 import 'package:provider/provider.dart';
 
@@ -140,6 +143,47 @@ void main() {
     client.pendingHubs.complete(const []);
     await tester.pump();
     expect(client.studioCalls, 1);
+  });
+
+  testWidgets('returning from View All preserves the focused TV shelf and its poster geometry', (tester) async {
+    final rows = [
+      for (var row = 0; row < 3; row++)
+        MediaHub(
+          id: 'row-$row',
+          title: 'Row $row',
+          type: 'movie',
+          items: [
+            for (var i = 0; i < 12; i++)
+              testMediaItem(id: '$row-$i', title: 'Movie $row-$i', kind: MediaKind.movie, serverId: 'server_1'),
+          ],
+          more: true,
+        ),
+    ];
+    await _pumpDiscoverShell(tester, isTv: true, customize: true, hubs: rows);
+    final dashboard = tester.state<HomeDashboardState>(find.byType(HomeDashboard));
+    dashboard.requestContentFocus();
+    await tester.pumpAndSettle();
+    for (final key in [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      ...List.filled(12, LogicalKeyboardKey.arrowRight),
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+    final home = tester.state<DiscoverScreenState>(find.byType(DiscoverScreen));
+    final focus = FocusManager.instance.primaryFocus;
+    final shelf = find.byWidgetPredicate((widget) => widget is HubSection && widget.hub.id == 'row-1');
+    final cards = find.descendant(of: shelf, matching: find.byType(MediaCard));
+    final before = tester.widget<MediaCard>(cards.first).width;
+    home.onTabHidden();
+    await tester.pump();
+    home.onRouteShown();
+    tester.element(find.byType(DiscoverScreen)).markNeedsBuild();
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus, focus);
+    expect(tester.widget<MediaCard>(cards.first).width, before);
+    expect(find.byKey(const ValueKey('home_browse_description')), findsOneWidget);
   });
 
   testWidgets('modern Home is wired to live row preferences and fits the real phone toolbar', (tester) async {
@@ -936,6 +980,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('cold TV Home reveals Continue Watching without waiting for every library', (tester) async {
+    final client = _StudiosHomeClient();
+    await _pumpDiscoverShell(tester, isTv: true, fakeClient: client, coldLaunch: true);
+    final dashboard = tester.state<HomeDashboardState>(find.byType(HomeDashboard));
+    expect(find.byType(LaunchBrandMark), findsOneWidget);
+    client.resume.complete([
+      testMediaItem(id: 'resume', serverId: 'server_1', durationMs: 120000, viewOffsetMs: 60000),
+    ]);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    expect(dashboard.widget.onDeck.single.id, 'resume');
+    expect(find.byType(LaunchBrandMark), findsNothing);
+    expect(tester.state(find.byType(HomeDashboard)), same(dashboard));
+    client.pendingHubs.complete([]);
+    await tester.pump();
+  });
+
+  testWidgets('a slow TV server cannot keep the launch mark up past 2.5 seconds', (tester) async {
+    final client = _StudiosHomeClient();
+    await _pumpDiscoverShell(tester, isTv: true, fakeClient: client, coldLaunch: true);
+    await tester.pump(const Duration(milliseconds: 2399));
+    expect(find.byType(LaunchBrandMark), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byType(LaunchBrandMark), findsNothing);
+    client.resume.complete([]);
+    client.pendingHubs.complete([]);
+    await tester.pump();
+    expect(find.byType(LaunchBrandMark), findsNothing);
+  });
+
   testWidgets('startup prime does not duplicate the load DiscoverScreen started in initState', (tester) async {
     // DiscoverScreen.initState fires load(); main_screen._primeOnlineServices
     // then primes the content tabs once libraries land. Asking for a full
@@ -1291,6 +1366,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('customize_home')));
     await tester.pumpAndSettle();
     expect(find.byType(HomeLayoutScreen), findsOneWidget);
+    expect(find.byKey(ValueKey(homeContinueWatchingKey)), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -1520,6 +1596,7 @@ Future<_GatedDiscover> _pumpGatedDiscover(WidgetTester tester) async {
 Future<HomeLayoutProvider?> _pumpDiscoverShell(
   WidgetTester tester, {
   required bool isTv,
+  bool coldLaunch = false,
   bool customize = false,
   List<MediaHub> hubs = const [],
   List<MediaItem> onDeck = const [],
@@ -1539,6 +1616,9 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   void Function(ActiveProfileProvider)? onActiveProfile,
 }) async {
   TvDetectionService.debugSetAppleTVOverride(isTv);
+  // Desktop also uses the TV dashboard, but only hardware TVs use the global dock.
+  PlatformDetector.debugSetIsDesktopOSOverride(isTv ? false : null);
+  addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
   await SettingsService.getInstance();
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
@@ -1559,7 +1639,7 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   final storage = await StorageService.getInstance();
   if (activeProfileId != null) await storage.setActiveProfileId(activeProfileId);
-  final layout = customize ? HomeLayoutProvider(storage: storage, profileId: 'custom-profile') : null;
+  final layout = customize ? HomeLayoutProvider(storage: storage, profileId: activeProfileId ?? 'custom-profile') : null;
   final connectionRegistry = _FakeConnectionRegistry(db);
   final profileConnectionRegistry = _FakeProfileConnectionRegistry(db);
   final plexHome = PlexHomeService(
@@ -1641,7 +1721,9 @@ Future<HomeLayoutProvider?> _pumpDiscoverShell(
               foregroundLeft: 0,
               foregroundWidth: 1280,
               viewportWidth: 1280,
-              child: const DiscoverScreen(),
+              child: coldLaunch
+                  ? const TvHomeStartup(initialSession: true, enabled: true, child: DiscoverScreen())
+                  : const DiscoverScreen(),
             ),
           ),
         ),

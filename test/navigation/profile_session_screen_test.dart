@@ -46,7 +46,6 @@ import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/live_home_preview.dart';
 import 'package:luroka/widgets/studio_card.dart';
-import 'package:luroka/widgets/tv_edge_menu.dart';
 import 'package:luroka/widgets/tv_library_layout_preview.dart';
 import 'package:provider/provider.dart';
 
@@ -185,13 +184,13 @@ void main() {
     expect(settings.readForProfile('second', SettingsService.themeMode), app_settings.ThemeMode.dark);
     expect(settings.readForProfile('second', SettingsService.iconStyle), AppIconStyle.current);
     expect(settings.readForProfile('first', SettingsService.iconStyle), AppIconStyle.current);
-    expect(settings.readForProfile('second', SettingsService.posterDetails), isTrue);
+    expect(settings.readForProfile('second', SettingsService.posterDetails), isFalse);
     expect(settings.readForProfile('second', SettingsService.showThemeMusic), isFalse);
     expect(settings.readForProfile('second', SettingsService.showHeroSection), isFalse);
     expect(settings.readForProfile('second', SettingsService.homeEpisodeThumbnails), isTrue);
     expect(settings.readForProfile('first', SettingsService.homeEpisodeThumbnails), isFalse);
     expect(settings.readForProfile('first', SettingsService.showHeroSection), isTrue);
-    expect(settings.readForProfile('first', SettingsService.posterDetails), isFalse);
+    expect(settings.readForProfile('first', SettingsService.posterDetails), isTrue);
     expect(graph.storage.getHomeLayout('second').spotlightSource, HomeSpotlightSource.trending);
     expect(graph.storage.getHomeLayout('second').splitContinueWatching, isTrue);
     expect(graph.storage.getHomeLayout('second').hiddenStudios, contains('netflix'));
@@ -254,9 +253,7 @@ void main() {
       expect(find.byType(TvLibraryLayoutPreview), findsOneWidget);
       await down();
       expect(find.byType(TvLibraryLayoutPreview), findsNothing);
-      expect(find.byType(TvEdgeMenu), findsOneWidget);
-      await down();
-      expect(find.byType(TvEdgeMenu), findsNothing);
+      expect(find.byKey(const ValueKey('profile-guide-tv-navigation')), findsNothing);
       expect(tester.widget<LiveHomePreview>(find.byType(LiveHomePreview)).focusPosters, isTrue);
       await down();
       expect(find.text(t.profileSetupGuide.musicDescription), findsOneWidget);
@@ -395,7 +392,7 @@ void main() {
     await tester.runAsync(() async => await (skip.onPressed as dynamic)());
     await tester.pumpAndSettle();
     expect(ProfileAppearanceService.instance.personalizationPendingFor('second'), isFalse);
-    expect(SettingsService.instance.readForProfile('second', SettingsService.posterDetails), isFalse);
+    expect(SettingsService.instance.readForProfile('second', SettingsService.posterDetails), isTrue);
     expect(graph.storage.getHomeLayout('second').spotlightSource, HomeSpotlightSource.forYou);
     expect(graph.storage.getHomeLayout('second').hiddenStudios, isEmpty);
     expect(await tester.runAsync(() => graph.activeProfile.activate(first)), isTrue);
@@ -491,34 +488,15 @@ void main() {
         expect(find.text(t.tvEdgeMenu.tryMenu), findsNothing);
         expect(tester.getSize(preview).width, greaterThan(tester.getSize(form).width));
         expect(tester.getBottomLeft(preview).dy, lessThan(tester.getTopLeft(next).dy));
-        final moreThemes = find.byKey(const ValueKey('profile-guide-more-themes'));
-        final extraTheme = app_settings.ThemeMode.cinemaDark.first;
-        final extraThemeRow = find.byKey(ValueKey('profile-guide-theme-${extraTheme.name}'));
-        expect(extraThemeRow, findsNothing);
-        await tester.ensureVisible(moreThemes);
-        await tester.tap(moreThemes);
-        await tester.pumpAndSettle();
+        for (final mode in app_settings.ThemeMode.presets) {
+          expect(find.byKey(ValueKey('profile-guide-theme-${mode.name}')), findsOneWidget);
+        }
+        final extraThemeRow = find.byKey(const ValueKey('profile-guide-theme-oled'));
         await tester.ensureVisible(extraThemeRow);
         await tester.tap(extraThemeRow);
         await tester.pumpAndSettle();
-        expect(
-          tester.widget<ListTile>(find.descendant(of: extraThemeRow, matching: find.byType(ListTile))).selected,
-          isTrue,
-        );
-        await tester.ensureVisible(moreThemes);
-        await tester.tap(moreThemes);
-        await tester.pumpAndSettle();
-        expect(extraThemeRow, findsOneWidget);
-        await tester.ensureVisible(navigation);
-        await tester.pumpAndSettle();
-        final toggle = find.descendant(of: navigation, matching: find.byType(SwitchListTile));
-        if (tester.widget<SwitchListTile>(toggle).value) {
-          await tester.tap(toggle);
-          await tester.pumpAndSettle();
-        }
-        await tester.tap(toggle);
-        await tester.pumpAndSettle();
-        expect(find.descendant(of: preview, matching: find.text(t.studios.title)), findsWidgets);
+        expect(find.descendant(of: extraThemeRow, matching: find.byIcon(Icons.check_circle)), findsOneWidget);
+        expect(navigation, findsNothing);
         await tester.ensureVisible(music);
         await tester.pumpAndSettle();
         expect(tester.getTopLeft(next), initialPosition);
@@ -997,6 +975,7 @@ class _GuidePreviewClient extends Fake implements MediaServerClient {
   Future<({MediaItem? item, MediaItem? onDeckEpisode})> fetchItemWithOnDeck(
     String id, {
     void Function(MediaItem item)? onItemReady,
+    bool resolveLibrary = true,
     bool? isShow,
   }) async => (item: show, onDeckEpisode: null);
   @override

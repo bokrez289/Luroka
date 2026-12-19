@@ -211,7 +211,7 @@ class _CatalogSearchScreenState extends State<CatalogSearchScreen>
               crossAxisCount: columns,
               crossAxisSpacing: 20,
               mainAxisSpacing: 24,
-              childAspectRatio: showDetails ? 2 / 3.5 : 2 / 3,
+              childAspectRatio: showDetails && !PlatformDetector.isTV() ? 2 / 3.5 : 2 / 3,
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) {
@@ -221,7 +221,7 @@ class _CatalogSearchScreenState extends State<CatalogSearchScreen>
                   item: item,
                   viewModeOverride: ViewMode.grid,
                   showPosterDetails: showDetails,
-                  fullBleedImage: !showDetails,
+                  fullBleedImage: !showDetails || PlatformDetector.isTV(),
                   focusNode: index == 0 ? firstResultFocusNode : null,
                   onNavigateUp: index < columns ? searchFocusNode.requestFocus : null,
                   onFocusChange: (focused) {

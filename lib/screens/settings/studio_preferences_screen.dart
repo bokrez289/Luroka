@@ -123,7 +123,13 @@ class _StudioPreferencesScreenState extends State<StudioPreferencesScreen> {
     final currentIndex = keys.indexOf(brand.key);
     final target = currentIndex + (action == 'up' ? -1 : 1);
     if (currentIndex < 0 || target < 0 || target >= keys.length) return;
-    keys.insert(target, keys.removeAt(currentIndex));
+    _move(provider, currentIndex, target);
+  }
+
+  void _move(HomeLayoutProvider provider, int from, int target) {
+    final layout = _current(provider);
+    final keys = _ordered(layout).map((item) => item.key).toList();
+    keys.insert(target, keys.removeAt(from));
     final order = [...keys, ...layout.studioOrder.where((key) => !keys.contains(key))];
     _update(layout.copyWith(studioOrder: order), provider);
   }
@@ -160,6 +166,8 @@ class _StudioPreferencesScreenState extends State<StudioPreferencesScreen> {
         Row(
           key: ValueKey(brand.key),
           children: [
+            if (!tv) ReorderableDragStartListener(index: index, child: const Padding(
+              padding: EdgeInsets.all(8), child: Icon(Icons.drag_indicator))),
             Expanded(
               child: FocusableSwitchListTile(
                 key: ValueKey('studio-pref-${brand.key}'),
@@ -234,7 +242,12 @@ class _StudioPreferencesScreenState extends State<StudioPreferencesScreen> {
       children: [
         Padding(padding: const EdgeInsets.all(16), child: Text(t.homeLayout.studioUnavailable)),
         actions,
-        ...rows,
+        ReorderableListView(
+          primary: false, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          onReorderItem: (from, to) => _move(provider, from, to),
+          children: rows,
+        ),
       ],
     );
   }

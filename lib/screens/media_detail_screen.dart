@@ -63,10 +63,13 @@ import '../providers/hidden_libraries_provider.dart';
 import '../widgets/detail_review_card.dart';
 import '../widgets/movie_copy_picker.dart';
 import 'trailer_player_screen.dart';
+import '../utils/trailer_urls.dart';
 import '../media/episode_collection.dart';
 import '../media/media_item_types.dart';
 import '../media/media_kind.dart';
 import '../media/show_episode_state.dart';
+import '../media/title_copies.dart' show libraryItemExternalIds;
+import '../utils/external_ids.dart' show ExternalIds;
 import '../media/media_source_info.dart';
 import '../media/media_rating.dart';
 import '../media/media_role.dart';
@@ -442,6 +445,8 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   bool _showEpisodesDirectly = false;
   MediaItem? _fullMetadata;
   MediaItem? _onDeckEpisode;
+  bool _embyItemReady = false;
+  Future<void>? _pendingEmbyResume;
   List<MediaItem> _showLibraryEpisodes = const [];
   bool _showLibraryComplete = false;
   ShowSchedule _showSchedule = const ShowSchedule();
@@ -601,7 +606,23 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   final _detailSubtitleFocus = FocusNode(debugLabel: 'detail_subtitle_selector');
   final Map<String, List<MediaChapter>> _detailChapters = {};
   final Set<String> _detailInformationExpanded = {};
-  String? _remoteTrailerUrl;
+  List<String> get _remoteTrailers {
+    if (widget.isOffline || widget.previewShowLayout != null || (!_metadata.isMovie && !_metadata.isShow)) {
+      return const [];
+    }
+    return trailerCandidates([
+      for (final item in [_metadata, widget.metadata])
+        if (item.raw?['RemoteTrailers'] case final List entries)
+          for (final row in entries.whereType<Map>())
+            if (row['Url'] case final String value) value,
+      if (!KidsProfileService.instance.isActiveKids) ...[
+        ?widget.catalogTitle?.trailerUrl,
+        ...?widget.catalogTitle?.alternateTrailerUrls,
+        for (final video in [..._onlineVideos, ..._keyFreeVideos])
+          if (video.type.toLowerCase() == 'trailer') video.url,
+      ],
+    ]);
+  }
   final Map<String, SubtitleTrack> _detailSubtitleChoices = {};
   late final FocusNode _ratingChipFocusNode;
   late final FocusNode _backButtonFocusNode;
@@ -943,15 +964,16 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     }
   }
 
+  bool get _needsLibraryLookup =>
+      _metadata.backend != MediaBackend.emby ||
+      _metadata.libraryId?.isNotEmpty != true ||
+      _metadata.libraryTitle?.isNotEmpty != true;
+
   /// Lightweight refresh for watch state changes - no loader, preserves scroll
   Future<void> _refreshWatchState() async {
     if (!_canUseDetail) return;
     _invalidatePlaybackProbes(refreshItems: true);
     if (widget.isOffline) return;
-    // Backend-neutral. Plex bundles metadata + on-deck in one round-trip
-    // (`?includeOnDeck=1`); Jellyfin's [fetchItemWithOnDeck] returns
-    // onDeckEpisode=null and on-deck repopulates from cached lists on
-    // the next navigation.
     final mediaClient = _getMediaClientForMetadata(context);
     if (mediaClient == null) return;
     final serverId = _metadata.serverId;
@@ -959,7 +981,11 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     final serverName = _metadata.serverName;
 
     try {
-      final result = await mediaClient.fetchItemWithOnDeck(_metadata.id, isShow: _metadata.isShow);
+      final result = await mediaClient.fetchItemWithOnDeck(
+        _metadata.id,
+        isShow: _metadata.isShow,
+        resolveLibrary: _needsLibraryLookup,
+      );
       if (!_canUseDetail) return;
       final metadata = result.item;
       final onDeckEpisode = result.onDeckEpisode;
@@ -1016,7 +1042,16 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     _tvDetailInfoFocusNode = FocusNode(debugLabel: 'tv_detail_info');
     _infoRowsFocusNode = FocusNode(debugLabel: 'info_rows');
     _libraryContentSubscription = LibraryContentNotifier().stream.listen(_onLibraryContentChanged);
-    _loadFullMetadata();
+    final initialLoad = _loadFullMetadata();
+    if (!widget.isOffline && _metadata.backend == MediaBackend.emby && _metadata.isShow) {
+      _pendingEmbyResume = initialLoad
+          .then((_) async {
+            // An empty NextUp needs the first episode page to distinguish a
+            // new show from a partially watched season.
+            if (_canUseDetail && _onDeckEpisode == null) await _seasonsCompleter?.future;
+          })
+          .whenComplete(() => _pendingEmbyResume = null);
+    }
     unawaited(_listenForPlaybackVersionChanges());
     _initWatchlistState();
     _initCommunityRatings();
@@ -1029,51 +1064,11 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     if (widget.isOffline || widget.previewShowLayout != null) return;
     final catalogSources = Provider.of<CatalogSourcesProvider?>(context, listen: false);
     if (catalogSources == null) return;
-    unawaited(_loadRemoteTrailer(catalogSources));
     _communityRatingsSubscription = catalogSources
         .communityRatingsForLibraryItem(_metadata, client: _getMediaClientForMetadata(context))
         .listen((ratings) {
           if (_canUseDetail) setState(() => _communityRatings = ratings);
         });
-  }
-
-  Future<void> _loadRemoteTrailer(CatalogSourcesProvider sources) async {
-    if (!_metadata.isMovie && !_metadata.isShow) return;
-    String? validUrl(Object? value) {
-      if (value is! String) return null;
-      final uri = Uri.tryParse(value);
-      return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty ? value : null;
-    }
-
-    final raw = _metadata.raw?['RemoteTrailers'];
-    if (raw is List) {
-      for (final trailer in raw) {
-        final url = trailer is Map ? validUrl(trailer['Url']) : null;
-        if (url != null) {
-          if (_canUseDetail) setState(() => _remoteTrailerUrl = url);
-          return;
-        }
-      }
-    }
-    final source = sources.connectedSources.whereType<CinemetaCatalogSource>().firstOrNull;
-    final client = _getMediaClientForMetadata(context);
-    if (source == null || client == null) return;
-    try {
-      final ids = await client.fetchExternalIds(_metadata.id);
-      if (!_canUseDetail || ids.imdb == null) return;
-      final item = await source.enrichPreview(
-        CatalogItem(
-          source: CatalogSourceId.cinemeta,
-          kind: _metadata.kind,
-          title: _metadata.displayTitle,
-          ids: CatalogItemIds.fromExternal(ids),
-        ),
-      );
-      final url = validUrl(item.trailerUrl);
-      if (_canUseDetail && url != null) setState(() => _remoteTrailerUrl = url);
-    } catch (_) {
-      /* Remote trailers are optional enrichment. */
-    }
   }
 
   /// [metadata]'s scores with the connected trackers' merged in.
@@ -1262,6 +1257,9 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
 
   bool _isTvDetailReadyToReveal(MediaItem metadata) {
     if (_isLoadingMetadata) return false;
+    // The title and actions are usable before Emby's separate NextUp, extras
+    // and Similar requests. Deep links still need the target episode's rail.
+    if (_embyItemReady && widget.initialEpisodeId == null) return true;
     if (!_hasLoadedTvDetailSupplementalSections(metadata)) return false;
 
     if (metadata.isShow) {
@@ -1933,10 +1931,6 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     }
 
     try {
-      // Backend-neutral lookup. Plex returns the OnDeck episode bundled in
-      // the same response (`?includeOnDeck=1`); Jellyfin's
-      // [fetchItemWithOnDeck] returns onDeckEpisode=null and the UI
-      // populates resume separately if needed.
       final client = getServerBoundMediaClient(context);
       if (client == null) {
         // Truly orphaned item (server gone) — fall back to widget metadata
@@ -2014,20 +2008,19 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         unawaited(_fetchAllEpisodes());
       }
 
-      // Jellyfin needs a second round trip for on-deck, which the screen does
-      // not need in order to paint. Publishing the item as soon as it lands
-      // takes that round trip off the critical path.
-      //
-      // TV seasons/extras wait for the lookup: overlap previously measured
-      // worse there because the requests contend for limited device resources.
+      // TV seasons/extras wait for NextUp so they don't compete with resume.
       final result = await client.fetchItemWithOnDeck(
         _metadata.id,
-        // Row-known kind hint: lets the MediaBrowser backend start its
-        // on-deck read in parallel with the item fetch (speed plan 3.2).
         isShow: _metadata.isShow,
+        resolveLibrary: _needsLibraryLookup,
         onItemReady: (item) {
           if (!_canUseDetail) return;
-          publish(item);
+          final base = publish(item);
+          if (base.backend == MediaBackend.emby && (base.isShow || base.isMovie)) {
+            _embyItemReady = true;
+            if (base.isMovie) _probedPlaybackItems[base.globalKey] = base;
+            appLogger.d('Detail timing: Emby title ${loadTimer.elapsedMilliseconds}ms');
+          }
           // Start the visible season list as soon as the main item request
           // finishes, instead of competing with that expensive request.
           if (!startedSeasonsEarly && item.isShow && PlatformDetector.isMobile(context)) {
@@ -2043,7 +2036,10 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
       final metadata = result.item;
 
       if (!_canUseDetail) return;
-      final base = publish(metadata ?? _metadata, onDeckEpisode: result.onDeckEpisode, onDeckSettled: true);
+      // Emby may already be interactive. Merge library attribution without
+      // undoing a favorite or watched change made while NextUp was pending.
+      final settled = _embyItemReady && metadata != null ? _withFallbackLibrary(_metadata, metadata) : metadata;
+      final base = publish(settled ?? _metadata, onDeckEpisode: result.onDeckEpisode, onDeckSettled: true);
 
       if (base.isShow) {
         // A phone may finish seasons before the on-deck response. Follow the
@@ -2072,8 +2068,6 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
         unawaited(_fetchAllEpisodes());
       }
 
-      // [_loadExtras] and [_loadRelatedHubs] short-circuit for non-Plex
-      // backends; safe to call unconditionally.
       startSupplemental();
     } catch (e) {
       // Fallback to passed metadata on error

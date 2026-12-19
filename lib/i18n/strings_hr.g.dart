@@ -276,6 +276,10 @@ class _Translations$detailExtras$hr extends Translations$detailExtras$en {
 	@override String get reviews => 'Recenzije';
 	@override String get readReview => 'Pročitaj cijelu recenziju';
 	@override String directedBy({required Object name}) => 'Još filmova u režiji ${name}';
+	@override String get startingPlayback => 'Pokretanje reprodukcije…';
+	@override String get switchingPlayer => 'Prebacivanje na drugi player…';
+	@override String get exitTrailer => 'Želite li zaista zatvoriti najavu?';
+	@override String get tryingAlternate => 'Pokušavam s drugim videozapisom…';
 	@override String get previewUnavailable => 'Nije moguće reproducirati najavu. Možete je otvoriti u izvornoj aplikaciji.';
 	@override String get openExternally => 'Otvori izvorni video';
 }
@@ -1398,6 +1402,7 @@ class _Translations$settings$hr extends Translations$settings$en {
 	@override String get darkTheme => 'Grafit';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Gustoća prikaza biblioteke';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Veličina prikaza';
 	@override String get compact => 'Kompaktno';
 	@override String get comfortable => 'Udobno';
@@ -1664,6 +1669,8 @@ class _Translations$settings$hr extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Zadrži TV izgled';
 	@override String get forceTvModeReverted => 'TV izgled je poništen';
 	@override String get forceTvModeDescription => 'Nametni TV izgled. Za uređaje koji se ne otkriju automatski. Zahtijeva ponovno pokretanje.';
+	@override String get classicDesktopLayout => 'Klasični izgled za računalo';
+	@override String get classicDesktopLayoutDescription => 'Koristi izgled za računalo s bočnom navigacijom umjesto TV izgleda';
 	@override String get startInFullscreen => 'Počnite na cijelom zaslonu';
 	@override String get startInFullscreenDescription => 'Otvorite Luroka na cijelom zaslonu pri pokretanju';
 	@override String get exitFullscreenOnPlayerClose => 'Izađi iz cijelog zaslona pri zatvaranju reproduktora';
@@ -2072,7 +2079,17 @@ class _Translations$homeLayout$hr extends Translations$homeLayout$en {
 	@override String get showRow => 'Prikaži red';
 	@override String get hideRow => 'Sakrij red';
 	@override String get moveUp => 'Pomakni gore';
+	@override String get moveRow => 'Premjesti redak';
 	@override String get moveToTop => 'Premjesti na vrh';
+	@override String get moveToBottom => 'Premjesti na dno';
+	@override String get undo => 'Poništi';
+	@override String get serverArt => 'Daj prednost slikama s poslužitelja';
+	@override String get minimal => 'Minimalno';
+	@override String get addRow => 'Dodaj redak';
+	@override String get cardStyle => 'Stil kartica';
+	@override String get rowSearch => 'Pronađi redak';
+	@override String get progressHelp => 'U retku Nastavi gledati možeš nastaviti filmove i epizode koje nisi dovršio. Sljedeće prikazuje iduću epizodu serije. Prikaži ih zajedno ili u dva zasebna retka.';
+	@override String windowDays({required Object count}) => '${count} dana';
 	@override String get moveDown => 'Pomakni dolje';
 	@override String get pinnedCollections => 'Prikvačene zbirke';
 	@override String get pinInstructions => 'Otvori izbornik zbirke i odaberi Prikvači na početnu. Ovdje odaberi prikvačenu zbirku da ukloniš njezin prečac.';
@@ -2198,6 +2215,8 @@ class _Translations$search$hr extends Translations$search$en {
 	final TranslationsHr _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Najbolji rezultat';
+	@override String get voice => 'Glasovno pretraživanje';
 	@override String get hint => 'Pretražite filmove, serije i glazbu...';
 	@override String get tryDifferentTerm => 'Pokušajte s drugim pojmom za pretraživanje';
 	@override String get searchYourMedia => 'Pretražite svoju zbirku';
@@ -4082,8 +4101,9 @@ class _Translations$seerr$hr extends Translations$seerr$en {
 	@override String get restoreRequest => 'Vrati';
 	@override String get awaitingApproval => 'Čeka odobrenje';
 	@override String get needsAttention => 'Zahtijeva pažnju';
-	@override String get availableInSeerr => 'Dostupno u Seerru';
-	@override String get notInYourLibraries => 'Dostupno u Seerru · Nije pronađeno u tvojim zbirkama';
+	@override String get searchAndRequest => 'Potraži i zatraži na Seerru';
+	@override String get availableInSeerr => 'Dostupno prema Seerru';
+	@override String get notInYourLibraries => 'Seerr prikazuje da je naslov dostupan, ali nije pronađen u tvojim bibliotekama. Podaci na Seerru možda su zastarjeli.';
 	@override String get requestHistoryFailed => 'Zahtjevi se nisu mogli učitati';
 	@override String get noMyRequests => 'Nema zahtjeva za prikaz';
 	@override String get readyNotifications => 'Obavijesti o naslovima spremnima za gledanje';
@@ -4801,6 +4821,7 @@ class _Translations$explore$rows$hr extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Anime serije koje se trenutačno emitiraju';
 	@override String get popularAnime => 'Najpopularniji anime';
 	@override String get trending => 'U trendu';
+	@override String get comingSoon => 'Uskoro';
 	@override String get upcomingMovies => 'Nadolazeći filmovi';
 	@override String get upcomingShows => 'Nadolazeće serije';
 }
@@ -5408,6 +5429,10 @@ extension on TranslationsHr {
 			'detailExtras.reviews' => 'Recenzije',
 			'detailExtras.readReview' => 'Pročitaj cijelu recenziju',
 			'detailExtras.directedBy' => ({required Object name}) => 'Još filmova u režiji ${name}',
+			'detailExtras.startingPlayback' => 'Pokretanje reprodukcije…',
+			'detailExtras.switchingPlayer' => 'Prebacivanje na drugi player…',
+			'detailExtras.exitTrailer' => 'Želite li zaista zatvoriti najavu?',
+			'detailExtras.tryingAlternate' => 'Pokušavam s drugim videozapisom…',
 			'detailExtras.previewUnavailable' => 'Nije moguće reproducirati najavu. Možete je otvoriti u izvornoj aplikaciji.',
 			'detailExtras.openExternally' => 'Otvori izvorni video',
 			'favoriteAvailability.availableCount' => ({required Object count}) => 'Broj sada dostupnih favorita: ${count}',
@@ -5844,12 +5869,12 @@ extension on TranslationsHr {
 			'kids.approvedTitles' => 'Odobreni naslovi',
 			'kids.approveForKids' => 'Odobri za djecu',
 			'kids.watchAgain' => 'Gledaj ponovno',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Moji favoriti',
 			'kids.newEpisodesOfMyShows' => 'Nove epizode mojih serija',
 			'kids.parentList' => 'MDBList po izboru roditelja',
 			'kids.parentListHint' => 'Odaberite popis za dječju početnu stranicu. Prikazuju se samo naslovi dopušteni za ovaj profil.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Uključit će se i nove zbirke filmova i serija. Isključite ovu opciju za odabir određenih zbirki.',
 			'kids.appearanceSection' => 'Izgled',
 			'kids.disableParentPin' => 'Isključi roditeljski PIN',
@@ -6295,6 +6320,7 @@ extension on TranslationsHr {
 			'settings.darkTheme' => 'Grafit',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Gustoća prikaza biblioteke',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Veličina prikaza',
 			'settings.compact' => 'Kompaktno',
 			'settings.comfortable' => 'Udobno',
@@ -6357,13 +6383,13 @@ extension on TranslationsHr {
 			'settings.cellularQualityTitle' => 'Kvaliteta slike putem mobilne mreže',
 			'settings.cellularQualitySameAsDefault' => 'Jednako kao zadana kvaliteta slike',
 			'settings.directPlayCoveredQuality' => 'Ne pretvaraj datoteke koje već zadovoljavaju ograničenja kvalitete',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Videozapisi koji zadovoljavaju ograničenja kvalitete reproduciraju se bez pretvorbe — brže i uz manje opterećenje poslužitelja.',
 			'settings.videoCodecs' => 'Videokodeci',
 			'settings.videoCodecsDescription' => 'Poslužitelj će pretvoriti videokodeke koje niste označili.',
 			'settings.videoCodecsAlwaysAccepted' => 'Uvijek prihvati',
 			'settings.musicQualityTitle' => 'Glazbena kvaliteta',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Stil titlova',
 			'settings.subtitleStylingDescription' => 'Prilagodi izgled titlova.',
 			'settings.smallSkipDuration' => 'Kratki pomak pri premotavanju',
@@ -6563,6 +6589,8 @@ extension on TranslationsHr {
 			'settings.forceTvModeKeepConfirm' => 'Zadrži TV izgled',
 			'settings.forceTvModeReverted' => 'TV izgled je poništen',
 			'settings.forceTvModeDescription' => 'Nametni TV izgled. Za uređaje koji se ne otkriju automatski. Zahtijeva ponovno pokretanje.',
+			'settings.classicDesktopLayout' => 'Klasični izgled za računalo',
+			'settings.classicDesktopLayoutDescription' => 'Koristi izgled za računalo s bočnom navigacijom umjesto TV izgleda',
 			'settings.startInFullscreen' => 'Počnite na cijelom zaslonu',
 			'settings.startInFullscreenDescription' => 'Otvorite Luroka na cijelom zaslonu pri pokretanju',
 			'settings.exitFullscreenOnPlayerClose' => 'Izađi iz cijelog zaslona pri zatvaranju reproduktora',
@@ -6847,7 +6875,17 @@ extension on TranslationsHr {
 			'homeLayout.showRow' => 'Prikaži red',
 			'homeLayout.hideRow' => 'Sakrij red',
 			'homeLayout.moveUp' => 'Pomakni gore',
+			'homeLayout.moveRow' => 'Premjesti redak',
 			'homeLayout.moveToTop' => 'Premjesti na vrh',
+			'homeLayout.moveToBottom' => 'Premjesti na dno',
+			'homeLayout.undo' => 'Poništi',
+			'homeLayout.serverArt' => 'Daj prednost slikama s poslužitelja',
+			'homeLayout.minimal' => 'Minimalno',
+			'homeLayout.addRow' => 'Dodaj redak',
+			'homeLayout.cardStyle' => 'Stil kartica',
+			'homeLayout.rowSearch' => 'Pronađi redak',
+			'homeLayout.progressHelp' => 'U retku Nastavi gledati možeš nastaviti filmove i epizode koje nisi dovršio. Sljedeće prikazuje iduću epizodu serije. Prikaži ih zajedno ili u dva zasebna retka.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} dana',
 			'homeLayout.moveDown' => 'Pomakni dolje',
 			'homeLayout.pinnedCollections' => 'Prikvačene zbirke',
 			'homeLayout.pinInstructions' => 'Otvori izbornik zbirke i odaberi Prikvači na početnu. Ovdje odaberi prikvačenu zbirku da ukloniš njezin prečac.',
@@ -6859,6 +6897,8 @@ extension on TranslationsHr {
 			'homeLayout.emptyHint' => 'Neki retci možda su skriveni. Otvorite Prilagodi početnu stranicu da biste ih ponovno prikazali.',
 			'homeLayout.upcomingEpisodes' => 'Predstojeće epizode',
 			'homeLayout.upcomingOff' => 'Isključeno',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingFavorites' => 'Omiljeno',
 			'homeLayout.upcomingWatched' => 'Prethodno gledano',
 			'homeLayout.upcomingAll' => 'Sve emisije',
@@ -6876,8 +6916,6 @@ extension on TranslationsHr {
 			'screenTime.hours' => ({required Object count}) => '${count} h',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} h ${minutes} min',
 			'activityStats.title' => 'Statistika gledanja',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Razdoblje',
 			'activityStats.last7Days' => '7 dana',
 			'activityStats.last30Days' => '30 dana',
@@ -6944,6 +6982,8 @@ extension on TranslationsHr {
 			'activityStats.chartScale' => ({required Object duration}) => 'Ljestvica: 0 – ${duration}',
 			'activityStats.titlesPlayedLabel' => 'Reproducirani naslovi',
 			'activityStats.playedHint' => 'Epizode se računaju zasebno. Vrijeme reprodukcije ne označava dovršenost.',
+			'search.bestMatch' => 'Najbolji rezultat',
+			'search.voice' => 'Glasovno pretraživanje',
 			'search.hint' => 'Pretražite filmove, serije i glazbu...',
 			'search.tryDifferentTerm' => 'Pokušajte s drugim pojmom za pretraživanje',
 			'search.searchYourMedia' => 'Pretražite svoju zbirku',
@@ -7371,6 +7411,8 @@ extension on TranslationsHr {
 			'subtitlingStyling.anchorToScreenDescription' => 'Prikaži tekstualne titlove u crnim trakama ispod širokog video zapisa',
 			'subtitlingStyling.bold' => 'Podebljano',
 			'subtitlingStyling.italic' => 'kurziv',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Razlučivost prikaza',
 			'subtitlingStyling.renderResolutionScreen' => 'Razlučivost zaslona',
 			'subtitlingStyling.renderResolutionVideo' => 'Video rezolucija',
@@ -7390,8 +7432,6 @@ extension on TranslationsHr {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# komentar',
 			'mpvConfig.lineHint' => 'opcija=vrijednost',
 			'mpvConfig.addLine' => 'Dodaj liniju',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Ukloni liniju',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-kontekst i gpu-api zanemaruju se na Linuxu: ugrađeni video uvijek se renderira kroz vo=libmpv na video ravnini, a gpu-next (koji izračunavaju shadere poput ArtCNN-a) ne može pokrenuti ugrađen.',
 			'dialog.confirmAction' => 'Potvrdi radnju',
@@ -7823,6 +7863,7 @@ extension on TranslationsHr {
 			'explore.rows.airingAnime' => 'Anime serije koje se trenutačno emitiraju',
 			'explore.rows.popularAnime' => 'Najpopularniji anime',
 			'explore.rows.trending' => 'U trendu',
+			'explore.rows.comingSoon' => 'Uskoro',
 			'explore.rows.upcomingMovies' => 'Nadolazeći filmovi',
 			'explore.rows.upcomingShows' => 'Nadolazeće serije',
 			'explore.status.airing' => 'Emitira se',
@@ -7884,6 +7925,8 @@ extension on TranslationsHr {
 			'explore.stats.completed' => ({required Object n}) => 'Pogledalo do kraja: ${n}',
 			'explore.stats.onHold' => ({required Object n}) => 'Na čekanju: ${n}',
 			'explore.stats.dropped' => ({required Object n}) => 'Odustalo: ${n}',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Zima',
 			'explore.season.spring' => 'Proljeće',
 			'explore.season.summer' => 'Ljeto',
@@ -7904,8 +7947,6 @@ extension on TranslationsHr {
 			'explore.sourceMaterial.visualNovel' => 'Vizualni roman',
 			'explore.sourceMaterial.game' => 'Videoigra',
 			'explore.sourceMaterial.webComic' => 'Web strip',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Glazba',
 			'explore.sourceMaterial.otherMedia' => 'Ostali mediji',
 			'explore.creditRole.actor' => 'Glumac',
@@ -8398,6 +8439,8 @@ extension on TranslationsHr {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Preuzimanje nije uspjelo (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Naknadna obrada nije uspjela: ${reason}',
 			'downloads.reasonFileNotSaved' => 'datoteka nije mogla biti spremljena na ovaj uređaj',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'djelomično preuzimanje nije bilo moguće nastaviti',
 			'downloads.reasonDeviceStorageFull' => 'ovom uređaju je ponestalo pohrane',
 			'downloads.notificationDownloading' => 'Preuzimanje...',
@@ -8418,8 +8461,6 @@ extension on TranslationsHr {
 			'shaders.shaderImportFailed' => 'Uvoz shadera nije uspio.',
 			'shaders.deleteShader' => 'Izbriši shader',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => 'Izbrisati "${name}"?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Daljinski upravljač',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Povezano s uređajem ${name}',
 			'companionRemote.unknownDevice' => 'Nepoznati uređaj',
@@ -8739,8 +8780,9 @@ extension on TranslationsHr {
 			'seerr.restoreRequest' => 'Vrati',
 			'seerr.awaitingApproval' => 'Čeka odobrenje',
 			'seerr.needsAttention' => 'Zahtijeva pažnju',
-			'seerr.availableInSeerr' => 'Dostupno u Seerru',
-			'seerr.notInYourLibraries' => 'Dostupno u Seerru · Nije pronađeno u tvojim zbirkama',
+			'seerr.searchAndRequest' => 'Potraži i zatraži na Seerru',
+			'seerr.availableInSeerr' => 'Dostupno prema Seerru',
+			'seerr.notInYourLibraries' => 'Seerr prikazuje da je naslov dostupan, ali nije pronađen u tvojim bibliotekama. Podaci na Seerru možda su zastarjeli.',
 			'seerr.requestHistoryFailed' => 'Zahtjevi se nisu mogli učitati',
 			'seerr.noMyRequests' => 'Nema zahtjeva za prikaz',
 			'seerr.readyNotifications' => 'Obavijesti o naslovima spremnima za gledanje',
@@ -8911,6 +8953,8 @@ extension on TranslationsHr {
 			'profileSetupGuide.fewerThemes' => 'Manje tema',
 			'profileSetupGuide.spotlightHeading' => 'Što želite prikazati u istaknutom sadržaju?',
 			'profileSetupGuide.progressHeading' => 'Nastavi gledati i Sljedeće',
+			_ => null,
+		} ?? switch (path) {
 			'profileSetupGuide.skip' => 'Koristite zadane postavke i počnite gledati',
 			'profileSetupGuide.finish' => 'Započni gledanje',
 			'profileSetupGuide.back' => 'Natrag',
@@ -8932,8 +8976,6 @@ extension on TranslationsHr {
 			'animeFavorites.include' => 'Anime',
 			'animeFavorites.exclude' => 'Nije anime',
 			'animeFavorites.automaticIncluded' => 'Automatski · Anime',
-			_ => null,
-		} ?? switch (path) {
 			'animeFavorites.automaticExcluded' => 'Automatski · Nije anime',
 			'animeFavorites.noLibraries' => 'Nema dostupnih povezanih biblioteka.',
 			'animeFavorites.noTitles' => 'Nema dostupnih omiljenih filmova ili serija.',

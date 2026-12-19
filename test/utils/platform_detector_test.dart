@@ -178,6 +178,28 @@ void main() {
     });
   });
 
+  group('effectiveForceTv', () {
+    tearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));
+
+    test('desktop always uses the TV pages regardless of any stored force-TV pref', () {
+      PlatformDetector.debugSetIsDesktopOSOverride(true);
+
+      expect(
+        PlatformDetector.effectiveForceTv(storedForceTv: false),
+        isTrue,
+        reason: 'desktop always uses the TV pages/player beside the sidebar',
+      );
+      expect(PlatformDetector.effectiveForceTv(storedForceTv: true), isTrue);
+    });
+
+    test('non-desktop form factors keep the stored force-TV pref', () {
+      PlatformDetector.debugSetIsDesktopOSOverride(false);
+
+      expect(PlatformDetector.effectiveForceTv(storedForceTv: true), isTrue);
+      expect(PlatformDetector.effectiveForceTv(storedForceTv: false), isFalse);
+    });
+  });
+
   group('isTablet', () {
     Future<bool> isTabletAt(WidgetTester tester, Size size, double devicePixelRatio) async {
       late bool result;

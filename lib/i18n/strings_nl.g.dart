@@ -276,6 +276,10 @@ class _Translations$detailExtras$nl extends Translations$detailExtras$en {
 	@override String get reviews => 'Recensies';
 	@override String get readReview => 'Lees de volledige recensie';
 	@override String directedBy({required Object name}) => 'Meer geregisseerd door ${name}';
+	@override String get startingPlayback => 'Afspelen starten…';
+	@override String get switchingPlayer => 'Van speler wisselen…';
+	@override String get exitTrailer => 'Weet je zeker dat je de trailer wilt sluiten?';
+	@override String get tryingAlternate => 'Andere video proberen…';
 	@override String get previewUnavailable => 'Dit voorbeeld kon niet worden afgespeeld. Je kunt het in plaats daarvan in de originele app openen.';
 	@override String get openExternally => 'Originele video openen';
 }
@@ -1396,6 +1400,7 @@ class _Translations$settings$nl extends Translations$settings$en {
 	@override String get darkTheme => 'Grafiet';
 	@override String get oledTheme => 'OLED';
 	@override String get libraryDensity => 'Bibliotheekdichtheid';
+	@override String get desktopTextSize => 'Text size';
 	@override String get displayScale => 'Weergaveschaal';
 	@override String get compact => 'Compact';
 	@override String get comfortable => 'Comfortabel';
@@ -1662,6 +1667,8 @@ class _Translations$settings$nl extends Translations$settings$en {
 	@override String get forceTvModeKeepConfirm => 'Houd de tv-indeling aan';
 	@override String get forceTvModeReverted => 'De tv-indeling is hersteld';
 	@override String get forceTvModeDescription => 'Dwing de tv-indeling af op apparaten zonder automatische detectie. Herstart vereist.';
+	@override String get classicDesktopLayout => 'Klassieke desktopindeling';
+	@override String get classicDesktopLayoutDescription => 'Gebruik de desktopindeling met zijbalknavigatie in plaats van de tv-indeling';
 	@override String get startInFullscreen => 'Starten in volledig scherm';
 	@override String get startInFullscreenDescription => 'Open Luroka bij het starten in volledig scherm';
 	@override String get exitFullscreenOnPlayerClose => 'Volledig scherm verlaten bij sluiten van speler';
@@ -2070,7 +2077,17 @@ class _Translations$homeLayout$nl extends Translations$homeLayout$en {
 	@override String get showRow => 'Rij weergeven';
 	@override String get hideRow => 'Rij verbergen';
 	@override String get moveUp => 'Ga omhoog';
+	@override String get moveRow => 'Rij verplaatsen';
 	@override String get moveToTop => 'Naar bovenaan verplaatsen';
+	@override String get moveToBottom => 'Naar onderaan verplaatsen';
+	@override String get undo => 'Ongedaan maken';
+	@override String get serverArt => 'Serverafbeeldingen gebruiken indien beschikbaar';
+	@override String get minimal => 'Minimaal';
+	@override String get addRow => 'Rij toevoegen';
+	@override String get cardStyle => 'Kaartstijl';
+	@override String get rowSearch => 'Rij zoeken';
+	@override String get progressHelp => 'Bij Verder kijken staan films en afleveringen die je nog niet hebt afgekeken. Hierna toont de volgende aflevering van een serie. Toon ze samen of in twee aparte rijen.';
+	@override String windowDays({required Object count}) => '${count} dagen';
 	@override String get moveDown => 'Ga naar beneden';
 	@override String get pinnedCollections => 'Vastgezette collecties';
 	@override String get pinInstructions => 'Open het menu van een collectie en kies Pin naar Startpagina. Selecteer hier een vastgezette verzameling om de snelkoppeling ervan te verwijderen.';
@@ -2195,6 +2212,8 @@ class _Translations$search$nl extends Translations$search$en {
 	final TranslationsNl _root; // ignore: unused_field
 
 	// Translations
+	@override String get bestMatch => 'Beste overeenkomst';
+	@override String get voice => 'Gesproken zoekopdracht';
 	@override String get hint => 'Zoek films, series, muziek...';
 	@override String get tryDifferentTerm => 'Probeer een andere zoekterm';
 	@override String get searchYourMedia => 'Zoek in je media';
@@ -4036,8 +4055,9 @@ class _Translations$seerr$nl extends Translations$seerr$en {
 	@override String get restoreRequest => 'Terugzetten';
 	@override String get awaitingApproval => 'Wacht op goedkeuring';
 	@override String get needsAttention => 'Heeft aandacht nodig';
-	@override String get availableInSeerr => 'Beschikbaar in Seerr';
-	@override String get notInYourLibraries => 'Beschikbaar in Seerr · Niet gevonden in je bibliotheken';
+	@override String get searchAndRequest => 'Zoeken en aanvragen via Seerr';
+	@override String get availableInSeerr => 'Beschikbaar volgens Seerr';
+	@override String get notInYourLibraries => 'Seerr meldt dat de titel beschikbaar is, maar hij is niet gevonden in je bibliotheken. De status kan verouderd zijn.';
 	@override String get requestHistoryFailed => 'Je verzoeken konden niet worden geladen';
 	@override String get noMyRequests => 'Geen verzoeken om te tonen';
 	@override String get readyNotifications => 'Meldingen voor beschikbare titels';
@@ -4788,6 +4808,7 @@ class _Translations$explore$rows$nl extends Translations$explore$rows$en {
 	@override String get airingAnime => 'Beste lopende anime';
 	@override String get popularAnime => 'Populairste anime';
 	@override String get trending => 'Trending';
+	@override String get comingSoon => 'Binnenkort';
 	@override String get upcomingMovies => 'Aankomende films';
 	@override String get upcomingShows => 'Aankomende series';
 }
@@ -5393,6 +5414,10 @@ extension on TranslationsNl {
 			'detailExtras.reviews' => 'Recensies',
 			'detailExtras.readReview' => 'Lees de volledige recensie',
 			'detailExtras.directedBy' => ({required Object name}) => 'Meer geregisseerd door ${name}',
+			'detailExtras.startingPlayback' => 'Afspelen starten…',
+			'detailExtras.switchingPlayer' => 'Van speler wisselen…',
+			'detailExtras.exitTrailer' => 'Weet je zeker dat je de trailer wilt sluiten?',
+			'detailExtras.tryingAlternate' => 'Andere video proberen…',
 			'detailExtras.previewUnavailable' => 'Dit voorbeeld kon niet worden afgespeeld. Je kunt het in plaats daarvan in de originele app openen.',
 			'detailExtras.openExternally' => 'Originele video openen',
 			'favoriteAvailability.availableCount' => ({required Object count}) => '${count} favorieten zijn nu beschikbaar',
@@ -5829,12 +5854,12 @@ extension on TranslationsNl {
 			'kids.approvedTitles' => 'Goedgekeurde titels',
 			'kids.approveForKids' => 'Goedkeuren voor kinderen',
 			'kids.watchAgain' => 'Kijk opnieuw',
+			_ => null,
+		} ?? switch (path) {
 			'kids.myFavorites' => 'Mijn favorieten',
 			'kids.newEpisodesOfMyShows' => 'Nieuwe afleveringen van mijn series',
 			'kids.parentList' => 'MDBList gekozen door ouders',
 			'kids.parentListHint' => 'Kies een lijst voor de startpagina voor kinderen. Alleen titels die dit profiel toestaat, worden getoond.',
-			_ => null,
-		} ?? switch (path) {
 			'kids.allLibrariesHint' => 'Nieuwe film- en seriebibliotheken worden ook opgenomen. Schakel dit uit om specifieke bibliotheken te kiezen.',
 			'kids.appearanceSection' => 'Uiterlijk',
 			'kids.disableParentPin' => 'Ouderpincode uitschakelen',
@@ -6280,6 +6305,7 @@ extension on TranslationsNl {
 			'settings.darkTheme' => 'Grafiet',
 			'settings.oledTheme' => 'OLED',
 			'settings.libraryDensity' => 'Bibliotheekdichtheid',
+			'settings.desktopTextSize' => 'Text size',
 			'settings.displayScale' => 'Weergaveschaal',
 			'settings.compact' => 'Compact',
 			'settings.comfortable' => 'Comfortabel',
@@ -6342,13 +6368,13 @@ extension on TranslationsNl {
 			'settings.cellularQualityTitle' => 'Standaardkwaliteit bij mobiele data',
 			'settings.cellularQualitySameAsDefault' => 'Zelfde als standaardkwaliteit',
 			'settings.directPlayCoveredQuality' => 'Kleinere video\'s op originele kwaliteit afspelen',
+			_ => null,
+		} ?? switch (path) {
 			'settings.directPlayCoveredQualityDescription' => 'Speel video\'s die al binnen de kwaliteitslimiet vallen direct af in plaats van ze te transcoderen',
 			'settings.videoCodecs' => 'Videocodecs',
 			'settings.videoCodecsDescription' => 'Niet-aangevinkte codecs worden door de server getranscodeerd',
 			'settings.videoCodecsAlwaysAccepted' => 'Altijd geaccepteerd',
 			'settings.musicQualityTitle' => 'Muziekkwaliteit',
-			_ => null,
-		} ?? switch (path) {
 			'settings.subtitleStyling' => 'Ondertitelopmaak',
 			'settings.subtitleStylingDescription' => 'Pas de weergave van ondertitels aan',
 			'settings.smallSkipDuration' => 'Korte sprong',
@@ -6548,6 +6574,8 @@ extension on TranslationsNl {
 			'settings.forceTvModeKeepConfirm' => 'Houd de tv-indeling aan',
 			'settings.forceTvModeReverted' => 'De tv-indeling is hersteld',
 			'settings.forceTvModeDescription' => 'Dwing de tv-indeling af op apparaten zonder automatische detectie. Herstart vereist.',
+			'settings.classicDesktopLayout' => 'Klassieke desktopindeling',
+			'settings.classicDesktopLayoutDescription' => 'Gebruik de desktopindeling met zijbalknavigatie in plaats van de tv-indeling',
 			'settings.startInFullscreen' => 'Starten in volledig scherm',
 			'settings.startInFullscreenDescription' => 'Open Luroka bij het starten in volledig scherm',
 			'settings.exitFullscreenOnPlayerClose' => 'Volledig scherm verlaten bij sluiten van speler',
@@ -6832,7 +6860,17 @@ extension on TranslationsNl {
 			'homeLayout.showRow' => 'Rij weergeven',
 			'homeLayout.hideRow' => 'Rij verbergen',
 			'homeLayout.moveUp' => 'Ga omhoog',
+			'homeLayout.moveRow' => 'Rij verplaatsen',
 			'homeLayout.moveToTop' => 'Naar bovenaan verplaatsen',
+			'homeLayout.moveToBottom' => 'Naar onderaan verplaatsen',
+			'homeLayout.undo' => 'Ongedaan maken',
+			'homeLayout.serverArt' => 'Serverafbeeldingen gebruiken indien beschikbaar',
+			'homeLayout.minimal' => 'Minimaal',
+			'homeLayout.addRow' => 'Rij toevoegen',
+			'homeLayout.cardStyle' => 'Kaartstijl',
+			'homeLayout.rowSearch' => 'Rij zoeken',
+			'homeLayout.progressHelp' => 'Bij Verder kijken staan films en afleveringen die je nog niet hebt afgekeken. Hierna toont de volgende aflevering van een serie. Toon ze samen of in twee aparte rijen.',
+			'homeLayout.windowDays' => ({required Object count}) => '${count} dagen',
 			'homeLayout.moveDown' => 'Ga naar beneden',
 			'homeLayout.pinnedCollections' => 'Vastgezette collecties',
 			'homeLayout.pinInstructions' => 'Open het menu van een collectie en kies Pin naar Startpagina. Selecteer hier een vastgezette verzameling om de snelkoppeling ervan te verwijderen.',
@@ -6844,6 +6882,8 @@ extension on TranslationsNl {
 			'homeLayout.emptyHint' => 'Rijen zijn mogelijk verborgen. Open Personaliseer Startpagina om ze opnieuw te tonen.',
 			'homeLayout.upcomingEpisodes' => 'Aankomende afleveringen',
 			'homeLayout.upcomingOff' => 'Uit',
+			_ => null,
+		} ?? switch (path) {
 			'homeLayout.upcomingFavorites' => 'Favorieten',
 			'homeLayout.upcomingWatched' => 'Eerder bekeken',
 			'homeLayout.upcomingAll' => 'Alle programma\'s',
@@ -6861,8 +6901,6 @@ extension on TranslationsNl {
 			'screenTime.hours' => ({required Object count}) => '${count} uur',
 			'screenTime.hoursMinutes' => ({required Object hours, required Object minutes}) => '${hours} uur ${minutes} min',
 			'activityStats.title' => 'Statistieken bekijken',
-			_ => null,
-		} ?? switch (path) {
 			'activityStats.period' => 'Periode',
 			'activityStats.last7Days' => '7 dagen',
 			'activityStats.last30Days' => '30 dagen',
@@ -6929,6 +6967,8 @@ extension on TranslationsNl {
 			'activityStats.chartScale' => ({required Object duration}) => 'Schaal: 0 – ${duration}',
 			'activityStats.titlesPlayedLabel' => 'Afgespeelde titels',
 			'activityStats.playedHint' => 'Afleveringen tellen afzonderlijk. De afspeeltijd geeft niet aan of de aflevering is voltooid.',
+			'search.bestMatch' => 'Beste overeenkomst',
+			'search.voice' => 'Gesproken zoekopdracht',
 			'search.hint' => 'Zoek films, series, muziek...',
 			'search.tryDifferentTerm' => 'Probeer een andere zoekterm',
 			'search.searchYourMedia' => 'Zoek in je media',
@@ -7356,6 +7396,8 @@ extension on TranslationsNl {
 			'subtitlingStyling.anchorToScreenDescription' => 'Toon tekstondertitels in de zwarte balken onder breedbeeldvideo',
 			'subtitlingStyling.bold' => 'Vet',
 			'subtitlingStyling.italic' => 'Cursief',
+			_ => null,
+		} ?? switch (path) {
 			'subtitlingStyling.renderResolution' => 'Renderresolutie',
 			'subtitlingStyling.renderResolutionScreen' => 'Schermresolutie',
 			'subtitlingStyling.renderResolutionVideo' => 'Videoresolutie',
@@ -7375,8 +7417,6 @@ extension on TranslationsNl {
 			'mpvConfig.configPlaceholder' => 'gpu-api=vulkan\nhwdec=auto\n# comment',
 			'mpvConfig.lineHint' => 'option=value',
 			'mpvConfig.addLine' => 'Regel toevoegen',
-			_ => null,
-		} ?? switch (path) {
 			'mpvConfig.removeLine' => 'Regel verwijderen',
 			'mpvConfig.embeddedVoHint' => 'vo, gpu-context en gpu-api worden genegeerd op Linux: ingebedde video wordt altijd weergegeven via vo=libmpv op het videovlak, en gpu-next (nodig voor compute-shaders zoals ArtCNN) kan niet ingebed draaien.',
 			'dialog.confirmAction' => 'Bevestig actie',
@@ -7808,6 +7848,7 @@ extension on TranslationsNl {
 			'explore.rows.airingAnime' => 'Beste lopende anime',
 			'explore.rows.popularAnime' => 'Populairste anime',
 			'explore.rows.trending' => 'Trending',
+			'explore.rows.comingSoon' => 'Binnenkort',
 			'explore.rows.upcomingMovies' => 'Aankomende films',
 			'explore.rows.upcomingShows' => 'Aankomende series',
 			'explore.status.airing' => 'Lopend',
@@ -7869,6 +7910,8 @@ extension on TranslationsNl {
 			'explore.stats.completed' => ({required Object n}) => '${n} afgerond',
 			'explore.stats.onHold' => ({required Object n}) => '${n} op pauze',
 			'explore.stats.dropped' => ({required Object n}) => '${n} gestopt',
+			_ => null,
+		} ?? switch (path) {
 			'explore.season.winter' => 'Winter',
 			'explore.season.spring' => 'Lente',
 			'explore.season.summer' => 'Zomer',
@@ -7889,8 +7932,6 @@ extension on TranslationsNl {
 			'explore.sourceMaterial.visualNovel' => 'Visual novel',
 			'explore.sourceMaterial.game' => 'Game',
 			'explore.sourceMaterial.webComic' => 'Webcomic',
-			_ => null,
-		} ?? switch (path) {
 			'explore.sourceMaterial.musicRelease' => 'Muziek',
 			'explore.sourceMaterial.otherMedia' => 'Anders',
 			'explore.creditRole.actor' => 'Acteur',
@@ -8383,6 +8424,8 @@ extension on TranslationsNl {
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Download mislukt (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Nabewerking mislukt: ${reason}',
 			'downloads.reasonFileNotSaved' => 'het bestand kon niet op dit apparaat worden opgeslagen',
+			_ => null,
+		} ?? switch (path) {
 			'downloads.reasonCannotResume' => 'de gedeeltelijke download kon niet worden hervat',
 			'downloads.reasonDeviceStorageFull' => 'dit apparaat heeft geen opslagruimte meer',
 			'downloads.notificationDownloading' => 'Downloaden...',
@@ -8403,8 +8446,6 @@ extension on TranslationsNl {
 			'shaders.shaderImportFailed' => 'Shader importeren mislukt',
 			'shaders.deleteShader' => 'Shader verwijderen',
 			'shaders.deleteShaderConfirm' => ({required Object name}) => '"${name}" verwijderen?',
-			_ => null,
-		} ?? switch (path) {
 			'companionRemote.title' => 'Afstandsbediening',
 			'companionRemote.connectedTo' => ({required Object name}) => 'Verbonden met ${name}',
 			'companionRemote.unknownDevice' => 'Onbekend apparaat',
@@ -8709,8 +8750,9 @@ extension on TranslationsNl {
 			'seerr.restoreRequest' => 'Terugzetten',
 			'seerr.awaitingApproval' => 'Wacht op goedkeuring',
 			'seerr.needsAttention' => 'Heeft aandacht nodig',
-			'seerr.availableInSeerr' => 'Beschikbaar in Seerr',
-			'seerr.notInYourLibraries' => 'Beschikbaar in Seerr · Niet gevonden in je bibliotheken',
+			'seerr.searchAndRequest' => 'Zoeken en aanvragen via Seerr',
+			'seerr.availableInSeerr' => 'Beschikbaar volgens Seerr',
+			'seerr.notInYourLibraries' => 'Seerr meldt dat de titel beschikbaar is, maar hij is niet gevonden in je bibliotheken. De status kan verouderd zijn.',
 			'seerr.requestHistoryFailed' => 'Je verzoeken konden niet worden geladen',
 			'seerr.noMyRequests' => 'Geen verzoeken om te tonen',
 			'seerr.readyNotifications' => 'Meldingen voor beschikbare titels',
@@ -8896,6 +8938,8 @@ extension on TranslationsNl {
 			'animeFavorites.description' => 'Automatische detectie maakt gebruik van anime-bibliotheeknamen en beschikbare anime-tags of ID\'s. Kies bibliotheken en corrigeer individuele favorieten. Keuzes worden op dit apparaat opgeslagen voor uw profiel.',
 			'animeFavorites.libraries' => 'Anime-bibliotheken',
 			'animeFavorites.libraryHint' => 'Bibliotheken met de naam Anime worden automatisch herkend. Selecteer een bibliotheek om de classificatie ervan te wijzigen.',
+			_ => null,
+		} ?? switch (path) {
 			'animeFavorites.titles' => 'Favoriete titels',
 			'animeFavorites.titleHint' => 'Selecteer een titel om deze als anime te markeren of corrigeer een automatische match.',
 			'animeFavorites.automatic' => 'Automatisch',
@@ -8917,8 +8961,6 @@ extension on TranslationsNl {
 			'addServer.password' => 'Wachtwoord',
 			'addServer.signIn' => 'Inloggen',
 			'addServer.change' => 'Wijzigen',
-			_ => null,
-		} ?? switch (path) {
 			'addServer.required' => 'Vereist',
 			'addServer.couldNotReachServer' => ({required Object error}) => 'Kon de server niet bereiken: ${error}',
 			'addServer.signInFailed' => ({required Object error}) => 'Inloggen mislukt: ${error}',

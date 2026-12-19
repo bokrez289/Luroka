@@ -2,21 +2,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luroka/widgets/tv_edge_menu.dart';
-import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/i18n/strings.g.dart';
-import '../test_helpers/prefs.dart';
 
 void main() {
-  test('TV profiles default to top bar and sidebar', () {
-    expect(SettingsService.tvEdgeMenu.defaultValue, isTrue);
-  });
+  testWidgets('a held Left works inside a row, not on short taps or while editing', (tester) async {
+    final editor = FocusNode();
+    addTearDown(editor.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TvEdgeMenuRegion(
+          current: 'studios',
+          child: Scaffold(
+            body: Column(
+              children: [
+                Focus(autofocus: true, onKeyEvent: (_, _) => KeyEventResult.handled, child: const SizedBox()),
+                TextField(focusNode: editor),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final opened = <String?>[];
+    bool open(BuildContext _, String? current) {
+      opened.add(current);
+      return true;
+    }
 
-  test('an explicit top-bar-only choice remains disabled', () async {
-    resetSharedPreferencesForTest();
-    final settings = await SettingsService.getInstance();
-    expect(settings.read(SettingsService.tvEdgeMenu), isTrue);
-    await settings.write(SettingsService.tvEdgeMenu, false);
-    expect(settings.read(SettingsService.tvEdgeMenu), isFalse);
+    TvEdgeMenuHost.attach(navigator, open);
+    addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(opened, isEmpty);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    expect(opened, ['studios']);
+    editor.requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    expect(opened, ['studios']);
   });
 
   testWidgets('library entry opens focused; Right dismisses without choosing another library', (tester) async {
@@ -70,6 +101,30 @@ void main() {
     expect(find.byType(TvEdgeMenu), findsNothing);
     expect(destination, isNull);
     expect(origin.hasFocus, isTrue);
+  });
+
+  testWidgets('Studio exposes global Search through More when the top dock is absent', (tester) async {
+    String? choice;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TvEdgeMenu(
+          current: 'studios',
+          libraryLabel: 'Libraries',
+          entries: const [
+            (id: 'studios', label: 'Studios', icon: Icons.movie),
+            (id: 'search', label: 'Search', icon: Icons.search),
+          ],
+          libraryEntries: const [],
+          onChoose: (id) => choice = id,
+          onClose: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    expect(choice, 'search');
   });
 
   testWidgets('Libraries is one expandable heading and Settings remains fixed', (tester) async {

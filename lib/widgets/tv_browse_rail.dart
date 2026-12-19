@@ -450,6 +450,8 @@ class TvBrowseRail extends StatefulWidget {
   final bool Function(MediaHub hub)? cinemaArtworkForHub;
   final bool? fullCardLayoutOverride;
   final bool libraryPosterCaptions;
+  final Pref<int> sizePref;
+  final bool discoveryPresentation;
 
   const TvBrowseRail({
     super.key,
@@ -495,6 +497,8 @@ class TvBrowseRail extends StatefulWidget {
     this.cinemaArtworkForHub,
     this.fullCardLayoutOverride,
     this.libraryPosterCaptions = false,
+    this.sizePref = SettingsService.libraryDensity,
+    this.discoveryPresentation = false,
   });
 
   @override
@@ -560,6 +564,10 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
   String? _pendingLeadingAutoAdvanceHubKey;
 
   MediaHub? get _activeHub => widget.hubs.isEmpty ? null : widget.hubs[_hubIndex.clamp(0, widget.hubs.length - 1)];
+
+  void browseActiveShelf() {
+    if (_activeHub case final hub?) _navigateToHubDetail(hub);
+  }
 
   void requestFocus() {
     _notifyFocusedItem();
@@ -929,7 +937,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
     if (key.isLeftKey) {
       if (_itemIndex > 0) {
         _moveItem(-1);
-      } else {
+      } else if (event is! KeyRepeatEvent) {
         widget.onNavigateToSidebar?.call();
       }
       return KeyEventResult.handled;
@@ -1314,6 +1322,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
         builder: (context) => HubDetailScreen(
           hub: hub,
           loadItems: widget.loadMoreItems?.call(hub),
+          sizePref: widget.sizePref,
           isInContinueWatching: _isContinueWatchingHub(hub),
           usesContinueWatchingAction: _usesContinueWatchingAction(hub),
           onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
@@ -1332,8 +1341,8 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
   Widget build(BuildContext context) {
     if (_activeHub == null) return const SizedBox.shrink();
     return SettingsBuilder(
-      prefs: const [
-        SettingsService.libraryDensity,
+      prefs: [
+        widget.sizePref,
         SettingsService.episodePosterMode,
         SettingsService.tvFullCardLayout,
         SettingsService.gridSpacing,
@@ -1352,7 +1361,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
               .clamp(1.0, double.infinity)
               .toDouble();
           final railViewportWidth = (availableWidth + interactionExpansion).clamp(1.0, double.infinity).toDouble();
-          final density = svc.read(SettingsService.libraryDensity);
+          final density = svc.read(widget.sizePref);
           final episodePosterMode = svc.read(SettingsService.episodePosterMode);
           final bool fullCardLayout = widget.fullCardLayoutOverride ?? svc.read<bool>(SettingsService.tvFullCardLayout);
           final gridSpacing = svc.read(SettingsService.gridSpacing);
@@ -1386,7 +1395,9 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
           ];
           for (var i = 0; i < sectionHeights.length; i++) {
             sectionHeights[i] += TvBrowseRailLayout.hubStripHeightForScale(scale) * (textScale - 1);
-            if (widget.sectionHeadingHeight != null) {
+            if (widget.discoveryPresentation) {
+              sectionHeights[i] = metricsByHub[i].height;
+            } else if (widget.sectionHeadingHeight != null) {
               sectionHeights[i] +=
                   widget.sectionHeadingHeight!(widget.hubs[i]) -
                   TvBrowseRailLayout.hubStripHeightForScale(scale) * textScale;
@@ -1409,7 +1420,7 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
           final viewportHeight = widget.pageHeader != null
               ? constraints.maxHeight
               : TvBrowseRailLayout.viewportHeightFor(
-                  hubCount: widget.hubs.length,
+                  hubCount: widget.discoveryPresentation ? 1 : widget.hubs.length,
                   scale: scale,
                   sectionHeight: viewportSectionHeight,
                 );
@@ -1577,7 +1588,9 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
-                if (widget.sectionHeading != null)
+                if (widget.discoveryPresentation)
+                  const SizedBox.shrink()
+                else if (widget.sectionHeading != null)
                   widget.sectionHeading!(hub)
                 else
                   ListenableSelector<bool>(
@@ -1827,6 +1840,8 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
       episodePosterMode,
       scale,
       fullCardLayout,
+      widget.libraryPosterCaptions,
+      widget.discoveryPresentation,
       _isContinueWatchingHub(hub),
       _usesContinueWatchingAction(hub),
       widget.showTitleImpliedForHub?.call(hub) ?? false,
@@ -2089,9 +2104,9 @@ class TvBrowseRailState extends State<TvBrowseRail> with TickerProviderStateMixi
           )
         : MediaCard(
             key: _cardKeyFor(hub, itemIndex),
-            item: widget.libraryPosterCaptions
-                ? item.copyWith(raw: {...?item.raw, 'lurokaLibraryCaptions': true})
-                : item,
+            item: item,
+            showPosterDetails: widget.libraryPosterCaptions,
+            discoveryPoster: widget.discoveryPresentation,
             width: metrics.cardWidth,
             height: metrics.posterHeight,
             // Forwarded so a memoized card always reaches the current widget's

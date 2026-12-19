@@ -23,7 +23,9 @@ class LibraryPlaylistsTab extends BaseLibraryTab<MediaPlaylist> {
     super.isActive,
     super.suppressAutoFocus,
     super.onBack,
+    super.onNavigateToChrome,
     super.onNavigateLibraryMenu,
+    super.cinema,
   });
 
   @override
@@ -43,10 +45,14 @@ class _LibraryPlaylistsTabState extends PaginatedCardGridTabState<MediaPlaylist,
   VoidCallback get onNavigateAboveTools => _createFocus.requestFocus;
 
   @override
-  void focusEmptyState() => _createFocus.requestFocus();
+  void focusEmptyState() => widget.cinema ? super.focusEmptyState() : _createFocus.requestFocus();
+
+  @override
+  VoidCallback get createPlaylist => _createPlaylist;
 
   @override
   Widget build(BuildContext context) {
+    if (widget.cinema) return super.build(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -55,7 +61,7 @@ class _LibraryPlaylistsTabState extends PaginatedCardGridTabState<MediaPlaylist,
           child: FocusableButton(
             focusNode: _createFocus,
             onPressed: _createPlaylist,
-            onNavigateUp: widget.onBack,
+            onNavigateUp: widget.onNavigateToChrome ?? widget.onBack,
             onNavigateDown: focusFirstItem,
             child: TextButton.icon(
               onPressed: _createPlaylist,

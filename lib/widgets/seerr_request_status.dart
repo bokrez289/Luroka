@@ -13,7 +13,7 @@ String seerrRequestProgressLabel(RequestProgress progress) => switch (progress) 
   RequestProgress.declined => t.seerr.requestDeclined,
   RequestProgress.failed => t.seerr.requestFailedStatus,
   RequestProgress.needsAttention => t.seerr.needsAttention,
-  RequestProgress.availableInSeerr => t.seerr.statusAvailable,
+  RequestProgress.availableInSeerr => t.seerr.availableInSeerr,
   RequestProgress.partiallyAvailable => t.seerr.statusPartiallyAvailable,
 };
 

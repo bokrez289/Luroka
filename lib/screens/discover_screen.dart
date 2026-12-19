@@ -89,7 +89,6 @@ import '../navigation/main_screen_scope.dart' show HomeScrollToTop;
 import '../watch_together/watch_together.dart';
 import 'settings/home_layout_screen.dart';
 import 'profile/family_settings_screen.dart';
-import 'studio_browser_screen.dart';
 import 'studios_screen.dart';
 import 'tonight_picks_screen.dart';
 import 'video_player_screen.dart' show VideoPlayerScreenState;
@@ -99,10 +98,10 @@ class DiscoverScreen extends StatefulWidget {
   final ValueChanged<MediaKind>? onKidsBrowse;
 
   @override
-  State<DiscoverScreen> createState() => _DiscoverScreenState();
+  State<DiscoverScreen> createState() => DiscoverScreenState();
 }
 
-class _DiscoverScreenState extends State<DiscoverScreen>
+class DiscoverScreenState extends State<DiscoverScreen>
     with Refreshable, ManualRefreshable, FullRefreshable, TabVisibilityAware, FocusableTab, WidgetsBindingObserver
     implements HomeScrollToTop {
   /// Data + refresh policy live in [DiscoverProvider]; this state keeps only
@@ -239,9 +238,19 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         : layout.pins
               .where((pin) => online.contains(pin.serverId) && !hidden.contains('${pin.serverId}:${pin.libraryId}'))
               .toList();
-    final arranged = layout.arrange(
+    final owner = _homeLayout;
+    final extras = (_homeCatalogRows, _upcoming);
+    if (owner != null && !KidsProfileService.instance.isActiveKids && owner.previewExtras.value != extras) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(owner, _homeLayout) && !owner.isDisposed && !KidsProfileService.instance.isActiveKids) {
+          owner.previewExtras.value = (_homeCatalogRows, _upcoming);
+        }
+      });
+    }
+    final arranged = layout.presented(
       buildHomeRows(
-        hubs: [..._hubs, ..._homeCatalogRows],
+        hubs: [..._hubs, ..._homeCatalogRows,
+          if (!KidsProfileService.instance.isActiveKids && !binding) ...layout.mixes(_hubs,_discover.onDeck)],
         onDeck: _discover.onDeck.where((item) => !layout.isProgressHidden(item)).toList(),
         pins: pins,
         continueWatchingTitle: t.discover.continueWatching,
@@ -277,7 +286,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _focusTopActions() {
-    if (PlatformDetector.isTV()) {
+    if (PlatformDetector.isTV() && !PlatformDetector.isDesktopOS()) {
       _navigateToSidebar();
       return;
     }
@@ -315,7 +324,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     if (identical(node, _railClaimFocusOrigin)) return false;
     final focusContext = node?.context;
     if (node == null || node is FocusScopeNode || focusContext == null) return false;
-    return !identical(focusContext.findAncestorStateOfType<_DiscoverScreenState>(), this);
+    return !identical(focusContext.findAncestorStateOfType<DiscoverScreenState>(), this);
   }
 
   void _applyPendingTvBrowseRailFocus() {
@@ -1467,7 +1476,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   @override
-  void onTabShown() {
+  void onTabShown() => _showHome(resetShelves: true);
+
+  void onRouteShown() => _showHome(resetShelves: false);
+
+  void _showHome({required bool resetShelves}) {
     _isTabVisible = true;
     _scheduleKidsShelves(refresh: true);
     unawaited(_refreshParentPicks());
@@ -1475,7 +1488,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _refreshMdblistHomeIfStale();
     _dashboardKey.currentState?.setPreviewActive(true);
     if (PlatformDetector.isMobile(context)) _dashboardKey.currentState?.resetMobileShelves();
-    if (PlatformDetector.isTV()) _dashboardKey.currentState?.resetTvShelves();
+    if (resetShelves && PlatformDetector.isTV()) _dashboardKey.currentState?.resetTvShelves();
     _discover.refreshIfStale();
     _trending?.ensureFresh();
     _startStudiosWhenHomeReady();
@@ -1484,6 +1497,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   @override
   void scrollHomeToTop() => _dashboardKey.currentState?.scrollToTop();
+
+  bool focusStudio(String key) => _dashboardKey.currentState?.focusStudio(key) ?? false;
 
   @override
   void focusActiveTabIfReady() {
@@ -1690,7 +1705,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _buildOverlaidAppBar() {
-    if (PlatformDetector.isTV()) return const SizedBox.shrink();
+    if (PlatformDetector.isTV() && !PlatformDetector.isDesktopOS()) return const SizedBox.shrink();
     if (KidsProfileService.instance.isActiveKids) {
       return FocusableActionBar(
         key: _actionBarKey,
@@ -1866,7 +1881,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   Future<void> _handleMobileHomeAction(String value) async {
     switch (value) {
       case 'studios':
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudiosScreen()));
+        await Navigator.of(context).push(studioRoute(context));
       case 'refresh':
         await _refreshFromToolbar();
       case 'layout':
@@ -2080,8 +2095,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               (_trending?.loading ?? false),
           weeklyTrends: _trending?.usesWeeklyTrends ?? false,
           toolbar: _buildOverlaidAppBar(),
-          showToolbar: !PlatformDetector.isTV(),
-          tvDockHeight: PlatformDetector.isTV() ? 64 : 0,
+          showToolbar: !PlatformDetector.isTV() || PlatformDetector.isDesktopOS(),
+          tvDockHeight: PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() ? 64 : 0,
           focusMemory: _hubFocusMemory,
           resolveClient: _getMediaClientForItem,
           onPlay: (item) async {
@@ -2149,14 +2164,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     ],
   );
 
-  void _openStudio(MediaItem item) {
+  Future<void> _openStudio(MediaItem item) async {
     final key = item.raw?['customStudio'];
-    if (key == 'studio-directory') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudiosScreen()));
-      return;
-    }
-    if (key is! String || _studios?.group(key) == null) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => StudioBrowserScreen(studioKey: key)));
+    if (key is! String || (key != 'studio-directory' && _studios?.group(key) == null)) return;
+    await Navigator.of(context).push(studioRoute(context, studioKey: key == 'studio-directory' ? null : key));
+    if (!mounted || !PlatformDetector.isTV()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isTabVisible && ModalRoute.isCurrentOf(context) == true) focusStudio(key);
+    });
   }
 
   bool _startingKidsShow = false;
@@ -2165,35 +2180,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     _startingKidsShow = true;
     final owner = KidsProfileService.instance.activeId;
     try {
-      final client = _getMediaClientForItem(show);
-      if (client == null) return;
-      final details = await client.fetchItemWithOnDeck(show.id, isShow: true);
-      MediaItem? target = details.onDeckEpisode;
-      if (target == null) {
-        final page = await client.fetchPlayableDescendantsPage(show.id, start: 0, size: 50);
-        final episodes = page.items
-            .where((item) => item.kind == MediaKind.episode && KidsProfileService.instance.allows(item))
-            .toList();
-        target =
-            episodes.where((item) => (item.parentIndex ?? 0) > 0 && (item.viewCount ?? 0) == 0).firstOrNull ??
-            episodes.where((item) => (item.parentIndex ?? 0) > 0).firstOrNull ??
-            episodes.firstOrNull;
-      }
-      if (!mounted || owner != KidsProfileService.instance.activeId) return;
-      if (target == null) {
-        await showErrorDialog(
-          context,
-          KidsProfileService.instance.isActiveKids ? t.kids.blocked : t.messages.noEpisodesFoundGeneral,
-        );
-        return;
-      }
-      await navigateToVideoPlayer(
-        context,
-        metadata: target.copyWith(
-          serverId: target.serverId ?? show.serverId,
-          serverName: target.serverName ?? show.serverName,
-        ),
-      );
+      await playFeaturedVideo(context, show, resolveClient: () => _getMediaClientForItem(show));
     } catch (error, stack) {
       appLogger.w('Could not start featured show', error: error, stackTrace: stack);
       if (mounted && owner == KidsProfileService.instance.activeId) {

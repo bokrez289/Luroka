@@ -44,9 +44,15 @@ void main() {
     addTearDown(supporter.dispose);
     final theme = ThemeProvider(supporter: supporter);
     addTearDown(theme.dispose);
-    await tester.pumpWidget(ChangeNotifierProvider<ThemeProvider>.value(value: theme,
-      child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-        home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.appearance))));
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: theme,
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.appearance),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(t.iconStyles.title));
     await tester.pumpAndSettle();
@@ -66,9 +72,15 @@ void main() {
     addTearDown(supporter.dispose);
     final theme = ThemeProvider(supporter: supporter);
     addTearDown(theme.dispose);
-    await tester.pumpWidget(ChangeNotifierProvider<ThemeProvider>.value(value: theme,
-      child: MaterialApp(theme: monoTheme(MonoPalette.dark),
-        home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.library))));
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: theme,
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: const AppearanceSettingsScreen(section: AppearanceSettingsSection.library),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(SettingsService.instance.read(SettingsService.showDetailLayout), ShowDetailLayout.cinematic);
     final layout = find.text(t.showDetailLayout.title);
@@ -81,7 +93,7 @@ void main() {
     expect(SettingsService.instance.read(SettingsService.showDetailLayout), ShowDetailLayout.compact);
   });
 
-  testWidgets('TV library settings expose the optional compact navigation switch', (tester) async {
+  testWidgets('TV poster fields follow the master switch and respect independent Browse choices', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     tester.view.physicalSize = const Size(1280, 1800);
@@ -101,17 +113,33 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final tile = find.ancestor(
-      of: find.text(t.libraryPolish.compactTvNavigation),
-      matching: find.byType(FocusableSwitchListTile),
-    );
+    expect(find.text(t.libraryPolish.compactTvNavigation), findsNothing);
+    final tile = find.ancestor(of: find.text(t.posterDetails.title), matching: find.byType(FocusableSwitchListTile));
+    expect(tester.widget<FocusableSwitchListTile>(tile).value, isTrue);
+    await tester.tap(find.descendant(of: tile, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
     expect(tester.widget<FocusableSwitchListTile>(tile).value, isFalse);
     expect(find.text(t.settingsRedesign.libraryLayout), findsOneWidget);
     expect(find.text(t.settingsRedesign.posterInformation), findsOneWidget);
     expect(find.text(t.settingsRedesign.libraryBehavior), findsOneWidget);
     await tester.tap(find.descendant(of: tile, matching: find.byType(Switch)));
     await tester.pumpAndSettle();
-    expect(SettingsService.instance.read(SettingsService.compactTvLibraryNavigation), isTrue);
+    final prefs = SettingsService.instance;
+    await prefs.write(SettingsService.libraryPosterYear, true);
+    for (final label in [
+      t.libraries.sortLabels.title,
+      t.libraries.filterCategories.year,
+      t.libraries.sortLabels.runtime,
+      t.libraries.sortLabels.rating,
+    ]) {
+      final option = find.ancestor(of: find.text(label), matching: find.byType(FocusableSwitchListTile));
+      await tester.ensureVisible(option);
+      await tester.tap(find.descendant(of: option, matching: find.byType(Switch)));
+      await tester.pumpAndSettle();
+    }
+    expect(SettingsService.posterFields.map(prefs.read), everyElement(false));
+    expect(prefs.read(SettingsService.libraryPosterYear), isTrue);
+    expect(prefs.read(SettingsService.libraryPosterRuntime), isFalse);
   });
 
   testWidgets('TV library picker stepper updates the contextual preview and saves immediately', (tester) async {
@@ -127,19 +155,25 @@ void main() {
         value: layout,
         child: MaterialApp(
           theme: monoTheme(MonoPalette.dark),
-          home: Scaffold(body: Row(children: [
-            Expanded(
-              child: SettingsWorkspaceScope(
-                help: help,
-                categoryId: 'library',
-                advanced: false,
-                settingKeys: {},
-                onRegistered: (_, _, _) {},
-                child: const AppearanceSettingsScreen(section: AppearanceSettingsSection.library),
-              ),
+          home: Scaffold(
+            body: Row(
+              children: [
+                Expanded(
+                  child: SettingsWorkspaceScope(
+                    help: help,
+                    categoryId: 'library',
+                    advanced: false,
+                    settingKeys: {},
+                    onRegistered: (_, _, _) {},
+                    child: const AppearanceSettingsScreen(section: AppearanceSettingsSection.library),
+                  ),
+                ),
+                Expanded(
+                  child: TvSettingsPreviewPanel(categoryId: 'library', help: help, pinned: true),
+                ),
+              ],
             ),
-            Expanded(child: TvSettingsPreviewPanel(categoryId: 'library', help: help, pinned: true)),
-          ])),
+          ),
         ),
       ),
     );
@@ -336,24 +370,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ThemeSettingsScreen), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('more-themes')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(t.settings.velvetHourTheme));
+    await tester.tap(find.text(t.settings.oledTheme));
     await tester.pumpAndSettle();
 
-    expect(SettingsService.instance.read(SettingsService.themeMode), settings.ThemeMode.velvetHour);
-    expect(theme.themeMode, settings.ThemeMode.velvetHour);
+    expect(SettingsService.instance.read(SettingsService.themeMode), settings.ThemeMode.oled);
+    expect(theme.themeMode, settings.ThemeMode.oled);
     final screenTheme = Theme.of(tester.element(find.byType(ThemeSettingsScreen)));
-    expect(screenTheme.scaffoldBackgroundColor, MonoPalette.velvetHour.bg);
-    expect(screenTheme.colorScheme.primary, MonoPalette.velvetHour.accent);
+    expect(screenTheme.scaffoldBackgroundColor, MonoPalette.oled.bg);
+    expect(screenTheme.colorScheme.primary, MonoPalette.oled.accent);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     // Back on Appearance, the entry's subtitle names the active preset.
     expect(
-      find.descendant(of: find.byType(AppearanceSettingsScreen), matching: find.text(t.settings.velvetHourTheme)),
+      find.descendant(of: find.byType(AppearanceSettingsScreen), matching: find.text(t.settings.oledTheme)),
       findsOneWidget,
     );
   });
@@ -391,9 +421,9 @@ void main() {
     await tester.pumpAndSettle();
     final preview = find.byKey(const ValueKey('mobile-mini-home-preview'));
     expect(preview, findsOneWidget);
-    final sunrise = find.byKey(const ValueKey(settings.ThemeMode.lurokaSunrise));
+    final sage = find.byKey(const ValueKey(settings.ThemeMode.lurokaSage));
     await tester.scrollUntilVisible(
-      sunrise,
+      sage,
       300,
       scrollable: find
           .descendant(of: find.byKey(const ValueKey('mobile-theme-choices')), matching: find.byType(Scrollable))
@@ -401,10 +431,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.getRect(preview).bottom, lessThan(640), reason: '${tester.getRect(preview)}');
-    await tester.tap(sunrise);
+    await tester.tap(sage);
     await tester.pumpAndSettle();
-    expect(provider.themeMode, settings.ThemeMode.lurokaSunrise);
-    expect(Theme.of(tester.element(preview)).scaffoldBackgroundColor, MonoPalette.lurokaSunrise.bg);
+    expect(provider.themeMode, settings.ThemeMode.lurokaSage);
+    expect(Theme.of(tester.element(preview)).scaffoldBackgroundColor, MonoPalette.lurokaSage.bg);
     expect(tester.getRect(preview).bottom, lessThan(640));
     expect(tester.takeException(), isNull);
   });
