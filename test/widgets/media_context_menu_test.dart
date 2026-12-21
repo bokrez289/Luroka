@@ -59,6 +59,7 @@ import 'package:luroka/utils/media_server_timeouts.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/file_info_bottom_sheet.dart';
 import 'package:luroka/widgets/media_context_menu.dart';
+import 'package:luroka/widgets/mobile_home_carousel.dart';
 import 'package:luroka/widgets/tag_edit_dialog.dart';
 import 'package:provider/provider.dart';
 import '../test_helpers/backend_client_fixtures.dart';
@@ -1657,6 +1658,45 @@ void main() {
   });
 
   group('watchlist entry', () {
+    testWidgets('tablet Spotlight resolves membership and toggles the selected library title', (tester) async {
+      final source = _MenuWatchlistSource(CatalogSourceId.trakt, 'Trakt', resolveTo: const CatalogItemIds(imdb: 'tt1'))
+        ..membership = true;
+      final sources = _WatchlistSourcesProvider([source]);
+      addTearDown(sources.dispose);
+      final client = _SeedIdsClient(const ExternalIds(imdb: 'tt1'));
+      await tester.pumpWidget(
+        ChangeNotifierProvider<CatalogSourcesProvider>.value(
+          value: sources,
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                height: 330,
+                child: MobileHomeCarousel(
+                  items: [testMediaItem(id: '1', kind: MediaKind.movie, title: 'Movie', serverId: 'server')],
+                  label: 'Popular',
+                  active: true,
+                  resolveClient: (_) => client,
+                  onDetails: (_) {},
+                  onPlay: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(t.explore.removeFromWatchlist));
+      await tester.pumpAndSettle();
+      expect(source.mutations.map((m) => m.add), [false]);
+      source.membership = false;
+      source.watchlistChanges.value++;
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(t.explore.addToWatchlist));
+      await tester.pumpAndSettle();
+      expect(source.mutations.map((m) => m.add), [false, true]);
+    });
+
     testWidgets('cold open offers Add and adds to the single capable source', (tester) async {
       final source = _MenuWatchlistSource(CatalogSourceId.trakt, 'Trakt', resolveTo: const CatalogItemIds(imdb: 'tt1'));
       final harness = await _pumpWatchlistMenu(tester, sources: [source], guids: ['imdb://tt1']);
@@ -2351,6 +2391,8 @@ JellyfinConnection _jellyfinConnection() {
 }
 
 class _MenuWatchlistSource implements CatalogSource {
+  @override
+  final ValueNotifier<int> watchlistChanges = ValueNotifier(0);
   _MenuWatchlistSource(this.id, this.displayName, {this.resolveTo});
 
   @override

@@ -63,106 +63,128 @@ MediaItem item(String id, {String server = 'server', String? summary}) => MediaI
 );
 
 void main() {
-  test('Emby shows the synopsis while IMDb uses the preview identity', () => fakeAsync((clock) {
-    final client = _PreviewClient('server');
-    final rating = Completer<MediaRatingSource?>();
-    String? imdb;
-    final controller = HomePreviewController(
-      resolveClient: (_) => client,
-      lookupImdb: (row, _, _) {
-        imdb = libraryItemExternalIds(row).imdb;
-        return rating.future;
-      },
-    );
-    final movie = MediaItem(id: 'movie', kind: MediaKind.movie, backend: MediaBackend.emby, serverId: 'server');
-    controller.select(movie, rowTitle: 'Movies');
-    clock.elapse(const Duration(milliseconds: 300));
-    client.replies.single.complete(movie.copyWith(summary: 'Plot', raw: {'ProviderIds': {'Imdb': 'tt1234567'}}));
-    clock.flushMicrotasks();
-    expect(imdb, 'tt1234567');
-    expect(controller.value!.item.summary, 'Plot');
-    rating.complete(const MediaRatingSource(source: 'imdb', value: 8.5));
-    clock.flushMicrotasks();
-    expect(controller.value!.item.ratings!.single.value, 8.5);
-    controller.dispose();
-  }));
+  test(
+    'Emby shows the synopsis while IMDb uses the preview identity',
+    () => fakeAsync((clock) {
+      final client = _PreviewClient('server');
+      final rating = Completer<MediaRatingSource?>();
+      String? imdb;
+      final controller = HomePreviewController(
+        resolveClient: (_) => client,
+        lookupImdb: (row, _, _) {
+          imdb = libraryItemExternalIds(row).imdb;
+          return rating.future;
+        },
+      );
+      final movie = MediaItem(id: 'movie', kind: MediaKind.movie, backend: MediaBackend.emby, serverId: 'server');
+      controller.select(movie, rowTitle: 'Movies');
+      clock.elapse(const Duration(milliseconds: 300));
+      client.replies.single.complete(
+        movie.copyWith(
+          summary: 'Plot',
+          raw: {
+            'ProviderIds': {'Imdb': 'tt1234567'},
+          },
+        ),
+      );
+      clock.flushMicrotasks();
+      expect(imdb, 'tt1234567');
+      expect(controller.value!.item.summary, 'Plot');
+      rating.complete(const MediaRatingSource(source: 'imdb', value: 8.5));
+      clock.flushMicrotasks();
+      expect(controller.value!.item.ratings!.single.value, 8.5);
+      controller.dispose();
+    }),
+  );
 
-  test('upcoming previews request the real series and preserve the release identity', () => fakeAsync((clock) {
-    final client = _Client('server');
-    final controller = HomePreviewController(resolveClient: (_) => client);
-    const show = MediaItem.plex(id: 'series', kind: MediaKind.show, title: 'Series', serverId: 'server');
-    const release = MediaItem.plex(id: 'upcoming:series:2026', kind: MediaKind.episode, title: 'Pilot',
-        serverId: 'server', raw: {'upcomingShow': show});
-    controller.select(release, rowTitle: 'Upcoming');
-    clock.elapse(const Duration(milliseconds: 300));
-    expect(client.requests, ['series']);
-    client.replies.single.complete(show.copyWith(summary: 'Premise'));
-    clock.flushMicrotasks();
-    expect(controller.value!.item.id, release.id);
-    expect(controller.value!.item.summary, 'Premise');
-    controller.dispose();
-  }));
+  test(
+    'upcoming previews request the real series and preserve the release identity',
+    () => fakeAsync((clock) {
+      final client = _Client('server');
+      final controller = HomePreviewController(resolveClient: (_) => client);
+      const show = MediaItem.plex(id: 'series', kind: MediaKind.show, title: 'Series', serverId: 'server');
+      const release = MediaItem.plex(
+        id: 'upcoming:series:2026',
+        kind: MediaKind.episode,
+        title: 'Pilot',
+        serverId: 'server',
+        raw: {'upcomingShow': show},
+      );
+      controller.select(release, rowTitle: 'Upcoming');
+      clock.elapse(const Duration(milliseconds: 300));
+      expect(client.requests, ['series']);
+      client.replies.single.complete(show.copyWith(summary: 'Premise'));
+      clock.flushMicrotasks();
+      expect(controller.value!.item.id, release.id);
+      expect(controller.value!.item.summary, 'Premise');
+      controller.dispose();
+    }),
+  );
 
-  test('TV Home switches art early and shows server backdrops before IMDb completes', () => fakeAsync((clock) {
-    final client = _Client('server');
-    final rating = Completer<MediaRatingSource?>();
-    final controller = HomePreviewController(
-      resolveClient: (_) => client,
-      preferBackdrops: true,
-      lookupImdb: (_, _, _) => rating.future,
-    );
-    controller.select(item('a'), rowTitle: 'Movies');
-    controller.select(item('b'), rowTitle: 'Movies');
-    clock.elapse(const Duration(milliseconds: 40));
-    controller.select(item('c'), rowTitle: 'Movies');
-    clock.elapse(const Duration(milliseconds: 40));
-    expect(controller.value!.artwork.id, 'a');
-    clock.elapse(const Duration(milliseconds: 40));
-    expect(controller.value!.artwork.id, 'c');
-    expect(controller.value!.classicArtwork.id, 'c');
-    expect(client.requests, isEmpty);
-    clock.elapse(const Duration(milliseconds: 140));
-    expect(client.requests, ['c']);
-    client.replies.single.complete(item('c').copyWith(artPath: '/wide'));
-    clock.flushMicrotasks();
-    expect(controller.value!.artwork.artPath, '/wide');
-    expect(controller.value!.classicArtwork.artPath, '/wide');
-    controller.select(item('d'), rowTitle: 'Movies');
-    controller.setActive(false);
-    rating.complete(null);
-    clock.elapse(const Duration(seconds: 1));
-    expect(controller.value!.item.id, 'd');
-    expect(controller.value!.artwork.id, 'c');
-    expect(client.requests, ['c']);
-    controller.dispose();
-  }));
+  test(
+    'TV Home switches art early and shows server backdrops before IMDb completes',
+    () => fakeAsync((clock) {
+      final client = _Client('server');
+      final rating = Completer<MediaRatingSource?>();
+      final controller = HomePreviewController(
+        resolveClient: (_) => client,
+        preferBackdrops: true,
+        lookupImdb: (_, _, _) => rating.future,
+      );
+      controller.select(item('a'), rowTitle: 'Movies');
+      controller.select(item('b'), rowTitle: 'Movies');
+      clock.elapse(const Duration(milliseconds: 40));
+      controller.select(item('c'), rowTitle: 'Movies');
+      clock.elapse(const Duration(milliseconds: 40));
+      expect(controller.value!.artwork.id, 'a');
+      clock.elapse(const Duration(milliseconds: 40));
+      expect(controller.value!.artwork.id, 'c');
+      expect(client.requests, isEmpty);
+      clock.elapse(const Duration(milliseconds: 140));
+      expect(client.requests, ['c']);
+      client.replies.single.complete(item('c').copyWith(artPath: '/wide'));
+      clock.flushMicrotasks();
+      expect(controller.value!.artwork.artPath, '/wide');
+      controller.select(item('d'), rowTitle: 'Movies');
+      controller.setActive(false);
+      rating.complete(null);
+      clock.elapse(const Duration(seconds: 1));
+      expect(controller.value!.item.id, 'd');
+      expect(controller.value!.artwork.id, 'c');
+      expect(client.requests, ['c']);
+      controller.dispose();
+    }),
+  );
 
-  test('studio samples wait for settled focus and discard late results from a different studio', () => fakeAsync((clock) {
-    final requests = <(String, Completer<List<MediaItem>>)>[];
-    final controller = HomePreviewController(
-      resolveClient: (_) => null,
-      lookupStudio: (key, abort) {
-        final response = Completer<List<MediaItem>>();
-        requests.add((key, response));
-        return response.future;
-      },
-    );
-    MediaItem studio(String key) => item(key).copyWith(kind: MediaKind.collection, raw: {'customStudio': key});
-    controller.select(studio('Disney+'), rowTitle: 'Studios');
-    clock.elapse(const Duration(milliseconds: 100));
-    expect(requests, isEmpty);
-    controller.select(studio('Netflix'), rowTitle: 'Studios');
-    clock.elapse(const Duration(milliseconds: 220));
-    controller.select(studio('Prime Video'), rowTitle: 'Studios');
-    clock.elapse(const Duration(milliseconds: 220));
-    expect(requests.map((request) => request.$1), ['Netflix', 'Prime Video']);
-    requests.first.$2.complete([item('Netflix title')]);
-    requests.last.$2.complete([item('Prime title')]);
-    clock.flushMicrotasks();
-    expect(controller.value!.item.id, 'Prime Video');
-    expect(controller.value!.studioTitles.single.id, 'Prime title');
-    controller.dispose();
-  }));
+  test(
+    'studio samples wait for settled focus and discard late results from a different studio',
+    () => fakeAsync((clock) {
+      final requests = <(String, Completer<List<MediaItem>>)>[];
+      final controller = HomePreviewController(
+        resolveClient: (_) => null,
+        lookupStudio: (key, abort) {
+          final response = Completer<List<MediaItem>>();
+          requests.add((key, response));
+          return response.future;
+        },
+      );
+      MediaItem studio(String key) => item(key).copyWith(kind: MediaKind.collection, raw: {'customStudio': key});
+      controller.select(studio('Disney+'), rowTitle: 'Studios');
+      clock.elapse(const Duration(milliseconds: 100));
+      expect(requests, isEmpty);
+      controller.select(studio('Netflix'), rowTitle: 'Studios');
+      clock.elapse(const Duration(milliseconds: 220));
+      controller.select(studio('Prime Video'), rowTitle: 'Studios');
+      clock.elapse(const Duration(milliseconds: 220));
+      expect(requests.map((request) => request.$1), ['Netflix', 'Prime Video']);
+      requests.first.$2.complete([item('Netflix title')]);
+      requests.last.$2.complete([item('Prime title')]);
+      clock.flushMicrotasks();
+      expect(controller.value!.item.id, 'Prime Video');
+      expect(controller.value!.studioTitles.single.id, 'Prime title');
+      controller.dispose();
+    }),
+  );
 
   test(
     'catalog artwork is only requested after server alternatives are exhausted',
@@ -192,7 +214,6 @@ void main() {
         '/server-backdrop',
         'https://images.metahub.space/wide',
       ]);
-      expect(controller.value!.classicArtwork.resolvedBackdropPaths, isEmpty);
       unawaited(controller.loadBackdropAlternatives(movie));
       clock.flushMicrotasks();
       expect(catalogRequests, hasLength(1));

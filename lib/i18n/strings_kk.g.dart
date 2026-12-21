@@ -35,7 +35,7 @@ class TranslationsKk extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsKk _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsKk $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsKk(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsKk extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$kk tvEdgeMenu = _Translations$tvEdgeMenu$kk._(_root);
 	@override late final _Translations$showDetailLayout$kk showDetailLayout = _Translations$showDetailLayout$kk._(_root);
 	@override late final _Translations$iconStyles$kk iconStyles = _Translations$iconStyles$kk._(_root);
+	@override late final _Translations$kidsUi$kk kidsUi = _Translations$kidsUi$kk._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$kk extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Тыныш түнгі көрініс';
 	@override String get movieShelf => 'Кино уақыты';
-	@override String get showShelf => 'Келесі шоуыңызды табыңыз';
+	@override String get showShelf => 'TV Шоулар';
 	@override String get aurora => 'Аврора';
 	@override String get marquee => 'Марке';
 	@override String get electric => 'Электрлік';
@@ -974,7 +975,7 @@ class _Translations$kids$kk extends Translations$kids$en {
 	@override String get featuredOlder => 'Көпшілік назарында';
 	@override String get moreInfo => 'Қосымша ақпарат';
 	@override String get movies => 'Фильмдер';
-	@override String get shows => 'Шоулар';
+	@override String get shows => 'TV Шоулар';
 	@override String get profiles => 'Профильдер';
 	@override String get adultBadge => 'Үлкендер';
 	@override String get avatar => 'Кейіпкеріңізді таңдаңыз';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$kk extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$kk extends Translations$kidsUi$en {
+	_Translations$kidsUi$kk._(TranslationsKk root) : this._root = root, super.internal(root);
+
+	final TranslationsKk _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Ай сәулесі';
+	@override String get labelGalaxy => 'Галактика';
+	@override String get labelRedCarpet => 'Қызыл кілем';
+	@override String get labelTreehouse => 'Ағаш үй';
+	@override String get labelBeach => 'Жағажай';
+	@override String get labelCastle => 'Құлып';
+	@override String get labelCamping => 'Кемпинг';
+	@override String get labelWinter => 'Қыс';
+	@override String get labelUnderwater => 'Су асты';
+	@override String get labelTapYourFavourite => 'Таңдаулыңызды түртіңіз';
+	@override String get labelDecideLater => 'Кейінірек шешіңіз';
+	@override String get labelGettingYourMovieReady => 'Фильміңіз дайындалуда…';
+	@override String get labelSkipIntro => 'Кіріспеді өткізіп жіберу';
+	@override String get labelWatchLater => 'Кейін көру';
+	@override String get labelSavedToWatchLater => 'Кейінірек көруге сақталды';
+	@override String get labelRemovedFromWatchLater => 'Кейінірек көру тізімінен өшірілді';
+	@override String get labelCarousel => 'Карусель';
+	@override String get labelBeforeBed => 'Ұйықтар алдында';
+	@override String get labelNewForYou => 'Сіз үшін жаңа';
+	@override String get labelLittleKids => 'Кішкентай балалар';
+	@override String get labelWorlds => 'Әлемдер';
+	@override String get labelExploreWorlds => 'Әлемдерді зертте';
+	@override String get labelCharacters => 'Кейіпкерлер';
+	@override String get labelDinosaurs => 'Динозаврлар';
+	@override String get labelDinos => 'Диностар';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Кітапхана тізімі қолжетімді емес. Сервер қосылымын тексеріңіз.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Сервер кітапханасының тізімі толық емес. Сервердің қолжетімділігін тексеріңіз.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Қосылған серверлер қайтарған кітапханалар жоқ.';
+	@override String get labelTravel => 'Саяхат';
+	@override String get labelWatchAgain => 'Қайта көру';
+	@override String get labelChooseATitle => 'Тақырыпты таңдаңыз';
+	@override String get labelAllTitles => 'Барлық атаулар';
+	@override String get labelQuickWatch => 'Қысқа бейнелер';
+	@override String get labelAddedToMyFavourites => 'Менің таңдаулыларыма қосылды';
+	@override String get labelRemovedFromMyFavourites => 'Таңдаулылардан жойылды';
+	@override String get labelPickAStory => 'Оқиға таңда';
+	@override String get labelNotTonight => 'Бүгін түнде емес';
+	@override String get labelIdWatchIt => 'Мен оны қарайтын едім';
+	@override String get labelLoveIt => 'Жақсы көр!';
+	@override String get labelAnything => 'Кез келген нәрсе';
+	@override String get labelViewer => 'Көрермен';
+	@override String get labelNewToUs => 'Бізге жаңа';
+	@override String get labelFavourites => 'Таңдаулылар';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Бұл жолы қабылдаушылар жоқ. Фильмдерді араластырып көріңіз.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Бұл фильм енді барлығына қолжетімді емес.';
+	@override String get labelOff => 'Өшірулі';
+	@override String get labelShuffle => 'Араластыру';
+	@override String get labelGuest => 'Қонақ';
+	@override String get labelAddSomeone => 'Біреуді қосыңыз';
+	@override String get labelMum => 'Мама';
+	@override String get labelDad => 'Әке';
+	@override String get labelFriend => 'Дос';
+	@override String get labelEnterAName => 'Атын енгізіңіз';
+	@override String get labelChooseADifferentName => 'Басқа атауды таңдаңыз.';
+	@override String get labelCancel => 'Бас тарту';
+	@override String get labelAdd => 'Қосу';
+	@override String get labelFamilyNight => 'Отбасылық кеш';
+	@override String get labelJustMe => 'Тек мен';
+	@override String get labelWatchTogether => 'Бірге көру';
+	@override String get labelPastNights => 'Өткен кештер';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Барлығы дауыс береді. Қонақтар балалардың көру шектеулеріне бағынады.';
+	@override String get labelContinue => 'Жалғастыру';
+	@override String get labelFunny => 'Күлкілі';
+	@override String get labelMagic => 'Сиқыр';
+	@override String get labelAdventure => 'Шытырман оқиға';
+	@override String get labelAnimals => 'Жануарлар';
+	@override String get labelSleepy => 'Ұйқысы бар';
+	@override String get labelAnyLength => 'Кез келген ұзындық';
+	@override String get labelUpTo30Min => '30 минутқа дейін';
+	@override String get labelUpTo1Hour => '1 сағатқа дейін';
+	@override String get labelFullMovie => 'Толық фильм';
+	@override String get labelSkipAndSurpriseUs => 'Өткізіп, бізді таң қалдырыңыз';
+	@override String get labelFindMovies => 'Фильмдерді табыңыз';
+	@override String get labelPickForUs => 'Біз үшін таңдаңыз';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Барлық сәйкес фильмдер қазірдің өзінде осында.';
+	@override String get labelChooseAnotherMovie => 'Басқа фильмді таңдаңыз';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Әзірге сәйкестік жоқ. Басқа көңіл-күйді немесе ұзындықты қолданып көріңіз.';
+	@override String get labelStartVoting => 'Дауыс беруді бастаңыз';
+	@override String get labelPickForMe => 'Мен үшін таңдаңыз';
+	@override String get labelBrowseAll => 'Барлығын шолу';
+	@override String get labelReplaceLast => 'Соңғысын ауыстырыңыз';
+	@override String get labelAddMovie => 'Фильмді қосыңыз';
+	@override String get labelChooseYourMovie => 'Өз фильміңізді таңдаңыз';
+	@override String get label01Or2Points => '0, 1 немесе 2 ұпай';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Әлі де байланысты! Бұл фильмді кездейсоқ жеребе таңдады.';
+	@override String get labelStartMovie => 'Фильмді бастау';
+	@override String get labelHideResults => 'Нәтижелерді жасыру';
+	@override String get labelSeeResults => 'Нәтижелерді көру';
+	@override String get labelVoteAgain => 'Қайтадан дауыс беріңіз';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Осы жерден бастайтын фильмдер осы сөреде пайда болады.';
+	@override String get labelCouldNotSaveYourCinema => 'Кинотеатрыңызды сақтау мүмкін болмады.';
+	@override String get labelDidYouEnjoyIt => 'Сізге ұнады ма?';
+	@override String get labelLovedIt => 'Бұл ұнады';
+	@override String get labelItWasGood => 'Бұл жақсы болды';
+	@override String get labelNotForMe => 'Мен үшін емес';
+	@override String get labelCouldNotSaveYourRating => 'Бағаңызды сақтау мүмкін болмады.';
+	@override String get labelMovieNight => 'Кино кеші';
+	@override String get labelWhosWatching => 'Кім қарап отыр?';
+	@override String get labelWhatsTheMood => 'Көңіл-күй қандай?';
+	@override String get labelChooseAMoodAndALength => 'Көңіл-күй мен ұзындықты таңдаңыз.';
+	@override String get labelTonightsNominees => 'Бүгінгі кештің үміткерлері';
+	@override String get labelChooseAMovieOrBrowseAll => 'Фильмді таңдаңыз немесе барлығын шолыңыз.';
+	@override String get labelChooseAPosterToReplaceIt => 'Оны ауыстыру үшін постерді таңдаңыз.';
+	@override String get labelYourVotesArePrivate => 'Сіздің дауыстарыңыз жеке.';
+	@override String get labelReady => 'Дайын';
+	@override String get labelItsATie => 'Бұл галстук!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Финалистерді қайта бағалаңыз. Тағы бір ойын кездейсоқ ұтыс ойынына өтеді.';
+	@override String get labelFinalVote => 'Қорытынды дауыс беру';
+	@override String get labelStillTied => 'Әлі де байланысты!';
+	@override String get labelLetTheWheelDecide => 'Доңғалақ шешсін.';
+	@override String get labelTonightsMovie => 'Бүгінгі кешкі фильм';
+	@override String get labelTonightsWinner => 'Бүгінгі кештің жеңімпазы!';
+	@override String get labelChosenByDraw => 'Жеребе бойынша таңдалады';
+	@override String get labelChooseAMovieToRateIt => 'Бағалау үшін фильмді таңдаңыз.';
+	@override String get labelYourCinema => 'Сіздің кинотеатрыңыз';
+	@override String get labelRememberedForYourNextMovieNight => 'Келесі кино кешіңіз үшін есте қалды.';
+	@override String get labelNoIntro => 'Кіріспе жоқ';
+	@override String get labelOriginal => 'Түпнұсқа';
+	@override String get labelLagoon => 'Лагун';
+	@override String get labelPeach => 'Шабдалы';
+	@override String get labelLilac => 'Сирень';
+	@override String get labelSailor => 'Теңізші';
+	@override String get labelExplorer => 'Explorer';
+	@override String get labelBest => 'Ең жақсы';
+	@override String get labelMovies => 'Фильмдер';
+	@override String get labelLibraryUnavailable => 'Кітапхана қолжетімсіз';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Рұқсат етілген эпизодтар жоқ';
+	@override String get labelWholeSeason => 'Бүкіл маусым';
+	@override String get labelSaveSelection => 'Таңдауды сақтау';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Эпизодтарды жүктеу мүмкін болмады. Қайтадан байқап көріңіз.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Бұл сапарға ешбір фильм сәйкес келмейді. Көбірек уақыт немесе бос орын қолданып көріңіз.';
+	@override String get labelSelected => 'Таңдалған';
+	@override String get labelDownloaded => 'Жүктеп алынды';
+	@override String get labelSmallest => 'Ең кішкентай';
+	@override String get labelPackForMyTrip => 'Менің сапарым үшін жинаңыз';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Сапар ұзақтығын және файл таңдауын таңдаңыз. Менің сапарыма арналған бума таңдауды сәйкес фильмдермен ауыстырады. Сапа қолжетімді нұсқаларға байланысты.';
+	@override String get labelSearchTitles => 'Тақырыптарды іздеу';
+	@override String get labelJumpToLetter => 'Әріпке өту';
+	@override String get labelAll => 'Барлығы';
+	@override String get labelShows => 'TV Шоулар';
+	@override String get labelNoTitlesHereYet => 'Бұл жерде әлі атаулар жоқ';
+	@override String get labelCouldNotCancelDownload => 'Жүктеп алудан бас тарту мүмкін болмады';
+	@override String get labelShow => 'TV Шоу';
+	@override String get labelContinueWatching => 'Қарауды жалғастырыңыз';
+	@override String get labelShortAdventures => 'Қысқа шытырман оқиғалар';
+	@override String get labelMiniMovies => 'Мини фильмдер';
+	@override String get labelSomethingNew => 'Жаңа нәрсе';
+	@override String get labelFindMoreShows => 'Қосымша шоуларды табыңыз';
+	@override String get labelResume => 'Жалғастыру';
+	@override String get labelPlay => 'Ойнату';
+	@override String get labelStartWatching => 'Қарауды бастаңыз';
+	@override String get labelPreviousTitle => 'Алдыңғы тақырып';
+	@override String get labelNextTitle => 'Келесі тақырып';
+	@override String get labelDetails => 'Мәліметтер';
+	@override String get labelRemoveFavourite => 'Таңдаулыны алып тастаңыз';
+	@override String get labelAddFavourite => 'Таңдаулыны қосыңыз';
+	@override String get labelRemoveFromWatchLater => 'Кейінірек көру тізімінен өшіріңіз';
+	@override String get labelAddToWatchLater => 'Кейінірек көру тізіміне қосыңыз';
+	@override String get labelPlayAgain => 'Қайта ойнаңыз';
+	@override String get labelMoreEpisodes => 'Қосымша эпизодтар';
+	@override String get labelJustOneEpisode => 'Бір ғана эпизод';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Фильмді немесе эпизодты аяқтаңыз және ол осы жерде пайда болады.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Дайын әңгімелеріңіз дәл қазір қолжетімді емес.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Осы жинақ үшін бірінші әңгімеңізді таңдаңыз.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Бұл жолы ешқандай әңгімелер сәйкес келмейді. Ұзақ таңдау жасап көріңіз.';
+	@override String get labelPickAnotherStory => 'Басқа әңгіме таңдаңыз';
+	@override String get labelAddTitles => 'Тақырыптарды қосыңыз';
+	@override String get labelKidsRadio => 'Балалар радиосы';
+	@override String get labelMyFavourites => 'Таңдаулыларым';
+	@override String get labelSomeStoriesAreUnavailable => 'Кейбір әңгімелер қолжетімді емес';
+	@override String get labelSeeAll => 'Барлығын көру';
+	@override String get labelMyCollections => 'Менің жинақтарым';
+	@override String get labelEditCollections => 'Жинақтарды өңдеу';
+	@override String get labelPrepareForTravelParentPin => 'Саяхатқа дайындалу · Ата-ананың PIN коды';
+	@override String get labelWaitingForAnAvailableCopy => 'Қолжетімді көшірме күтілуде';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Жүргізушінің фильм таңдауын күтуде';
+	@override String get labelThemeColour => 'Тақырып түсі';
+	@override String get labelDefault => 'Әдепкі';
+	@override String get labelSaved => 'Сақталды';
+	@override String get labelCouldNotPlayThisTrack => 'Бұл жолды ойнату мүмкін болмады.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Қазір рұқсат етілген тректер жоқ.';
+	@override String get labelSleepTimer => 'Ұйқы таймері';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Ата-ана таңдаған музыка мен әңгімелер';
+	@override String get labelTravelMyDownloads => 'Саяхат • Менің жүктеп алғандарым';
+	@override String get labelWaitingForAParent => 'Ата-ананы күту';
+	@override String get labelAskAParent => 'Ата-анадан сұра';
+	@override String get labelHomeStyle => 'Үй стилі';
+	@override String get labelAuto => 'Авто';
+	@override String get labelKids => 'Балалар';
+	@override String get labelOlderKids => 'Үлкен балалар';
+	@override String get labelMyCompanion => 'Менің серігім';
+	@override String get labelReadFocusedTitlesAloud => 'Фокусталған тақырыптарды дауыстап оқыңыз';
+	@override String get labelHomeAvatarAccessory => 'Үй аватарына арналған аксессуар';
+	@override String get labelOutfit => 'Киім';
+	@override String get labelColour => 'Түс';
+	@override String get labelFamilyIntelligence => 'Отбасылық интеллект';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Жас рейтингтерін тексеріңіз, тақырыптарды қарап шығыңыз және мазмұн шектеулерін орнатыңыз';
+	@override String get labelSensitiveContent => 'Сезімтал мазмұн';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Ағылшынша сипаттамалардағы, жанрлардағы және кеңестердегі сәйкестіктерді жасырады. Жетіспейтін немесе толық емес белгілер көріністерді өткізіп жіберуі мүмкін.';
+	@override String get labelTravelDownloadAllowance => 'Жол жүру ақысы';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Хабарланған медиа өлшемдерін пайдаланады. Бар жүктеулер сақталады.';
+	@override String get labelNoLimit => 'Шектеу жоқ';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Келесі эпизодты автоматты түрде ойнатыңыз';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Ұйықтар алдында соңғы 30 минутта әрқашан өшіріңіз.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Тек ұйықтар алдында сәйкес келетін фильмдерді бастаңыз';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Толық орындау уақытын пайдаланады. Орындалу уақыты жоқ фильмдер үшін мұны өшіру қажет.';
+	@override String get labelSaturdayAndSunday => 'Сенбі және жексенбі';
+	@override String get labelUseDailyLimit => 'Күнделікті шектеуді пайдаланыңыз';
+	@override String get labelLearningHours => 'Оқу сағаттары';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Бұл сағаттарда балалар профилінде ата-ана белгілеген тақырыптар ғана ойнай алады. Белгіленген атауларсыз ойнатуға тыйым салынады.';
+	@override String get labelLearningStarts => 'Оқу басталады';
+	@override String get labelLearningEnds => 'Оқу аяқталады';
+	@override String get labelLearning => 'Үйрену';
+	@override String get labelReviewOnThisDevice => 'Осы құрылғыда шолу';
+	@override String get labelAllowOnePlaybackStart => 'Бір ойнатуды бастауға рұқсат етіңіз';
+	@override String get labelApproveThisEpisode => 'Осы эпизодты мақұлдаңыз';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Әрқашан • жас және кітапхана ережелерін мақұлдаңыз';
+	@override String get labelDeny => 'Бас тарту';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Home қолданбасында кітапхана атаулары жоқ. Фильмді немесе шоуды ашып, Балалар профильдерін таңдаңыз.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'Ата-аналық рейтинг жетіспейтін рейтингті толтыруы мүмкін. Қатаң жас және кітапхана ережелері әлі де қолданылады.';
+	@override String get labelParentMinimumAge => 'Ата-ананың ең төменгі жасы';
+	@override String get labelNotSet => 'Орнатылмаған';
+	@override String get labelNotAssessed => 'Бағаланбаған';
+	@override String get labelBlockThisTitle => 'Бұл тақырыпты блоктау';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Тақырып идентификаторлары қайшы · сервер сәйкестігін тексеріңіз';
+	@override String get labelBlocked => 'Блокталған';
+	@override String get labelFamilyGuide => 'Отбасылық нұсқаулық';
+	@override String get labelMovieNightCinemaIntro => 'Фильмнің түнгі кинотеатрының кіріспесі';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Фильм жүктелген кезде театрды көрсетіңіз.';
+	@override String get labelWorldsLibraryCheck => 'Әлемдік кітапхананы тексеру';
+	@override String get labelAllAvailableLibrariesLoaded => 'Барлық қолжетімді кітапханалар жүктелді.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'TMDB арқылы АҚШ, Ұлыбритания және Германия сертификаттарын тексеріп, Cinemeta сипаттамаларында мазмұнды іздеңіз. Еншілес мәліметтерді емес, ортақ тақырып идентификаторларын тексереді. Пікірлер осы құрылғыда сақталады.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Негізгі беттегі фильмдер мен шоуларды тексеріңіз';
+	@override String get labelCheckThisTitle => 'Осы тақырыпты тексеріңіз';
+	@override String get labelOnlyVerifiedTitles => 'Тек расталған тақырыптар';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Тексерілмеген тақырыптар мен қарама-қайшы рейтингтерді қарап шыққанша жасырыңыз. Белгілі жас қажет.';
+	@override String get labelContentLimits => 'Мазмұн шектеулері';
+	@override String get labelMaximumIntensityAllowed => 'Рұқсат етілген максималды қарқындылық';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Бағаларыңызды және ағылшын тіліндегі метадеректерді пайдаланады. Белгіленбеген көріністерді өткізіп жіберуге болады.';
+	@override String get labelNeedsReview => 'Қарау қажет';
+	@override String get labelCheckedTitles => 'Тексерілген тақырыптар';
+	@override String get labelPyjamas => 'Пижамалар';
+	@override String get labelGoodnight => 'Қайырлы түн';
+	@override String get labelFinishThisEpisode => 'Осы эпизодты аяқтаңыз';
+	@override String get labelRemoveFromKidsRadio => 'Балалар радиосынан өшіру';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Балалар радиосына қосу • бағалау және кітапхана ережелері қолданылады';
+	@override String get labelRemoveFromAskAParent => '«Ата-анадан сұрау» бөлімінен өшіру';
+	@override String get labelShowTitleInAskAParent => 'Ата-анадан сұрау бөлімінде тақырыпты көрсетіңіз';
+	@override String get labelRemoveFromLearningHours => 'Оқу сағаттарынан алып тастау';
+	@override String get labelAllowDuringLearningHours => 'Оқу сағаттарында рұқсат етіңіз';
+	@override String get labelRemoveFromParentPicks => 'Ата-ана таңдауларынан алып тастаңыз';
+	@override String get labelSendToParentPicks => 'Ата-ана таңдауларына жіберу';
+	@override String get labelUnhide => 'Көрсету';
+	@override String get labelHide => 'Жасыру';
+	@override String get labelRemoveApproval => 'Бекітуді алып тастаңыз';
+	@override String get labelApprove => 'Мақұлдау';
+	@override String get labelApproveForAllLinkedKids => 'Барлық байланыстырылған балалар үшін мақұлдау';
+	@override String get labelParentPicks => 'Ата-ана таңдауы';
+	@override String get labelSpace => 'Ғарыш';
+	@override String get labelBecauseYouLove => 'Саған ұнағандықтан…';
+	@override String get labelNewAdventures => 'Жаңа шытырман оқиғалар';
+	@override String get labelCosyStories => 'Ыңғайлы әңгімелер';
+	@override String get labelMadeForYou => 'Сіз үшін жасалған';
+	@override String get labelFastFun => 'Жылдам және көңілді';
+	@override String get labelHeroes => 'Батырлар';
+	@override String get labelFairyTales => 'Ертегілер';
+	@override String get labelSingAlong => 'Ән айту';
+	@override String get labelRobots => 'Роботтар';
+	@override String get labelDragons => 'Айдаһарлар';
+	@override String get labelMysteries => 'Жұмбақтар';
+	@override String get labelSports => 'Спорт';
+	@override String get labelPirates => 'Қарақшылар';
+	@override String get labelBedtime => 'Ұйқы уақыты';
+	@override String get labelTogether => 'Бірге';
+	@override String get labelCrown => 'Crown';
+	@override String get labelFlower => 'Гүл';
+	@override String get labelStar => 'Жұлдыз';
+	@override String get labelHeadphones => 'Құлаққаптар';
+	@override String get labelNone => 'Жоқ';
+	@override String get labelFox => 'Түлкі';
+	@override String get labelBear => 'Аю';
+	@override String get labelOwl => 'Үкі';
+	@override String get labelPanda => 'Панда';
+	@override String get labelCat => 'Мысық';
+	@override String get labelDog => 'Ит';
+	@override String get labelScaryScenes => 'Қорқынышты көріністер';
+	@override String get labelViolence => 'Зорлық-зомбылық';
+	@override String get labelStrongLanguage => 'Күшті тіл';
+	@override String get labelMatureThemes => 'Ересек тақырыптар';
+	@override String get labelFlashingLights => 'Жыпылықтайтын шамдар';
+	@override String get labelIntenseScenes => 'Қарқынды көріністер';
+	@override String get labelSexualContent => 'Сексуалдық мазмұн';
+	@override String get labelAlcoholAndDrugs => 'Алкоголь және есірткі';
+	@override String get labelMild => 'Жұмсақ';
+	@override String get labelModerate => 'Орташа';
+	@override String get labelStrong => 'Күшті';
+	@override String get labelWatchRequest => 'Көру сұрауы';
+	@override String get labelIncludingShortEpisodes => 'Оның ішінде қысқа эпизодтар';
+	@override String get labelSpaceUnknown => 'Кеңістік белгісіз';
+	@override String get labelUnrated => 'Бағаланбаған';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Сертификаттар үшін Discover қолданбасында TMDB қосыңыз.';
+	@override String get labelMovie => 'Фильм';
+	@override String welcomeName({required Object name}) => 'Қош келдіңіз, ${name}';
+	@override String turnName({required Object name}) => '${name} кезегі';
+	@override String passName({required Object name}) => '${name} нөміріне өтіңіз';
+	@override String chooseDevice({required Object name}) => '${name} таңдасын';
+	@override String voteDevice({required Object name}) => '${name} дауыс беру';
+	@override String seatCount({required Object count}) => '8 орынның ${count}-і толтырылды';
+	@override String voterCount({required Object total, required Object number}) => '${total} сайлаушының ${number}-і';
+	@override String movieCount({required Object total, required Object number}) => '${total} ішінен ${number}';
+	@override String pointTotal({required Object score}) => '${score} ұпай';
+	@override String availableTime({required Object count}) => '${count} минут қолжетімді';
+	@override String minutesShort({required Object count}) => '${count} мин';
+	@override String minutesLeft({required Object count}) => '${count} мин қалды';
+	@override String hoursShort({required Object count}) => '${count} сағ';
+	@override String cinemaName({required Object name}) => 'Кинотеатр: ${name}';
+	@override String becauseTitle({required Object name}) => 'Өйткені сіз ${name} қарадыңыз';
+	@override String addCollection({required Object name}) => '${name} қосыңыз';
+	@override String removeCollection({required Object name}) => '${name} нөмірінен алып тастаңыз';
+	@override String travelTitle({required Object count}) => 'Таңдалған жүктеп алу (${count})';
+	@override String travelQueue({required Object count}) => '${count} кезекке тұрды';
+	@override String travelMissing({required Object count}) => '${count} кезекке тұрмаған. Қосылымды, сақтауды және жүктеп алу параметрлерін тексеріңіз.';
+	@override String spaceFree({required Object size}) => '${size} қол жетімді';
+	@override String spaceSelected({required Object size}) => '${size} таңдалды';
+	@override String checkingTitles({required Object total, required Object number}) => '${total} ішінен ${number} тексерілуде';
+	@override String checkedTitles({required Object count}) => '${count} тексерілді';
+	@override String failedTitles({required Object count}) => '${count} қолжетімсіз';
+	@override String cannotOpen({required Object name}) => '${name} ашу мүмкін емес.';
+	@override String serverRating({required Object name}) => 'Сервер: ${name}';
+	@override String parentRating({required Object name}) => 'Ата-анасы: ${name}';
+	@override String contentClues({required Object name}) => 'Cinemeta анықтамалары: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count} тақырып жүктелді';
+	@override String continueShow({required Object season, required Object episode}) => 'S${season} E${episode} жалғастырыңыз';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Эмоционалды күйзеліс';
+	@override String get labelRooftops => 'Төбелер';
+	@override String get labelMoonrise => 'Айдың шығуы';
+	@override String get labelSunlitCoast => 'Шуақты жағалау';
+	@override String get labelAfterglow => 'Жарқырау';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$kk extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$kk._(TranslationsKk root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsKk {
 			'family.yourPeople' => 'Сіздің адамдарыңыз',
 			'family.manageHint' => 'Осы құрылғыдағы адамдарды, балалардың қауіпсіздігін және көру әрекетін басқарыңыз.',
 			'family.people' => 'Адамдар',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} адам', other: '${n} адамдар', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} бала', other: '${n} балалар', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} адам', other: '${n} адамдар', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} бала', other: '${n} балалар', ), 
 			'family.you' => 'Сіз',
 			'family.adult' => 'Ересек',
 			'family.child' => 'Бала',
@@ -5653,7 +6003,7 @@ extension on TranslationsKk {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} қалды',
 			'kidsShelf.quietScenery' => 'Тыныш түнгі көрініс',
 			'kidsShelf.movieShelf' => 'Кино уақыты',
-			'kidsShelf.showShelf' => 'Келесі шоуыңызды табыңыз',
+			'kidsShelf.showShelf' => 'TV Шоулар',
 			'kidsShelf.aurora' => 'Аврора',
 			'kidsShelf.marquee' => 'Марке',
 			'kidsShelf.electric' => 'Электрлік',
@@ -5928,7 +6278,7 @@ extension on TranslationsKk {
 			'kids.featuredOlder' => 'Көпшілік назарында',
 			'kids.moreInfo' => 'Қосымша ақпарат',
 			'kids.movies' => 'Фильмдер',
-			'kids.shows' => 'Шоулар',
+			'kids.shows' => 'TV Шоулар',
 			'kids.profiles' => 'Профильдер',
 			'kids.adultBadge' => 'Үлкендер',
 			'kids.avatar' => 'Кейіпкеріңізді таңдаңыз',
@@ -6911,7 +7261,7 @@ extension on TranslationsKk {
 			'activityStats.heroDailyAverage' => 'Күнделікті орташа',
 			'activityStats.consistency' => 'Жүйелілік',
 			'activityStats.currentStreak' => 'Ағымдағы жолақ',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} күні', other: '${n} күн', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} күні', other: '${n} күн', ), 
 			'activityStats.longestStreak' => 'Ең ұзақ жолақ',
 			'activityStats.bestDay' => 'Ең жақсы күн',
 			'activityStats.bestWeek' => 'Ең жақсы апта',
@@ -7146,9 +7496,9 @@ extension on TranslationsKk {
 			'mediaMenu.deleteAnyway' => 'Бәрібір өшіру',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} серверіңізден толық өшірілсін бе?',
 			'mediaMenu.deleteMultipleWarning' => 'Бұл барлық бөлімдер мен файлдарға әсер етеді.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Бұл ондағы ${n} бөлімді және оның файлын өшіреді.', other: 'Бұл ондағы барлық ${n} бөлімді және олардың файлдарын өшіреді.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Бұл элемент ${n} файл ретінде сақталған, ол өшіріледі.', other: 'Бұл элемент ${n} файлда сақталған, олардың барлығы өшіріледі.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Сол файлда тағы ${n} бөлім сақталған, ол да өшіріледі:', other: 'Сол файлда тағы ${n} бөлім сақталған, олар да өшіріледі:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Бұл ондағы ${n} бөлімді және оның файлын өшіреді.', other: 'Бұл ондағы барлық ${n} бөлімді және олардың файлдарын өшіреді.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Бұл элемент ${n} файл ретінде сақталған, ол өшіріледі.', other: 'Бұл элемент ${n} файлда сақталған, олардың барлығы өшіріледі.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Сол файлда тағы ${n} бөлім сақталған, ол да өшіріледі:', other: 'Сол файлда тағы ${n} бөлім сақталған, олар да өшіріледі:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka қандай файлдар өшірілетінін тексере алмады, сондықтан ол жоғарыда аталған элементтен артық өшіруі мүмкін. Бас тартып, қайталап көріңіз немесе бәрібір өшіріңіз.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Серверіңіз бұл элемент үшін файл мәліметтерін ұсынбады, сондықтан Luroka қандай файлдар өшірілетінін тексере алмайды. Ол жоғарыда аталған элементтен артық өшіруі мүмкін.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Медиа элементі сәтті өшірілді',
@@ -7298,7 +7648,7 @@ extension on TranslationsKk {
 			'messages.markedAsWatchedOffline' => 'Көрілді деп белгіленді (онлайн болғанда синхрондалады)',
 			'messages.markedAsUnwatchedOffline' => 'Көрілмеді деп белгіленді (онлайн болғанда синхрондалады)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Автоматты түрде өшірілді: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Көрілген ${n} жүктеу автоматты өшірілді', other: 'Көрілген ${n} жүктеу автоматты өшірілді', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: 'Көрілген ${n} жүктеу автоматты өшірілді', other: 'Көрілген ${n} жүктеу автоматты өшірілді', ), 
 			'messages.removedFromContinueWatching' => '"Көруді жалғастыру" тізімінен өшірілді',
 			'messages.errorLoading' => ({required Object error}) => 'Қате: ${error}',
 			'messages.searchPartialResults' => 'Кейбір медиа серверлерінде іздеу орындалмады. Қолжетімді нәтижелер көрсетілуде.',
@@ -7591,7 +7941,7 @@ extension on TranslationsKk {
 			'discover.tvShow' => 'TV Шоу',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} мин қалды',
 			'discover.moreLikeThis' => 'Ұқсастар',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} атау', other: '${n} атау', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} атау', other: '${n} атау', ), 
 			'discover.person.born' => 'туған',
 			'discover.person.died' => 'Қайтыс болды',
 			'discover.person.birthplace' => 'Туған жер',
@@ -7855,7 +8205,7 @@ extension on TranslationsKk {
 			'explore.status.ended' => 'Аяқталды',
 			'explore.status.canceled' => 'Тоқтатылды',
 			'explore.status.upcoming' => 'Күтілуде',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} бөлім', other: '${n} бөлім', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} бөлім', other: '${n} бөлім', ), 
 			'explore.cast' => 'Актерлер',
 			'explore.characters' => 'Кейіпкерлер',
 			'explore.addToWatchlist' => 'Көру тізіміне қосу',
@@ -7867,7 +8217,7 @@ extension on TranslationsKk {
 			'explore.notInLibrary' => 'Кітапханаңызда жоқ',
 			'explore.inTheseLibraries' => 'Осы кітапханаларда бар',
 			'explore.checkingLibrary' => 'Кітапхана тексерілуде...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} серверді тексеру мүмкін болмады', other: '${n} серверді тексеру мүмкін болмады', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} серверді тексеру мүмкін болмады', other: '${n} серверді тексеру мүмкін болмады', ), 
 			'explore.emptyTitle' => 'Әлі де мұнда ештеңе жоқ',
 			'explore.emptyMessage' => ({required Object source}) => '${source} дереккөзінің қатарлары мазмұны болған кезде осында көрсетіледі.',
 			'explore.searchHint' => ({required Object source}) => '${source} ішінен іздеу',
@@ -7904,7 +8254,7 @@ extension on TranslationsKk {
 			'explore.stats.planning' => ({required Object n}) => '${n} көруді жоспарлауда',
 			'explore.stats.favorited' => ({required Object n}) => '${n} таңдаулы',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} тастап кетті',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} пікір', other: '${n} пікір', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} пікір', other: '${n} пікір', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} дауыс',
 			'explore.stats.watching' => ({required Object n}) => '${n} қарап жатыр',
 			'explore.stats.completed' => ({required Object n}) => '${n} аяқтады',
@@ -7973,14 +8323,14 @@ extension on TranslationsKk {
 			'explore.detail.crew' => 'Ұжым',
 			'explore.detail.ratings' => 'Бағалаулар',
 			'explore.detail.schedule' => 'Кесте',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} пайдаланушы ұсынды', other: '${n} пайдаланушы ұсынды', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} пайдаланушы ұсынды', other: '${n} пайдаланушы ұсынды', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} ұсынды',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} таңдаулыға қосты',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} әлі көрсетілмеген',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Көрермендердің ${percent} ұсынады',
 			'explore.detail.relatedTitles' => 'Қатысты атаулар',
 			'explore.detail.background' => 'Фон',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} нәтиже', other: '${n} нәтиже', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} нәтиже', other: '${n} нәтиже', ), 
 			'liveTv.title' => 'Тікелей TV',
 			'liveTv.guide' => 'Телебағдарлама',
 			'liveTv.noChannels' => 'Қолжетімді арналар жоқ',
@@ -8127,7 +8477,7 @@ extension on TranslationsKk {
 			'music.playNext' => 'Келесіні ойнату',
 			'music.addToQueue' => 'Кезекке қосу',
 			'music.discNumber' => ({required Object n}) => '${n}-диск',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} ән', other: '${n} ән', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} ән', other: '${n} ән', ), 
 			'music.nowPlaying' => 'Қазір ойнатылуда',
 			'music.playingFrom' => ({required Object title}) => '${title} дереккөзінен',
 			'music.queue' => 'Кезек',
@@ -8223,7 +8573,7 @@ extension on TranslationsKk {
 			'watchTogether.offsetPlusTenth' => '+100 мс',
 			'watchTogether.offsetPlusSecond' => '+1 с',
 			'watchTogether.participants' => 'Қатысушылар',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} қатысушысы', other: '${n} қатысушылары', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('kk'))(n, one: '${n} қатысушысы', other: '${n} қатысушылары', ), 
 			'watchTogether.hostBadge' => 'ҰЙЫМДАСТЫРУШЫ',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (сіз)',
 			'watchTogether.playerIdle' => 'Бос',
@@ -9024,6 +9374,346 @@ extension on TranslationsKk {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Қарапайым сызықтық белгішелер; қолжетімсіз белгішелер Material белгішелерімен ауыстырылады.',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => 'Ай сәулесі',
+			'kidsUi.labelGalaxy' => 'Галактика',
+			'kidsUi.labelRedCarpet' => 'Қызыл кілем',
+			'kidsUi.labelTreehouse' => 'Ағаш үй',
+			'kidsUi.labelBeach' => 'Жағажай',
+			'kidsUi.labelCastle' => 'Құлып',
+			'kidsUi.labelCamping' => 'Кемпинг',
+			'kidsUi.labelWinter' => 'Қыс',
+			'kidsUi.labelUnderwater' => 'Су асты',
+			'kidsUi.labelTapYourFavourite' => 'Таңдаулыңызды түртіңіз',
+			'kidsUi.labelDecideLater' => 'Кейінірек шешіңіз',
+			'kidsUi.labelGettingYourMovieReady' => 'Фильміңіз дайындалуда…',
+			'kidsUi.labelSkipIntro' => 'Кіріспеді өткізіп жіберу',
+			'kidsUi.labelWatchLater' => 'Кейін көру',
+			'kidsUi.labelSavedToWatchLater' => 'Кейінірек көруге сақталды',
+			'kidsUi.labelRemovedFromWatchLater' => 'Кейінірек көру тізімінен өшірілді',
+			'kidsUi.labelCarousel' => 'Карусель',
+			'kidsUi.labelBeforeBed' => 'Ұйықтар алдында',
+			'kidsUi.labelNewForYou' => 'Сіз үшін жаңа',
+			'kidsUi.labelLittleKids' => 'Кішкентай балалар',
+			'kidsUi.labelWorlds' => 'Әлемдер',
+			'kidsUi.labelExploreWorlds' => 'Әлемдерді зертте',
+			'kidsUi.labelCharacters' => 'Кейіпкерлер',
+			'kidsUi.labelDinosaurs' => 'Динозаврлар',
+			'kidsUi.labelDinos' => 'Диностар',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Кітапхана тізімі қолжетімді емес. Сервер қосылымын тексеріңіз.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Сервер кітапханасының тізімі толық емес. Сервердің қолжетімділігін тексеріңіз.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Қосылған серверлер қайтарған кітапханалар жоқ.',
+			'kidsUi.labelTravel' => 'Саяхат',
+			'kidsUi.labelWatchAgain' => 'Қайта көру',
+			'kidsUi.labelChooseATitle' => 'Тақырыпты таңдаңыз',
+			'kidsUi.labelAllTitles' => 'Барлық атаулар',
+			'kidsUi.labelQuickWatch' => 'Қысқа бейнелер',
+			'kidsUi.labelAddedToMyFavourites' => 'Менің таңдаулыларыма қосылды',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Таңдаулылардан жойылды',
+			'kidsUi.labelPickAStory' => 'Оқиға таңда',
+			'kidsUi.labelNotTonight' => 'Бүгін түнде емес',
+			'kidsUi.labelIdWatchIt' => 'Мен оны қарайтын едім',
+			'kidsUi.labelLoveIt' => 'Жақсы көр!',
+			'kidsUi.labelAnything' => 'Кез келген нәрсе',
+			'kidsUi.labelViewer' => 'Көрермен',
+			'kidsUi.labelNewToUs' => 'Бізге жаңа',
+			'kidsUi.labelFavourites' => 'Таңдаулылар',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Бұл жолы қабылдаушылар жоқ. Фильмдерді араластырып көріңіз.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Бұл фильм енді барлығына қолжетімді емес.',
+			'kidsUi.labelOff' => 'Өшірулі',
+			'kidsUi.labelShuffle' => 'Араластыру',
+			'kidsUi.labelGuest' => 'Қонақ',
+			'kidsUi.labelAddSomeone' => 'Біреуді қосыңыз',
+			'kidsUi.labelMum' => 'Мама',
+			'kidsUi.labelDad' => 'Әке',
+			'kidsUi.labelFriend' => 'Дос',
+			'kidsUi.labelEnterAName' => 'Атын енгізіңіз',
+			'kidsUi.labelChooseADifferentName' => 'Басқа атауды таңдаңыз.',
+			'kidsUi.labelCancel' => 'Бас тарту',
+			'kidsUi.labelAdd' => 'Қосу',
+			'kidsUi.labelFamilyNight' => 'Отбасылық кеш',
+			'kidsUi.labelJustMe' => 'Тек мен',
+			'kidsUi.labelWatchTogether' => 'Бірге көру',
+			'kidsUi.labelPastNights' => 'Өткен кештер',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Барлығы дауыс береді. Қонақтар балалардың көру шектеулеріне бағынады.',
+			'kidsUi.labelContinue' => 'Жалғастыру',
+			'kidsUi.labelFunny' => 'Күлкілі',
+			'kidsUi.labelMagic' => 'Сиқыр',
+			'kidsUi.labelAdventure' => 'Шытырман оқиға',
+			'kidsUi.labelAnimals' => 'Жануарлар',
+			'kidsUi.labelSleepy' => 'Ұйқысы бар',
+			'kidsUi.labelAnyLength' => 'Кез келген ұзындық',
+			'kidsUi.labelUpTo30Min' => '30 минутқа дейін',
+			'kidsUi.labelUpTo1Hour' => '1 сағатқа дейін',
+			'kidsUi.labelFullMovie' => 'Толық фильм',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Өткізіп, бізді таң қалдырыңыз',
+			'kidsUi.labelFindMovies' => 'Фильмдерді табыңыз',
+			'kidsUi.labelPickForUs' => 'Біз үшін таңдаңыз',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Барлық сәйкес фильмдер қазірдің өзінде осында.',
+			'kidsUi.labelChooseAnotherMovie' => 'Басқа фильмді таңдаңыз',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Әзірге сәйкестік жоқ. Басқа көңіл-күйді немесе ұзындықты қолданып көріңіз.',
+			'kidsUi.labelStartVoting' => 'Дауыс беруді бастаңыз',
+			'kidsUi.labelPickForMe' => 'Мен үшін таңдаңыз',
+			'kidsUi.labelBrowseAll' => 'Барлығын шолу',
+			'kidsUi.labelReplaceLast' => 'Соңғысын ауыстырыңыз',
+			'kidsUi.labelAddMovie' => 'Фильмді қосыңыз',
+			'kidsUi.labelChooseYourMovie' => 'Өз фильміңізді таңдаңыз',
+			'kidsUi.label01Or2Points' => '0, 1 немесе 2 ұпай',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Әлі де байланысты! Бұл фильмді кездейсоқ жеребе таңдады.',
+			'kidsUi.labelStartMovie' => 'Фильмді бастау',
+			'kidsUi.labelHideResults' => 'Нәтижелерді жасыру',
+			'kidsUi.labelSeeResults' => 'Нәтижелерді көру',
+			'kidsUi.labelVoteAgain' => 'Қайтадан дауыс беріңіз',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Осы жерден бастайтын фильмдер осы сөреде пайда болады.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Кинотеатрыңызды сақтау мүмкін болмады.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Сізге ұнады ма?',
+			'kidsUi.labelLovedIt' => 'Бұл ұнады',
+			'kidsUi.labelItWasGood' => 'Бұл жақсы болды',
+			'kidsUi.labelNotForMe' => 'Мен үшін емес',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Бағаңызды сақтау мүмкін болмады.',
+			'kidsUi.labelMovieNight' => 'Кино кеші',
+			'kidsUi.labelWhosWatching' => 'Кім қарап отыр?',
+			'kidsUi.labelWhatsTheMood' => 'Көңіл-күй қандай?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Көңіл-күй мен ұзындықты таңдаңыз.',
+			'kidsUi.labelTonightsNominees' => 'Бүгінгі кештің үміткерлері',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Фильмді таңдаңыз немесе барлығын шолыңыз.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Оны ауыстыру үшін постерді таңдаңыз.',
+			'kidsUi.labelYourVotesArePrivate' => 'Сіздің дауыстарыңыз жеке.',
+			'kidsUi.labelReady' => 'Дайын',
+			'kidsUi.labelItsATie' => 'Бұл галстук!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Финалистерді қайта бағалаңыз. Тағы бір ойын кездейсоқ ұтыс ойынына өтеді.',
+			'kidsUi.labelFinalVote' => 'Қорытынды дауыс беру',
+			'kidsUi.labelStillTied' => 'Әлі де байланысты!',
+			'kidsUi.labelLetTheWheelDecide' => 'Доңғалақ шешсін.',
+			'kidsUi.labelTonightsMovie' => 'Бүгінгі кешкі фильм',
+			'kidsUi.labelTonightsWinner' => 'Бүгінгі кештің жеңімпазы!',
+			'kidsUi.labelChosenByDraw' => 'Жеребе бойынша таңдалады',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Бағалау үшін фильмді таңдаңыз.',
+			'kidsUi.labelYourCinema' => 'Сіздің кинотеатрыңыз',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Келесі кино кешіңіз үшін есте қалды.',
+			'kidsUi.labelNoIntro' => 'Кіріспе жоқ',
+			'kidsUi.labelOriginal' => 'Түпнұсқа',
+			'kidsUi.labelLagoon' => 'Лагун',
+			'kidsUi.labelPeach' => 'Шабдалы',
+			'kidsUi.labelLilac' => 'Сирень',
+			'kidsUi.labelSailor' => 'Теңізші',
+			'kidsUi.labelExplorer' => 'Explorer',
+			'kidsUi.labelBest' => 'Ең жақсы',
+			'kidsUi.labelMovies' => 'Фильмдер',
+			'kidsUi.labelLibraryUnavailable' => 'Кітапхана қолжетімсіз',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Рұқсат етілген эпизодтар жоқ',
+			'kidsUi.labelWholeSeason' => 'Бүкіл маусым',
+			'kidsUi.labelSaveSelection' => 'Таңдауды сақтау',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Эпизодтарды жүктеу мүмкін болмады. Қайтадан байқап көріңіз.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Бұл сапарға ешбір фильм сәйкес келмейді. Көбірек уақыт немесе бос орын қолданып көріңіз.',
+			'kidsUi.labelSelected' => 'Таңдалған',
+			'kidsUi.labelDownloaded' => 'Жүктеп алынды',
+			'kidsUi.labelSmallest' => 'Ең кішкентай',
+			'kidsUi.labelPackForMyTrip' => 'Менің сапарым үшін жинаңыз',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Сапар ұзақтығын және файл таңдауын таңдаңыз. Менің сапарыма арналған бума таңдауды сәйкес фильмдермен ауыстырады. Сапа қолжетімді нұсқаларға байланысты.',
+			'kidsUi.labelSearchTitles' => 'Тақырыптарды іздеу',
+			'kidsUi.labelJumpToLetter' => 'Әріпке өту',
+			'kidsUi.labelAll' => 'Барлығы',
+			'kidsUi.labelShows' => 'TV Шоулар',
+			'kidsUi.labelNoTitlesHereYet' => 'Бұл жерде әлі атаулар жоқ',
+			'kidsUi.labelCouldNotCancelDownload' => 'Жүктеп алудан бас тарту мүмкін болмады',
+			'kidsUi.labelShow' => 'TV Шоу',
+			'kidsUi.labelContinueWatching' => 'Қарауды жалғастырыңыз',
+			'kidsUi.labelShortAdventures' => 'Қысқа шытырман оқиғалар',
+			'kidsUi.labelMiniMovies' => 'Мини фильмдер',
+			'kidsUi.labelSomethingNew' => 'Жаңа нәрсе',
+			'kidsUi.labelFindMoreShows' => 'Қосымша шоуларды табыңыз',
+			'kidsUi.labelResume' => 'Жалғастыру',
+			'kidsUi.labelPlay' => 'Ойнату',
+			'kidsUi.labelStartWatching' => 'Қарауды бастаңыз',
+			'kidsUi.labelPreviousTitle' => 'Алдыңғы тақырып',
+			'kidsUi.labelNextTitle' => 'Келесі тақырып',
+			'kidsUi.labelDetails' => 'Мәліметтер',
+			'kidsUi.labelRemoveFavourite' => 'Таңдаулыны алып тастаңыз',
+			'kidsUi.labelAddFavourite' => 'Таңдаулыны қосыңыз',
+			'kidsUi.labelRemoveFromWatchLater' => 'Кейінірек көру тізімінен өшіріңіз',
+			'kidsUi.labelAddToWatchLater' => 'Кейінірек көру тізіміне қосыңыз',
+			'kidsUi.labelPlayAgain' => 'Қайта ойнаңыз',
+			'kidsUi.labelMoreEpisodes' => 'Қосымша эпизодтар',
+			'kidsUi.labelJustOneEpisode' => 'Бір ғана эпизод',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Фильмді немесе эпизодты аяқтаңыз және ол осы жерде пайда болады.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Дайын әңгімелеріңіз дәл қазір қолжетімді емес.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Осы жинақ үшін бірінші әңгімеңізді таңдаңыз.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Бұл жолы ешқандай әңгімелер сәйкес келмейді. Ұзақ таңдау жасап көріңіз.',
+			'kidsUi.labelPickAnotherStory' => 'Басқа әңгіме таңдаңыз',
+			'kidsUi.labelAddTitles' => 'Тақырыптарды қосыңыз',
+			'kidsUi.labelKidsRadio' => 'Балалар радиосы',
+			'kidsUi.labelMyFavourites' => 'Таңдаулыларым',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Кейбір әңгімелер қолжетімді емес',
+			'kidsUi.labelSeeAll' => 'Барлығын көру',
+			'kidsUi.labelMyCollections' => 'Менің жинақтарым',
+			'kidsUi.labelEditCollections' => 'Жинақтарды өңдеу',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Саяхатқа дайындалу · Ата-ананың PIN коды',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Қолжетімді көшірме күтілуде',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Жүргізушінің фильм таңдауын күтуде',
+			'kidsUi.labelThemeColour' => 'Тақырып түсі',
+			'kidsUi.labelDefault' => 'Әдепкі',
+			'kidsUi.labelSaved' => 'Сақталды',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Бұл жолды ойнату мүмкін болмады.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Қазір рұқсат етілген тректер жоқ.',
+			'kidsUi.labelSleepTimer' => 'Ұйқы таймері',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Ата-ана таңдаған музыка мен әңгімелер',
+			'kidsUi.labelTravelMyDownloads' => 'Саяхат • Менің жүктеп алғандарым',
+			'kidsUi.labelWaitingForAParent' => 'Ата-ананы күту',
+			'kidsUi.labelAskAParent' => 'Ата-анадан сұра',
+			'kidsUi.labelHomeStyle' => 'Үй стилі',
+			'kidsUi.labelAuto' => 'Авто',
+			'kidsUi.labelKids' => 'Балалар',
+			'kidsUi.labelOlderKids' => 'Үлкен балалар',
+			'kidsUi.labelMyCompanion' => 'Менің серігім',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Фокусталған тақырыптарды дауыстап оқыңыз',
+			'kidsUi.labelHomeAvatarAccessory' => 'Үй аватарына арналған аксессуар',
+			'kidsUi.labelOutfit' => 'Киім',
+			'kidsUi.labelColour' => 'Түс',
+			'kidsUi.labelFamilyIntelligence' => 'Отбасылық интеллект',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Жас рейтингтерін тексеріңіз, тақырыптарды қарап шығыңыз және мазмұн шектеулерін орнатыңыз',
+			'kidsUi.labelSensitiveContent' => 'Сезімтал мазмұн',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Ағылшынша сипаттамалардағы, жанрлардағы және кеңестердегі сәйкестіктерді жасырады. Жетіспейтін немесе толық емес белгілер көріністерді өткізіп жіберуі мүмкін.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Жол жүру ақысы',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Хабарланған медиа өлшемдерін пайдаланады. Бар жүктеулер сақталады.',
+			'kidsUi.labelNoLimit' => 'Шектеу жоқ',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Келесі эпизодты автоматты түрде ойнатыңыз',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Ұйықтар алдында соңғы 30 минутта әрқашан өшіріңіз.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Тек ұйықтар алдында сәйкес келетін фильмдерді бастаңыз',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Толық орындау уақытын пайдаланады. Орындалу уақыты жоқ фильмдер үшін мұны өшіру қажет.',
+			'kidsUi.labelSaturdayAndSunday' => 'Сенбі және жексенбі',
+			'kidsUi.labelUseDailyLimit' => 'Күнделікті шектеуді пайдаланыңыз',
+			'kidsUi.labelLearningHours' => 'Оқу сағаттары',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Бұл сағаттарда балалар профилінде ата-ана белгілеген тақырыптар ғана ойнай алады. Белгіленген атауларсыз ойнатуға тыйым салынады.',
+			'kidsUi.labelLearningStarts' => 'Оқу басталады',
+			'kidsUi.labelLearningEnds' => 'Оқу аяқталады',
+			'kidsUi.labelLearning' => 'Үйрену',
+			'kidsUi.labelReviewOnThisDevice' => 'Осы құрылғыда шолу',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Бір ойнатуды бастауға рұқсат етіңіз',
+			'kidsUi.labelApproveThisEpisode' => 'Осы эпизодты мақұлдаңыз',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Әрқашан • жас және кітапхана ережелерін мақұлдаңыз',
+			'kidsUi.labelDeny' => 'Бас тарту',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Home қолданбасында кітапхана атаулары жоқ. Фильмді немесе шоуды ашып, Балалар профильдерін таңдаңыз.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'Ата-аналық рейтинг жетіспейтін рейтингті толтыруы мүмкін. Қатаң жас және кітапхана ережелері әлі де қолданылады.',
+			'kidsUi.labelParentMinimumAge' => 'Ата-ананың ең төменгі жасы',
+			'kidsUi.labelNotSet' => 'Орнатылмаған',
+			'kidsUi.labelNotAssessed' => 'Бағаланбаған',
+			'kidsUi.labelBlockThisTitle' => 'Бұл тақырыпты блоктау',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Тақырып идентификаторлары қайшы · сервер сәйкестігін тексеріңіз',
+			'kidsUi.labelBlocked' => 'Блокталған',
+			'kidsUi.labelFamilyGuide' => 'Отбасылық нұсқаулық',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Фильмнің түнгі кинотеатрының кіріспесі',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Фильм жүктелген кезде театрды көрсетіңіз.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Әлемдік кітапхананы тексеру',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Барлық қолжетімді кітапханалар жүктелді.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'TMDB арқылы АҚШ, Ұлыбритания және Германия сертификаттарын тексеріп, Cinemeta сипаттамаларында мазмұнды іздеңіз. Еншілес мәліметтерді емес, ортақ тақырып идентификаторларын тексереді. Пікірлер осы құрылғыда сақталады.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Негізгі беттегі фильмдер мен шоуларды тексеріңіз',
+			'kidsUi.labelCheckThisTitle' => 'Осы тақырыпты тексеріңіз',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Тек расталған тақырыптар',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Тексерілмеген тақырыптар мен қарама-қайшы рейтингтерді қарап шыққанша жасырыңыз. Белгілі жас қажет.',
+			'kidsUi.labelContentLimits' => 'Мазмұн шектеулері',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Рұқсат етілген максималды қарқындылық',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Бағаларыңызды және ағылшын тіліндегі метадеректерді пайдаланады. Белгіленбеген көріністерді өткізіп жіберуге болады.',
+			'kidsUi.labelNeedsReview' => 'Қарау қажет',
+			'kidsUi.labelCheckedTitles' => 'Тексерілген тақырыптар',
+			'kidsUi.labelPyjamas' => 'Пижамалар',
+			'kidsUi.labelGoodnight' => 'Қайырлы түн',
+			'kidsUi.labelFinishThisEpisode' => 'Осы эпизодты аяқтаңыз',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Балалар радиосынан өшіру',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Балалар радиосына қосу • бағалау және кітапхана ережелері қолданылады',
+			'kidsUi.labelRemoveFromAskAParent' => '«Ата-анадан сұрау» бөлімінен өшіру',
+			'kidsUi.labelShowTitleInAskAParent' => 'Ата-анадан сұрау бөлімінде тақырыпты көрсетіңіз',
+			'kidsUi.labelRemoveFromLearningHours' => 'Оқу сағаттарынан алып тастау',
+			'kidsUi.labelAllowDuringLearningHours' => 'Оқу сағаттарында рұқсат етіңіз',
+			'kidsUi.labelRemoveFromParentPicks' => 'Ата-ана таңдауларынан алып тастаңыз',
+			'kidsUi.labelSendToParentPicks' => 'Ата-ана таңдауларына жіберу',
+			'kidsUi.labelUnhide' => 'Көрсету',
+			'kidsUi.labelHide' => 'Жасыру',
+			'kidsUi.labelRemoveApproval' => 'Бекітуді алып тастаңыз',
+			'kidsUi.labelApprove' => 'Мақұлдау',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Барлық байланыстырылған балалар үшін мақұлдау',
+			'kidsUi.labelParentPicks' => 'Ата-ана таңдауы',
+			'kidsUi.labelSpace' => 'Ғарыш',
+			'kidsUi.labelBecauseYouLove' => 'Саған ұнағандықтан…',
+			'kidsUi.labelNewAdventures' => 'Жаңа шытырман оқиғалар',
+			'kidsUi.labelCosyStories' => 'Ыңғайлы әңгімелер',
+			'kidsUi.labelMadeForYou' => 'Сіз үшін жасалған',
+			'kidsUi.labelFastFun' => 'Жылдам және көңілді',
+			'kidsUi.labelHeroes' => 'Батырлар',
+			'kidsUi.labelFairyTales' => 'Ертегілер',
+			'kidsUi.labelSingAlong' => 'Ән айту',
+			'kidsUi.labelRobots' => 'Роботтар',
+			'kidsUi.labelDragons' => 'Айдаһарлар',
+			'kidsUi.labelMysteries' => 'Жұмбақтар',
+			'kidsUi.labelSports' => 'Спорт',
+			'kidsUi.labelPirates' => 'Қарақшылар',
+			'kidsUi.labelBedtime' => 'Ұйқы уақыты',
+			'kidsUi.labelTogether' => 'Бірге',
+			'kidsUi.labelCrown' => 'Crown',
+			'kidsUi.labelFlower' => 'Гүл',
+			'kidsUi.labelStar' => 'Жұлдыз',
+			'kidsUi.labelHeadphones' => 'Құлаққаптар',
+			'kidsUi.labelNone' => 'Жоқ',
+			'kidsUi.labelFox' => 'Түлкі',
+			'kidsUi.labelBear' => 'Аю',
+			'kidsUi.labelOwl' => 'Үкі',
+			'kidsUi.labelPanda' => 'Панда',
+			'kidsUi.labelCat' => 'Мысық',
+			'kidsUi.labelDog' => 'Ит',
+			'kidsUi.labelScaryScenes' => 'Қорқынышты көріністер',
+			'kidsUi.labelViolence' => 'Зорлық-зомбылық',
+			'kidsUi.labelStrongLanguage' => 'Күшті тіл',
+			'kidsUi.labelMatureThemes' => 'Ересек тақырыптар',
+			'kidsUi.labelFlashingLights' => 'Жыпылықтайтын шамдар',
+			'kidsUi.labelIntenseScenes' => 'Қарқынды көріністер',
+			'kidsUi.labelSexualContent' => 'Сексуалдық мазмұн',
+			'kidsUi.labelAlcoholAndDrugs' => 'Алкоголь және есірткі',
+			'kidsUi.labelMild' => 'Жұмсақ',
+			'kidsUi.labelModerate' => 'Орташа',
+			'kidsUi.labelStrong' => 'Күшті',
+			'kidsUi.labelWatchRequest' => 'Көру сұрауы',
+			'kidsUi.labelIncludingShortEpisodes' => 'Оның ішінде қысқа эпизодтар',
+			'kidsUi.labelSpaceUnknown' => 'Кеңістік белгісіз',
+			'kidsUi.labelUnrated' => 'Бағаланбаған',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Сертификаттар үшін Discover қолданбасында TMDB қосыңыз.',
+			'kidsUi.labelMovie' => 'Фильм',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Қош келдіңіз, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name} кезегі',
+			'kidsUi.passName' => ({required Object name}) => '${name} нөміріне өтіңіз',
+			'kidsUi.chooseDevice' => ({required Object name}) => '${name} таңдасын',
+			'kidsUi.voteDevice' => ({required Object name}) => '${name} дауыс беру',
+			'kidsUi.seatCount' => ({required Object count}) => '8 орынның ${count}-і толтырылды',
+			'kidsUi.voterCount' => ({required Object total, required Object number}) => '${total} сайлаушының ${number}-і',
+			'kidsUi.movieCount' => ({required Object total, required Object number}) => '${total} ішінен ${number}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} ұпай',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} минут қолжетімді',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} мин',
+			'kidsUi.minutesLeft' => ({required Object count}) => '${count} мин қалды',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} сағ',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Кинотеатр: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Өйткені сіз ${name} қарадыңыз',
+			'kidsUi.addCollection' => ({required Object name}) => '${name} қосыңыз',
+			'kidsUi.removeCollection' => ({required Object name}) => '${name} нөмірінен алып тастаңыз',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Таңдалған жүктеп алу (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} кезекке тұрды',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} кезекке тұрмаған. Қосылымды, сақтауды және жүктеп алу параметрлерін тексеріңіз.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} қол жетімді',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} таңдалды',
+			'kidsUi.checkingTitles' => ({required Object total, required Object number}) => '${total} ішінен ${number} тексерілуде',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} тексерілді',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} қолжетімсіз',
+			'kidsUi.cannotOpen' => ({required Object name}) => '${name} ашу мүмкін емес.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Сервер: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Ата-анасы: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Cinemeta анықтамалары: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} тақырып жүктелді',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'S${season} E${episode} жалғастырыңыз',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Эмоционалды күйзеліс',
+			'kidsUi.labelRooftops' => 'Төбелер',
+			'kidsUi.labelMoonrise' => 'Айдың шығуы',
+			'kidsUi.labelSunlitCoast' => 'Шуақты жағалау',
+			'kidsUi.labelAfterglow' => 'Жарқырау',
 			_ => null,
 		};
 	}

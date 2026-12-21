@@ -272,7 +272,7 @@ extension _MobileHomeEditor on _HomeLayoutScreenState {
                     children: [
                       if (MediaQuery.sizeOf(context).width > 355 &&
                           MediaQuery.textScalerOf(context).scale(16) < 22) ...[
-                        _ArtworkStack(row: row),
+                        ShelfArtworkStack(row: row),
                         const SizedBox(width: 10),
                       ],
                       Expanded(
@@ -623,7 +623,7 @@ extension _MobileHomeEditor on _HomeLayoutScreenState {
                               Expanded(
                                 child: Padding(
                                   padding: const EdgeInsets.all(2),
-                                  child: _RowImage(row: row, index: i, wide: style == HomeCardStyle.landscape),
+                                  child: ShelfRowImage(row: row, index: i, wide: style == HomeCardStyle.landscape),
                                 ),
                               ),
                           ],
@@ -1086,8 +1086,8 @@ class _EditorArt extends InheritedWidget {
       extras != oldWidget.extras || hiddenLibraries != oldWidget.hiddenLibraries || kids != oldWidget.kids;
 }
 
-class _ArtworkStack extends StatelessWidget {
-  const _ArtworkStack({required this.row});
+class ShelfArtworkStack extends StatelessWidget {
+  const ShelfArtworkStack({super.key, required this.row});
   final MediaHub row;
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -1101,15 +1101,15 @@ class _ArtworkStack extends StatelessWidget {
             top: i * 2.0,
             bottom: i * 2.0,
             width: 30,
-            child: _RowImage(row: row, index: i),
+            child: ShelfRowImage(row: row, index: i),
           ),
       ],
     ),
   );
 }
 
-class _RowImage extends StatelessWidget {
-  const _RowImage({required this.row, required this.index, this.wide = false});
+class ShelfRowImage extends StatelessWidget {
+  const ShelfRowImage({super.key, required this.row, required this.index, this.wide = false});
   final MediaHub row;
   final int index;
   final bool wide;
@@ -1140,7 +1140,7 @@ class _RowImage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(5),
         child: ColoredBox(
-          color: Color.alphaBlend(colors.primary.withValues(alpha: .07 * (3 - index)), colors.surfaceContainerHigh),
+          color: Color.alphaBlend(colors.primary.withValues(alpha: .07 * (3 - index.clamp(0, 2))), colors.surfaceContainerHigh),
           child: path == null
               ? Icon(index == 0 ? Icons.movie_outlined : null, size: 18, color: colors.primary)
               : OptimizedMediaImage(

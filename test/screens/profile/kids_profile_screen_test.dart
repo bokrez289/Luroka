@@ -33,6 +33,7 @@ import 'package:luroka/utils/platform_detector.dart';
 
 import '../../test_helpers/backend_client_fixtures.dart';
 import '../../test_helpers/prefs.dart';
+import '../../test_helpers/cinema_preview.dart';
 
 Future<void> openSection(WidgetTester tester, String id) async {
   final row = find.byKey(PageStorageKey('kids-section-$id'));
@@ -137,7 +138,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('child settings changes only its own atmosphere', (tester) async {
+  testWidgets('TV remote selects scenes and reorders only permitted Home rows', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await kids.initialize();
+    await kids.setParentPin('1234');
+    kids.selectProfile('adult');
+    await kids.setChild('child', parentId: 'adult', maxAge: 12, recentRows: ['recentMovies']);
+    kids.selectProfile('child');
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: const InputModeTracker(child: MaterialApp(home: KidsSettingsScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    await press(LogicalKeyboardKey.arrowRight);
+    expect(kids.sceneFor('child'), 'Rooftops');
+    await press(LogicalKeyboardKey.select);
+    expect(kids.sceneFor('child'), 'Moonrise');
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.select);
+    expect(kids.sceneFor('child'), 'Sunlit Coast');
+    await press(LogicalKeyboardKey.arrowDown);
+    await press(LogicalKeyboardKey.select);
+    expect(find.byKey(const ValueKey('recentMovies')), findsOneWidget);
+    expect(find.byKey(const ValueKey('recentShows')), findsNothing);
+    await press(LogicalKeyboardKey.select);
+    expect(kids.homeRowsFor('child').take(2), ['worlds', 'resume']);
+    await press(LogicalKeyboardKey.select);
+    expect(kids.homeRowsFor('child').take(3), ['worlds', 'recentMovies', 'resume']);
+    await tester.ensureVisible(find.text(t.settings.resetToDefault));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.settings.resetToDefault));
+    await tester.pumpAndSettle();
+    expect(kids.hasHomeOrder('child'), isFalse);
+    expect(kids.recentRowsFor('child'), ['recentMovies']);
+  });
+
+  testWidgets('child settings changes only presentation and offers Afterglow only on Older kids', (tester) async {
     await kids.initialize();
     await kids.setParentPin('1234');
     await kids.setChild('child', parentId: 'adult', maxAge: 7, allowedLibraries: {'srv:kids'});
@@ -149,8 +195,22 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('kids-atmosphere-berry')));
     await tester.pumpAndSettle();
     expect(kids.atmosphereFor('child'), KidsAtmosphere.berry);
-    expect(kids.librariesFor('child'), {'srv:kids'});
+    expect(find.text('Home atmosphere'), findsNothing);
+    expect(find.text('Carousel'), findsOneWidget);
+    expect(find.byType(AfterglowPicker), findsNothing);
     expect(find.text(t.kids.switchProfile), findsOneWidget);
+    await kids.setPresentation('child', layout: 'Older kids');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Moonrise'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Moonrise'));
+    await tester.pumpAndSettle();
+    expect(kids.sceneFor('child'), 'Moonrise');
+    await tester.tap(find.text('Sunlit Coast'));
+    await tester.pumpAndSettle();
+    expect(kids.sceneFor('child'), 'Sunlit Coast');
+    expect(kids.ageFor('child'), 7);
+    expect(kids.librariesFor('child'), {'srv:kids'});
     expect(find.text(t.kids.allowedLibraries), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -235,6 +295,47 @@ void main() {
     });
   }
 
+  for (final size in [const Size(960, 540), const Size(390, 844), const Size(768, 1024)]) {
+    testWidgets('library draft stays visible until profile creation at $size', (tester) async {
+      await cinemaFonts(tester);
+      final tv = size.width > size.height;
+      TvDetectionService.debugSetAppleTVOverride(tv);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await kids.initialize();
+      await tester.pumpWidget(
+        ChangeNotifierProvider<LibrariesProvider>(
+          create: (_) => _KidsLibraryChoices(),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: monoTheme(MonoPalette.dark),
+            home: const KidsProfileScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Emma');
+      await openSection(tester, 'libraries');
+      for (final key in ['kids-all-libraries', 'kids-library-srv-1:kids-library']) {
+        final control = find.byKey(ValueKey(key));
+        await tester.ensureVisible(control);
+        await tester.pumpAndSettle();
+        await tester.tap(control);
+        await tester.pumpAndSettle();
+      }
+      expect(find.textContaining(t.kids.discardMessage).hitTestable(), findsOneWidget);
+      expect(kids.hasKids, isFalse);
+      await captureCinema(tester, 'libraries-${size.width.toInt()}');
+      if (tv) {
+        await tester.tap(find.text(t.family.finished));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(t.kids.createProfile).hitTestable(), findsOneWidget);
+      expect(find.text('${t.kids.libraryCount(count: 1)} · Kids movies'), findsOneWidget);
+    });
+  }
   testWidgets('TV character opens a full-width grid and keeps the selected draft on Back', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
@@ -398,7 +499,7 @@ void main() {
     await openSection(tester, 'watch');
     expect(find.text(t.kids.ratingExplain), findsOneWidget);
     expect(find.text(t.kids.moreInfo), findsNothing);
-    for (final key in ['kids-allow-unrated', 'kids-animation-only', 'kids-all-libraries']) {
+    for (final key in ['kids-allow-unrated', 'kids-animation-only']) {
       final control = find.byKey(ValueKey(key));
       await tester.scrollUntilVisible(control, 200, scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(control);
@@ -406,13 +507,23 @@ void main() {
       await tester.tap(control);
       await tester.pumpAndSettle();
     }
+    await openSection(tester, 'watch');
+    await openSection(tester, 'libraries');
+    final all = find.byKey(const ValueKey('kids-all-libraries'));
+    await tester.ensureVisible(all);
+    await tester.pumpAndSettle();
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(find.text(t.kids.noLibrariesSelected), findsOneWidget);
     final libraryControl = find.byKey(const ValueKey('kids-library-srv-1:kids-library'));
     await tester.scrollUntilVisible(libraryControl, 200, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(libraryControl);
     await tester.pumpAndSettle();
     await tester.tap(libraryControl);
     await tester.pumpAndSettle();
-    await openSection(tester, 'watch');
+    expect(find.textContaining(t.kids.discardMessage), findsOneWidget);
+    expect(find.text('${t.kids.libraryCount(count: 1)} · Kids movies'), findsOneWidget);
+    await openSection(tester, 'libraries');
     await openSection(tester, 'time');
     final dailyLimit = find.byKey(const ValueKey('kids-daily-watch-limit'));
     await tester.scrollUntilVisible(dailyLimit, -200, scrollable: find.byType(Scrollable).first);
@@ -445,6 +556,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final child = (await profiles.list()).singleWhere((profile) => profile.displayName == 'Emma');
+    expect(find.textContaining(t.kids.created), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     expect(kids.isKids(child.id), isTrue);
     expect(kids.parentFor(child.id), parent.id);
     expect(kids.ageFor(child.id), 7);

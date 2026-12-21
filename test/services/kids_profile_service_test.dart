@@ -37,14 +37,255 @@ void main() {
     service.selectProfile('child');
   });
   tearDown(service.resetForTesting);
+  test('tablet poster size persists only for the child who selected it', () async {
+    service.selectProfile('adult');
+    await service.setChild('other', parentId: 'adult', maxAge: 7);
+    service.selectProfile('child');
+    await service.setPresentation('child', tabletPosterSize: 5);
+    await service.setPresentation('other', tabletPosterSize: 1);
+    await service.setPresentation('child', tabletPosterSize: 9);
+    service.resetForTesting();
+    await service.initialize();
+    expect(service.tabletPosterSizeFor('child'), 5);
+    expect(service.tabletPosterSizeFor('other'), 3);
+  });
+  test('movie night preferences, ratings and parent controls stay scoped', () async {
+    final movie = _item('one', rating: 'G');
+    await service.setCinema('child', 'Beach');
+    await service.rememberNight('child', movie, ['Emma', 'Guest']);
+    await service.rememberNight('child', _item('x', rating: 'R'), ['Emma']);
+    final night = service.nights('child').single;
+    await service.rateNight('child', night['date'], 2);
+    await service.allowCinemaIntro('child', 'adult', false);
+    expect(service.cinemaIntroFor('child'), isTrue);
+    service.selectProfile('adult');
+    await service.allowCinemaIntro('child', 'adult', false);
+    await service.setChild('second', parentId: 'adult', maxAge: 7);
+    service.selectProfile('second');
+    await service.setCinema('child', 'Galaxy');
+    await service.rateNight('child', night['date'], 0);
+    expect(service.cinemaFor('child'), 'Beach');
+    expect(service.cinemaIntroFor('child'), isFalse);
+    expect(service.cinemaIntroFor('second'), isTrue);
+    expect(service.nights('second'), isEmpty);
+    expect(service.nights('child').single['rating'], 2);
+    service.selectProfile('adult');
+    await service.clearWatched();
+    expect(service.nights('child'), isEmpty);
+  });
+
+  test('guide queues unknowns, enforces conflicting ratings and keeps parent decisions across restarts', () async {
+    final movie = _item('m');
+    await service.queueFamilyReview('child', [movie]);
+    expect(service.reportsFor('child'), contains(movie.globalKey));
+    await expectLater(service.updateGuide('child', 'adult', verifiedOnly: true), throwsStateError);
+    service.selectProfile('adult');
+    await service.updateGuide(
+      'child',
+      'adult',
+      verifiedOnly: true,
+      key: movie.globalKey,
+      report: {
+        'title': 'Movie',
+        'ratings': ['US/G', 'GB/PG'],
+      },
+    );
+    service.selectProfile('child');
+    expect(service.allows(movie), isFalse);
+    service.selectProfile('adult');
+    await service.updateGuide(
+      'child',
+      'adult',
+      key: movie.globalKey,
+      report: {
+        'title': 'Movie',
+        'ratings': ['US/G', 'GB/PG'],
+        'reviewed': true,
+      },
+    );
+    await service.reloadAfterBackupRestore();
+    service.selectProfile('child');
+    expect(service.allows(movie), isTrue);
+    expect(service.allows(_item('other', rating: 'G')), isFalse);
+    expect(service.allows(movie.copyWith(contentRating: 'R')), isFalse);
+  });
+
+  test('strictest family age and guide severity follow the show into direct episode playback', () async {
+    final episode = _item('ep', kind: MediaKind.episode, series: 'series', rating: 'G');
+    for (final report in [
+      {
+        'ratings': ['GB/U', 'US/PG-13'],
+        'reviewed': true,
+      },
+      {
+        'levels': {'Violence': 2},
+      },
+      {'blocked': true},
+    ]) {
+      service.selectProfile('adult');
+      await service.updateGuide('child', 'adult', key: 'server:series', report: report, limits: {'Violence': 1});
+      service.selectProfile('child');
+      expect(service.allows(episode), isFalse);
+      expect(service.allows(_item('m', rating: 'G').copyWith(summary: 'Mild violence')), isTrue);
+      expect(service.allows(_item('n', rating: 'G').copyWith(summary: 'Strong violence')), isFalse);
+    }
+  });
+
+  test('family movie night intersects sibling rules without changing profile', () async {
+    service.selectProfile('adult');
+    await service.setChild('sibling', parentId: 'adult', maxAge: 7, approvedOnly: true);
+    final movie = _item('one', rating: 'G');
+    await service.setTitleApproval('sibling', 'adult', movie.globalKey, title: 'One');
+    service.selectProfile('child');
+    final choices = service.familyMovies([movie, _item('two', rating: 'G')], {'child', 'sibling'}, DateTime.now());
+    expect(choices.map((item) => item.id), ['one']);
+    expect(service.activeId, 'child');
+  });
+
+  test('radio requires an exact parent selection and still enforces ratings', () async {
+    final track = _item('song', kind: MediaKind.track, rating: 'G');
+    await service.toggleRadio('adult', 'child', track);
+    expect(service.allows(track), isFalse);
+    service.selectProfile('adult');
+    await service.toggleRadio('adult', 'child', track);
+    service.selectProfile('child');
+    expect(service.allows(track), isTrue);
+    expect(service.allows(track.copyWith(id: 'other')), isFalse);
+    expect(service.allows(track.copyWith(contentRating: 'R')), isFalse);
+  });
+
+  test('an episode pass is exact, checks ratings and can only be claimed once', () async {
+    service.selectProfile('adult');
+    await service.setChild('child', parentId: 'adult', maxAge: 7, approvedOnly: true);
+    final episode = _item('one', kind: MediaKind.episode, series: 'series', rating: 'G').copyWith(title: 'Episode one');
+    final other = episode.copyWith(id: 'two');
+    for (final item in [episode, other]) await service.offer('adult', 'child', item);
+    service.selectProfile('child');
+    for (final item in [episode, other]) await service.request('child', item.globalKey);
+    service.selectProfile('adult');
+    await service.review('adult', 'child', episode.globalKey, true, once: true);
+    await service.review('adult', 'child', other.globalKey, true);
+    service.selectProfile('child');
+    expect(service.allows(episode.copyWith(id: 'three')), isFalse);
+    expect(service.allows(episode.copyWith(serverId: 'other')), isFalse);
+    expect(service.allows(episode), isTrue);
+    expect(await Future.wait([service.claimPlayback(episode), service.claimPlayback(episode)]), [true, false]);
+    expect(service.allows(episode), isFalse);
+    expect(service.allows(other), isTrue);
+    expect(service.allows(other.copyWith(contentRating: 'R')), isFalse);
+  });
+
+  test('learning hours use only adult selections and support overnight windows', () async {
+    service.selectProfile('adult');
+    await service.setChild(
+      'child',
+      parentId: 'adult',
+      maxAge: 7,
+      updateTimeLimits: true,
+      learningStart: 1380,
+      learningEnd: 60,
+    );
+    final show = _item('series', kind: MediaKind.show, rating: 'G');
+    final episode = _item('ep', kind: MediaKind.episode, series: 'series', rating: 'G');
+    final movie = _item('movie', rating: 'G');
+    await service.toggleLearning('adult', 'child', show);
+    service.selectProfile('child');
+    await service.toggleLearning('adult', 'child', movie);
+    expect(service.learningAllows('child', episode, DateTime(2026, 1, 1, 23)), isTrue);
+    expect(service.learningAllows('child', movie, DateTime(2026, 1, 1, 23)), isFalse);
+    expect(service.learningAllows('child', movie, DateTime(2026, 1, 2, 0, 59)), isFalse);
+    expect(service.learningAllows('child', movie, DateTime(2026, 1, 2, 1)), isTrue);
+  });
+
+  test('sensitivity filters retain a flagged show across sparse episode lookups', () async {
+    service.selectProfile('adult');
+    await service.setChild('child', parentId: 'adult', maxAge: 7, avoid: ['Flashing lights']);
+    service.selectProfile('child');
+    final show = _item('show', kind: MediaKind.show, rating: 'G').copyWith(summary: 'Contains flashing lights.');
+    expect(service.allows(show), isFalse);
+    expect(service.allows(_item('ep', kind: MediaKind.episode, series: 'show', rating: 'G')), isFalse);
+    expect(service.allows(_item('other', rating: 'G')), isTrue);
+  });
+
+  test('only parent-curated requests can be submitted or approved', () async {
+    service.selectProfile('adult');
+    await service.setChild('child', parentId: 'adult', maxAge: 7, approvedOnly: true);
+    final movie = _item('movie', rating: 'G').copyWith(title: 'Family');
+    await service.offer('adult', 'child', movie);
+    service.selectProfile('child');
+    await service.request('child', 'server:other');
+    await service.request('child', movie.globalKey);
+    expect(service.requests('child'), [movie.globalKey]);
+    await service.review('adult', 'child', movie.globalKey, true);
+    expect(service.allows(movie), isFalse);
+    service.selectProfile('adult');
+    await service.review('adult', 'child', movie.globalKey, true);
+    service.selectProfile('child');
+    expect(service.requests('child'), isEmpty);
+    expect(service.allows(movie), isTrue);
+  });
+
+  test('sending cannot override restrictions; hiding a show covers episodes', () async {
+    final show = _item('show', kind: MediaKind.show, rating: 'G');
+    final episode = _item('episode', kind: MediaKind.episode, series: 'show', rating: 'G');
+    final adult = _item('adult', rating: 'R');
+    await service.parentPick('adult', 'child', show, hide: true);
+    expect(service.allows(episode), isTrue);
+    service.selectProfile('adult');
+    await service.parentPick('adult', 'child', show, hide: true);
+    await service.parentPick('adult', 'child', adult, hide: false);
+    service.selectProfile('child');
+    expect(service.allows(episode), isFalse);
+    expect(service.allows(adult), isFalse);
+    await service.toggleCollection('child', KidsProfileService.collections.first, adult);
+    expect(service.collectionKeys('child', KidsProfileService.collections.first), isEmpty);
+  });
+
+  test('weekend budget, overnight bedtime and movie fit stay child scoped', () async {
+    service.selectProfile('adult');
+    await service.setChild(
+      'child',
+      parentId: 'adult',
+      maxAge: 7,
+      updateTimeLimits: true,
+      dailyWatchMinutes: 30,
+      weekend: 90,
+      bedtimeStart: 1200,
+      bedtimeEnd: 420,
+      autoplay: false,
+      fitMovies: true,
+    );
+    final friday = DateTime(2026, 12, 18, 19, 45);
+    expect(service.budgetFor('child', friday), 30);
+    expect(service.budgetFor('child', friday.add(const Duration(days: 1))), 90);
+    expect(service.minutesToBed('child', DateTime(2026, 12, 19, 1)), 0);
+    final movie = _item('movie', rating: 'G').copyWith(durationMs: 900000);
+    service.selectProfile('child');
+    expect(service.permitsAutoplay, isFalse);
+    expect(service.fitsBedtime(movie, friday), isTrue);
+    expect(service.fitsBedtime(movie, friday.add(const Duration(seconds: 1))), isFalse);
+    service.selectProfile('adult');
+    expect(service.permitsAutoplay, isTrue);
+    expect(service.fitsBedtime(movie, friday.add(const Duration(seconds: 1))), isTrue);
+  });
 
   test('approval mode never grants access via a permissive rating or a different copy', () async {
     final show = _item('show', kind: MediaKind.show, rating: 'TV-Y').copyWith(libraryId: 'family');
-    final episode = _item('episode', kind: MediaKind.episode, rating: 'TV-Y', series: show.id)
-        .copyWith(libraryId: 'family');
+    final episode = _item(
+      'episode',
+      kind: MediaKind.episode,
+      rating: 'TV-Y',
+      series: show.id,
+    ).copyWith(libraryId: 'family');
     final movie = _item('movie', rating: 'G').copyWith(libraryId: 'family');
     service.selectProfile('adult');
-    await service.setChild('child', parentId: 'adult', maxAge: 7, allowedLibraries: {'server:family'}, approvedOnly: true);
+    await service.setChild(
+      'child',
+      parentId: 'adult',
+      maxAge: 7,
+      allowedLibraries: {'server:family'},
+      approvedOnly: true,
+    );
     await service.setTitleApproval('child', 'adult', show.globalKey, title: 'Family show');
     await service.setTitleApproval('child', 'adult', movie.globalKey, title: 'Family movie');
     service.selectProfile('child');

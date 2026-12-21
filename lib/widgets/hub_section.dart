@@ -56,8 +56,8 @@ enum HubCardSizing {
 /// - Children render focus visuals based on the passed index
 /// - Focus never "escapes" to random elements
 class HubSection extends StatefulWidget {
-  static double tvProgressWidth(double width, double gap, int density, {required bool spotlight}) {
-    final count = (spotlight ? 5 : 4.3) + (3 - density) * .32;
+  static double tvProgressWidth(double width, double gap, int density) {
+    final count = 4.3 + (3 - density) * .32;
     return (width + gap) / count - gap;
   }
 
@@ -88,11 +88,13 @@ class HubSection extends StatefulWidget {
   final HomeRowOptions? homeOptions;
   final bool cinemaArtwork;
   final double? maxPosterHeight;
+  final bool fillPosterHeight;
 
   /// Larger, viewport-scaled artwork for the streaming Home catalog.
   final bool streamingHome;
   final Pref<int>? sizePref;
-  Pref<int> get posterSize => sizePref ?? (streamingHome ? SettingsService.homePosterSize : SettingsService.libraryDensity);
+  Pref<int> get posterSize =>
+      sizePref ?? (streamingHome ? SettingsService.homePosterSize : SettingsService.libraryDensity);
 
   /// Overrides the default media navigation for an item.
   final ValueChanged<MediaItem>? onItemTap;
@@ -152,6 +154,7 @@ class HubSection extends StatefulWidget {
     this.homeOptions,
     this.cinemaArtwork = false,
     this.maxPosterHeight,
+    this.fillPosterHeight = false,
     this.streamingHome = false,
     this.sizePref,
     this.onItemTap,
@@ -508,20 +511,22 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
   Future<void> _navigateToHubDetail(BuildContext context) async {
     final hubId = widget.hub.id;
     final route = MaterialPageRoute<void>(
-        builder: (context) => HubDetailScreen(
-          hub: widget.hub,
-          sizePref: widget.posterSize,
-          loadItems: widget.loadMoreItems,
-          isInContinueWatching: widget.isInContinueWatching,
-          usesContinueWatchingAction: widget.usesContinueWatchingAction,
-          onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
-        ),
+      builder: (context) => HubDetailScreen(
+        hub: widget.hub,
+        sizePref: widget.posterSize,
+        loadItems: widget.loadMoreItems,
+        isInContinueWatching: widget.isInContinueWatching,
+        usesContinueWatchingAction: widget.usesContinueWatchingAction,
+        onRemoveFromContinueWatching: widget.onRemoveFromContinueWatching,
+      ),
     );
     await Navigator.push(context, route);
     if (!mounted || !widget.streamingHome || !PlatformDetector.isTV()) return;
     // Wait for route focus restoration before aligning the single-shelf viewport.
     await route.completed;
-    if (!mounted || widget.hub.id != hubId || ModalRoute.isCurrentOf(this.context) != true ||
+    if (!mounted ||
+        widget.hub.id != hubId ||
+        ModalRoute.isCurrentOf(this.context) != true ||
         !TickerMode.valuesOf(this.context).enabled) {
       return;
     }
@@ -865,12 +870,9 @@ class HubSectionState extends State<HubSection> with MountedSetStateMixin, Skele
                           ? double.infinity
                           : math.max(48.0, maxHeight * densityScale - (mobileDetails ? textScaler.scale(48) : 0));
                       final preferredWidth = landscape
-                          ? HubSection.tvProgressWidth(
-                              constraints.maxWidth,
-                              cardGap,
-                              density,
-                              spotlight: widget.spotlightShelf,
-                            )
+                          ? HubSection.tvProgressWidth(constraints.maxWidth, cardGap, density)
+                          : widget.fillPosterHeight && maxHeight != null
+                          ? preferredHeight * aspect + 6
                           : math.min(desiredWidth, preferredHeight * aspect + 6);
                       final cardWidth = isTv && widget.streamingHome
                           ? math.min(preferredWidth, math.max(6.0, availableWidth))

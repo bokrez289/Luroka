@@ -53,6 +53,7 @@ enum RemoteCommandType {
   ack,
   syncState,
   mdblistPaste,
+  familyChoice,
 }
 
 class _RemoteCommandTypeConverter extends IndexedEnumConverter<RemoteCommandType> {

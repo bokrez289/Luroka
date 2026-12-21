@@ -113,6 +113,7 @@ typedef PosterClientResolver = MediaServerClient? Function(MediaItem);
 class TvLibraryCaption extends StatelessWidget {
   const TvLibraryCaption({
     super.key,
+    this.kidsTouch = false,
     required this.item,
     this.fields = (title: true, year: true, runtime: true, imdb: true),
     this.imdbScore,
@@ -122,6 +123,7 @@ class TvLibraryCaption extends StatelessWidget {
   });
   final MediaItem item;
   final PosterFields fields;
+  final bool kidsTouch;
   final MediaRatingSource? imdbScore;
   final bool lookupById;
   final Widget? source;
@@ -153,9 +155,14 @@ class TvLibraryCaption extends StatelessWidget {
         final small = TextStyle(fontSize: 10.8 * scale, height: 1.2, color: Colors.white.withValues(alpha: .91));
         final title = Text(
           item.displayTitle,
-          maxLines: 1,
+          maxLines: kidsTouch ? 2 : 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13 * scale, height: 1.18),
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: kidsTouch ? FontWeight.w800 : FontWeight.w600,
+            fontSize: kidsTouch ? (15 * scale).clamp(13, 19) : 13 * scale,
+            height: 1.18,
+          ),
         );
         final content = DecoratedBox(
           decoration: const BoxDecoration(
@@ -173,7 +180,11 @@ class TvLibraryCaption extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (fields.title)
-                  PlatformDetector.isMobile(context) ? TouchPosterTitle(title: title) : TvPosterTitle(title: title),
+                  kidsTouch
+                      ? title
+                      : PlatformDetector.isMobile(context)
+                      ? TouchPosterTitle(title: title)
+                      : TvPosterTitle(title: title),
                 if (episodeLabel != null)
                   Text(episodeLabel!, style: small, maxLines: 1, overflow: TextOverflow.ellipsis),
                 if (metadata.isNotEmpty || score != null) ...[

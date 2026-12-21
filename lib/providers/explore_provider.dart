@@ -489,6 +489,13 @@ class ExploreProvider extends ChangeNotifier with DisposableChangeNotifierMixin 
           ),
     ];
     hubs.removeWhere((row) => row.hub.items.isEmpty);
+    if (customizableShelves) {
+      final byId = {for (final hub in hubs) hub.row?.name ?? hub.providerHubId: hub};
+      hubs.clear();
+      for (final id in _catalogSources.discoveryShelfIds) {
+        if (byId[id] case final hub?) hubs.add(hub);
+      }
+    }
     _hubsCache = hubs;
     _hubsCacheKey = key;
     return hubs;

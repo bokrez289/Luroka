@@ -106,6 +106,7 @@ class _WatchTogetherScreenState extends State<WatchTogetherScreen> with MountedS
       _View.connecting => _ConnectingView(attempt: _attempt),
       _View.room => const _RoomView(),
     };
+    final tablet = PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600;
     // The venue: forced dark theme over the night backdrop, so every shared
     // section widget reads as designed on phone and TV.
     return WatchCinema.backdrop(
@@ -124,11 +125,23 @@ class _WatchTogetherScreenState extends State<WatchTogetherScreen> with MountedS
                 bottom: false,
                 sliver: SliverPadding(
                   padding: const EdgeInsets.all(16),
-                  sliver: SliverToBoxAdapter(
-                    child: Center(
+                  sliver: SliverLayoutBuilder(
+                    builder: (_, bounds) => SliverToBoxAdapter(
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: PlatformDetector.isTV() ? 1100 : 640),
-                        child: KeyedSubtree(key: ValueKey(view), child: body),
+                        constraints: BoxConstraints(
+                          minHeight: tablet
+                              ? (bounds.viewportMainAxisExtent - bounds.precedingScrollExtent - 16).clamp(
+                                  0.0,
+                                  double.infinity,
+                                )
+                              : 0,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: PlatformDetector.isTV() ? 1100 : 640),
+                            child: KeyedSubtree(key: ValueKey(view), child: body),
+                          ),
+                        ),
                       ),
                     ),
                   ),

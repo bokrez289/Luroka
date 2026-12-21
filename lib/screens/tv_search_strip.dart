@@ -83,12 +83,14 @@ class _SearchStripState extends State<_SearchStrip> {
       final width = bounds.maxWidth - 40;
       final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
       final compact = width < 790 || largeText;
-      // Only Seerr has a single row sized to the remaining viewport.
+      // Single-row results use the remaining viewport instead of reserving space for episodes.
       final singleRow = bounds.hasBoundedHeight;
-      final tall = singleRow && bounds.maxHeight > width * .31;
+      final tall = singleRow && widget.hits.length <= 3 && bounds.maxHeight > width * .30;
       final (columns, fraction) = tall
           ? (2, .53)
-          : compact || singleRow
+          : singleRow
+          ? (3, .44)
+          : compact
           ? (3, .47)
           : (4, .41);
       final card = widget.episode ? (width - gap * (columns - 1)) / columns : width * (1 - fraction) / columns - gap;
@@ -116,6 +118,7 @@ class _SearchStripState extends State<_SearchStrip> {
           height: singleRow ? null : height + 12,
           child: ListView.builder(
             controller: _scroll,
+            scrollCacheExtent: ScrollCacheExtent.pixels(singleRow ? card * 4 : 250),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.all(6),
             itemCount: widget.hits.length,

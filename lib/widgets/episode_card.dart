@@ -194,7 +194,12 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                       key: ValueKey('episode_play_${episode.id}'),
                       onTap: mobile ? widget.onTap : null,
                       child: SizedBox(
-                        width: mobile ? (MediaQuery.sizeOf(context).width * 0.32).clamp(100, 144) : 144,
+                        width: mobile
+                            ? (MediaQuery.sizeOf(context).width * .38).clamp(
+                                100.0,
+                                PlatformDetector.isTablet(context) ? 224.0 : 168.0,
+                              )
+                            : 144,
                         child: Stack(
                           children: [
                             ClipRRect(
@@ -241,7 +246,11 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                             ),
 
                             Positioned.fill(
-                              child: WatchedIndicator(item: episode, size: WatchedIndicatorSize.compact),
+                              child: WatchedIndicator(
+                                item: episode,
+                                size: mobile ? WatchedIndicatorSize.standard : WatchedIndicatorSize.compact,
+                                progressHeight: mobile ? 5 : null,
+                              ),
                             ),
                           ],
                         ),
@@ -313,14 +322,17 @@ class _EpisodeCardState extends State<EpisodeCard> with ContextMenuTapMixin<Epis
                                 maxLines: 3,
                               )
                             else
-                              CollapsibleText(
-                                text: episode.summary!,
-                                maxLines: mobile ? 2 : 3,
-                                small: true,
-                                suppressExpandSemantics: true,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
+                              Semantics(
+                                label: episode.summary!,
+                                excludeSemantics: true,
+                                child: CollapsibleText(
+                                  text: episode.summary!,
+                                  maxLines: mobile ? 2 : 3,
+                                  small: true,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall?.copyWith(color: tokens(context).textMuted, height: 1.3),
+                                ),
                               ),
                           ],
 

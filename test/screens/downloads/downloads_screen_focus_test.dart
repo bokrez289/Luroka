@@ -18,6 +18,7 @@ import 'package:luroka/navigation/main_screen_scope.dart';
 import 'package:luroka/providers/download_provider.dart';
 import 'package:luroka/providers/multi_server_provider.dart';
 import 'package:luroka/screens/downloads/downloads_screen.dart';
+import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/services/download_manager_service.dart';
 import 'package:luroka/services/download_storage_service.dart';
 import 'package:luroka/services/jellyfin_api_cache.dart';
@@ -92,6 +93,23 @@ void main() {
     if (await temporaryDirectory.exists()) {
       await temporaryDirectory.delete(recursive: true);
     }
+  });
+
+  testWidgets('remote Back exits pushed Downloads from its tabs', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    final key = GlobalKey<DownloadsScreenState>();
+    await _pumpScreen(tester, db, downloadProvider, multiServerProvider, screenKey: key);
+    Navigator.of(key.currentContext!).push(DownloadsScreen.route());
+    await tester.pumpAndSettle();
+    final pushed = tester.state<DownloadsScreenState>(find.byType(DownloadsScreen));
+    expect(pushed, isNot(key.currentState));
+    pushed.getTabChipFocusNode(2).requestFocus();
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'tab_chip_movies');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(DownloadsScreen)), key.currentState);
   });
 
   testWidgets('All is the default offline poster grid and music appears only when present', (tester) async {

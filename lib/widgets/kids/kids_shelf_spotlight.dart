@@ -11,6 +11,7 @@ import '../../theme/kids_style.dart';
 import '../../utils/content_utils.dart';
 import '../../utils/media_image_helper.dart';
 import '../optimized_media_image.dart';
+import 'kids_atmosphere_picker.dart' show sceneAsset;
 
 /// A display surface, not a focus stop: OK still acts on the selected poster.
 class KidsShelfSpotlight extends StatelessWidget {
@@ -22,6 +23,7 @@ class KidsShelfSpotlight extends StatelessWidget {
     required this.resume,
     required this.inset,
     required this.quiet,
+    this.scene,
     this.background = ink,
     this.accent,
   });
@@ -29,6 +31,7 @@ class KidsShelfSpotlight extends StatelessWidget {
   final MediaItem item;
   final MediaServerClient? client;
   final bool spoiler, resume, quiet;
+  final String? scene;
   final double inset;
   final Color background;
   final Color? accent;
@@ -51,7 +54,13 @@ class KidsShelfSpotlight extends StatelessWidget {
       if (item.contentRating?.isNotEmpty == true) formatContentRating(item.contentRating!),
       if (item.year != null) '${item.year}',
     ];
-    Widget fallback() => quiet
+    Widget fallback() => scene != null
+        ? Image.asset(
+            sceneAsset(scene!),
+            fit: BoxFit.cover,
+            alignment: Alignment(1, scene == 'Sunlit Coast' ? -.62 : -.35),
+          )
+        : quiet
         ? const ColoredBox(color: Color(0xff1c3143))
         : Image.asset('assets/branding/kids-world-tv.webp', fit: BoxFit.cover, alignment: Alignment.centerRight);
     return LayoutBuilder(
@@ -80,7 +89,13 @@ class KidsShelfSpotlight extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [ink, ink, ink.withValues(alpha: .89), ink.withValues(alpha: .21), ink.withValues(alpha: 0)],
+                    colors: [
+                      ink,
+                      ink,
+                      ink.withValues(alpha: .89),
+                      ink.withValues(alpha: .21),
+                      ink.withValues(alpha: 0),
+                    ],
                     stops: const [0, .25, .39, .65, 1],
                   ),
                 ),
@@ -120,7 +135,11 @@ class KidsShelfSpotlight extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  resume ? Icons.play_arrow_rounded : Icons.auto_awesome_rounded,
+                                  resume
+                                      ? Icons.play_arrow_rounded
+                                      : item.kind == MediaKind.movie
+                                      ? Icons.movie_rounded
+                                      : Icons.tv_rounded,
                                   size: 15,
                                   color: accent,
                                 ),
@@ -145,8 +164,8 @@ class KidsShelfSpotlight extends StatelessWidget {
                       child: ClearLogoImage(
                         client: client,
                         logoPath: item.clearLogoPath,
-                        width: math.min(textWidth, 260),
-                        height: (bounds.maxHeight * .30).clamp(38, 95),
+                        width: math.min(textWidth, scene == null ? 260 : bounds.maxWidth * .36),
+                        height: (bounds.maxHeight * (scene == null ? .30 : .39)).clamp(38, scene == null ? 95 : 152),
                         fallbackWidth: textWidth,
                         fadeInDuration: duration,
                         fallbackBuilder: (_) => Align(

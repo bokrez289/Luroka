@@ -245,18 +245,59 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// Claim [globalKey] for an explicit [profileId] — sync rules claim for
   /// the RULE'S owner, not whoever is active when the pass lands, so a
   /// mid-run profile switch can't leak ownership across profiles.
-  Future<bool> _claimDownloadForProfile(String globalKey, _QueueOwnership ownership, MediaServerClient client) async {
-    if (!_isQueueOwnershipCurrent(ownership)) return false;
-    if (_ownedDownloadKeys.contains(globalKey)) return false;
-    await _database.addDownloadOwner(
-      profileId: ownership.profileId,
-      globalKey: globalKey,
-      backendId: client.backend.id,
-      clientScopeId: client.cacheServerId,
-    );
-    if (!_isQueueOwnershipCurrent(ownership)) return false;
-    _ownedDownloadKeys.add(globalKey);
-    return true;
+  // Reserve the reported size while the database write is in flight, before
+  // the download manager publishes its first progress event.
+  final _reservedBytes = <(String, String), int>{};
+  Future<bool> _claimDownloadForProfile(
+    String globalKey,
+    _QueueOwnership ownership,
+    MediaServerClient client, {
+    MediaItem? item,
+    int index = 0,
+  }) async {
+    if (!_isQueueOwnershipCurrent(ownership) || _ownedDownloadKeys.contains(globalKey)) return false;
+    final profileId = ownership.profileId;
+    final limit = KidsProfileService.instance.storageFor(profileId);
+    final reservation = (profileId, globalKey);
+    if (limit != null) {
+      if (_reservedBytes.containsKey(reservation)) return false;
+      var size = _downloads[globalKey]?.totalBytes ?? 0;
+      if (size <= 0) {
+        final versions = item?.mediaVersions;
+        if (versions != null && index >= 0 && index < versions.length) {
+          final parts = versions[index].parts;
+          if (parts.every((part) => (part.sizeBytes ?? 0) > 0))
+            size = parts.fold<int>(0, (n, part) => n + part.sizeBytes!);
+        }
+      }
+      if (size <= 0) throw StateError('Cannot check the size of this download against the travel allowance.');
+      var used = 0;
+      for (final key in _ownedDownloadKeys) {
+        final bytes = _downloads[key]?.totalBytes ?? 0;
+        final estimate = bytes > 0 ? bytes : _reservedBytes[(profileId, key)] ?? 0;
+        if (estimate <= 0) throw StateError('Wait for pending downloads to report their size.');
+        used += estimate;
+      }
+      for (final entry in _reservedBytes.entries) {
+        if (entry.key.$1 == profileId && !_ownedDownloadKeys.contains(entry.key.$2)) used += entry.value;
+      }
+      if (used + size > limit * 1073741824) throw StateError('This download exceeds the $limit GiB travel allowance.');
+      _reservedBytes[reservation] = size;
+    }
+    try {
+      await _database.addDownloadOwner(
+        profileId: profileId,
+        globalKey: globalKey,
+        backendId: client.backend.id,
+        clientScopeId: client.cacheServerId,
+      );
+      if (!_isQueueOwnershipCurrent(ownership)) return false;
+      _ownedDownloadKeys.add(globalKey);
+      return true;
+    } finally {
+      if (!_isQueueOwnershipCurrent(ownership) || !_ownedDownloadKeys.contains(globalKey))
+        _reservedBytes.remove(reservation);
+    }
   }
 
   Future<bool> _releaseDownloadForProfile(
@@ -293,6 +334,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       );
     }
     if (_activeProfileId == profileId) {
+      _reservedBytes.remove((profileId, globalKey));
       _ownedDownloadKeys.remove(globalKey);
     }
     return true;
@@ -686,16 +728,17 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
       Map.unmodifiable(Map.fromEntries(_downloads.entries.where(_ownsProgressEntry)));
 
   /// Whether this profile has downloads worth showing in navigation.
-  bool get hasVisibleDownloads => _queueing.isNotEmpty || _downloads.entries.any((entry) =>
-      _ownsProgressEntry(entry) && entry.value.status != DownloadStatus.cancelled);
+  bool get hasVisibleDownloads =>
+      _queueing.isNotEmpty ||
+      _downloads.entries.any((entry) => _ownsProgressEntry(entry) && entry.value.status != DownloadStatus.cancelled);
 
   /// Only advertise child downloads when owned metadata passes parental policy.
   bool get hasAccessibleKidsDownloads {
     final allowed = metadata;
-    return _downloads.entries.any((entry) =>
-        _ownsProgressEntry(entry) &&
-        entry.value.status != DownloadStatus.cancelled &&
-        allowed.containsKey(entry.key));
+    return _downloads.entries.any(
+      (entry) =>
+          _ownsProgressEntry(entry) && entry.value.status != DownloadStatus.cancelled && allowed.containsKey(entry.key),
+    );
   }
 
   /// Whether the active profile owns a failed download.
@@ -941,8 +984,11 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   /// Completed, owned episode downloads across every show. Missing library
   /// identity is inherited from the stored show row so a leaf groups and
   /// filters the same way its containers do.
-  List<MediaItem> get downloadedEpisodes =>
-      _leavesWhere(include: _isCompletedDownload, isLeaf: (meta) => meta.isEpisode, containerOf: _showLibraryFallbackFor);
+  List<MediaItem> get downloadedEpisodes => _leavesWhere(
+    include: _isCompletedDownload,
+    isLeaf: (meta) => meta.isEpisode,
+    containerOf: _showLibraryFallbackFor,
+  );
 
   /// Episodes with an owned download still queued, in flight, paused or partial.
   List<MediaItem> get activeEpisodes =>
@@ -957,8 +1003,11 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   );
 
   /// Tracks with an owned download still queued, in flight, paused or partial.
-  List<MediaItem> get activeTracks =>
-      _leavesWhere(include: _isActiveDownload, isLeaf: (meta) => meta.kind == MediaKind.track, containerOf: _albumLibraryFallbackFor);
+  List<MediaItem> get activeTracks => _leavesWhere(
+    include: _isActiveDownload,
+    isLeaf: (meta) => meta.kind == MediaKind.track,
+    containerOf: _albumLibraryFallbackFor,
+  );
 
   /// Owned downloads matching [isLeaf] and [include], watch state applied, with
   /// missing library identity filled from the stored row [containerOf] finds.
@@ -997,17 +1046,16 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     required bool Function(DownloadStatus?) include,
   }) {
     final parsed = showKey == null ? null : parseGlobalKey(showKey);
-    final episodes = _leavesWhere(
-      include: include,
-      isLeaf: (meta) => meta.isEpisode,
-      containerOf: _showLibraryFallbackFor,
-    ).where((episode) {
-      if (showKey == null) return true;
-      if (parsed != null) {
-        return episode.serverId == parsed.serverId.value && episode.grandparentId == parsed.ratingKey;
-      }
-      return episode.grandparentId == showKey;
-    });
+    final episodes =
+        _leavesWhere(include: include, isLeaf: (meta) => meta.isEpisode, containerOf: _showLibraryFallbackFor).where((
+          episode,
+        ) {
+          if (showKey == null) return true;
+          if (parsed != null) {
+            return episode.serverId == parsed.serverId.value && episode.grandparentId == parsed.ratingKey;
+          }
+          return episode.grandparentId == showKey;
+        });
 
     // Group by season identity: the parent ratingKey when episodes carry one,
     // the season number otherwise. The key always includes the server and
@@ -1821,7 +1869,13 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
           appLogger.w('Failed to pin metadata while claiming $globalKey', error: e);
         }
         if (!_isQueueOwnershipCurrent(ownership)) return false;
-        final claimed = await _claimDownloadForProfile(globalKey, ownership, client);
+        final claimed = await _claimDownloadForProfile(
+          globalKey,
+          ownership,
+          client,
+          item: metadataToStore,
+          index: mediaIndex,
+        );
         if (!_isQueueOwnershipCurrent(ownership)) return false;
         if (claimed) {
           await _hydrateClaimedDownload(metadataToStore, client, ownership: ownership, relatedContext: relatedContext);
@@ -1893,7 +1947,7 @@ class DownloadProvider extends ChangeNotifier with DisposableChangeNotifierMixin
     if (!_isQueueOwnershipCurrent(ownership)) return false;
     _metadata[globalKey] = metadataToStore;
 
-    await _claimDownloadForProfile(globalKey, ownership, client);
+    await _claimDownloadForProfile(globalKey, ownership, client, item: metadataToStore, index: resolvedIndex);
     if (!_isQueueOwnershipCurrent(ownership)) return false;
 
     _downloads[globalKey] = DownloadProgress(globalKey: globalKey, status: DownloadStatus.queued);

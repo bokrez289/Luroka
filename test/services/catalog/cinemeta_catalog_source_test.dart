@@ -7,12 +7,39 @@ import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/models/catalog/catalog_item.dart';
 import 'package:luroka/services/catalog/catalog_source.dart';
 import 'package:luroka/services/catalog/cinemeta_catalog_source.dart';
+import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/services/catalog/discovery_awards.dart';
 import '../../test_helpers/prefs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(resetSharedPreferencesForTest);
+
+  test('Cinemeta can flag a theme but its audience score cannot certify a title', () async {
+    final source = CinemetaCatalogSource(
+      httpClient: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'meta': {
+              'id': 'tt12345',
+              'name': 'Test',
+              'type': 'movie',
+              'imdbRating': '7',
+              'genres': ['Horror'],
+              'description': 'Strong violence',
+            },
+          }),
+          200,
+        ),
+      ),
+    );
+    addTearDown(source.dispose);
+    final meta = await source.familyMetadata(MediaKind.movie, 'tt12345');
+    expect(meta!.certification, isNull);
+    expect(KidsProfileService.contentClues(meta), containsAll(['Scary scenes', 'Violence']));
+    expect(await source.familyMetadata(MediaKind.movie, 'tt98765'), isNull);
+    expect(await source.familyMetadata(MediaKind.show, 'tt12345'), isNull);
+  });
 
   test('show schedule validates identity and dates, deduplicates numbers and omits unknown air dates', () async {
     final source = CinemetaCatalogSource(

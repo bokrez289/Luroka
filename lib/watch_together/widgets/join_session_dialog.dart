@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/kids/kids_artwork.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:openwatchparty/openwatchparty.dart' as owp;
@@ -101,7 +102,18 @@ class _JoinRoomDialogState extends State<JoinRoomDialog> {
     return PopScope<bool>(
       onPopInvokedWithResult: _onPopped,
       child: AlertDialog(
-        title: Text(t.watchTogether.joinRoom),
+        scrollable: true,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.asset(cinemaAsset('theatre-3'), height: 104, width: 400, fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 14),
+            Text(t.watchTogether.joinRoom),
+          ],
+        ),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 400),
           child: Column(

@@ -5,9 +5,26 @@ extension _VideoPlayerPlaybackStartMethods on VideoPlayerScreenState {
     final currentPlayer = player;
     if (!mounted || _shuttingDown || currentPlayer == null) return;
     if ((widget.isLive && KidsProfileService.instance.isActiveKids) ||
+        !KidsProfileService.instance.fitsBedtime(_currentMetadata, DateTime.now()) ||
         !KidsProfileService.instance.allows(_currentMetadata)) {
       _presentPlaybackFailure(t.kids.blocked);
       return;
+    }
+    if (KidsProfileService.instance.isActiveKids &&
+        KidsProfileService.instance
+            .passes(KidsProfileService.instance.activeId!)
+            .contains(_currentMetadata.globalKey)) {
+      var granted = false;
+      try {
+        granted = await KidsProfileService.instance.claimPlayback(_currentMetadata);
+      } catch (error, stack) {
+        appLogger.w('Could not redeem playback pass', error: error, stackTrace: stack);
+      }
+      if (!mounted || _shuttingDown) return;
+      if (!granted) {
+        _presentPlaybackFailure(t.kids.blocked);
+        return;
+      }
     }
     final attempt = _beginPlaybackAttempt(currentPlayer);
     bool isCurrentStart() => attempt.isCurrent;

@@ -56,6 +56,7 @@ void main() {
     Object? mediaKey = 'movie-1',
     ValueChanged<BackdropArtworkSample?>? onArtworkSample,
     bool landscapeOnly = false,
+    bool avoidBlankBand = false,
     VoidCallback? onArtworkUnavailable,
   }) {
     return MaterialApp(
@@ -80,6 +81,7 @@ void main() {
               fadeDuration: _fadeDuration,
               onArtworkSample: onArtworkSample,
               landscapeOnly: landscapeOnly,
+              avoidBlankBand: avoidBlankBand,
               onArtworkUnavailable: onArtworkUnavailable,
             ),
           ),
@@ -252,6 +254,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Image), findsNothing);
     expect(unavailable, greaterThan(0));
+  });
+
+  testWidgets('Spotlight skips a white banner strip when another image is available', (tester) async {
+    await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+        ..drawColor(Colors.blue, BlendMode.src)
+        ..drawRect(const Rect.fromLTWH(0, 3, 24, 6), Paint()..color = Colors.white);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(24, 12);
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      imageProviders[first.path] = MemoryImage(png.buffer.asUint8List());
+      image.dispose();
+      picture.dispose();
+    });
+    await tester.pumpWidget(buildBackdrop([first.path, second.path], active: false, avoidBlankBand: true));
+    for (var attempt = 0; attempt < 30 && find.byType(Image).evaluate().isEmpty; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    expect(renderedFilePaths(tester), [second.path]);
+    await finishImageTransition(tester);
+    expectVisibleBackdrop(tester, second.path);
   });
 
   testWidgets('lifts dark greyscale artwork without tinting it or carrying the lift to bright artwork', (tester) async {

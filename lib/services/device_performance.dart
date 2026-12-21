@@ -53,6 +53,9 @@ class DevicePerformance {
 
   static bool get isFireStickMode => _singleton.instance?._fireStickMode ?? false;
 
+  // Full motion can run independently of the Fire Stick image and effects budgets.
+  static bool get reduceMotion => isReduced && _singleton.instance?._override != VisualEffectsSetting.full;
+
   Future<void> _detect() async {
     if (!Platform.isAndroid) return; // tvOS/iOS/desktop: always full tier
     try {

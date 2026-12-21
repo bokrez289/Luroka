@@ -51,12 +51,12 @@ void main() {
     sources = CatalogSourcesProvider(enablePublicCatalog: true);
     addTearDown(sources.dispose);
     await sources.onActiveProfileChanged('one');
-    expect(sources.discoveryShelfIds, {'imdb100', 'award:oscars:actor'});
+    expect(sources.discoveryShelfIds, orderedEquals(['imdb100', 'award:oscars:actor']));
     await sources.onActiveProfileChanged('two');
     expect(sources.discoveryShelfIds, defaultDiscoveryShelves);
     await sources.setDiscoveryShelves({});
     await sources.onActiveProfileChanged('one');
-    expect(sources.discoveryShelfIds, {'imdb100', 'award:oscars:actor'});
+    expect(sources.discoveryShelfIds, orderedEquals(['imdb100', 'award:oscars:actor']));
     await sources.onActiveProfileChanged('two');
     expect(sources.discoveryShelfIds, isEmpty);
   });
@@ -106,6 +106,6 @@ void main() {
     awards.releaseAll();
     await load;
     expect(awards.maximumActive, 3);
-    expect(explore.rowHubs.map((row) => row.providerHubId).toSet(), selected);
+    expect(explore.rowHubs.map((row) => row.providerHubId), orderedEquals(selected));
   });
 }

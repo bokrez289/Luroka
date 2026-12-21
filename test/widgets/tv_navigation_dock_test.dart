@@ -128,6 +128,38 @@ void main() {
     expect(content, 3);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Down on Search returns to Discover content; Select opens Search', (tester) async {
+    final key = GlobalKey<TvNavigationDockState>();
+    final selected = <NavigationTabId>[];
+    var content = 0;
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: Scaffold(
+            body: SizedBox(
+              height: 72,
+              child: TvNavigationDock(
+                key: key,
+                tabs: NavigationTab.getVisibleTabs(isOffline: false, hasExplore: true),
+                selected: NavigationTabId.explore,
+                onSelected: selected.add,
+                onContent: () => content++,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    key.currentState!.focusActiveItem(target: NavigationTabId.search);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    expect(content, 1);
+    expect(selected, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(selected, [NavigationTabId.search]);
+  });
+
   testWidgets('desktop pointer tap activates a dock tab', (tester) async {
     PlatformDetector.debugSetIsDesktopOSOverride(true);
     addTearDown(() => PlatformDetector.debugSetIsDesktopOSOverride(null));

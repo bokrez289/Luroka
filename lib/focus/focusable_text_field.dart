@@ -234,7 +234,7 @@ KeyEventResult _handleInputKey({
 
   if (_shouldPassNativeTvKeyToPlatform(
     usesTvKeyboard: usesTvKeyboard,
-    nativeTextInputActive: !activateNativeTextInput,
+    nativeTextInputActive: !PlatformDetector.isDesktopOS() && !activateNativeTextInput,
     enabled: enabled,
     event: event,
   )) {

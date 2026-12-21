@@ -188,6 +188,7 @@ class OnboardingScaffold extends StatelessWidget {
         final wide = bounds.maxWidth >= 740 && screen.width >= screen.height;
         final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
         final mobileWelcome = welcome && PlatformDetector.isMobile(context) && !typing;
+        final tablet = PlatformDetector.isMobile(context) && screen.shortestSide >= 600;
         final profile = preview != null;
         final inset = wide ? (bounds.maxWidth * .06).clamp(32.0, 96.0) : 20.0;
         final width = wide
@@ -219,7 +220,9 @@ class OnboardingScaffold extends StatelessWidget {
                     ),
                   Expanded(
                     child: Align(
-                      alignment: mobileWelcome || (profile && !typing) ? Alignment.center : Alignment.topCenter,
+                      alignment: mobileWelcome || ((profile || tablet) && !typing)
+                          ? Alignment.center
+                          : Alignment.topCenter,
                       child: SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(
                           6,

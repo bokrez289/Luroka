@@ -83,11 +83,13 @@ class FocusableTabChip extends StatefulWidget {
     this.onLongPress,
     this.topImage,
     this.editorial = false,
+    this.compactPadding = false,
   });
 
   @override
   State<FocusableTabChip> createState() => _FocusableTabChipState();
   final bool editorial;
+  final bool compactPadding;
 }
 
 class _FocusableTabChipState extends State<FocusableTabChip> with FocusableChipStateMixin<FocusableTabChip> {
@@ -156,6 +158,7 @@ class _FocusableTabChipState extends State<FocusableTabChip> with FocusableChipS
 
     final title = Text(
       widget.label,
+      textAlign: widget.editorial ? TextAlign.center : null,
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: foregroundColor,
         fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
@@ -183,6 +186,8 @@ class _FocusableTabChipState extends State<FocusableTabChip> with FocusableChipS
       selected: widget.isSelected,
       padding: hasImage
           ? const EdgeInsets.all(8)
+          : widget.compactPadding
+          ? const EdgeInsets.symmetric(horizontal: 4, vertical: 8)
           : widget.editorial && PlatformDetector.isMobile(context)
           ? const EdgeInsets.symmetric(horizontal: 9, vertical: 12)
           : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

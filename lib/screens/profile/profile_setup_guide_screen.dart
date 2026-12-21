@@ -57,7 +57,7 @@ enum _Preview {
   music,
   details,
   spotlight,
-  browse,
+  spotlightStyle,
   progress,
   watching,
   nextUp,
@@ -65,6 +65,7 @@ enum _Preview {
 
   String? get settingId => switch (this) {
     spotlight => settings.SettingsService.tvLivingSpotlight.key,
+    spotlightStyle => settings.SettingsService.tvSpotlightStyle.key,
     watching => settings.SettingsService.homeEpisodeThumbnails.key,
     nextUp => settings.SettingsService.tvNextUpLandscape.key,
     progress => homeContinueWatchingId,
@@ -85,6 +86,8 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   late final bool _initialSplit;
   late final bool _initialEpisodeThumbnails;
   late final bool _initialLivingSpotlight;
+  late final settings.TvSpotlightStyle _initialStyle;
+  late settings.TvSpotlightStyle _style;
   late final bool _initialNextUpLandscape;
   late bool _livingSpotlight;
   late bool _nextUpLandscape;
@@ -104,9 +107,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
   late bool _showSpotlight;
   late HomeSpotlightSource _spotlight;
   late bool _cinematic, _initialCinematic;
-  late bool _tvCinematic, _initialTvCinematic;
-  late bool _marquee, _initialMarquee;
-  late bool _tonightPicks, _initialTonightPicks;
   late bool _split;
   late bool _episodeThumbnails;
   late ShowDetailLayout _showLayout;
@@ -154,7 +154,9 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
     _active = context.read<ActiveProfileProvider>();
     _home = context.read<HomeLayoutProvider>();
     _ownerGeneration = _active.committedIdentityGeneration;
-    _theme = _initialTheme = _settings.readForProfile(widget.profileId, settings.SettingsService.themeMode).currentPreset;
+    _theme = _initialTheme = _settings
+        .readForProfile(widget.profileId, settings.SettingsService.themeMode)
+        .currentPreset;
     _posterDetails = _initialPosterDetails = _settings.readForProfile(
       widget.profileId,
       settings.SettingsService.posterDetails,
@@ -172,15 +174,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
       widget.profileId,
       settings.SettingsService.phoneCinematicSpotlight,
     );
-    _tvCinematic = _initialTvCinematic = _settings.readForProfile(
-      widget.profileId,
-      settings.SettingsService.cinematicTvHomePreview,
-    );
-    _marquee = _initialMarquee = _settings.readForProfile(widget.profileId, settings.SettingsService.tabletMarquee);
-    _tonightPicks = _initialTonightPicks = _settings.readForProfile(
-      widget.profileId,
-      settings.SettingsService.tabletTonightPicks,
-    );
     _split = _initialSplit = _home.layout.splitContinueWatching;
     _libraryLayout = _initialLibraryLayout = _home.layout.tvLibraryLayout;
     _episodeThumbnails = _initialEpisodeThumbnails = _settings.readForProfile(
@@ -191,6 +184,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
       widget.profileId,
       settings.SettingsService.tvLivingSpotlight,
     );
+    _style = _initialStyle = _settings.readForProfile(widget.profileId, settings.SettingsService.tvSpotlightStyle);
     _nextUpLandscape = _initialNextUpLandscape = _settings.readForProfile(
       widget.profileId,
       settings.SettingsService.tvNextUpLandscape,
@@ -243,11 +237,9 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
           playThemeMusic: _themeMusic != _initialThemeMusic ? _themeMusic : null,
           showSpotlight: _showSpotlight != _initialShowSpotlight ? _showSpotlight : null,
           cinematicSpotlight: _cinematic != _initialCinematic ? _cinematic : null,
-          cinematicHomePreview: _tvCinematic != _initialTvCinematic ? _tvCinematic : null,
-          marqueeSpotlight: _marquee != _initialMarquee ? _marquee : null,
-          tonightPicks: _tonightPicks != _initialTonightPicks ? _tonightPicks : null,
           showEpisodeThumbnails: _episodeThumbnails != _initialEpisodeThumbnails ? _episodeThumbnails : null,
           livingSpotlight: _livingSpotlight != _initialLivingSpotlight ? _livingSpotlight : null,
+          spotlightStyle: _style == _initialStyle ? null : _style,
           nextUpLandscape: _nextUpLandscape != _initialNextUpLandscape ? _nextUpLandscape : null,
           showLayout: _showLayout != _initialShowLayout ? _showLayout : null,
         );
@@ -405,6 +397,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
     final theme = Theme.of(context);
     final tv = PlatformDetector.isTV();
     final wide = bounds.maxWidth >= (tv ? 700 : 820) && bounds.maxWidth > bounds.maxHeight;
+    final tablet = PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600;
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final inset = wide ? (bounds.maxWidth * .05).clamp(22.0, 80.0) : 18.0;
     final short = bounds.maxHeight < 420 || bounds.maxHeight < 280 * scale;
@@ -493,7 +486,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                         builder: (context, area) {
                           if (wide) {
                             return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: tablet ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                               children: [
                                 Expanded(flex: 43, child: content),
                                 const SizedBox(width: 32),
@@ -501,7 +494,7 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                                   flex: 57,
                                   child: SingleChildScrollView(
                                     primary: false,
-                                    padding: EdgeInsets.only(top: area.maxHeight > 330 ? 40 : 0),
+                                    padding: EdgeInsets.only(top: !tablet && area.maxHeight > 330 ? 40 : 0),
                                     child: _preview(
                                       context,
                                       thumbnailHeight: (area.maxHeight - (area.maxHeight > 330 ? 104 : 64)).clamp(
@@ -645,7 +638,9 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                                               Icon(
                                                 Icons.check_circle,
                                                 size: 17,
-                                                color: focused ? MonoPalette.light.accent : MonoPalette.lurokaElectric.accent,
+                                                color: focused
+                                                    ? MonoPalette.light.accent
+                                                    : MonoPalette.lurokaElectric.accent,
                                               ),
                                           ],
                                         ),
@@ -830,31 +825,30 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
               ),
             ),
           ),
-          if (tv && _showSpotlight)
-            choice(_Preview.spotlight, t.homeLayout.tvSpotlightStyle, _livingSpotlight, (v) => _livingSpotlight = v),
-
-          if (_showSpotlight && PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600)
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'classic', label: Text(t.profileSetupGuide.spotlightClassic)),
-                ButtonSegment(value: 'marquee', label: Text(t.profileSetupGuide.spotlightMarquee)),
-                ButtonSegment(value: 'picks', label: Text(t.profileSetupGuide.spotlightTonight)),
-              ],
-              selected: {
-                _tonightPicks
-                    ? 'picks'
-                    : _marquee
-                    ? 'marquee'
-                    : 'classic',
-              },
-              onSelectionChanged: _busy
-                  ? null
-                  : (values) => setState(() {
-                      _marquee = values.single == 'marquee';
-                      _tonightPicks = values.single == 'picks';
-                      _target = _Preview.home;
-                    }),
+          if (tv && _showSpotlight) ...[
+            _onFocus(
+              _Preview.spotlightStyle,
+              SettingStepper<settings.TvSpotlightStyle>(
+                compact: true,
+                key: ValueKey(settings.SettingsService.tvSpotlightStyle.key),
+                settingId: settings.SettingsService.tvSpotlightStyle.key,
+                icon: Icons.movie_outlined,
+                title: t.homeLayout.tvSpotlightStyle,
+                subtitle: '${t.libraries.tabs.recommended}: ${settings.TvSpotlightStyle.cinemaFlow.label}',
+                values: settings.TvSpotlightStyle.values,
+                value: _style,
+                label: (style) => style.label,
+                onChanged: _busy
+                    ? null
+                    : (next) => setState(() {
+                        _target = _Preview.spotlightStyle;
+                        _style = next;
+                      }),
+              ),
             ),
+            if (_style == settings.TvSpotlightStyle.classic)
+              choice(_Preview.spotlight, _style.label, _livingSpotlight, (v) => _livingSpotlight = v),
+          ],
           if (_showSpotlight && PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide < 600)
             FocusableSwitchListTile(
               title: Text(t.profileSetupGuide.phoneSpotlight),
@@ -889,32 +883,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
               source: source,
             ),
         ]),
-        if (tv) ...[
-          const SizedBox(height: 12),
-          _guideGroup(t.tvSettingsV2.homePreviewStyle, [
-            for (final (cinematic, label) in [
-              (true, t.showDetailLayout.cinematic),
-              (false, t.profileSetupGuide.spotlightClassic),
-            ])
-              _onFocus(
-                _Preview.browse,
-                FocusableListTile(
-                  key: ValueKey('profile-guide-tv-preview-$cinematic'),
-                  title: Text(label),
-                  leading: Icon(_tvCinematic == cinematic ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-                  selected: _tvCinematic == cinematic,
-                  onTap: _busy
-                      ? null
-                      : () => setState(() {
-                          _tvCinematic = cinematic;
-                          _target = _Preview.browse;
-                          _focusedStyle = null;
-                        }),
-                ),
-                style: cinematic,
-              ),
-          ]),
-        ],
         const SizedBox(height: 12),
         _guideGroup(t.profileSetupGuide.progressHeading, [
           if (!tv) ...[Text(t.homeLayout.progressDescription, style: Theme.of(context).textTheme.bodySmall)],
@@ -1101,7 +1069,6 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
         ThemeProvider.paletteFor(mode, customPalette: custom) ??
         (theme.brightness == Brightness.dark ? MonoPalette.dark : MonoPalette.light);
     final picker = _target == _Preview.libraries;
-    final browse = _target == _Preview.browse;
     final progress = _target == _Preview.progress;
     final shelves =
         progress ||
@@ -1125,13 +1092,10 @@ class _ProfileSetupGuideScreenState extends State<ProfileSetupGuideScreen> {
                 ),
                 showSpotlight: _showSpotlight && !shelves,
                 phoneCinematic: _cinematic,
-                tvCinematic: browse ? _focusedStyle ?? _tvCinematic : _tvCinematic,
-                showBrowsePreview: browse,
-                tabletMarquee: _marquee,
-                tabletTonightPicks: _tonightPicks,
                 posterDetails: _posterDetails,
                 episodeThumbnails: _episodeThumbnails,
                 livingSpotlight: _page == 1 ? _livingSpotlight : null,
+                spotlightStyle: _page == 1 ? _style : null,
                 nextUpLandscape: _nextUpLandscape,
                 focusedSetting: _target.settingId,
                 focusPosters: _target == _Preview.posters || progress,

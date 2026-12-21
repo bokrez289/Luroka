@@ -35,7 +35,7 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsHr _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsHr $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsHr(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsHr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$addServer$hr addServer = _Translations$addServer$hr._(_root);
 	@override late final _Translations$episodeDetails$hr episodeDetails = _Translations$episodeDetails$hr._(_root);
 	@override late final _Translations$tvEdgeMenu$hr tvEdgeMenu = _Translations$tvEdgeMenu$hr._(_root);
+	@override late final _Translations$kidsUi$hr kidsUi = _Translations$kidsUi$hr._(_root);
 }
 
 // Path: tonight
@@ -640,7 +641,7 @@ class _Translations$kidsShelf$hr extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Mirni noćni krajolik';
 	@override String get movieShelf => 'Vrijeme za film';
-	@override String get showShelf => 'Pronađi sljedeću seriju';
+	@override String get showShelf => 'Serije';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Marquee';
 	@override String get electric => 'Električna';
@@ -976,7 +977,7 @@ class _Translations$kids$hr extends Translations$kids$en {
 	@override String get featuredOlder => 'U centru pažnje';
 	@override String get moreInfo => 'Više informacija';
 	@override String get movies => 'Filmovi';
-	@override String get shows => 'emisije';
+	@override String get shows => 'Serije';
 	@override String get profiles => 'Profili';
 	@override String get adultBadge => 'Odrasli';
 	@override String get avatar => 'Odaberite svoj karakter';
@@ -1280,6 +1281,7 @@ class _Translations$common$hr extends Translations$common$en {
 	@override late final _Translations$common$mediaKind$hr mediaKind = _Translations$common$mediaKind$hr._(_root);
 	@override String get stay => 'Ostani';
 	@override String get exitApp => 'Izađi';
+	@override String get exitHint => 'Ponovno pritisni Natrag za izlaz iz Luroke';
 	@override String get exitAppBody => 'Jeste li sigurni da želite izaći iz Luroke?';
 }
 
@@ -4417,6 +4419,355 @@ class _Translations$tvEdgeMenu$hr extends Translations$tvEdgeMenu$en {
 	@override String get allLibraries => 'Sve biblioteke';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$hr extends Translations$kidsUi$en {
+	_Translations$kidsUi$hr._(TranslationsHr root) : this._root = root, super.internal(root);
+
+	final TranslationsHr _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Mjesečina';
+	@override String get labelGalaxy => 'Galaksija';
+	@override String get labelRedCarpet => 'Crveni tepih';
+	@override String get labelTreehouse => 'Kućica na drvetu';
+	@override String get labelBeach => 'Plaža';
+	@override String get labelCastle => 'Dvorac';
+	@override String get labelCamping => 'Kampiranje';
+	@override String get labelWinter => 'Zima';
+	@override String get labelUnderwater => 'Pod vodom';
+	@override String get labelTapYourFavourite => 'Dodirnite svoj omiljeni';
+	@override String get labelDecideLater => 'Odlučite kasnije';
+	@override String get labelGettingYourMovieReady => 'Priprema vašeg filma…';
+	@override String get labelSkipIntro => 'Preskoči uvod';
+	@override String get labelWatchLater => 'Gledaj kasnije';
+	@override String get labelSavedToWatchLater => 'Spremljeno u Gledajte kasnije';
+	@override String get labelRemovedFromWatchLater => 'Uklonjeno iz Gledajte kasnije';
+	@override String get labelCarousel => 'Vrtuljak';
+	@override String get labelBeforeBed => 'Prije spavanja';
+	@override String get labelNewForYou => 'Novo za vas';
+	@override String get labelLittleKids => 'Mala djeca';
+	@override String get labelWorlds => 'Svjetovi';
+	@override String get labelExploreWorlds => 'Istraži svjetove';
+	@override String get labelCharacters => 'Likovi';
+	@override String get labelDinosaurs => 'Dinosauri';
+	@override String get labelDinos => 'Dinosauri';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Popis knjižnica nije dostupan. Provjerite vezu s poslužiteljem.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Popis biblioteke poslužitelja nije potpun. Provjerite dostupnost poslužitelja.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Povezani poslužitelji nisu vratili nijednu knjižnicu.';
+	@override String get labelTravel => 'Putovanje';
+	@override String get labelWatchAgain => 'Gledaj ponovno';
+	@override String get labelChooseATitle => 'Odaberite naslov';
+	@override String get labelAllTitles => 'Sve titule';
+	@override String get labelQuickWatch => 'Kratko gledanje';
+	@override String get labelAddedToMyFavourites => 'Dodano u Moje favorite';
+	@override String get labelRemovedFromMyFavourites => 'Uklonjeno iz Mojih favorita';
+	@override String get labelPickAStory => 'Odaberi priču';
+	@override String get labelNotTonight => 'Ne večeras';
+	@override String get labelIdWatchIt => 'Može!';
+	@override String get labelLoveIt => 'Odlično!';
+	@override String get labelAnything => 'Bilo što';
+	@override String get labelViewer => 'Gledatelj';
+	@override String get labelNewToUs => 'Novo kod nas';
+	@override String get labelFavourites => 'Favoriti';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Ovaj put nema primatelja. Pokušajte nasumično reproducirati filmove.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Ovaj film više nije dostupan svima.';
+	@override String get labelOff => 'Isključeno';
+	@override String get labelShuffle => 'Promiješaj';
+	@override String get labelGuest => 'Gost';
+	@override String get labelAddSomeone => 'Dodaj nekoga';
+	@override String get labelMum => 'Mama';
+	@override String get labelDad => 'Tata';
+	@override String get labelFriend => 'Prijatelj';
+	@override String get labelEnterAName => 'Unesite ime';
+	@override String get labelChooseADifferentName => 'Odaberite drugo ime.';
+	@override String get labelCancel => 'Odustani';
+	@override String get labelAdd => 'Dodaj';
+	@override String get labelFamilyNight => 'Obiteljska večer';
+	@override String get labelJustMe => 'Samo ja';
+	@override String get labelWatchTogether => 'Gledajmo zajedno';
+	@override String get labelPastNights => 'Prošle večeri';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Svi glasaju. Gosti se pridržavaju ograničenja gledanja djece.';
+	@override String get labelContinue => 'Nastavi';
+	@override String get labelFunny => 'Smiješno';
+	@override String get labelMagic => 'Magija';
+	@override String get labelAdventure => 'Avantura';
+	@override String get labelAnimals => 'Životinje';
+	@override String get labelSleepy => 'Pospano';
+	@override String get labelAnyLength => 'Bilo koje dužine';
+	@override String get labelUpTo30Min => 'Do 30 min';
+	@override String get labelUpTo1Hour => 'Do 1 sat';
+	@override String get labelFullMovie => 'Cijeli film';
+	@override String get labelSkipAndSurpriseUs => 'Preskoči i iznenadi nas';
+	@override String get labelFindMovies => 'Pronađite filmove';
+	@override String get labelPickForUs => 'Izaberite za nas';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Svi odgovarajući filmovi već su ovdje.';
+	@override String get labelChooseAnotherMovie => 'Odaberite drugi film';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Još nema podudaranja. Pokušajte s drugim raspoloženjem ili duljinom.';
+	@override String get labelStartVoting => 'Počnite glasati';
+	@override String get labelPickForMe => 'Odaberite za mene';
+	@override String get labelBrowseAll => 'Pregledaj sve';
+	@override String get labelReplaceLast => 'Zamijeni zadnji';
+	@override String get labelAddMovie => 'Dodaj film';
+	@override String get labelChooseYourMovie => 'Odaberite svoj film';
+	@override String get label01Or2Points => '0, 1 ili 2 boda';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Još uvijek vezano! Slučajnim izvlačenjem odabran je ovaj film.';
+	@override String get labelStartMovie => 'Pokreni film';
+	@override String get labelHideResults => 'Sakrij rezultate';
+	@override String get labelSeeResults => 'Pogledajte rezultate';
+	@override String get labelVoteAgain => 'Glasajte ponovo';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Filmovi koje ovdje pokrenete pojavit će se na ovoj polici.';
+	@override String get labelCouldNotSaveYourCinema => 'Nije moguće spremiti vaše kino.';
+	@override String get labelDidYouEnjoyIt => 'Jeste li uživali?';
+	@override String get labelLovedIt => 'Svidjelo mi se';
+	@override String get labelItWasGood => 'Bilo je dobro';
+	@override String get labelNotForMe => 'Ne za mene';
+	@override String get labelCouldNotSaveYourRating => 'Nije moguće spremiti vašu ocjenu.';
+	@override String get labelMovieNight => 'Filmska večer';
+	@override String get labelWhosWatching => 'Tko gleda?';
+	@override String get labelWhatsTheMood => 'Kakvo je raspoloženje?';
+	@override String get labelChooseAMoodAndALength => 'Odaberite raspoloženje i duljinu.';
+	@override String get labelTonightsNominees => 'Večerašnji kandidati';
+	@override String get labelChooseAMovieOrBrowseAll => 'Odaberite film ili pregledajte sve.';
+	@override String get labelChooseAPosterToReplaceIt => 'Odaberite poster koji ćete ga zamijeniti.';
+	@override String get labelYourVotesArePrivate => 'Vaši glasovi su privatni.';
+	@override String get labelReady => 'Spreman';
+	@override String get labelItsATie => 'To je neriješeno!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Ponovno ocijenite finaliste. Još jedno izjednačenje ide u slučajno izvlačenje.';
+	@override String get labelFinalVote => 'Konačni glas';
+	@override String get labelStillTied => 'Još uvijek vezano!';
+	@override String get labelLetTheWheelDecide => 'Neka kotač odluči.';
+	@override String get labelTonightsMovie => 'Večerašnji film';
+	@override String get labelTonightsWinner => 'Večerašnji pobjednik!';
+	@override String get labelChosenByDraw => 'Odabrano ždrijebom';
+	@override String get labelChooseAMovieToRateIt => 'Odaberite film da biste ga ocijenili.';
+	@override String get labelYourCinema => 'Vaše kino';
+	@override String get labelRememberedForYourNextMovieNight => 'Zapamćeno za vašu sljedeću filmsku večer.';
+	@override String get labelNoIntro => 'Nema uvoda';
+	@override String get labelOriginal => 'Izvornik';
+	@override String get labelLagoon => 'Laguna';
+	@override String get labelPeach => 'Breskva';
+	@override String get labelLilac => 'Jorgovan';
+	@override String get labelSailor => 'Mornar';
+	@override String get labelExplorer => 'Istraživač';
+	@override String get labelBest => 'Najbolje';
+	@override String get labelMovies => 'Filmovi';
+	@override String get labelLibraryUnavailable => 'Knjižnica nije dostupna';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Nema više dostupnih dopuštenih epizoda';
+	@override String get labelWholeSeason => 'Cijelu sezonu';
+	@override String get labelSaveSelection => 'Spremi odabir';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Nije moguće učitati epizode. Pokušajte ponovno.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Nijedan film ne odgovara ovom putovanju. Pokušajte s više vremena ili slobodnog prostora.';
+	@override String get labelSelected => 'Odabrano';
+	@override String get labelDownloaded => 'Preuzeto';
+	@override String get labelSmallest => 'Najmanji';
+	@override String get labelPackForMyTrip => 'Spakiraj se za moje putovanje';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Odaberite duljinu putovanja i željenu datoteku. Paket za moje putovanje zamjenjuje odabir filmovima koji odgovaraju. Kvaliteta ovisi o dostupnim verzijama.';
+	@override String get labelSearchTitles => 'Traži naslove';
+	@override String get labelJumpToLetter => 'Skoči na slovo';
+	@override String get labelAll => 'Sve';
+	@override String get labelShows => 'Serije';
+	@override String get labelNoTitlesHereYet => 'Ovdje još nema naslova';
+	@override String get labelCouldNotCancelDownload => 'Nije moguće otkazati preuzimanje';
+	@override String get labelShow => 'Serija';
+	@override String get labelContinueWatching => 'Nastavite gledati';
+	@override String get labelShortAdventures => 'Kratke avanture';
+	@override String get labelMiniMovies => 'Mini filmovi';
+	@override String get labelSomethingNew => 'Nešto novo';
+	@override String get labelFindMoreShows => 'Pronađite više emisija';
+	@override String get labelResume => 'Nastavi';
+	@override String get labelPlay => 'Reprodukcija';
+	@override String get labelStartWatching => 'Počni gledati';
+	@override String get labelPreviousTitle => 'Prethodni naslov';
+	@override String get labelNextTitle => 'Sljedeći naslov';
+	@override String get labelDetails => 'Pojedinosti';
+	@override String get labelRemoveFavourite => 'Ukloni favorita';
+	@override String get labelAddFavourite => 'Dodaj favorita';
+	@override String get labelRemoveFromWatchLater => 'Ukloni iz Gledaj kasnije';
+	@override String get labelAddToWatchLater => 'Dodaj u Gledaj kasnije';
+	@override String get labelPlayAgain => 'Igrajte ponovno';
+	@override String get labelMoreEpisodes => 'Više epizoda';
+	@override String get labelJustOneEpisode => 'Samo jedna epizoda';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Završite film ili epizodu i pojavit će se ovdje.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Vaše gotove priče trenutno nisu dostupne.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Odaberite svoju prvu priču za ovu zbirku.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Nijedna priča ne odgovara ovom vremenu. Pokušajte s dužim izborom.';
+	@override String get labelPickAnotherStory => 'Odaberite drugu priču';
+	@override String get labelAddTitles => 'Dodajte naslove';
+	@override String get labelKidsRadio => 'Dječji radio';
+	@override String get labelMyFavourites => 'Moji favoriti';
+	@override String get labelSomeStoriesAreUnavailable => 'Neke priče nisu dostupne';
+	@override String get labelSeeAll => 'Vidi sve';
+	@override String get labelMyCollections => 'Moje kolekcije';
+	@override String get labelEditCollections => 'Uredite zbirke';
+	@override String get labelPrepareForTravelParentPin => 'Pripremite se za putovanje · Roditeljski PIN';
+	@override String get labelWaitingForAnAvailableCopy => 'Čeka se dostupan primjerak';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Čeka se da voditelj odabere film';
+	@override String get labelThemeColour => 'Boja teme';
+	@override String get labelDefault => 'Zadano';
+	@override String get labelSaved => 'Spremljeno';
+	@override String get labelCouldNotPlayThisTrack => 'Nije moguće reproducirati ovu pjesmu.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Trenutačno nema dostupnih odobrenih zapisa.';
+	@override String get labelSleepTimer => 'Mjerač vremena za spavanje';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Glazba i priče po izboru roditelja';
+	@override String get labelTravelMyDownloads => 'Putovanja • Moja preuzimanja';
+	@override String get labelWaitingForAParent => 'Čeka roditelja';
+	@override String get labelAskAParent => 'Pitaj roditelja';
+	@override String get labelHomeStyle => 'Izgled početne stranice';
+	@override String get labelAuto => 'Automatski';
+	@override String get labelKids => 'Djeca';
+	@override String get labelOlderKids => 'Starija djeca';
+	@override String get labelMyCompanion => 'Moj suputnik';
+	@override String get labelReadFocusedTitlesAloud => 'Pročitajte fokusirane naslove naglas';
+	@override String get labelHomeAvatarAccessory => 'Dodatak za kućni avatar';
+	@override String get labelOutfit => 'Odjeća';
+	@override String get labelColour => 'Boja';
+	@override String get labelFamilyIntelligence => 'Obiteljska inteligencija';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Provjerite dobne ocjene, pregledajte naslove i postavite ograničenja sadržaja';
+	@override String get labelSensitiveContent => 'Osjetljivi sadržaj';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Skriva podudaranja u engleskim opisima, žanrovima i savjetima. Oznake koje nedostaju ili su nepotpune mogu propustiti scene.';
+	@override String get labelTravelDownloadAllowance => 'Putni dodatak za preuzimanje';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Koristi prijavljene veličine medija. Postojeća preuzimanja se čuvaju.';
+	@override String get labelNoLimit => 'Bez ograničenja';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Automatski reproducirajte sljedeću epizodu';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Uvijek isključen u zadnjih 30 minuta prije spavanja.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Pokrećite samo filmove koji odgovaraju prije spavanja';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Koristi puno vrijeme izvođenja. Za filmove bez vremena izvođenja to je potrebno isključiti.';
+	@override String get labelSaturdayAndSunday => 'Subota i nedjelja';
+	@override String get labelUseDailyLimit => 'Koristite dnevni limit';
+	@override String get labelLearningHours => 'Sati učenja';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Tijekom ovih sati mogu se reproducirati samo naslovi koje je roditelj označio u profilima za djecu. Bez označenih naslova reprodukcija je blokirana.';
+	@override String get labelLearningStarts => 'Učenje počinje';
+	@override String get labelLearningEnds => 'Učenje završava';
+	@override String get labelLearning => 'Učenje';
+	@override String get labelReviewOnThisDevice => 'Pregledajte na ovom uređaju';
+	@override String get labelAllowOnePlaybackStart => 'Dopustite jedan početak reprodukcije';
+	@override String get labelApproveThisEpisode => 'Odobri ovu epizodu';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Uvijek odobri • i dalje vrijede pravila o dobi i knjižnici';
+	@override String get labelDeny => 'Poreći';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Nema naslova knjižnice na početnoj stranici. Otvorite film ili emisiju i odaberite Dječji profili.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'Ocjena koja nedostaje može popuniti ocjenu koja nedostaje. I dalje vrijede stroža dobna i knjižnična pravila.';
+	@override String get labelParentMinimumAge => 'Minimalna dob roditelja';
+	@override String get labelNotSet => 'Nije postavljeno';
+	@override String get labelNotAssessed => 'Nije ocijenjeno';
+	@override String get labelBlockThisTitle => 'Blokiraj ovaj naslov';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Sukobni ID-ovi naslova · provjerite podudaranje vašeg poslužitelja';
+	@override String get labelBlocked => 'Blokirano';
+	@override String get labelFamilyGuide => 'Obiteljski vodič';
+	@override String get labelMovieNightCinemaIntro => 'Uvod u kino Noć filma';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Pokažite kino dok se film učitava.';
+	@override String get labelWorldsLibraryCheck => 'Provjera svjetske knjižnice';
+	@override String get labelAllAvailableLibrariesLoaded => 'Učitane su sve dostupne biblioteke.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Provjerite američke, britanske i njemačke certifikate putem TMDB-a i potražite tragove sadržaja u opisima Cinemeta. Čekovi dijele ID naslova, a ne podređene podatke. Recenzije su spremljene na ovom uređaju.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Provjerite filmove i serije na početnoj stranici';
+	@override String get labelCheckThisTitle => 'Provjerite ovaj naslov';
+	@override String get labelOnlyVerifiedTitles => 'Samo provjereni naslovi';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Sakrij neprovjerene naslove i proturječne ocjene dok se ne pregledaju. Potrebna je poznata dob.';
+	@override String get labelContentLimits => 'Ograničenja sadržaja';
+	@override String get labelMaximumIntensityAllowed => 'Maksimalni dopušteni intenzitet';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Koristi vaše procjene i natuknice metapodataka na engleskom jeziku. Neoznačene scene mogu se propustiti.';
+	@override String get labelNeedsReview => 'Potreban pregled';
+	@override String get labelCheckedTitles => 'Provjereni naslovi';
+	@override String get labelPyjamas => 'Pidžama';
+	@override String get labelGoodnight => 'Laku noc';
+	@override String get labelFinishThisEpisode => 'Završi ovu epizodu';
+	@override String get labelRemoveFromKidsRadio => 'Ukloni s radija za djecu';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Dodaj na dječji radio • Primjenjuju se pravila ocjenjivanja i knjižnice';
+	@override String get labelRemoveFromAskAParent => 'Ukloni iz Pitaj roditelja';
+	@override String get labelShowTitleInAskAParent => 'Prikaži naslov u Pitaj roditelja';
+	@override String get labelRemoveFromLearningHours => 'Ukloni iz sati učenja';
+	@override String get labelAllowDuringLearningHours => 'Dopusti tijekom sati učenja';
+	@override String get labelRemoveFromParentPicks => 'Ukloni iz nadređenih odabira';
+	@override String get labelSendToParentPicks => 'Pošalji roditeljima';
+	@override String get labelUnhide => 'Otkrij';
+	@override String get labelHide => 'Sakrij se';
+	@override String get labelRemoveApproval => 'Ukloni odobrenje';
+	@override String get labelApprove => 'Odobriti';
+	@override String get labelApproveForAllLinkedKids => 'Odobri za svu povezanu djecu';
+	@override String get labelParentPicks => 'Izbor roditelja';
+	@override String get labelSpace => 'Svemir';
+	@override String get labelBecauseYouLove => 'Jer voliš…';
+	@override String get labelNewAdventures => 'Nove avanture';
+	@override String get labelCosyStories => 'Ugodne priče';
+	@override String get labelMadeForYou => 'Stvoreno za vas';
+	@override String get labelFastFun => 'Brzo i zabavno';
+	@override String get labelHeroes => 'Heroji';
+	@override String get labelFairyTales => 'Bajke';
+	@override String get labelSingAlong => 'Pjevaj zajedno';
+	@override String get labelRobots => 'Roboti';
+	@override String get labelDragons => 'Zmajevi';
+	@override String get labelMysteries => 'Misterije';
+	@override String get labelSports => 'Sport';
+	@override String get labelPirates => 'Pirati';
+	@override String get labelBedtime => 'Vrijeme za spavanje';
+	@override String get labelTogether => 'Zajedno';
+	@override String get labelCrown => 'Kruna';
+	@override String get labelFlower => 'Cvijet';
+	@override String get labelStar => 'Zvijezda';
+	@override String get labelHeadphones => 'Slušalice';
+	@override String get labelNone => 'Nijedan';
+	@override String get labelFox => 'Lisica';
+	@override String get labelBear => 'Medvjed';
+	@override String get labelOwl => 'Sova';
+	@override String get labelPanda => 'Panda';
+	@override String get labelCat => 'Mačka';
+	@override String get labelDog => 'Pas';
+	@override String get labelScaryScenes => 'Strašne scene';
+	@override String get labelViolence => 'Nasilje';
+	@override String get labelStrongLanguage => 'Jak jezik';
+	@override String get labelMatureThemes => 'Teme za odrasle';
+	@override String get labelFlashingLights => 'Bljeskajuća svjetla';
+	@override String get labelIntenseScenes => 'Intenzivne scene';
+	@override String get labelSexualContent => 'Seksualni sadržaj';
+	@override String get labelAlcoholAndDrugs => 'Alkohol i droga';
+	@override String get labelMild => 'Blago';
+	@override String get labelModerate => 'Umjereno';
+	@override String get labelStrong => 'Jaka';
+	@override String get labelWatchRequest => 'Zahtjev za gledanje';
+	@override String get labelIncludingShortEpisodes => 'Uključujući kratke epizode';
+	@override String get labelSpaceUnknown => 'Prostor nepoznat';
+	@override String get labelUnrated => 'Bez ocjene';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Povežite TMDB u Discover za certifikate.';
+	@override String get labelMovie => 'Film';
+	@override String welcomeName({required Object name}) => 'Pozdrav, ${name}!';
+	@override String turnName({required Object name}) => 'Na redu je ${name}';
+	@override String passName({required Object name}) => 'Predaj uređaj: ${name}';
+	@override String chooseDevice({required Object name}) => 'Neka ${name} bira';
+	@override String voteDevice({required Object name}) => 'Glasaj na uređaju ${name}';
+	@override String seatCount({required Object count}) => '${count} od 8 mjesta popunjeno';
+	@override String voterCount({required Object number, required Object total}) => 'Birač ${number} od ${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number} od ${total}';
+	@override String pointTotal({required Object score}) => '${score} bodova';
+	@override String availableTime({required Object count}) => 'Dostupno ${count} minuta';
+	@override String minutesShort({required Object count}) => '${count} min';
+	@override String minutesLeft({required Object count}) => 'Još ${count} min';
+	@override String hoursShort({required Object count}) => '${count} h';
+	@override String cinemaName({required Object name}) => 'Kino: ${name}';
+	@override String becauseTitle({required Object name}) => 'Na temelju gledanja: ${name}';
+	@override String addCollection({required Object name}) => 'Dodaj u ${name}';
+	@override String removeCollection({required Object name}) => 'Ukloni iz ${name}';
+	@override String travelTitle({required Object count}) => 'Preuzmi odabrano (${count})';
+	@override String travelQueue({required Object count}) => '${count} na čekanju';
+	@override String travelMissing({required Object count}) => '${count} nije u redu čekanja. Provjerite postavke veze, pohrane i preuzimanja.';
+	@override String spaceFree({required Object size}) => '${size} dostupno';
+	@override String spaceSelected({required Object size}) => '${size} odabrano';
+	@override String checkingTitles({required Object number, required Object total}) => 'Provjera ${number} od ${total}';
+	@override String checkedTitles({required Object count}) => '${count} provjereno';
+	@override String failedTitles({required Object count}) => 'Nedostupno: ${count}';
+	@override String cannotOpen({required Object name}) => 'Nije moguće otvoriti ${name}.';
+	@override String serverRating({required Object name}) => 'Poslužitelj: ${name}';
+	@override String parentRating({required Object name}) => 'Roditelj: ${name}';
+	@override String contentClues({required Object name}) => 'Cinemeta tragovi: ${name}';
+	@override String titlesLoaded({required Object count}) => 'Učitano ${count} naslova';
+	@override String continueShow({required Object season, required Object episode}) => 'Nastavak S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Emocionalni stres';
+	@override String get labelRooftops => 'Krovovi';
+	@override String get labelMoonrise => 'Izlazak mjeseca';
+	@override String get labelSunlitCoast => 'Sunčana obala';
+	@override String get labelAfterglow => 'Večernji sjaj';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$hr extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$hr._(TranslationsHr root) : this._root = root, super.internal(root);
@@ -5456,8 +5807,8 @@ extension on TranslationsHr {
 			'family.yourPeople' => 'Članovi kućanstva',
 			'family.manageHint' => 'Upravljajte osobama, sigurnošću djece i aktivnostima gledanja na ovom uređaju.',
 			'family.people' => 'Ljudi',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} osoba', few: '${n} osobe', other: '${n} osoba', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dijete', few: '${n} djece', other: '${n} djece', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} osoba', few: '${n} osobe', other: '${n} osoba', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dijete', few: '${n} djece', other: '${n} djece', ), 
 			'family.you' => 'Vi',
 			'family.adult' => 'Odrasli',
 			'family.child' => 'Dijete',
@@ -5668,7 +6019,7 @@ extension on TranslationsHr {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · preostalo {timeRemaining}',
 			'kidsShelf.quietScenery' => 'Mirni noćni krajolik',
 			'kidsShelf.movieShelf' => 'Vrijeme za film',
-			'kidsShelf.showShelf' => 'Pronađi sljedeću seriju',
+			'kidsShelf.showShelf' => 'Serije',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Marquee',
 			'kidsShelf.electric' => 'Električna',
@@ -5943,7 +6294,7 @@ extension on TranslationsHr {
 			'kids.featuredOlder' => 'U centru pažnje',
 			'kids.moreInfo' => 'Više informacija',
 			'kids.movies' => 'Filmovi',
-			'kids.shows' => 'emisije',
+			'kids.shows' => 'Serije',
 			'kids.profiles' => 'Profili',
 			'kids.adultBadge' => 'Odrasli',
 			'kids.avatar' => 'Odaberite svoj karakter',
@@ -6247,6 +6598,7 @@ extension on TranslationsHr {
 			'common.mediaKind.folder' => 'Mapa',
 			'common.stay' => 'Ostani',
 			'common.exitApp' => 'Izađi',
+			'common.exitHint' => 'Ponovno pritisni Natrag za izlaz iz Luroke',
 			'common.exitAppBody' => 'Jeste li sigurni da želite izaći iz Luroke?',
 			'tvHints.select' => 'Odaberite',
 			'tvHints.browse' => 'Pregledaj',
@@ -6382,9 +6734,9 @@ extension on TranslationsHr {
 			'settings.streamingQualityOriginalHint' => 'Reproducira datoteku u izvornom obliku — najbolja kvaliteta uz najveću potrošnju podataka.',
 			'settings.cellularQualityTitle' => 'Kvaliteta slike putem mobilne mreže',
 			'settings.cellularQualitySameAsDefault' => 'Jednako kao zadana kvaliteta slike',
-			'settings.directPlayCoveredQuality' => 'Ne pretvaraj datoteke koje već zadovoljavaju ograničenja kvalitete',
 			_ => null,
 		} ?? switch (path) {
+			'settings.directPlayCoveredQuality' => 'Ne pretvaraj datoteke koje već zadovoljavaju ograničenja kvalitete',
 			'settings.directPlayCoveredQualityDescription' => 'Videozapisi koji zadovoljavaju ograničenja kvalitete reproduciraju se bez pretvorbe — brže i uz manje opterećenje poslužitelja.',
 			'settings.videoCodecs' => 'Videokodeci',
 			'settings.videoCodecsDescription' => 'Poslužitelj će pretvoriti videokodeke koje niste označili.',
@@ -6896,9 +7248,9 @@ extension on TranslationsHr {
 			'homeLayout.saveFailed' => 'Nije moguće spremiti raspored početne stranice. Pokušajte ponovno.',
 			'homeLayout.emptyHint' => 'Neki retci možda su skriveni. Otvorite Prilagodi početnu stranicu da biste ih ponovno prikazali.',
 			'homeLayout.upcomingEpisodes' => 'Predstojeće epizode',
-			'homeLayout.upcomingOff' => 'Isključeno',
 			_ => null,
 		} ?? switch (path) {
+			'homeLayout.upcomingOff' => 'Isključeno',
 			'homeLayout.upcomingFavorites' => 'Omiljeno',
 			'homeLayout.upcomingWatched' => 'Prethodno gledano',
 			'homeLayout.upcomingAll' => 'Sve emisije',
@@ -6926,7 +7278,7 @@ extension on TranslationsHr {
 			'activityStats.heroDailyAverage' => 'Dnevni prosjek',
 			'activityStats.consistency' => 'Dosljednost',
 			'activityStats.currentStreak' => 'Trenutačni niz',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dan', few: '${n} dana', other: '${n} dana', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} dan', few: '${n} dana', other: '${n} dana', ), 
 			'activityStats.longestStreak' => 'Najduži niz',
 			'activityStats.bestDay' => 'Najbolji dan',
 			'activityStats.bestWeek' => 'Najbolji tjedan',
@@ -7161,9 +7513,9 @@ extension on TranslationsHr {
 			'mediaMenu.deleteAnyway' => 'Svejedno izbriši',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Trajno izbrisati ${title} s poslužitelja?',
 			'mediaMenu.deleteMultipleWarning' => 'Ovo uključuje sve epizode i njihove datoteke.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Time će se izbrisati ${n} epizoda i njezina datoteka.', few: 'Time će se izbrisati ${n} epizode i njihove datoteke.', other: 'Time će se izbrisati svih ${n} epizoda i njihove datoteke.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Ova je stavka pohranjena u ${n} datoteci koja će biti izbrisana.', few: 'Ova je stavka pohranjena u ${n} datotekama i sve će biti izbrisane.', other: 'Ova je stavka pohranjena u ${n} datoteka i sve će biti izbrisane.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Još je ${n} epizoda pohranjena u istoj datoteci i također će biti izbrisana:', few: 'Još ${n} epizode pohranjene su u istoj datoteci i također će biti izbrisane:', other: 'Još ${n} epizoda pohranjeno je u istoj datoteci i također će biti izbrisano:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Time će se izbrisati ${n} epizoda i njezina datoteka.', few: 'Time će se izbrisati ${n} epizode i njihove datoteke.', other: 'Time će se izbrisati svih ${n} epizoda i njihove datoteke.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Ova je stavka pohranjena u ${n} datoteci koja će biti izbrisana.', few: 'Ova je stavka pohranjena u ${n} datotekama i sve će biti izbrisane.', other: 'Ova je stavka pohranjena u ${n} datoteka i sve će biti izbrisane.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Još je ${n} epizoda pohranjena u istoj datoteci i također će biti izbrisana:', few: 'Još ${n} epizode pohranjene su u istoj datoteci i također će biti izbrisane:', other: 'Još ${n} epizoda pohranjeno je u istoj datoteci i također će biti izbrisano:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Aplikacija Luroka nije mogla provjeriti koje će se datoteke izbrisati, pa bi moglo biti obrisano više od gore navedene stavke. Odustani i pokušaj ponovno ili svejedno izbriši.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Poslužitelj nije poslao podatke o datoteci pa Luroka ne može provjeriti što će se izbrisati. Moglo bi biti obrisano više od gore navedenih stavki.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Medijska stavka uspješno izbrisana',
@@ -7313,7 +7665,7 @@ extension on TranslationsHr {
 			'messages.markedAsWatchedOffline' => 'Označeno kao pogledano (sinkronizirat će se kad se povežete)',
 			'messages.markedAsUnwatchedOffline' => 'Označeno kao nepogledano (sinkronizirat će se kad se povežete)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatski uklonjeno: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Automatski uklonjeno ${n} gledano preuzimanje', few: 'Automatski uklonjena ${n} pogledana preuzimanja', other: 'Automatski uklonjeno ${n} pogledanih preuzimanja', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Automatski uklonjeno ${n} gledano preuzimanje', few: 'Automatski uklonjena ${n} pogledana preuzimanja', other: 'Automatski uklonjeno ${n} pogledanih preuzimanja', ), 
 			'messages.removedFromContinueWatching' => 'Uklonjeno iz retka Nastavi gledati',
 			'messages.errorLoading' => ({required Object error}) => 'Pogreška: ${error}',
 			'messages.searchPartialResults' => 'Neke medijske poslužitelje nije bilo moguće pretražiti. Prikaz dostupnih rezultata.',
@@ -7410,9 +7762,9 @@ extension on TranslationsHr {
 			'subtitlingStyling.anchorToScreen' => 'Sidro na zaslon',
 			'subtitlingStyling.anchorToScreenDescription' => 'Prikaži tekstualne titlove u crnim trakama ispod širokog video zapisa',
 			'subtitlingStyling.bold' => 'Podebljano',
-			'subtitlingStyling.italic' => 'kurziv',
 			_ => null,
 		} ?? switch (path) {
+			'subtitlingStyling.italic' => 'kurziv',
 			'subtitlingStyling.renderResolution' => 'Razlučivost prikaza',
 			'subtitlingStyling.renderResolutionScreen' => 'Razlučivost zaslona',
 			'subtitlingStyling.renderResolutionVideo' => 'Video rezolucija',
@@ -7606,7 +7958,7 @@ extension on TranslationsHr {
 			'discover.tvShow' => 'TV serija',
 			'discover.minutesLeft' => ({required Object minutes}) => 'Preostalo ${minutes} min',
 			'discover.moreLikeThis' => 'Slični naslovi',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} naslov', few: '${n} naslova', other: '${n} naslova', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} naslov', few: '${n} naslova', other: '${n} naslova', ), 
 			'discover.person.born' => 'Rođenje',
 			'discover.person.died' => 'Smrt',
 			'discover.person.birthplace' => 'Mjesto rođenja',
@@ -7870,7 +8222,7 @@ extension on TranslationsHr {
 			'explore.status.ended' => 'Završeno',
 			'explore.status.canceled' => 'Otkazano',
 			'explore.status.upcoming' => 'Nadolazeće',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} epizoda', few: '${n} epizode', other: '${n} epizoda', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} epizoda', few: '${n} epizode', other: '${n} epizoda', ), 
 			'explore.cast' => 'Glumačka postava',
 			'explore.characters' => 'Likovi',
 			'explore.addToWatchlist' => 'Dodaj na popis za gledanje',
@@ -7882,7 +8234,7 @@ extension on TranslationsHr {
 			'explore.notInLibrary' => 'Nije u vašoj biblioteci',
 			'explore.inTheseLibraries' => 'U ovim bibliotekama',
 			'explore.checkingLibrary' => 'Provjera vaše biblioteke...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Nije moguće provjeriti ${n} poslužitelj', few: 'Nije moguće provjeriti ${n} poslužitelja', other: 'Nije moguće provjeriti ${n} poslužitelja', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Nije moguće provjeriti ${n} poslužitelj', few: 'Nije moguće provjeriti ${n} poslužitelja', other: 'Nije moguće provjeriti ${n} poslužitelja', ), 
 			'explore.emptyTitle' => 'Ovdje još nema ništa',
 			'explore.emptyMessage' => ({required Object source}) => 'Redci iz ${source} pojavit će se ovdje kad budu sadržavali naslove.',
 			'explore.searchHint' => ({required Object source}) => 'Traži ${source}',
@@ -7919,14 +8271,14 @@ extension on TranslationsHr {
 			'explore.stats.planning' => ({required Object n}) => 'Planira gledati: ${n}',
 			'explore.stats.favorited' => ({required Object n}) => 'Dodano među favorite: ${n}',
 			'explore.stats.dropRate' => ({required Object percent}) => 'Odustalo je ${percent} korisnika',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} komentar', few: '${n} komentara', other: '${n} komentara', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} komentar', few: '${n} komentara', other: '${n} komentara', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} glasova',
 			'explore.stats.watching' => ({required Object n}) => 'Gleda: ${n}',
 			'explore.stats.completed' => ({required Object n}) => 'Pogledalo do kraja: ${n}',
 			'explore.stats.onHold' => ({required Object n}) => 'Na čekanju: ${n}',
-			'explore.stats.dropped' => ({required Object n}) => 'Odustalo: ${n}',
 			_ => null,
 		} ?? switch (path) {
+			'explore.stats.dropped' => ({required Object n}) => 'Odustalo: ${n}',
 			'explore.season.winter' => 'Zima',
 			'explore.season.spring' => 'Proljeće',
 			'explore.season.summer' => 'Ljeto',
@@ -7988,14 +8340,14 @@ extension on TranslationsHr {
 			'explore.detail.crew' => 'Filmska ekipa',
 			'explore.detail.ratings' => 'Ocjene',
 			'explore.detail.schedule' => 'Raspored',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Preporučuje ${n} korisnik', few: 'Preporučuju ${n} korisnika', other: 'Preporučuje ${n} korisnika', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: 'Preporučuje ${n} korisnik', few: 'Preporučuju ${n} korisnika', other: 'Preporučuje ${n} korisnika', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Preporučuje ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} je dodao među favorite',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => 'Neemitiranih epizoda: ${n}',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Preporučuju ${percent} % gledatelja',
 			'explore.detail.relatedTitles' => 'Povezani naslovi',
 			'explore.detail.background' => 'Pozadina',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} rezultat', few: '${n} rezultata', other: '${n} rezultata', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} rezultat', few: '${n} rezultata', other: '${n} rezultata', ), 
 			'liveTv.title' => 'TV uživo',
 			'liveTv.guide' => 'TV vodič',
 			'liveTv.noChannels' => 'Nema dostupnih kanala',
@@ -8142,7 +8494,7 @@ extension on TranslationsHr {
 			'music.playNext' => 'Reproduciraj sljedeću pjesmu',
 			'music.addToQueue' => 'Dodaj u red čekanja',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} pjesma', few: '${n} pjesme', other: '${n} pjesama', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} pjesma', few: '${n} pjesme', other: '${n} pjesama', ), 
 			'music.nowPlaying' => 'Trenutačno se reproducira',
 			'music.playingFrom' => ({required Object title}) => 'Reproducira se iz albuma ${title}',
 			'music.queue' => 'Red čekanja',
@@ -8238,7 +8590,7 @@ extension on TranslationsHr {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Sudionici',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} sudionik', few: '${n} sudionika', other: '${n} sudionika', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hr'))(n, one: '${n} sudionik', few: '${n} sudionika', other: '${n} sudionika', ), 
 			'watchTogether.hostBadge' => 'DOMAĆIN',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Vi)',
 			'watchTogether.playerIdle' => 'Neaktivan',
@@ -8438,9 +8790,9 @@ extension on TranslationsHr {
 			'downloads.errorDownloadFailedWithReason' => ({required Object reason}) => 'Preuzimanje nije uspjelo: ${reason}',
 			'downloads.errorHttpStatus' => ({required Object status}) => 'Preuzimanje nije uspjelo (HTTP ${status})',
 			'downloads.errorPostProcessing' => ({required Object reason}) => 'Naknadna obrada nije uspjela: ${reason}',
-			'downloads.reasonFileNotSaved' => 'datoteka nije mogla biti spremljena na ovaj uređaj',
 			_ => null,
 		} ?? switch (path) {
+			'downloads.reasonFileNotSaved' => 'datoteka nije mogla biti spremljena na ovaj uređaj',
 			'downloads.reasonCannotResume' => 'djelomično preuzimanje nije bilo moguće nastaviti',
 			'downloads.reasonDeviceStorageFull' => 'ovom uređaju je ponestalo pohrane',
 			'downloads.notificationDownloading' => 'Preuzimanje...',
@@ -8952,9 +9304,9 @@ extension on TranslationsHr {
 			'profileSetupGuide.moreThemes' => 'Više tema',
 			'profileSetupGuide.fewerThemes' => 'Manje tema',
 			'profileSetupGuide.spotlightHeading' => 'Što želite prikazati u istaknutom sadržaju?',
-			'profileSetupGuide.progressHeading' => 'Nastavi gledati i Sljedeće',
 			_ => null,
 		} ?? switch (path) {
+			'profileSetupGuide.progressHeading' => 'Nastavi gledati i Sljedeće',
 			'profileSetupGuide.skip' => 'Koristite zadane postavke i počnite gledati',
 			'profileSetupGuide.finish' => 'Započni gledanje',
 			'profileSetupGuide.back' => 'Natrag',
@@ -9039,6 +9391,346 @@ extension on TranslationsHr {
 			'tvEdgeMenu.closeHint' => 'Pritisnite Desno ili Natrag za zatvaranje',
 			'tvEdgeMenu.tryMenu' => 'Isprobajte navigaciju',
 			'tvEdgeMenu.allLibraries' => 'Sve biblioteke',
+			'kidsUi.labelMoonlight' => 'Mjesečina',
+			'kidsUi.labelGalaxy' => 'Galaksija',
+			'kidsUi.labelRedCarpet' => 'Crveni tepih',
+			'kidsUi.labelTreehouse' => 'Kućica na drvetu',
+			'kidsUi.labelBeach' => 'Plaža',
+			'kidsUi.labelCastle' => 'Dvorac',
+			'kidsUi.labelCamping' => 'Kampiranje',
+			'kidsUi.labelWinter' => 'Zima',
+			'kidsUi.labelUnderwater' => 'Pod vodom',
+			'kidsUi.labelTapYourFavourite' => 'Dodirnite svoj omiljeni',
+			'kidsUi.labelDecideLater' => 'Odlučite kasnije',
+			'kidsUi.labelGettingYourMovieReady' => 'Priprema vašeg filma…',
+			'kidsUi.labelSkipIntro' => 'Preskoči uvod',
+			'kidsUi.labelWatchLater' => 'Gledaj kasnije',
+			'kidsUi.labelSavedToWatchLater' => 'Spremljeno u Gledajte kasnije',
+			'kidsUi.labelRemovedFromWatchLater' => 'Uklonjeno iz Gledajte kasnije',
+			'kidsUi.labelCarousel' => 'Vrtuljak',
+			'kidsUi.labelBeforeBed' => 'Prije spavanja',
+			'kidsUi.labelNewForYou' => 'Novo za vas',
+			'kidsUi.labelLittleKids' => 'Mala djeca',
+			'kidsUi.labelWorlds' => 'Svjetovi',
+			'kidsUi.labelExploreWorlds' => 'Istraži svjetove',
+			'kidsUi.labelCharacters' => 'Likovi',
+			'kidsUi.labelDinosaurs' => 'Dinosauri',
+			'kidsUi.labelDinos' => 'Dinosauri',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Popis knjižnica nije dostupan. Provjerite vezu s poslužiteljem.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Popis biblioteke poslužitelja nije potpun. Provjerite dostupnost poslužitelja.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Povezani poslužitelji nisu vratili nijednu knjižnicu.',
+			'kidsUi.labelTravel' => 'Putovanje',
+			'kidsUi.labelWatchAgain' => 'Gledaj ponovno',
+			'kidsUi.labelChooseATitle' => 'Odaberite naslov',
+			'kidsUi.labelAllTitles' => 'Sve titule',
+			'kidsUi.labelQuickWatch' => 'Kratko gledanje',
+			'kidsUi.labelAddedToMyFavourites' => 'Dodano u Moje favorite',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Uklonjeno iz Mojih favorita',
+			'kidsUi.labelPickAStory' => 'Odaberi priču',
+			'kidsUi.labelNotTonight' => 'Ne večeras',
+			'kidsUi.labelIdWatchIt' => 'Može!',
+			'kidsUi.labelLoveIt' => 'Odlično!',
+			'kidsUi.labelAnything' => 'Bilo što',
+			'kidsUi.labelViewer' => 'Gledatelj',
+			'kidsUi.labelNewToUs' => 'Novo kod nas',
+			'kidsUi.labelFavourites' => 'Favoriti',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Ovaj put nema primatelja. Pokušajte nasumično reproducirati filmove.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Ovaj film više nije dostupan svima.',
+			'kidsUi.labelOff' => 'Isključeno',
+			'kidsUi.labelShuffle' => 'Promiješaj',
+			'kidsUi.labelGuest' => 'Gost',
+			'kidsUi.labelAddSomeone' => 'Dodaj nekoga',
+			'kidsUi.labelMum' => 'Mama',
+			'kidsUi.labelDad' => 'Tata',
+			'kidsUi.labelFriend' => 'Prijatelj',
+			'kidsUi.labelEnterAName' => 'Unesite ime',
+			'kidsUi.labelChooseADifferentName' => 'Odaberite drugo ime.',
+			'kidsUi.labelCancel' => 'Odustani',
+			'kidsUi.labelAdd' => 'Dodaj',
+			'kidsUi.labelFamilyNight' => 'Obiteljska večer',
+			'kidsUi.labelJustMe' => 'Samo ja',
+			'kidsUi.labelWatchTogether' => 'Gledajmo zajedno',
+			'kidsUi.labelPastNights' => 'Prošle večeri',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Svi glasaju. Gosti se pridržavaju ograničenja gledanja djece.',
+			'kidsUi.labelContinue' => 'Nastavi',
+			'kidsUi.labelFunny' => 'Smiješno',
+			'kidsUi.labelMagic' => 'Magija',
+			'kidsUi.labelAdventure' => 'Avantura',
+			'kidsUi.labelAnimals' => 'Životinje',
+			'kidsUi.labelSleepy' => 'Pospano',
+			'kidsUi.labelAnyLength' => 'Bilo koje dužine',
+			'kidsUi.labelUpTo30Min' => 'Do 30 min',
+			'kidsUi.labelUpTo1Hour' => 'Do 1 sat',
+			'kidsUi.labelFullMovie' => 'Cijeli film',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Preskoči i iznenadi nas',
+			'kidsUi.labelFindMovies' => 'Pronađite filmove',
+			'kidsUi.labelPickForUs' => 'Izaberite za nas',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Svi odgovarajući filmovi već su ovdje.',
+			'kidsUi.labelChooseAnotherMovie' => 'Odaberite drugi film',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Još nema podudaranja. Pokušajte s drugim raspoloženjem ili duljinom.',
+			'kidsUi.labelStartVoting' => 'Počnite glasati',
+			'kidsUi.labelPickForMe' => 'Odaberite za mene',
+			'kidsUi.labelBrowseAll' => 'Pregledaj sve',
+			'kidsUi.labelReplaceLast' => 'Zamijeni zadnji',
+			'kidsUi.labelAddMovie' => 'Dodaj film',
+			'kidsUi.labelChooseYourMovie' => 'Odaberite svoj film',
+			'kidsUi.label01Or2Points' => '0, 1 ili 2 boda',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Još uvijek vezano! Slučajnim izvlačenjem odabran je ovaj film.',
+			'kidsUi.labelStartMovie' => 'Pokreni film',
+			'kidsUi.labelHideResults' => 'Sakrij rezultate',
+			'kidsUi.labelSeeResults' => 'Pogledajte rezultate',
+			'kidsUi.labelVoteAgain' => 'Glasajte ponovo',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Filmovi koje ovdje pokrenete pojavit će se na ovoj polici.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Nije moguće spremiti vaše kino.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Jeste li uživali?',
+			'kidsUi.labelLovedIt' => 'Svidjelo mi se',
+			'kidsUi.labelItWasGood' => 'Bilo je dobro',
+			'kidsUi.labelNotForMe' => 'Ne za mene',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Nije moguće spremiti vašu ocjenu.',
+			'kidsUi.labelMovieNight' => 'Filmska večer',
+			'kidsUi.labelWhosWatching' => 'Tko gleda?',
+			'kidsUi.labelWhatsTheMood' => 'Kakvo je raspoloženje?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Odaberite raspoloženje i duljinu.',
+			'kidsUi.labelTonightsNominees' => 'Večerašnji kandidati',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Odaberite film ili pregledajte sve.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Odaberite poster koji ćete ga zamijeniti.',
+			'kidsUi.labelYourVotesArePrivate' => 'Vaši glasovi su privatni.',
+			'kidsUi.labelReady' => 'Spreman',
+			'kidsUi.labelItsATie' => 'To je neriješeno!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Ponovno ocijenite finaliste. Još jedno izjednačenje ide u slučajno izvlačenje.',
+			'kidsUi.labelFinalVote' => 'Konačni glas',
+			'kidsUi.labelStillTied' => 'Još uvijek vezano!',
+			'kidsUi.labelLetTheWheelDecide' => 'Neka kotač odluči.',
+			'kidsUi.labelTonightsMovie' => 'Večerašnji film',
+			'kidsUi.labelTonightsWinner' => 'Večerašnji pobjednik!',
+			'kidsUi.labelChosenByDraw' => 'Odabrano ždrijebom',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Odaberite film da biste ga ocijenili.',
+			'kidsUi.labelYourCinema' => 'Vaše kino',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Zapamćeno za vašu sljedeću filmsku večer.',
+			'kidsUi.labelNoIntro' => 'Nema uvoda',
+			'kidsUi.labelOriginal' => 'Izvornik',
+			'kidsUi.labelLagoon' => 'Laguna',
+			'kidsUi.labelPeach' => 'Breskva',
+			'kidsUi.labelLilac' => 'Jorgovan',
+			'kidsUi.labelSailor' => 'Mornar',
+			'kidsUi.labelExplorer' => 'Istraživač',
+			'kidsUi.labelBest' => 'Najbolje',
+			'kidsUi.labelMovies' => 'Filmovi',
+			'kidsUi.labelLibraryUnavailable' => 'Knjižnica nije dostupna',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Nema više dostupnih dopuštenih epizoda',
+			'kidsUi.labelWholeSeason' => 'Cijelu sezonu',
+			'kidsUi.labelSaveSelection' => 'Spremi odabir',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Nije moguće učitati epizode. Pokušajte ponovno.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Nijedan film ne odgovara ovom putovanju. Pokušajte s više vremena ili slobodnog prostora.',
+			'kidsUi.labelSelected' => 'Odabrano',
+			'kidsUi.labelDownloaded' => 'Preuzeto',
+			'kidsUi.labelSmallest' => 'Najmanji',
+			'kidsUi.labelPackForMyTrip' => 'Spakiraj se za moje putovanje',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Odaberite duljinu putovanja i željenu datoteku. Paket za moje putovanje zamjenjuje odabir filmovima koji odgovaraju. Kvaliteta ovisi o dostupnim verzijama.',
+			'kidsUi.labelSearchTitles' => 'Traži naslove',
+			'kidsUi.labelJumpToLetter' => 'Skoči na slovo',
+			'kidsUi.labelAll' => 'Sve',
+			'kidsUi.labelShows' => 'Serije',
+			'kidsUi.labelNoTitlesHereYet' => 'Ovdje još nema naslova',
+			'kidsUi.labelCouldNotCancelDownload' => 'Nije moguće otkazati preuzimanje',
+			'kidsUi.labelShow' => 'Serija',
+			'kidsUi.labelContinueWatching' => 'Nastavite gledati',
+			'kidsUi.labelShortAdventures' => 'Kratke avanture',
+			'kidsUi.labelMiniMovies' => 'Mini filmovi',
+			'kidsUi.labelSomethingNew' => 'Nešto novo',
+			'kidsUi.labelFindMoreShows' => 'Pronađite više emisija',
+			'kidsUi.labelResume' => 'Nastavi',
+			'kidsUi.labelPlay' => 'Reprodukcija',
+			'kidsUi.labelStartWatching' => 'Počni gledati',
+			'kidsUi.labelPreviousTitle' => 'Prethodni naslov',
+			'kidsUi.labelNextTitle' => 'Sljedeći naslov',
+			'kidsUi.labelDetails' => 'Pojedinosti',
+			'kidsUi.labelRemoveFavourite' => 'Ukloni favorita',
+			'kidsUi.labelAddFavourite' => 'Dodaj favorita',
+			'kidsUi.labelRemoveFromWatchLater' => 'Ukloni iz Gledaj kasnije',
+			'kidsUi.labelAddToWatchLater' => 'Dodaj u Gledaj kasnije',
+			'kidsUi.labelPlayAgain' => 'Igrajte ponovno',
+			'kidsUi.labelMoreEpisodes' => 'Više epizoda',
+			'kidsUi.labelJustOneEpisode' => 'Samo jedna epizoda',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Završite film ili epizodu i pojavit će se ovdje.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Vaše gotove priče trenutno nisu dostupne.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Odaberite svoju prvu priču za ovu zbirku.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Nijedna priča ne odgovara ovom vremenu. Pokušajte s dužim izborom.',
+			'kidsUi.labelPickAnotherStory' => 'Odaberite drugu priču',
+			'kidsUi.labelAddTitles' => 'Dodajte naslove',
+			'kidsUi.labelKidsRadio' => 'Dječji radio',
+			'kidsUi.labelMyFavourites' => 'Moji favoriti',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Neke priče nisu dostupne',
+			'kidsUi.labelSeeAll' => 'Vidi sve',
+			'kidsUi.labelMyCollections' => 'Moje kolekcije',
+			'kidsUi.labelEditCollections' => 'Uredite zbirke',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Pripremite se za putovanje · Roditeljski PIN',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Čeka se dostupan primjerak',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Čeka se da voditelj odabere film',
+			'kidsUi.labelThemeColour' => 'Boja teme',
+			'kidsUi.labelDefault' => 'Zadano',
+			'kidsUi.labelSaved' => 'Spremljeno',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Nije moguće reproducirati ovu pjesmu.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Trenutačno nema dostupnih odobrenih zapisa.',
+			'kidsUi.labelSleepTimer' => 'Mjerač vremena za spavanje',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Glazba i priče po izboru roditelja',
+			'kidsUi.labelTravelMyDownloads' => 'Putovanja • Moja preuzimanja',
+			'kidsUi.labelWaitingForAParent' => 'Čeka roditelja',
+			'kidsUi.labelAskAParent' => 'Pitaj roditelja',
+			'kidsUi.labelHomeStyle' => 'Izgled početne stranice',
+			'kidsUi.labelAuto' => 'Automatski',
+			'kidsUi.labelKids' => 'Djeca',
+			'kidsUi.labelOlderKids' => 'Starija djeca',
+			'kidsUi.labelMyCompanion' => 'Moj suputnik',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Pročitajte fokusirane naslove naglas',
+			'kidsUi.labelHomeAvatarAccessory' => 'Dodatak za kućni avatar',
+			'kidsUi.labelOutfit' => 'Odjeća',
+			'kidsUi.labelColour' => 'Boja',
+			'kidsUi.labelFamilyIntelligence' => 'Obiteljska inteligencija',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Provjerite dobne ocjene, pregledajte naslove i postavite ograničenja sadržaja',
+			'kidsUi.labelSensitiveContent' => 'Osjetljivi sadržaj',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Skriva podudaranja u engleskim opisima, žanrovima i savjetima. Oznake koje nedostaju ili su nepotpune mogu propustiti scene.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Putni dodatak za preuzimanje',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Koristi prijavljene veličine medija. Postojeća preuzimanja se čuvaju.',
+			'kidsUi.labelNoLimit' => 'Bez ograničenja',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Automatski reproducirajte sljedeću epizodu',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Uvijek isključen u zadnjih 30 minuta prije spavanja.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Pokrećite samo filmove koji odgovaraju prije spavanja',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Koristi puno vrijeme izvođenja. Za filmove bez vremena izvođenja to je potrebno isključiti.',
+			'kidsUi.labelSaturdayAndSunday' => 'Subota i nedjelja',
+			'kidsUi.labelUseDailyLimit' => 'Koristite dnevni limit',
+			'kidsUi.labelLearningHours' => 'Sati učenja',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Tijekom ovih sati mogu se reproducirati samo naslovi koje je roditelj označio u profilima za djecu. Bez označenih naslova reprodukcija je blokirana.',
+			'kidsUi.labelLearningStarts' => 'Učenje počinje',
+			'kidsUi.labelLearningEnds' => 'Učenje završava',
+			'kidsUi.labelLearning' => 'Učenje',
+			'kidsUi.labelReviewOnThisDevice' => 'Pregledajte na ovom uređaju',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Dopustite jedan početak reprodukcije',
+			'kidsUi.labelApproveThisEpisode' => 'Odobri ovu epizodu',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Uvijek odobri • i dalje vrijede pravila o dobi i knjižnici',
+			'kidsUi.labelDeny' => 'Poreći',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Nema naslova knjižnice na početnoj stranici. Otvorite film ili emisiju i odaberite Dječji profili.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'Ocjena koja nedostaje može popuniti ocjenu koja nedostaje. I dalje vrijede stroža dobna i knjižnična pravila.',
+			'kidsUi.labelParentMinimumAge' => 'Minimalna dob roditelja',
+			'kidsUi.labelNotSet' => 'Nije postavljeno',
+			'kidsUi.labelNotAssessed' => 'Nije ocijenjeno',
+			'kidsUi.labelBlockThisTitle' => 'Blokiraj ovaj naslov',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Sukobni ID-ovi naslova · provjerite podudaranje vašeg poslužitelja',
+			'kidsUi.labelBlocked' => 'Blokirano',
+			'kidsUi.labelFamilyGuide' => 'Obiteljski vodič',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Uvod u kino Noć filma',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Pokažite kino dok se film učitava.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Provjera svjetske knjižnice',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Učitane su sve dostupne biblioteke.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Provjerite američke, britanske i njemačke certifikate putem TMDB-a i potražite tragove sadržaja u opisima Cinemeta. Čekovi dijele ID naslova, a ne podređene podatke. Recenzije su spremljene na ovom uređaju.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Provjerite filmove i serije na početnoj stranici',
+			'kidsUi.labelCheckThisTitle' => 'Provjerite ovaj naslov',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Samo provjereni naslovi',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Sakrij neprovjerene naslove i proturječne ocjene dok se ne pregledaju. Potrebna je poznata dob.',
+			'kidsUi.labelContentLimits' => 'Ograničenja sadržaja',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Maksimalni dopušteni intenzitet',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Koristi vaše procjene i natuknice metapodataka na engleskom jeziku. Neoznačene scene mogu se propustiti.',
+			'kidsUi.labelNeedsReview' => 'Potreban pregled',
+			'kidsUi.labelCheckedTitles' => 'Provjereni naslovi',
+			'kidsUi.labelPyjamas' => 'Pidžama',
+			'kidsUi.labelGoodnight' => 'Laku noc',
+			'kidsUi.labelFinishThisEpisode' => 'Završi ovu epizodu',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Ukloni s radija za djecu',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Dodaj na dječji radio • Primjenjuju se pravila ocjenjivanja i knjižnice',
+			'kidsUi.labelRemoveFromAskAParent' => 'Ukloni iz Pitaj roditelja',
+			'kidsUi.labelShowTitleInAskAParent' => 'Prikaži naslov u Pitaj roditelja',
+			'kidsUi.labelRemoveFromLearningHours' => 'Ukloni iz sati učenja',
+			'kidsUi.labelAllowDuringLearningHours' => 'Dopusti tijekom sati učenja',
+			'kidsUi.labelRemoveFromParentPicks' => 'Ukloni iz nadređenih odabira',
+			'kidsUi.labelSendToParentPicks' => 'Pošalji roditeljima',
+			'kidsUi.labelUnhide' => 'Otkrij',
+			'kidsUi.labelHide' => 'Sakrij se',
+			'kidsUi.labelRemoveApproval' => 'Ukloni odobrenje',
+			'kidsUi.labelApprove' => 'Odobriti',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Odobri za svu povezanu djecu',
+			'kidsUi.labelParentPicks' => 'Izbor roditelja',
+			'kidsUi.labelSpace' => 'Svemir',
+			'kidsUi.labelBecauseYouLove' => 'Jer voliš…',
+			'kidsUi.labelNewAdventures' => 'Nove avanture',
+			'kidsUi.labelCosyStories' => 'Ugodne priče',
+			'kidsUi.labelMadeForYou' => 'Stvoreno za vas',
+			'kidsUi.labelFastFun' => 'Brzo i zabavno',
+			'kidsUi.labelHeroes' => 'Heroji',
+			'kidsUi.labelFairyTales' => 'Bajke',
+			'kidsUi.labelSingAlong' => 'Pjevaj zajedno',
+			'kidsUi.labelRobots' => 'Roboti',
+			'kidsUi.labelDragons' => 'Zmajevi',
+			'kidsUi.labelMysteries' => 'Misterije',
+			'kidsUi.labelSports' => 'Sport',
+			'kidsUi.labelPirates' => 'Pirati',
+			'kidsUi.labelBedtime' => 'Vrijeme za spavanje',
+			'kidsUi.labelTogether' => 'Zajedno',
+			'kidsUi.labelCrown' => 'Kruna',
+			'kidsUi.labelFlower' => 'Cvijet',
+			'kidsUi.labelStar' => 'Zvijezda',
+			'kidsUi.labelHeadphones' => 'Slušalice',
+			'kidsUi.labelNone' => 'Nijedan',
+			'kidsUi.labelFox' => 'Lisica',
+			'kidsUi.labelBear' => 'Medvjed',
+			'kidsUi.labelOwl' => 'Sova',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Mačka',
+			'kidsUi.labelDog' => 'Pas',
+			'kidsUi.labelScaryScenes' => 'Strašne scene',
+			'kidsUi.labelViolence' => 'Nasilje',
+			'kidsUi.labelStrongLanguage' => 'Jak jezik',
+			'kidsUi.labelMatureThemes' => 'Teme za odrasle',
+			'kidsUi.labelFlashingLights' => 'Bljeskajuća svjetla',
+			'kidsUi.labelIntenseScenes' => 'Intenzivne scene',
+			'kidsUi.labelSexualContent' => 'Seksualni sadržaj',
+			'kidsUi.labelAlcoholAndDrugs' => 'Alkohol i droga',
+			'kidsUi.labelMild' => 'Blago',
+			'kidsUi.labelModerate' => 'Umjereno',
+			'kidsUi.labelStrong' => 'Jaka',
+			'kidsUi.labelWatchRequest' => 'Zahtjev za gledanje',
+			'kidsUi.labelIncludingShortEpisodes' => 'Uključujući kratke epizode',
+			'kidsUi.labelSpaceUnknown' => 'Prostor nepoznat',
+			'kidsUi.labelUnrated' => 'Bez ocjene',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Povežite TMDB u Discover za certifikate.',
+			'kidsUi.labelMovie' => 'Film',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Pozdrav, ${name}!',
+			'kidsUi.turnName' => ({required Object name}) => 'Na redu je ${name}',
+			'kidsUi.passName' => ({required Object name}) => 'Predaj uređaj: ${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Neka ${name} bira',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Glasaj na uređaju ${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} od 8 mjesta popunjeno',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Birač ${number} od ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} od ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} bodova',
+			'kidsUi.availableTime' => ({required Object count}) => 'Dostupno ${count} minuta',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} min',
+			'kidsUi.minutesLeft' => ({required Object count}) => 'Još ${count} min',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} h',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Kino: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Na temelju gledanja: ${name}',
+			'kidsUi.addCollection' => ({required Object name}) => 'Dodaj u ${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Ukloni iz ${name}',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Preuzmi odabrano (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} na čekanju',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} nije u redu čekanja. Provjerite postavke veze, pohrane i preuzimanja.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} dostupno',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} odabrano',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => 'Provjera ${number} od ${total}',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} provjereno',
+			'kidsUi.failedTitles' => ({required Object count}) => 'Nedostupno: ${count}',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Nije moguće otvoriti ${name}.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Poslužitelj: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Roditelj: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Cinemeta tragovi: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => 'Učitano ${count} naslova',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Nastavak S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Emocionalni stres',
+			'kidsUi.labelRooftops' => 'Krovovi',
+			'kidsUi.labelMoonrise' => 'Izlazak mjeseca',
+			'kidsUi.labelSunlitCoast' => 'Sunčana obala',
+			'kidsUi.labelAfterglow' => 'Večernji sjaj',
 			_ => null,
 		};
 	}

@@ -35,7 +35,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsTr _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsTr $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsTr(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$tr tvEdgeMenu = _Translations$tvEdgeMenu$tr._(_root);
 	@override late final _Translations$showDetailLayout$tr showDetailLayout = _Translations$showDetailLayout$tr._(_root);
 	@override late final _Translations$iconStyles$tr iconStyles = _Translations$iconStyles$tr._(_root);
+	@override late final _Translations$kidsUi$tr kidsUi = _Translations$kidsUi$tr._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$tr extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Sakin gece manzarası';
 	@override String get movieShelf => 'Film zamanı';
-	@override String get showShelf => 'Bir sonraki şovunuzu bulun';
+	@override String get showShelf => 'TV Dizileri';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Kayan yazı';
 	@override String get electric => 'Elektrik';
@@ -974,7 +975,7 @@ class _Translations$kids$tr extends Translations$kids$en {
 	@override String get featuredOlder => 'Spot ışığında';
 	@override String get moreInfo => 'Daha fazla bilgi';
 	@override String get movies => 'Filmler';
-	@override String get shows => 'Gösteriler';
+	@override String get shows => 'TV Dizileri';
 	@override String get profiles => 'Profiller';
 	@override String get adultBadge => 'Yetişkinler';
 	@override String get avatar => 'Karakterinizi seçin';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$tr extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$tr extends Translations$kidsUi$en {
+	_Translations$kidsUi$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Ayışığı';
+	@override String get labelGalaxy => 'Galaksi';
+	@override String get labelRedCarpet => 'Kırmızı halı';
+	@override String get labelTreehouse => 'Ağaç evi';
+	@override String get labelBeach => 'Plaj';
+	@override String get labelCastle => 'Kale';
+	@override String get labelCamping => 'Kamp yapmak';
+	@override String get labelWinter => 'Kış';
+	@override String get labelUnderwater => 'Sualtı';
+	@override String get labelTapYourFavourite => 'Favorinize dokunun';
+	@override String get labelDecideLater => 'Daha sonra karar ver';
+	@override String get labelGettingYourMovieReady => 'Filminiz hazırlanıyor…';
+	@override String get labelSkipIntro => 'Girişi atla';
+	@override String get labelWatchLater => 'Daha sonra izle';
+	@override String get labelSavedToWatchLater => 'Daha sonra izle\'ye kaydedildi';
+	@override String get labelRemovedFromWatchLater => 'Daha sonra Watch\'tan kaldırıldı';
+	@override String get labelCarousel => 'Atlıkarınca';
+	@override String get labelBeforeBed => 'Yatmadan önce';
+	@override String get labelNewForYou => 'Sizin için yeni';
+	@override String get labelLittleKids => 'Küçük çocuklar';
+	@override String get labelWorlds => 'Dünyalar';
+	@override String get labelExploreWorlds => 'Dünyaları keşfet';
+	@override String get labelCharacters => 'Karakterler';
+	@override String get labelDinosaurs => 'Dinozorlar';
+	@override String get labelDinos => 'Dinozorlar';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Kütüphane listesi mevcut değil. Sunucu bağlantınızı kontrol edin.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Sunucu kitaplığı listesi eksik. Sunucu kullanılabilirliğini kontrol edin.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Bağlı sunucular tarafından döndürülen kitaplık yok.';
+	@override String get labelTravel => 'Seyahat';
+	@override String get labelWatchAgain => 'Tekrar izle';
+	@override String get labelChooseATitle => 'Bir başlık seçin';
+	@override String get labelAllTitles => 'Tüm başlıklar';
+	@override String get labelQuickWatch => 'Kısa seyir';
+	@override String get labelAddedToMyFavourites => 'Favorilerime eklendi';
+	@override String get labelRemovedFromMyFavourites => 'Favorilerim\'den kaldırıldı';
+	@override String get labelPickAStory => 'Hikâye seç';
+	@override String get labelNotTonight => 'Bu gece değil';
+	@override String get labelIdWatchIt => 'Onu izlerdim';
+	@override String get labelLoveIt => 'Bayıldım!';
+	@override String get labelAnything => 'Herhangi bir şey';
+	@override String get labelViewer => 'Görüntüleyici';
+	@override String get labelNewToUs => 'Bizim için yeni';
+	@override String get labelFavourites => 'Favoriler';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Bu sefer alıcı yok. Filmleri karıştırmayı deneyin.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Bu film artık herkese açık değil.';
+	@override String get labelOff => 'Kapalı';
+	@override String get labelShuffle => 'Karıştır';
+	@override String get labelGuest => 'Misafir';
+	@override String get labelAddSomeone => 'Birisini ekle';
+	@override String get labelMum => 'Anne';
+	@override String get labelDad => 'Baba';
+	@override String get labelFriend => 'Arkadaş';
+	@override String get labelEnterAName => 'Bir ad girin';
+	@override String get labelChooseADifferentName => 'Farklı bir ad seçin.';
+	@override String get labelCancel => 'İptal';
+	@override String get labelAdd => 'Ekle';
+	@override String get labelFamilyNight => 'Aile gecesi';
+	@override String get labelJustMe => 'Sadece ben';
+	@override String get labelWatchTogether => 'Birlikte izle';
+	@override String get labelPastNights => 'Geçmiş geceler';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Herkes oy veriyor. Misafirler çocukların izleme sınırlarına uymaktadır.';
+	@override String get labelContinue => 'Devam et';
+	@override String get labelFunny => 'Komik';
+	@override String get labelMagic => 'Büyü';
+	@override String get labelAdventure => 'Macera';
+	@override String get labelAnimals => 'Hayvanlar';
+	@override String get labelSleepy => 'Uykulu';
+	@override String get labelAnyLength => 'Herhangi bir uzunluk';
+	@override String get labelUpTo30Min => '30 dakikaya kadar';
+	@override String get labelUpTo1Hour => '1 saate kadar';
+	@override String get labelFullMovie => 'Filmin tamamı';
+	@override String get labelSkipAndSurpriseUs => 'Atlayın ve bizi şaşırtın';
+	@override String get labelFindMovies => 'Film bul';
+	@override String get labelPickForUs => 'Bizim için seç';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Eşleşen tüm filmler zaten burada.';
+	@override String get labelChooseAnotherMovie => 'Başka bir film seç';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Henüz maç yok. Başka bir ruh hali veya uzunluk deneyin.';
+	@override String get labelStartVoting => 'Oylamaya başlayın';
+	@override String get labelPickForMe => 'Benim için seç';
+	@override String get labelBrowseAll => 'Tümüne göz at';
+	@override String get labelReplaceLast => 'Sonuncuyu değiştir';
+	@override String get labelAddMovie => 'Film ekle';
+	@override String get labelChooseYourMovie => 'Filminizi seçin';
+	@override String get label01Or2Points => '0, 1 veya 2 puan';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Hala bağlı! Bu film rastgele bir çekilişle seçildi.';
+	@override String get labelStartMovie => 'Filmi başlat';
+	@override String get labelHideResults => 'Sonuçları gizle';
+	@override String get labelSeeResults => 'Sonuçları görün';
+	@override String get labelVoteAgain => 'Tekrar oy verin';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Burada başlattığınız filmler bu rafta görünecektir.';
+	@override String get labelCouldNotSaveYourCinema => 'Sinemanız kaydedilemedi.';
+	@override String get labelDidYouEnjoyIt => 'Hoşuna gitti mi?';
+	@override String get labelLovedIt => 'Onu sevdim';
+	@override String get labelItWasGood => 'Iyiydi';
+	@override String get labelNotForMe => 'Benim için değil';
+	@override String get labelCouldNotSaveYourRating => 'Derecelendirmeniz kaydedilemedi.';
+	@override String get labelMovieNight => 'Film gecesi';
+	@override String get labelWhosWatching => 'Kim izliyor?';
+	@override String get labelWhatsTheMood => 'Ruh halin nasıl?';
+	@override String get labelChooseAMoodAndALength => 'Bir ruh hali ve uzunluk seçin.';
+	@override String get labelTonightsNominees => 'Bu gecenin adayları';
+	@override String get labelChooseAMovieOrBrowseAll => 'Bir film seçin veya tümüne göz atın.';
+	@override String get labelChooseAPosterToReplaceIt => 'Değiştirilecek bir poster seçin.';
+	@override String get labelYourVotesArePrivate => 'Oylarınız özeldir.';
+	@override String get labelReady => 'Hazır';
+	@override String get labelItsATie => 'Bu bir kravat!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Finalistleri tekrar değerlendirin. Başka bir beraberlik rastgele bir çekilişe gidiyor.';
+	@override String get labelFinalVote => 'Son oy';
+	@override String get labelStillTied => 'Hala bağlı!';
+	@override String get labelLetTheWheelDecide => 'Bırakın çark karar versin.';
+	@override String get labelTonightsMovie => 'Bu gecenin filmi';
+	@override String get labelTonightsWinner => 'Bu gecenin kazananı!';
+	@override String get labelChosenByDraw => 'Çekilişle seçildi';
+	@override String get labelChooseAMovieToRateIt => 'Derecelendirmek için bir film seçin.';
+	@override String get labelYourCinema => 'Sizin sinemanız';
+	@override String get labelRememberedForYourNextMovieNight => 'Bir sonraki film geceniz için hatırlandı.';
+	@override String get labelNoIntro => 'Giriş yok';
+	@override String get labelOriginal => 'Orijinal';
+	@override String get labelLagoon => 'Lagün';
+	@override String get labelPeach => 'Şeftali';
+	@override String get labelLilac => 'Leylak';
+	@override String get labelSailor => 'Denizci';
+	@override String get labelExplorer => 'Kaşif';
+	@override String get labelBest => 'En iyi';
+	@override String get labelMovies => 'Filmler';
+	@override String get labelLibraryUnavailable => 'Kütüphane kullanılamıyor';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'İzin verilen başka bölüm yok';
+	@override String get labelWholeSeason => 'Tüm sezon';
+	@override String get labelSaveSelection => 'Seçimi kaydet';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Bölümler yüklenemedi. Tekrar deneyin.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Bu geziye uygun film yok. Daha fazla zaman veya boş alan deneyin.';
+	@override String get labelSelected => 'Seçildi';
+	@override String get labelDownloaded => 'İndirildi';
+	@override String get labelSmallest => 'En küçük';
+	@override String get labelPackForMyTrip => 'Yolculuğum için bavulumu hazırla';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Seyahat sürenizi ve dosya tercihinizi seçin. Seyahatim için paket, seçimi uygun filmlerle değiştirir. Kalite mevcut sürümlere bağlıdır.';
+	@override String get labelSearchTitles => 'Başlıkları ara';
+	@override String get labelJumpToLetter => 'Harfe atla';
+	@override String get labelAll => 'Hepsi';
+	@override String get labelShows => 'TV Dizileri';
+	@override String get labelNoTitlesHereYet => 'Burada henüz başlık yok';
+	@override String get labelCouldNotCancelDownload => 'İndirme işlemi iptal edilemedi';
+	@override String get labelShow => 'TV Dizisi';
+	@override String get labelContinueWatching => 'İzlemeye devam et';
+	@override String get labelShortAdventures => 'Kısa maceralar';
+	@override String get labelMiniMovies => 'Kısa filmler';
+	@override String get labelSomethingNew => 'Yeni bir şey';
+	@override String get labelFindMoreShows => 'Daha fazla gösteri bul';
+	@override String get labelResume => 'Devam Et';
+	@override String get labelPlay => 'Oynat';
+	@override String get labelStartWatching => 'İzlemeye başla';
+	@override String get labelPreviousTitle => 'Önceki başlık';
+	@override String get labelNextTitle => 'Sonraki başlık';
+	@override String get labelDetails => 'Ayrıntılar';
+	@override String get labelRemoveFavourite => 'Favoriyi kaldır';
+	@override String get labelAddFavourite => 'Favori ekle';
+	@override String get labelRemoveFromWatchLater => 'Daha sonra İzle\'den kaldır';
+	@override String get labelAddToWatchLater => 'Daha sonra İzlemeye Ekle';
+	@override String get labelPlayAgain => 'Tekrar oyna';
+	@override String get labelMoreEpisodes => 'Daha fazla bölüm';
+	@override String get labelJustOneEpisode => 'Sadece bir bölüm';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Bir filmi veya bölümü bitirdiğinizde burada görünecektir.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Biten hikayeleriniz şu anda kullanılamıyor.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Bu koleksiyon için ilk hikayenizi seçin.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Bu sefer hiçbir hikaye sığmıyor. Daha uzun bir seçim deneyin.';
+	@override String get labelPickAnotherStory => 'Başka bir hikaye seç';
+	@override String get labelAddTitles => 'Başlık ekle';
+	@override String get labelKidsRadio => 'Çocuk Radyosu';
+	@override String get labelMyFavourites => 'Favorilerim';
+	@override String get labelSomeStoriesAreUnavailable => 'Bazı hikayeler kullanılamıyor';
+	@override String get labelSeeAll => 'Tümünü gör';
+	@override String get labelMyCollections => 'Koleksiyonlarım';
+	@override String get labelEditCollections => 'Koleksiyonları düzenle';
+	@override String get labelPrepareForTravelParentPin => 'Seyahate hazırlanın · Ebeveyn PIN\'i';
+	@override String get labelWaitingForAnAvailableCopy => 'Kullanılabilir bir kopya bekleniyor';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Toplantı sahibinin film seçmesi bekleniyor';
+	@override String get labelThemeColour => 'Tema rengi';
+	@override String get labelDefault => 'Varsayılan';
+	@override String get labelSaved => 'Kaydedildi';
+	@override String get labelCouldNotPlayThisTrack => 'Bu parça çalınamadı.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Şu anda onaylanmış parça yok.';
+	@override String get labelSleepTimer => 'Uyku zamanlayıcısı';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Bir ebeveyn tarafından seçilen müzik ve hikayeler';
+	@override String get labelTravelMyDownloads => 'Seyahat • İndirdiklerim';
+	@override String get labelWaitingForAParent => 'Bir ebeveyni bekliyorum';
+	@override String get labelAskAParent => 'Bir ebeveyne sorun';
+	@override String get labelHomeStyle => 'Ev tarzı';
+	@override String get labelAuto => 'Otomatik';
+	@override String get labelKids => 'Çocuklar';
+	@override String get labelOlderKids => 'Daha büyük çocuklar';
+	@override String get labelMyCompanion => 'Arkadaşım';
+	@override String get labelReadFocusedTitlesAloud => 'Odaklanılan başlıkları yüksek sesle okuyun';
+	@override String get labelHomeAvatarAccessory => 'Ev avatarı aksesuarı';
+	@override String get labelOutfit => 'Kıyafet';
+	@override String get labelColour => 'Renk';
+	@override String get labelFamilyIntelligence => 'Aile Zekası';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Yaş derecelendirmelerini kontrol edin, başlıkları inceleyin ve içerik sınırlarını ayarlayın';
+	@override String get labelSensitiveContent => 'Hassas içerik';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'İngilizce açıklamalarda, türlerde ve tavsiyelerde eşleşmeleri gizler. Eksik veya tamamlanmamış etiketler sahneleri kaçırabilir.';
+	@override String get labelTravelDownloadAllowance => 'Seyahat indirme ödeneği';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Bildirilen ortam boyutlarını kullanır. Mevcut indirmeler korunur.';
+	@override String get labelNoLimit => 'Sınır yok';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Sonraki bölümü otomatik olarak oynat';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Yatmadan önceki son 30 dakika içinde daima kapalı olun.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Yalnızca yatmadan önce uygun olan filmleri başlatın';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Tam çalışma zamanını kullanır. Çalışma zamanı olmayan filmlerin bunun kapatılması gerekir.';
+	@override String get labelSaturdayAndSunday => 'Cumartesi ve Pazar';
+	@override String get labelUseDailyLimit => 'Günlük sınırı kullan';
+	@override String get labelLearningHours => 'Öğrenme saatleri';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Bu saatlerde yalnızca Çocuk profillerinde bir ebeveyn tarafından işaretlenen oyunlar oynatılabilir. İşaretli başlıklar olmadan oynatma engellenir.';
+	@override String get labelLearningStarts => 'Öğrenme başlıyor';
+	@override String get labelLearningEnds => 'Öğrenme biter';
+	@override String get labelLearning => 'Öğrenme';
+	@override String get labelReviewOnThisDevice => 'Bu cihazda inceleme';
+	@override String get labelAllowOnePlaybackStart => 'Bir oynatmanın başlatılmasına izin ver';
+	@override String get labelApproveThisEpisode => 'Bu bölümü onayla';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Her zaman onayla • yaş ve kütüphane kuralları hâlâ geçerlidir';
+	@override String get labelDeny => 'Reddet';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Ana Sayfada kütüphane başlığı yok. Bir filmi veya şovu açın ve Çocuk profilleri\'ni seçin.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'Ebeveyn derecelendirmesi eksik bir derecelendirmeyi doldurabilir. Daha katı yaş ve kütüphane kuralları hâlâ geçerlidir.';
+	@override String get labelParentMinimumAge => 'Ebeveyn minimum yaşı';
+	@override String get labelNotSet => 'Ayarlanmadı';
+	@override String get labelNotAssessed => 'Değerlendirilmedi';
+	@override String get labelBlockThisTitle => 'Bu başlığı engelle';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Çakışan başlık kimlikleri · sunucu eşleşmenizi kontrol edin';
+	@override String get labelBlocked => 'Engellendi';
+	@override String get labelFamilyGuide => 'Aile rehberi';
+	@override String get labelMovieNightCinemaIntro => 'Film Gecesi sinema tanıtımı';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Film yüklenirken sinema salonunu gösterin.';
+	@override String get labelWorldsLibraryCheck => 'Dünyalar kütüphanesi kontrolü';
+	@override String get labelAllAvailableLibrariesLoaded => 'Mevcut tüm kütüphaneler yüklendi.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'TMDB aracılığıyla ABD, İngiltere ve Almanya sertifikalarını kontrol edin ve Cinemeta açıklamalarında içerik ipuçlarını arayın. Alt ayrıntıları değil, paylaşım başlığı kimliklerini kontrol eder. İncelemeler bu cihaza kaydedilir.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Ana Sayfa\'da filmleri ve programları kontrol edin';
+	@override String get labelCheckThisTitle => 'Bu başlığı kontrol edin';
+	@override String get labelOnlyVerifiedTitles => 'Yalnızca doğrulanmış başlıklar';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'İncelenene kadar işaretlenmemiş başlıkları ve çakışan derecelendirmeleri gizleyin. Bilinen bir yaş gereklidir.';
+	@override String get labelContentLimits => 'İçerik sınırları';
+	@override String get labelMaximumIntensityAllowed => 'İzin verilen maksimum yoğunluk';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Değerlendirmelerinizi ve İngilizce meta veri ipuçlarını kullanır. Etiketlenmemiş sahneler kaçırılabilir.';
+	@override String get labelNeedsReview => 'İncelenmesi gerekiyor';
+	@override String get labelCheckedTitles => 'Kontrol edilen başlıklar';
+	@override String get labelPyjamas => 'Pijama';
+	@override String get labelGoodnight => 'Iyi geceler';
+	@override String get labelFinishThisEpisode => 'Bu bölümü bitir';
+	@override String get labelRemoveFromKidsRadio => 'Kids Radio\'dan kaldır';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Kids Radio\'ya Ekle • derecelendirme ve kütüphane kuralları geçerlidir';
+	@override String get labelRemoveFromAskAParent => 'Ebeveyne sor\'dan kaldır';
+	@override String get labelShowTitleInAskAParent => 'Ebeveyne sor bölümünde başlığı göster';
+	@override String get labelRemoveFromLearningHours => 'Öğrenme saatlerinden çıkar';
+	@override String get labelAllowDuringLearningHours => 'Öğrenme saatlerinde izin ver';
+	@override String get labelRemoveFromParentPicks => 'Ebeveyn seçimlerinden kaldır';
+	@override String get labelSendToParentPicks => 'Ebeveyn seçimlerine gönder';
+	@override String get labelUnhide => 'Göster';
+	@override String get labelHide => 'Gizle';
+	@override String get labelRemoveApproval => 'Onayı kaldır';
+	@override String get labelApprove => 'Onayla';
+	@override String get labelApproveForAllLinkedKids => 'Bağlantılı tüm çocuklar için onayla';
+	@override String get labelParentPicks => 'Ebeveyn seçimleri';
+	@override String get labelSpace => 'Uzay';
+	@override String get labelBecauseYouLove => 'Sevdiğin için…';
+	@override String get labelNewAdventures => 'Yeni maceralar';
+	@override String get labelCosyStories => 'Rahat hikayeler';
+	@override String get labelMadeForYou => 'Senin için yapıldı';
+	@override String get labelFastFun => 'Hızlı ve Eğlenceli';
+	@override String get labelHeroes => 'Kahramanlar';
+	@override String get labelFairyTales => 'Peri Masalları';
+	@override String get labelSingAlong => 'Birlikte Şarkı Söyleyin';
+	@override String get labelRobots => 'Robotlar';
+	@override String get labelDragons => 'Ejderhalar';
+	@override String get labelMysteries => 'Gizemler';
+	@override String get labelSports => 'Spor';
+	@override String get labelPirates => 'Korsanlar';
+	@override String get labelBedtime => 'Yatma zamanı';
+	@override String get labelTogether => 'Birlikte';
+	@override String get labelCrown => 'Taç';
+	@override String get labelFlower => 'Çiçek';
+	@override String get labelStar => 'Yıldız';
+	@override String get labelHeadphones => 'Kulaklıklar';
+	@override String get labelNone => 'Yok';
+	@override String get labelFox => 'Tilki';
+	@override String get labelBear => 'Ayı';
+	@override String get labelOwl => 'Baykuş';
+	@override String get labelPanda => 'Panda';
+	@override String get labelCat => 'Kedi';
+	@override String get labelDog => 'Köpek';
+	@override String get labelScaryScenes => 'Korkunç sahneler';
+	@override String get labelViolence => 'Şiddet';
+	@override String get labelStrongLanguage => 'Güçlü dil';
+	@override String get labelMatureThemes => 'Yetişkin temaları';
+	@override String get labelFlashingLights => 'Yanıp sönen ışıklar';
+	@override String get labelIntenseScenes => 'Yoğun sahneler';
+	@override String get labelSexualContent => 'Cinsel içerik';
+	@override String get labelAlcoholAndDrugs => 'Alkol ve uyuşturucu';
+	@override String get labelMild => 'Hafif';
+	@override String get labelModerate => 'Orta';
+	@override String get labelStrong => 'Güçlü';
+	@override String get labelWatchRequest => 'İzleme isteği';
+	@override String get labelIncludingShortEpisodes => 'Kısa bölümler dahil';
+	@override String get labelSpaceUnknown => 'Uzay bilinmiyor';
+	@override String get labelUnrated => 'Derecelendirilmemiş';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Sertifikalar için Discover\'da TMDB\'yi bağlayın.';
+	@override String get labelMovie => 'Film';
+	@override String welcomeName({required Object name}) => 'Hoş geldiniz, ${name}';
+	@override String turnName({required Object name}) => '${name}\'in sırası';
+	@override String passName({required Object name}) => '${name}\'e geç';
+	@override String chooseDevice({required Object name}) => '${name} seçsin';
+	@override String voteDevice({required Object name}) => '${name}\'e oy verin';
+	@override String seatCount({required Object count}) => '8 koltuktan ${count}\'i dolu';
+	@override String voterCount({required Object number, required Object total}) => 'Seçmen ${number} / ${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number} / ${total}';
+	@override String pointTotal({required Object score}) => '${score} puan';
+	@override String availableTime({required Object count}) => '${count} dakika mevcut';
+	@override String minutesShort({required Object count}) => '${count} dakika';
+	@override String minutesLeft({required Object count}) => '${count} dakika kaldı';
+	@override String hoursShort({required Object count}) => '${count} saat';
+	@override String cinemaName({required Object name}) => 'Sinema: ${name}';
+	@override String becauseTitle({required Object name}) => 'Çünkü ${name}\'i izledin';
+	@override String addCollection({required Object name}) => '${name}\'e ekle';
+	@override String removeCollection({required Object name}) => '${name}\'den kaldır';
+	@override String travelTitle({required Object count}) => 'Seçilenleri indir (${count})';
+	@override String travelQueue({required Object count}) => '${count} sıraya alındı';
+	@override String travelMissing({required Object count}) => '${count} sıraya alınmadı. Bağlantıyı, depolamayı ve indirme ayarlarını kontrol edin.';
+	@override String spaceFree({required Object size}) => '${size} mevcut';
+	@override String spaceSelected({required Object size}) => '${size} seçildi';
+	@override String checkingTitles({required Object total, required Object number}) => '${total}\'nin ${number}\'i kontrol ediliyor';
+	@override String checkedTitles({required Object count}) => '${count} kontrol edildi';
+	@override String failedTitles({required Object count}) => '${count} kullanılamıyor';
+	@override String cannotOpen({required Object name}) => '${name} açılamadı.';
+	@override String serverRating({required Object name}) => 'Sunucu: ${name}';
+	@override String parentRating({required Object name}) => 'Ebeveyn: ${name}';
+	@override String contentClues({required Object name}) => 'Sinema ipuçları: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count} başlık yüklendi';
+	@override String continueShow({required Object season, required Object episode}) => 'Devam S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Duygusal sıkıntı';
+	@override String get labelRooftops => 'Çatılar';
+	@override String get labelMoonrise => 'Ayın Doğuşu';
+	@override String get labelSunlitCoast => 'Güneşli Sahil';
+	@override String get labelAfterglow => 'Akşam kızıllığı';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$tr extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsTr {
 			'family.yourPeople' => 'İnsanlarınız',
 			'family.manageHint' => 'Bu cihazdaki kişileri, çocukların güvenliğini ve izleme etkinliğini yönetin.',
 			'family.people' => 'İnsanlar',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kişi', other: '${n} kişi', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} alt çocuğu', other: '${n} çocuklar', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kişi', other: '${n} kişi', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} alt çocuğu', other: '${n} çocuklar', ), 
 			'family.you' => 'sen',
 			'family.adult' => 'Yetişkin',
 			'family.child' => 'Çocuk',
@@ -5653,7 +6003,7 @@ extension on TranslationsTr {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} kaldı',
 			'kidsShelf.quietScenery' => 'Sakin gece manzarası',
 			'kidsShelf.movieShelf' => 'Film zamanı',
-			'kidsShelf.showShelf' => 'Bir sonraki şovunuzu bulun',
+			'kidsShelf.showShelf' => 'TV Dizileri',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Kayan yazı',
 			'kidsShelf.electric' => 'Elektrik',
@@ -5928,7 +6278,7 @@ extension on TranslationsTr {
 			'kids.featuredOlder' => 'Spot ışığında',
 			'kids.moreInfo' => 'Daha fazla bilgi',
 			'kids.movies' => 'Filmler',
-			'kids.shows' => 'Gösteriler',
+			'kids.shows' => 'TV Dizileri',
 			'kids.profiles' => 'Profiller',
 			'kids.adultBadge' => 'Yetişkinler',
 			'kids.avatar' => 'Karakterinizi seçin',
@@ -6911,7 +7261,7 @@ extension on TranslationsTr {
 			'activityStats.heroDailyAverage' => 'Günlük ortalama',
 			'activityStats.consistency' => 'Tutarlılık',
 			'activityStats.currentStreak' => 'Mevcut seri',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} gün', other: '${n} gün', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} gün', other: '${n} gün', ), 
 			'activityStats.longestStreak' => 'En uzun seri',
 			'activityStats.bestDay' => 'En iyi gün',
 			'activityStats.bestWeek' => 'En iyi hafta',
@@ -7146,9 +7496,9 @@ extension on TranslationsTr {
 			'mediaMenu.deleteAnyway' => 'Yine de Sil',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} sunucunuzdan kalıcı olarak silinsin mi?',
 			'mediaMenu.deleteMultipleWarning' => 'Bu işlem tüm bölümleri ve dosyalarını içerir.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu, içindeki ${n} bölümü ve dosyasını siler.', other: 'Bu, içindeki ${n} bölümü ve dosyalarını siler.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu öge ${n} dosya olarak saklanıyor ve silinecek.', other: 'Bu öge ${n} dosyaya bölünmüş olarak saklanıyor ve hepsi silinecek.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başka bölüm aynı dosyada saklanıyor ve o da silinecek:', other: '${n} başka bölüm aynı dosyada saklanıyor ve onlar da silinecek:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu, içindeki ${n} bölümü ve dosyasını siler.', other: 'Bu, içindeki ${n} bölümü ve dosyalarını siler.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'Bu öge ${n} dosya olarak saklanıyor ve silinecek.', other: 'Bu öge ${n} dosyaya bölünmüş olarak saklanıyor ve hepsi silinecek.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başka bölüm aynı dosyada saklanıyor ve o da silinecek:', other: '${n} başka bölüm aynı dosyada saklanıyor ve onlar da silinecek:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka bunun hangi dosyaları sileceğini kontrol edemedi, bu yüzden yukarıda adı geçen ögeden daha fazlasını silebilir. İptal edip tekrar deneyin veya yine de silin.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Sunucunuz bu öge için dosya ayrıntıları sağlamadı, bu yüzden Luroka bunun hangi dosyaları sileceğini kontrol edemiyor. Yukarıda adı geçen ögeden daha fazlasını silebilir.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Medya ögesi başarıyla silindi',
@@ -7298,7 +7648,7 @@ extension on TranslationsTr {
 			'messages.markedAsWatchedOffline' => 'İzlendi olarak işaretlendi (çevrimiçi olunca senkronize edilecek)',
 			'messages.markedAsUnwatchedOffline' => 'İzlenmedi olarak işaretlendi (çevrimiçi olunca senkronize edilecek)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Otomatik kaldırıldı: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'İzlenen ${n} indirme otomatik kaldırıldı', other: 'İzlenen ${n} indirme otomatik kaldırıldı', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: 'İzlenen ${n} indirme otomatik kaldırıldı', other: 'İzlenen ${n} indirme otomatik kaldırıldı', ), 
 			'messages.removedFromContinueWatching' => 'İzlemeye Devam Et\'ten kaldırıldı',
 			'messages.errorLoading' => ({required Object error}) => 'Hata: ${error}',
 			'messages.searchPartialResults' => 'Bazı medya sunucularında arama yapılamadı. Kullanılabilir sonuçlar gösteriliyor.',
@@ -7591,7 +7941,7 @@ extension on TranslationsTr {
 			'discover.tvShow' => 'TV Dizisi',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} dk kaldı',
 			'discover.moreLikeThis' => 'Buna Benzerler',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başlık', other: '${n} başlık', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} başlık', other: '${n} başlık', ), 
 			'discover.person.born' => 'Doğmuş',
 			'discover.person.died' => 'Öldü',
 			'discover.person.birthplace' => 'Doğum yeri',
@@ -7855,7 +8205,7 @@ extension on TranslationsTr {
 			'explore.status.ended' => 'Bitti',
 			'explore.status.canceled' => 'İptal Edildi',
 			'explore.status.upcoming' => 'Gelecek',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} bölüm', other: '${n} bölüm', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} bölüm', other: '${n} bölüm', ), 
 			'explore.cast' => 'Oyuncular',
 			'explore.characters' => 'Karakterler',
 			'explore.addToWatchlist' => 'İzleme Listesine Ekle',
@@ -7867,7 +8217,7 @@ extension on TranslationsTr {
 			'explore.notInLibrary' => 'Kitaplığınızda yok',
 			'explore.inTheseLibraries' => 'Bu kitaplıklarda var',
 			'explore.checkingLibrary' => 'Kitaplığınız kontrol ediliyor...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sunucu kontrol edilemedi', other: '${n} sunucu kontrol edilemedi', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sunucu kontrol edilemedi', other: '${n} sunucu kontrol edilemedi', ), 
 			'explore.emptyTitle' => 'Henüz burada bir şey yok',
 			'explore.emptyMessage' => ({required Object source}) => '${source} kaynağındaki satırlar içerik bulunduğunda burada görünecektir.',
 			'explore.searchHint' => ({required Object source}) => '${source} üzerinde ara',
@@ -7904,7 +8254,7 @@ extension on TranslationsTr {
 			'explore.stats.planning' => ({required Object n}) => '${n} izlemeyi planlıyor',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favori',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} bıraktı',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} yorum', other: '${n} yorum', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} yorum', other: '${n} yorum', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} oy',
 			'explore.stats.watching' => ({required Object n}) => '${n} izliyor',
 			'explore.stats.completed' => ({required Object n}) => '${n} tamamladı',
@@ -7973,14 +8323,14 @@ extension on TranslationsTr {
 			'explore.detail.crew' => 'Ekip',
 			'explore.detail.ratings' => 'Puanlar',
 			'explore.detail.schedule' => 'Yayın takvimi',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kullanıcı önerdi', other: '${n} kullanıcı önerdi', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} kullanıcı önerdi', other: '${n} kullanıcı önerdi', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} tarafından önerildi',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} tarafından favorilendi',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} henüz yayınlanmadı',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'İzleyicilerin ${percent} tarafından önerildi',
 			'explore.detail.relatedTitles' => 'İlgili yapımlar',
 			'explore.detail.background' => 'Arka plan',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sonuç', other: '${n} sonuç', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} sonuç', other: '${n} sonuç', ), 
 			'liveTv.title' => 'Canlı TV',
 			'liveTv.guide' => 'Rehber',
 			'liveTv.noChannels' => 'Kullanılabilir kanal yok',
@@ -8127,7 +8477,7 @@ extension on TranslationsTr {
 			'music.playNext' => 'Sonrakini oynat',
 			'music.addToQueue' => 'Kuyruğa ekle',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} parça', other: '${n} parça', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} parça', other: '${n} parça', ), 
 			'music.nowPlaying' => 'Şimdi Oynatılıyor',
 			'music.playingFrom' => ({required Object title}) => '${title} kaynağından oynatılıyor',
 			'music.queue' => 'Kuyruk',
@@ -8223,7 +8573,7 @@ extension on TranslationsTr {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 sn',
 			'watchTogether.participants' => 'Katılımcılar',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} katılımcısı', other: '${n} katılımcıları', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} katılımcısı', other: '${n} katılımcıları', ), 
 			'watchTogether.hostBadge' => 'KURUCU',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Siz)',
 			'watchTogether.playerIdle' => 'Boşta',
@@ -9024,6 +9374,346 @@ extension on TranslationsTr {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Kullanılamayan simgeler için Material alternatifleri içeren sade çizgi simgeleri.',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => 'Ayışığı',
+			'kidsUi.labelGalaxy' => 'Galaksi',
+			'kidsUi.labelRedCarpet' => 'Kırmızı halı',
+			'kidsUi.labelTreehouse' => 'Ağaç evi',
+			'kidsUi.labelBeach' => 'Plaj',
+			'kidsUi.labelCastle' => 'Kale',
+			'kidsUi.labelCamping' => 'Kamp yapmak',
+			'kidsUi.labelWinter' => 'Kış',
+			'kidsUi.labelUnderwater' => 'Sualtı',
+			'kidsUi.labelTapYourFavourite' => 'Favorinize dokunun',
+			'kidsUi.labelDecideLater' => 'Daha sonra karar ver',
+			'kidsUi.labelGettingYourMovieReady' => 'Filminiz hazırlanıyor…',
+			'kidsUi.labelSkipIntro' => 'Girişi atla',
+			'kidsUi.labelWatchLater' => 'Daha sonra izle',
+			'kidsUi.labelSavedToWatchLater' => 'Daha sonra izle\'ye kaydedildi',
+			'kidsUi.labelRemovedFromWatchLater' => 'Daha sonra Watch\'tan kaldırıldı',
+			'kidsUi.labelCarousel' => 'Atlıkarınca',
+			'kidsUi.labelBeforeBed' => 'Yatmadan önce',
+			'kidsUi.labelNewForYou' => 'Sizin için yeni',
+			'kidsUi.labelLittleKids' => 'Küçük çocuklar',
+			'kidsUi.labelWorlds' => 'Dünyalar',
+			'kidsUi.labelExploreWorlds' => 'Dünyaları keşfet',
+			'kidsUi.labelCharacters' => 'Karakterler',
+			'kidsUi.labelDinosaurs' => 'Dinozorlar',
+			'kidsUi.labelDinos' => 'Dinozorlar',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Kütüphane listesi mevcut değil. Sunucu bağlantınızı kontrol edin.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Sunucu kitaplığı listesi eksik. Sunucu kullanılabilirliğini kontrol edin.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Bağlı sunucular tarafından döndürülen kitaplık yok.',
+			'kidsUi.labelTravel' => 'Seyahat',
+			'kidsUi.labelWatchAgain' => 'Tekrar izle',
+			'kidsUi.labelChooseATitle' => 'Bir başlık seçin',
+			'kidsUi.labelAllTitles' => 'Tüm başlıklar',
+			'kidsUi.labelQuickWatch' => 'Kısa seyir',
+			'kidsUi.labelAddedToMyFavourites' => 'Favorilerime eklendi',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Favorilerim\'den kaldırıldı',
+			'kidsUi.labelPickAStory' => 'Hikâye seç',
+			'kidsUi.labelNotTonight' => 'Bu gece değil',
+			'kidsUi.labelIdWatchIt' => 'Onu izlerdim',
+			'kidsUi.labelLoveIt' => 'Bayıldım!',
+			'kidsUi.labelAnything' => 'Herhangi bir şey',
+			'kidsUi.labelViewer' => 'Görüntüleyici',
+			'kidsUi.labelNewToUs' => 'Bizim için yeni',
+			'kidsUi.labelFavourites' => 'Favoriler',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Bu sefer alıcı yok. Filmleri karıştırmayı deneyin.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Bu film artık herkese açık değil.',
+			'kidsUi.labelOff' => 'Kapalı',
+			'kidsUi.labelShuffle' => 'Karıştır',
+			'kidsUi.labelGuest' => 'Misafir',
+			'kidsUi.labelAddSomeone' => 'Birisini ekle',
+			'kidsUi.labelMum' => 'Anne',
+			'kidsUi.labelDad' => 'Baba',
+			'kidsUi.labelFriend' => 'Arkadaş',
+			'kidsUi.labelEnterAName' => 'Bir ad girin',
+			'kidsUi.labelChooseADifferentName' => 'Farklı bir ad seçin.',
+			'kidsUi.labelCancel' => 'İptal',
+			'kidsUi.labelAdd' => 'Ekle',
+			'kidsUi.labelFamilyNight' => 'Aile gecesi',
+			'kidsUi.labelJustMe' => 'Sadece ben',
+			'kidsUi.labelWatchTogether' => 'Birlikte izle',
+			'kidsUi.labelPastNights' => 'Geçmiş geceler',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Herkes oy veriyor. Misafirler çocukların izleme sınırlarına uymaktadır.',
+			'kidsUi.labelContinue' => 'Devam et',
+			'kidsUi.labelFunny' => 'Komik',
+			'kidsUi.labelMagic' => 'Büyü',
+			'kidsUi.labelAdventure' => 'Macera',
+			'kidsUi.labelAnimals' => 'Hayvanlar',
+			'kidsUi.labelSleepy' => 'Uykulu',
+			'kidsUi.labelAnyLength' => 'Herhangi bir uzunluk',
+			'kidsUi.labelUpTo30Min' => '30 dakikaya kadar',
+			'kidsUi.labelUpTo1Hour' => '1 saate kadar',
+			'kidsUi.labelFullMovie' => 'Filmin tamamı',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Atlayın ve bizi şaşırtın',
+			'kidsUi.labelFindMovies' => 'Film bul',
+			'kidsUi.labelPickForUs' => 'Bizim için seç',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Eşleşen tüm filmler zaten burada.',
+			'kidsUi.labelChooseAnotherMovie' => 'Başka bir film seç',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Henüz maç yok. Başka bir ruh hali veya uzunluk deneyin.',
+			'kidsUi.labelStartVoting' => 'Oylamaya başlayın',
+			'kidsUi.labelPickForMe' => 'Benim için seç',
+			'kidsUi.labelBrowseAll' => 'Tümüne göz at',
+			'kidsUi.labelReplaceLast' => 'Sonuncuyu değiştir',
+			'kidsUi.labelAddMovie' => 'Film ekle',
+			'kidsUi.labelChooseYourMovie' => 'Filminizi seçin',
+			'kidsUi.label01Or2Points' => '0, 1 veya 2 puan',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Hala bağlı! Bu film rastgele bir çekilişle seçildi.',
+			'kidsUi.labelStartMovie' => 'Filmi başlat',
+			'kidsUi.labelHideResults' => 'Sonuçları gizle',
+			'kidsUi.labelSeeResults' => 'Sonuçları görün',
+			'kidsUi.labelVoteAgain' => 'Tekrar oy verin',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Burada başlattığınız filmler bu rafta görünecektir.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Sinemanız kaydedilemedi.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Hoşuna gitti mi?',
+			'kidsUi.labelLovedIt' => 'Onu sevdim',
+			'kidsUi.labelItWasGood' => 'Iyiydi',
+			'kidsUi.labelNotForMe' => 'Benim için değil',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Derecelendirmeniz kaydedilemedi.',
+			'kidsUi.labelMovieNight' => 'Film gecesi',
+			'kidsUi.labelWhosWatching' => 'Kim izliyor?',
+			'kidsUi.labelWhatsTheMood' => 'Ruh halin nasıl?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Bir ruh hali ve uzunluk seçin.',
+			'kidsUi.labelTonightsNominees' => 'Bu gecenin adayları',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Bir film seçin veya tümüne göz atın.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Değiştirilecek bir poster seçin.',
+			'kidsUi.labelYourVotesArePrivate' => 'Oylarınız özeldir.',
+			'kidsUi.labelReady' => 'Hazır',
+			'kidsUi.labelItsATie' => 'Bu bir kravat!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Finalistleri tekrar değerlendirin. Başka bir beraberlik rastgele bir çekilişe gidiyor.',
+			'kidsUi.labelFinalVote' => 'Son oy',
+			'kidsUi.labelStillTied' => 'Hala bağlı!',
+			'kidsUi.labelLetTheWheelDecide' => 'Bırakın çark karar versin.',
+			'kidsUi.labelTonightsMovie' => 'Bu gecenin filmi',
+			'kidsUi.labelTonightsWinner' => 'Bu gecenin kazananı!',
+			'kidsUi.labelChosenByDraw' => 'Çekilişle seçildi',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Derecelendirmek için bir film seçin.',
+			'kidsUi.labelYourCinema' => 'Sizin sinemanız',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Bir sonraki film geceniz için hatırlandı.',
+			'kidsUi.labelNoIntro' => 'Giriş yok',
+			'kidsUi.labelOriginal' => 'Orijinal',
+			'kidsUi.labelLagoon' => 'Lagün',
+			'kidsUi.labelPeach' => 'Şeftali',
+			'kidsUi.labelLilac' => 'Leylak',
+			'kidsUi.labelSailor' => 'Denizci',
+			'kidsUi.labelExplorer' => 'Kaşif',
+			'kidsUi.labelBest' => 'En iyi',
+			'kidsUi.labelMovies' => 'Filmler',
+			'kidsUi.labelLibraryUnavailable' => 'Kütüphane kullanılamıyor',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'İzin verilen başka bölüm yok',
+			'kidsUi.labelWholeSeason' => 'Tüm sezon',
+			'kidsUi.labelSaveSelection' => 'Seçimi kaydet',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Bölümler yüklenemedi. Tekrar deneyin.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Bu geziye uygun film yok. Daha fazla zaman veya boş alan deneyin.',
+			'kidsUi.labelSelected' => 'Seçildi',
+			'kidsUi.labelDownloaded' => 'İndirildi',
+			'kidsUi.labelSmallest' => 'En küçük',
+			'kidsUi.labelPackForMyTrip' => 'Yolculuğum için bavulumu hazırla',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Seyahat sürenizi ve dosya tercihinizi seçin. Seyahatim için paket, seçimi uygun filmlerle değiştirir. Kalite mevcut sürümlere bağlıdır.',
+			'kidsUi.labelSearchTitles' => 'Başlıkları ara',
+			'kidsUi.labelJumpToLetter' => 'Harfe atla',
+			'kidsUi.labelAll' => 'Hepsi',
+			'kidsUi.labelShows' => 'TV Dizileri',
+			'kidsUi.labelNoTitlesHereYet' => 'Burada henüz başlık yok',
+			'kidsUi.labelCouldNotCancelDownload' => 'İndirme işlemi iptal edilemedi',
+			'kidsUi.labelShow' => 'TV Dizisi',
+			'kidsUi.labelContinueWatching' => 'İzlemeye devam et',
+			'kidsUi.labelShortAdventures' => 'Kısa maceralar',
+			'kidsUi.labelMiniMovies' => 'Kısa filmler',
+			'kidsUi.labelSomethingNew' => 'Yeni bir şey',
+			'kidsUi.labelFindMoreShows' => 'Daha fazla gösteri bul',
+			'kidsUi.labelResume' => 'Devam Et',
+			'kidsUi.labelPlay' => 'Oynat',
+			'kidsUi.labelStartWatching' => 'İzlemeye başla',
+			'kidsUi.labelPreviousTitle' => 'Önceki başlık',
+			'kidsUi.labelNextTitle' => 'Sonraki başlık',
+			'kidsUi.labelDetails' => 'Ayrıntılar',
+			'kidsUi.labelRemoveFavourite' => 'Favoriyi kaldır',
+			'kidsUi.labelAddFavourite' => 'Favori ekle',
+			'kidsUi.labelRemoveFromWatchLater' => 'Daha sonra İzle\'den kaldır',
+			'kidsUi.labelAddToWatchLater' => 'Daha sonra İzlemeye Ekle',
+			'kidsUi.labelPlayAgain' => 'Tekrar oyna',
+			'kidsUi.labelMoreEpisodes' => 'Daha fazla bölüm',
+			'kidsUi.labelJustOneEpisode' => 'Sadece bir bölüm',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Bir filmi veya bölümü bitirdiğinizde burada görünecektir.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Biten hikayeleriniz şu anda kullanılamıyor.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Bu koleksiyon için ilk hikayenizi seçin.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Bu sefer hiçbir hikaye sığmıyor. Daha uzun bir seçim deneyin.',
+			'kidsUi.labelPickAnotherStory' => 'Başka bir hikaye seç',
+			'kidsUi.labelAddTitles' => 'Başlık ekle',
+			'kidsUi.labelKidsRadio' => 'Çocuk Radyosu',
+			'kidsUi.labelMyFavourites' => 'Favorilerim',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Bazı hikayeler kullanılamıyor',
+			'kidsUi.labelSeeAll' => 'Tümünü gör',
+			'kidsUi.labelMyCollections' => 'Koleksiyonlarım',
+			'kidsUi.labelEditCollections' => 'Koleksiyonları düzenle',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Seyahate hazırlanın · Ebeveyn PIN\'i',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Kullanılabilir bir kopya bekleniyor',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Toplantı sahibinin film seçmesi bekleniyor',
+			'kidsUi.labelThemeColour' => 'Tema rengi',
+			'kidsUi.labelDefault' => 'Varsayılan',
+			'kidsUi.labelSaved' => 'Kaydedildi',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Bu parça çalınamadı.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Şu anda onaylanmış parça yok.',
+			'kidsUi.labelSleepTimer' => 'Uyku zamanlayıcısı',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Bir ebeveyn tarafından seçilen müzik ve hikayeler',
+			'kidsUi.labelTravelMyDownloads' => 'Seyahat • İndirdiklerim',
+			'kidsUi.labelWaitingForAParent' => 'Bir ebeveyni bekliyorum',
+			'kidsUi.labelAskAParent' => 'Bir ebeveyne sorun',
+			'kidsUi.labelHomeStyle' => 'Ev tarzı',
+			'kidsUi.labelAuto' => 'Otomatik',
+			'kidsUi.labelKids' => 'Çocuklar',
+			'kidsUi.labelOlderKids' => 'Daha büyük çocuklar',
+			'kidsUi.labelMyCompanion' => 'Arkadaşım',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Odaklanılan başlıkları yüksek sesle okuyun',
+			'kidsUi.labelHomeAvatarAccessory' => 'Ev avatarı aksesuarı',
+			'kidsUi.labelOutfit' => 'Kıyafet',
+			'kidsUi.labelColour' => 'Renk',
+			'kidsUi.labelFamilyIntelligence' => 'Aile Zekası',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Yaş derecelendirmelerini kontrol edin, başlıkları inceleyin ve içerik sınırlarını ayarlayın',
+			'kidsUi.labelSensitiveContent' => 'Hassas içerik',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'İngilizce açıklamalarda, türlerde ve tavsiyelerde eşleşmeleri gizler. Eksik veya tamamlanmamış etiketler sahneleri kaçırabilir.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Seyahat indirme ödeneği',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Bildirilen ortam boyutlarını kullanır. Mevcut indirmeler korunur.',
+			'kidsUi.labelNoLimit' => 'Sınır yok',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Sonraki bölümü otomatik olarak oynat',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Yatmadan önceki son 30 dakika içinde daima kapalı olun.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Yalnızca yatmadan önce uygun olan filmleri başlatın',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Tam çalışma zamanını kullanır. Çalışma zamanı olmayan filmlerin bunun kapatılması gerekir.',
+			'kidsUi.labelSaturdayAndSunday' => 'Cumartesi ve Pazar',
+			'kidsUi.labelUseDailyLimit' => 'Günlük sınırı kullan',
+			'kidsUi.labelLearningHours' => 'Öğrenme saatleri',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Bu saatlerde yalnızca Çocuk profillerinde bir ebeveyn tarafından işaretlenen oyunlar oynatılabilir. İşaretli başlıklar olmadan oynatma engellenir.',
+			'kidsUi.labelLearningStarts' => 'Öğrenme başlıyor',
+			'kidsUi.labelLearningEnds' => 'Öğrenme biter',
+			'kidsUi.labelLearning' => 'Öğrenme',
+			'kidsUi.labelReviewOnThisDevice' => 'Bu cihazda inceleme',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Bir oynatmanın başlatılmasına izin ver',
+			'kidsUi.labelApproveThisEpisode' => 'Bu bölümü onayla',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Her zaman onayla • yaş ve kütüphane kuralları hâlâ geçerlidir',
+			'kidsUi.labelDeny' => 'Reddet',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Ana Sayfada kütüphane başlığı yok. Bir filmi veya şovu açın ve Çocuk profilleri\'ni seçin.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'Ebeveyn derecelendirmesi eksik bir derecelendirmeyi doldurabilir. Daha katı yaş ve kütüphane kuralları hâlâ geçerlidir.',
+			'kidsUi.labelParentMinimumAge' => 'Ebeveyn minimum yaşı',
+			'kidsUi.labelNotSet' => 'Ayarlanmadı',
+			'kidsUi.labelNotAssessed' => 'Değerlendirilmedi',
+			'kidsUi.labelBlockThisTitle' => 'Bu başlığı engelle',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Çakışan başlık kimlikleri · sunucu eşleşmenizi kontrol edin',
+			'kidsUi.labelBlocked' => 'Engellendi',
+			'kidsUi.labelFamilyGuide' => 'Aile rehberi',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Film Gecesi sinema tanıtımı',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Film yüklenirken sinema salonunu gösterin.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Dünyalar kütüphanesi kontrolü',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Mevcut tüm kütüphaneler yüklendi.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'TMDB aracılığıyla ABD, İngiltere ve Almanya sertifikalarını kontrol edin ve Cinemeta açıklamalarında içerik ipuçlarını arayın. Alt ayrıntıları değil, paylaşım başlığı kimliklerini kontrol eder. İncelemeler bu cihaza kaydedilir.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Ana Sayfa\'da filmleri ve programları kontrol edin',
+			'kidsUi.labelCheckThisTitle' => 'Bu başlığı kontrol edin',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Yalnızca doğrulanmış başlıklar',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'İncelenene kadar işaretlenmemiş başlıkları ve çakışan derecelendirmeleri gizleyin. Bilinen bir yaş gereklidir.',
+			'kidsUi.labelContentLimits' => 'İçerik sınırları',
+			'kidsUi.labelMaximumIntensityAllowed' => 'İzin verilen maksimum yoğunluk',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Değerlendirmelerinizi ve İngilizce meta veri ipuçlarını kullanır. Etiketlenmemiş sahneler kaçırılabilir.',
+			'kidsUi.labelNeedsReview' => 'İncelenmesi gerekiyor',
+			'kidsUi.labelCheckedTitles' => 'Kontrol edilen başlıklar',
+			'kidsUi.labelPyjamas' => 'Pijama',
+			'kidsUi.labelGoodnight' => 'Iyi geceler',
+			'kidsUi.labelFinishThisEpisode' => 'Bu bölümü bitir',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Kids Radio\'dan kaldır',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Kids Radio\'ya Ekle • derecelendirme ve kütüphane kuralları geçerlidir',
+			'kidsUi.labelRemoveFromAskAParent' => 'Ebeveyne sor\'dan kaldır',
+			'kidsUi.labelShowTitleInAskAParent' => 'Ebeveyne sor bölümünde başlığı göster',
+			'kidsUi.labelRemoveFromLearningHours' => 'Öğrenme saatlerinden çıkar',
+			'kidsUi.labelAllowDuringLearningHours' => 'Öğrenme saatlerinde izin ver',
+			'kidsUi.labelRemoveFromParentPicks' => 'Ebeveyn seçimlerinden kaldır',
+			'kidsUi.labelSendToParentPicks' => 'Ebeveyn seçimlerine gönder',
+			'kidsUi.labelUnhide' => 'Göster',
+			'kidsUi.labelHide' => 'Gizle',
+			'kidsUi.labelRemoveApproval' => 'Onayı kaldır',
+			'kidsUi.labelApprove' => 'Onayla',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Bağlantılı tüm çocuklar için onayla',
+			'kidsUi.labelParentPicks' => 'Ebeveyn seçimleri',
+			'kidsUi.labelSpace' => 'Uzay',
+			'kidsUi.labelBecauseYouLove' => 'Sevdiğin için…',
+			'kidsUi.labelNewAdventures' => 'Yeni maceralar',
+			'kidsUi.labelCosyStories' => 'Rahat hikayeler',
+			'kidsUi.labelMadeForYou' => 'Senin için yapıldı',
+			'kidsUi.labelFastFun' => 'Hızlı ve Eğlenceli',
+			'kidsUi.labelHeroes' => 'Kahramanlar',
+			'kidsUi.labelFairyTales' => 'Peri Masalları',
+			'kidsUi.labelSingAlong' => 'Birlikte Şarkı Söyleyin',
+			'kidsUi.labelRobots' => 'Robotlar',
+			'kidsUi.labelDragons' => 'Ejderhalar',
+			'kidsUi.labelMysteries' => 'Gizemler',
+			'kidsUi.labelSports' => 'Spor',
+			'kidsUi.labelPirates' => 'Korsanlar',
+			'kidsUi.labelBedtime' => 'Yatma zamanı',
+			'kidsUi.labelTogether' => 'Birlikte',
+			'kidsUi.labelCrown' => 'Taç',
+			'kidsUi.labelFlower' => 'Çiçek',
+			'kidsUi.labelStar' => 'Yıldız',
+			'kidsUi.labelHeadphones' => 'Kulaklıklar',
+			'kidsUi.labelNone' => 'Yok',
+			'kidsUi.labelFox' => 'Tilki',
+			'kidsUi.labelBear' => 'Ayı',
+			'kidsUi.labelOwl' => 'Baykuş',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Kedi',
+			'kidsUi.labelDog' => 'Köpek',
+			'kidsUi.labelScaryScenes' => 'Korkunç sahneler',
+			'kidsUi.labelViolence' => 'Şiddet',
+			'kidsUi.labelStrongLanguage' => 'Güçlü dil',
+			'kidsUi.labelMatureThemes' => 'Yetişkin temaları',
+			'kidsUi.labelFlashingLights' => 'Yanıp sönen ışıklar',
+			'kidsUi.labelIntenseScenes' => 'Yoğun sahneler',
+			'kidsUi.labelSexualContent' => 'Cinsel içerik',
+			'kidsUi.labelAlcoholAndDrugs' => 'Alkol ve uyuşturucu',
+			'kidsUi.labelMild' => 'Hafif',
+			'kidsUi.labelModerate' => 'Orta',
+			'kidsUi.labelStrong' => 'Güçlü',
+			'kidsUi.labelWatchRequest' => 'İzleme isteği',
+			'kidsUi.labelIncludingShortEpisodes' => 'Kısa bölümler dahil',
+			'kidsUi.labelSpaceUnknown' => 'Uzay bilinmiyor',
+			'kidsUi.labelUnrated' => 'Derecelendirilmemiş',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Sertifikalar için Discover\'da TMDB\'yi bağlayın.',
+			'kidsUi.labelMovie' => 'Film',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Hoş geldiniz, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name}\'in sırası',
+			'kidsUi.passName' => ({required Object name}) => '${name}\'e geç',
+			'kidsUi.chooseDevice' => ({required Object name}) => '${name} seçsin',
+			'kidsUi.voteDevice' => ({required Object name}) => '${name}\'e oy verin',
+			'kidsUi.seatCount' => ({required Object count}) => '8 koltuktan ${count}\'i dolu',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Seçmen ${number} / ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} / ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} puan',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} dakika mevcut',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} dakika',
+			'kidsUi.minutesLeft' => ({required Object count}) => '${count} dakika kaldı',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} saat',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Sinema: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Çünkü ${name}\'i izledin',
+			'kidsUi.addCollection' => ({required Object name}) => '${name}\'e ekle',
+			'kidsUi.removeCollection' => ({required Object name}) => '${name}\'den kaldır',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Seçilenleri indir (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} sıraya alındı',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} sıraya alınmadı. Bağlantıyı, depolamayı ve indirme ayarlarını kontrol edin.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} mevcut',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} seçildi',
+			'kidsUi.checkingTitles' => ({required Object total, required Object number}) => '${total}\'nin ${number}\'i kontrol ediliyor',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} kontrol edildi',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} kullanılamıyor',
+			'kidsUi.cannotOpen' => ({required Object name}) => '${name} açılamadı.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Sunucu: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Ebeveyn: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Sinema ipuçları: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} başlık yüklendi',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Devam S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Duygusal sıkıntı',
+			'kidsUi.labelRooftops' => 'Çatılar',
+			'kidsUi.labelMoonrise' => 'Ayın Doğuşu',
+			'kidsUi.labelSunlitCoast' => 'Güneşli Sahil',
+			'kidsUi.labelAfterglow' => 'Akşam kızıllığı',
 			_ => null,
 		};
 	}

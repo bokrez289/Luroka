@@ -66,6 +66,53 @@ class _TvPosterLayoutState extends State<_TvPosterLayout> {
   );
 }
 
+class TouchPosterSizePicker extends StatelessWidget {
+  const TouchPosterSizePicker({super.key, required this.current, required this.onSelected});
+  final int current;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.grid_view_rounded),
+          title: Text(t.tvSettingsV2.posterSize),
+          trailing: Text('$current / 5'),
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (int size = 1; size <= 5; size++)
+              IconButton.filledTonal(
+                key: ValueKey('touch-poster-size-$size'),
+                tooltip: '$size / 5',
+                isSelected: size == current,
+                onPressed: () => onSelected(size),
+                icon: SizedBox(
+                  width: 32,
+                  height: 48,
+                  child: Center(
+                    child: Container(
+                      width: 10 + size * 4.0,
+                      height: 15 + size * 6.0,
+                      decoration: BoxDecoration(
+                        color: current == size ? colors.primary : colors.outline,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 Future<void> showTouchPosterOptions(
   BuildContext context, {
   Pref<int> sizePref = SettingsService.libraryDensity,
@@ -82,44 +129,13 @@ Future<void> showTouchPosterOptions(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 12),
         child: SettingsBuilder(
-          prefs: [sizePref, SettingsService.posterDetails],
+          prefs: [sizePref, SettingsService.posterDetails, SettingsService.favoritesPreview],
           builder: (context) {
             final current = settings.read(sizePref);
-            final colors = Theme.of(context).colorScheme;
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ListTile(
-                  leading: const Icon(Icons.grid_view_rounded),
-                  title: Text(t.tvSettingsV2.posterSize),
-                  trailing: Text('$current / 5'),
-                ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (int size = 1; size <= 5; size++)
-                      IconButton.filledTonal(
-                        key: ValueKey('touch-poster-size-$size'),
-                        tooltip: '$size / 5',
-                        isSelected: size == current,
-                        onPressed: () => settings.write(sizePref, size),
-                        icon: SizedBox(
-                          width: 32,
-                          height: 48,
-                          child: Center(
-                            child: Container(
-                              width: 10 + size * 4.0,
-                              height: 15 + size * 6.0,
-                              decoration: BoxDecoration(
-                                color: current == size ? colors.primary : colors.outline,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                TouchPosterSizePicker(current: current, onSelected: (size) => settings.write(sizePref, size)),
                 SwitchListTile(
                   key: const ValueKey('touch-poster-details'),
                   secondary: const Icon(Icons.subtitles_outlined),
@@ -127,6 +143,14 @@ Future<void> showTouchPosterOptions(
                   value: settings.read(SettingsService.posterDetails),
                   onChanged: (value) => settings.write(SettingsService.posterDetails, value),
                 ),
+                if (sizePref == SettingsService.favoritesPosterSize)
+                  SwitchListTile(
+                    key: const ValueKey('favorites-preview-toggle'),
+                    secondary: const Icon(Icons.preview_outlined),
+                    title: Text(t.themeEditor.preview),
+                    value: settings.read(SettingsService.favoritesPreview),
+                    onChanged: (value) => settings.write(SettingsService.favoritesPreview, value),
+                  ),
                 if (actions.isNotEmpty) const Divider(),
                 for (final entry in actions)
                   ListTile(

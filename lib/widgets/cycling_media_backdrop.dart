@@ -42,6 +42,8 @@ class CyclingMediaBackdrop extends StatefulWidget {
     this.imageType = ImageType.art,
     this.onArtworkSample,
     this.landscapeOnly = false,
+    this.avoidBlankBand = false,
+    this.fadePreviousTitle = false,
     this.onArtworkUnavailable,
   });
 
@@ -72,6 +74,8 @@ class CyclingMediaBackdrop extends StatefulWidget {
   /// Opts in to a gentle shadow lift and reports the decoded artwork's tones.
   final ValueChanged<BackdropArtworkSample?>? onArtworkSample;
   final bool landscapeOnly;
+  final bool avoidBlankBand;
+  final bool fadePreviousTitle;
   final VoidCallback? onArtworkUnavailable;
 
   @override
@@ -294,6 +298,7 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
     Widget artwork([Color? Function(ImageProvider)? shadowLiftFor, bool waitingForFrame = false]) =>
         _BackdropArtworkCrossfade(
           artworkKey: (widget.mediaKey, path),
+          titleKey: widget.fadePreviousTitle ? widget.mediaKey : null,
           imageErrorKey: path,
           image: provider,
           pending: pending || waitingForFrame,
@@ -305,11 +310,13 @@ class _CyclingMediaBackdropState extends State<CyclingMediaBackdrop> with Widget
           shadowLiftFor: shadowLiftFor,
         );
     final onSample = widget.onArtworkSample;
-    if (onSample == null && !widget.landscapeOnly) return artwork();
+    final checkBand = widget.avoidBlankBand && path != null && _usableRotationCount > 1;
+    if (onSample == null && !widget.landscapeOnly && !widget.avoidBlankBand) return artwork();
     return ArtworkSampler(
       provider: provider,
       onSample: onSample,
-      onRejected: widget.landscapeOnly && path != null
+      rejectBlankBand: checkBand,
+      onRejected: (widget.landscapeOnly || checkBand) && path != null
           ? () {
               if (_currentPath == path) _handleImageError(path);
             }
@@ -353,6 +360,7 @@ class ArtworkSampler extends StatefulWidget {
     this.onSample,
     this.onRejected,
     this.sampleColors = false,
+    this.rejectBlankBand = false,
     required this.builder,
   });
 
@@ -360,6 +368,7 @@ class ArtworkSampler extends StatefulWidget {
   final ValueChanged<BackdropArtworkSample?>? onSample;
   final VoidCallback? onRejected;
   final bool sampleColors;
+  final bool rejectBlankBand;
   final Widget Function(Color? Function(ImageProvider), bool waitingForFrame, BackdropArtworkSample?) builder;
 
   @override
@@ -429,11 +438,24 @@ class _ArtworkSamplerState extends State<ArtworkSampler> {
           publish(sample);
         }
 
-        if (widget.onSample == null && !widget.sampleColors) {
+        if (widget.onSample == null && !widget.sampleColors && !widget.rejectBlankBand) {
           frame.dispose();
           afterFrame(() => accept(null));
         } else {
-          unawaited(_sampleBackdrop(frame).then(accept));
+          var rejected = false;
+          unawaited(
+            _sampleBackdrop(
+              frame,
+              onBlankBand: widget.rejectBlankBand && onRejected != null
+                  ? () {
+                      rejected = true;
+                      afterFrame(onRejected);
+                    }
+                  : null,
+            ).then((sample) {
+              if (!rejected) accept(sample);
+            }),
+          );
         }
       },
       onError: (_, _) {
@@ -465,7 +487,7 @@ class _ArtworkSamplerState extends State<ArtworkSampler> {
   );
 }
 
-Future<BackdropArtworkSample?> _sampleBackdrop(ImageInfo frame) async {
+Future<BackdropArtworkSample?> _sampleBackdrop(ImageInfo frame, {VoidCallback? onBlankBand}) async {
   const edge = 12;
   ui.Picture? picture;
   ui.Image? sample;
@@ -482,6 +504,23 @@ Future<BackdropArtworkSample?> _sampleBackdrop(ImageInfo frame) async {
     sample = await picture.toImage(edge, edge);
     final pixels = await sample.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
     if (pixels == null) return null;
+    // Some series banners reserve a solid white strip for a missing logo.
+    // Only skip when the centre is blank edge-to-edge and both edges contain art.
+    if (onBlankBand != null) {
+      int white(int row) {
+        var count = 0;
+        for (var x = 0; x < edge; x++) {
+          final i = (row * edge + x) * 4;
+          if (pixels.getUint8(i) >= 247 && pixels.getUint8(i + 1) >= 247 && pixels.getUint8(i + 2) >= 247) count++;
+        }
+        return count;
+      }
+
+      if (white(5) == edge && white(6) == edge && white(0) < 6 && white(edge - 1) < 6) {
+        onBlankBand();
+        return null;
+      }
+    }
     var red = 0.0, green = 0.0, blue = 0.0, total = 0.0;
     var brightness = 0.0, chromaTotal = 0.0, alphaTotal = 0.0;
     final regionColors = [List<double>.filled(4, 0), List<double>.filled(4, 0)];
@@ -506,9 +545,14 @@ Future<BackdropArtworkSample?> _sampleBackdrop(ImageInfo frame) async {
     }
     if (alphaTotal == 0) return null;
     final tint = Color.fromARGB(255, (red / total).round(), (green / total).round(), (blue / total).round());
-    Color regionTint(List<double> region) => region[3] == 0 ? tint : Color.fromARGB(
-      255, (region[0] / region[3]).round(), (region[1] / region[3]).round(), (region[2] / region[3]).round(),
-    );
+    Color regionTint(List<double> region) => region[3] == 0
+        ? tint
+        : Color.fromARGB(
+            255,
+            (region[0] / region[3]).round(),
+            (region[1] / region[3]).round(),
+            (region[2] / region[3]).round(),
+          );
     return (
       tint: tint,
       upperTint: regionTint(regionColors.first),
@@ -528,6 +572,7 @@ Future<BackdropArtworkSample?> _sampleBackdrop(ImageInfo frame) async {
 class _BackdropArtworkCrossfade extends StatefulWidget {
   const _BackdropArtworkCrossfade({
     required this.artworkKey,
+    required this.titleKey,
     required this.imageErrorKey,
     required this.image,
     required this.pending,
@@ -540,6 +585,7 @@ class _BackdropArtworkCrossfade extends StatefulWidget {
   });
 
   final Object? artworkKey;
+  final Object? titleKey;
   final Object? imageErrorKey;
   final ImageProvider? image;
   final bool pending;
@@ -563,6 +609,7 @@ class _BackdropArtworkCrossfadeState extends State<_BackdropArtworkCrossfade> wi
   /// state has already transitioned away from, which would restart a finished
   /// fade and leave both layers painted.
   late Object? _currentKey = widget.artworkKey;
+  late Object? _baseTitle = widget.titleKey;
   late ImageProvider? _base = widget.pending ? null : widget.image;
   late Object? _baseErrorKey = widget.imageErrorKey;
   ImageProvider? _incoming;
@@ -606,7 +653,9 @@ class _BackdropArtworkCrossfadeState extends State<_BackdropArtworkCrossfade> wi
       return;
     }
     if (widget.image != null && widget.image == _base) {
+      _baseTitle = widget.titleKey;
       _baseErrorKey = widget.imageErrorKey;
+      _fade.stop();
       _dropIncoming();
       return;
     }
@@ -642,6 +691,7 @@ class _BackdropArtworkCrossfadeState extends State<_BackdropArtworkCrossfade> wi
     if (!mounted) return;
     setState(() {
       _base = _incoming;
+      _baseTitle = widget.titleKey;
       _baseErrorKey = _incomingErrorKey;
       _dropIncoming();
     });
@@ -696,6 +746,14 @@ class _BackdropArtworkCrossfadeState extends State<_BackdropArtworkCrossfade> wi
       fit: StackFit.expand,
       children: [
         if (_base != null) _image(_base!, _baseErrorKey) else ColoredBox(color: widget.fallbackColor),
+        // A slow image must not leave the previous movie behind the new title.
+        if (widget.titleKey != null && _baseTitle != widget.titleKey && _base != null)
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: widget.duration,
+            curve: Curves.easeOut,
+            builder: (_, opacity, _) => ColoredBox(color: widget.fallbackColor.withValues(alpha: opacity)),
+          ),
         if (_incoming != null) _image(_incoming!, _incomingErrorKey, opacity: _fade),
         if (_incomingIsColor)
           AnimatedBuilder(

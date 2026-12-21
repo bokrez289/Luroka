@@ -59,24 +59,23 @@ void main() {
             body: Padding(
               padding: const EdgeInsets.all(20),
               child: MobilePlaybackActions(
-                label: t.common.resume,
+                label: '${t.common.resume} S12 E123',
                 icon: const Icon(Icons.play_arrow_rounded, size: 20),
                 onPlay: () => play++,
                 onRestart: () => restart++,
-                contextLabel: 'Continue S12 E123',
               ),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.text(t.common.resume)).overflow, isNot(TextOverflow.ellipsis));
+      expect(tester.widget<Text>(find.text('${t.common.resume} S12 E123')).overflow, isNot(TextOverflow.ellipsis));
       final primary = tester.getRect(find.byKey(const ValueKey('mobile_title_primary_play')));
       final secondary = tester.getRect(find.byKey(const ValueKey('mobile_title_restart')));
       expect(primary.right, lessThanOrEqualTo(300));
       expect(secondary.right, lessThanOrEqualTo(300));
       if (scale == 2) expect(secondary.top, greaterThan(primary.bottom));
-      await tester.tap(find.text(t.common.resume));
+      await tester.tap(find.text('${t.common.resume} S12 E123'));
       await tester.tap(find.text(t.detailComposition.startOver));
       expect(play, 1);
       expect(restart, 1);
@@ -100,9 +99,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(MobileHomeCarousel), findsOneWidget);
-      await settings.write(SettingsService.tabletMarquee, true);
-      await tester.pumpAndSettle();
-      expect(tester.widget<MobileHomeCarousel>(find.byType(MobileHomeCarousel)).marqueeOverride, isTrue);
       await settings.write(SettingsService.showHeroSection, false);
       await tester.pumpAndSettle();
       expect(find.byType(MobileHomeCarousel), findsNothing);

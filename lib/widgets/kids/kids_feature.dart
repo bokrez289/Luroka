@@ -74,7 +74,7 @@ class KidsFeature extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(style.isOlder ? Icons.bolt_rounded : Icons.auto_awesome_rounded, color: style.accent, size: 20),
+                Icon(item.isMovie ? Icons.movie_rounded : Icons.tv_rounded, color: style.accent, size: 20),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(

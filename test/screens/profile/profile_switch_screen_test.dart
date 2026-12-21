@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +15,7 @@ import 'package:luroka/focus/focusable_wrapper.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/models/plex/plex_home_user.dart';
+import 'package:luroka/models/kids_avatar.dart';
 import 'package:luroka/navigation/profile_navigation_scope.dart';
 import 'package:luroka/profiles/active_profile_provider.dart';
 import 'package:luroka/profiles/plex_home_service.dart';
@@ -73,6 +77,89 @@ void main() {
     expect(signedInPlexHomeUser('owner', [owner, owner]), isNull);
   });
 
+  for (final size in [const Size(960, 540), const Size(768, 1024), const Size(390, 844), const Size(320, 568)]) {
+    testWidgets('Kids switcher fits and navigates at $size', (tester) async {
+      final tv = size.width > size.height;
+      TvDetectionService.debugSetAppleTVOverride(tv);
+      addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final kids = KidsProfileService.instance;
+      await kids.initialize();
+      await kids.setParentPin('1234');
+      await kids.setChild(
+        'alex',
+        parentId: 'owner',
+        maxAge: size.width == 390 ? 7 : 12,
+        scene: 'Sunlit Coast',
+        avatar: KidsAvatarKind.childSkater,
+      );
+      await kids.setChild('emma', parentId: 'owner', maxAge: 7, avatar: KidsAvatarKind.fox);
+      if (Platform.environment['PICKER_PREVIEW'] == '1') {
+        await (FontLoader('Inter')..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))).load();
+        await (FontLoader('Storybook')..addFont(rootBundle.load('assets/fonts/DejaVuSerif-Bold.ttf'))).load();
+        await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+        await (FontLoader(
+          'packages/material_symbols_icons/MaterialSymbolsRounded',
+        )..addFont(rootBundle.load('packages/material_symbols_icons/lib/fonts/MaterialSymbolsRounded.ttf'))).load();
+      }
+      await _pumpPicker(
+        tester,
+        activeProfileId: 'alex',
+        profiles: [
+          for (final entry in {'alex': 'Alex', 'emma': 'Emma', 'owner': 'Mia', 'dad': 'Noah'}.entries)
+            Profile.local(id: entry.key, displayName: entry.value, createdAt: DateTime(2026)),
+        ],
+        connections: const [],
+        trackInput: true,
+        withHome: true,
+      );
+      await tester.tap(find.text('Open picker'));
+      await tester.pumpAndSettle();
+      expect(kids.isActiveKids, isTrue);
+      expect(find.text(t.profiles.active), findsOneWidget);
+      expect(find.text(t.household.addProfile), findsNothing);
+      final avatars = find.byType(ProfileAvatar);
+      expect(avatars, findsNWidgets(4));
+      final first = tester.getCenter(avatars.first);
+      if (size.width == 768) {
+        final top = tester.getTopLeft(find.text(t.kids.whoIsWatching)).dy;
+        final bottom = tester.getBottomLeft(find.byKey(const ValueKey('dad'))).dy;
+        expect((top + bottom) / 2, closeTo(size.height / 2, 12));
+      }
+      expect(tester.getCenter(avatars.at(1)).dy, first.dy);
+      expect(tester.getCenter(avatars.last).dy, tv ? equals(first.dy) : greaterThan(first.dy));
+      expect(tester.getBottomRight(avatars.last).dy, lessThan(size.height));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        'ProfileTile:${tester.widget<ProfileAvatar>(avatars.at(1)).profile!.id}',
+      );
+      if (Platform.environment['PICKER_PREVIEW'] == '1') {
+        final bg = tester.widget<Image>(find.byType(Image).first);
+        await tester.runAsync(() => precacheImage(bg.image, tester.element(avatars.first)));
+        await tester.pumpAndSettle();
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('picker-preview')));
+        await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('/tmp/opencode/picker-${size.width.toInt()}.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+      if (!tv) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(
+          FocusManager.instance.primaryFocus?.debugLabel,
+          'ProfileTile:${tester.widget<ProfileAvatar>(avatars.last).profile!.id}',
+        );
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
   testWidgets('family picker shows illustrated profiles and preserves spatial D-pad navigation', (tester) async {
     final service = KidsProfileService.instance;
     await service.initialize();
@@ -96,6 +183,33 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'ProfileTile:local-child');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('regular tablet picker centers a short household and keeps actions reachable', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(false);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(768, 1024);
+    addTearDown(tester.view.reset);
+    await _pumpPicker(
+      tester,
+      profiles: [
+        Profile.local(id: 'owner', displayName: 'Owner', createdAt: DateTime(2026)),
+        Profile.local(id: 'other', displayName: 'Other', createdAt: DateTime(2026)),
+      ],
+      connections: const [],
+      activeProfileId: 'owner',
+    );
+    final title = find.text(t.kids.whoIsWatching);
+    final setting = find.byKey(const ValueKey('profile-switch-auto-login'));
+    expect(tester.getTopLeft(title).dy, greaterThan(150));
+    expect(tester.getBottomLeft(setting).dy, lessThan(940));
+    expect(_tileFor('Owner').hitTestable(), findsOneWidget);
+    tester.view.physicalSize = const Size(1024, 600);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(setting);
+    await tester.pumpAndSettle();
+    expect(setting.hitTestable(), findsOneWidget);
   });
 
   testWidgets('current profile has a visible label on the mobile picker', (tester) async {
@@ -479,12 +593,14 @@ void main() {
     final showOthers = find.byKey(const ValueKey('show-other-plex-home-profiles'));
     await tester.scrollUntilVisible(showOthers, 160);
     await tester.ensureVisible(showOthers);
+    await tester.pumpAndSettle();
     await tester.tap(showOthers);
     await tester.pumpAndSettle();
     expect(find.text('Dana'), findsOneWidget);
     expect(find.text('Charlie'), findsNothing);
     expect((await StorageService.getInstance()).getShowOtherPlexHomeProfiles(), isTrue);
     await tester.ensureVisible(showOthers);
+    await tester.pumpAndSettle();
     await tester.tap(showOthers);
     await tester.pumpAndSettle();
     expect(find.text('Dana'), findsNothing);
@@ -814,6 +930,7 @@ Future<void> _pumpPicker(
         ChangeNotifierProvider<ActiveProfileProvider>.value(value: activeProfile),
       ],
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: monoTheme(MonoPalette.dark),
         home: withHome
             ? Builder(
@@ -829,7 +946,12 @@ Future<void> _pumpPicker(
       ),
     ),
   );
-  await tester.pumpWidget(trackInput ? InputModeTracker(child: picker) : picker);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: const ValueKey('picker-preview'),
+      child: trackInput ? InputModeTracker(child: picker) : picker,
+    ),
+  );
   if (settle) await tester.pumpAndSettle();
 }
 

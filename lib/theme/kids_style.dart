@@ -16,7 +16,7 @@ class KidsStyle {
   double get radius => isOlder ? 20 : 28;
 
   static bool reduceMotion(BuildContext context) =>
-      DevicePerformance.isReduced ||
+      DevicePerformance.reduceMotion ||
       (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
       (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
 

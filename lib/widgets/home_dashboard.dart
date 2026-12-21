@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
 import '../focus/focusable_button.dart';
+import '../focus/focusable_wrapper.dart';
 import '../focus/input_mode_tracker.dart';
 import '../focus/locked_hub_controller.dart';
 import '../i18n/strings.g.dart';
@@ -115,12 +117,13 @@ class HomeDashboard extends StatefulWidget {
     this.kidsStyle,
     this.kidsName,
     this.onKidsBrowse,
+    this.worldsShell,
     this.onKidsReplay,
     this.previewScrollController,
     this.previewEpisodeThumbnails,
     this.previewPosterDetails,
-    this.previewTvCinematic,
     this.previewLivingSpotlight,
+    this.previewSpotlightStyle,
     this.previewNextUpLandscape,
     this.tvDockHeight = 0,
   });
@@ -166,13 +169,14 @@ class HomeDashboard extends StatefulWidget {
   final ValueChanged<MediaItem>? onKidsReplay;
   final String? kidsName;
   final ValueChanged<MediaKind>? onKidsBrowse;
+  final Widget Function(BuildContext, Widget)? worldsShell;
 
   /// Read-only settings previews can drive scrolling from the remote overlay.
   final ScrollController? previewScrollController;
   final bool? previewEpisodeThumbnails;
   final bool? previewPosterDetails;
-  final bool? previewTvCinematic;
   final bool? previewLivingSpotlight;
+  final TvSpotlightStyle? previewSpotlightStyle;
   final bool? previewNextUpLandscape;
   final double tvDockHeight;
 
@@ -180,11 +184,12 @@ class HomeDashboard extends StatefulWidget {
   State<HomeDashboard> createState() => HomeDashboardState();
 }
 
-class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserver {
+class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _kidsShelfKey = GlobalKey<KidsMovieShelfState>();
   final _mobileStudiosKey = GlobalKey<MobileStudiosShelfState>();
   late final _scroll = widget.previewScrollController ?? ScrollController();
   final _play = FocusNode(debugLabel: 'dashboard_play');
+  final _rail = FocusNode(debugLabel: 'spotlight_rail');
   final _details = FocusNode(debugLabel: 'dashboard_details');
   final _previousFeature = FocusNode(debugLabel: 'home_previous_feature');
   final _nextFeature = FocusNode(debugLabel: 'home_next_feature');
@@ -196,6 +201,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   int _kidsFilter = 0;
   final List<FocusNode> _kidsChoices = List.generate(4, (i) => FocusNode(debugLabel: 'kids_filter_$i'));
   int _featureIndex = 0;
+  bool _automaticChange = false;
+  late final _reveal = AnimationController(vsync: this, value: 1);
+  Timer? _featureWarmTimer;
+  (String, Size, TvSpotlightStyle)? _warmTarget;
+  (String, Color)? _spotlightTint;
   final Map<String, GlobalKey<HubSectionState>> _hubKeys = {};
   late final HomePreviewController _preview;
   late final HomePreviewController _browsePreview;
@@ -293,6 +303,10 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           !(ModalRoute.of(context)?.isCurrent ?? true)) {
         return;
       }
+      if (_useRail && _details.hasFocus) {
+        _scheduleRotation(afterInteraction: true);
+        return;
+      }
       _changeFeature(1, automatic: true);
     });
   }
@@ -375,12 +389,12 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     SettingsService.instance
         .listenable(SettingsService.phoneCinematicSpotlight)
         .addListener(_phoneSpotlightSizeChanged);
-    SettingsService.instance.listenable(SettingsService.tabletMarquee).addListener(_phoneSpotlightSizeChanged);
-    SettingsService.instance.listenable(SettingsService.tabletTonightPicks).addListener(_phoneSpotlightSizeChanged);
     _preview = HomePreviewController(
       resolveClient: (item) => widget.resolveClient(item),
       canFetch: () => mounted && _previewActive && (ModalRoute.of(context)?.isCurrent ?? false),
       includeShowMetadata: true,
+      preferBackdrops: PlatformDetector.isTV(),
+      includeMovieLogo: PlatformDetector.isTV(),
       lookupImdb: _lookupHomeImdb,
     );
     _browsePreview = HomePreviewController(
@@ -485,7 +499,15 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         final index = _features.indexWhere((feature) => feature.$1.globalKey == previousKey);
         if (index >= 0) _featureIndex = index;
       }
+      final restoreFeature = _rail.hasFocus || (oldWidget.featureLoading && _details.hasFocus);
       _syncPreview();
+      if (restoreFeature && !_browsing && widget.showFeature) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _browsing || !_routeCurrent || _featureFocus.hasFocus) return;
+          final current = FocusManager.instance.primaryFocus;
+          if (current == null || current is FocusScopeNode || current == _details) _featureFocus.requestFocus();
+        });
+      }
       _scheduleRotation();
     }
   }
@@ -539,6 +561,10 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   }
 
   void scrollToTop() {
+    if (widget.kidsStyle != null) {
+      _kidsShelfKey.currentState?.scrollToTop();
+      return;
+    }
     if (!_scroll.hasClients) return;
     unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
   }
@@ -750,22 +776,32 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
   void _changeFeature(int delta, {bool automatic = false}) {
     final features = _features;
     if (features.length < 2) return;
-    setState(() => _featureIndex = (_featureIndex + delta) % features.length);
+    setState(() {
+      _automaticChange = automatic;
+      _featureIndex = (_featureIndex + delta) % features.length;
+    });
+    final duration = _spotlightMotion(context, 460, 680);
+    if (duration == Duration.zero) {
+      _reveal.value = 1;
+    } else {
+      _reveal.duration = duration;
+      _reveal.forward(from: 0);
+    }
     _syncPreview();
     _scheduleRotation(afterInteraction: !automatic);
   }
 
-  /// First TV entry opens the feature; subsequent entries restore shelf memory.
-  bool requestContentFocus() {
+  void openKidsWorlds() => _kidsShelfKey.currentState?.openWorlds();
+
+  bool requestContentFocus({bool fromDock = false}) {
     if (_kidsShelfKey.currentState != null) {
       _kidsShelfKey.currentState!.requestContentFocus();
       return true;
     }
     if (PlatformDetector.isTV() &&
         widget.showFeature &&
-        widget.featureLoading &&
-        _preview.value == null &&
-        !_browsing) {
+        ((fromDock && _preview.value != null) || (widget.featureLoading && _preview.value == null && !_browsing)) &&
+        !KidsProfileService.instance.isActiveKids) {
       _top();
       return true;
     }
@@ -776,7 +812,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       _focusRow(lastIndex, restore: true);
       return true;
     }
-    if (_rowIds.isEmpty) return false;
+    if (_rowIds.isEmpty && !(PlatformDetector.isTV() && widget.showFeature && _preview.value != null)) return false;
     if ((PlatformDetector.isTV() || widget.kidsStyle != null) && widget.showFeature && _preview.value != null) {
       _top();
       return true;
@@ -922,7 +958,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           return;
         }
         if (_scroll.hasClients) _scroll.jumpTo(0);
-        _play.requestFocus();
+        _featureFocus.requestFocus();
       });
       if (_preview.value != null || widget.featureLoading) return;
     }
@@ -938,12 +974,12 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           _scroll.animateTo(0, duration: duration, curve: Curves.easeOutCubic);
         }
       }
-      if (_play.context != null) {
-        _play.requestFocus();
+      if (_featureFocus.context != null) {
+        _featureFocus.requestFocus();
       } else {
         final generation = _focusGeneration;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_browsing && generation == _focusGeneration) _play.requestFocus();
+          if (mounted && !_browsing && generation == _focusGeneration) _featureFocus.requestFocus();
         });
       }
     } else {
@@ -960,15 +996,16 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     SettingsService.instance
         .listenable(SettingsService.phoneCinematicSpotlight)
         .removeListener(_phoneSpotlightSizeChanged);
-    SettingsService.instance.listenable(SettingsService.tabletMarquee).removeListener(_phoneSpotlightSizeChanged);
-    SettingsService.instance.listenable(SettingsService.tabletTonightPicks).removeListener(_phoneSpotlightSizeChanged);
     WidgetsBinding.instance.removeObserver(this);
     _preview.dispose();
     _browsePreview.dispose();
     _warmTimer?.cancel();
+    _featureWarmTimer?.cancel();
+    _reveal.dispose();
     _scroll.removeListener(_scrollChanged);
     if (widget.previewScrollController == null) _scroll.dispose();
     _play.dispose();
+    _rail.dispose();
     _details.dispose();
     _previousFeature.dispose();
     _readyRequestsFocus.dispose();
@@ -988,6 +1025,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         onDeck: widget.onDeck,
         name: widget.kidsName ?? '',
         onBrowse: widget.onKidsBrowse,
+        worldsShell: widget.worldsShell,
         onReplay: widget.onKidsReplay,
         toolbar: widget.toolbar,
         showToolbar: widget.showToolbar,
@@ -1030,22 +1068,18 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           },
           child: SettingsBuilder(
             prefs: const [
-              SettingsService.cinematicTvHomePreview,
               SettingsService.homePosterSize,
               SettingsService.gridSpacing,
               SettingsService.posterDetails,
               SettingsService.tvLivingSpotlight,
+              SettingsService.tvSpotlightStyle,
+              SettingsService.focusGlow,
               SettingsService.homeEpisodeThumbnails,
               SettingsService.tvNextUpLandscape,
             ],
             builder: (context) => Provider<PosterClientResolver>.value(
               value: widget.resolveClient,
-              child: _buildTvHome(
-                context,
-                base,
-                hideSpoilers,
-                widget.previewTvCinematic ?? SettingsService.instance.read(SettingsService.cinematicTvHomePreview),
-              ),
+              child: _buildTvHome(context, base, hideSpoilers),
             ),
           ),
         ),
@@ -1330,11 +1364,9 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             SizedBox(
                               height: previewHeight,
                               child: MobileHomeCarousel(
-                                key: ValueKey((
+                                key: ValueKey(
                                   SettingsService.instanceOrNull?.read(SettingsService.phoneCinematicSpotlight),
-                                  SettingsService.instanceOrNull?.read(SettingsService.tabletMarquee),
-                                  SettingsService.instanceOrNull?.read(SettingsService.tabletTonightPicks),
-                                )),
+                                ),
                                 items: [for (final feature in features) feature.$1],
                                 label: features.first.$2.title,
                                 labelFor: (item) =>
@@ -1786,29 +1818,65 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         if (nextColumn >= 0) items.elementAtOrNull(nextColumn),
         if (nextRow >= 0) _rows.elementAtOrNull(nextRow)?.items.firstOrNull,
       ]) {
-        if (_warming >= 2) break;
-        if (item == null || item.serverId == null || !KidsProfileService.instance.allows(item)) continue;
-        // Never speculate on an episode still or an external fallback.
-        final path = (item.isEpisode ? item.resolvedGrandparentBackdropPaths : item.heroBackdropPaths).firstOrNull;
-        if (path == null || path.isEmpty) continue;
-        final uri = Uri.tryParse(path);
-        if (uri == null || (uri.hasScheme && !uri.queryParameters.containsKey('api_key'))) continue;
-        final client = widget.resolveClient(item);
-        if (client == null || client.serverId != item.serverId) continue;
-        final image = OptimizedMediaImage(client: client, imagePath: path, imageType: ImageType.art);
-        final (_, provider) = image.resolveNetworkImage(context, size.width, size.height);
-        if (provider == null) continue;
-        _warming++;
-        unawaited(
-          precacheImage(provider, context, onError: (_, _) {}).whenComplete(() {
-            _warming--;
-          }),
-        );
+        if (item != null) _warmArtwork(item, size, ImageType.art);
       }
     });
   }
 
-  bool get _living => widget.previewLivingSpotlight ?? SettingsService.instance.read(SettingsService.tvLivingSpotlight);
+  void _warmArtwork(MediaItem item, Size size, ImageType type) {
+    if (_warming >= 2 || item.serverId == null || !KidsProfileService.instance.allows(item)) return;
+    // Never speculate on an episode still or an external fallback.
+    final path = (item.isEpisode ? item.resolvedGrandparentBackdropPaths : item.heroBackdropPaths).firstOrNull;
+    if (path == null || path.isEmpty) return;
+    final uri = Uri.tryParse(path);
+    if (uri == null || (uri.hasScheme && !uri.queryParameters.containsKey('api_key'))) return;
+    final client = widget.resolveClient(item);
+    if (client == null || client.serverId != item.serverId) return;
+    final image = OptimizedMediaImage(client: client, imagePath: path, imageType: type);
+    final (_, provider) = image.resolveNetworkImage(context, size.width, size.height);
+    if (provider == null) return;
+    _warming++;
+    unawaited(precacheImage(provider, context, onError: (_, _) {}).whenComplete(() => _warming--));
+  }
+
+  void _warmSpotlight(Size size) {
+    if (DevicePerformance.isReduced || !_previewActive || _features.length < 2 || _featureIndex >= _features.length) {
+      return;
+    }
+    final target = (_features[_featureIndex].$1.globalKey, size, _style);
+    if (target == _warmTarget) return;
+    _warmTarget = target;
+    _featureWarmTimer?.cancel();
+    _featureWarmTimer = Timer(const Duration(milliseconds: 360), () {
+      if (!mounted || !_appActive || !_previewActive || _browsing || !_routeCurrent || !widget.showFeature) return;
+      final items = _features;
+      if (items.length < 2 || items.elementAtOrNull(_featureIndex)?.$1.globalKey != target.$1) return;
+      for (final step in [1, if (items.length > 2) -1]) {
+        _warmArtwork(items[(_featureIndex + step) % items.length].$1, size, ImageType.featureArt);
+      }
+    });
+  }
+
+  Duration _spotlightMotion(BuildContext context, int manual, int automatic) =>
+      MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)
+      ? Duration.zero
+      : DevicePerformance.reducedDuration(Duration(milliseconds: _automaticChange ? automatic : manual));
+
+  TvSpotlightStyle get _style =>
+      widget.previewSpotlightStyle ?? SettingsService.instance.read(SettingsService.tvSpotlightStyle);
+  bool get _useRail =>
+      _style != TvSpotlightStyle.classic &&
+      _features.isNotEmpty &&
+      (_features.length > 1 || _style == TvSpotlightStyle.expand);
+  // A detached FocusNode can retain its old context after switching styles.
+  FocusNode get _featureFocus {
+    if (!PlatformDetector.isTV() || widget.kidsStyle != null) return _play;
+    return _useRail && _rail.parent != null ? _rail : _details;
+  }
+
+  bool get _living =>
+      _style == TvSpotlightStyle.classic &&
+      (widget.previewLivingSpotlight ?? SettingsService.instance.read(SettingsService.tvLivingSpotlight));
 
   bool _wideProgress(MediaHub row) {
     final style = context.read<HomeLayoutProvider?>()?.layout.optionsFor(row).style;
@@ -1821,7 +1889,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         (widget.previewNextUpLandscape ?? SettingsService.instance.read(SettingsService.tvNextUpLandscape));
   }
 
-  Widget _buildTvHome(BuildContext context, Color base, bool hideSpoilers, bool cinematic) {
+  Widget _buildTvHome(BuildContext context, Color base, bool hideSpoilers) {
     return Material(
       color: base,
       child: LayoutBuilder(
@@ -1836,7 +1904,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           );
           final heroFraction = switch (SettingsService.instance.read(SettingsService.homeHeroSize)) {
             HomeHeroSize.compact => 0.44,
-            HomeHeroSize.small => 0.60,
+            HomeHeroSize.small => 0.64,
             HomeHeroSize.medium => 0.70,
             HomeHeroSize.large => 0.84,
           };
@@ -1851,19 +1919,19 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           final studioPreview = current?.id == homeStudiosId;
           final singleShelf = _browsing && !studioPreview;
           if (singleShelf) _checkTvShelfAfterLayout();
-          final showShelfCue = singleShelf && cinematic && _rows.length > 1;
+          final showShelfCue = (hasPreview || singleShelf) && _rows.length > 1;
           final cueFontSize = ((posterDetails ? 14 : 15) * scale).clamp(posterDetails ? 11.0 : 12.0, 18.0);
-          final cueSpace = cinematic && _rows.length > 1 ? textScaler.scale(cueFontSize) * 1.25 + 8 : 0.0;
+          final cueSpace = _rows.length > 1 ? textScaler.scale(cueFontSize) * 1.25 + 8 : 0.0;
           final cueHeight = showShelfCue ? cueSpace : 0.0;
           final compactCue = showShelfCue && posterDetails;
           final bottomMargin = compactCue
               ? math.max(6.0, viewport.maxHeight * .012)
-              : singleShelf
+              : singleShelf || showShelfCue
               ? viewport.maxHeight * (showShelfCue ? .025 : .015)
               : 0.0;
           final headingHeight = textScaler.scale((MediaQuery.sizeOf(context).width / 68).clamp(14.0, 20.0)) * 1.4 + 16;
-          double progressHeight({required bool spotlight}) {
-            final width = HubSection.tvProgressWidth(viewport.maxWidth - 2 * inset, gap, density, spotlight: spotlight);
+          double progressHeight() {
+            final width = HubSection.tvProgressWidth(viewport.maxWidth - 2 * inset, gap, density);
             return (width - 6) * 9 / 16 +
                 (posterDetails ? 8 : HubSection.tvProgressCaptionHeight(textScaler)) +
                 headingHeight +
@@ -1873,19 +1941,22 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           final wideFirst = hasPreview && _rows.isNotEmpty && _wideProgress(_rows.first);
           final heroTarget = math.max(280.0, viewport.maxHeight * heroFraction);
           // Reserve the first landscape row, including its captions and focus outline.
-          final rowSpace = progressHeight(spotlight: true) + 16 * scale;
-          final heroHeight = wideFirst
-              ? math.min(heroTarget, math.max(viewport.maxHeight * .42, viewport.maxHeight - rowSpace))
+          final rowSpace = (wideFirst ? progressHeight() + 5 : headingHeight + 172 * scale) + 14 * scale;
+          final heroHeight = hasPreview && _rows.isNotEmpty
+              ? math.min(
+                  heroTarget,
+                  math.max(viewport.maxHeight * .42, viewport.maxHeight - cueHeight - bottomMargin - rowSpace),
+                )
               : heroTarget;
-          final standardDescriptionHeight = viewport.maxHeight * (cinematic ? .49 : .38);
+          final standardDescriptionHeight = viewport.maxHeight * .49;
           var descriptionHeight = studioPreview ? standardDescriptionHeight * .85 : standardDescriptionHeight;
           if (singleShelf) {
             final available = viewport.maxHeight - bottomMargin - cueHeight;
             if (current != null && _wideProgress(current)) {
               // Let the preview absorb spare space instead of leaving a gap below short landscape cards.
-              descriptionHeight = (available - progressHeight(spotlight: false) - 12 * scale).clamp(
+              descriptionHeight = (available - progressHeight() - 12 * scale).clamp(
                 viewport.maxHeight * .30,
-                viewport.maxHeight * (cinematic ? .58 : .46),
+                viewport.maxHeight * .58,
               );
             } else {
               final adjustment = (3 - density) * .035;
@@ -1901,15 +1972,13 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           // Fade through the row heading and the tops of the cards without moving focus targets.
           final shelfOverlap = (dark ? 122 : 76) * scale;
           final spotlightHeight = heroHeight + widget.tvDockHeight + shelfOverlap;
-          final artworkSize = Size(
-            viewport.maxWidth * (cinematic ? .66 : .62),
-            descriptionHeight + (cinematic ? shelfOverlap : 0),
-          );
+          if (hasPreview && _style != TvSpotlightStyle.expand) _warmSpotlight(Size(viewport.maxWidth, spotlightHeight));
+          final artworkSize = Size(viewport.maxWidth * .66, descriptionHeight + shelfOverlap);
           final shelfHeight = viewport.maxHeight - (_browsing ? descriptionHeight : 0);
           final shelfViewport = shelfHeight - cueHeight - bottomMargin;
-          final nextRow = showShelfCue && focusedRow >= 0 && focusedRow + 1 < _rows.length
-              ? _rows[focusedRow + 1]
-              : null;
+          final firstShelfHeight = math.max(0.0, shelfViewport - heroHeight - (widget.loading ? 2 : 0));
+          final nextIndex = hasPreview ? 1 : focusedRow + 1;
+          final nextRow = showShelfCue && nextIndex > 0 ? _rows.elementAtOrNull(nextIndex) : null;
           final desktopToolbar = PlatformDetector.isDesktopOS() && widget.showToolbar;
           final content = Column(
             children: [
@@ -1924,7 +1993,6 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                     artworkSize,
                     inset,
                     hideSpoilers,
-                    cinematic,
                   ),
                 ),
               Expanded(
@@ -1952,7 +2020,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                     Center(
                                       child: FocusableButton(
                                         key: const ValueKey('home_feature_loading'),
-                                        focusNode: _play,
+                                        focusNode: _details,
                                         onPressed: () {},
                                         onNavigateUp: widget.onToolbar,
                                         onNavigateDown: _rowIds.isEmpty ? null : () => _focusRow(0),
@@ -1965,53 +2033,99 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                         ),
                                       ),
                                     ),
-                                  Positioned(
-                                    top: -widget.tvDockHeight,
-                                    left: 0,
-                                    right: 0,
-                                    height: spotlightHeight,
-                                    child: ExcludeSemantics(
-                                      child: IgnorePointer(
-                                        child: _CinematicBackdrop(
-                                          item: preview?.artwork,
-                                          client: preview == null ? null : widget.resolveClient(preview.artwork),
-                                          size: Size(viewport.maxWidth, spotlightHeight),
-                                          base: base,
-                                          hideSpoilers: hideSpoilers,
-                                          billboard: true,
-                                          living: _living,
-                                          zoomIn: _featureIndex.isEven,
-                                          animateLiving:
-                                              _living &&
-                                              _previewActive &&
-                                              _routeCurrent &&
-                                              _appActive &&
-                                              !DevicePerformance.isReduced,
+                                  if (preview != null && _useRail && _style == TvSpotlightStyle.expand) ...[
+                                    if (!DevicePerformance.isReduced)
+                                      Positioned(
+                                        top: -widget.tvDockHeight,
+                                        left: 0,
+                                        right: 0,
+                                        height: spotlightHeight,
+                                        child: IgnorePointer(
+                                          child: ExcludeSemantics(
+                                            child: ClipRect(
+                                              child: ImageFiltered(
+                                                imageFilter: ImageFilter.blur(sigmaX: 18 * scale, sigmaY: 18 * scale),
+                                                child: _CinematicBackdrop(
+                                                  key: const ValueKey('expand-ambient'),
+                                                  item: preview.artwork,
+                                                  client: widget.resolveClient(preview.artwork),
+                                                  size: Size(viewport.maxWidth, spotlightHeight) * .32,
+                                                  base: base,
+                                                  hideSpoilers: hideSpoilers,
+                                                  billboard: true,
+                                                  ambient: true,
+                                                  fade: _spotlightMotion(context, 510, 650),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    Positioned(
+                                      top: (widget.showToolbar ? 60 : 4) * scale,
+                                      bottom: 0,
+                                      left: inset,
+                                      right: inset,
+                                      child: _spotlightRail(context, preview, scale, hideSpoilers, expand: true),
+                                    ),
+                                  ] else ...[
+                                    Positioned(
+                                      top: -widget.tvDockHeight,
+                                      left: 0,
+                                      right: 0,
+                                      height: spotlightHeight,
+                                      child: ExcludeSemantics(
+                                        child: IgnorePointer(
+                                          child: _CinematicBackdrop(
+                                            item: preview?.artwork,
+                                            client: preview == null ? null : widget.resolveClient(preview.artwork),
+                                            size: Size(viewport.maxWidth, spotlightHeight),
+                                            base: base,
+                                            hideSpoilers: hideSpoilers,
+                                            billboard: true,
+                                            fade: _spotlightMotion(context, 510, 650),
+                                            living: _living,
+                                            zoomIn: _featureIndex.isEven,
+                                            animateLiving:
+                                                _living &&
+                                                _previewActive &&
+                                                _routeCurrent &&
+                                                _appActive &&
+                                                !DevicePerformance.isReduced,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  if (preview != null)
-                                    Positioned(
-                                      left: inset,
-                                      right: inset,
-                                      top: (widget.showToolbar ? 60 : 8) * scale,
-                                      bottom: (_living && _features.length > 1 ? 46 : 6) * scale,
-                                      child: _previewDetails(
-                                        context,
-                                        preview,
-                                        heroHeight - (widget.showToolbar ? 96 : 52) * scale,
-                                        viewport.maxWidth - inset * 2,
-                                        hideSpoilers,
+                                    if (preview != null)
+                                      Positioned(
+                                        left: inset,
+                                        right: inset,
+                                        top: (widget.showToolbar ? 60 : 8) * scale,
+                                        bottom: (_living && _features.length > 1 ? 46 : 6) * scale,
+                                        child: _previewDetails(
+                                          context,
+                                          preview,
+                                          heroHeight - (widget.showToolbar ? 96 : 52) * scale,
+                                          viewport.maxWidth - inset * 2,
+                                          hideSpoilers,
+                                        ),
                                       ),
-                                    ),
-                                  if (_features.length > 1)
-                                    Positioned(
-                                      left: _living ? inset : null,
-                                      right: inset,
-                                      bottom: (_living ? 2 : 24) * scale,
-                                      child: Center(child: _featureControls(context, scale)),
-                                    ),
+                                    if (preview != null && _useRail)
+                                      Positioned(
+                                        right: inset,
+                                        bottom: 10 * scale,
+                                        width: (viewport.maxWidth - 2 * inset) * .49,
+                                        height: math.min(117 * scale, heroHeight * .39),
+                                        child: _spotlightRail(context, preview, scale, hideSpoilers, expand: false),
+                                      )
+                                    else if (_features.length > 1)
+                                      Positioned(
+                                        left: _living ? inset : null,
+                                        right: inset,
+                                        bottom: (_living ? 2 : 24) * scale,
+                                        child: Center(child: _featureControls(context, scale)),
+                                      ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -2044,10 +2158,17 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                           },
                           itemBuilder: (context, index) {
                             final row = _rows[index];
+                            final underSpotlight = hasPreview && index == 0;
                             if (row.id == _readyRequestsId) {
                               return ConstrainedBox(
                                 key: ValueKey(_rowIds[index]),
-                                constraints: BoxConstraints(minHeight: singleShelf ? shelfViewport : 0),
+                                constraints: BoxConstraints(
+                                  minHeight: underSpotlight
+                                      ? firstShelfHeight
+                                      : singleShelf
+                                      ? shelfViewport
+                                      : 0,
+                                ),
                                 child: Align(alignment: Alignment.topCenter, child: _readyRequestsRow(index)),
                               );
                             }
@@ -2056,19 +2177,15 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             final wide = _wideProgress(row);
                             return ConstrainedBox(
                               key: ValueKey(_rowIds[index]),
-                              constraints: singleShelf && !studio
+                              constraints: underSpotlight
+                                  ? BoxConstraints.tightFor(height: firstShelfHeight)
+                                  : singleShelf && !studio
                                   ? BoxConstraints.tightFor(height: shelfViewport)
                                   : const BoxConstraints(),
                               child: Padding(
                                 padding: EdgeInsets.only(
                                   top: (_browsing ? 2 : 8) * scale,
-                                  bottom:
-                                      (_browsing
-                                          ? 2
-                                          : posterDetails
-                                          ? 12
-                                          : 26) *
-                                      scale,
+                                  bottom: (_browsing ? 2 : 6) * scale,
                                 ),
                                 child: HubSection(
                                   key: _hubKeys[_rowIds[index]],
@@ -2081,7 +2198,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                   cinemaArtwork: !studio,
                                   homeOptions: layout?.optionsFor(row),
                                   forceWideCards: studio || wide,
-                                  spotlightShelf: hasPreview,
+                                  spotlightShelf: underSpotlight,
                                   streamingHome: true,
                                   posterDetailsOverride: widget.previewPosterDetails,
                                   maxPosterHeight: math.min(
@@ -2091,7 +2208,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                       (singleShelf && !studio
                                               ? viewport.maxHeight - standardDescriptionHeight
                                               : shelfHeight) -
-                                          (_browsing ? (cinematic ? 84 : 104) : 120) * scale +
+                                          (_browsing ? 84 : 120) * scale +
                                           (compactCue && !studio && !wide ? viewport.maxHeight * .013 : 0) -
                                           math.max(0, textScaler.scale(26) - 26) * 1.3,
                                     ),
@@ -2173,7 +2290,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                           cursor: SystemMouseCursors.click,
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () => _focusRow(focusedRow + 1),
+                            onTap: () => _focusRow(nextIndex),
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: inset),
                               child: Row(
@@ -2238,13 +2355,12 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     Size artworkSize,
     double inset,
     bool hideSpoilers,
-    bool cinematic,
   ) {
     final theme = Theme.of(context);
     final scale = (width / 1280).clamp(0.75, 2.0);
     final artworkWidth = artworkSize.width;
     final artworkHeight = artworkSize.height;
-    final synopsisLines = cinematic && height >= 260 * MediaQuery.textScalerOf(context).scale(scale) ? 4 : 3;
+    final synopsisLines = height >= 260 * MediaQuery.textScalerOf(context).scale(scale) ? 4 : 3;
     return ValueListenableBuilder<HomePreview?>(
       valueListenable: _browsePreview,
       builder: (context, preview, _) {
@@ -2253,7 +2369,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           return _studioBrowsePreview(context, preview, key, width, height, inset, scale);
         }
         final item = preview.item;
-        final artwork = cinematic ? preview.artwork : preview.classicArtwork;
+        final artwork = preview.artwork;
         final hidden = hideSpoilers && item.shouldHideSpoiler;
         final title = item.isEpisode
             ? item.grandparentTitle ?? (hidden ? t.dashboard.episodeFallback : item.displayTitle)
@@ -2263,7 +2379,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         final airDate = show is MediaItem ? DateTime.tryParse(item.originallyAvailableAt ?? '') : null;
         final summary = (show is MediaItem && show.summary?.trim().isNotEmpty == true ? show.summary : item.summary)
             ?.trim();
-        final logo = cinematic && item.isMovie && !hidden ? item.clearLogoPath?.trim() : null;
+        final logo = item.isMovie && !hidden ? item.clearLogoPath?.trim() : null;
         final synopsis = hidden
             ? t.dashboard.spoilerHidden
             : summary?.isNotEmpty == true
@@ -2307,7 +2423,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.headlineMedium?.copyWith(
-              fontSize: (cinematic ? 32 : 26) * scale,
+              fontSize: 32 * scale,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.6,
             ),
@@ -2318,21 +2434,20 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           clipBehavior: Clip.none,
           children: [
             Positioned(
-              left: cinematic ? 0 : width - artworkWidth,
+              left: 0,
               right: 0,
               top: 0,
               height: artworkHeight,
               child: ExcludeSemantics(
                 child: IgnorePointer(
                   child: _CinematicBackdrop(
-                    key: ValueKey(cinematic),
                     item: artwork,
                     client: widget.resolveClient(artwork),
                     size: Size(artworkWidth, artworkHeight),
                     base: theme.scaffoldBackgroundColor,
                     hideSpoilers: hideSpoilers,
-                    browseScene: cinematic,
-                    onBrowseArtworkUnavailable: cinematic ? _browsePreview.loadBackdropAlternatives : null,
+                    browseScene: true,
+                    onBrowseArtworkUnavailable: _browsePreview.loadBackdropAlternatives,
                   ),
                 ),
               ),
@@ -2353,19 +2468,6 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (!cinematic) ...[
-                          Text(
-                            preview.rowTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              fontSize: 12 * scale,
-                              letterSpacing: 1.3,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          SizedBox(height: 6 * scale),
-                        ],
                         if (logo == null || logo.isEmpty)
                           titleText
                         else
@@ -2435,11 +2537,11 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                         if (item.genres?.isNotEmpty == true || item.directors?.isNotEmpty == true) ...[
                           SizedBox(height: 7 * scale),
                           Wrap(
-                            spacing: (cinematic ? 16 : 6) * scale,
+                            spacing: 16 * scale,
                             runSpacing: 4 * scale,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              if (cinematic && item.genres?.isNotEmpty == true)
+                              if (item.genres?.isNotEmpty == true)
                                 Text(
                                   item.genres!.where((g) => g.trim().isNotEmpty).take(2).join('   ·   '),
                                   style: theme.textTheme.labelLarge?.copyWith(
@@ -2475,7 +2577,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                         if (synopsis != null) ...[
                           SizedBox(height: 10 * scale),
                           SizedBox(
-                            width: width * (cinematic ? .46 : .52),
+                            width: width * .46,
                             child: ScrollingTitle(
                               key: ValueKey((item.globalKey, preview.rowTitle)),
                               vertical: true,
@@ -2486,10 +2588,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                                 key: const ValueKey('home_browse_summary'),
                                 maxLines: synopsisLines,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontSize: (cinematic ? 18 : 16) * scale,
-                                  height: 1.4,
-                                ),
+                                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 18 * scale, height: 1.4),
                               ),
                             ),
                           ),
@@ -2695,6 +2794,213 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     );
   }
 
+  Widget _spotlightRail(
+    BuildContext context,
+    HomePreview preview,
+    double scale,
+    bool hideSpoilers, {
+    required bool expand,
+  }) {
+    final features = _features;
+    final count = math.min(4, features.length);
+    final index = _featureIndex.clamp(0, features.length - 1);
+    // Keep a look-ahead card until the last title.
+    final first = (index - 2).clamp(0, features.length - count);
+    final motion = _spotlightMotion(context, expand ? 350 : 300, 540);
+    final colors = Theme.of(context).colorScheme;
+    final position = '${index + 1} / ${features.length}';
+    final glow = !DevicePerformance.isReduced && SettingsService.instance.read(SettingsService.focusGlow);
+    final tint = _spotlightTint?.$1 == preview.item.globalKey ? _spotlightTint!.$2 : colors.primary;
+    final light = Theme.of(context).brightness == Brightness.light;
+    final base = light ? Colors.white : const Color(0xff080e18);
+    final gap = (expand ? 16 : 12) * scale;
+    return Column(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, bounds) {
+              final pad = 7 * scale;
+              final available = bounds.maxWidth - 2 * pad - gap * (count - 1);
+              final height = math.max(1.0, bounds.maxHeight - 2 * pad);
+              final narrow = expand ? available * .125 : math.min(available / (count + .3), height * 16 / 9 / 1.3);
+              final wide = expand ? available - narrow * (count - 1) : narrow * 1.3;
+              if (expand) _warmSpotlight(Size(wide, height));
+              final offset = math.max(0.0, available - wide - narrow * (count - 1));
+              double start(int i) => pad + (i - first) * (narrow + gap) + (i > index ? wide - narrow : 0);
+              Widget tile(int i) {
+                final selected = i == index;
+                final item = features[i].$1;
+                final art = selected && preview.artwork.globalKey == item.globalKey ? preview.artwork : item;
+                final portrait = expand && !selected;
+                final poster = art.isEpisode ? art.grandparentThumbPath ?? art.parentThumbPath : art.thumbPath;
+                final paths = art.isEpisode
+                    ? <String>[
+                        if (portrait) ?poster,
+                        ...?art.grandparentBackdropPaths,
+                        ?art.grandparentArtPath,
+                        ?art.grandparentThumbPath,
+                        ?art.parentThumbPath,
+                      ]
+                    : <String>[
+                        if (portrait) ?poster,
+                        ...art.heroArtCandidates(containerAspectRatio: 16 / 9),
+                        ?art.artPath,
+                        ?art.thumbPath,
+                      ];
+                final title = item.isEpisode ? item.grandparentTitle ?? t.dashboard.episodeFallback : item.displayTitle;
+                final width = selected ? wide : narrow;
+                final cardHeight = expand ? height * (selected ? 1 : .90) : width * 9 / 16;
+                final margin = (height - cardHeight) / 2;
+                return AnimatedPositionedDirectional(
+                  key: ValueKey('spotlight-card-$i'),
+                  duration: motion,
+                  curve: _automaticChange ? Curves.easeInOutCubic : Curves.easeOutCubic,
+                  start: start(i),
+                  top: pad + margin,
+                  bottom: pad + margin,
+                  width: width,
+                  child: ExcludeSemantics(
+                    excluding: i < first || i >= first + count,
+                    child: GestureDetector(
+                      onTap: () => selected ? widget.onDetails(preview.item) : _changeFeature(i - index),
+                      child: AnimatedContainer(
+                        duration: motion,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular((expand ? 12 : 7) * scale),
+                          border: selected
+                              ? Border.all(
+                                  color: _rail.hasFocus ? colors.primary : colors.onSurface.withValues(alpha: .6),
+                                  width: (expand ? 2 : 2.5) * scale,
+                                  strokeAlign: BorderSide.strokeAlignOutside,
+                                )
+                              : null,
+                          boxShadow: selected && glow
+                              ? [BoxShadow(color: tint.withValues(alpha: .48), blurRadius: 16 * scale)]
+                              : null,
+                        ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            CyclingMediaBackdrop(
+                              key: ValueKey((art.globalKey, hideSpoilers)),
+                              mediaKey: art.globalKey,
+                              imagePaths: paths,
+                              client: widget.resolveClient(art),
+                              active: false,
+                              width: expand ? width : wide,
+                              height: expand ? cardHeight : wide * 9 / 16,
+                              fallbackColor: colors.surfaceContainerHigh,
+                              imageType: selected && expand ? ImageType.featureArt : ImageType.art,
+                              avoidBlankBand: !portrait && !DevicePerformance.isReduced,
+                              onArtworkSample: !glow
+                                  ? null
+                                  : (sample) {
+                                      if (sample == null ||
+                                          !selected ||
+                                          _preview.value?.item.globalKey != item.globalKey) {
+                                        return;
+                                      }
+                                      final next = (item.globalKey, sample.tint);
+                                      if (_spotlightTint != next) setState(() => _spotlightTint = next);
+                                    },
+                              fadeDuration: _spotlightMotion(context, 300, 510),
+                              alignment: selected && expand ? Alignment.centerRight : const Alignment(0, -.32),
+                            ),
+                            if (expand && selected)
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: AlignmentDirectional.centerStart,
+                                    end: AlignmentDirectional.centerEnd,
+                                    colors: [base, base.withValues(alpha: .82), base.withValues(alpha: .04)],
+                                    stops: const [0, .29, .86],
+                                  ),
+                                ),
+                              )
+                            else if ((portrait && (poster == null || poster.isEmpty)) || (!expand && paths.isEmpty))
+                              DecoratedBox(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Colors.transparent, Colors.black87],
+                                    stops: [.45, 1],
+                                  ),
+                                ),
+                                child: Align(
+                                  alignment: AlignmentDirectional.bottomStart,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(9 * scale),
+                                    child: Text(
+                                      title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15 * scale,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  FocusableWrapper(
+                    focusNode: _rail,
+                    disableScale: true,
+                    delegateFocusBorder: true,
+                    autoScroll: false,
+                    onFocusChange: (_) => setState(() {}),
+                    onSelect: () => widget.onDetails(preview.item),
+                    onNavigateLeft: () => _changeFeature(-1),
+                    onNavigateRight: () => _changeFeature(1),
+                    onNavigateUp: widget.onToolbar,
+                    onNavigateDown: _details.requestFocus,
+                    onBack: _sidebar,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(start: offset),
+                      child: Semantics(
+                        label:
+                            '${preview.item.isEpisode ? preview.item.grandparentTitle ?? t.dashboard.episodeFallback : preview.item.displayTitle}, $position',
+                        child: Stack(
+                          key: ValueKey(expand ? 'spotlight-expand' : 'spotlight-flow'),
+                          children: [
+                            for (int i = math.max(0, first - 1); i < math.min(features.length, first + count + 1); i++)
+                              tile(i),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (expand)
+                    PositionedDirectional(
+                      start: start(index) + gap,
+                      width: wide - gap * 2,
+                      top: pad + 6 * scale,
+                      bottom: pad + 6 * scale,
+                      child: _previewDetails(context, preview, height, wide - gap * 2, hideSpoilers, expanded: true),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _featureControls(BuildContext context, double scale) {
     final colors = Theme.of(context).colorScheme;
     final living = _living;
@@ -2709,13 +3015,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
               focusNode: _previousFeature,
               autoScroll: false,
               onPressed: () => _changeFeature(-1),
-              onNavigateLeft: () {
-                if (_details.context != null) {
-                  _details.requestFocus();
-                } else {
-                  _play.requestFocus();
-                }
-              },
+              onNavigateLeft: _details.requestFocus,
               onNavigateRight: _nextFeature.requestFocus,
               onNavigateUp: widget.onToolbar,
               onNavigateDown: _returnToShelf,
@@ -2769,16 +3069,28 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
     );
   }
 
-  Widget _previewDetails(BuildContext context, HomePreview preview, double height, double width, bool hideSpoilers) {
+  Widget _previewDetails(
+    BuildContext context,
+    HomePreview preview,
+    double height,
+    double width,
+    bool hideSpoilers, {
+    bool expanded = false,
+  }) {
     final item = preview.item;
     final colors = Theme.of(context).colorScheme;
     final tv = PlatformDetector.isTV();
     final living = tv && _living;
     final compact = height < 290;
-    final minimal = height < 170;
-    final uiScale = tv ? (width / 1184).clamp(0.75, 2.0) : 1.0;
+    final minimal = height < (expanded ? 115 : 170);
+    final uiScale = tv ? (width / (expanded ? 640 : 1184)).clamp(0.75, 2.0) : 1.0;
     final infoWidth = tv
-        ? width * (living ? .72 : .48)
+        ? width *
+              (expanded
+                  ? .63
+                  : living
+                  ? .72
+                  : .48)
         : width >= 800
         ? math.min(width * 0.62, 760.0)
         : width;
@@ -2790,7 +3102,13 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
               ? t.dashboard.episodeFallback
               : item.displayTitle
         : item.displayTitle;
+    final synopsis = hidden
+        ? t.dashboard.spoilerHidden
+        : item.summary?.trim().isNotEmpty == true
+        ? item.summary!
+        : t.dashboard.synopsisUnavailable;
     final playable =
+        !tv &&
         const {MediaKind.movie, MediaKind.episode, MediaKind.clip, MediaKind.show}.contains(item.kind) &&
         (item.kind != MediaKind.show ||
             (item.serverId != null &&
@@ -2846,7 +3164,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         ? t.common.resume
         : t.common.play;
     final smallActions = infoWidth < 420;
-    return Align(
+    final details = Align(
       alignment: living
           ? Alignment.bottomCenter
           : tv
@@ -2869,6 +3187,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!minimal &&
+                    !expanded &&
                     (!tv ||
                         (!living &&
                             (preview.rowTitle == t.homeLayout.spotlightInspired ||
@@ -2890,6 +3209,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   const SizedBox(height: 8),
                 ],
                 ClearLogoImage(
+                  fadeInDuration: tv ? _spotlightMotion(context, 200, 320) : const Duration(milliseconds: 300),
                   client: widget.resolveClient(item),
                   logoPath: item.clearLogoPath,
                   width: math.min(
@@ -2902,7 +3222,10 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                   ),
                   fallbackWidth: infoWidth,
                   height: tv
-                      ? (item.clearLogoPath?.isNotEmpty == true ? 130 : 76) * uiScale
+                      ? math.max(
+                          MediaQuery.textScalerOf(context).scale(34 * uiScale) * 2.4 + 4,
+                          (!expanded && item.clearLogoPath?.isNotEmpty == true ? 130 : 76) * uiScale,
+                        )
                       : minimal
                       ? 32
                       : compact
@@ -2928,7 +3251,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                             ? 32
                             : 42,
                         fontWeight: tv ? FontWeight.w700 : FontWeight.w800,
-                        height: 1.05,
+                        height: tv ? 1.2 : 1.05,
                         letterSpacing: -0.8,
                       ),
                     );
@@ -3013,24 +3336,26 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                     ),
                     const SizedBox(height: 8),
                   ],
-                  _WordBoundedSynopsis(
-                    hidden
-                        ? t.dashboard.spoilerHidden
-                        : item.summary?.trim().isNotEmpty == true
-                        ? item.summary!
-                        : t.dashboard.synopsisUnavailable,
-                    textKey: const ValueKey('home_preview_summary'),
-                    maxLines: tv
-                        ? 3
-                        : compact
-                        ? 3
-                        : 5,
-                    style: TextStyle(
-                      color: colors.onSurface.withValues(alpha: 0.85),
-                      fontSize: tv ? 20 * uiScale : 14,
-                      height: 1.35,
+                  if (tv)
+                    TvSynopsis(
+                      synopsis,
+                      key: ValueKey(item.globalKey),
+                      enabled: _previewActive && _appActive,
+                      textKey: const ValueKey('home_preview_summary'),
+                      maxLines: expanded ? 2 : 3,
+                      style: TextStyle(
+                        color: colors.onSurface.withValues(alpha: .85),
+                        fontSize: 20 * uiScale,
+                        height: 1.35,
+                      ),
+                    )
+                  else
+                    _WordBoundedSynopsis(
+                      synopsis,
+                      textKey: const ValueKey('home_preview_summary'),
+                      maxLines: compact ? 3 : 5,
+                      style: TextStyle(color: colors.onSurface.withValues(alpha: 0.85), fontSize: 14, height: 1.35),
                     ),
-                  ),
                 ],
                 SizedBox(height: tv && !living ? 22 : 14),
                 FittedBox(
@@ -3039,39 +3364,54 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       FocusableButton(
-                        focusNode: _play,
-                        borderRadius: living ? 32 : 8,
+                        focusNode: tv ? _details : _play,
+                        borderRadius: tv ? 48 : 8,
                         onPressed: activate,
                         autoScroll: false,
-                        onNavigateUp: widget.onToolbar,
+                        onNavigateUp: tv && _useRail ? _rail.requestFocus : widget.onToolbar,
                         onNavigateDown: _returnToShelf,
-                        onNavigateLeft: _sidebar,
+                        onNavigateLeft: tv && _useRail ? _rail.requestFocus : _sidebar,
                         onNavigateRight: playable
                             ? _details.requestFocus
+                            : tv && _useRail
+                            ? _rail.requestFocus
                             : tv && _features.length > 1
                             ? _previousFeature.requestFocus
                             : _returnToShelf,
                         onBack: _sidebar,
-                        child: FilledButton.icon(
-                          onPressed: activate,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: colors.onSurface,
-                            foregroundColor: colors.surface,
-                            textStyle: TextStyle(
-                              fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
-                              fontSize: 16 * uiScale,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            padding: EdgeInsets.symmetric(horizontal: smallActions ? 16 : 24, vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
-                          ),
-                          icon: AppIcon(
-                            playable ? Symbols.play_arrow_rounded : Symbols.info_rounded,
-                            fill: 1,
-                            size: 20,
-                          ),
-                          label: Text(primaryLabel),
-                        ),
+                        child: tv
+                            ? IconButton.filled(
+                                tooltip: t.mediaMenu.viewDetails,
+                                onPressed: activate,
+                                iconSize: 28 * uiScale,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: colors.onSurface,
+                                  foregroundColor: colors.surface,
+                                  padding: EdgeInsets.all(10 * uiScale),
+                                ),
+                                icon: const AppIcon(Symbols.info_rounded),
+                              )
+                            : FilledButton.icon(
+                                onPressed: activate,
+                                style: FilledButton.styleFrom(
+                                  tapTargetSize: tv ? MaterialTapTargetSize.shrinkWrap : null,
+                                  backgroundColor: colors.onSurface,
+                                  foregroundColor: colors.surface,
+                                  textStyle: TextStyle(
+                                    fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+                                    fontSize: 16 * uiScale,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  padding: EdgeInsets.symmetric(horizontal: smallActions ? 16 : 24, vertical: 12),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
+                                ),
+                                icon: AppIcon(
+                                  playable ? Symbols.play_arrow_rounded : Symbols.info_rounded,
+                                  fill: 1,
+                                  size: 20,
+                                ),
+                                label: Text(primaryLabel),
+                              ),
                       ),
                       if (playable) ...[
                         const SizedBox(width: 12),
@@ -3081,10 +3421,14 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                           borderRadius: living ? 32 : 8,
                           onPressed: () => widget.onDetails(item),
                           autoScroll: false,
-                          onNavigateUp: widget.onToolbar,
+                          onNavigateUp: tv && _useRail ? _rail.requestFocus : widget.onToolbar,
                           onNavigateDown: _returnToShelf,
                           onNavigateLeft: _play.requestFocus,
-                          onNavigateRight: tv && _features.length > 1 ? _previousFeature.requestFocus : _returnToShelf,
+                          onNavigateRight: tv && _useRail
+                              ? _rail.requestFocus
+                              : tv && _features.length > 1
+                              ? _previousFeature.requestFocus
+                              : _returnToShelf,
                           onBack: _sidebar,
                           child: smallActions
                               ? IconButton.filledTonal(
@@ -3095,6 +3439,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                               : OutlinedButton.icon(
                                   onPressed: () => widget.onDetails(item),
                                   style: OutlinedButton.styleFrom(
+                                    tapTargetSize: tv ? MaterialTapTargetSize.shrinkWrap : null,
                                     foregroundColor: colors.onSurface,
                                     side: tv ? BorderSide(color: colors.onSurface.withValues(alpha: .52)) : null,
                                     backgroundColor: tv ? colors.surface.withValues(alpha: .42) : null,
@@ -3119,6 +3464,19 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           ),
         ),
       ),
+    );
+    if (!tv) return details;
+    // Keep the live buttons mounted through the transition so their FocusNodes never move.
+    return AnimatedBuilder(
+      animation: _reveal,
+      child: details,
+      builder: (context, child) {
+        final value = Interval(expanded ? .46 : .34, 1, curve: Curves.easeOutCubic).transform(_reveal.value);
+        return Transform.translate(
+          offset: Offset(0, (1 - value) * 9 * uiScale),
+          child: Opacity(opacity: value, child: child),
+        );
+      },
     );
   }
 }
@@ -3209,6 +3567,8 @@ class _CinematicBackdrop extends StatefulWidget {
     required this.base,
     required this.hideSpoilers,
     this.billboard = false,
+    this.ambient = false,
+    this.fade,
     this.living = false,
     this.animateLiving = false,
     this.zoomIn = true,
@@ -3221,6 +3581,8 @@ class _CinematicBackdrop extends StatefulWidget {
   final Color base;
   final bool hideSpoilers;
   final bool billboard;
+  final bool ambient;
+  final Duration? fade;
   final bool living;
   final bool animateLiving;
   final bool zoomIn;
@@ -3241,7 +3603,6 @@ class _CinematicBackdropState extends State<_CinematicBackdrop> {
   @override
   Widget build(BuildContext context) {
     final _CinematicBackdrop(:billboard, :browseScene, :size, :base, :hideSpoilers, :client, item: media) = widget;
-    final classicBrowse = !browseScene && !billboard && PlatformDetector.isTV();
     final tvBrowse = widget.onBrowseArtworkUnavailable != null;
     final sample = browseScene ? _artworkSample : null;
     final light = Theme.of(context).brightness == Brightness.light;
@@ -3278,7 +3639,7 @@ class _CinematicBackdropState extends State<_CinematicBackdrop> {
           ];
     final artwork = CyclingMediaBackdrop(
       key: ValueKey(hideSpoilers),
-      imageType: billboard ? ImageType.featureArt : ImageType.art,
+      imageType: billboard && !widget.ambient ? ImageType.featureArt : ImageType.art,
       mediaKey: media?.globalKey,
       imagePaths: paths,
       client: client,
@@ -3288,12 +3649,32 @@ class _CinematicBackdropState extends State<_CinematicBackdrop> {
       alignment: Alignment.topRight,
       fallbackColor: base,
       landscapeOnly: tvBrowse,
+      avoidBlankBand: billboard && !DevicePerformance.isReduced,
+      fadePreviousTitle: billboard,
       onArtworkUnavailable: tvBrowse && media != null ? () => widget.onBrowseArtworkUnavailable!(media) : null,
       onArtworkSample: browseScene ? _updateArtworkSample : null,
-      fadeDuration: hideSpoilers
+      fadeDuration: hideSpoilers && protectedEpisode
           ? Duration.zero
-          : DevicePerformance.reducedDuration(Duration(milliseconds: tvBrowse || classicBrowse ? 120 : 240)),
+          : widget.fade ?? DevicePerformance.reducedDuration(Duration(milliseconds: tvBrowse ? 120 : 240)),
     );
+    if (widget.ambient) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          artwork,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [base.withValues(alpha: .74), base.withValues(alpha: .54), base],
+                stops: const [0, .46, .96],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     if (billboard) {
       final moving =
           widget.animateLiving &&
@@ -3353,13 +3734,7 @@ class _CinematicBackdropState extends State<_CinematicBackdrop> {
             colors: [
               textEdge,
               tint.withValues(alpha: browseScene ? 1 : 0.97),
-              tint.withValues(
-                alpha: browseScene
-                    ? (darkBrowse ? 0.86 : 0.94)
-                    : classicBrowse
-                    ? 0.34
-                    : 0.45,
-              ),
+              tint.withValues(alpha: browseScene ? (darkBrowse ? 0.86 : 0.94) : 0.45),
               if (browseScene) tint.withValues(alpha: 0.69),
               if (browseScene) tint.withValues(alpha: 0.10 - 0.08 * artworkReveal),
               tint.withValues(alpha: browseScene ? 0 : 0.05),
@@ -3374,13 +3749,7 @@ class _CinematicBackdropState extends State<_CinematicBackdrop> {
             colors: [
               tint.withValues(alpha: browseScene ? 0.10 - 0.06 * artworkReveal : 0.45),
               tint.withValues(alpha: browseScene ? 0.02 : 0.05),
-              tint.withValues(
-                alpha: browseScene
-                    ? 0.14 - 0.10 * artworkReveal
-                    : classicBrowse
-                    ? 0.74
-                    : 0.88,
-              ),
+              tint.withValues(alpha: browseScene ? 0.14 - 0.10 * artworkReveal : 0.88),
               if (darkBrowse) shelfTint.withValues(alpha: .74),
               base,
             ],

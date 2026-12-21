@@ -46,20 +46,24 @@ class LurokaMobileTitleHeader extends StatelessWidget {
     ];
     final size = MediaQuery.sizeOf(context);
     final tablet = PlatformDetector.isTablet(context);
-    final inset = tablet ? (size.width * .055).clamp(28.0, 64.0) : 22.0;
-    final factor = (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 2.0);
-    final heroHeight = tablet ? (size.height * .48).clamp(280.0, 500.0) : (size.width * .9).clamp(260.0, 430.0);
-    final height = heroHeight + (factor - 1) * 110;
+    final inset = tablet ? (size.width * .055).clamp(28.0, 64.0) : 20.0;
+    final landscape = tablet && size.width > size.height;
+    final height = tablet
+        ? (size.height * (landscape ? .51 : .42)).clamp(300.0, 530.0)
+        : (size.width * .86).clamp(260.0, 430.0);
+    final logo = !item.isEpisode && item.clearLogoPath?.isNotEmpty == true;
+    final original = item.originalTitle?.trim() ?? '';
+    final latin = RegExp('[a-zA-Z]');
+    final readableTitle = !item.isEpisode && !latin.hasMatch(title) && latin.hasMatch(original) ? original : title;
     return Column(
       key: const ValueKey('luroka_mobile_title_header'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: height,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ExcludeSemantics(
+        Stack(
+          alignment: Alignment.bottomLeft,
+          children: [
+            Positioned.fill(
+              child: ExcludeSemantics(
                 child:
                     (hidden
                         ? null
@@ -80,100 +84,121 @@ class LurokaMobileTitleHeader extends StatelessWidget {
                       placeholder: (_, _) => ColoredBox(color: colors.surface),
                     ),
               ),
-              DecoratedBox(
+            ),
+            if (landscape)
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [Colors.black54, Colors.transparent], stops: [0, .7]),
+                  ),
+                ),
+              ),
+            Positioned.fill(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      const Color(0x55000000),
-                      const Color(0x08000000),
-                      const Color(0x99000000),
+                      const Color(0x45000000),
+                      const Color(0x03000000),
+                      const Color(0x30000000),
+                      const Color(0xa0000000),
+                      Color.lerp(Colors.black, theme.scaffoldBackgroundColor, .35)!,
                       theme.scaffoldBackgroundColor,
                     ],
-                    stops: const [0, 0.3, 0.64, 1],
+                    stops: const [0, .24, .46, .68, .89, 1],
                   ),
                 ),
               ),
-              Positioned(
-                left: inset,
-                right: inset,
-                bottom: 18,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (item.clearLogoPath != null && !item.isEpisode)
-                      ClearLogoImage(
-                        client: client,
-                        logoPath: item.clearLogoPath,
-                        width: 270,
-                        height: 82,
-                        fallbackWidth: size.width - inset * 2,
-                        alignment: Alignment.centerLeft,
-                        fallbackBuilder: (_) => Text(
-                          title,
-                          style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800),
-                        ),
-                      )
-                    else
-                      Text(
-                        title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1,
-                          height: 1.06,
-                          shadows: [Shadow(color: Colors.black54, blurRadius: 10)],
-                        ),
-                      ),
-                    if (item.isEpisode && !hidden) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        [
-                          ?formatSeasonEpisodeLabel(item.parentIndex, item.index),
-                          item.displayTitle,
-                        ].where((part) => part.isNotEmpty).join(' · '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (metadata.isNotEmpty)
-                          Text(
-                            metadata.join('  ·  '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
-                          ),
-                        if (ratings.isNotEmpty)
-                          InlineRatingBadges(
-                            ratings: ratings,
-                            textStyle: const TextStyle(color: Colors.white, fontSize: 12),
-                          ),
-                      ],
+            ),
+            // Text sets the minimum space it needs, including when a server logo fails.
+            Container(
+              width: double.infinity,
+              constraints: BoxConstraints(minHeight: height),
+              alignment: Alignment.bottomLeft,
+              padding: EdgeInsets.fromLTRB(
+                inset,
+                MediaQuery.paddingOf(context).top + 84,
+                landscape ? size.width * .35 : inset,
+                14,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (logo)
+                    OptimizedMediaImage(
+                      client: client,
+                      imagePath: item.clearLogoPath,
+                      imageType: ImageType.heroLogo,
+                      width: tablet ? 340 : 270,
+                      height: tablet ? 100 : 78,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.centerLeft,
+                      placeholder: (_, _) => const SizedBox.shrink(),
+                      errorWidget: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  Text(
+                    readableTitle,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: logo
+                          ? (tablet ? 24 : 20)
+                          : tablet
+                          ? 40
+                          : title.length > 30
+                          ? 28
+                          : 34,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: logo ? -.25 : -.7,
+                      height: 1.14,
+                      shadows: const [Shadow(color: Colors.black87, blurRadius: 10)],
+                    ),
+                  ),
+                  if (item.isEpisode && !hidden) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      [
+                        ?formatSeasonEpisodeLabel(item.parentIndex, item.index),
+                        item.displayTitle,
+                      ].where((part) => part.isNotEmpty).join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (metadata.isNotEmpty)
+                        Text(
+                          metadata.join('  ·  '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
+                        ),
+                      if (ratings.isNotEmpty)
+                        InlineRatingBadges(
+                          ratings: ratings,
+                          textStyle: const TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         if (actions case final actions?)
           SafeArea(
             top: false,
             bottom: false,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(tablet ? inset : 20, tablet ? 4 : 16, tablet ? inset : 20, 20),
+              padding: EdgeInsets.fromLTRB(tablet ? inset : 20, 4, tablet ? inset : 20, 12),
               child: actions,
             ),
           ),

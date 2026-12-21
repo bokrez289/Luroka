@@ -17,14 +17,12 @@ class HomePreview {
     required this.item,
     required this.artwork,
     required this.rowTitle,
-    MediaItem? classicArtwork,
     this.usesContinueWatchingAction = false,
     this.studioTitles = const [],
-  }) : classicArtwork = classicArtwork ?? artwork;
+  });
 
   final MediaItem item;
   final MediaItem artwork;
-  final MediaItem classicArtwork;
   final String rowTitle;
   final bool usesContinueWatchingAction;
   final List<MediaItem> studioTitles;
@@ -69,7 +67,7 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
   final Future<String?> Function(MediaServerClient client, String id, MediaKind kind, bool Function() isCurrent)?
   lookupCatalogBackdrop;
   final Future<List<MediaItem>> Function(String studioKey, AbortController abort)? lookupStudio;
-  final Map<(MediaServerClient, String), ({MediaItem enriched, MediaItem? classic})> _cache = {};
+  final Map<(MediaServerClient, String), MediaItem> _cache = {};
   final Map<(MediaServerClient, String), ({List<String> paths, bool complete})> _backdropCache = {};
   Timer? _timer;
   Timer? _artworkTimer;
@@ -116,13 +114,12 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
     _artworkTimer?.cancel();
     _readyGeneration = null;
     final client = _clientFor(item);
-    if (alreadyFetched && client != null) _remember(client, item, item, item);
+    if (alreadyFetched && client != null) _remember(client, item, item);
     final cached = client == null ? null : _cache[(client, item.globalKey)];
-    final described = cached == null ? item : _describe(item, cached.enriched);
+    final described = cached == null ? item : _describe(item, cached);
     value = HomePreview(
       item: described,
       artwork: value?.artwork ?? _artworkFor(described),
-      classicArtwork: value?.classicArtwork ?? _classicArtwork(item, cached?.classic),
       rowTitle: rowTitle,
       usesContinueWatchingAction: usesContinueWatchingAction,
     );
@@ -134,12 +131,9 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
     void showArtwork() {
       if (_disposed || !_active || generation != _generation || value == null) return;
       final preview = value!;
-      final source = _source!;
-      final cached = _cache[(_clientFor(source), source.globalKey)];
       value = HomePreview(
         item: preview.item,
         artwork: _artworkFor(preview.item),
-        classicArtwork: _classicArtwork(source, cached?.classic),
         rowTitle: preview.rowTitle,
         usesContinueWatchingAction: preview.usesContinueWatchingAction,
         studioTitles: preview.studioTitles,
@@ -188,7 +182,6 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
           value = HomePreview(
             item: preview.item,
             artwork: preview.artwork,
-            classicArtwork: preview.classicArtwork,
             rowTitle: preview.rowTitle,
             studioTitles: titles,
           );
@@ -298,11 +291,10 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
           summary: series.summary,
           grandparentArtPath: source.grandparentArtPath ?? series.artPath,
         );
-        _remember(client, source, described, null);
+        _remember(client, source, described);
         value = HomePreview(
           item: described,
           artwork: _artworkFor(described),
-          classicArtwork: _classicArtwork(described, null),
           rowTitle: preview.rowTitle,
           usesContinueWatchingAction: preview.usesContinueWatchingAction,
         );
@@ -334,7 +326,6 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
         value = HomePreview(
           item: described,
           artwork: _artworkFor(described),
-          classicArtwork: _classicArtwork(source, needsMetadata || preferBackdrops ? enriched : null),
           rowTitle: preview.rowTitle,
           usesContinueWatchingAction: preview.usesContinueWatchingAction,
         );
@@ -395,14 +386,17 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
       if (lookupImdb != null && enriched.ratings?.any((rating) => rating.source == 'imdb') != true) {
         var lookupItem = source;
         if (source.kind == MediaKind.episode && seriesId != null && seriesId.isNotEmpty) {
-          lookupItem = seriesPreview ?? MediaItem(
-            id: seriesId,
-            kind: MediaKind.show,
-            backend: source.backend,
-            serverId: source.serverId,
-            title: enriched.grandparentTitle ?? source.grandparentTitle,
-          );
-        } else if (source.backend == MediaBackend.emby && fresh.kind == source.kind &&
+          lookupItem =
+              seriesPreview ??
+              MediaItem(
+                id: seriesId,
+                kind: MediaKind.show,
+                backend: source.backend,
+                serverId: source.serverId,
+                title: enriched.grandparentTitle ?? source.grandparentTitle,
+              );
+        } else if (source.backend == MediaBackend.emby &&
+            fresh.kind == source.kind &&
             libraryItemExternalIds(source).imdb == null) {
           lookupItem = fresh;
         }
@@ -422,8 +416,7 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
         }
       }
       if (!current()) return;
-      final classic = needsMetadata || preferBackdrops ? enriched : null;
-      _remember(client, source, enriched, classic);
+      _remember(client, source, enriched);
       publish();
     } catch (error) {
       if (!abort.isAborted) appLogger.d('Home preview metadata unavailable', error: error);
@@ -434,8 +427,8 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
     }
   }
 
-  void _remember(MediaServerClient client, MediaItem source, MediaItem enriched, MediaItem? classic) {
-    _cache[(client, source.globalKey)] = (enriched: enriched, classic: classic);
+  void _remember(MediaServerClient client, MediaItem source, MediaItem enriched) {
+    _cache[(client, source.globalKey)] = enriched;
     if (_cache.length > 32) _cache.remove(_cache.keys.first);
   }
 
@@ -497,7 +490,6 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
         value = HomePreview(
           item: preview.item,
           artwork: _artworkFor(preview.item),
-          classicArtwork: preview.classicArtwork,
           rowTitle: preview.rowTitle,
           usesContinueWatchingAction: preview.usesContinueWatchingAction,
         );
@@ -543,16 +535,6 @@ class HomePreviewController extends ValueNotifier<HomePreview?> {
     parentIndex: current.parentIndex ?? fresh.parentIndex,
     index: current.index ?? fresh.index,
   );
-
-  // Match the Play build's row-first artwork, without Cinematic's extra sources.
-  static MediaItem _classicArtwork(MediaItem item, MediaItem? fresh) => fresh == null
-      ? item
-      : item.copyWith(
-          artPath: item.artPath ?? fresh.artPath,
-          backdropPaths: item.backdropPaths ?? fresh.backdropPaths,
-          grandparentArtPath: item.grandparentArtPath ?? fresh.grandparentArtPath,
-          grandparentBackdropPaths: item.grandparentBackdropPaths ?? fresh.grandparentBackdropPaths,
-        );
 
   void clear() {
     if (_disposed) return;

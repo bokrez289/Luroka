@@ -18,7 +18,8 @@ class PinEntryDialog extends StatefulWidget {
   final String userName;
   final String? errorMessage;
 
-  const PinEntryDialog({super.key, required this.userName, this.errorMessage});
+  final bool keypad;
+  const PinEntryDialog({super.key, required this.userName, this.errorMessage, this.keypad = false});
 
   @override
   State<PinEntryDialog> createState() => _PinEntryDialogState();
@@ -87,7 +88,7 @@ class _PinEntryDialogState extends State<PinEntryDialog> with SingleTickerProvid
       builder: (context, child) {
         return Transform.translate(offset: Offset(_shakeAnimation.value, 0), child: child);
       },
-      child: isMobile ? _buildMobileDialog(theme) : _buildTvDialog(theme),
+      child: isMobile && !widget.keypad ? _buildMobileDialog(theme) : _buildTvDialog(theme),
     );
   }
 
@@ -128,33 +129,36 @@ class _PinEntryDialogState extends State<PinEntryDialog> with SingleTickerProvid
     final colorScheme = theme.colorScheme;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 56, vertical: 32),
+      insetPadding: EdgeInsets.symmetric(horizontal: widget.keypad ? 12 : 56, vertical: 16),
       backgroundColor: Colors.transparent,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 320),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          children: [
-            _buildTitle(theme),
-            const SizedBox(height: 12),
-            _TvPinInput(
-              key: _pinInputKey,
-              onSubmit: _submit,
-              onCancel: _cancel,
-              hasError: widget.errorMessage != null,
-              isMobile: false,
-            ),
-            if (widget.errorMessage != null) ...[
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 320),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: colorScheme.surface.withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              _buildTitle(theme),
               const SizedBox(height: 12),
-              Text(widget.errorMessage!, style: TextStyle(color: colorScheme.error, fontSize: 12), maxLines: 2),
+              _TvPinInput(
+                key: _pinInputKey,
+                onSubmit: _submit,
+                onCancel: _cancel,
+                hasError: widget.errorMessage != null,
+                isMobile: false,
+              ),
+              if (widget.errorMessage != null) ...[
+                const SizedBox(height: 12),
+                Text(widget.errorMessage!, style: TextStyle(color: colorScheme.error, fontSize: 12), maxLines: 2),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -680,14 +684,14 @@ class _PinKey {
 }
 
 /// Shows the PIN entry dialog and returns the entered PIN, or null if cancelled
-Future<String?> showPinEntryDialog(BuildContext context, String userName, {String? errorMessage}) {
+Future<String?> showPinEntryDialog(BuildContext context, String userName, {String? errorMessage, bool keypad = false}) {
   // PIN entry guards root-owned profile activation and must survive disposal of
   // the active profile session while the binder switches users.
   return showDialog<String>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: false,
-    builder: (context) => PinEntryDialog(userName: userName, errorMessage: errorMessage),
+    builder: (context) => PinEntryDialog(userName: userName, errorMessage: errorMessage, keypad: keypad),
   );
 }
 

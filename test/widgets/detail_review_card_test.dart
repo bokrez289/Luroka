@@ -76,17 +76,15 @@ void main() {
     expect(attempts, ['abcdefghijk', '12345678901', 'abcdefghijk', '12345678901']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('a TV player switch waits for the exit choice during lookup', (tester) async {
+  testWidgets('TV Back cancels lookup before fallback', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     const channel = MethodChannel('com.luroka/trailers');
     final pending = Completer<Object?>();
-    final embedded = Completer<bool>();
     final calls = <MethodCall>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
       if (call.method == 'resolve') return pending.future;
-      if (call.method == 'openEmbedded') return embedded.future;
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -104,20 +102,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text(t.detailExtras.exitTrailer), findsOneWidget);
     pending.completeError(PlatformException(code: 'unavailable'));
-    await tester.pump();
-    expect(calls.single.method, 'resolve');
-    await tester.tap(find.text(t.lurokaPlayerDesign.keepWatching));
-    await tester.pump();
-    expect(calls.last.method, 'openEmbedded');
-    expect(calls.last.arguments['tv'], isTrue);
-    expect(calls.last.arguments['exitQuestion'], t.detailExtras.exitTrailer);
-    embedded.complete(true);
     await tester.pumpAndSettle();
-    expect(find.text('Details'), findsOneWidget);
-    expect(calls, hasLength(2));
+    expect(find.byType(TrailerPlayerScreen), findsNothing);
+    expect(calls.single.method, 'resolve');
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('Back during lookup cancels playback before a late result can open', (tester) async {
@@ -304,7 +292,7 @@ void main() {
     await tester.runAsync(() => PlaybackCoordinator.instance.shutdownVideo());
   });
 
-  testWidgets('TV Back pauses the trailer, keeps the playhead on cancel and exits only on confirmation', (
+  testWidgets('TV trailer Back hints without pausing then exits on a second Back', (
     tester,
   ) async {
     TvDetectionService.debugSetAppleTVOverride(true);
@@ -343,23 +331,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.text(t.detailExtras.exitTrailer), findsOneWidget);
-    expect(player.state.playing, isFalse);
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text(t.releaseUpdates.pressBackAgain), findsOneWidget);
     expect(player.state.playing, isTrue);
     expect(player.state.position.inSeconds, 10);
-    await player.pause();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(t.lurokaPlayerDesign.keepWatching));
-    await tester.pumpAndSettle();
-    expect(player.state.playing, isFalse);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(t.releaseUpdates.pressBackAgain), findsOneWidget);
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(t.common.exitApp));
     await tester.pumpAndSettle();
     expect(find.text('Details'), findsOneWidget);
     expect(find.byType(TrailerPlayerScreen), findsNothing);
@@ -388,8 +367,7 @@ void main() {
         }
         if (call.method == 'openEmbedded') {
           embeddedCalls++;
-          expect(call.arguments['exitQuestion'], t.detailExtras.exitTrailer);
-          expect(call.arguments['keepLabel'], t.lurokaPlayerDesign.keepWatching);
+          expect(call.arguments['exitHint'], t.releaseUpdates.pressBackAgain);
           expect(call.arguments['tv'], PlatformDetector.isTV());
           expect(
             call.arguments['loadingLabel'],

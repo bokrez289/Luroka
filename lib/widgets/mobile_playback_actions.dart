@@ -13,7 +13,6 @@ class MobilePlaybackActions extends StatelessWidget {
     this.onRestart,
     this.playFocus,
     this.onNavigateDown,
-    this.contextLabel,
     this.playOptions,
     this.tablet = false,
   });
@@ -23,7 +22,6 @@ class MobilePlaybackActions extends StatelessWidget {
   final VoidCallback? onRestart;
   final FocusNode? playFocus;
   final VoidCallback? onNavigateDown;
-  final String? contextLabel;
   final Widget? playOptions;
   final bool tablet;
 
@@ -121,16 +119,6 @@ class MobilePlaybackActions extends StatelessWidget {
               primary,
               if (secondary != null) ...[const SizedBox(height: 8), secondary],
             ],
-            if (contextLabel != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  contextLabel!,
-                  key: const ValueKey('mobile_title_episode_context'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
           ],
         );
       },

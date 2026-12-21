@@ -18,6 +18,65 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(resetSharedPreferencesForTest);
 
+  test('family guide resolves IMDb IDs, filters countries and caches the movie and TV certificates', () async {
+    final paths = <String>[];
+    final source = TmdbCatalogSource(
+      'test',
+      httpClient: MockClient((request) async {
+        paths.add(request.url.path);
+        final body = switch (request.url.path) {
+          '/3/find/tt222' => {
+            'movie_results': [
+              {'id': 222},
+            ],
+          },
+          '/3/movie/222/release_dates' => {
+            'id': 222,
+            'results': [
+              {
+                'iso_3166_1': 'US',
+                'release_dates': [
+                  {'certification': 'PG'},
+                  {'certification': 'PG-13'},
+                ],
+              },
+              {
+                'iso_3166_1': 'GB',
+                'release_dates': [
+                  {'certification': '12A'},
+                ],
+              },
+              {
+                'iso_3166_1': 'FR',
+                'release_dates': [
+                  {'certification': 'U'},
+                ],
+              },
+            ],
+          },
+          '/3/tv/333/content_ratings' => {
+            'id': 333,
+            'results': [
+              {'iso_3166_1': 'DE', 'rating': '6'},
+            ],
+          },
+          _ => throw StateError('Unexpected URL'),
+        };
+        return http.Response(jsonEncode(body), 200);
+      }),
+    );
+    addTearDown(source.dispose);
+    for (var i = 0; i < 2; i++) {
+      expect(await source.familyCertifications(MediaKind.movie, const CatalogItemIds(imdb: 'tt222')), [
+        'US/PG',
+        'US/PG-13',
+        'GB/12A',
+      ]);
+      expect(await source.familyCertifications(MediaKind.show, const CatalogItemIds(tmdb: 333)), ['DE/6']);
+    }
+    expect(paths, hasLength(3));
+  });
+
   test('matches an IMDb TV ID to a dated next episode, and stops when the owner changes', () async {
     final paths = <String>[];
     var current = true;

@@ -6,6 +6,7 @@ import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/theme/kids_style.dart';
 import 'package:luroka/widgets/mobile_home_carousel.dart';
+import 'package:luroka/widgets/cycling_media_backdrop.dart';
 import 'package:luroka/widgets/optimized_media_image.dart';
 
 import '../test_helpers/prefs.dart';
@@ -73,17 +74,21 @@ void main() {
 
   double page(WidgetTester tester) => tester.widget<PageView>(find.byType(PageView)).controller!.page!;
 
-  testWidgets('phone spotlight size defaults compact and leaves tablet and kids sizing unchanged', (
-    tester,
-  ) async {
+  testWidgets('phone spotlight size defaults compact and leaves tablet and kids sizing unchanged', (tester) async {
     late BuildContext context;
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: (value) {
-      context = value;
-      return const SizedBox.shrink();
-    })));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (value) {
+            context = value;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
     expect(SettingsService.instance.read(SettingsService.phoneSpotlightSize), PhoneSpotlightSize.compact);
     expect(SettingsService.instance.read(SettingsService.phoneCinematicSpotlight), isTrue);
     double phone() => MobileHomeCarousel.heightFor(context, 360, availableHeight: 700);
@@ -106,42 +111,45 @@ void main() {
   for (final size in PhoneSpotlightSize.values) {
     for (final scale in [1.0, 1.5, 2.0]) {
       for (final cinematic in [false, true]) {
-      testWidgets('phone ${size.name} cinematic=$cinematic fits a long title at text scale $scale', (tester) async {
-        await SettingsService.instance.write(SettingsService.phoneCinematicSpotlight, cinematic);
-        await SettingsService.instance.write(SettingsService.phoneSpotlightSize, size);
-        tester.view.physicalSize = const Size(360, 780);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final item = items[1].copyWith(title: 'The Lord of the Rings: The Rings of Power');
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: monoTheme(MonoPalette.lurokaCoral),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-              child: child!,
-            ),
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => SizedBox(
-                  height: MobileHomeCarousel.heightFor(context, 360, availableHeight: 700),
-                  child: MobileHomeCarousel(
-                    items: [item],
-                    label: 'Trending',
-                    active: true,
-                    resolveClient: (_) => null,
-                    onPlay: (_) {},
-                    onDetails: (_) {},
+        testWidgets('phone ${size.name} cinematic=$cinematic fits a long title at text scale $scale', (tester) async {
+          await SettingsService.instance.write(SettingsService.phoneCinematicSpotlight, cinematic);
+          await SettingsService.instance.write(SettingsService.phoneSpotlightSize, size);
+          tester.view.physicalSize = const Size(360, 780);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final item = items[1].copyWith(title: 'The Lord of the Rings: The Rings of Power');
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: monoTheme(MonoPalette.lurokaCoral),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => SizedBox(
+                    height: MobileHomeCarousel.heightFor(context, 360, availableHeight: 700),
+                    child: MobileHomeCarousel(
+                      items: [item],
+                      label: 'Trending',
+                      active: true,
+                      resolveClient: (_) => null,
+                      onPlay: (_) {},
+                      onDetails: (_) {},
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byKey(ValueKey('cinematic_feature_${item.globalKey}')), cinematic ? findsOneWidget : findsNothing);
-        expect(find.byKey(ValueKey('mobile_feature_open_${item.globalKey}')), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(ValueKey('cinematic_feature_${item.globalKey}')),
+            cinematic ? findsOneWidget : findsNothing,
+          );
+          expect(find.byKey(ValueKey('mobile_feature_open_${item.globalKey}')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
       }
     }
   }
@@ -298,25 +306,26 @@ void main() {
     });
   }
 
-  testWidgets('rotating a tablet keeps the selected spotlight title', (tester) async {
+  testWidgets('tablet swipe and rotation keep the source, backdrop, play and details on the same show', (tester) async {
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    MediaItem? played, opened;
+    final show = items[1].copyWith(artPath: '/series/art', thumbPath: '/series/poster');
     await tester.pumpWidget(
       MaterialApp(
         theme: monoTheme(MonoPalette.lurokaCoral),
-        builder: (context, child) =>
-            MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!),
         home: Scaffold(
           body: SizedBox(
             height: 420,
             child: MobileHomeCarousel(
-              items: items,
+              items: [items.first, show, items.last],
               label: 'Popular',
+              labelFor: (item) => item.kind == MediaKind.show ? 'From your favorites' : 'Popular',
               active: true,
               resolveClient: (_) => null,
-              onPlay: (_) {},
-              onDetails: (_) {},
+              onPlay: (item) => played = item,
+              onDetails: (item) => opened = item,
             ),
           ),
         ),
@@ -325,82 +334,28 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(PageView), const Offset(-600, 0));
     await tester.pumpAndSettle();
-    expect(page(tester), 1);
+    final selectedPage = page(tester);
     tester.view.physicalSize = const Size(1024, 768);
     await tester.pumpAndSettle();
-    expect(page(tester), 1);
+    expect(page(tester), selectedPage);
     expect(find.byKey(ValueKey('mobile_feature_title_${items[1].globalKey}')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Marquee reflows the same three actionable picks when a tablet rotates', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1024, 768);
-    addTearDown(tester.view.reset);
-    await SettingsService.instance.write(SettingsService.tabletMarquee, true);
-    MediaItem? opened, played;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SizedBox(height: 420, child: MobileHomeCarousel(
-      items: items, label: 'Spotlight', active: false, resolveClient: (_) => null,
-      onPlay: (item) => played = item, onDetails: (item) => opened = item,
-    )))));
-    await tester.pumpAndSettle();
-    Finder title(int index) => find.text(items[index].displayTitle).hitTestable();
-    expect(tester.getCenter(title(1)).dx, greaterThan(tester.getCenter(title(0)).dx));
-    expect(tester.getCenter(title(2)).dy, greaterThan(tester.getCenter(title(1)).dy));
-    await tester.tap(title(1));
-    expect(opened, items[1]);
-    tester.view.physicalSize = const Size(768, 1024);
-    await tester.pumpAndSettle();
-    expect(tester.getCenter(title(1)).dy, greaterThan(tester.getCenter(title(0)).dy));
-    expect(tester.getCenter(title(2)).dx, greaterThan(tester.getCenter(title(1)).dx));
-    await tester.tap(title(2));
-    expect(opened, items[2]);
-    await tester.tap(find.byIcon(Icons.play_arrow_rounded).hitTestable());
-    expect(played, items[0]);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Marquee uses only backdrop even when poster exists', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1024, 768);
-    addTearDown(tester.view.reset);
-    final feature = items.first.copyWith(artPath: 'backdrop', thumbPath: 'poster');
-    final noPoster = items[1].copyWith(artPath: 'other-backdrop');
-    Future<void> mountArtwork() async {
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: SizedBox(height: 360, child: MobileHomeCarousel(
-        marqueeOverride: true,
-        items: [feature, noPoster], label: 'Spotlight', active: false,
-        resolveClient: (_) => null, onPlay: (_) {}, onDetails: (_) {},
-      )))));
+    expect(find.text('FROM YOUR FAVORITES'), findsOneWidget);
+    expect(played, isNull);
+    expect(opened, isNull);
+    final backdrop = tester
+        .widgetList<CyclingMediaBackdrop>(find.byType(CyclingMediaBackdrop))
+        .singleWhere((art) => art.mediaKey == show.globalKey);
+    expect(backdrop.imagePaths.first, '/series/art');
+    expect(backdrop.fallbackImagePaths, ['/series/poster']);
+    await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+    await tester.tap(find.byIcon(Icons.info_outline));
+    expect(played?.globalKey, show.globalKey);
+    expect(opened?.globalKey, show.globalKey);
+    for (final item in [items.last, items.first, show]) {
+      await tester.drag(find.byType(PageView), const Offset(-800, 0));
       await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('mobile_feature_title_${item.globalKey}')), findsOneWidget);
     }
-    OptimizedMediaImage image(MediaItem item) => tester.widget(find.byKey(ValueKey('marquee_art_${item.globalKey}')).first);
-    await mountArtwork();
-    expect(image(feature).imagePath, 'backdrop');
-    expect(image(feature).fit, BoxFit.contain);
-    expect(image(noPoster).imagePath, 'other-backdrop');
     expect(tester.takeException(), isNull);
   });
-
-  for (final size in [const Size(768, 1024), const Size(1024, 768)]) {
-    testWidgets('Tonight’s Picks shows three real actionable titles at $size', (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = size;
-      addTearDown(tester.view.reset);
-      MediaItem? opened;
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) => SizedBox(
-        height: MobileHomeCarousel.heightFor(context, size.width, availableHeight: size.height - 56, picksOverride: true),
-        child: MobileHomeCarousel(items: items, label: 'Recently added', picksOverride: true, active: false,
-          resolveClient: (_) => null, onPlay: (_) {}, onDetails: (item) => opened = item),
-      )))));
-      await tester.pumpAndSettle();
-      for (final item in items) {
-        expect(find.byKey(ValueKey('tonight_pick_${item.globalKey}')).hitTestable(), findsOneWidget);
-      }
-      await tester.tap(find.byKey(ValueKey('tonight_pick_${items[1].globalKey}')).hitTestable());
-      expect(opened, items[1]);
-      expect(find.text('Recently added'), findsWidgets);
-      expect(tester.takeException(), isNull);
-    });
-  }
 }

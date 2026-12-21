@@ -35,7 +35,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsRu _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsRu $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsRu(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$ru tvEdgeMenu = _Translations$tvEdgeMenu$ru._(_root);
 	@override late final _Translations$showDetailLayout$ru showDetailLayout = _Translations$showDetailLayout$ru._(_root);
 	@override late final _Translations$iconStyles$ru iconStyles = _Translations$iconStyles$ru._(_root);
+	@override late final _Translations$kidsUi$ru kidsUi = _Translations$kidsUi$ru._(_root);
 }
 
 // Path: tonight
@@ -642,7 +643,7 @@ class _Translations$kidsShelf$ru extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Спокойный ночной пейзаж';
 	@override String get movieShelf => 'Время кино';
-	@override String get showShelf => 'Найдите свое следующее шоу';
+	@override String get showShelf => 'Сериалы';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Marquee';
 	@override String get electric => 'Электрический';
@@ -906,7 +907,7 @@ class _Translations$kids$ru extends Translations$kids$en {
 	@override String get approvedTitles => 'Одобренные названия';
 	@override String get approveForKids => 'Одобрить для детей';
 	@override String get watchAgain => 'Смотреть снова';
-	@override String get myFavorites => 'Моё избранное';
+	@override String get myFavorites => 'Избранное';
 	@override String get newEpisodesOfMyShows => 'Новые серии моих сериалов';
 	@override String get parentList => 'Список MDBList от родителей';
 	@override String get parentListHint => 'Выберите список для главного экрана детей. Появятся только названия, разрешённые для этого профиля.';
@@ -978,7 +979,7 @@ class _Translations$kids$ru extends Translations$kids$en {
 	@override String get featuredOlder => 'В центре внимания';
 	@override String get moreInfo => 'Дополнительная информация';
 	@override String get movies => 'Фильмы';
-	@override String get shows => 'Шоу';
+	@override String get shows => 'Сериалы';
 	@override String get profiles => 'Профили';
 	@override String get adultBadge => 'Взрослые';
 	@override String get avatar => 'Выберите своего персонажа';
@@ -4430,6 +4431,355 @@ class _Translations$iconStyles$ru extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$ru extends Translations$kidsUi$en {
+	_Translations$kidsUi$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Лунный свет';
+	@override String get labelGalaxy => 'Галактика';
+	@override String get labelRedCarpet => 'Красная дорожка';
+	@override String get labelTreehouse => 'Домик на дереве';
+	@override String get labelBeach => 'Пляж';
+	@override String get labelCastle => 'Замок';
+	@override String get labelCamping => 'Кемпинг';
+	@override String get labelWinter => 'Зима';
+	@override String get labelUnderwater => 'Подводный';
+	@override String get labelTapYourFavourite => 'Нажмите на свой любимый';
+	@override String get labelDecideLater => 'Решите позже';
+	@override String get labelGettingYourMovieReady => 'Готовим фильм…';
+	@override String get labelSkipIntro => 'Пропустить вступление';
+	@override String get labelWatchLater => 'Смотреть позже';
+	@override String get labelSavedToWatchLater => 'Сохранено для просмотра позже.';
+	@override String get labelRemovedFromWatchLater => 'Удален из просмотра позже';
+	@override String get labelCarousel => 'Карусель';
+	@override String get labelBeforeBed => 'Перед сном';
+	@override String get labelNewForYou => 'Новое для тебя';
+	@override String get labelLittleKids => 'Маленькие дети';
+	@override String get labelWorlds => 'Миры';
+	@override String get labelExploreWorlds => 'Исследуй миры';
+	@override String get labelCharacters => 'Персонажи';
+	@override String get labelDinosaurs => 'Динозавры';
+	@override String get labelDinos => 'Диносы';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Список библиотеки недоступен. Проверьте подключение к серверу.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Список библиотек сервера неполный. Проверьте доступность сервера.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Подключенные серверы не возвращают библиотеки.';
+	@override String get labelTravel => 'Путешествия';
+	@override String get labelWatchAgain => 'Смотреть снова';
+	@override String get labelChooseATitle => 'Выберите название';
+	@override String get labelAllTitles => 'Все названия';
+	@override String get labelQuickWatch => 'На пару минут';
+	@override String get labelAddedToMyFavourites => 'Добавлено в избранное';
+	@override String get labelRemovedFromMyFavourites => 'Удалено из Избранного';
+	@override String get labelPickAStory => 'Выбрать историю';
+	@override String get labelNotTonight => 'Не сегодня вечером';
+	@override String get labelIdWatchIt => 'Я бы посмотрел это';
+	@override String get labelLoveIt => 'Обожаю это!';
+	@override String get labelAnything => 'Что-нибудь';
+	@override String get labelViewer => 'Зритель';
+	@override String get labelNewToUs => 'Новое для нас';
+	@override String get labelFavourites => 'Избранное';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'На этот раз желающих нет. Попробуйте перетасовать фильмы.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Этот фильм больше не доступен для всех.';
+	@override String get labelOff => 'Выкл.';
+	@override String get labelShuffle => 'Перетасовать';
+	@override String get labelGuest => 'Гость';
+	@override String get labelAddSomeone => 'Добавить кого-нибудь';
+	@override String get labelMum => 'Мама';
+	@override String get labelDad => 'Папа';
+	@override String get labelFriend => 'Друг';
+	@override String get labelEnterAName => 'Введите имя';
+	@override String get labelChooseADifferentName => 'Выберите другое имя.';
+	@override String get labelCancel => 'Отмена';
+	@override String get labelAdd => 'Добавить';
+	@override String get labelFamilyNight => 'Семейный вечер';
+	@override String get labelJustMe => 'Только я';
+	@override String get labelWatchTogether => 'Смотреть вместе';
+	@override String get labelPastNights => 'Прошлые вечера';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Все голосуют. Гости соблюдают ограничения на просмотр для детей.';
+	@override String get labelContinue => 'Продолжить';
+	@override String get labelFunny => 'Смешно';
+	@override String get labelMagic => 'Магия';
+	@override String get labelAdventure => 'Приключение';
+	@override String get labelAnimals => 'Животные';
+	@override String get labelSleepy => 'Сонный';
+	@override String get labelAnyLength => 'Любая длина';
+	@override String get labelUpTo30Min => 'До 30 мин.';
+	@override String get labelUpTo1Hour => 'До 1 часа';
+	@override String get labelFullMovie => 'Полный фильм';
+	@override String get labelSkipAndSurpriseUs => 'Пропусти и удиви нас';
+	@override String get labelFindMovies => 'Найти фильмы';
+	@override String get labelPickForUs => 'Выбирайте для нас';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Все соответствующие фильмы уже здесь.';
+	@override String get labelChooseAnotherMovie => 'Выбрать другой фильм';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Пока нет совпадений. Попробуйте другое настроение или продолжительность.';
+	@override String get labelStartVoting => 'Начать голосование';
+	@override String get labelPickForMe => 'Выбери для меня';
+	@override String get labelBrowseAll => 'Просмотреть все';
+	@override String get labelReplaceLast => 'Заменить последний';
+	@override String get labelAddMovie => 'Добавить фильм';
+	@override String get labelChooseYourMovie => 'Выберите свой фильм';
+	@override String get label01Or2Points => '0, 1 или 2 балла';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Все еще привязан! Случайный розыгрыш выбрал этот фильм.';
+	@override String get labelStartMovie => 'Начать фильм';
+	@override String get labelHideResults => 'Скрыть результаты';
+	@override String get labelSeeResults => 'Посмотреть результаты';
+	@override String get labelVoteAgain => 'Голосуйте еще раз';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Фильмы, которые вы начнете здесь, появятся на этой полке.';
+	@override String get labelCouldNotSaveYourCinema => 'Не удалось сохранить ваш кинотеатр.';
+	@override String get labelDidYouEnjoyIt => 'Вам понравилось?';
+	@override String get labelLovedIt => 'Мне понравилось';
+	@override String get labelItWasGood => 'Это было хорошо';
+	@override String get labelNotForMe => 'Не для меня';
+	@override String get labelCouldNotSaveYourRating => 'Не удалось сохранить оценку.';
+	@override String get labelMovieNight => 'Киновечер';
+	@override String get labelWhosWatching => 'Кто смотрит?';
+	@override String get labelWhatsTheMood => 'Какое настроение?';
+	@override String get labelChooseAMoodAndALength => 'Выбирайте настроение и длину.';
+	@override String get labelTonightsNominees => 'Номинанты сегодняшнего вечера';
+	@override String get labelChooseAMovieOrBrowseAll => 'Выберите фильм или просмотрите все.';
+	@override String get labelChooseAPosterToReplaceIt => 'Выберите плакат, который заменит его.';
+	@override String get labelYourVotesArePrivate => 'Ваши голоса являются частными.';
+	@override String get labelReady => 'Готово';
+	@override String get labelItsATie => 'Это ничья!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Оцените финалистов еще раз. Еще одна ничья решается случайным образом.';
+	@override String get labelFinalVote => 'Окончательное голосование';
+	@override String get labelStillTied => 'Все еще привязан!';
+	@override String get labelLetTheWheelDecide => 'Пусть колесо решает.';
+	@override String get labelTonightsMovie => 'Сегодняшний фильм';
+	@override String get labelTonightsWinner => 'Победитель сегодняшнего вечера!';
+	@override String get labelChosenByDraw => 'Выбран жеребьевкой';
+	@override String get labelChooseAMovieToRateIt => 'Выберите фильм, чтобы оценить его.';
+	@override String get labelYourCinema => 'Ваш кинотеатр';
+	@override String get labelRememberedForYourNextMovieNight => 'Вспомните о следующем вечере кино.';
+	@override String get labelNoIntro => 'Нет вступления';
+	@override String get labelOriginal => 'Оригинал';
+	@override String get labelLagoon => 'Лагуна';
+	@override String get labelPeach => 'Персик';
+	@override String get labelLilac => 'Сирень';
+	@override String get labelSailor => 'Моряк';
+	@override String get labelExplorer => 'Исследователь';
+	@override String get labelBest => 'Лучший';
+	@override String get labelMovies => 'Фильмы';
+	@override String get labelLibraryUnavailable => 'Библиотека недоступна';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Разрешенных серий больше нет.';
+	@override String get labelWholeSeason => 'Весь сезон';
+	@override String get labelSaveSelection => 'Сохранить выбор';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Не удалось загрузить выпуски. Попробуйте еще раз.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Никакие фильмы не подходят для этой поездки. Попробуйте больше времени или свободного места.';
+	@override String get labelSelected => 'Выбрано';
+	@override String get labelDownloaded => 'Скачано';
+	@override String get labelSmallest => 'Самый маленький';
+	@override String get labelPackForMyTrip => 'Собираюсь в поездку';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Выберите продолжительность поездки и предпочтения по файлам. Пакет для моего путешествия заменяет подборку подходящим фильмом. Качество зависит от доступных версий.';
+	@override String get labelSearchTitles => 'Поиск названий';
+	@override String get labelJumpToLetter => 'Перейти к букве';
+	@override String get labelAll => 'Все';
+	@override String get labelShows => 'Сериалы';
+	@override String get labelNoTitlesHereYet => 'Здесь пока нет названий';
+	@override String get labelCouldNotCancelDownload => 'Не удалось отменить загрузку';
+	@override String get labelShow => 'Сериал';
+	@override String get labelContinueWatching => 'Продолжить просмотр';
+	@override String get labelShortAdventures => 'Короткие приключения';
+	@override String get labelMiniMovies => 'Мини фильмы';
+	@override String get labelSomethingNew => 'Что-то новое';
+	@override String get labelFindMoreShows => 'Найти больше шоу';
+	@override String get labelResume => 'Продолжить';
+	@override String get labelPlay => 'Воспроизвести';
+	@override String get labelStartWatching => 'Начать просмотр';
+	@override String get labelPreviousTitle => 'Предыдущее название';
+	@override String get labelNextTitle => 'Следующий заголовок';
+	@override String get labelDetails => 'Подробности';
+	@override String get labelRemoveFavourite => 'Удалить избранное';
+	@override String get labelAddFavourite => 'Добавить в избранное';
+	@override String get labelRemoveFromWatchLater => 'Удалить из просмотра позже';
+	@override String get labelAddToWatchLater => 'Добавить к просмотру позже';
+	@override String get labelPlayAgain => 'Играй еще раз';
+	@override String get labelMoreEpisodes => 'Больше серий';
+	@override String get labelJustOneEpisode => 'Всего один эпизод';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Завершите фильм или серию, и они появятся здесь.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Готовые истории сейчас недоступны.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Выберите свою первую историю для этого сборника.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'На этот раз ни одна история не подходит. Попробуйте более длинный вариант.';
+	@override String get labelPickAnotherStory => 'Выбери другую историю';
+	@override String get labelAddTitles => 'Добавить названия';
+	@override String get labelKidsRadio => 'Детское радио';
+	@override String get labelMyFavourites => 'Избранное';
+	@override String get labelSomeStoriesAreUnavailable => 'Некоторые истории недоступны';
+	@override String get labelSeeAll => 'Посмотреть все';
+	@override String get labelMyCollections => 'Мои коллекции';
+	@override String get labelEditCollections => 'Редактировать коллекции';
+	@override String get labelPrepareForTravelParentPin => 'Готовьтесь к поездке · PIN-код для родителей';
+	@override String get labelWaitingForAnAvailableCopy => 'Ожидание доступной копии';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Ждем, пока ведущий выберет фильм';
+	@override String get labelThemeColour => 'Цвет темы';
+	@override String get labelDefault => 'По умолчанию';
+	@override String get labelSaved => 'Сохранено';
+	@override String get labelCouldNotPlayThisTrack => 'Не удалось воспроизвести этот трек.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'На данный момент одобренных треков нет.';
+	@override String get labelSleepTimer => 'Таймер сна';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Музыка и истории, выбранные родителем';
+	@override String get labelTravelMyDownloads => 'Путешествия • Мои загрузки';
+	@override String get labelWaitingForAParent => 'В ожидании родителя';
+	@override String get labelAskAParent => 'Спроси родителя';
+	@override String get labelHomeStyle => 'Домашний стиль';
+	@override String get labelAuto => 'Авто';
+	@override String get labelKids => 'Дети';
+	@override String get labelOlderKids => 'Старшие дети';
+	@override String get labelMyCompanion => 'Мой компаньон';
+	@override String get labelReadFocusedTitlesAloud => 'Читайте вслух тематические заголовки';
+	@override String get labelHomeAvatarAccessory => 'Аксессуар для домашнего аватара';
+	@override String get labelOutfit => 'Наряд';
+	@override String get labelColour => 'Цвет';
+	@override String get labelFamilyIntelligence => 'Семейный интеллект';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Проверяйте возрастные рейтинги, просматривайте заголовки и устанавливайте ограничения на контент.';
+	@override String get labelSensitiveContent => 'Деликатный контент';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Скрывает совпадения в описаниях, жанрах и рекомендациях на английском языке. Отсутствующие или неполные метки могут пропускать сцены.';
+	@override String get labelTravelDownloadAllowance => 'Разрешение на загрузку для путешествий';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Использует заявленные размеры носителей. Существующие загрузки сохраняются.';
+	@override String get labelNoLimit => 'Без ограничений';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Воспроизвести следующий выпуск автоматически';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Всегда выключайте за последние 30 минут до сна.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Запускайте перед сном только те фильмы, которые подходят';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Использует полную среду выполнения. Для фильмов без среды выполнения этот параметр необходимо отключить.';
+	@override String get labelSaturdayAndSunday => 'Суббота и воскресенье';
+	@override String get labelUseDailyLimit => 'Использовать дневной лимит';
+	@override String get labelLearningHours => 'Часы обучения';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'В эти часы можно воспроизводить только игры, отмеченные родителем в профилях «Дети». Без отмеченных заголовков воспроизведение блокируется.';
+	@override String get labelLearningStarts => 'Обучение начинается';
+	@override String get labelLearningEnds => 'Обучение заканчивается';
+	@override String get labelLearning => 'Обучение';
+	@override String get labelReviewOnThisDevice => 'Отзыв об этом устройстве';
+	@override String get labelAllowOnePlaybackStart => 'Разрешить один запуск воспроизведения';
+	@override String get labelApproveThisEpisode => 'Одобрить этот выпуск';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Всегда одобрять • возрастные и библиотечные правила по-прежнему применяются.';
+	@override String get labelDeny => 'Запретить';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'На главной странице нет библиотек. Откройте фильм или шоу и выберите «Детские профили».';
+	@override String get labelAParentRatingCanFillAMissingRating => 'Родительский рейтинг может заполнить недостающий рейтинг. По-прежнему действуют более строгие возрастные и библиотечные правила.';
+	@override String get labelParentMinimumAge => 'Минимальный возраст родителей';
+	@override String get labelNotSet => 'Не установлено';
+	@override String get labelNotAssessed => 'Не оценивается';
+	@override String get labelBlockThisTitle => 'Заблокировать этот заголовок';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Конфликтующие идентификаторы заголовков · проверьте соответствие вашего сервера';
+	@override String get labelBlocked => 'Заблокировано';
+	@override String get labelFamilyGuide => 'Семейный гид';
+	@override String get labelMovieNightCinemaIntro => 'Заставка в кинотеатре «Ночь кино»';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Покажите кинотеатр, пока загружается фильм.';
+	@override String get labelWorldsLibraryCheck => 'Проверка библиотеки мира';
+	@override String get labelAllAvailableLibrariesLoaded => 'Все доступные библиотеки загружены.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Проверьте сертификаты США, Великобритании и Германии через TMDB и найдите подсказки по содержанию в описаниях Cinemeta. Проверяет общие идентификаторы заголовков, а не сведения о дочерних элементах. Отзывы сохраняются на этом устройстве.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Проверьте фильмы и сериалы на Главной странице';
+	@override String get labelCheckThisTitle => 'Проверьте это название';
+	@override String get labelOnlyVerifiedTitles => 'Только проверенные названия';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Скрывайте непроверенные заголовки и противоречивые оценки до тех пор, пока они не будут проверены. Требуется известный возраст.';
+	@override String get labelContentLimits => 'Ограничения на контент';
+	@override String get labelMaximumIntensityAllowed => 'Максимальная разрешенная интенсивность';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Использует ваши оценки и подсказки метаданных на английском языке. Необозначенные сцены могут быть пропущены.';
+	@override String get labelNeedsReview => 'Требуется проверка';
+	@override String get labelCheckedTitles => 'Проверенные названия';
+	@override String get labelPyjamas => 'Пижамы';
+	@override String get labelGoodnight => 'Спокойной ночи';
+	@override String get labelFinishThisEpisode => 'Закончить этот эпизод';
+	@override String get labelRemoveFromKidsRadio => 'Удалить из детского радио';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Добавить в Детское радио • применяются правила рейтинга и библиотеки';
+	@override String get labelRemoveFromAskAParent => 'Удалить из раздела «Спроси родителя»';
+	@override String get labelShowTitleInAskAParent => 'Показать заголовок в разделе «Спроси родителя»';
+	@override String get labelRemoveFromLearningHours => 'Удалить из учебных часов';
+	@override String get labelAllowDuringLearningHours => 'Разрешить во время учебных часов';
+	@override String get labelRemoveFromParentPicks => 'Удалить из списка родителей';
+	@override String get labelSendToParentPicks => 'Отправить на выбор родителей';
+	@override String get labelUnhide => 'Показать';
+	@override String get labelHide => 'Скрыть';
+	@override String get labelRemoveApproval => 'Удалить одобрение';
+	@override String get labelApprove => 'Утвердить';
+	@override String get labelApproveForAllLinkedKids => 'Одобрить для всех связанных детей';
+	@override String get labelParentPicks => 'Выбор родителей';
+	@override String get labelSpace => 'Космос';
+	@override String get labelBecauseYouLove => 'Потому что тебе нравится…';
+	@override String get labelNewAdventures => 'Новые приключения';
+	@override String get labelCosyStories => 'Уютные истории';
+	@override String get labelMadeForYou => 'Сделано для тебя';
+	@override String get labelFastFun => 'Быстро и весело';
+	@override String get labelHeroes => 'Герои';
+	@override String get labelFairyTales => 'Сказки';
+	@override String get labelSingAlong => 'Пойте вместе';
+	@override String get labelRobots => 'Роботы';
+	@override String get labelDragons => 'Драконы';
+	@override String get labelMysteries => 'Тайны';
+	@override String get labelSports => 'Спорт';
+	@override String get labelPirates => 'Пираты';
+	@override String get labelBedtime => 'Перед сном';
+	@override String get labelTogether => 'Вместе';
+	@override String get labelCrown => 'Корона';
+	@override String get labelFlower => 'Цветок';
+	@override String get labelStar => 'Звезда';
+	@override String get labelHeadphones => 'Наушники';
+	@override String get labelNone => 'Нет';
+	@override String get labelFox => 'Фокс';
+	@override String get labelBear => 'Медведь';
+	@override String get labelOwl => 'Сова';
+	@override String get labelPanda => 'Панда';
+	@override String get labelCat => 'Кот';
+	@override String get labelDog => 'Собака';
+	@override String get labelScaryScenes => 'Страшные сцены';
+	@override String get labelViolence => 'Насилие';
+	@override String get labelStrongLanguage => 'Сильный язык';
+	@override String get labelMatureThemes => 'Зрелые темы';
+	@override String get labelFlashingLights => 'Мигающие огни';
+	@override String get labelIntenseScenes => 'Интенсивные сцены';
+	@override String get labelSexualContent => 'Сексуальный контент';
+	@override String get labelAlcoholAndDrugs => 'Алкоголь и наркотики';
+	@override String get labelMild => 'Мягкий';
+	@override String get labelModerate => 'Умеренный';
+	@override String get labelStrong => 'Сильный';
+	@override String get labelWatchRequest => 'Запрос на просмотр';
+	@override String get labelIncludingShortEpisodes => 'Включая короткие эпизоды';
+	@override String get labelSpaceUnknown => 'Пространство неизвестно';
+	@override String get labelUnrated => 'Без рейтинга';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Подключите TMDB в Discover для получения сертификатов.';
+	@override String get labelMovie => 'Фильм';
+	@override String welcomeName({required Object name}) => 'Добро пожаловать, ${name}';
+	@override String turnName({required Object name}) => 'очередь ${name}';
+	@override String passName({required Object name}) => 'Пройти на ${name}';
+	@override String chooseDevice({required Object name}) => 'Пусть ${name} выберет';
+	@override String voteDevice({required Object name}) => 'Голосуйте на ${name}';
+	@override String seatCount({required Object count}) => '${count} из 8 мест заполнено';
+	@override String voterCount({required Object number, required Object total}) => 'Избиратель ${number} из ${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number} из ${total}';
+	@override String pointTotal({required Object score}) => '${score} балл';
+	@override String availableTime({required Object count}) => 'Доступно ${count} минут';
+	@override String minutesShort({required Object count}) => '${count} мин.';
+	@override String minutesLeft({required Object count}) => 'осталось ${count} минута';
+	@override String hoursShort({required Object count}) => '${count} ч.';
+	@override String cinemaName({required Object name}) => 'Кинотеатр: ${name}';
+	@override String becauseTitle({required Object name}) => 'Потому что ты смотрел ${name}';
+	@override String addCollection({required Object name}) => 'Добавить к ${name}';
+	@override String removeCollection({required Object name}) => 'Удалить из ${name}';
+	@override String travelTitle({required Object count}) => 'Скачать выбранное (${count})';
+	@override String travelQueue({required Object count}) => '${count} в очереди';
+	@override String travelMissing({required Object count}) => '${count} не в очереди. Проверьте настройки подключения, хранения и загрузки.';
+	@override String spaceFree({required Object size}) => '${size} в наличии';
+	@override String spaceSelected({required Object size}) => '${size} выбрано';
+	@override String checkingTitles({required Object number, required Object total}) => 'Проверка ${number} из ${total}';
+	@override String checkedTitles({required Object count}) => '${count} проверено';
+	@override String failedTitles({required Object count}) => '${count} недоступен';
+	@override String cannotOpen({required Object name}) => 'Не удалось открыть ${name}.';
+	@override String serverRating({required Object name}) => 'Сервер: ${name}';
+	@override String parentRating({required Object name}) => 'Родитель: ${name}';
+	@override String contentClues({required Object name}) => 'Подсказки синеметы: ${name}';
+	@override String titlesLoaded({required Object count}) => 'Загружено ${count} наименований';
+	@override String continueShow({required Object season, required Object episode}) => 'Продолжить S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'Е${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Эмоциональное расстройство';
+	@override String get labelRooftops => 'Крыши';
+	@override String get labelMoonrise => 'Восход луны';
+	@override String get labelSunlitCoast => 'Солнечный берег';
+	@override String get labelAfterglow => 'Послесвечение';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$ru extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -5471,8 +5821,8 @@ extension on TranslationsRu {
 			'family.yourPeople' => 'Ваши люди',
 			'family.manageHint' => 'Управляйте людьми, безопасностью детей и просмотрами на этом устройстве.',
 			'family.people' => 'Люди',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} человек', few: '${n} человека', many: '${n} человек', other: '${n} человек', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} дочерний элемент', few: '${n} детей', many: '${n} детей', other: '${n} детей', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} человек', few: '${n} человека', many: '${n} человек', other: '${n} человек', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} дочерний элемент', few: '${n} детей', many: '${n} детей', other: '${n} детей', ), 
 			'family.you' => 'ты',
 			'family.adult' => 'Взрослый',
 			'family.child' => 'Ребенок',
@@ -5683,7 +6033,7 @@ extension on TranslationsRu {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} осталось',
 			'kidsShelf.quietScenery' => 'Спокойный ночной пейзаж',
 			'kidsShelf.movieShelf' => 'Время кино',
-			'kidsShelf.showShelf' => 'Найдите свое следующее шоу',
+			'kidsShelf.showShelf' => 'Сериалы',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Marquee',
 			'kidsShelf.electric' => 'Электрический',
@@ -5886,7 +6236,7 @@ extension on TranslationsRu {
 			'kids.watchAgain' => 'Смотреть снова',
 			_ => null,
 		} ?? switch (path) {
-			'kids.myFavorites' => 'Моё избранное',
+			'kids.myFavorites' => 'Избранное',
 			'kids.newEpisodesOfMyShows' => 'Новые серии моих сериалов',
 			'kids.parentList' => 'Список MDBList от родителей',
 			'kids.parentListHint' => 'Выберите список для главного экрана детей. Появятся только названия, разрешённые для этого профиля.',
@@ -5958,7 +6308,7 @@ extension on TranslationsRu {
 			'kids.featuredOlder' => 'В центре внимания',
 			'kids.moreInfo' => 'Дополнительная информация',
 			'kids.movies' => 'Фильмы',
-			'kids.shows' => 'Шоу',
+			'kids.shows' => 'Сериалы',
 			'kids.profiles' => 'Профили',
 			'kids.adultBadge' => 'Взрослые',
 			'kids.avatar' => 'Выберите своего персонажа',
@@ -6941,7 +7291,7 @@ extension on TranslationsRu {
 			'activityStats.heroDailyAverage' => 'Среднесуточное значение',
 			'activityStats.consistency' => 'Консистенция',
 			'activityStats.currentStreak' => 'Текущая серия',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} день', few: '${n} дня', many: '${n} дней', other: '${n} дней', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} день', few: '${n} дня', many: '${n} дней', other: '${n} дней', ), 
 			'activityStats.longestStreak' => 'Самая длинная серия',
 			'activityStats.bestDay' => 'Лучший день',
 			'activityStats.bestWeek' => 'Лучшая неделя',
@@ -7176,9 +7526,9 @@ extension on TranslationsRu {
 			'mediaMenu.deleteAnyway' => 'Всё равно удалить',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Навсегда удалить ${title} с вашего сервера?',
 			'mediaMenu.deleteMultipleWarning' => 'Это включает все эпизоды и их файлы.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Это удалит содержащийся в нём ${n} эпизод и его файл.', few: 'Это удалит содержащиеся в нём ${n} эпизода и их файлы.', many: 'Это удалит содержащиеся в нём ${n} эпизодов и их файлы.', other: 'Это удалит содержащиеся в нём ${n} эпизодов и их файлы.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Этот элемент хранится как ${n} файл, который будет удалён.', few: 'Этот элемент хранится в ${n} файлах, и все они будут удалены.', many: 'Этот элемент хранится в ${n} файлах, и все они будут удалены.', other: 'Этот элемент хранится в ${n} файлах, и все они будут удалены.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'В этом же файле хранится ещё ${n} эпизод, и он тоже будет удалён:', few: 'В этом же файле хранятся ещё ${n} эпизода, и они тоже будут удалены:', many: 'В этом же файле хранятся ещё ${n} эпизодов, и они тоже будут удалены:', other: 'В этом же файле хранятся ещё ${n} эпизодов, и они тоже будут удалены:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Это удалит содержащийся в нём ${n} эпизод и его файл.', few: 'Это удалит содержащиеся в нём ${n} эпизода и их файлы.', many: 'Это удалит содержащиеся в нём ${n} эпизодов и их файлы.', other: 'Это удалит содержащиеся в нём ${n} эпизодов и их файлы.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Этот элемент хранится как ${n} файл, который будет удалён.', few: 'Этот элемент хранится в ${n} файлах, и все они будут удалены.', many: 'Этот элемент хранится в ${n} файлах, и все они будут удалены.', other: 'Этот элемент хранится в ${n} файлах, и все они будут удалены.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'В этом же файле хранится ещё ${n} эпизод, и он тоже будет удалён:', few: 'В этом же файле хранятся ещё ${n} эпизода, и они тоже будут удалены:', many: 'В этом же файле хранятся ещё ${n} эпизодов, и они тоже будут удалены:', other: 'В этом же файле хранятся ещё ${n} эпизодов, и они тоже будут удалены:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka не смог проверить, какие файлы будут удалены, поэтому может быть удалено больше, чем указанный выше элемент. Отмените и попробуйте снова либо удалите в любом случае.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Ваш сервер не предоставил сведения о файлах для этого элемента, поэтому Luroka не может проверить, какие файлы будут удалены. Может быть удалено больше, чем указанный выше элемент.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Медиаэлемент успешно удалён',
@@ -7328,7 +7678,7 @@ extension on TranslationsRu {
 			'messages.markedAsWatchedOffline' => 'Отмечено как просмотренное (синхронизируется при подключении)',
 			'messages.markedAsUnwatchedOffline' => 'Отмечено как непросмотренное (синхронизируется при подключении)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Автоудалено: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Автоматически удалена ${n} просмотренная загрузка', few: 'Автоматически удалены ${n} просмотренные загрузки', many: 'Автоматически удалено ${n} просмотренных загрузок', other: 'Автоматически удалено ${n} просмотренной загрузки', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Автоматически удалена ${n} просмотренная загрузка', few: 'Автоматически удалены ${n} просмотренные загрузки', many: 'Автоматически удалено ${n} просмотренных загрузок', other: 'Автоматически удалено ${n} просмотренной загрузки', ), 
 			'messages.removedFromContinueWatching' => 'Удалено из «Продолжить просмотр»',
 			'messages.errorLoading' => ({required Object error}) => 'Ошибка: ${error}',
 			'messages.searchPartialResults' => 'Поиск по некоторым медиасерверам не удался. Показываем доступные результаты.',
@@ -7621,7 +7971,7 @@ extension on TranslationsRu {
 			'discover.tvShow' => 'Сериал',
 			'discover.minutesLeft' => ({required Object minutes}) => 'Осталось ${minutes} мин',
 			'discover.moreLikeThis' => 'Похожее',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} название', few: '${n} названия', many: '${n} названий', other: '${n} названия', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} название', few: '${n} названия', many: '${n} названий', other: '${n} названия', ), 
 			'discover.person.born' => 'Родился',
 			'discover.person.died' => 'Умер',
 			'discover.person.birthplace' => 'Место рождения',
@@ -7885,7 +8235,7 @@ extension on TranslationsRu {
 			'explore.status.ended' => 'Завершён',
 			'explore.status.canceled' => 'Отменён',
 			'explore.status.upcoming' => 'Скоро',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} эпизод', few: '${n} эпизода', many: '${n} эпизодов', other: '${n} эпизода', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} эпизод', few: '${n} эпизода', many: '${n} эпизодов', other: '${n} эпизода', ), 
 			'explore.cast' => 'В ролях',
 			'explore.characters' => 'Персонажи',
 			'explore.addToWatchlist' => 'Добавить в список для просмотра',
@@ -7897,7 +8247,7 @@ extension on TranslationsRu {
 			'explore.notInLibrary' => 'Нет в вашей библиотеке',
 			'explore.inTheseLibraries' => 'В этих библиотеках',
 			'explore.checkingLibrary' => 'Проверка вашей библиотеки...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Не удалось проверить ${n} сервер', few: 'Не удалось проверить ${n} сервера', many: 'Не удалось проверить ${n} серверов', other: 'Не удалось проверить ${n} сервера', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Не удалось проверить ${n} сервер', few: 'Не удалось проверить ${n} сервера', many: 'Не удалось проверить ${n} серверов', other: 'Не удалось проверить ${n} сервера', ), 
 			'explore.emptyTitle' => 'Здесь пока ничего нет',
 			'explore.emptyMessage' => ({required Object source}) => 'Разделы из ${source} появятся здесь, когда в них появится контент.',
 			'explore.searchHint' => ({required Object source}) => 'Поиск в ${source}',
@@ -7934,7 +8284,7 @@ extension on TranslationsRu {
 			'explore.stats.planning' => ({required Object n}) => '${n} планируют посмотреть',
 			'explore.stats.favorited' => ({required Object n}) => '${n} в избранном',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} бросили',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} комментарий', few: '${n} комментария', many: '${n} комментариев', other: '${n} комментариев', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} комментарий', few: '${n} комментария', many: '${n} комментариев', other: '${n} комментариев', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} голосов',
 			'explore.stats.watching' => ({required Object n}) => '${n} смотрят',
 			'explore.stats.completed' => ({required Object n}) => '${n} завершили',
@@ -8003,14 +8353,14 @@ extension on TranslationsRu {
 			'explore.detail.crew' => 'Съёмочная группа',
 			'explore.detail.ratings' => 'Рейтинги',
 			'explore.detail.schedule' => 'Расписание',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Рекомендуют ${n} пользователь', few: 'Рекомендуют ${n} пользователя', many: 'Рекомендуют ${n} пользователей', other: 'Рекомендуют ${n} пользователей', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Рекомендуют ${n} пользователь', few: 'Рекомендуют ${n} пользователя', many: 'Рекомендуют ${n} пользователей', other: 'Рекомендуют ${n} пользователей', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Рекомендовано: ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'В избранном у ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} ещё не вышли',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Рекомендуют ${percent} зрителей',
 			'explore.detail.relatedTitles' => 'Связанные названия',
 			'explore.detail.background' => 'Фон',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} результат', few: '${n} результата', many: '${n} результатов', other: '${n} результатов', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} результат', few: '${n} результата', many: '${n} результатов', other: '${n} результатов', ), 
 			'liveTv.title' => 'ТВ в прямом эфире',
 			'liveTv.guide' => 'Программа',
 			'liveTv.noChannels' => 'Нет доступных каналов',
@@ -8157,7 +8507,7 @@ extension on TranslationsRu {
 			'music.playNext' => 'Воспроизвести следующим',
 			'music.addToQueue' => 'Добавить в очередь',
 			'music.discNumber' => ({required Object n}) => 'Диск ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} трек', few: '${n} трека', many: '${n} треков', other: '${n} трека', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} трек', few: '${n} трека', many: '${n} треков', other: '${n} трека', ), 
 			'music.nowPlaying' => 'Сейчас играет',
 			'music.playingFrom' => ({required Object title}) => 'Воспроизведение из ${title}',
 			'music.queue' => 'Очередь',
@@ -8253,7 +8603,7 @@ extension on TranslationsRu {
 			'watchTogether.offsetPlusTenth' => '+100 мс',
 			'watchTogether.offsetPlusSecond' => '+1 с',
 			'watchTogether.participants' => 'Участники',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Участник ${n}', few: '${n} участника', many: '${n} участников', other: '${n} участников', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Участник ${n}', few: '${n} участника', many: '${n} участников', other: '${n} участников', ), 
 			'watchTogether.hostBadge' => 'ОРГАНИЗАТОР',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Вы)',
 			'watchTogether.playerIdle' => 'Простой',
@@ -9054,6 +9404,346 @@ extension on TranslationsRu {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Простые контурные значки с заменой на Material при отсутствии нужного значка.',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => 'Лунный свет',
+			'kidsUi.labelGalaxy' => 'Галактика',
+			'kidsUi.labelRedCarpet' => 'Красная дорожка',
+			'kidsUi.labelTreehouse' => 'Домик на дереве',
+			'kidsUi.labelBeach' => 'Пляж',
+			'kidsUi.labelCastle' => 'Замок',
+			'kidsUi.labelCamping' => 'Кемпинг',
+			'kidsUi.labelWinter' => 'Зима',
+			'kidsUi.labelUnderwater' => 'Подводный',
+			'kidsUi.labelTapYourFavourite' => 'Нажмите на свой любимый',
+			'kidsUi.labelDecideLater' => 'Решите позже',
+			'kidsUi.labelGettingYourMovieReady' => 'Готовим фильм…',
+			'kidsUi.labelSkipIntro' => 'Пропустить вступление',
+			'kidsUi.labelWatchLater' => 'Смотреть позже',
+			'kidsUi.labelSavedToWatchLater' => 'Сохранено для просмотра позже.',
+			'kidsUi.labelRemovedFromWatchLater' => 'Удален из просмотра позже',
+			'kidsUi.labelCarousel' => 'Карусель',
+			'kidsUi.labelBeforeBed' => 'Перед сном',
+			'kidsUi.labelNewForYou' => 'Новое для тебя',
+			'kidsUi.labelLittleKids' => 'Маленькие дети',
+			'kidsUi.labelWorlds' => 'Миры',
+			'kidsUi.labelExploreWorlds' => 'Исследуй миры',
+			'kidsUi.labelCharacters' => 'Персонажи',
+			'kidsUi.labelDinosaurs' => 'Динозавры',
+			'kidsUi.labelDinos' => 'Диносы',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Список библиотеки недоступен. Проверьте подключение к серверу.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Список библиотек сервера неполный. Проверьте доступность сервера.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Подключенные серверы не возвращают библиотеки.',
+			'kidsUi.labelTravel' => 'Путешествия',
+			'kidsUi.labelWatchAgain' => 'Смотреть снова',
+			'kidsUi.labelChooseATitle' => 'Выберите название',
+			'kidsUi.labelAllTitles' => 'Все названия',
+			'kidsUi.labelQuickWatch' => 'На пару минут',
+			'kidsUi.labelAddedToMyFavourites' => 'Добавлено в избранное',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Удалено из Избранного',
+			'kidsUi.labelPickAStory' => 'Выбрать историю',
+			'kidsUi.labelNotTonight' => 'Не сегодня вечером',
+			'kidsUi.labelIdWatchIt' => 'Я бы посмотрел это',
+			'kidsUi.labelLoveIt' => 'Обожаю это!',
+			'kidsUi.labelAnything' => 'Что-нибудь',
+			'kidsUi.labelViewer' => 'Зритель',
+			'kidsUi.labelNewToUs' => 'Новое для нас',
+			'kidsUi.labelFavourites' => 'Избранное',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'На этот раз желающих нет. Попробуйте перетасовать фильмы.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Этот фильм больше не доступен для всех.',
+			'kidsUi.labelOff' => 'Выкл.',
+			'kidsUi.labelShuffle' => 'Перетасовать',
+			'kidsUi.labelGuest' => 'Гость',
+			'kidsUi.labelAddSomeone' => 'Добавить кого-нибудь',
+			'kidsUi.labelMum' => 'Мама',
+			'kidsUi.labelDad' => 'Папа',
+			'kidsUi.labelFriend' => 'Друг',
+			'kidsUi.labelEnterAName' => 'Введите имя',
+			'kidsUi.labelChooseADifferentName' => 'Выберите другое имя.',
+			'kidsUi.labelCancel' => 'Отмена',
+			'kidsUi.labelAdd' => 'Добавить',
+			'kidsUi.labelFamilyNight' => 'Семейный вечер',
+			'kidsUi.labelJustMe' => 'Только я',
+			'kidsUi.labelWatchTogether' => 'Смотреть вместе',
+			'kidsUi.labelPastNights' => 'Прошлые вечера',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Все голосуют. Гости соблюдают ограничения на просмотр для детей.',
+			'kidsUi.labelContinue' => 'Продолжить',
+			'kidsUi.labelFunny' => 'Смешно',
+			'kidsUi.labelMagic' => 'Магия',
+			'kidsUi.labelAdventure' => 'Приключение',
+			'kidsUi.labelAnimals' => 'Животные',
+			'kidsUi.labelSleepy' => 'Сонный',
+			'kidsUi.labelAnyLength' => 'Любая длина',
+			'kidsUi.labelUpTo30Min' => 'До 30 мин.',
+			'kidsUi.labelUpTo1Hour' => 'До 1 часа',
+			'kidsUi.labelFullMovie' => 'Полный фильм',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Пропусти и удиви нас',
+			'kidsUi.labelFindMovies' => 'Найти фильмы',
+			'kidsUi.labelPickForUs' => 'Выбирайте для нас',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Все соответствующие фильмы уже здесь.',
+			'kidsUi.labelChooseAnotherMovie' => 'Выбрать другой фильм',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Пока нет совпадений. Попробуйте другое настроение или продолжительность.',
+			'kidsUi.labelStartVoting' => 'Начать голосование',
+			'kidsUi.labelPickForMe' => 'Выбери для меня',
+			'kidsUi.labelBrowseAll' => 'Просмотреть все',
+			'kidsUi.labelReplaceLast' => 'Заменить последний',
+			'kidsUi.labelAddMovie' => 'Добавить фильм',
+			'kidsUi.labelChooseYourMovie' => 'Выберите свой фильм',
+			'kidsUi.label01Or2Points' => '0, 1 или 2 балла',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Все еще привязан! Случайный розыгрыш выбрал этот фильм.',
+			'kidsUi.labelStartMovie' => 'Начать фильм',
+			'kidsUi.labelHideResults' => 'Скрыть результаты',
+			'kidsUi.labelSeeResults' => 'Посмотреть результаты',
+			'kidsUi.labelVoteAgain' => 'Голосуйте еще раз',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Фильмы, которые вы начнете здесь, появятся на этой полке.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Не удалось сохранить ваш кинотеатр.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Вам понравилось?',
+			'kidsUi.labelLovedIt' => 'Мне понравилось',
+			'kidsUi.labelItWasGood' => 'Это было хорошо',
+			'kidsUi.labelNotForMe' => 'Не для меня',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Не удалось сохранить оценку.',
+			'kidsUi.labelMovieNight' => 'Киновечер',
+			'kidsUi.labelWhosWatching' => 'Кто смотрит?',
+			'kidsUi.labelWhatsTheMood' => 'Какое настроение?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Выбирайте настроение и длину.',
+			'kidsUi.labelTonightsNominees' => 'Номинанты сегодняшнего вечера',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Выберите фильм или просмотрите все.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Выберите плакат, который заменит его.',
+			'kidsUi.labelYourVotesArePrivate' => 'Ваши голоса являются частными.',
+			'kidsUi.labelReady' => 'Готово',
+			'kidsUi.labelItsATie' => 'Это ничья!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Оцените финалистов еще раз. Еще одна ничья решается случайным образом.',
+			'kidsUi.labelFinalVote' => 'Окончательное голосование',
+			'kidsUi.labelStillTied' => 'Все еще привязан!',
+			'kidsUi.labelLetTheWheelDecide' => 'Пусть колесо решает.',
+			'kidsUi.labelTonightsMovie' => 'Сегодняшний фильм',
+			'kidsUi.labelTonightsWinner' => 'Победитель сегодняшнего вечера!',
+			'kidsUi.labelChosenByDraw' => 'Выбран жеребьевкой',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Выберите фильм, чтобы оценить его.',
+			'kidsUi.labelYourCinema' => 'Ваш кинотеатр',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Вспомните о следующем вечере кино.',
+			'kidsUi.labelNoIntro' => 'Нет вступления',
+			'kidsUi.labelOriginal' => 'Оригинал',
+			'kidsUi.labelLagoon' => 'Лагуна',
+			'kidsUi.labelPeach' => 'Персик',
+			'kidsUi.labelLilac' => 'Сирень',
+			'kidsUi.labelSailor' => 'Моряк',
+			'kidsUi.labelExplorer' => 'Исследователь',
+			'kidsUi.labelBest' => 'Лучший',
+			'kidsUi.labelMovies' => 'Фильмы',
+			'kidsUi.labelLibraryUnavailable' => 'Библиотека недоступна',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Разрешенных серий больше нет.',
+			'kidsUi.labelWholeSeason' => 'Весь сезон',
+			'kidsUi.labelSaveSelection' => 'Сохранить выбор',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Не удалось загрузить выпуски. Попробуйте еще раз.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Никакие фильмы не подходят для этой поездки. Попробуйте больше времени или свободного места.',
+			'kidsUi.labelSelected' => 'Выбрано',
+			'kidsUi.labelDownloaded' => 'Скачано',
+			'kidsUi.labelSmallest' => 'Самый маленький',
+			'kidsUi.labelPackForMyTrip' => 'Собираюсь в поездку',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Выберите продолжительность поездки и предпочтения по файлам. Пакет для моего путешествия заменяет подборку подходящим фильмом. Качество зависит от доступных версий.',
+			'kidsUi.labelSearchTitles' => 'Поиск названий',
+			'kidsUi.labelJumpToLetter' => 'Перейти к букве',
+			'kidsUi.labelAll' => 'Все',
+			'kidsUi.labelShows' => 'Сериалы',
+			'kidsUi.labelNoTitlesHereYet' => 'Здесь пока нет названий',
+			'kidsUi.labelCouldNotCancelDownload' => 'Не удалось отменить загрузку',
+			'kidsUi.labelShow' => 'Сериал',
+			'kidsUi.labelContinueWatching' => 'Продолжить просмотр',
+			'kidsUi.labelShortAdventures' => 'Короткие приключения',
+			'kidsUi.labelMiniMovies' => 'Мини фильмы',
+			'kidsUi.labelSomethingNew' => 'Что-то новое',
+			'kidsUi.labelFindMoreShows' => 'Найти больше шоу',
+			'kidsUi.labelResume' => 'Продолжить',
+			'kidsUi.labelPlay' => 'Воспроизвести',
+			'kidsUi.labelStartWatching' => 'Начать просмотр',
+			'kidsUi.labelPreviousTitle' => 'Предыдущее название',
+			'kidsUi.labelNextTitle' => 'Следующий заголовок',
+			'kidsUi.labelDetails' => 'Подробности',
+			'kidsUi.labelRemoveFavourite' => 'Удалить избранное',
+			'kidsUi.labelAddFavourite' => 'Добавить в избранное',
+			'kidsUi.labelRemoveFromWatchLater' => 'Удалить из просмотра позже',
+			'kidsUi.labelAddToWatchLater' => 'Добавить к просмотру позже',
+			'kidsUi.labelPlayAgain' => 'Играй еще раз',
+			'kidsUi.labelMoreEpisodes' => 'Больше серий',
+			'kidsUi.labelJustOneEpisode' => 'Всего один эпизод',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Завершите фильм или серию, и они появятся здесь.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Готовые истории сейчас недоступны.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Выберите свою первую историю для этого сборника.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'На этот раз ни одна история не подходит. Попробуйте более длинный вариант.',
+			'kidsUi.labelPickAnotherStory' => 'Выбери другую историю',
+			'kidsUi.labelAddTitles' => 'Добавить названия',
+			'kidsUi.labelKidsRadio' => 'Детское радио',
+			'kidsUi.labelMyFavourites' => 'Избранное',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Некоторые истории недоступны',
+			'kidsUi.labelSeeAll' => 'Посмотреть все',
+			'kidsUi.labelMyCollections' => 'Мои коллекции',
+			'kidsUi.labelEditCollections' => 'Редактировать коллекции',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Готовьтесь к поездке · PIN-код для родителей',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Ожидание доступной копии',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Ждем, пока ведущий выберет фильм',
+			'kidsUi.labelThemeColour' => 'Цвет темы',
+			'kidsUi.labelDefault' => 'По умолчанию',
+			'kidsUi.labelSaved' => 'Сохранено',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Не удалось воспроизвести этот трек.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'На данный момент одобренных треков нет.',
+			'kidsUi.labelSleepTimer' => 'Таймер сна',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Музыка и истории, выбранные родителем',
+			'kidsUi.labelTravelMyDownloads' => 'Путешествия • Мои загрузки',
+			'kidsUi.labelWaitingForAParent' => 'В ожидании родителя',
+			'kidsUi.labelAskAParent' => 'Спроси родителя',
+			'kidsUi.labelHomeStyle' => 'Домашний стиль',
+			'kidsUi.labelAuto' => 'Авто',
+			'kidsUi.labelKids' => 'Дети',
+			'kidsUi.labelOlderKids' => 'Старшие дети',
+			'kidsUi.labelMyCompanion' => 'Мой компаньон',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Читайте вслух тематические заголовки',
+			'kidsUi.labelHomeAvatarAccessory' => 'Аксессуар для домашнего аватара',
+			'kidsUi.labelOutfit' => 'Наряд',
+			'kidsUi.labelColour' => 'Цвет',
+			'kidsUi.labelFamilyIntelligence' => 'Семейный интеллект',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Проверяйте возрастные рейтинги, просматривайте заголовки и устанавливайте ограничения на контент.',
+			'kidsUi.labelSensitiveContent' => 'Деликатный контент',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Скрывает совпадения в описаниях, жанрах и рекомендациях на английском языке. Отсутствующие или неполные метки могут пропускать сцены.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Разрешение на загрузку для путешествий',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Использует заявленные размеры носителей. Существующие загрузки сохраняются.',
+			'kidsUi.labelNoLimit' => 'Без ограничений',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Воспроизвести следующий выпуск автоматически',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Всегда выключайте за последние 30 минут до сна.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Запускайте перед сном только те фильмы, которые подходят',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Использует полную среду выполнения. Для фильмов без среды выполнения этот параметр необходимо отключить.',
+			'kidsUi.labelSaturdayAndSunday' => 'Суббота и воскресенье',
+			'kidsUi.labelUseDailyLimit' => 'Использовать дневной лимит',
+			'kidsUi.labelLearningHours' => 'Часы обучения',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'В эти часы можно воспроизводить только игры, отмеченные родителем в профилях «Дети». Без отмеченных заголовков воспроизведение блокируется.',
+			'kidsUi.labelLearningStarts' => 'Обучение начинается',
+			'kidsUi.labelLearningEnds' => 'Обучение заканчивается',
+			'kidsUi.labelLearning' => 'Обучение',
+			'kidsUi.labelReviewOnThisDevice' => 'Отзыв об этом устройстве',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Разрешить один запуск воспроизведения',
+			'kidsUi.labelApproveThisEpisode' => 'Одобрить этот выпуск',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Всегда одобрять • возрастные и библиотечные правила по-прежнему применяются.',
+			'kidsUi.labelDeny' => 'Запретить',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'На главной странице нет библиотек. Откройте фильм или шоу и выберите «Детские профили».',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'Родительский рейтинг может заполнить недостающий рейтинг. По-прежнему действуют более строгие возрастные и библиотечные правила.',
+			'kidsUi.labelParentMinimumAge' => 'Минимальный возраст родителей',
+			'kidsUi.labelNotSet' => 'Не установлено',
+			'kidsUi.labelNotAssessed' => 'Не оценивается',
+			'kidsUi.labelBlockThisTitle' => 'Заблокировать этот заголовок',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Конфликтующие идентификаторы заголовков · проверьте соответствие вашего сервера',
+			'kidsUi.labelBlocked' => 'Заблокировано',
+			'kidsUi.labelFamilyGuide' => 'Семейный гид',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Заставка в кинотеатре «Ночь кино»',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Покажите кинотеатр, пока загружается фильм.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Проверка библиотеки мира',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Все доступные библиотеки загружены.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Проверьте сертификаты США, Великобритании и Германии через TMDB и найдите подсказки по содержанию в описаниях Cinemeta. Проверяет общие идентификаторы заголовков, а не сведения о дочерних элементах. Отзывы сохраняются на этом устройстве.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Проверьте фильмы и сериалы на Главной странице',
+			'kidsUi.labelCheckThisTitle' => 'Проверьте это название',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Только проверенные названия',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Скрывайте непроверенные заголовки и противоречивые оценки до тех пор, пока они не будут проверены. Требуется известный возраст.',
+			'kidsUi.labelContentLimits' => 'Ограничения на контент',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Максимальная разрешенная интенсивность',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Использует ваши оценки и подсказки метаданных на английском языке. Необозначенные сцены могут быть пропущены.',
+			'kidsUi.labelNeedsReview' => 'Требуется проверка',
+			'kidsUi.labelCheckedTitles' => 'Проверенные названия',
+			'kidsUi.labelPyjamas' => 'Пижамы',
+			'kidsUi.labelGoodnight' => 'Спокойной ночи',
+			'kidsUi.labelFinishThisEpisode' => 'Закончить этот эпизод',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Удалить из детского радио',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Добавить в Детское радио • применяются правила рейтинга и библиотеки',
+			'kidsUi.labelRemoveFromAskAParent' => 'Удалить из раздела «Спроси родителя»',
+			'kidsUi.labelShowTitleInAskAParent' => 'Показать заголовок в разделе «Спроси родителя»',
+			'kidsUi.labelRemoveFromLearningHours' => 'Удалить из учебных часов',
+			'kidsUi.labelAllowDuringLearningHours' => 'Разрешить во время учебных часов',
+			'kidsUi.labelRemoveFromParentPicks' => 'Удалить из списка родителей',
+			'kidsUi.labelSendToParentPicks' => 'Отправить на выбор родителей',
+			'kidsUi.labelUnhide' => 'Показать',
+			'kidsUi.labelHide' => 'Скрыть',
+			'kidsUi.labelRemoveApproval' => 'Удалить одобрение',
+			'kidsUi.labelApprove' => 'Утвердить',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Одобрить для всех связанных детей',
+			'kidsUi.labelParentPicks' => 'Выбор родителей',
+			'kidsUi.labelSpace' => 'Космос',
+			'kidsUi.labelBecauseYouLove' => 'Потому что тебе нравится…',
+			'kidsUi.labelNewAdventures' => 'Новые приключения',
+			'kidsUi.labelCosyStories' => 'Уютные истории',
+			'kidsUi.labelMadeForYou' => 'Сделано для тебя',
+			'kidsUi.labelFastFun' => 'Быстро и весело',
+			'kidsUi.labelHeroes' => 'Герои',
+			'kidsUi.labelFairyTales' => 'Сказки',
+			'kidsUi.labelSingAlong' => 'Пойте вместе',
+			'kidsUi.labelRobots' => 'Роботы',
+			'kidsUi.labelDragons' => 'Драконы',
+			'kidsUi.labelMysteries' => 'Тайны',
+			'kidsUi.labelSports' => 'Спорт',
+			'kidsUi.labelPirates' => 'Пираты',
+			'kidsUi.labelBedtime' => 'Перед сном',
+			'kidsUi.labelTogether' => 'Вместе',
+			'kidsUi.labelCrown' => 'Корона',
+			'kidsUi.labelFlower' => 'Цветок',
+			'kidsUi.labelStar' => 'Звезда',
+			'kidsUi.labelHeadphones' => 'Наушники',
+			'kidsUi.labelNone' => 'Нет',
+			'kidsUi.labelFox' => 'Фокс',
+			'kidsUi.labelBear' => 'Медведь',
+			'kidsUi.labelOwl' => 'Сова',
+			'kidsUi.labelPanda' => 'Панда',
+			'kidsUi.labelCat' => 'Кот',
+			'kidsUi.labelDog' => 'Собака',
+			'kidsUi.labelScaryScenes' => 'Страшные сцены',
+			'kidsUi.labelViolence' => 'Насилие',
+			'kidsUi.labelStrongLanguage' => 'Сильный язык',
+			'kidsUi.labelMatureThemes' => 'Зрелые темы',
+			'kidsUi.labelFlashingLights' => 'Мигающие огни',
+			'kidsUi.labelIntenseScenes' => 'Интенсивные сцены',
+			'kidsUi.labelSexualContent' => 'Сексуальный контент',
+			'kidsUi.labelAlcoholAndDrugs' => 'Алкоголь и наркотики',
+			'kidsUi.labelMild' => 'Мягкий',
+			'kidsUi.labelModerate' => 'Умеренный',
+			'kidsUi.labelStrong' => 'Сильный',
+			'kidsUi.labelWatchRequest' => 'Запрос на просмотр',
+			'kidsUi.labelIncludingShortEpisodes' => 'Включая короткие эпизоды',
+			'kidsUi.labelSpaceUnknown' => 'Пространство неизвестно',
+			'kidsUi.labelUnrated' => 'Без рейтинга',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Подключите TMDB в Discover для получения сертификатов.',
+			'kidsUi.labelMovie' => 'Фильм',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Добро пожаловать, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => 'очередь ${name}',
+			'kidsUi.passName' => ({required Object name}) => 'Пройти на ${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Пусть ${name} выберет',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Голосуйте на ${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} из 8 мест заполнено',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Избиратель ${number} из ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} из ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} балл',
+			'kidsUi.availableTime' => ({required Object count}) => 'Доступно ${count} минут',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} мин.',
+			'kidsUi.minutesLeft' => ({required Object count}) => 'осталось ${count} минута',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} ч.',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Кинотеатр: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Потому что ты смотрел ${name}',
+			'kidsUi.addCollection' => ({required Object name}) => 'Добавить к ${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Удалить из ${name}',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Скачать выбранное (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} в очереди',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} не в очереди. Проверьте настройки подключения, хранения и загрузки.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} в наличии',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} выбрано',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => 'Проверка ${number} из ${total}',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} проверено',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} недоступен',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Не удалось открыть ${name}.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Сервер: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Родитель: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Подсказки синеметы: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => 'Загружено ${count} наименований',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Продолжить S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'Е${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Эмоциональное расстройство',
+			'kidsUi.labelRooftops' => 'Крыши',
+			'kidsUi.labelMoonrise' => 'Восход луны',
+			'kidsUi.labelSunlitCoast' => 'Солнечный берег',
+			'kidsUi.labelAfterglow' => 'Послесвечение',
 			_ => null,
 		};
 	}

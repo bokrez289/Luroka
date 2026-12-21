@@ -144,6 +144,7 @@ class CompanionRemoteReceiver {
       case RemoteCommandType.deviceInfo:
       case RemoteCommandType.disconnect:
       case RemoteCommandType.syncState:
+      case RemoteCommandType.familyChoice:
       case RemoteCommandType.mdblistPaste:
         break;
 
@@ -174,6 +175,7 @@ bool _isViewerInput(RemoteCommandType type) => switch (type) {
   RemoteCommandType.deviceInfo ||
   RemoteCommandType.disconnect ||
   RemoteCommandType.syncState ||
+  RemoteCommandType.familyChoice ||
   RemoteCommandType.mdblistPaste => false,
   RemoteCommandType.dpadUp ||
   RemoteCommandType.dpadDown ||

@@ -35,7 +35,7 @@ class TranslationsDa extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsDa _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsDa $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsDa(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsDa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$da tvEdgeMenu = _Translations$tvEdgeMenu$da._(_root);
 	@override late final _Translations$showDetailLayout$da showDetailLayout = _Translations$showDetailLayout$da._(_root);
 	@override late final _Translations$iconStyles$da iconStyles = _Translations$iconStyles$da._(_root);
+	@override late final _Translations$kidsUi$da kidsUi = _Translations$kidsUi$da._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$da extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Roligt natlandskab';
 	@override String get movieShelf => 'Film tid';
-	@override String get showShelf => 'Find dit næste show';
+	@override String get showShelf => 'TV-serier';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Marquee';
 	@override String get electric => 'Elektrisk';
@@ -974,7 +975,7 @@ class _Translations$kids$da extends Translations$kids$en {
 	@override String get featuredOlder => 'I rampelyset';
 	@override String get moreInfo => 'Mere info';
 	@override String get movies => 'Film';
-	@override String get shows => 'Viser';
+	@override String get shows => 'TV-serier';
 	@override String get profiles => 'Profiler';
 	@override String get adultBadge => 'Voksne';
 	@override String get avatar => 'Vælg din karakter';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$da extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$da extends Translations$kidsUi$en {
+	_Translations$kidsUi$da._(TranslationsDa root) : this._root = root, super.internal(root);
+
+	final TranslationsDa _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Måneskin';
+	@override String get labelGalaxy => 'Galaxy';
+	@override String get labelRedCarpet => 'Rød løber';
+	@override String get labelTreehouse => 'Træhytte';
+	@override String get labelBeach => 'Strand';
+	@override String get labelCastle => 'Slot';
+	@override String get labelCamping => 'Camping';
+	@override String get labelWinter => 'Vinter';
+	@override String get labelUnderwater => 'Under vandet';
+	@override String get labelTapYourFavourite => 'Tryk på din favorit';
+	@override String get labelDecideLater => 'Beslut dig senere';
+	@override String get labelGettingYourMovieReady => 'Gør din film klar...';
+	@override String get labelSkipIntro => 'Spring introen over';
+	@override String get labelWatchLater => 'Se senere';
+	@override String get labelSavedToWatchLater => 'Gemt til Se senere';
+	@override String get labelRemovedFromWatchLater => 'Fjernet fra Se senere';
+	@override String get labelCarousel => 'Karrusel';
+	@override String get labelBeforeBed => 'Før sengetid';
+	@override String get labelNewForYou => 'Nyt for dig';
+	@override String get labelLittleKids => 'Små børn';
+	@override String get labelWorlds => 'Verdener';
+	@override String get labelExploreWorlds => 'Udforsk verdener';
+	@override String get labelCharacters => 'Karakterer';
+	@override String get labelDinosaurs => 'Dinosaurer';
+	@override String get labelDinos => 'Dinos';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Bibliotekslisten er ikke tilgængelig. Tjek din serverforbindelse.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Serverbibliotekslisten er ufuldstændig. Tjek serverens tilgængelighed.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Ingen biblioteker returneret af de tilsluttede servere.';
+	@override String get labelTravel => 'Rejser';
+	@override String get labelWatchAgain => 'Se igen';
+	@override String get labelChooseATitle => 'Vælg en titel';
+	@override String get labelAllTitles => 'Alle titler';
+	@override String get labelQuickWatch => 'Korte film og afsnit';
+	@override String get labelAddedToMyFavourites => 'Tilføjet til Mine favoritter';
+	@override String get labelRemovedFromMyFavourites => 'Fjernet fra Mine favoritter';
+	@override String get labelPickAStory => 'Vælg en historie';
+	@override String get labelNotTonight => 'Ikke i aften';
+	@override String get labelIdWatchIt => 'Jeg ville se det';
+	@override String get labelLoveIt => 'Elsker det!';
+	@override String get labelAnything => 'Hvad som helst';
+	@override String get labelViewer => 'Seer';
+	@override String get labelNewToUs => 'Ny for os';
+	@override String get labelFavourites => 'Favoritter';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Ingen deltagere denne gang. Prøv at blande filmene.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Denne film er ikke længere tilgængelig for alle.';
+	@override String get labelOff => 'Fra';
+	@override String get labelShuffle => 'Bland';
+	@override String get labelGuest => 'Gæst';
+	@override String get labelAddSomeone => 'Tilføj nogen';
+	@override String get labelMum => 'Mor';
+	@override String get labelDad => 'Far';
+	@override String get labelFriend => 'Ven';
+	@override String get labelEnterAName => 'Indtast et navn';
+	@override String get labelChooseADifferentName => 'Vælg et andet navn.';
+	@override String get labelCancel => 'Annuller';
+	@override String get labelAdd => 'Tilføj';
+	@override String get labelFamilyNight => 'Familieaften';
+	@override String get labelJustMe => 'Bare mig';
+	@override String get labelWatchTogether => 'Se sammen';
+	@override String get labelPastNights => 'Tidligere aftener';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Alle stemmer. Gæster følger børnenes visningsgrænser.';
+	@override String get labelContinue => 'Fortsæt';
+	@override String get labelFunny => 'Sjovt';
+	@override String get labelMagic => 'Magi';
+	@override String get labelAdventure => 'Eventyr';
+	@override String get labelAnimals => 'Dyr';
+	@override String get labelSleepy => 'Søvnig';
+	@override String get labelAnyLength => 'Enhver længde';
+	@override String get labelUpTo30Min => 'Op til 30 min';
+	@override String get labelUpTo1Hour => 'Op til 1 time';
+	@override String get labelFullMovie => 'Fuld film';
+	@override String get labelSkipAndSurpriseUs => 'Spring over og overrask os';
+	@override String get labelFindMovies => 'Find film';
+	@override String get labelPickForUs => 'Vælg for os';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Alle matchende film er allerede her.';
+	@override String get labelChooseAnotherMovie => 'Vælg en anden film';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Ingen kampe endnu. Prøv en anden stemning eller længde.';
+	@override String get labelStartVoting => 'Begynd at stemme';
+	@override String get labelPickForMe => 'Vælg for mig';
+	@override String get labelBrowseAll => 'Gennemse alle';
+	@override String get labelReplaceLast => 'Udskift sidst';
+	@override String get labelAddMovie => 'Tilføj film';
+	@override String get labelChooseYourMovie => 'Vælg din film';
+	@override String get label01Or2Points => '0, 1 eller 2 point';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Stadig bundet! En tilfældig lodtrækning valgte denne film.';
+	@override String get labelStartMovie => 'Start filmen';
+	@override String get labelHideResults => 'Skjul resultater';
+	@override String get labelSeeResults => 'Se resultater';
+	@override String get labelVoteAgain => 'Stem igen';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Film, du starter her, vises på denne hylde.';
+	@override String get labelCouldNotSaveYourCinema => 'Kunne ikke gemme din biograf.';
+	@override String get labelDidYouEnjoyIt => 'Nød du det?';
+	@override String get labelLovedIt => 'Elskede det';
+	@override String get labelItWasGood => 'Det var godt';
+	@override String get labelNotForMe => 'Ikke for mig';
+	@override String get labelCouldNotSaveYourRating => 'Kunne ikke gemme din bedømmelse.';
+	@override String get labelMovieNight => 'Filmaften';
+	@override String get labelWhosWatching => 'Hvem ser på?';
+	@override String get labelWhatsTheMood => 'Hvad er stemningen?';
+	@override String get labelChooseAMoodAndALength => 'Vælg en stemning og en længde.';
+	@override String get labelTonightsNominees => 'Aftenens nominerede';
+	@override String get labelChooseAMovieOrBrowseAll => 'Vælg en film, eller gennemse alle.';
+	@override String get labelChooseAPosterToReplaceIt => 'Vælg en plakat til at erstatte den.';
+	@override String get labelYourVotesArePrivate => 'Dine stemmer er private.';
+	@override String get labelReady => 'Klar';
+	@override String get labelItsATie => 'Det er et slips!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Bedøm finalisterne igen. Endnu et uafgjort resultat går til en tilfældig lodtrækning.';
+	@override String get labelFinalVote => 'Endelig afstemning';
+	@override String get labelStillTied => 'Stadig bundet!';
+	@override String get labelLetTheWheelDecide => 'Lad hjulet bestemme.';
+	@override String get labelTonightsMovie => 'Aftenens film';
+	@override String get labelTonightsWinner => 'Aftenens vinder!';
+	@override String get labelChosenByDraw => 'Udvalgt ved lodtrækning';
+	@override String get labelChooseAMovieToRateIt => 'Vælg en film for at bedømme den.';
+	@override String get labelYourCinema => 'Din biograf';
+	@override String get labelRememberedForYourNextMovieNight => 'Husket til din næste filmaften.';
+	@override String get labelNoIntro => 'Ingen intro';
+	@override String get labelOriginal => 'Original';
+	@override String get labelLagoon => 'Lagune';
+	@override String get labelPeach => 'Fersken';
+	@override String get labelLilac => 'Lilla';
+	@override String get labelSailor => 'Sømand';
+	@override String get labelExplorer => 'Explorer';
+	@override String get labelBest => 'Bedste';
+	@override String get labelMovies => 'Film';
+	@override String get labelLibraryUnavailable => 'Biblioteket er ikke tilgængeligt';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Der er ikke flere tilladte episoder tilgængelige';
+	@override String get labelWholeSeason => 'Hele sæsonen';
+	@override String get labelSaveSelection => 'Gem valg';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Kunne ikke indlæse episoder. Prøv igen.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Ingen film passer til denne rejse. Prøv mere tid eller ledig plads.';
+	@override String get labelSelected => 'Valgt';
+	@override String get labelDownloaded => 'Downloadet';
+	@override String get labelSmallest => 'Mindste';
+	@override String get labelPackForMyTrip => 'Pak til min tur';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Vælg din rejselængde og filpræference. Pakke til min tur erstatter udvalget med film, der passer. Kvalitet afhænger af tilgængelige versioner.';
+	@override String get labelSearchTitles => 'Søg efter titler';
+	@override String get labelJumpToLetter => 'Hop til bogstav';
+	@override String get labelAll => 'Alle';
+	@override String get labelShows => 'TV-serier';
+	@override String get labelNoTitlesHereYet => 'Ingen titler her endnu';
+	@override String get labelCouldNotCancelDownload => 'Kunne ikke annullere download';
+	@override String get labelShow => 'TV-serie';
+	@override String get labelContinueWatching => 'Fortsæt med at se';
+	@override String get labelShortAdventures => 'Korte eventyr';
+	@override String get labelMiniMovies => 'Mini film';
+	@override String get labelSomethingNew => 'Noget nyt';
+	@override String get labelFindMoreShows => 'Find flere shows';
+	@override String get labelResume => 'Genoptag';
+	@override String get labelPlay => 'Afspil';
+	@override String get labelStartWatching => 'Begynd at se';
+	@override String get labelPreviousTitle => 'Tidligere titel';
+	@override String get labelNextTitle => 'Næste titel';
+	@override String get labelDetails => 'Detaljer';
+	@override String get labelRemoveFavourite => 'Fjern favorit';
+	@override String get labelAddFavourite => 'Tilføj favorit';
+	@override String get labelRemoveFromWatchLater => 'Fjern fra Se senere';
+	@override String get labelAddToWatchLater => 'Føj til Se senere';
+	@override String get labelPlayAgain => 'Spil igen';
+	@override String get labelMoreEpisodes => 'Flere afsnit';
+	@override String get labelJustOneEpisode => 'Kun en episode';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Afslut en film eller episode, og den vises her.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Dine færdige historier er ikke tilgængelige lige nu.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Vælg din første historie til denne samling.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Ingen historier passer denne gang. Prøv et længere valg.';
+	@override String get labelPickAnotherStory => 'Vælg en anden historie';
+	@override String get labelAddTitles => 'Tilføj titler';
+	@override String get labelKidsRadio => 'Børneradio';
+	@override String get labelMyFavourites => 'Mine favoritter';
+	@override String get labelSomeStoriesAreUnavailable => 'Nogle historier er ikke tilgængelige';
+	@override String get labelSeeAll => 'Se alle';
+	@override String get labelMyCollections => 'Mine samlinger';
+	@override String get labelEditCollections => 'Rediger samlinger';
+	@override String get labelPrepareForTravelParentPin => 'Forbered dig på rejsen · Forældre-pinkode';
+	@override String get labelWaitingForAnAvailableCopy => 'Venter på et tilgængeligt eksemplar';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Venter på, at værten vælger en film';
+	@override String get labelThemeColour => 'Tema farve';
+	@override String get labelDefault => 'Standard';
+	@override String get labelSaved => 'Gemt';
+	@override String get labelCouldNotPlayThisTrack => 'Dette nummer kunne ikke afspilles.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Ingen godkendte spor tilgængelige lige nu.';
+	@override String get labelSleepTimer => 'Slumretimer';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Musik og historier valgt af en forælder';
+	@override String get labelTravelMyDownloads => 'Rejser • Mine downloads';
+	@override String get labelWaitingForAParent => 'Venter på en forælder';
+	@override String get labelAskAParent => 'Spørg en forælder';
+	@override String get labelHomeStyle => 'Hjem stil';
+	@override String get labelAuto => 'Auto';
+	@override String get labelKids => 'Børn';
+	@override String get labelOlderKids => 'Ældre børn';
+	@override String get labelMyCompanion => 'Min ledsager';
+	@override String get labelReadFocusedTitlesAloud => 'Læs fokuserede titler højt';
+	@override String get labelHomeAvatarAccessory => 'Hjemmeavatar tilbehør';
+	@override String get labelOutfit => 'Outfit';
+	@override String get labelColour => 'Farve';
+	@override String get labelFamilyIntelligence => 'Familiens intelligens';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Tjek aldersklassificeringer, anmeld titler og sæt indholdsgrænser';
+	@override String get labelSensitiveContent => 'Følsomt indhold';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Skjuler kampe i engelske beskrivelser, genrer og advisories. Manglende eller ufuldstændige etiketter kan gå glip af scener.';
+	@override String get labelTravelDownloadAllowance => 'Godtgørelse for download af rejse';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Bruger rapporterede mediestørrelser. Eksisterende downloads bevares.';
+	@override String get labelNoLimit => 'Ingen grænse';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Afspil næste afsnit automatisk';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Altid slukket i de sidste 30 minutter før sengetid.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Start kun film, der passer inden sengetid';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Bruger hele køretiden. Film uden runtime skal slås fra.';
+	@override String get labelSaturdayAndSunday => 'Lørdag og søndag';
+	@override String get labelUseDailyLimit => 'Brug daglig grænse';
+	@override String get labelLearningHours => 'Læringstimer';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Kun titler markeret af en forælder i børneprofiler kan spille i disse timer. Uden markerede titler er afspilning blokeret.';
+	@override String get labelLearningStarts => 'Læring starter';
+	@override String get labelLearningEnds => 'Læring slutter';
+	@override String get labelLearning => 'Læring';
+	@override String get labelReviewOnThisDevice => 'Gennemgå på denne enhed';
+	@override String get labelAllowOnePlaybackStart => 'Tillad én afspilningsstart';
+	@override String get labelApproveThisEpisode => 'Godkend denne episode';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Godkend altid • alder og biblioteksregler gælder stadig';
+	@override String get labelDeny => 'Afvis';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Ingen bibliotekstitler på Home. Åbn en film eller et program, og vælg Børneprofiler.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'En forældrevurdering kan udfylde en manglende vurdering. Der gælder stadig strengere alders- og biblioteksregler.';
+	@override String get labelParentMinimumAge => 'Forældres minimumsalder';
+	@override String get labelNotSet => 'Ikke indstillet';
+	@override String get labelNotAssessed => 'Ikke vurderet';
+	@override String get labelBlockThisTitle => 'Bloker denne titel';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Modstridende titel-id\'er · tjek din servermatch';
+	@override String get labelBlocked => 'Blokeret';
+	@override String get labelFamilyGuide => 'Familieguide';
+	@override String get labelMovieNightCinemaIntro => 'Movie Night biografintro';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Vis biografen, mens filmen indlæses.';
+	@override String get labelWorldsLibraryCheck => 'Verdens bibliotekstjek';
+	@override String get labelAllAvailableLibrariesLoaded => 'Alle tilgængelige biblioteker er indlæst.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Tjek amerikanske, britiske og tyske certificeringer gennem TMDB og se efter indholdsspor i Cinemeta-beskrivelser. Checks deler titel-id\'er, ikke underordnede detaljer. Anmeldelser er gemt på denne enhed.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Tjek film og serier på Home';
+	@override String get labelCheckThisTitle => 'Tjek denne titel';
+	@override String get labelOnlyVerifiedTitles => 'Kun bekræftede titler';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Skjul umarkerede titler og modstridende vurderinger, indtil de er gennemgået. En kendt alder er påkrævet.';
+	@override String get labelContentLimits => 'Indholdsgrænser';
+	@override String get labelMaximumIntensityAllowed => 'Maksimal intensitet tilladt';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Bruger dine vurderinger og engelske metadata ledetråde. Umærkede scener kan gå glip af.';
+	@override String get labelNeedsReview => 'Trænger til gennemgang';
+	@override String get labelCheckedTitles => 'Tjekkede titler';
+	@override String get labelPyjamas => 'Pyjamas';
+	@override String get labelGoodnight => 'Godnat';
+	@override String get labelFinishThisEpisode => 'Afslut denne episode';
+	@override String get labelRemoveFromKidsRadio => 'Fjern fra Kids Radio';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Tilføj til Kids Radio • rating og biblioteksregler gælder';
+	@override String get labelRemoveFromAskAParent => 'Fjern fra Spørg en forælder';
+	@override String get labelShowTitleInAskAParent => 'Vis titel i Spørg en forælder';
+	@override String get labelRemoveFromLearningHours => 'Fjern fra undervisningstimer';
+	@override String get labelAllowDuringLearningHours => 'Tillad i undervisningstiden';
+	@override String get labelRemoveFromParentPicks => 'Fjern fra forældrevalg';
+	@override String get labelSendToParentPicks => 'Send til forældrevalg';
+	@override String get labelUnhide => 'Vis frem';
+	@override String get labelHide => 'Skjul';
+	@override String get labelRemoveApproval => 'Fjern godkendelse';
+	@override String get labelApprove => 'Godkend';
+	@override String get labelApproveForAllLinkedKids => 'Godkend for alle tilknyttede børn';
+	@override String get labelParentPicks => 'Forældrevalg';
+	@override String get labelSpace => 'Rummet';
+	@override String get labelBecauseYouLove => 'Fordi du kan lide…';
+	@override String get labelNewAdventures => 'Nye eventyr';
+	@override String get labelCosyStories => 'Hyggelige historier';
+	@override String get labelMadeForYou => 'Lavet til dig';
+	@override String get labelFastFun => 'Hurtigt & sjovt';
+	@override String get labelHeroes => 'Helte';
+	@override String get labelFairyTales => 'Eventyr';
+	@override String get labelSingAlong => 'Syng med';
+	@override String get labelRobots => 'Robotter';
+	@override String get labelDragons => 'Drager';
+	@override String get labelMysteries => 'Mysterier';
+	@override String get labelSports => 'Sport';
+	@override String get labelPirates => 'Pirater';
+	@override String get labelBedtime => 'Sengetid';
+	@override String get labelTogether => 'Sammen';
+	@override String get labelCrown => 'Krone';
+	@override String get labelFlower => 'Blomst';
+	@override String get labelStar => 'Stjerne';
+	@override String get labelHeadphones => 'Hovedtelefoner';
+	@override String get labelNone => 'Ingen';
+	@override String get labelFox => 'Ræv';
+	@override String get labelBear => 'Bjørn';
+	@override String get labelOwl => 'Ugle';
+	@override String get labelPanda => 'Panda';
+	@override String get labelCat => 'Kat';
+	@override String get labelDog => 'Hund';
+	@override String get labelScaryScenes => 'Skræmmende scener';
+	@override String get labelViolence => 'Vold';
+	@override String get labelStrongLanguage => 'Stærkt sprog';
+	@override String get labelMatureThemes => 'Modne temaer';
+	@override String get labelFlashingLights => 'Blinkende lys';
+	@override String get labelIntenseScenes => 'Intense scener';
+	@override String get labelSexualContent => 'Seksuelt indhold';
+	@override String get labelAlcoholAndDrugs => 'Alkohol og stoffer';
+	@override String get labelMild => 'Mild';
+	@override String get labelModerate => 'Moderat';
+	@override String get labelStrong => 'Stærk';
+	@override String get labelWatchRequest => 'Anmodning om at se en titel';
+	@override String get labelIncludingShortEpisodes => 'Herunder korte episoder';
+	@override String get labelSpaceUnknown => 'Plads ukendt';
+	@override String get labelUnrated => 'Ikke bedømt';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Tilslut TMDB i Discover for at få certificeringer.';
+	@override String get labelMovie => 'Film';
+	@override String welcomeName({required Object name}) => 'Velkommen, ${name}';
+	@override String turnName({required Object name}) => '${name}\'s tur';
+	@override String passName({required Object name}) => 'Gå videre til ${name}';
+	@override String chooseDevice({required Object name}) => 'Lad ${name} vælge';
+	@override String voteDevice({required Object name}) => 'Stem på ${name}';
+	@override String seatCount({required Object count}) => '${count} af 8 pladser besat';
+	@override String voterCount({required Object number, required Object total}) => 'Vælger ${number} af ${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number} af ${total}';
+	@override String pointTotal({required Object score}) => '${score} point';
+	@override String availableTime({required Object count}) => '${count} minutter til rådighed';
+	@override String minutesShort({required Object count}) => '${count} min';
+	@override String minutesLeft({required Object count}) => '${count} min tilbage';
+	@override String hoursShort({required Object count}) => '${count} t';
+	@override String cinemaName({required Object name}) => 'Biograf: ${name}';
+	@override String becauseTitle({required Object name}) => 'Fordi du så ${name}';
+	@override String addCollection({required Object name}) => 'Tilføj til ${name}';
+	@override String removeCollection({required Object name}) => 'Fjern fra ${name}';
+	@override String travelTitle({required Object count}) => 'Download valgt (${count})';
+	@override String travelQueue({required Object count}) => '${count} i kø';
+	@override String travelMissing({required Object count}) => '${count} ikke i kø. Tjek indstillingerne for forbindelse, lagring og download.';
+	@override String spaceFree({required Object size}) => '${size} tilgængelig';
+	@override String spaceSelected({required Object size}) => '${size} valgt';
+	@override String checkingTitles({required Object number, required Object total}) => 'Tjek ${number} af ${total}';
+	@override String checkedTitles({required Object count}) => '${count} kontrolleret';
+	@override String failedTitles({required Object count}) => '${count} ikke tilgængelig';
+	@override String cannotOpen({required Object name}) => 'Kunne ikke åbne ${name}.';
+	@override String serverRating({required Object name}) => 'Server: ${name}';
+	@override String parentRating({required Object name}) => 'Forælder: ${name}';
+	@override String contentClues({required Object name}) => 'Cinemeta ledetråde: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count} titler indlæst';
+	@override String continueShow({required Object season, required Object episode}) => 'Fortsæt S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Følelsesmæssig nød';
+	@override String get labelRooftops => 'Tage';
+	@override String get labelMoonrise => 'Måneopgang';
+	@override String get labelSunlitCoast => 'Solrig kyst';
+	@override String get labelAfterglow => 'Efterglød';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$da extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$da._(TranslationsDa root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsDa {
 			'family.yourPeople' => 'Dit folk',
 			'family.manageHint' => 'Administrer personer, børns sikkerhed og visningsaktivitet på denne enhed.',
 			'family.people' => 'Mennesker',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} person', other: '${n} mennesker', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} barn', other: '${n} børn', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} person', other: '${n} mennesker', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} barn', other: '${n} børn', ), 
 			'family.you' => 'Dig',
 			'family.adult' => 'Voksen',
 			'family.child' => 'Barn',
@@ -5653,7 +6003,7 @@ extension on TranslationsDa {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} tilbage',
 			'kidsShelf.quietScenery' => 'Roligt natlandskab',
 			'kidsShelf.movieShelf' => 'Film tid',
-			'kidsShelf.showShelf' => 'Find dit næste show',
+			'kidsShelf.showShelf' => 'TV-serier',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Marquee',
 			'kidsShelf.electric' => 'Elektrisk',
@@ -5928,7 +6278,7 @@ extension on TranslationsDa {
 			'kids.featuredOlder' => 'I rampelyset',
 			'kids.moreInfo' => 'Mere info',
 			'kids.movies' => 'Film',
-			'kids.shows' => 'Viser',
+			'kids.shows' => 'TV-serier',
 			'kids.profiles' => 'Profiler',
 			'kids.adultBadge' => 'Voksne',
 			'kids.avatar' => 'Vælg din karakter',
@@ -6911,7 +7261,7 @@ extension on TranslationsDa {
 			'activityStats.heroDailyAverage' => 'Dagligt gennemsnit',
 			'activityStats.consistency' => 'Konsistens',
 			'activityStats.currentStreak' => 'Nuværende streak',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} dag', other: '${n} dage', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} dag', other: '${n} dage', ), 
 			'activityStats.longestStreak' => 'Længste streak',
 			'activityStats.bestDay' => 'Bedste dag',
 			'activityStats.bestWeek' => 'Bedste uge',
@@ -7146,9 +7496,9 @@ extension on TranslationsDa {
 			'mediaMenu.deleteAnyway' => 'Slet alligevel',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Slet ${title} permanent fra din server?',
 			'mediaMenu.deleteMultipleWarning' => 'Dette inkluderer alle episoder og deres filer.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Dette sletter alle ${n} episode i den og dens fil.', other: 'Dette sletter alle ${n} episoder i den og deres filer.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Dette emne er gemt som ${n} fil, som vil blive slettet.', other: 'Dette emne er gemt på tværs af ${n} filer, og alle vil blive slettet.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} anden episode er gemt i samme fil og vil også blive slettet:', other: '${n} andre episoder er gemt i samme fil og vil også blive slettet:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Dette sletter alle ${n} episode i den og dens fil.', other: 'Dette sletter alle ${n} episoder i den og deres filer.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Dette emne er gemt som ${n} fil, som vil blive slettet.', other: 'Dette emne er gemt på tværs af ${n} filer, og alle vil blive slettet.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} anden episode er gemt i samme fil og vil også blive slettet:', other: '${n} andre episoder er gemt i samme fil og vil også blive slettet:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka kunne ikke kontrollere, hvilke filer dette vil fjerne, så det kan slette mere end det ovennævnte emne. Annuller og prøv igen, eller slet alligevel.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Din server leverede ikke filoplysninger for dette emne, så Luroka kan ikke kontrollere, hvilke filer dette vil fjerne. Det kan slette mere end det ovennævnte emne.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Mediet blev slettet',
@@ -7298,7 +7648,7 @@ extension on TranslationsDa {
 			'messages.markedAsWatchedOffline' => 'Markeret som set (synkroniseres online)',
 			'messages.markedAsUnwatchedOffline' => 'Markeret som uset (synkroniseres online)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatisk fjernet: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Fjernede automatisk ${n} set download', other: 'Fjernede automatisk ${n} sete downloads', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Fjernede automatisk ${n} set download', other: 'Fjernede automatisk ${n} sete downloads', ), 
 			'messages.removedFromContinueWatching' => 'Fjernet fra Fortsæt med at se',
 			'messages.errorLoading' => ({required Object error}) => 'Fejl: ${error}',
 			'messages.searchPartialResults' => 'Nogle medieservere kunne ikke søges i. Viser tilgængelige resultater.',
@@ -7591,7 +7941,7 @@ extension on TranslationsDa {
 			'discover.tvShow' => 'TV-serie',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} min tilbage',
 			'discover.moreLikeThis' => 'Mere som dette',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} titel', other: '${n} titler', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} titel', other: '${n} titler', ), 
 			'discover.person.born' => 'Født',
 			'discover.person.died' => 'Døde',
 			'discover.person.birthplace' => 'Fødested',
@@ -7855,7 +8205,7 @@ extension on TranslationsDa {
 			'explore.status.ended' => 'Afsluttet',
 			'explore.status.canceled' => 'Aflyst',
 			'explore.status.upcoming' => 'Kommende',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} afsnit', other: '${n} afsnit', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} afsnit', other: '${n} afsnit', ), 
 			'explore.cast' => 'Rollebesætning',
 			'explore.characters' => 'Figurer',
 			'explore.addToWatchlist' => 'Føj til ønskeliste',
@@ -7867,7 +8217,7 @@ extension on TranslationsDa {
 			'explore.notInLibrary' => 'Ikke i dit bibliotek',
 			'explore.inTheseLibraries' => 'I disse biblioteker',
 			'explore.checkingLibrary' => 'Tjekker dit bibliotek...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Kunne ikke tjekke ${n} server', other: 'Kunne ikke tjekke ${n} servere', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Kunne ikke tjekke ${n} server', other: 'Kunne ikke tjekke ${n} servere', ), 
 			'explore.emptyTitle' => 'Der er ikke noget her endnu',
 			'explore.emptyMessage' => ({required Object source}) => 'Indholdsrækker fra ${source} vises her, når de har indhold.',
 			'explore.searchHint' => ({required Object source}) => 'Søg i ${source}',
@@ -7904,7 +8254,7 @@ extension on TranslationsDa {
 			'explore.stats.planning' => ({required Object n}) => '${n} planlægger at se det',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favoritter',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} droppede det',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} kommentar', other: '${n} kommentarer', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} kommentar', other: '${n} kommentarer', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} stemmer',
 			'explore.stats.watching' => ({required Object n}) => '${n} ser det',
 			'explore.stats.completed' => ({required Object n}) => '${n} færdigset',
@@ -7973,14 +8323,14 @@ extension on TranslationsDa {
 			'explore.detail.crew' => 'Crew',
 			'explore.detail.ratings' => 'Bedømmelser',
 			'explore.detail.schedule' => 'Program',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Anbefalet af ${n} bruger', other: 'Anbefalet af ${n} brugere', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: 'Anbefalet af ${n} bruger', other: 'Anbefalet af ${n} brugere', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Anbefalet af ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favorit hos ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} ikke sendt endnu',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Anbefalet af ${percent} af seerne',
 			'explore.detail.relatedTitles' => 'Relaterede titler',
 			'explore.detail.background' => 'Baggrund',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} resultat', other: '${n} resultater', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} resultat', other: '${n} resultater', ), 
 			'liveTv.title' => 'Live TV',
 			'liveTv.guide' => 'Guide',
 			'liveTv.noChannels' => 'Ingen kanaler tilgængelige',
@@ -8127,7 +8477,7 @@ extension on TranslationsDa {
 			'music.playNext' => 'Afspil næste',
 			'music.addToQueue' => 'Føj til kø',
 			'music.discNumber' => ({required Object n}) => 'Disk ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} nummer', other: '${n} numre', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} nummer', other: '${n} numre', ), 
 			'music.nowPlaying' => 'Afspiller nu',
 			'music.playingFrom' => ({required Object title}) => 'Afspiller fra ${title}',
 			'music.queue' => 'Kø',
@@ -8223,7 +8573,7 @@ extension on TranslationsDa {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Deltagere',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} deltager', other: '${n} deltagere', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('da'))(n, one: '${n} deltager', other: '${n} deltagere', ), 
 			'watchTogether.hostBadge' => 'VÆRT',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (dig)',
 			'watchTogether.playerIdle' => 'Inaktiv',
@@ -9024,6 +9374,346 @@ extension on TranslationsDa {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Enkle stregikoner med Material-ikoner som reserve.',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => 'Måneskin',
+			'kidsUi.labelGalaxy' => 'Galaxy',
+			'kidsUi.labelRedCarpet' => 'Rød løber',
+			'kidsUi.labelTreehouse' => 'Træhytte',
+			'kidsUi.labelBeach' => 'Strand',
+			'kidsUi.labelCastle' => 'Slot',
+			'kidsUi.labelCamping' => 'Camping',
+			'kidsUi.labelWinter' => 'Vinter',
+			'kidsUi.labelUnderwater' => 'Under vandet',
+			'kidsUi.labelTapYourFavourite' => 'Tryk på din favorit',
+			'kidsUi.labelDecideLater' => 'Beslut dig senere',
+			'kidsUi.labelGettingYourMovieReady' => 'Gør din film klar...',
+			'kidsUi.labelSkipIntro' => 'Spring introen over',
+			'kidsUi.labelWatchLater' => 'Se senere',
+			'kidsUi.labelSavedToWatchLater' => 'Gemt til Se senere',
+			'kidsUi.labelRemovedFromWatchLater' => 'Fjernet fra Se senere',
+			'kidsUi.labelCarousel' => 'Karrusel',
+			'kidsUi.labelBeforeBed' => 'Før sengetid',
+			'kidsUi.labelNewForYou' => 'Nyt for dig',
+			'kidsUi.labelLittleKids' => 'Små børn',
+			'kidsUi.labelWorlds' => 'Verdener',
+			'kidsUi.labelExploreWorlds' => 'Udforsk verdener',
+			'kidsUi.labelCharacters' => 'Karakterer',
+			'kidsUi.labelDinosaurs' => 'Dinosaurer',
+			'kidsUi.labelDinos' => 'Dinos',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Bibliotekslisten er ikke tilgængelig. Tjek din serverforbindelse.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Serverbibliotekslisten er ufuldstændig. Tjek serverens tilgængelighed.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Ingen biblioteker returneret af de tilsluttede servere.',
+			'kidsUi.labelTravel' => 'Rejser',
+			'kidsUi.labelWatchAgain' => 'Se igen',
+			'kidsUi.labelChooseATitle' => 'Vælg en titel',
+			'kidsUi.labelAllTitles' => 'Alle titler',
+			'kidsUi.labelQuickWatch' => 'Korte film og afsnit',
+			'kidsUi.labelAddedToMyFavourites' => 'Tilføjet til Mine favoritter',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Fjernet fra Mine favoritter',
+			'kidsUi.labelPickAStory' => 'Vælg en historie',
+			'kidsUi.labelNotTonight' => 'Ikke i aften',
+			'kidsUi.labelIdWatchIt' => 'Jeg ville se det',
+			'kidsUi.labelLoveIt' => 'Elsker det!',
+			'kidsUi.labelAnything' => 'Hvad som helst',
+			'kidsUi.labelViewer' => 'Seer',
+			'kidsUi.labelNewToUs' => 'Ny for os',
+			'kidsUi.labelFavourites' => 'Favoritter',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Ingen deltagere denne gang. Prøv at blande filmene.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Denne film er ikke længere tilgængelig for alle.',
+			'kidsUi.labelOff' => 'Fra',
+			'kidsUi.labelShuffle' => 'Bland',
+			'kidsUi.labelGuest' => 'Gæst',
+			'kidsUi.labelAddSomeone' => 'Tilføj nogen',
+			'kidsUi.labelMum' => 'Mor',
+			'kidsUi.labelDad' => 'Far',
+			'kidsUi.labelFriend' => 'Ven',
+			'kidsUi.labelEnterAName' => 'Indtast et navn',
+			'kidsUi.labelChooseADifferentName' => 'Vælg et andet navn.',
+			'kidsUi.labelCancel' => 'Annuller',
+			'kidsUi.labelAdd' => 'Tilføj',
+			'kidsUi.labelFamilyNight' => 'Familieaften',
+			'kidsUi.labelJustMe' => 'Bare mig',
+			'kidsUi.labelWatchTogether' => 'Se sammen',
+			'kidsUi.labelPastNights' => 'Tidligere aftener',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Alle stemmer. Gæster følger børnenes visningsgrænser.',
+			'kidsUi.labelContinue' => 'Fortsæt',
+			'kidsUi.labelFunny' => 'Sjovt',
+			'kidsUi.labelMagic' => 'Magi',
+			'kidsUi.labelAdventure' => 'Eventyr',
+			'kidsUi.labelAnimals' => 'Dyr',
+			'kidsUi.labelSleepy' => 'Søvnig',
+			'kidsUi.labelAnyLength' => 'Enhver længde',
+			'kidsUi.labelUpTo30Min' => 'Op til 30 min',
+			'kidsUi.labelUpTo1Hour' => 'Op til 1 time',
+			'kidsUi.labelFullMovie' => 'Fuld film',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Spring over og overrask os',
+			'kidsUi.labelFindMovies' => 'Find film',
+			'kidsUi.labelPickForUs' => 'Vælg for os',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Alle matchende film er allerede her.',
+			'kidsUi.labelChooseAnotherMovie' => 'Vælg en anden film',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Ingen kampe endnu. Prøv en anden stemning eller længde.',
+			'kidsUi.labelStartVoting' => 'Begynd at stemme',
+			'kidsUi.labelPickForMe' => 'Vælg for mig',
+			'kidsUi.labelBrowseAll' => 'Gennemse alle',
+			'kidsUi.labelReplaceLast' => 'Udskift sidst',
+			'kidsUi.labelAddMovie' => 'Tilføj film',
+			'kidsUi.labelChooseYourMovie' => 'Vælg din film',
+			'kidsUi.label01Or2Points' => '0, 1 eller 2 point',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Stadig bundet! En tilfældig lodtrækning valgte denne film.',
+			'kidsUi.labelStartMovie' => 'Start filmen',
+			'kidsUi.labelHideResults' => 'Skjul resultater',
+			'kidsUi.labelSeeResults' => 'Se resultater',
+			'kidsUi.labelVoteAgain' => 'Stem igen',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Film, du starter her, vises på denne hylde.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Kunne ikke gemme din biograf.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Nød du det?',
+			'kidsUi.labelLovedIt' => 'Elskede det',
+			'kidsUi.labelItWasGood' => 'Det var godt',
+			'kidsUi.labelNotForMe' => 'Ikke for mig',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Kunne ikke gemme din bedømmelse.',
+			'kidsUi.labelMovieNight' => 'Filmaften',
+			'kidsUi.labelWhosWatching' => 'Hvem ser på?',
+			'kidsUi.labelWhatsTheMood' => 'Hvad er stemningen?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Vælg en stemning og en længde.',
+			'kidsUi.labelTonightsNominees' => 'Aftenens nominerede',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Vælg en film, eller gennemse alle.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Vælg en plakat til at erstatte den.',
+			'kidsUi.labelYourVotesArePrivate' => 'Dine stemmer er private.',
+			'kidsUi.labelReady' => 'Klar',
+			'kidsUi.labelItsATie' => 'Det er et slips!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Bedøm finalisterne igen. Endnu et uafgjort resultat går til en tilfældig lodtrækning.',
+			'kidsUi.labelFinalVote' => 'Endelig afstemning',
+			'kidsUi.labelStillTied' => 'Stadig bundet!',
+			'kidsUi.labelLetTheWheelDecide' => 'Lad hjulet bestemme.',
+			'kidsUi.labelTonightsMovie' => 'Aftenens film',
+			'kidsUi.labelTonightsWinner' => 'Aftenens vinder!',
+			'kidsUi.labelChosenByDraw' => 'Udvalgt ved lodtrækning',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Vælg en film for at bedømme den.',
+			'kidsUi.labelYourCinema' => 'Din biograf',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Husket til din næste filmaften.',
+			'kidsUi.labelNoIntro' => 'Ingen intro',
+			'kidsUi.labelOriginal' => 'Original',
+			'kidsUi.labelLagoon' => 'Lagune',
+			'kidsUi.labelPeach' => 'Fersken',
+			'kidsUi.labelLilac' => 'Lilla',
+			'kidsUi.labelSailor' => 'Sømand',
+			'kidsUi.labelExplorer' => 'Explorer',
+			'kidsUi.labelBest' => 'Bedste',
+			'kidsUi.labelMovies' => 'Film',
+			'kidsUi.labelLibraryUnavailable' => 'Biblioteket er ikke tilgængeligt',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Der er ikke flere tilladte episoder tilgængelige',
+			'kidsUi.labelWholeSeason' => 'Hele sæsonen',
+			'kidsUi.labelSaveSelection' => 'Gem valg',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Kunne ikke indlæse episoder. Prøv igen.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Ingen film passer til denne rejse. Prøv mere tid eller ledig plads.',
+			'kidsUi.labelSelected' => 'Valgt',
+			'kidsUi.labelDownloaded' => 'Downloadet',
+			'kidsUi.labelSmallest' => 'Mindste',
+			'kidsUi.labelPackForMyTrip' => 'Pak til min tur',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Vælg din rejselængde og filpræference. Pakke til min tur erstatter udvalget med film, der passer. Kvalitet afhænger af tilgængelige versioner.',
+			'kidsUi.labelSearchTitles' => 'Søg efter titler',
+			'kidsUi.labelJumpToLetter' => 'Hop til bogstav',
+			'kidsUi.labelAll' => 'Alle',
+			'kidsUi.labelShows' => 'TV-serier',
+			'kidsUi.labelNoTitlesHereYet' => 'Ingen titler her endnu',
+			'kidsUi.labelCouldNotCancelDownload' => 'Kunne ikke annullere download',
+			'kidsUi.labelShow' => 'TV-serie',
+			'kidsUi.labelContinueWatching' => 'Fortsæt med at se',
+			'kidsUi.labelShortAdventures' => 'Korte eventyr',
+			'kidsUi.labelMiniMovies' => 'Mini film',
+			'kidsUi.labelSomethingNew' => 'Noget nyt',
+			'kidsUi.labelFindMoreShows' => 'Find flere shows',
+			'kidsUi.labelResume' => 'Genoptag',
+			'kidsUi.labelPlay' => 'Afspil',
+			'kidsUi.labelStartWatching' => 'Begynd at se',
+			'kidsUi.labelPreviousTitle' => 'Tidligere titel',
+			'kidsUi.labelNextTitle' => 'Næste titel',
+			'kidsUi.labelDetails' => 'Detaljer',
+			'kidsUi.labelRemoveFavourite' => 'Fjern favorit',
+			'kidsUi.labelAddFavourite' => 'Tilføj favorit',
+			'kidsUi.labelRemoveFromWatchLater' => 'Fjern fra Se senere',
+			'kidsUi.labelAddToWatchLater' => 'Føj til Se senere',
+			'kidsUi.labelPlayAgain' => 'Spil igen',
+			'kidsUi.labelMoreEpisodes' => 'Flere afsnit',
+			'kidsUi.labelJustOneEpisode' => 'Kun en episode',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Afslut en film eller episode, og den vises her.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Dine færdige historier er ikke tilgængelige lige nu.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Vælg din første historie til denne samling.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Ingen historier passer denne gang. Prøv et længere valg.',
+			'kidsUi.labelPickAnotherStory' => 'Vælg en anden historie',
+			'kidsUi.labelAddTitles' => 'Tilføj titler',
+			'kidsUi.labelKidsRadio' => 'Børneradio',
+			'kidsUi.labelMyFavourites' => 'Mine favoritter',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Nogle historier er ikke tilgængelige',
+			'kidsUi.labelSeeAll' => 'Se alle',
+			'kidsUi.labelMyCollections' => 'Mine samlinger',
+			'kidsUi.labelEditCollections' => 'Rediger samlinger',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Forbered dig på rejsen · Forældre-pinkode',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Venter på et tilgængeligt eksemplar',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Venter på, at værten vælger en film',
+			'kidsUi.labelThemeColour' => 'Tema farve',
+			'kidsUi.labelDefault' => 'Standard',
+			'kidsUi.labelSaved' => 'Gemt',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Dette nummer kunne ikke afspilles.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Ingen godkendte spor tilgængelige lige nu.',
+			'kidsUi.labelSleepTimer' => 'Slumretimer',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Musik og historier valgt af en forælder',
+			'kidsUi.labelTravelMyDownloads' => 'Rejser • Mine downloads',
+			'kidsUi.labelWaitingForAParent' => 'Venter på en forælder',
+			'kidsUi.labelAskAParent' => 'Spørg en forælder',
+			'kidsUi.labelHomeStyle' => 'Hjem stil',
+			'kidsUi.labelAuto' => 'Auto',
+			'kidsUi.labelKids' => 'Børn',
+			'kidsUi.labelOlderKids' => 'Ældre børn',
+			'kidsUi.labelMyCompanion' => 'Min ledsager',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Læs fokuserede titler højt',
+			'kidsUi.labelHomeAvatarAccessory' => 'Hjemmeavatar tilbehør',
+			'kidsUi.labelOutfit' => 'Outfit',
+			'kidsUi.labelColour' => 'Farve',
+			'kidsUi.labelFamilyIntelligence' => 'Familiens intelligens',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Tjek aldersklassificeringer, anmeld titler og sæt indholdsgrænser',
+			'kidsUi.labelSensitiveContent' => 'Følsomt indhold',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Skjuler kampe i engelske beskrivelser, genrer og advisories. Manglende eller ufuldstændige etiketter kan gå glip af scener.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Godtgørelse for download af rejse',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Bruger rapporterede mediestørrelser. Eksisterende downloads bevares.',
+			'kidsUi.labelNoLimit' => 'Ingen grænse',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Afspil næste afsnit automatisk',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Altid slukket i de sidste 30 minutter før sengetid.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Start kun film, der passer inden sengetid',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Bruger hele køretiden. Film uden runtime skal slås fra.',
+			'kidsUi.labelSaturdayAndSunday' => 'Lørdag og søndag',
+			'kidsUi.labelUseDailyLimit' => 'Brug daglig grænse',
+			'kidsUi.labelLearningHours' => 'Læringstimer',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Kun titler markeret af en forælder i børneprofiler kan spille i disse timer. Uden markerede titler er afspilning blokeret.',
+			'kidsUi.labelLearningStarts' => 'Læring starter',
+			'kidsUi.labelLearningEnds' => 'Læring slutter',
+			'kidsUi.labelLearning' => 'Læring',
+			'kidsUi.labelReviewOnThisDevice' => 'Gennemgå på denne enhed',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Tillad én afspilningsstart',
+			'kidsUi.labelApproveThisEpisode' => 'Godkend denne episode',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Godkend altid • alder og biblioteksregler gælder stadig',
+			'kidsUi.labelDeny' => 'Afvis',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Ingen bibliotekstitler på Home. Åbn en film eller et program, og vælg Børneprofiler.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'En forældrevurdering kan udfylde en manglende vurdering. Der gælder stadig strengere alders- og biblioteksregler.',
+			'kidsUi.labelParentMinimumAge' => 'Forældres minimumsalder',
+			'kidsUi.labelNotSet' => 'Ikke indstillet',
+			'kidsUi.labelNotAssessed' => 'Ikke vurderet',
+			'kidsUi.labelBlockThisTitle' => 'Bloker denne titel',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Modstridende titel-id\'er · tjek din servermatch',
+			'kidsUi.labelBlocked' => 'Blokeret',
+			'kidsUi.labelFamilyGuide' => 'Familieguide',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Movie Night biografintro',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Vis biografen, mens filmen indlæses.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Verdens bibliotekstjek',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Alle tilgængelige biblioteker er indlæst.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Tjek amerikanske, britiske og tyske certificeringer gennem TMDB og se efter indholdsspor i Cinemeta-beskrivelser. Checks deler titel-id\'er, ikke underordnede detaljer. Anmeldelser er gemt på denne enhed.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Tjek film og serier på Home',
+			'kidsUi.labelCheckThisTitle' => 'Tjek denne titel',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Kun bekræftede titler',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Skjul umarkerede titler og modstridende vurderinger, indtil de er gennemgået. En kendt alder er påkrævet.',
+			'kidsUi.labelContentLimits' => 'Indholdsgrænser',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Maksimal intensitet tilladt',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Bruger dine vurderinger og engelske metadata ledetråde. Umærkede scener kan gå glip af.',
+			'kidsUi.labelNeedsReview' => 'Trænger til gennemgang',
+			'kidsUi.labelCheckedTitles' => 'Tjekkede titler',
+			'kidsUi.labelPyjamas' => 'Pyjamas',
+			'kidsUi.labelGoodnight' => 'Godnat',
+			'kidsUi.labelFinishThisEpisode' => 'Afslut denne episode',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Fjern fra Kids Radio',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Tilføj til Kids Radio • rating og biblioteksregler gælder',
+			'kidsUi.labelRemoveFromAskAParent' => 'Fjern fra Spørg en forælder',
+			'kidsUi.labelShowTitleInAskAParent' => 'Vis titel i Spørg en forælder',
+			'kidsUi.labelRemoveFromLearningHours' => 'Fjern fra undervisningstimer',
+			'kidsUi.labelAllowDuringLearningHours' => 'Tillad i undervisningstiden',
+			'kidsUi.labelRemoveFromParentPicks' => 'Fjern fra forældrevalg',
+			'kidsUi.labelSendToParentPicks' => 'Send til forældrevalg',
+			'kidsUi.labelUnhide' => 'Vis frem',
+			'kidsUi.labelHide' => 'Skjul',
+			'kidsUi.labelRemoveApproval' => 'Fjern godkendelse',
+			'kidsUi.labelApprove' => 'Godkend',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Godkend for alle tilknyttede børn',
+			'kidsUi.labelParentPicks' => 'Forældrevalg',
+			'kidsUi.labelSpace' => 'Rummet',
+			'kidsUi.labelBecauseYouLove' => 'Fordi du kan lide…',
+			'kidsUi.labelNewAdventures' => 'Nye eventyr',
+			'kidsUi.labelCosyStories' => 'Hyggelige historier',
+			'kidsUi.labelMadeForYou' => 'Lavet til dig',
+			'kidsUi.labelFastFun' => 'Hurtigt & sjovt',
+			'kidsUi.labelHeroes' => 'Helte',
+			'kidsUi.labelFairyTales' => 'Eventyr',
+			'kidsUi.labelSingAlong' => 'Syng med',
+			'kidsUi.labelRobots' => 'Robotter',
+			'kidsUi.labelDragons' => 'Drager',
+			'kidsUi.labelMysteries' => 'Mysterier',
+			'kidsUi.labelSports' => 'Sport',
+			'kidsUi.labelPirates' => 'Pirater',
+			'kidsUi.labelBedtime' => 'Sengetid',
+			'kidsUi.labelTogether' => 'Sammen',
+			'kidsUi.labelCrown' => 'Krone',
+			'kidsUi.labelFlower' => 'Blomst',
+			'kidsUi.labelStar' => 'Stjerne',
+			'kidsUi.labelHeadphones' => 'Hovedtelefoner',
+			'kidsUi.labelNone' => 'Ingen',
+			'kidsUi.labelFox' => 'Ræv',
+			'kidsUi.labelBear' => 'Bjørn',
+			'kidsUi.labelOwl' => 'Ugle',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Kat',
+			'kidsUi.labelDog' => 'Hund',
+			'kidsUi.labelScaryScenes' => 'Skræmmende scener',
+			'kidsUi.labelViolence' => 'Vold',
+			'kidsUi.labelStrongLanguage' => 'Stærkt sprog',
+			'kidsUi.labelMatureThemes' => 'Modne temaer',
+			'kidsUi.labelFlashingLights' => 'Blinkende lys',
+			'kidsUi.labelIntenseScenes' => 'Intense scener',
+			'kidsUi.labelSexualContent' => 'Seksuelt indhold',
+			'kidsUi.labelAlcoholAndDrugs' => 'Alkohol og stoffer',
+			'kidsUi.labelMild' => 'Mild',
+			'kidsUi.labelModerate' => 'Moderat',
+			'kidsUi.labelStrong' => 'Stærk',
+			'kidsUi.labelWatchRequest' => 'Anmodning om at se en titel',
+			'kidsUi.labelIncludingShortEpisodes' => 'Herunder korte episoder',
+			'kidsUi.labelSpaceUnknown' => 'Plads ukendt',
+			'kidsUi.labelUnrated' => 'Ikke bedømt',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Tilslut TMDB i Discover for at få certificeringer.',
+			'kidsUi.labelMovie' => 'Film',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Velkommen, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name}\'s tur',
+			'kidsUi.passName' => ({required Object name}) => 'Gå videre til ${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Lad ${name} vælge',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Stem på ${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} af 8 pladser besat',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Vælger ${number} af ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} af ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} point',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} minutter til rådighed',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} min',
+			'kidsUi.minutesLeft' => ({required Object count}) => '${count} min tilbage',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} t',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Biograf: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Fordi du så ${name}',
+			'kidsUi.addCollection' => ({required Object name}) => 'Tilføj til ${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Fjern fra ${name}',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Download valgt (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} i kø',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} ikke i kø. Tjek indstillingerne for forbindelse, lagring og download.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} tilgængelig',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} valgt',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => 'Tjek ${number} af ${total}',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} kontrolleret',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} ikke tilgængelig',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Kunne ikke åbne ${name}.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Server: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Forælder: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Cinemeta ledetråde: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} titler indlæst',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Fortsæt S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Følelsesmæssig nød',
+			'kidsUi.labelRooftops' => 'Tage',
+			'kidsUi.labelMoonrise' => 'Måneopgang',
+			'kidsUi.labelSunlitCoast' => 'Solrig kyst',
+			'kidsUi.labelAfterglow' => 'Efterglød',
 			_ => null,
 		};
 	}

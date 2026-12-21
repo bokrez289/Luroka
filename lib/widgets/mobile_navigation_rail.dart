@@ -19,6 +19,7 @@ class MobileNavigationRail extends StatelessWidget {
   const MobileNavigationRail({
     super.key,
     required this.tabs,
+    this.profile,
     required this.selectedTab,
     required this.showLabels,
     required this.onDestinationSelected,
@@ -29,6 +30,7 @@ class MobileNavigationRail extends StatelessWidget {
   });
 
   final List<NavigationTab> tabs;
+  final Widget? profile;
   final NavigationTabId selectedTab;
   final bool showLabels;
   final ValueChanged<NavigationTabId> onDestinationSelected;
@@ -69,7 +71,13 @@ class MobileNavigationRail extends StatelessWidget {
           final tablet = PlatformDetector.isLandscapeTablet(context);
           final labelled = showLabels && labelsFit(destinations: tabs.length, hasLeading: isOffline, height: height);
           final rail = NavigationRail(
-            minWidth: tablet ? 72 : null,
+            minWidth: profile != null
+                ? 84
+                : tablet
+                ? 72
+                : null,
+            trailing: profile,
+            trailingAtBottom: profile != null,
             backgroundColor: tablet ? Theme.of(context).scaffoldBackgroundColor : null,
             indicatorColor: tablet ? Theme.of(context).colorScheme.primary.withValues(alpha: .14) : null,
             selectedIndex: selectedIndex >= 0 ? selectedIndex : null,
@@ -79,7 +87,12 @@ class MobileNavigationRail extends StatelessWidget {
             leading: isOffline
                 ? _reconnectAction(context)
                 : tablet && height > tabs.length * _labelledExtent + _leadingExtent
-                ? const Padding(padding: EdgeInsets.all(12), child: LurokaMark(size: 26))
+                ? IconButton(
+                    tooltip: t.common.home,
+                    padding: const EdgeInsets.all(12),
+                    onPressed: () => onDestinationSelected(NavigationTabId.discover),
+                    icon: const LurokaMark(size: 26),
+                  )
                 : null,
             destinations: [for (final tab in tabs) _destination(context, tab)],
           );
@@ -112,7 +125,7 @@ class MobileNavigationRail extends StatelessWidget {
   }
 
   NavigationRailDestination _destination(BuildContext context, NavigationTab tab) {
-    Widget icon = AppIcon(tab.icon, fill: 1);
+    Widget icon = profile == null ? AppIcon(tab.icon, fill: 1) : AppIcon(tab.icon, fill: 1, size: 27);
     final onLongPress = onLibrariesLongPress;
     if (tab.id == NavigationTabId.libraries && onLongPress != null) {
       // Only a long-press recogniser: taps fall through to the rail's own

@@ -641,8 +641,6 @@ class TvSettingsHubState extends State<TvSettingsHub> {
                                                 : category.id,
                                             previewFocus: _previewFocus,
                                             onReturn: _focusContent,
-                                            showBrowsePreview:
-                                                help?.settingId == SettingsService.cinematicTvHomePreview.key,
                                             showLibraryPicker:
                                                 category.id == 'library' && help?.settingId == tvLibraryLayoutSettingId,
                                           ),
@@ -1129,7 +1127,8 @@ class _MobileSettingsCategoryState extends State<_MobileSettingsCategory> {
   @override
   Widget build(BuildContext context) {
     final showPreview =
-        PlatformDetector.isMobile(context) && (const {'appearance', 'library'}.contains(widget.category.id) ||
+        PlatformDetector.isMobile(context) &&
+        (const {'appearance', 'library'}.contains(widget.category.id) ||
             (widget.category.id == 'home' && !PlatformDetector.isTablet(context)));
     if (!showPreview) return Builder(builder: widget.category.builder);
     final size = MediaQuery.sizeOf(context);

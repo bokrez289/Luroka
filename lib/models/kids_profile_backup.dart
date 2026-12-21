@@ -19,6 +19,19 @@ class KidsProfileBackup {
     required Set<String>? libraries,
     required this.animationOnly,
     required this.allowUnrated,
+    this.avoid = const [],
+    this.guide = const {},
+    this.scene,
+    this.recentRows,
+    this.companion,
+    this.hiddenTitles = const [],
+    this.learningStart,
+    this.learningEnd,
+    this.learning = const [],
+    this.storageGiB,
+    this.weekend,
+    this.autoplay = true,
+    this.fitMovies = false,
     this.dailyWatchMinutes,
     this.bedtimeStart,
     this.bedtimeEnd,
@@ -41,6 +54,17 @@ class KidsProfileBackup {
   final Set<String>? libraries;
   final bool animationOnly;
   final bool allowUnrated;
+  final List<String> avoid;
+  final Map<String, dynamic> guide;
+  final String? scene, companion;
+  final List<String>? recentRows;
+  final List<String> hiddenTitles;
+  final int? learningStart, learningEnd;
+  final List<String> learning;
+  final int? storageGiB;
+  final int? weekend;
+  final bool autoplay;
+  final bool fitMovies;
   final int? dailyWatchMinutes;
   final int? bedtimeStart;
   final int? bedtimeEnd;
@@ -50,7 +74,11 @@ class KidsProfileBackup {
 
   String encode() => const JsonEncoder.withIndent('  ').convert({
     'format': format,
-    'version': approvedOnly || approvedTitles.isNotEmpty ? version : 1,
+    'version': guide.isNotEmpty
+        ? 3
+        : approvedOnly || approvedTitles.isNotEmpty
+        ? version
+        : 1,
     'profile': {
       'name': name,
       'maxAge': maxAge,
@@ -61,6 +89,19 @@ class KidsProfileBackup {
       'libraries': libraries?.toList(),
       'animationOnly': animationOnly,
       'allowUnrated': allowUnrated,
+      'avoid': avoid,
+      if (guide.isNotEmpty) 'guide': guide,
+      'scene': ?scene,
+      'recentRows': ?recentRows,
+      'companion': ?companion,
+      'hiddenTitles': hiddenTitles,
+      'learning': learning,
+      'learningStart': learningStart,
+      'learningEnd': learningEnd,
+      'storageGiB': storageGiB,
+      'weekend': weekend,
+      'autoplay': autoplay,
+      'fitMovies': fitMovies,
       'dailyWatchMinutes': dailyWatchMinutes,
       'bedtimeStart': bedtimeStart,
       'bedtimeEnd': bedtimeEnd,
@@ -77,19 +118,71 @@ class KidsProfileBackup {
     final json = jsonDecode(contents);
     if (json is! Map<String, dynamic> ||
         json['format'] != format ||
-        (json['version'] != 1 && json['version'] != version) ||
+        (json['version'] != 1 && json['version'] != version && json['version'] != 3) ||
         json['profile'] is! Map<String, dynamic>) {
       throw const FormatException('Not a supported kids profile backup');
     }
     final profile = json['profile'] as Map<String, dynamic>;
+    final recentRows = profile['recentRows'];
+    if (recentRows != null && (recentRows is! List || recentRows.length > 2 || recentRows.any((v) => v is! String))) {
+      throw const FormatException('Invalid recent rows');
+    }
     final name = profile['name'];
     final age = profile['maxAge'];
     final avatar = profile['avatar'];
+    final avoid = profile['avoid'];
+    final guide = profile['guide'];
+    bool validLevels(dynamic map) =>
+        map == null || map is Map<String, dynamic> && map.values.every((v) => v is int && v >= 0 && v <= 3);
+    bool validReport(dynamic report) =>
+        report is Map<String, dynamic> &&
+        report['title'] is String &&
+        (report['parentAge'] == null ||
+            const [0, 6, 7, 12, 13, 14, 15, 16, 17, 18].contains(report['parentAge']) && report['parentAge'] is int) &&
+        (report['year'] == null || report['year'] is int) &&
+        (report['server'] == null || report['server'] is String) &&
+        (report['imdb'] == null || report['imdb'] is String && RegExp(r'^tt\d+$').hasMatch(report['imdb'])) &&
+        ['blocked', 'reviewed'].every((k) => report[k] == null || report[k] is bool) &&
+        [
+          'clues',
+          'ratings',
+        ].every((k) => report[k] == null || report[k] is List && (report[k] as List).every((v) => v is String)) &&
+        validLevels(report['levels']);
+    if ((json['version'] == 3 && guide == null) ||
+        (guide != null &&
+            (guide is! Map<String, dynamic> ||
+                !validLevels(guide['limits']) ||
+                (guide['verifiedOnly'] != null && guide['verifiedOnly'] is! bool) ||
+                (guide['reports'] != null &&
+                    (guide['reports'] is! Map<String, dynamic> ||
+                        !(guide['reports'] as Map).values.every(validReport)))))) {
+      throw const FormatException('Invalid family guide');
+    }
+    if (avoid != null && (avoid is! List || avoid.length > 12 || avoid.any((key) => key is! String || key.length > 64)))
+      throw const FormatException('Invalid content filters');
+    final hidden = profile['hiddenTitles'];
+    if (hidden != null &&
+        (hidden is! List || hidden.any((key) => key is! String || key.length > 512 || !key.contains(':'))))
+      throw const FormatException('Invalid hidden titles');
+    final learning = profile['learning'], ls = profile['learningStart'], le = profile['learningEnd'];
+    if ((learning != null &&
+            (learning is! List || learning.any((key) => key is! String || key.length > 512 || !key.contains(':')))) ||
+        ((ls == null) != (le == null)) ||
+        (ls != null && (ls is! int || ls < 0 || ls >= 1440 || ls == le)) ||
+        (le != null && (le is! int || le < 0 || le >= 1440)))
+      throw const FormatException('Invalid learning schedule');
+    final storage = profile['storageGiB'];
+    if (storage != null && (storage is! int || storage < 1 || storage > 1024))
+      throw const FormatException('Invalid download allowance');
+    final weekend = profile['weekend'];
     final daily = profile['dailyWatchMinutes'];
     final start = profile['bedtimeStart'];
     final end = profile['bedtimeEnd'];
     final approvals = profile['approvedTitles'];
-    if (name is! String ||
+    if ((weekend != null && (weekend is! int || weekend < 1 || weekend > 1440)) ||
+        (profile['autoplay'] != null && profile['autoplay'] is! bool) ||
+        (profile['fitMovies'] != null && profile['fitMovies'] is! bool) ||
+        name is! String ||
         name.trim().isEmpty ||
         name.length > 4096 ||
         age is! int ||
@@ -140,6 +233,19 @@ class KidsProfileBackup {
       libraries: profile['libraries'] == null ? null : strings(profile['libraries'], 2000).toSet(),
       animationOnly: profile['animationOnly'] as bool,
       allowUnrated: profile['allowUnrated'] as bool,
+      avoid: (avoid as List?)?.cast<String>() ?? const [],
+      guide: guide as Map<String, dynamic>? ?? const {},
+      scene: profile['scene'] as String?,
+      recentRows: (recentRows as List?)?.cast<String>(),
+      companion: profile['companion'] as String?,
+      hiddenTitles: (hidden as List?)?.cast<String>() ?? const [],
+      learningStart: ls as int?,
+      learningEnd: le as int?,
+      learning: (learning as List?)?.cast<String>() ?? const [],
+      storageGiB: storage as int?,
+      weekend: profile['weekend'] as int?,
+      autoplay: profile['autoplay'] as bool? ?? true,
+      fitMovies: profile['fitMovies'] as bool? ?? false,
       dailyWatchMinutes: daily as int?,
       bedtimeStart: start as int?,
       bedtimeEnd: end as int?,

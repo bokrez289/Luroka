@@ -127,6 +127,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   bool get tmdbHasCustomCredential => _userTmdbKey?.isNotEmpty == true;
   String? _userTmdbKey;
   final CinemetaCatalogSource? _cinemeta;
+  CinemetaCatalogSource? get familyCinemeta => KidsProfileService.instance.isActiveKids ? null : _cinemeta;
   CatalogSource? get discoverySource => KidsProfileService.instance.isActiveKids ? null : _tmdb ?? _cinemeta;
 
   Future<void> connectTmdb(String credential) async {
@@ -202,7 +203,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
   static const String _activeSourceBaseKey = 'catalog_active_source';
   CatalogSourceId? _preferredSourceId;
   String _activeUserUuid = '';
-  static const _discoveryShelvesKey = 'luroka_discovery_shelves_v1';
+  static const _discoveryShelvesKey = 'luroka_discovery_shelves_v2';
   Set<String> _discoveryShelfIds = {...defaultDiscoveryShelves};
   Set<String> get discoveryShelfIds => Set.unmodifiable(_discoveryShelfIds);
   int discoveryShelvesRevision = 0;
@@ -213,7 +214,7 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
     final selected = ids.intersection(validDiscoveryShelfIds);
     final prefs = await BaseSharedPreferencesService.sharedCache();
     if (isDisposed || generation != _profileBindingGeneration) return;
-    await prefs.setStringList(key, selected.toList()..sort());
+    await prefs.setStringList(key, selected.toList());
     if (isDisposed || generation != _profileBindingGeneration) return;
     _discoveryShelfIds = selected;
     discoveryShelvesRevision++;
@@ -402,9 +403,10 @@ class CatalogSourcesProvider extends ChangeNotifier with DisposableChangeNotifie
 
     _preferredSourceId = CatalogSourceId.values.asNameMap()[raw];
     final savedShelves = prefs.getStringList(profileScopedPrefsKey(_activeUserUuid, _discoveryShelvesKey));
-    _discoveryShelfIds = savedShelves == null
-        ? {...defaultDiscoveryShelves}
-        : savedShelves.toSet().intersection(validDiscoveryShelfIds);
+    // v1 stored IDs alphabetically, before users could choose their order.
+    final legacy = prefs.getStringList(profileScopedPrefsKey(_activeUserUuid, 'luroka_discovery_shelves_v1'));
+    _discoveryShelfIds = savedShelves?.where(validDiscoveryShelfIds.contains).toSet() ??
+        (legacy == null ? {...defaultDiscoveryShelves} : validDiscoveryShelfIds.intersection(legacy.toSet()));
     discoveryShelvesRevision++;
     final scopedTmdbKey = profileScopedPrefsKey(_activeUserUuid, tmdbCredentialKey);
     var tmdbKey = prefs.getString(scopedTmdbKey);

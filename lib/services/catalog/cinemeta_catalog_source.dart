@@ -147,6 +147,14 @@ class CinemetaCatalogSource
     return results.expand((items) => items).take(limit).toList();
   }
 
+  Future<CatalogItem?> familyMetadata(MediaKind kind, String imdb) async {
+    if (!RegExp(r'^tt\d+$').hasMatch(imdb) || (kind != MediaKind.movie && kind != MediaKind.show)) return null;
+    final type = _type(kind);
+    final meta = (await _get('/meta/$type/$imdb.json'))['meta'];
+    if (meta is! Map<String, dynamic> || meta['type'] != type || (meta['imdb_id'] ?? meta['id']) != imdb) return null;
+    return mapItem(meta, kind);
+  }
+
   Future<CatalogItem> enrichPreview(CatalogItem item) async {
     final imdb = item.ids.imdb;
     if (imdb == null) return item;

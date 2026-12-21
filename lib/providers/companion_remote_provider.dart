@@ -62,6 +62,67 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   bool _hostPlayerActive = false;
   int _mdblistRequestSerial = 0;
   ({int id, ValueChanged<String> accept})? _hostMdblistRequest;
+  int _familySerial = 0;
+  ({int id, int count, String device, ValueChanged<int> accept})? _familyHost;
+  ({int id, String title, List<String> options})? _familyRemote;
+  ({int id, String title, List<String> options})? get familyChoice => isRemote && isConnected ? _familyRemote : null;
+
+  VoidCallback inviteFamilyChoice(String title, List<String> options, ValueChanged<int> accept) {
+    final device = connectedDevice;
+    if (!isHost || !isConnected || device == null || options.isEmpty || options.length > 48) return () {};
+    final id = ++_familySerial;
+    _familyHost = (id: id, count: options.length, device: device.id, accept: accept);
+    String short(String s) => s.length <= 160 ? s : s.substring(0, 160);
+    sendCommand(
+      RemoteCommandType.familyChoice,
+      data: {'id': id, 'title': short(title), 'options': options.map(short).toList()},
+    );
+    return () {
+      if (_familyHost?.id != id) return;
+      _familyHost = null;
+      if (isHost && isConnected && connectedDevice?.id == device.id)
+        sendCommand(RemoteCommandType.familyChoice, data: {});
+    };
+  }
+
+  void submitFamilyChoice(int id, int index) {
+    final choice = familyChoice;
+    if (choice == null || choice.id != id || index < 0 || index >= choice.options.length) return;
+    _familyRemote = null;
+    sendCommand(RemoteCommandType.familyChoice, data: {'id': id, 'index': index});
+    safeNotifyListeners();
+  }
+
+  void _familyMessage(Map<String, dynamic>? data) {
+    final id = data?['id'], index = data?['index'], title = data?['title'], options = data?['options'];
+    final request = _familyHost;
+    if (!isConnected || connectedDevice == null) return;
+    if (isHost &&
+        request != null &&
+        request.device == connectedDevice?.id &&
+        id is int &&
+        request.id == id &&
+        index is int &&
+        index >= 0 &&
+        index < request.count) {
+      _familyHost = null;
+      request.accept(index);
+    } else if (isRemote) {
+      _familyRemote = null;
+      if (id is int &&
+          id > 0 &&
+          title is String &&
+          title.length <= 160 &&
+          options is List &&
+          options.isNotEmpty &&
+          options.length <= 48 &&
+          options.every((s) => s is String && s.length <= 160)) {
+        _familyRemote = (id: id, title: title, options: List<String>.unmodifiable(options));
+      }
+      safeNotifyListeners();
+    }
+  }
+
   int? _mdblistPasteRequest;
   // Listen addresses of a running host server (`ip:port`), surfaced so the
   // host UI can show what a phone's manual connection should target.
@@ -488,6 +549,8 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   }
 
   ({CompanionRemotePeerService? current, CompanionRemotePeerService? pending}) _invalidateRemoteLifecycle() {
+    _familyRemote = null;
+    _familyHost = null;
     _remoteGeneration++;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -535,6 +598,8 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
     _reconnectAttempts = 0;
     _session = null;
     _isPlayerActive = false;
+    _familyHost = null;
+    _familyRemote = null;
     _mdblistPasteRequest = null;
     safeNotifyListeners();
     return _RemoteConnectRequest(
@@ -882,6 +947,8 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
           _handleDeviceInfo(command);
         } else if (command.type == RemoteCommandType.syncState) {
           _handleSyncState(command);
+        } else if (command.type == RemoteCommandType.familyChoice) {
+          _familyMessage(command.data);
         } else if (command.type == RemoteCommandType.mdblistPaste) {
           final request = _hostMdblistRequest;
           final id = command.data?['id'];
@@ -921,6 +988,8 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
 
     _deviceDisconnectedSubscription = peer.onDeviceDisconnected.listen((_) {
       if (!_ownsPeer(peer, generation)) return;
+      _familyHost = null;
+      _familyRemote = null;
       _mdblistPasteRequest = null;
       final intentional = _isIntentionalDisconnect(peer, generation);
       appLogger.d('CompanionRemote: Device disconnected (intentional: $intentional)');
@@ -1241,6 +1310,8 @@ class CompanionRemoteProvider with ChangeNotifier, DisposableChangeNotifierMixin
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _familyRemote = null;
+    _familyHost = null;
     _remoteGeneration++;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;

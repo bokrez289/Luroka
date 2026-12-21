@@ -35,7 +35,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsJa _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsJa $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsJa(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$ja tvEdgeMenu = _Translations$tvEdgeMenu$ja._(_root);
 	@override late final _Translations$showDetailLayout$ja showDetailLayout = _Translations$showDetailLayout$ja._(_root);
 	@override late final _Translations$iconStyles$ja iconStyles = _Translations$iconStyles$ja._(_root);
+	@override late final _Translations$kidsUi$ja kidsUi = _Translations$kidsUi$ja._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$ja extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => '静かな夜の風景';
 	@override String get movieShelf => '映画タイム';
-	@override String get showShelf => '次のシリーズを見つけよう';
+	@override String get showShelf => 'テレビ番組';
 	@override String get aurora => 'オーロラ';
 	@override String get marquee => 'マーキー';
 	@override String get electric => 'エレクトリック';
@@ -974,7 +975,7 @@ class _Translations$kids$ja extends Translations$kids$en {
 	@override String get featuredOlder => 'スポットライト';
 	@override String get moreInfo => '詳細';
 	@override String get movies => '映画';
-	@override String get shows => 'シリーズ';
+	@override String get shows => 'テレビ番組';
 	@override String get profiles => 'プロフィール';
 	@override String get adultBadge => '大人';
 	@override String get avatar => 'キャラクターを選ぼう';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$ja extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$ja extends Translations$kidsUi$en {
+	_Translations$kidsUi$ja._(TranslationsJa root) : this._root = root, super.internal(root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'ムーンライト';
+	@override String get labelGalaxy => 'ギャラクシー';
+	@override String get labelRedCarpet => 'レッドカーペット';
+	@override String get labelTreehouse => 'ツリーハウス';
+	@override String get labelBeach => 'ビーチ';
+	@override String get labelCastle => '城';
+	@override String get labelCamping => 'キャンプ';
+	@override String get labelWinter => '冬';
+	@override String get labelUnderwater => '水中';
+	@override String get labelTapYourFavourite => 'お気に入りをタップ';
+	@override String get labelDecideLater => '後で決める';
+	@override String get labelGettingYourMovieReady => 'ムービーの準備中…';
+	@override String get labelSkipIntro => 'イントロをスキップ';
+	@override String get labelWatchLater => '後で見る';
+	@override String get labelSavedToWatchLater => '後で見るために保存しました';
+	@override String get labelRemovedFromWatchLater => '後で見るから削除されました';
+	@override String get labelCarousel => 'カルーセル';
+	@override String get labelBeforeBed => '寝る前';
+	@override String get labelNewForYou => 'あなたにとって新しい';
+	@override String get labelLittleKids => '小さな子供たち';
+	@override String get labelWorlds => 'ワールド';
+	@override String get labelExploreWorlds => 'ワールドを探す';
+	@override String get labelCharacters => 'キャラクター';
+	@override String get labelDinosaurs => '恐竜';
+	@override String get labelDinos => 'ディノス';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'ライブラリリストは利用できません。サーバー接続を確認してください。';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'サーバー ライブラリのリストが不完全です。サーバーの可用性を確認します。';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => '接続されたサーバーからライブラリが返されません。';
+	@override String get labelTravel => '旅行';
+	@override String get labelWatchAgain => 'もう一度見る';
+	@override String get labelChooseATitle => 'タイトルを選択してください';
+	@override String get labelAllTitles => '全タイトル';
+	@override String get labelQuickWatch => '短時間で楽しむ';
+	@override String get labelAddedToMyFavourites => 'お気に入りに追加されました';
+	@override String get labelRemovedFromMyFavourites => 'お気に入りから削除されました';
+	@override String get labelPickAStory => '物語を選ぶ';
+	@override String get labelNotTonight => '今夜ではありません';
+	@override String get labelIdWatchIt => '見てみます';
+	@override String get labelLoveIt => '大好きです！';
+	@override String get labelAnything => '何でも';
+	@override String get labelViewer => 'ビューア';
+	@override String get labelNewToUs => '私たちにとって初めての';
+	@override String get labelFavourites => 'お気に入り';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => '今回は参加者はいません。映画をシャッフルしてみてください。';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'この映画はもう誰でも視聴できるわけではありません。';
+	@override String get labelOff => 'オフ';
+	@override String get labelShuffle => 'シャッフル';
+	@override String get labelGuest => 'ゲスト';
+	@override String get labelAddSomeone => '誰かを追加してください';
+	@override String get labelMum => 'お母さん';
+	@override String get labelDad => 'お父さん';
+	@override String get labelFriend => '友達';
+	@override String get labelEnterAName => '名前を入力してください';
+	@override String get labelChooseADifferentName => '別の名前を選択してください。';
+	@override String get labelCancel => 'キャンセル';
+	@override String get labelAdd => '追加';
+	@override String get labelFamilyNight => '家族で映画鑑賞';
+	@override String get labelJustMe => 'ひとりで';
+	@override String get labelWatchTogether => '一緒に見る';
+	@override String get labelPastNights => '過去の上映会';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => '全員が投票します。ゲストはお子様の視聴制限に従ってください。';
+	@override String get labelContinue => '続ける';
+	@override String get labelFunny => '面白い';
+	@override String get labelMagic => '魔法';
+	@override String get labelAdventure => '冒険';
+	@override String get labelAnimals => '動物';
+	@override String get labelSleepy => '眠い';
+	@override String get labelAnyLength => '任意の長さ';
+	@override String get labelUpTo30Min => '30分まで';
+	@override String get labelUpTo1Hour => '1時間まで';
+	@override String get labelFullMovie => 'フルムービー';
+	@override String get labelSkipAndSurpriseUs => 'スキップして私たちを驚かせてください';
+	@override String get labelFindMovies => '映画を探す';
+	@override String get labelPickForUs => '私たちのために選んでください';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => '一致するムービーはすべてすでにここにあります。';
+	@override String get labelChooseAnotherMovie => '別の映画を選択してください';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'まだ一致はありません。別の雰囲気や長さを試してください。';
+	@override String get labelStartVoting => '投票を開始する';
+	@override String get labelPickForMe => '私のために選んでください';
+	@override String get labelBrowseAll => 'すべて閲覧する';
+	@override String get labelReplaceLast => '最後に置き換える';
+	@override String get labelAddMovie => 'ムービーを追加';
+	@override String get labelChooseYourMovie => '映画を選択してください';
+	@override String get label01Or2Points => '0、1、または 2 ポイント';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'まだ結ばれてる！無作為の抽選でこの映画が選ばれました。';
+	@override String get labelStartMovie => 'ムービーを開始';
+	@override String get labelHideResults => '結果を非表示にする';
+	@override String get labelSeeResults => '結果を見る';
+	@override String get labelVoteAgain => 'もう一度投票してください';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'ここから開始する映画がこの棚に表示されます。';
+	@override String get labelCouldNotSaveYourCinema => '映画館を保存できませんでした。';
+	@override String get labelDidYouEnjoyIt => '楽しかったですか？';
+	@override String get labelLovedIt => 'とても気に入りました';
+	@override String get labelItWasGood => 'よかったです';
+	@override String get labelNotForMe => '私のためではありません';
+	@override String get labelCouldNotSaveYourRating => '評価を保存できませんでした。';
+	@override String get labelMovieNight => '映画の夜';
+	@override String get labelWhosWatching => '誰が見てるの？';
+	@override String get labelWhatsTheMood => '雰囲気は何ですか？';
+	@override String get labelChooseAMoodAndALength => '雰囲気と長さを選んでください。';
+	@override String get labelTonightsNominees => '今夜の候補者';
+	@override String get labelChooseAMovieOrBrowseAll => '映画を選択するか、すべてを閲覧します。';
+	@override String get labelChooseAPosterToReplaceIt => '置き換えるポスターを選択してください。';
+	@override String get labelYourVotesArePrivate => 'あなたの投票は非公開です。';
+	@override String get labelReady => '準備完了';
+	@override String get labelItsATie => 'ネクタイだよ！';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'ファイナリストを再度評価します。もう一つの引き分けはランダムな抽選に移ります。';
+	@override String get labelFinalVote => '最終投票';
+	@override String get labelStillTied => 'まだ結ばれてる！';
+	@override String get labelLetTheWheelDecide => 'ホイールに決めてもらいましょう。';
+	@override String get labelTonightsMovie => '今夜の映画';
+	@override String get labelTonightsWinner => '今夜の勝者！';
+	@override String get labelChosenByDraw => '抽選で選ばれました';
+	@override String get labelChooseAMovieToRateIt => '評価する映画を選択してください。';
+	@override String get labelYourCinema => 'あなたの映画館';
+	@override String get labelRememberedForYourNextMovieNight => '次の映画の夜のために思い出してください。';
+	@override String get labelNoIntro => 'イントロなし';
+	@override String get labelOriginal => 'オリジナル';
+	@override String get labelLagoon => 'ラグーン';
+	@override String get labelPeach => 'ピーチ';
+	@override String get labelLilac => 'ライラック';
+	@override String get labelSailor => '船員';
+	@override String get labelExplorer => 'エクスプローラー';
+	@override String get labelBest => 'ベスト';
+	@override String get labelMovies => '映画';
+	@override String get labelLibraryUnavailable => '図書館は利用できません';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'これ以上許可されたエピソードは利用できません';
+	@override String get labelWholeSeason => 'オールシーズン';
+	@override String get labelSaveSelection => '選択内容を保存';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'エピソードをロードできませんでした。もう一度やり直してください。';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'この旅行にぴったりの映画はありません。時間を増やすか、空き容量を増やしてみてください。';
+	@override String get labelSelected => '選択済み';
+	@override String get labelDownloaded => 'ダウンロード済み';
+	@override String get labelSmallest => '最小';
+	@override String get labelPackForMyTrip => '旅行の準備をする';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => '旅行の長さとファイルの好みを選択してください。 Pack for my trip では、選択内容が適合する映画に置き換えられます。品質は利用可能なバージョンによって異なります。';
+	@override String get labelSearchTitles => 'タイトルを検索する';
+	@override String get labelJumpToLetter => '文字にジャンプ';
+	@override String get labelAll => 'すべて';
+	@override String get labelShows => 'テレビ番組';
+	@override String get labelNoTitlesHereYet => 'ここにはまだタイトルがありません';
+	@override String get labelCouldNotCancelDownload => 'ダウンロードをキャンセルできませんでした';
+	@override String get labelShow => 'テレビ番組';
+	@override String get labelContinueWatching => '視聴を続ける';
+	@override String get labelShortAdventures => '短い冒険';
+	@override String get labelMiniMovies => 'ミニ映画';
+	@override String get labelSomethingNew => '何か新しいこと';
+	@override String get labelFindMoreShows => 'さらに番組を探す';
+	@override String get labelResume => '再開';
+	@override String get labelPlay => '再生';
+	@override String get labelStartWatching => '視聴を開始する';
+	@override String get labelPreviousTitle => '前のタイトル';
+	@override String get labelNextTitle => '次のタイトル';
+	@override String get labelDetails => '詳細';
+	@override String get labelRemoveFavourite => 'お気に入りを削除';
+	@override String get labelAddFavourite => 'お気に入りを追加';
+	@override String get labelRemoveFromWatchLater => '後で見るから削除する';
+	@override String get labelAddToWatchLater => '後で見るに追加';
+	@override String get labelPlayAgain => 'もう一度プレイしてください';
+	@override String get labelMoreEpisodes => '他のエピソード';
+	@override String get labelJustOneEpisode => 'ほんの一話だけ';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'ムービーまたはエピソードを終了すると、ここに表示されます。';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => '完成したストーリーは現在利用できません。';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'このコレクションの最初のストーリーを選択してください。';
+	@override String get labelNoStoriesFitThisTimeTryALonger => '今回は該当するストーリーがありません。より長い選択肢を試してください。';
+	@override String get labelPickAnotherStory => '別のストーリーを選んでください';
+	@override String get labelAddTitles => 'タイトルを追加する';
+	@override String get labelKidsRadio => 'キッズラジオ';
+	@override String get labelMyFavourites => 'お気に入り';
+	@override String get labelSomeStoriesAreUnavailable => '一部のストーリーは利用できません';
+	@override String get labelSeeAll => '全て見る';
+	@override String get labelMyCollections => '私のコレクション';
+	@override String get labelEditCollections => 'コレクションの編集';
+	@override String get labelPrepareForTravelParentPin => '旅行の準備 · 親の PIN';
+	@override String get labelWaitingForAnAvailableCopy => '利用可能なコピーを待っています';
+	@override String get labelWaitingForTheHostToPickAMovie => 'ホストが映画を選ぶのを待っています';
+	@override String get labelThemeColour => 'テーマカラー';
+	@override String get labelDefault => 'デフォルト';
+	@override String get labelSaved => '保存されました';
+	@override String get labelCouldNotPlayThisTrack => 'このトラックを再生できませんでした。';
+	@override String get labelNoApprovedTracksAvailableRightNow => '現在利用できる承認されたトラックはありません。';
+	@override String get labelSleepTimer => 'スリープタイマー';
+	@override String get labelMusicAndStoriesPickedByAParent => '親が選んだ音楽と物語';
+	@override String get labelTravelMyDownloads => '旅行 • 私のダウンロード';
+	@override String get labelWaitingForAParent => '保護者を待っています';
+	@override String get labelAskAParent => '親に聞いてみる';
+	@override String get labelHomeStyle => 'ホームスタイル';
+	@override String get labelAuto => '自動';
+	@override String get labelKids => 'キッズ';
+	@override String get labelOlderKids => '年長の子供たち';
+	@override String get labelMyCompanion => '私の仲間';
+	@override String get labelReadFocusedTitlesAloud => '注目のタイトルを読み上げる';
+	@override String get labelHomeAvatarAccessory => 'ホームアバターアクセサリー';
+	@override String get labelOutfit => '服装';
+	@override String get labelColour => '色';
+	@override String get labelFamilyIntelligence => 'ファミリーインテリジェンス';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => '年齢レーティングを確認し、タイトルを確認し、コンテンツ制限を設定します';
+	@override String get labelSensitiveContent => '機密性の高いコンテンツ';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => '英語の説明、ジャンル、アドバイスの一致を非表示にします。ラベルが欠落しているか不完全であると、シーンが失われる可能性があります。';
+	@override String get labelTravelDownloadAllowance => 'トラベルダウンロード手当';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => '報告されたメディア サイズを使用します。既存のダウンロードは保持されます。';
+	@override String get labelNoLimit => '制限なし';
+	@override String get labelPlayTheNextEpisodeAutomatically => '次のエピソードを自動的に再生します';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => '就寝前の最後の 30 分には必ず電源を切ります。';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => '就寝前に適した映画のみを開始してください';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'ランタイムをすべて使用します。ランタイムのないムービーでは、これをオフにする必要があります。';
+	@override String get labelSaturdayAndSunday => '土曜日と日曜日';
+	@override String get labelUseDailyLimit => '1 日あたりの制限を使用する';
+	@override String get labelLearningHours => '学習時間';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'この時間帯に再生できるのは、キッズ プロフィールで保護者がマークしたタイトルのみです。マークされたタイトルがない場合、再生はブロックされます。';
+	@override String get labelLearningStarts => '学習が始まります';
+	@override String get labelLearningEnds => '学習が終了する';
+	@override String get labelLearning => '学習';
+	@override String get labelReviewOnThisDevice => 'このデバイスのレビュー';
+	@override String get labelAllowOnePlaybackStart => '1 回の再生開始を許可する';
+	@override String get labelApproveThisEpisode => 'このエピソードを承認する';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => '常に承認します。年齢と図書館の規則は引き続き適用されます。';
+	@override String get labelDeny => '拒否する';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'ホームにライブラリのタイトルがありません。映画または番組を開いて、[キッズ プロフィール] を選択します。';
+	@override String get labelAParentRatingCanFillAMissingRating => '親の評価は、不足している評価を埋めることができます。より厳しい年齢と図書館の規則が引き続き適用されます。';
+	@override String get labelParentMinimumAge => '親の最低年齢';
+	@override String get labelNotSet => '未設定';
+	@override String get labelNotAssessed => '評価されていない';
+	@override String get labelBlockThisTitle => 'このタイトルをブロックする';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => '競合するタイトル ID · サーバーの一致を確認してください';
+	@override String get labelBlocked => 'ブロックされました';
+	@override String get labelFamilyGuide => 'ファミリーガイド';
+	@override String get labelMovieNightCinemaIntro => 'ムービーナイト映画の紹介';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => '映画のロード中にシアターを表示します。';
+	@override String get labelWorldsLibraryCheck => '世界の図書館チェック';
+	@override String get labelAllAvailableLibrariesLoaded => '利用可能なすべてのライブラリがロードされました。';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'TMDB を通じて米国、英国、ドイツの認定を確認し、Cinemeta の説明でコンテンツの手がかりを探します。子の詳細ではなく、共有タイトル ID をチェックします。レビューはこのデバイスに保存されます。';
+	@override String get labelCheckMoviesAndShowsOnHome => 'ホームで映画や番組をチェック';
+	@override String get labelCheckThisTitle => 'このタイトルをチェックしてください';
+	@override String get labelOnlyVerifiedTitles => '確認済みのタイトルのみ';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'レビューされるまで、未チェックのタイトルと矛盾する評価を非表示にします。既知の年齢が必要です。';
+	@override String get labelContentLimits => 'コンテンツの制限';
+	@override String get labelMaximumIntensityAllowed => '許容される最大強度';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'あなたの評価と英語のメタデータの手がかりを使用します。ラベルのないシーンは見逃される可能性があります。';
+	@override String get labelNeedsReview => '見直しが必要';
+	@override String get labelCheckedTitles => 'チェックしたタイトル';
+	@override String get labelPyjamas => 'パジャマ';
+	@override String get labelGoodnight => 'おやすみ';
+	@override String get labelFinishThisEpisode => 'このエピソードを終了する';
+	@override String get labelRemoveFromKidsRadio => 'キッズラジオから削除';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'キッズラジオに追加 • 評価とライブラリのルールが適用されます';
+	@override String get labelRemoveFromAskAParent => '保護者に尋ねるから削除';
+	@override String get labelShowTitleInAskAParent => '「保護者に尋ねる」にタイトルを表示';
+	@override String get labelRemoveFromLearningHours => '学習時間から外す';
+	@override String get labelAllowDuringLearningHours => '学習時間中は許可する';
+	@override String get labelRemoveFromParentPicks => '親選択から削除';
+	@override String get labelSendToParentPicks => '親の選択に送信';
+	@override String get labelUnhide => '再表示';
+	@override String get labelHide => '隠す';
+	@override String get labelRemoveApproval => '承認を削除する';
+	@override String get labelApprove => '承認する';
+	@override String get labelApproveForAllLinkedKids => 'リンクされているすべての子供を承認する';
+	@override String get labelParentPicks => '親が選ぶ';
+	@override String get labelSpace => '宇宙';
+	@override String get labelBecauseYouLove => '好きな作品から…';
+	@override String get labelNewAdventures => '新しい冒険';
+	@override String get labelCosyStories => '居心地の良い物語';
+	@override String get labelMadeForYou => 'あなたのために作られました';
+	@override String get labelFastFun => '早くて楽しい';
+	@override String get labelHeroes => 'ヒーローたち';
+	@override String get labelFairyTales => 'おとぎ話';
+	@override String get labelSingAlong => '一緒に歌おう';
+	@override String get labelRobots => 'ロボット';
+	@override String get labelDragons => 'ドラゴンズ';
+	@override String get labelMysteries => 'ミステリー';
+	@override String get labelSports => 'スポーツ';
+	@override String get labelPirates => '海賊';
+	@override String get labelBedtime => '就寝時間';
+	@override String get labelTogether => '一緒に';
+	@override String get labelCrown => 'クラウン';
+	@override String get labelFlower => '花';
+	@override String get labelStar => 'スター';
+	@override String get labelHeadphones => 'ヘッドフォン';
+	@override String get labelNone => 'なし';
+	@override String get labelFox => 'キツネ';
+	@override String get labelBear => 'クマ';
+	@override String get labelOwl => 'フクロウ';
+	@override String get labelPanda => 'パンダ';
+	@override String get labelCat => '猫';
+	@override String get labelDog => '犬';
+	@override String get labelScaryScenes => '怖いシーン';
+	@override String get labelViolence => '暴力';
+	@override String get labelStrongLanguage => '強い言葉遣い';
+	@override String get labelMatureThemes => '成人向けのテーマ';
+	@override String get labelFlashingLights => 'ライトの点滅';
+	@override String get labelIntenseScenes => '激しいシーン';
+	@override String get labelSexualContent => '性的なコンテンツ';
+	@override String get labelAlcoholAndDrugs => 'アルコールと薬物';
+	@override String get labelMild => 'マイルド';
+	@override String get labelModerate => '中等度';
+	@override String get labelStrong => '強い';
+	@override String get labelWatchRequest => '視聴リクエスト';
+	@override String get labelIncludingShortEpisodes => '短いエピソードも含めて';
+	@override String get labelSpaceUnknown => '未知の空間';
+	@override String get labelUnrated => '未評価';
+	@override String get labelConnectTmdbInDiscoverForCertifications => '認定のために Discover で TMDB に接続します。';
+	@override String get labelMovie => '映画';
+	@override String welcomeName({required Object name}) => 'ようこそ、${name}';
+	@override String turnName({required Object name}) => '${name}の番';
+	@override String passName({required Object name}) => '${name}に渡します';
+	@override String chooseDevice({required Object name}) => '${name} に選んでもらいましょう';
+	@override String voteDevice({required Object name}) => '${name} に投票する';
+	@override String seatCount({required Object count}) => '8席中${count}席が埋まりました';
+	@override String voterCount({required Object number, required Object total}) => '投票者 ${number}/${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number}/${total}';
+	@override String pointTotal({required Object score}) => '${score}ポイント';
+	@override String availableTime({required Object count}) => '${count} 分利用可能';
+	@override String minutesShort({required Object count}) => '${count}分';
+	@override String minutesLeft({required Object count}) => '残り ${count} 分';
+	@override String hoursShort({required Object count}) => '${count}時間';
+	@override String cinemaName({required Object name}) => 'シネマ: ${name}';
+	@override String becauseTitle({required Object name}) => '${name}を見たから';
+	@override String addCollection({required Object name}) => '${name}に追加';
+	@override String removeCollection({required Object name}) => '${name} から削除';
+	@override String travelTitle({required Object count}) => '選択されたダウンロード (${count})';
+	@override String travelQueue({required Object count}) => '${count} がキューに登録されました';
+	@override String travelMissing({required Object count}) => '${count} はキューに登録されていません。接続、ストレージ、ダウンロードの設定を確認してください。';
+	@override String spaceFree({required Object size}) => '${size} 個あり';
+	@override String spaceSelected({required Object size}) => '${size} が選択されました';
+	@override String checkingTitles({required Object number, required Object total}) => '${number}/${total} をチェック中';
+	@override String checkedTitles({required Object count}) => '${count} チェック済み';
+	@override String failedTitles({required Object count}) => '${count}は利用不可';
+	@override String cannotOpen({required Object name}) => '${name}を開けませんでした。';
+	@override String serverRating({required Object name}) => 'サーバー: ${name}';
+	@override String parentRating({required Object name}) => '親: ${name}';
+	@override String contentClues({required Object name}) => '映画メタの手掛かり: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count}タイトル搭載';
+	@override String continueShow({required Object season, required Object episode}) => '続行 S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => '精神的苦痛';
+	@override String get labelRooftops => '屋上';
+	@override String get labelMoonrise => '月の出';
+	@override String get labelSunlitCoast => '陽光の海岸';
+	@override String get labelAfterglow => '残光';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$ja extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$ja._(TranslationsJa root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsJa {
 			'family.yourPeople' => 'あなたの仲間',
 			'family.manageHint' => 'このデバイスで仲間、子供の安全、視聴アクティビティを管理します。',
 			'family.people' => '仲間',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}人', other: '${n}人', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}人の子供', other: '${n}人の子供', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}人', other: '${n}人', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}人の子供', other: '${n}人の子供', ), 
 			'family.you' => 'あなた',
 			'family.adult' => '大人',
 			'family.child' => '子供',
@@ -5653,7 +6003,7 @@ extension on TranslationsJa {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · 残り{timeRemaining}',
 			'kidsShelf.quietScenery' => '静かな夜の風景',
 			'kidsShelf.movieShelf' => '映画タイム',
-			'kidsShelf.showShelf' => '次のシリーズを見つけよう',
+			'kidsShelf.showShelf' => 'テレビ番組',
 			'kidsShelf.aurora' => 'オーロラ',
 			'kidsShelf.marquee' => 'マーキー',
 			'kidsShelf.electric' => 'エレクトリック',
@@ -5928,7 +6278,7 @@ extension on TranslationsJa {
 			'kids.featuredOlder' => 'スポットライト',
 			'kids.moreInfo' => '詳細',
 			'kids.movies' => '映画',
-			'kids.shows' => 'シリーズ',
+			'kids.shows' => 'テレビ番組',
 			'kids.profiles' => 'プロフィール',
 			'kids.adultBadge' => '大人',
 			'kids.avatar' => 'キャラクターを選ぼう',
@@ -6911,7 +7261,7 @@ extension on TranslationsJa {
 			'activityStats.heroDailyAverage' => '日平均',
 			'activityStats.consistency' => '継続性',
 			'activityStats.currentStreak' => '現在の連続記録',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}日', other: '${n}日間', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}日', other: '${n}日間', ), 
 			'activityStats.longestStreak' => '最長連続記録',
 			'activityStats.bestDay' => '最高の日',
 			'activityStats.bestWeek' => '最高の週',
@@ -7146,9 +7496,9 @@ extension on TranslationsJa {
 			'mediaMenu.deleteAnyway' => 'それでも削除',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'サーバーから「${title}」を完全に削除しますか？',
 			'mediaMenu.deleteMultipleWarning' => 'すべてのエピソードとそのファイルが含まれます。',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: 'このアイテムには${n}個のエピソードが保存されており、それとそのファイルが削除されます。', other: '中の全${n}エピソードとそのファイルが削除されます。', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: 'このアイテムは${n}個のファイルとして保存されており、削除されます。', other: 'このアイテムは${n}個のファイルにまたがって保存されており、すべて削除されます。', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '同じファイルには他の${n}個のエピソードも保存されており、これらも削除されます：', other: '同じファイルに保存されている他の${n}エピソードも削除されます：', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: 'このアイテムには${n}個のエピソードが保存されており、それとそのファイルが削除されます。', other: '中の全${n}エピソードとそのファイルが削除されます。', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: 'このアイテムは${n}個のファイルとして保存されており、削除されます。', other: 'このアイテムは${n}個のファイルにまたがって保存されており、すべて削除されます。', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '同じファイルには他の${n}個のエピソードも保存されており、これらも削除されます：', other: '同じファイルに保存されている他の${n}エピソードも削除されます：', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Lurokaは削除対象のファイルを確認できなかったため、上記のアイテム以上に削除される可能性があります。キャンセルして再試行するか、それでも削除してください。',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'サーバーがこのアイテムのファイル情報を提供しなかったため、Lurokaは削除対象のファイルを確認できません。上記のアイテム以上に削除される可能性があります。',
 			'mediaMenu.mediaDeletedSuccessfully' => 'メディアアイテムを正常に削除しました',
@@ -7298,7 +7648,7 @@ extension on TranslationsJa {
 			'messages.markedAsWatchedOffline' => '視聴済みにしました（オンライン時に同期）',
 			'messages.markedAsUnwatchedOffline' => '未視聴にしました（オンライン時に同期）',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => '自動削除: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '視聴済みの${n}件のダウンロードを自動削除しました', other: '視聴済みダウンロードを${n}件自動削除しました', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '視聴済みの${n}件のダウンロードを自動削除しました', other: '視聴済みダウンロードを${n}件自動削除しました', ), 
 			'messages.removedFromContinueWatching' => '視聴中から削除しました',
 			'messages.errorLoading' => ({required Object error}) => 'エラー: ${error}',
 			'messages.searchPartialResults' => '一部のメディアサーバーを検索できませんでした。利用可能な結果を表示しています。',
@@ -7591,7 +7941,7 @@ extension on TranslationsJa {
 			'discover.tvShow' => 'テレビ番組',
 			'discover.minutesLeft' => ({required Object minutes}) => '残り${minutes}分',
 			'discover.moreLikeThis' => '似ている作品',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}タイトル', other: '${n}作品', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}タイトル', other: '${n}作品', ), 
 			'discover.person.born' => '生年月日',
 			'discover.person.died' => '没年月日',
 			'discover.person.birthplace' => '出身地',
@@ -7855,7 +8205,7 @@ extension on TranslationsJa {
 			'explore.status.ended' => '放送終了',
 			'explore.status.canceled' => '打ち切り',
 			'explore.status.upcoming' => '放送予定',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}エピソード', other: '${n}話', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}エピソード', other: '${n}話', ), 
 			'explore.cast' => 'キャスト',
 			'explore.characters' => 'キャラクター',
 			'explore.addToWatchlist' => 'ウォッチリストに追加',
@@ -7867,7 +8217,7 @@ extension on TranslationsJa {
 			'explore.notInLibrary' => 'ライブラリにありません',
 			'explore.inTheseLibraries' => 'これらのライブラリにあります',
 			'explore.checkingLibrary' => 'ライブラリを確認中…',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}台のサーバーを確認できませんでした', other: '${n}台のサーバーを確認できませんでした', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}台のサーバーを確認できませんでした', other: '${n}台のサーバーを確認できませんでした', ), 
 			'explore.emptyTitle' => 'まだ何もありません',
 			'explore.emptyMessage' => ({required Object source}) => '${source}にコンテンツが追加されると、ここに表示されます。',
 			'explore.searchHint' => ({required Object source}) => '${source}を検索',
@@ -7904,7 +8254,7 @@ extension on TranslationsJa {
 			'explore.stats.planning' => ({required Object n}) => '${n}人が視聴予定',
 			'explore.stats.favorited' => ({required Object n}) => 'お気に入り ${n}件',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent}が視聴中止',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}件のコメント', other: 'コメント ${n}件', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}件のコメント', other: 'コメント ${n}件', ), 
 			'explore.stats.votes' => ({required Object n}) => '投票 ${n}件',
 			'explore.stats.watching' => ({required Object n}) => '${n}人が視聴中',
 			'explore.stats.completed' => ({required Object n}) => '${n}人が視聴済み',
@@ -7973,14 +8323,14 @@ extension on TranslationsJa {
 			'explore.detail.crew' => 'スタッフ',
 			'explore.detail.ratings' => '評価',
 			'explore.detail.schedule' => '放送予定',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}人がおすすめ', other: '${n}人のユーザーがおすすめ', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}人がおすすめ', other: '${n}人のユーザーがおすすめ', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who}がおすすめ',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who}がお気に入り登録',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '未放送 ${n}話',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => '視聴者の${percent}がおすすめ',
 			'explore.detail.relatedTitles' => '関連作品',
 			'explore.detail.background' => '背景',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}件の結果', other: '${n}件の結果', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}件の結果', other: '${n}件の結果', ), 
 			'liveTv.title' => 'ライブTV',
 			'liveTv.guide' => '番組表',
 			'liveTv.noChannels' => 'チャンネルがありません',
@@ -8127,7 +8477,7 @@ extension on TranslationsJa {
 			'music.playNext' => '次に再生',
 			'music.addToQueue' => 'キューに追加',
 			'music.discNumber' => ({required Object n}) => 'ディスク ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}トラック', other: '${n}曲', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n}トラック', other: '${n}曲', ), 
 			'music.nowPlaying' => '再生中',
 			'music.playingFrom' => ({required Object title}) => '${title}から再生',
 			'music.queue' => '再生キュー',
@@ -8223,7 +8573,7 @@ extension on TranslationsJa {
 			'watchTogether.offsetPlusTenth' => '+100ミリ秒',
 			'watchTogether.offsetPlusSecond' => '+1秒',
 			'watchTogether.participants' => '参加者',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n} 参加者', other: '${n}人の参加者', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, one: '${n} 参加者', other: '${n}人の参加者', ), 
 			'watchTogether.hostBadge' => 'ホスト',
 			'watchTogether.nameYou' => ({required Object name}) => '${name}（あなた）',
 			'watchTogether.playerIdle' => 'アイドル',
@@ -9024,6 +9374,346 @@ extension on TranslationsJa {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'シンプルな線画アイコン。使用できないアイコンはMaterialで代用します。',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => 'ムーンライト',
+			'kidsUi.labelGalaxy' => 'ギャラクシー',
+			'kidsUi.labelRedCarpet' => 'レッドカーペット',
+			'kidsUi.labelTreehouse' => 'ツリーハウス',
+			'kidsUi.labelBeach' => 'ビーチ',
+			'kidsUi.labelCastle' => '城',
+			'kidsUi.labelCamping' => 'キャンプ',
+			'kidsUi.labelWinter' => '冬',
+			'kidsUi.labelUnderwater' => '水中',
+			'kidsUi.labelTapYourFavourite' => 'お気に入りをタップ',
+			'kidsUi.labelDecideLater' => '後で決める',
+			'kidsUi.labelGettingYourMovieReady' => 'ムービーの準備中…',
+			'kidsUi.labelSkipIntro' => 'イントロをスキップ',
+			'kidsUi.labelWatchLater' => '後で見る',
+			'kidsUi.labelSavedToWatchLater' => '後で見るために保存しました',
+			'kidsUi.labelRemovedFromWatchLater' => '後で見るから削除されました',
+			'kidsUi.labelCarousel' => 'カルーセル',
+			'kidsUi.labelBeforeBed' => '寝る前',
+			'kidsUi.labelNewForYou' => 'あなたにとって新しい',
+			'kidsUi.labelLittleKids' => '小さな子供たち',
+			'kidsUi.labelWorlds' => 'ワールド',
+			'kidsUi.labelExploreWorlds' => 'ワールドを探す',
+			'kidsUi.labelCharacters' => 'キャラクター',
+			'kidsUi.labelDinosaurs' => '恐竜',
+			'kidsUi.labelDinos' => 'ディノス',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'ライブラリリストは利用できません。サーバー接続を確認してください。',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'サーバー ライブラリのリストが不完全です。サーバーの可用性を確認します。',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => '接続されたサーバーからライブラリが返されません。',
+			'kidsUi.labelTravel' => '旅行',
+			'kidsUi.labelWatchAgain' => 'もう一度見る',
+			'kidsUi.labelChooseATitle' => 'タイトルを選択してください',
+			'kidsUi.labelAllTitles' => '全タイトル',
+			'kidsUi.labelQuickWatch' => '短時間で楽しむ',
+			'kidsUi.labelAddedToMyFavourites' => 'お気に入りに追加されました',
+			'kidsUi.labelRemovedFromMyFavourites' => 'お気に入りから削除されました',
+			'kidsUi.labelPickAStory' => '物語を選ぶ',
+			'kidsUi.labelNotTonight' => '今夜ではありません',
+			'kidsUi.labelIdWatchIt' => '見てみます',
+			'kidsUi.labelLoveIt' => '大好きです！',
+			'kidsUi.labelAnything' => '何でも',
+			'kidsUi.labelViewer' => 'ビューア',
+			'kidsUi.labelNewToUs' => '私たちにとって初めての',
+			'kidsUi.labelFavourites' => 'お気に入り',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => '今回は参加者はいません。映画をシャッフルしてみてください。',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'この映画はもう誰でも視聴できるわけではありません。',
+			'kidsUi.labelOff' => 'オフ',
+			'kidsUi.labelShuffle' => 'シャッフル',
+			'kidsUi.labelGuest' => 'ゲスト',
+			'kidsUi.labelAddSomeone' => '誰かを追加してください',
+			'kidsUi.labelMum' => 'お母さん',
+			'kidsUi.labelDad' => 'お父さん',
+			'kidsUi.labelFriend' => '友達',
+			'kidsUi.labelEnterAName' => '名前を入力してください',
+			'kidsUi.labelChooseADifferentName' => '別の名前を選択してください。',
+			'kidsUi.labelCancel' => 'キャンセル',
+			'kidsUi.labelAdd' => '追加',
+			'kidsUi.labelFamilyNight' => '家族で映画鑑賞',
+			'kidsUi.labelJustMe' => 'ひとりで',
+			'kidsUi.labelWatchTogether' => '一緒に見る',
+			'kidsUi.labelPastNights' => '過去の上映会',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => '全員が投票します。ゲストはお子様の視聴制限に従ってください。',
+			'kidsUi.labelContinue' => '続ける',
+			'kidsUi.labelFunny' => '面白い',
+			'kidsUi.labelMagic' => '魔法',
+			'kidsUi.labelAdventure' => '冒険',
+			'kidsUi.labelAnimals' => '動物',
+			'kidsUi.labelSleepy' => '眠い',
+			'kidsUi.labelAnyLength' => '任意の長さ',
+			'kidsUi.labelUpTo30Min' => '30分まで',
+			'kidsUi.labelUpTo1Hour' => '1時間まで',
+			'kidsUi.labelFullMovie' => 'フルムービー',
+			'kidsUi.labelSkipAndSurpriseUs' => 'スキップして私たちを驚かせてください',
+			'kidsUi.labelFindMovies' => '映画を探す',
+			'kidsUi.labelPickForUs' => '私たちのために選んでください',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => '一致するムービーはすべてすでにここにあります。',
+			'kidsUi.labelChooseAnotherMovie' => '別の映画を選択してください',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'まだ一致はありません。別の雰囲気や長さを試してください。',
+			'kidsUi.labelStartVoting' => '投票を開始する',
+			'kidsUi.labelPickForMe' => '私のために選んでください',
+			'kidsUi.labelBrowseAll' => 'すべて閲覧する',
+			'kidsUi.labelReplaceLast' => '最後に置き換える',
+			'kidsUi.labelAddMovie' => 'ムービーを追加',
+			'kidsUi.labelChooseYourMovie' => '映画を選択してください',
+			'kidsUi.label01Or2Points' => '0、1、または 2 ポイント',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'まだ結ばれてる！無作為の抽選でこの映画が選ばれました。',
+			'kidsUi.labelStartMovie' => 'ムービーを開始',
+			'kidsUi.labelHideResults' => '結果を非表示にする',
+			'kidsUi.labelSeeResults' => '結果を見る',
+			'kidsUi.labelVoteAgain' => 'もう一度投票してください',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'ここから開始する映画がこの棚に表示されます。',
+			'kidsUi.labelCouldNotSaveYourCinema' => '映画館を保存できませんでした。',
+			'kidsUi.labelDidYouEnjoyIt' => '楽しかったですか？',
+			'kidsUi.labelLovedIt' => 'とても気に入りました',
+			'kidsUi.labelItWasGood' => 'よかったです',
+			'kidsUi.labelNotForMe' => '私のためではありません',
+			'kidsUi.labelCouldNotSaveYourRating' => '評価を保存できませんでした。',
+			'kidsUi.labelMovieNight' => '映画の夜',
+			'kidsUi.labelWhosWatching' => '誰が見てるの？',
+			'kidsUi.labelWhatsTheMood' => '雰囲気は何ですか？',
+			'kidsUi.labelChooseAMoodAndALength' => '雰囲気と長さを選んでください。',
+			'kidsUi.labelTonightsNominees' => '今夜の候補者',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => '映画を選択するか、すべてを閲覧します。',
+			'kidsUi.labelChooseAPosterToReplaceIt' => '置き換えるポスターを選択してください。',
+			'kidsUi.labelYourVotesArePrivate' => 'あなたの投票は非公開です。',
+			'kidsUi.labelReady' => '準備完了',
+			'kidsUi.labelItsATie' => 'ネクタイだよ！',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'ファイナリストを再度評価します。もう一つの引き分けはランダムな抽選に移ります。',
+			'kidsUi.labelFinalVote' => '最終投票',
+			'kidsUi.labelStillTied' => 'まだ結ばれてる！',
+			'kidsUi.labelLetTheWheelDecide' => 'ホイールに決めてもらいましょう。',
+			'kidsUi.labelTonightsMovie' => '今夜の映画',
+			'kidsUi.labelTonightsWinner' => '今夜の勝者！',
+			'kidsUi.labelChosenByDraw' => '抽選で選ばれました',
+			'kidsUi.labelChooseAMovieToRateIt' => '評価する映画を選択してください。',
+			'kidsUi.labelYourCinema' => 'あなたの映画館',
+			'kidsUi.labelRememberedForYourNextMovieNight' => '次の映画の夜のために思い出してください。',
+			'kidsUi.labelNoIntro' => 'イントロなし',
+			'kidsUi.labelOriginal' => 'オリジナル',
+			'kidsUi.labelLagoon' => 'ラグーン',
+			'kidsUi.labelPeach' => 'ピーチ',
+			'kidsUi.labelLilac' => 'ライラック',
+			'kidsUi.labelSailor' => '船員',
+			'kidsUi.labelExplorer' => 'エクスプローラー',
+			'kidsUi.labelBest' => 'ベスト',
+			'kidsUi.labelMovies' => '映画',
+			'kidsUi.labelLibraryUnavailable' => '図書館は利用できません',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'これ以上許可されたエピソードは利用できません',
+			'kidsUi.labelWholeSeason' => 'オールシーズン',
+			'kidsUi.labelSaveSelection' => '選択内容を保存',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'エピソードをロードできませんでした。もう一度やり直してください。',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'この旅行にぴったりの映画はありません。時間を増やすか、空き容量を増やしてみてください。',
+			'kidsUi.labelSelected' => '選択済み',
+			'kidsUi.labelDownloaded' => 'ダウンロード済み',
+			'kidsUi.labelSmallest' => '最小',
+			'kidsUi.labelPackForMyTrip' => '旅行の準備をする',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => '旅行の長さとファイルの好みを選択してください。 Pack for my trip では、選択内容が適合する映画に置き換えられます。品質は利用可能なバージョンによって異なります。',
+			'kidsUi.labelSearchTitles' => 'タイトルを検索する',
+			'kidsUi.labelJumpToLetter' => '文字にジャンプ',
+			'kidsUi.labelAll' => 'すべて',
+			'kidsUi.labelShows' => 'テレビ番組',
+			'kidsUi.labelNoTitlesHereYet' => 'ここにはまだタイトルがありません',
+			'kidsUi.labelCouldNotCancelDownload' => 'ダウンロードをキャンセルできませんでした',
+			'kidsUi.labelShow' => 'テレビ番組',
+			'kidsUi.labelContinueWatching' => '視聴を続ける',
+			'kidsUi.labelShortAdventures' => '短い冒険',
+			'kidsUi.labelMiniMovies' => 'ミニ映画',
+			'kidsUi.labelSomethingNew' => '何か新しいこと',
+			'kidsUi.labelFindMoreShows' => 'さらに番組を探す',
+			'kidsUi.labelResume' => '再開',
+			'kidsUi.labelPlay' => '再生',
+			'kidsUi.labelStartWatching' => '視聴を開始する',
+			'kidsUi.labelPreviousTitle' => '前のタイトル',
+			'kidsUi.labelNextTitle' => '次のタイトル',
+			'kidsUi.labelDetails' => '詳細',
+			'kidsUi.labelRemoveFavourite' => 'お気に入りを削除',
+			'kidsUi.labelAddFavourite' => 'お気に入りを追加',
+			'kidsUi.labelRemoveFromWatchLater' => '後で見るから削除する',
+			'kidsUi.labelAddToWatchLater' => '後で見るに追加',
+			'kidsUi.labelPlayAgain' => 'もう一度プレイしてください',
+			'kidsUi.labelMoreEpisodes' => '他のエピソード',
+			'kidsUi.labelJustOneEpisode' => 'ほんの一話だけ',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'ムービーまたはエピソードを終了すると、ここに表示されます。',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => '完成したストーリーは現在利用できません。',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'このコレクションの最初のストーリーを選択してください。',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => '今回は該当するストーリーがありません。より長い選択肢を試してください。',
+			'kidsUi.labelPickAnotherStory' => '別のストーリーを選んでください',
+			'kidsUi.labelAddTitles' => 'タイトルを追加する',
+			'kidsUi.labelKidsRadio' => 'キッズラジオ',
+			'kidsUi.labelMyFavourites' => 'お気に入り',
+			'kidsUi.labelSomeStoriesAreUnavailable' => '一部のストーリーは利用できません',
+			'kidsUi.labelSeeAll' => '全て見る',
+			'kidsUi.labelMyCollections' => '私のコレクション',
+			'kidsUi.labelEditCollections' => 'コレクションの編集',
+			'kidsUi.labelPrepareForTravelParentPin' => '旅行の準備 · 親の PIN',
+			'kidsUi.labelWaitingForAnAvailableCopy' => '利用可能なコピーを待っています',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'ホストが映画を選ぶのを待っています',
+			'kidsUi.labelThemeColour' => 'テーマカラー',
+			'kidsUi.labelDefault' => 'デフォルト',
+			'kidsUi.labelSaved' => '保存されました',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'このトラックを再生できませんでした。',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => '現在利用できる承認されたトラックはありません。',
+			'kidsUi.labelSleepTimer' => 'スリープタイマー',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => '親が選んだ音楽と物語',
+			'kidsUi.labelTravelMyDownloads' => '旅行 • 私のダウンロード',
+			'kidsUi.labelWaitingForAParent' => '保護者を待っています',
+			'kidsUi.labelAskAParent' => '親に聞いてみる',
+			'kidsUi.labelHomeStyle' => 'ホームスタイル',
+			'kidsUi.labelAuto' => '自動',
+			'kidsUi.labelKids' => 'キッズ',
+			'kidsUi.labelOlderKids' => '年長の子供たち',
+			'kidsUi.labelMyCompanion' => '私の仲間',
+			'kidsUi.labelReadFocusedTitlesAloud' => '注目のタイトルを読み上げる',
+			'kidsUi.labelHomeAvatarAccessory' => 'ホームアバターアクセサリー',
+			'kidsUi.labelOutfit' => '服装',
+			'kidsUi.labelColour' => '色',
+			'kidsUi.labelFamilyIntelligence' => 'ファミリーインテリジェンス',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => '年齢レーティングを確認し、タイトルを確認し、コンテンツ制限を設定します',
+			'kidsUi.labelSensitiveContent' => '機密性の高いコンテンツ',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => '英語の説明、ジャンル、アドバイスの一致を非表示にします。ラベルが欠落しているか不完全であると、シーンが失われる可能性があります。',
+			'kidsUi.labelTravelDownloadAllowance' => 'トラベルダウンロード手当',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => '報告されたメディア サイズを使用します。既存のダウンロードは保持されます。',
+			'kidsUi.labelNoLimit' => '制限なし',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => '次のエピソードを自動的に再生します',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => '就寝前の最後の 30 分には必ず電源を切ります。',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => '就寝前に適した映画のみを開始してください',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'ランタイムをすべて使用します。ランタイムのないムービーでは、これをオフにする必要があります。',
+			'kidsUi.labelSaturdayAndSunday' => '土曜日と日曜日',
+			'kidsUi.labelUseDailyLimit' => '1 日あたりの制限を使用する',
+			'kidsUi.labelLearningHours' => '学習時間',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'この時間帯に再生できるのは、キッズ プロフィールで保護者がマークしたタイトルのみです。マークされたタイトルがない場合、再生はブロックされます。',
+			'kidsUi.labelLearningStarts' => '学習が始まります',
+			'kidsUi.labelLearningEnds' => '学習が終了する',
+			'kidsUi.labelLearning' => '学習',
+			'kidsUi.labelReviewOnThisDevice' => 'このデバイスのレビュー',
+			'kidsUi.labelAllowOnePlaybackStart' => '1 回の再生開始を許可する',
+			'kidsUi.labelApproveThisEpisode' => 'このエピソードを承認する',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => '常に承認します。年齢と図書館の規則は引き続き適用されます。',
+			'kidsUi.labelDeny' => '拒否する',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'ホームにライブラリのタイトルがありません。映画または番組を開いて、[キッズ プロフィール] を選択します。',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => '親の評価は、不足している評価を埋めることができます。より厳しい年齢と図書館の規則が引き続き適用されます。',
+			'kidsUi.labelParentMinimumAge' => '親の最低年齢',
+			'kidsUi.labelNotSet' => '未設定',
+			'kidsUi.labelNotAssessed' => '評価されていない',
+			'kidsUi.labelBlockThisTitle' => 'このタイトルをブロックする',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => '競合するタイトル ID · サーバーの一致を確認してください',
+			'kidsUi.labelBlocked' => 'ブロックされました',
+			'kidsUi.labelFamilyGuide' => 'ファミリーガイド',
+			'kidsUi.labelMovieNightCinemaIntro' => 'ムービーナイト映画の紹介',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => '映画のロード中にシアターを表示します。',
+			'kidsUi.labelWorldsLibraryCheck' => '世界の図書館チェック',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => '利用可能なすべてのライブラリがロードされました。',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'TMDB を通じて米国、英国、ドイツの認定を確認し、Cinemeta の説明でコンテンツの手がかりを探します。子の詳細ではなく、共有タイトル ID をチェックします。レビューはこのデバイスに保存されます。',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'ホームで映画や番組をチェック',
+			'kidsUi.labelCheckThisTitle' => 'このタイトルをチェックしてください',
+			'kidsUi.labelOnlyVerifiedTitles' => '確認済みのタイトルのみ',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'レビューされるまで、未チェックのタイトルと矛盾する評価を非表示にします。既知の年齢が必要です。',
+			'kidsUi.labelContentLimits' => 'コンテンツの制限',
+			'kidsUi.labelMaximumIntensityAllowed' => '許容される最大強度',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'あなたの評価と英語のメタデータの手がかりを使用します。ラベルのないシーンは見逃される可能性があります。',
+			'kidsUi.labelNeedsReview' => '見直しが必要',
+			'kidsUi.labelCheckedTitles' => 'チェックしたタイトル',
+			'kidsUi.labelPyjamas' => 'パジャマ',
+			'kidsUi.labelGoodnight' => 'おやすみ',
+			'kidsUi.labelFinishThisEpisode' => 'このエピソードを終了する',
+			'kidsUi.labelRemoveFromKidsRadio' => 'キッズラジオから削除',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'キッズラジオに追加 • 評価とライブラリのルールが適用されます',
+			'kidsUi.labelRemoveFromAskAParent' => '保護者に尋ねるから削除',
+			'kidsUi.labelShowTitleInAskAParent' => '「保護者に尋ねる」にタイトルを表示',
+			'kidsUi.labelRemoveFromLearningHours' => '学習時間から外す',
+			'kidsUi.labelAllowDuringLearningHours' => '学習時間中は許可する',
+			'kidsUi.labelRemoveFromParentPicks' => '親選択から削除',
+			'kidsUi.labelSendToParentPicks' => '親の選択に送信',
+			'kidsUi.labelUnhide' => '再表示',
+			'kidsUi.labelHide' => '隠す',
+			'kidsUi.labelRemoveApproval' => '承認を削除する',
+			'kidsUi.labelApprove' => '承認する',
+			'kidsUi.labelApproveForAllLinkedKids' => 'リンクされているすべての子供を承認する',
+			'kidsUi.labelParentPicks' => '親が選ぶ',
+			'kidsUi.labelSpace' => '宇宙',
+			'kidsUi.labelBecauseYouLove' => '好きな作品から…',
+			'kidsUi.labelNewAdventures' => '新しい冒険',
+			'kidsUi.labelCosyStories' => '居心地の良い物語',
+			'kidsUi.labelMadeForYou' => 'あなたのために作られました',
+			'kidsUi.labelFastFun' => '早くて楽しい',
+			'kidsUi.labelHeroes' => 'ヒーローたち',
+			'kidsUi.labelFairyTales' => 'おとぎ話',
+			'kidsUi.labelSingAlong' => '一緒に歌おう',
+			'kidsUi.labelRobots' => 'ロボット',
+			'kidsUi.labelDragons' => 'ドラゴンズ',
+			'kidsUi.labelMysteries' => 'ミステリー',
+			'kidsUi.labelSports' => 'スポーツ',
+			'kidsUi.labelPirates' => '海賊',
+			'kidsUi.labelBedtime' => '就寝時間',
+			'kidsUi.labelTogether' => '一緒に',
+			'kidsUi.labelCrown' => 'クラウン',
+			'kidsUi.labelFlower' => '花',
+			'kidsUi.labelStar' => 'スター',
+			'kidsUi.labelHeadphones' => 'ヘッドフォン',
+			'kidsUi.labelNone' => 'なし',
+			'kidsUi.labelFox' => 'キツネ',
+			'kidsUi.labelBear' => 'クマ',
+			'kidsUi.labelOwl' => 'フクロウ',
+			'kidsUi.labelPanda' => 'パンダ',
+			'kidsUi.labelCat' => '猫',
+			'kidsUi.labelDog' => '犬',
+			'kidsUi.labelScaryScenes' => '怖いシーン',
+			'kidsUi.labelViolence' => '暴力',
+			'kidsUi.labelStrongLanguage' => '強い言葉遣い',
+			'kidsUi.labelMatureThemes' => '成人向けのテーマ',
+			'kidsUi.labelFlashingLights' => 'ライトの点滅',
+			'kidsUi.labelIntenseScenes' => '激しいシーン',
+			'kidsUi.labelSexualContent' => '性的なコンテンツ',
+			'kidsUi.labelAlcoholAndDrugs' => 'アルコールと薬物',
+			'kidsUi.labelMild' => 'マイルド',
+			'kidsUi.labelModerate' => '中等度',
+			'kidsUi.labelStrong' => '強い',
+			'kidsUi.labelWatchRequest' => '視聴リクエスト',
+			'kidsUi.labelIncludingShortEpisodes' => '短いエピソードも含めて',
+			'kidsUi.labelSpaceUnknown' => '未知の空間',
+			'kidsUi.labelUnrated' => '未評価',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => '認定のために Discover で TMDB に接続します。',
+			'kidsUi.labelMovie' => '映画',
+			'kidsUi.welcomeName' => ({required Object name}) => 'ようこそ、${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name}の番',
+			'kidsUi.passName' => ({required Object name}) => '${name}に渡します',
+			'kidsUi.chooseDevice' => ({required Object name}) => '${name} に選んでもらいましょう',
+			'kidsUi.voteDevice' => ({required Object name}) => '${name} に投票する',
+			'kidsUi.seatCount' => ({required Object count}) => '8席中${count}席が埋まりました',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => '投票者 ${number}/${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number}/${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score}ポイント',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} 分利用可能',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count}分',
+			'kidsUi.minutesLeft' => ({required Object count}) => '残り ${count} 分',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count}時間',
+			'kidsUi.cinemaName' => ({required Object name}) => 'シネマ: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => '${name}を見たから',
+			'kidsUi.addCollection' => ({required Object name}) => '${name}に追加',
+			'kidsUi.removeCollection' => ({required Object name}) => '${name} から削除',
+			'kidsUi.travelTitle' => ({required Object count}) => '選択されたダウンロード (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} がキューに登録されました',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} はキューに登録されていません。接続、ストレージ、ダウンロードの設定を確認してください。',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} 個あり',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} が選択されました',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => '${number}/${total} をチェック中',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} チェック済み',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count}は利用不可',
+			'kidsUi.cannotOpen' => ({required Object name}) => '${name}を開けませんでした。',
+			'kidsUi.serverRating' => ({required Object name}) => 'サーバー: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => '親: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => '映画メタの手掛かり: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count}タイトル搭載',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => '続行 S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => '精神的苦痛',
+			'kidsUi.labelRooftops' => '屋上',
+			'kidsUi.labelMoonrise' => '月の出',
+			'kidsUi.labelSunlitCoast' => '陽光の海岸',
+			'kidsUi.labelAfterglow' => '残光',
 			_ => null,
 		};
 	}

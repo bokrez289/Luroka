@@ -1,4 +1,4 @@
-import '../widgets/quit_luroka_dialog.dart';
+import '../widgets/back_exit_hint.dart';
 import 'dart:async';
 import '../services/kids_profile_service.dart';
 import 'profile/kids_settings_screen.dart';
@@ -124,7 +124,7 @@ import 'settings/screen_time_screen.dart';
 /// Desktop embedders report every hardware key as a keyboard key, so a remote
 /// (HDMI-CEC, IR receiver) Escape cannot be told apart from a keyboard Escape.
 /// TV mode is the signal that the machine is remote-driven: there Escape stays
-/// Back and keeps the exit-confirmation dialog.
+/// Back and keeps the double-Back exit behavior.
 @visibleForTesting
 bool shouldHandleDesktopRootEscape({
   required bool isDesktop,
@@ -352,7 +352,22 @@ List<NavigationTab> mainScreenBottomNavigationTabs({
   bool hasDownloads = false,
 }) {
   if (!isMobile) return visibleTabs;
-  if (isOffline || KidsProfileService.instance.isActiveKids) return visibleTabs;
+  if (isOffline) return visibleTabs;
+  if (KidsProfileService.instance.useKidsTheme) {
+    return [
+      for (final tab in visibleTabs) ...[
+        if (tab.id == NavigationTabId.search)
+          NavigationTab(
+            id: NavigationTabId.kidsWorlds,
+            onlineOnly: true,
+            icon: Icons.explore_rounded,
+            getLabel: () => t.kidsUi.labelWorlds,
+          ),
+        if (tab.id != NavigationTabId.settings) tab,
+      ],
+    ];
+  }
+  if (KidsProfileService.instance.isActiveKids) return visibleTabs;
   const utilities = {NavigationTabId.settings, NavigationTabId.downloads, NavigationTabId.liveTv};
   final tabs = visibleTabs
       .where(
@@ -646,9 +661,7 @@ class _MainScreenState extends State<MainScreen>
   /// fallback prime that fires mid-bind leaves the settle prime armed.
   static const _startupSettleFallback = Duration(seconds: 15);
 
-  /// Re-entrancy guard for the root exit dialog: two Back events in the same
-  /// frame (key event plus a platform pop) must not stack two dialogs.
-  bool _exitPromptVisible = false;
+  final _exitHint = BackExitHint();
   bool _downloadNotificationReady = false;
 
   void _scheduleDownloadNotification() {
@@ -1234,6 +1247,7 @@ class _MainScreenState extends State<MainScreen>
     downloadNotificationNavigation.removeListener(_scheduleDownloadNotification);
     _dockProfileFocus.dispose();
     _libraryMenuFocus.dispose();
+    _exitHint.clear();
     _dockSearchFocus.dispose();
     _dockReadyFocus.dispose();
     _dockWatchTogetherFocus.dispose();
@@ -1277,7 +1291,7 @@ class _MainScreenState extends State<MainScreen>
   void onWindowClose() => _requestDesktopExit();
 
   /// Quits through the root exit observer so exit teardown runs. Shared by the
-  /// window close button and the root exit dialog's confirm; overlapping
+  /// window close button and the confirmed root Back; overlapping
   /// requests join the one in flight.
   void _requestDesktopExit() {
     unawaited(
@@ -1305,6 +1319,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _exitHint.clear();
     // Always consume: the gates latch backgrounding on every lifecycle event.
     final resumedFromBackground = _profileSelectionResumeGate.consumePromptOn(state);
     final refreshStaleContent = _contentRefreshResumeGate.consumeRefreshOn(state);
@@ -1352,7 +1367,10 @@ class _MainScreenState extends State<MainScreen>
     for (final tab in _contentTabs) {
       _onScreen<Refreshable>(tab, (screen) => screen.refresh());
     }
-    if (_tvCinema && _usesTopDock && _currentTab == NavigationTabId.discover && ModalRoute.isCurrentOf(context) == true) {
+    if (_tvCinema &&
+        _usesTopDock &&
+        _currentTab == NavigationTabId.discover &&
+        ModalRoute.isCurrentOf(context) == true) {
       final home = context.read<DiscoverProvider>();
       final load = home.activeLoad;
       if (!home.hasFreshHome && load != null) _homeStartup.currentState?.waitForRefresh(load);
@@ -1427,6 +1445,7 @@ class _MainScreenState extends State<MainScreen>
     return switch (tab) {
       NavigationTabId.discover => DiscoverScreen(
         key: _screenKeys[tab],
+        worldsShell: _worldsShell,
         onKidsBrowse: (kind) =>
             _selectTab(kind == MediaKind.movie ? NavigationTabId.kidsMovies : NavigationTabId.kidsShows),
       ),
@@ -1463,6 +1482,7 @@ class _MainScreenState extends State<MainScreen>
       NavigationTabId.settings => SettingsScreen(key: _screenKeys[tab]),
       NavigationTabId.kidsMovies => KidsCatalogScreen(key: _screenKeys[tab], kind: MediaKind.movie),
       NavigationTabId.kidsShows => KidsCatalogScreen(key: _screenKeys[tab], kind: MediaKind.show),
+      NavigationTabId.kidsWorlds => const SizedBox.shrink(),
     };
   }
 
@@ -1786,6 +1806,14 @@ class _MainScreenState extends State<MainScreen>
   }
 
   void _focusContent({bool restorePreviousFocus = true}) {
+    // Down from the Home dock enters Spotlight, not a remembered shelf behind it.
+    if (_usesTopDock &&
+        _tvCinema &&
+        _currentTab == NavigationTabId.discover &&
+        !KidsProfileService.instance.isActiveKids &&
+        SettingsService.instance.read(SettingsService.showHeroSection)) {
+      restorePreviousFocus = false;
+    }
     setState(() => _isSidebarFocused = false);
     _updateTvosMenuPassthrough();
     if (restorePreviousFocus) {
@@ -1880,7 +1908,7 @@ class _MainScreenState extends State<MainScreen>
       return KeyEventResult.handled;
     }
 
-    unawaited(_confirmRootExit());
+    _confirmRootExit();
     return KeyEventResult.handled;
   }
 
@@ -1890,27 +1918,12 @@ class _MainScreenState extends State<MainScreen>
     if (tabs.isNotEmpty) _selectTab(tabs.first.id);
   }
 
-  /// Asks before leaving the app from the home root, on mobile and TV alike.
-  ///
-  /// Stay is the autofocus default, so a stray remote Back — or a second Back
-  /// racing the dialog open — lands on "stay"; the dialog route itself pops on
-  /// a further Back, which is also a stay. Exit then quits through the same
-  /// paths the window close button uses.
-  Future<void> _confirmRootExit() async {
-    if (_exitPromptVisible) return;
-    _exitPromptVisible = true;
-    try {
-      final confirmed = await showQuitLurokaDialog(context);
-      if (!confirmed || !mounted) return;
-      // AppExitService.requestExit is a required exit on desktop, which skips
-      // the root exit observer's teardown; quit the way the close button does.
-      if (PlatformDetector.isDesktopOS()) {
-        _requestDesktopExit();
-      } else {
-        unawaited(AppExitService.requestExit());
-      }
-    } finally {
-      _exitPromptVisible = false;
+  void _confirmRootExit() {
+    if (!_exitHint.confirm(context, t.common.exitHint, countdown: true)) return;
+    if (PlatformDetector.isDesktopOS()) {
+      _requestDesktopExit();
+    } else {
+      unawaited(AppExitService.requestExit());
     }
   }
 
@@ -2055,6 +2068,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void didPushNext() {
+    _exitHint.clear();
     _setTvosMenuPassthrough(false);
     // A pushed detail route covers the bottom bar — drop the mini-player to
     // the true (safe-area) bottom while it's hidden.
@@ -2136,7 +2150,20 @@ class _MainScreenState extends State<MainScreen>
     _fullRefreshContentTabs();
   }
 
+  void _openKidsWorlds() {
+    if (_isOffline || !KidsProfileService.instance.isActiveKids) return;
+    if (_currentTab != NavigationTabId.discover) _selectTab(NavigationTabId.discover);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _currentTab == NavigationTabId.discover && KidsProfileService.instance.isActiveKids) {
+        _onScreen<DiscoverScreenState>(_currentTab, (screen) => screen.openKidsWorlds());
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   void _selectTab(NavigationTabId tab, {bool focusSearchInput = true}) {
+    _exitHint.clear();
+    if (tab == NavigationTabId.kidsWorlds) return _openKidsWorlds();
     if (KidsProfileService.instance.isActiveKids && tab == NavigationTabId.settings) {
       unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KidsSettingsScreen())));
       return;
@@ -2357,9 +2384,45 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
+  Widget _worldsShell(BuildContext context, Widget overview) {
+    if (!mounted || _isOffline || !PlatformDetector.isMobile(context) || !KidsProfileService.instance.useKidsTheme) {
+      return overview;
+    }
+    final tabs = _getBottomNavigationTabs(context);
+    void select(NavigationTabId tab) {
+      if (tab == NavigationTabId.kidsWorlds || !mounted || ModalRoute.isCurrentOf(context) != true) return;
+      Navigator.of(context).pop();
+      _selectTab(tab);
+    }
+
+    final landscape = PlatformDetector.shouldUseLandscapeNavigationRail(context);
+    return MobileShellScaffold(
+      body: landscape
+          ? Row(
+              children: [
+                MobileNavigationRail(
+                  tabs: tabs,
+                  selectedTab: NavigationTabId.kidsWorlds,
+                  showLabels: true,
+                  profile: PlatformDetector.isLandscapeTablet(context) ? const KidsProfileMenu() : null,
+                  onDestinationSelected: select,
+                ),
+                Expanded(child: overview),
+              ],
+            )
+          : overview,
+      bottomNavigationBar: landscape
+          ? null
+          : LurokaMobileNavigation(tabs: tabs, selected: NavigationTabId.kidsWorlds, onSelected: select),
+    );
+  }
+
   List<NavigationTab> _getBottomNavigationTabs(BuildContext context) {
     final tablet = PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600;
-    final hasDownloads = tablet && context.select<DownloadProvider, bool>((provider) => provider.hasVisibleDownloads);
+    final hasDownloads =
+        tablet &&
+        !KidsProfileService.instance.isActiveKids &&
+        context.select<DownloadProvider, bool>((provider) => provider.hasVisibleDownloads);
     return mainScreenBottomNavigationTabs(
       visibleTabs: _getVisibleTabs(_isOffline),
       isMobile: PlatformDetector.isMobile(context),
@@ -2750,7 +2813,10 @@ class _MainScreenState extends State<MainScreen>
     setState(() => _isSidebarFocused = true);
     if (previous != NavigationTabId.discover) _selectTab(NavigationTabId.discover);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_tvCinema || _currentTab != NavigationTabId.discover || ModalRoute.isCurrentOf(context) != true) {
+      if (!mounted ||
+          !_tvCinema ||
+          _currentTab != NavigationTabId.discover ||
+          ModalRoute.isCurrentOf(context) != true) {
         return;
       }
       final home = _screenKeys[NavigationTabId.discover]?.currentState;
@@ -2881,7 +2947,7 @@ class _MainScreenState extends State<MainScreen>
             borderRadius: 20,
             semanticLabel: t.common.search,
             onSelect: _openDockSearch,
-            onNavigateDown: _tvCinema && _currentTab == NavigationTabId.discover ? _focusContent : _openDockSearch,
+            onNavigateDown: _focusContent,
             onNavigateLeft: _focusLeftOfDockSearch,
             onNavigateRight: showReady ? _dockReadyFocus.requestFocus : _dockProfileFocus.requestFocus,
             child: Padding(
@@ -2921,7 +2987,24 @@ class _MainScreenState extends State<MainScreen>
             padding: const EdgeInsets.all(4),
             child: active == null
                 ? const Icon(Icons.person_rounded, size: 26)
-                : ProfileAvatar(profile: active, size: 28, avatarUrl: profile.avatarUrlFor(active.id)),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (KidsProfileService.instance.isActiveKids && MediaQuery.sizeOf(context).width >= 850)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 120),
+                            child: Text(
+                              t.kids.welcome(name: active.displayName),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ProfileAvatar(profile: active, size: 28, avatarUrl: profile.avatarUrlFor(active.id)),
+                    ],
+                  ),
           ),
         ),
         if (!cinema || MediaQuery.sizeOf(context).width >= 900 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
@@ -2936,13 +3019,7 @@ class _MainScreenState extends State<MainScreen>
 
   Future<void> _openDockProfile(BuildContext context) async {
     final profile = context.read<ActiveProfileProvider>();
-    if (KidsProfileService.instance.isActiveKids) {
-      await Navigator.of(
-        context,
-        rootNavigator: true,
-      ).push(MaterialPageRoute<void>(builder: (_) => const ProfileSwitchScreen()));
-      return;
-    }
+    final owner = profile.active?.id;
     final anchor = _dockProfileFocus.context?.findRenderObject();
     if (anchor is! RenderBox || !anchor.hasSize) return;
     final onHome = _currentTab == NavigationTabId.discover && !_isOffline;
@@ -2955,7 +3032,7 @@ class _MainScreenState extends State<MainScreen>
       showCustomizeHome: onHome && context.read<HomeLayoutProvider?>()?.profileId != null,
       showRefreshHome: onHome,
     );
-    if (!context.mounted) return;
+    if (!context.mounted || owner != profile.active?.id || profile.isBinding) return;
     switch (choice) {
       case 'switch_profile':
         await Navigator.of(
@@ -2970,6 +3047,10 @@ class _MainScreenState extends State<MainScreen>
         _selectTab(NavigationTabId.downloads);
         _focusContent(restorePreviousFocus: false);
       case 'settings':
+        if (KidsProfileService.instance.isActiveKids) {
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KidsSettingsScreen()));
+          return;
+        }
         _selectTab(NavigationTabId.settings);
         _focusContent(restorePreviousFocus: false);
       case 'customize_home':
@@ -3193,7 +3274,9 @@ class _MainScreenState extends State<MainScreen>
                       : Stack(
                           children: [
                             Positioned.fill(
-                              top: _currentTab == NavigationTabId.settings || _inCinema || _inTvExplore ? 0 : TvHeader.height,
+                              top: _currentTab == NavigationTabId.settings || _inCinema || _inTvExplore
+                                  ? 0
+                                  : TvHeader.height,
                               child: FocusScope(node: _contentFocusScope, child: _buildTickerAwareStack(context)),
                             ),
                             if (_currentTab != NavigationTabId.settings && !_inCinema)
@@ -3219,6 +3302,9 @@ class _MainScreenState extends State<MainScreen>
                                               )
                                               .toList(),
                                     selected: _currentTab,
+                                    onWorlds: KidsProfileService.instance.useKidsTheme && !_isOffline
+                                        ? _openKidsWorlds
+                                        : null,
                                     onFocusWithin: (focused) {
                                       if (focused && !_isSidebarFocused) {
                                         setState(() => _isSidebarFocused = true);
@@ -3268,10 +3354,22 @@ class _MainScreenState extends State<MainScreen>
                     _scheduleNavBarMeasure(rail: true);
                     return MobileNavigationRail(
                       key: _navBarKey,
+                      profile:
+                          !_isOffline &&
+                              PlatformDetector.isLandscapeTablet(context) &&
+                              KidsProfileService.instance.useKidsTheme
+                          ? const KidsProfileMenu()
+                          : null,
                       tabs: _getBottomNavigationTabs(context),
                       selectedTab: _currentTab,
                       showLabels: showNavBarLabels || KidsProfileService.instance.isActiveKids,
-                      onDestinationSelected: _selectTab,
+                      onDestinationSelected: (tab) {
+                        if (tab == NavigationTabId.discover && _currentTab == tab) {
+                          _onScreen<HomeScrollToTop>(tab, (screen) => screen.scrollHomeToTop());
+                        } else {
+                          _selectTab(tab);
+                        }
+                      },
                       onLibrariesLongPress: () => _showLibraryQuickPicker(context),
                       isOffline: _isOffline,
                       isReconnecting: _isReconnecting,

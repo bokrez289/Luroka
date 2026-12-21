@@ -1,3 +1,6 @@
+import '../media/catalog_item_ref.dart';
+import '../screens/profile/parent_access.dart';
+import '../screens/profile/family_guide.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -828,6 +831,13 @@ class MediaContextMenuState extends State<MediaContextMenu> {
     final itemSeriesKey = mediaKind == MediaKind.episode ? mediaItem.grandparentId : mediaItem.parentId;
 
     return [
+      if ((isMovieOrShow || mediaItem.isEpisode || mediaKind == MediaKind.track) &&
+          mediaItem.serverId != null &&
+          !mediaItem.isCatalogItem &&
+          KidsProfileService.instance
+              .childrenOf(KidsProfileService.instance.activeId ?? '')
+              .any((id) => !mediaItem.isEpisode || KidsProfileService.instance.approvedOnlyFor(id)))
+        _MenuAction(value: 'kids_pick', icon: Symbols.family_restroom_rounded, label: t.family.kidsProfiles),
       if (mediaKind.isMusic) ..._musicMenuActions(context, menu, mediaItem),
       if (hasActiveProgress)
         _MenuAction(value: 'play_from_beginning', icon: Symbols.replay_rounded, label: t.mediaMenu.playFromBeginning),
@@ -1063,6 +1073,102 @@ class MediaContextMenuState extends State<MediaContextMenu> {
     }
   }
 
+  Future<void> _kidsPick(BuildContext context, MediaItem item) async {
+    final kids = KidsProfileService.instance;
+    final parent = kids.activeId;
+    if (parent == null ||
+        kids.isActiveKids ||
+        !await ensureParentAccess(context) ||
+        !context.mounted ||
+        kids.activeId != parent)
+      return;
+    final children = context
+        .read<ActiveProfileProvider>()
+        .profiles
+        .where((p) => kids.parentFor(p.id) == parent)
+        .toList();
+    final choice = await showDialog<(String, String)>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(item.displayTitle),
+        children: [
+          for (final child in children)
+            if (!item.isEpisode || kids.approvedOnlyFor(child.id)) ...[
+              ListTile(title: Text(child.displayName)),
+              if (item.kind == MediaKind.track)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(ctx, (child.id, 'radio')),
+                  child: Text(
+                    kids.radioKeys(child.id).contains(item.globalKey)
+                        ? t.kidsUi.labelRemoveFromKidsRadio
+                        : t.kidsUi.labelAddToKidsRadioRatingAndLibraryRules,
+                  ),
+                )
+              else
+                for (final action in {
+                  if (item.isMovie || item.isShow) 'guide': t.kidsUi.labelFamilyIntelligence,
+                  if (kids.approvedOnlyFor(child.id))
+                    'offer': kids.offers(child.id).containsKey(item.globalKey)
+                        ? t.kidsUi.labelRemoveFromAskAParent
+                        : t.kidsUi.labelShowTitleInAskAParent,
+                  if (!item.isEpisode)
+                    'learning': kids.learningKeys(child.id).contains(item.globalKey)
+                        ? t.kidsUi.labelRemoveFromLearningHours
+                        : t.kidsUi.labelAllowDuringLearningHours,
+                  if (!item.isEpisode)
+                    'send': kids.sentKeys(child.id).contains(item.globalKey)
+                        ? t.kidsUi.labelRemoveFromParentPicks
+                        : t.kidsUi.labelSendToParentPicks,
+                  if (!item.isEpisode) 'hide': kids.hiddenKeys(child.id).contains(item.globalKey) ? t.kidsUi.labelUnhide : t.kidsUi.labelHide,
+                  if (!item.isEpisode)
+                    'approve': kids.approvedTitlesFor(child.id).containsKey(item.globalKey)
+                        ? t.kidsUi.labelRemoveApproval
+                        : t.kidsUi.labelApprove,
+                }.entries)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(ctx, (child.id, action.key)),
+                    child: Text(action.value),
+                  ),
+            ],
+          if (!item.isEpisode && item.kind != MediaKind.track && children.length > 1)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, ('', 'all')),
+              child: Text(t.kidsUi.labelApproveForAllLinkedKids),
+            ),
+        ],
+      ),
+    );
+    if (choice == null || !context.mounted || kids.activeId != parent) return;
+    try {
+      if (choice.$2 == 'guide') {
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => FamilyGuide(child: choice.$1, parent: parent, item: item),
+        ));
+      } else if (choice.$2 == 'radio') {
+        await kids.toggleRadio(parent, choice.$1, item);
+      } else if (choice.$2 == 'learning') {
+        await kids.toggleLearning(parent, choice.$1, item);
+      } else if (choice.$2 == 'offer') {
+        await kids.offer(parent, choice.$1, item);
+      } else if (choice.$2 == 'all' || choice.$2 == 'approve') {
+        for (final child in children.where((p) => choice.$2 == 'all' || p.id == choice.$1)) {
+          await kids.setTitleApproval(
+            child.id,
+            parent,
+            item.globalKey,
+            title: choice.$2 != 'all' && kids.approvedTitlesFor(child.id).containsKey(item.globalKey)
+                ? null
+                : item.displayTitle,
+          );
+        }
+      } else {
+        await kids.parentPick(parent, choice.$1, item, hide: choice.$2 == 'hide');
+      }
+    } catch (_) {
+      if (context.mounted) await showErrorDialog(context, t.kids.saveFailed);
+    }
+  }
+
   Future<void> _dispatchListSelection(BuildContext context, String? selected, _MenuContext menu) async {
     switch (selected) {
       case 'toggle_home_pin':
@@ -1110,6 +1216,9 @@ class MediaContextMenuState extends State<MediaContextMenu> {
   }) async {
     final mediaItem = menu.mediaItem!;
     switch (selected) {
+      case 'kids_pick':
+        await _kidsPick(context, menu.mediaItem!);
+        break;
       case 'play_from_beginning':
         outcome.didNavigate = true;
         if (context.mounted) {
@@ -1193,7 +1302,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
         await _handleRemoveSyncRule(context);
         break;
       case 'toggle_watchlist':
-        await _handleWatchlistToggle(
+        await handleWatchlistToggle(
           context,
           mediaItem,
           menu.catalogSources!,
@@ -1340,7 +1449,7 @@ class MediaContextMenuState extends State<MediaContextMenu> {
   /// menu was built must not flip a press into a removal. With several
   /// capable sources a chooser opens and the picked source toggles by its
   /// own (by now resolved) membership, mirroring the detail screen.
-  Future<void> _handleWatchlistToggle(
+  static Future<void> handleWatchlistToggle(
     BuildContext context,
     MediaItem item,
     CatalogSourcesProvider catalogSources,

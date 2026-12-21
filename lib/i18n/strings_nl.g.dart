@@ -35,7 +35,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsNl _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsNl $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsNl(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsNl extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$nl tvEdgeMenu = _Translations$tvEdgeMenu$nl._(_root);
 	@override late final _Translations$showDetailLayout$nl showDetailLayout = _Translations$showDetailLayout$nl._(_root);
 	@override late final _Translations$iconStyles$nl iconStyles = _Translations$iconStyles$nl._(_root);
+	@override late final _Translations$kidsUi$nl kidsUi = _Translations$kidsUi$nl._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$nl extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Rustig nachtlandschap';
 	@override String get movieShelf => 'Film tijd';
-	@override String get showShelf => 'Vind je volgende show';
+	@override String get showShelf => 'Series';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Feesttent';
 	@override String get electric => 'Elektrisch';
@@ -901,7 +902,7 @@ class _Translations$kids$nl extends Translations$kids$en {
 	@override String get approvedOnlyHint => 'Open een film of serie en kies Meer → Goedkeuren voor kinderen. Leeftijds- en bibliotheekregels blijven gelden. Nieuwe titels in lijsten worden niet automatisch goedgekeurd.';
 	@override String get approvedTitles => 'Goedgekeurde titels';
 	@override String get approveForKids => 'Goedkeuren voor kinderen';
-	@override String get watchAgain => 'Kijk opnieuw';
+	@override String get watchAgain => 'Opnieuw kijken';
 	@override String get myFavorites => 'Mijn favorieten';
 	@override String get newEpisodesOfMyShows => 'Nieuwe afleveringen van mijn series';
 	@override String get parentList => 'MDBList gekozen door ouders';
@@ -974,7 +975,7 @@ class _Translations$kids$nl extends Translations$kids$en {
 	@override String get featuredOlder => 'In de schijnwerpers';
 	@override String get moreInfo => 'Meer informatie';
 	@override String get movies => 'Films';
-	@override String get shows => 'Toont';
+	@override String get shows => 'Series';
 	@override String get profiles => 'Profielen';
 	@override String get adultBadge => 'Volwassenen';
 	@override String get avatar => 'Kies je karakter';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$nl extends Translations$iconStyles$en {
 	@override String get lucideDescription => 'Strakke lijnpictogrammen met Material-alternatieven voor niet-beschikbare symbolen.';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$nl extends Translations$kidsUi$en {
+	_Translations$kidsUi$nl._(TranslationsNl root) : this._root = root, super.internal(root);
+
+	final TranslationsNl _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Maanlicht';
+	@override String get labelGalaxy => 'Melkweg';
+	@override String get labelRedCarpet => 'Rode loper';
+	@override String get labelTreehouse => 'Boomhut';
+	@override String get labelBeach => 'Strand';
+	@override String get labelCastle => 'Kasteel';
+	@override String get labelCamping => 'Kamperen';
+	@override String get labelWinter => 'Winter';
+	@override String get labelUnderwater => 'Onder water';
+	@override String get labelTapYourFavourite => 'Tik op je favoriet';
+	@override String get labelDecideLater => 'Beslis later';
+	@override String get labelGettingYourMovieReady => 'Je film voorbereiden...';
+	@override String get labelSkipIntro => 'Intro overslaan';
+	@override String get labelWatchLater => 'Later kijken';
+	@override String get labelSavedToWatchLater => 'Opgeslagen om later te bekijken';
+	@override String get labelRemovedFromWatchLater => 'Verwijderd uit Later bekijken';
+	@override String get labelCarousel => 'Carrousel';
+	@override String get labelBeforeBed => 'Voor het slapen gaan';
+	@override String get labelNewForYou => 'Nieuw voor jou';
+	@override String get labelLittleKids => 'Kleine kinderen';
+	@override String get labelWorlds => 'Werelden';
+	@override String get labelExploreWorlds => 'Ontdek werelden';
+	@override String get labelCharacters => 'Karakters';
+	@override String get labelDinosaurs => 'Dinosaurussen';
+	@override String get labelDinos => 'Dino\'s';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Bibliotheeklijst niet beschikbaar. Controleer uw serververbinding.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Lijst met serverbibliotheken is onvolledig. Controleer de beschikbaarheid van de server.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Er zijn geen bibliotheken geretourneerd door de verbonden servers.';
+	@override String get labelTravel => 'Reizen';
+	@override String get labelWatchAgain => 'Opnieuw kijken';
+	@override String get labelChooseATitle => 'Kies een titel';
+	@override String get labelAllTitles => 'Alle titels';
+	@override String get labelQuickWatch => 'Kort kijken';
+	@override String get labelAddedToMyFavourites => 'Toegevoegd aan Mijn favorieten';
+	@override String get labelRemovedFromMyFavourites => 'Verwijderd uit Mijn favorieten';
+	@override String get labelPickAStory => 'Kies een verhaal';
+	@override String get labelNotTonight => 'Niet vanavond';
+	@override String get labelIdWatchIt => 'Ik zou ernaar kijken';
+	@override String get labelLoveIt => 'Ik vind het geweldig!';
+	@override String get labelAnything => 'Wat dan ook';
+	@override String get labelViewer => 'Kijker';
+	@override String get labelNewToUs => 'Nieuw voor ons';
+	@override String get labelFavourites => 'Favorieten';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Geen afnemers deze keer. Probeer de films in willekeurige volgorde af te spelen.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Deze film is niet meer voor iedereen beschikbaar.';
+	@override String get labelOff => 'Uit';
+	@override String get labelShuffle => 'Schudden';
+	@override String get labelGuest => 'Gast';
+	@override String get labelAddSomeone => 'Voeg iemand toe';
+	@override String get labelMum => 'Mama';
+	@override String get labelDad => 'Papa';
+	@override String get labelFriend => 'Vriend';
+	@override String get labelEnterAName => 'Voer een naam in';
+	@override String get labelChooseADifferentName => 'Kies een andere naam.';
+	@override String get labelCancel => 'Annuleren';
+	@override String get labelAdd => 'Toevoegen';
+	@override String get labelFamilyNight => 'Gezinsavond';
+	@override String get labelJustMe => 'Alleen ik';
+	@override String get labelWatchTogether => 'Samen kijken';
+	@override String get labelPastNights => 'Vorige avonden';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Iedereen stemt. Gasten houden zich aan de kijklimieten van de kinderen.';
+	@override String get labelContinue => 'Ga door';
+	@override String get labelFunny => 'Grappig';
+	@override String get labelMagic => 'Magie';
+	@override String get labelAdventure => 'Avontuur';
+	@override String get labelAnimals => 'Dieren';
+	@override String get labelSleepy => 'Slaperig';
+	@override String get labelAnyLength => 'Elke lengte';
+	@override String get labelUpTo30Min => 'Tot 30 minuten';
+	@override String get labelUpTo1Hour => 'Tot 1 uur';
+	@override String get labelFullMovie => 'Volledige film';
+	@override String get labelSkipAndSurpriseUs => 'Sla over en verras ons';
+	@override String get labelFindMovies => 'Zoek films';
+	@override String get labelPickForUs => 'Kies voor ons';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Alle bijpassende films zijn er al.';
+	@override String get labelChooseAnotherMovie => 'Kies een andere film';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Nog geen wedstrijden. Probeer een andere stemming of lengte.';
+	@override String get labelStartVoting => 'Begin met stemmen';
+	@override String get labelPickForMe => 'Kies voor mij';
+	@override String get labelBrowseAll => 'Blader door alles';
+	@override String get labelReplaceLast => 'Als laatste vervangen';
+	@override String get labelAddMovie => 'Film toevoegen';
+	@override String get labelChooseYourMovie => 'Kies je film';
+	@override String get label01Or2Points => '0, 1 of 2 punten';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Nog steeds gebonden! Een willekeurige trekking heeft deze film uitgekozen.';
+	@override String get labelStartMovie => 'Film starten';
+	@override String get labelHideResults => 'Resultaten verbergen';
+	@override String get labelSeeResults => 'Zie resultaten';
+	@override String get labelVoteAgain => 'Stem opnieuw';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Films die u hier start, verschijnen op deze plank.';
+	@override String get labelCouldNotSaveYourCinema => 'Kan je bioscoop niet opslaan.';
+	@override String get labelDidYouEnjoyIt => 'Vond je het leuk?';
+	@override String get labelLovedIt => 'Ik vond het geweldig';
+	@override String get labelItWasGood => 'Het was goed';
+	@override String get labelNotForMe => 'Niet voor mij';
+	@override String get labelCouldNotSaveYourRating => 'Kan uw beoordeling niet opslaan.';
+	@override String get labelMovieNight => 'Filmavond';
+	@override String get labelWhosWatching => 'Wie kijkt er?';
+	@override String get labelWhatsTheMood => 'Wat is de stemming?';
+	@override String get labelChooseAMoodAndALength => 'Kies een stemming en een lengte.';
+	@override String get labelTonightsNominees => 'De genomineerden van vanavond';
+	@override String get labelChooseAMovieOrBrowseAll => 'Kies een film of blader door alles.';
+	@override String get labelChooseAPosterToReplaceIt => 'Kies een poster om deze te vervangen.';
+	@override String get labelYourVotesArePrivate => 'Uw stemmen zijn privé.';
+	@override String get labelReady => 'Klaar';
+	@override String get labelItsATie => 'Het is een gelijkspel!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Beoordeel de finalisten opnieuw. Nog een gelijkspel gaat naar een willekeurige trekking.';
+	@override String get labelFinalVote => 'Eindstemming';
+	@override String get labelStillTied => 'Nog steeds gebonden!';
+	@override String get labelLetTheWheelDecide => 'Laat het wiel beslissen.';
+	@override String get labelTonightsMovie => 'De film van vanavond';
+	@override String get labelTonightsWinner => 'De winnaar van vanavond!';
+	@override String get labelChosenByDraw => 'Gekozen door loting';
+	@override String get labelChooseAMovieToRateIt => 'Kies een film om deze te beoordelen.';
+	@override String get labelYourCinema => 'Jouw bioscoop';
+	@override String get labelRememberedForYourNextMovieNight => 'Onthoud voor je volgende filmavond.';
+	@override String get labelNoIntro => 'Geen inleiding';
+	@override String get labelOriginal => 'Origineel';
+	@override String get labelLagoon => 'Lagune';
+	@override String get labelPeach => 'Perzik';
+	@override String get labelLilac => 'Lila';
+	@override String get labelSailor => 'Zeeman';
+	@override String get labelExplorer => 'Ontdekkingsreiziger';
+	@override String get labelBest => 'Beste';
+	@override String get labelMovies => 'Films';
+	@override String get labelLibraryUnavailable => 'Bibliotheek niet beschikbaar';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Er zijn geen toegestane afleveringen meer beschikbaar';
+	@override String get labelWholeSeason => 'Hele seizoen';
+	@override String get labelSaveSelection => 'Selectie opslaan';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Kan afleveringen niet laden. Probeer het opnieuw.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Er passen geen films bij deze reis. Probeer meer tijd of vrije ruimte.';
+	@override String get labelSelected => 'Geselecteerd';
+	@override String get labelDownloaded => 'Gedownload';
+	@override String get labelSmallest => 'Kleinste';
+	@override String get labelPackForMyTrip => 'Inpakken voor mijn reis';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Kies uw reisduur en bestandsvoorkeur. Pack for my trip vervangt de selectie door films die passen. Kwaliteit is afhankelijk van beschikbare versies.';
+	@override String get labelSearchTitles => 'Zoek titels';
+	@override String get labelJumpToLetter => 'Ga naar de letter';
+	@override String get labelAll => 'Allemaal';
+	@override String get labelShows => 'Series';
+	@override String get labelNoTitlesHereYet => 'Er zijn hier nog geen titels';
+	@override String get labelCouldNotCancelDownload => 'Kan het downloaden niet annuleren';
+	@override String get labelShow => 'Tv-serie';
+	@override String get labelContinueWatching => 'Blijf kijken';
+	@override String get labelShortAdventures => 'Korte avonturen';
+	@override String get labelMiniMovies => 'Mini-films';
+	@override String get labelSomethingNew => 'Iets nieuws';
+	@override String get labelFindMoreShows => 'Vind meer shows';
+	@override String get labelResume => 'Hervatten';
+	@override String get labelPlay => 'Afspelen';
+	@override String get labelStartWatching => 'Begin met kijken';
+	@override String get labelPreviousTitle => 'Vorige titel';
+	@override String get labelNextTitle => 'Volgende titel';
+	@override String get labelDetails => 'Details';
+	@override String get labelRemoveFavourite => 'Favoriet verwijderen';
+	@override String get labelAddFavourite => 'Favoriet toevoegen';
+	@override String get labelRemoveFromWatchLater => 'Verwijderen uit Later bekijken';
+	@override String get labelAddToWatchLater => 'Toevoegen aan Later bekijken';
+	@override String get labelPlayAgain => 'Speel opnieuw';
+	@override String get labelMoreEpisodes => 'Meer afleveringen';
+	@override String get labelJustOneEpisode => 'Slechts één aflevering';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Beëindig een film of aflevering en deze zal hier verschijnen.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Je voltooide verhalen zijn momenteel niet beschikbaar.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Kies je eerste verhaal voor deze collectie.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Deze keer passen geen verhalen. Probeer een langere keuze.';
+	@override String get labelPickAnotherStory => 'Kies een ander verhaal';
+	@override String get labelAddTitles => 'Titels toevoegen';
+	@override String get labelKidsRadio => 'Kinderradio';
+	@override String get labelMyFavourites => 'Mijn favorieten';
+	@override String get labelSomeStoriesAreUnavailable => 'Sommige verhalen zijn niet beschikbaar';
+	@override String get labelSeeAll => 'Bekijk alles';
+	@override String get labelMyCollections => 'Mijn collecties';
+	@override String get labelEditCollections => 'Verzamelingen bewerken';
+	@override String get labelPrepareForTravelParentPin => 'Bereid u voor op reis · Ouder-PIN';
+	@override String get labelWaitingForAnAvailableCopy => 'Wachten op een beschikbaar exemplaar';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Wachten tot de presentator een film kiest';
+	@override String get labelThemeColour => 'Thema kleur';
+	@override String get labelDefault => 'Standaard';
+	@override String get labelSaved => 'Opgeslagen';
+	@override String get labelCouldNotPlayThisTrack => 'Kan dit nummer niet afspelen.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Er zijn momenteel geen goedgekeurde nummers beschikbaar.';
+	@override String get labelSleepTimer => 'Slaaptimer';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Muziek en verhalen uitgekozen door een ouder';
+	@override String get labelTravelMyDownloads => 'Reizen • Mijn downloads';
+	@override String get labelWaitingForAParent => 'Wachten op een ouder';
+	@override String get labelAskAParent => 'Vraag het aan een ouder';
+	@override String get labelHomeStyle => 'Huisstijl';
+	@override String get labelAuto => 'Automatisch';
+	@override String get labelKids => 'Kinderen';
+	@override String get labelOlderKids => 'Oudere kinderen';
+	@override String get labelMyCompanion => 'Mijn metgezel';
+	@override String get labelReadFocusedTitlesAloud => 'Lees gerichte titels hardop';
+	@override String get labelHomeAvatarAccessory => 'Avatar-accessoire voor thuis';
+	@override String get labelOutfit => 'Outfit';
+	@override String get labelColour => 'Kleur';
+	@override String get labelFamilyIntelligence => 'Familie intelligentie';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Controleer leeftijdsclassificaties, bekijk titels en stel inhoudslimieten in';
+	@override String get labelSensitiveContent => 'Gevoelige inhoud';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Verbergt overeenkomsten in Engelse beschrijvingen, genres en adviezen. Ontbrekende of onvolledige labels kunnen scènes missen.';
+	@override String get labelTravelDownloadAllowance => 'Downloadvergoeding voor reizen';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Gebruikt gerapporteerde mediaformaten. Bestaande downloads blijven behouden.';
+	@override String get labelNoLimit => 'Geen limiet';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Speel de volgende aflevering automatisch af';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Altijd uit in de laatste 30 minuten voor het slapengaan.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Start alleen films die passen voor het slapengaan';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Gebruikt de volledige looptijd. Voor films zonder runtime moet dit uitgeschakeld zijn.';
+	@override String get labelSaturdayAndSunday => 'Zaterdag en zondag';
+	@override String get labelUseDailyLimit => 'Gebruik een daglimiet';
+	@override String get labelLearningHours => 'Leeruren';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Alleen titels die door een ouder in Kids-profielen zijn gemarkeerd, kunnen tijdens deze uren worden afgespeeld. Zonder gemarkeerde titels wordt het afspelen geblokkeerd.';
+	@override String get labelLearningStarts => 'Het leren begint';
+	@override String get labelLearningEnds => 'Het leren eindigt';
+	@override String get labelLearning => 'Leren';
+	@override String get labelReviewOnThisDevice => 'Recensie op dit apparaat';
+	@override String get labelAllowOnePlaybackStart => 'Laat één afspeelstart toe';
+	@override String get labelApproveThisEpisode => 'Keur deze aflevering goed';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Keur altijd goed • leeftijds- en bibliotheekregels zijn nog steeds van toepassing';
+	@override String get labelDeny => 'Ontkennen';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Geen bibliotheektitels op Home. Open een film of programma en kies Kinderprofielen.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'Een ouderbeoordeling kan een ontbrekende beoordeling aanvullen. Er gelden nog steeds strengere leeftijds- en bibliotheekregels.';
+	@override String get labelParentMinimumAge => 'Minimumleeftijd ouder';
+	@override String get labelNotSet => 'Niet ingesteld';
+	@override String get labelNotAssessed => 'Niet beoordeeld';
+	@override String get labelBlockThisTitle => 'Blokkeer deze titel';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Conflicterende titel-ID\'s · controleer of uw server overeenkomt';
+	@override String get labelBlocked => 'Geblokkeerd';
+	@override String get labelFamilyGuide => 'Familie gids';
+	@override String get labelMovieNightCinemaIntro => 'Movie Night bioscoopintro';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Laat het theater zien terwijl de film wordt geladen.';
+	@override String get labelWorldsLibraryCheck => 'Wereldbibliotheekcontrole';
+	@override String get labelAllAvailableLibrariesLoaded => 'Alle beschikbare bibliotheken zijn geladen.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Controleer Amerikaanse, Britse en Duitse certificeringen via TMDB en zoek naar inhoudsaanwijzingen in Cinemeta-beschrijvingen. Cheques delen titel-ID\'s, geen kindgegevens. Recensies worden op dit apparaat opgeslagen.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Bekijk films en programma\'s op Home';
+	@override String get labelCheckThisTitle => 'Controleer deze titel';
+	@override String get labelOnlyVerifiedTitles => 'Alleen geverifieerde titels';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Verberg niet-aangevinkte titels en conflicterende beoordelingen totdat ze zijn beoordeeld. Een bekende leeftijd is vereist.';
+	@override String get labelContentLimits => 'Inhoudslimieten';
+	@override String get labelMaximumIntensityAllowed => 'Maximale intensiteit toegestaan';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Gebruikt uw beoordelingen en Engelse metadata-aanwijzingen. Niet-gelabelde scènes kunnen worden gemist.';
+	@override String get labelNeedsReview => 'Moet worden beoordeeld';
+	@override String get labelCheckedTitles => 'Titels gecontroleerd';
+	@override String get labelPyjamas => 'Pyjama\'s';
+	@override String get labelGoodnight => 'Welterusten';
+	@override String get labelFinishThisEpisode => 'Maak deze aflevering af';
+	@override String get labelRemoveFromKidsRadio => 'Verwijderen uit Kinderradio';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Toevoegen aan Kids Radio • classificatie en bibliotheekregels zijn van toepassing';
+	@override String get labelRemoveFromAskAParent => 'Verwijderen uit Vraag het aan een ouder';
+	@override String get labelShowTitleInAskAParent => 'Toon titel in Vraag het aan een ouder';
+	@override String get labelRemoveFromLearningHours => 'Verwijderen uit leeruren';
+	@override String get labelAllowDuringLearningHours => 'Toestaan tijdens leeruren';
+	@override String get labelRemoveFromParentPicks => 'Verwijderen uit bovenliggende keuzes';
+	@override String get labelSendToParentPicks => 'Verzenden naar keuzes van ouders';
+	@override String get labelUnhide => 'Zichtbaar maken';
+	@override String get labelHide => 'Verbergen';
+	@override String get labelRemoveApproval => 'Goedkeuring verwijderen';
+	@override String get labelApprove => 'Goedkeuren';
+	@override String get labelApproveForAllLinkedKids => 'Goedkeuren voor alle gekoppelde kinderen';
+	@override String get labelParentPicks => 'Keuzes van ouders';
+	@override String get labelSpace => 'Heelal';
+	@override String get labelBecauseYouLove => 'Omdat je dit leuk vindt…';
+	@override String get labelNewAdventures => 'Nieuwe avonturen';
+	@override String get labelCosyStories => 'Gezellige verhalen';
+	@override String get labelMadeForYou => 'Gemaakt voor jou';
+	@override String get labelFastFun => 'Snel en leuk';
+	@override String get labelHeroes => 'Helden';
+	@override String get labelFairyTales => 'Sprookjes';
+	@override String get labelSingAlong => 'Zing mee';
+	@override String get labelRobots => 'Robots';
+	@override String get labelDragons => 'Draken';
+	@override String get labelMysteries => 'Mysteries';
+	@override String get labelSports => 'Sport';
+	@override String get labelPirates => 'Piraten';
+	@override String get labelBedtime => 'Bedtijd';
+	@override String get labelTogether => 'Samen';
+	@override String get labelCrown => 'Kroon';
+	@override String get labelFlower => 'Bloem';
+	@override String get labelStar => 'Ster';
+	@override String get labelHeadphones => 'Koptelefoon';
+	@override String get labelNone => 'Geen';
+	@override String get labelFox => 'Vos';
+	@override String get labelBear => 'Beer';
+	@override String get labelOwl => 'Uil';
+	@override String get labelPanda => 'Panda';
+	@override String get labelCat => 'Kat';
+	@override String get labelDog => 'Hond';
+	@override String get labelScaryScenes => 'Enge scènes';
+	@override String get labelViolence => 'Geweld';
+	@override String get labelStrongLanguage => 'Sterke taal';
+	@override String get labelMatureThemes => 'Volwassen thema\'s';
+	@override String get labelFlashingLights => 'Knipperende lichten';
+	@override String get labelIntenseScenes => 'Intense scènes';
+	@override String get labelSexualContent => 'Seksuele inhoud';
+	@override String get labelAlcoholAndDrugs => 'Alcohol en drugs';
+	@override String get labelMild => 'Mild';
+	@override String get labelModerate => 'Matig';
+	@override String get labelStrong => 'Sterk';
+	@override String get labelWatchRequest => 'Kijkverzoek';
+	@override String get labelIncludingShortEpisodes => 'Inclusief korte afleveringen';
+	@override String get labelSpaceUnknown => 'Ruimte onbekend';
+	@override String get labelUnrated => 'Niet beoordeeld';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Verbind TMDB in Discover voor certificeringen.';
+	@override String get labelMovie => 'Film';
+	@override String welcomeName({required Object name}) => 'Welkom, ${name}';
+	@override String turnName({required Object name}) => '${name} is aan de beurt';
+	@override String passName({required Object name}) => 'Ga naar ${name}';
+	@override String chooseDevice({required Object name}) => 'Laat ${name} kiezen';
+	@override String voteDevice({required Object name}) => 'Stem op ${name}';
+	@override String seatCount({required Object count}) => '${count} van 8 zetels bezet';
+	@override String voterCount({required Object number, required Object total}) => 'Kiezer ${number} van ${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number} van ${total}';
+	@override String pointTotal({required Object score}) => '${score} punten';
+	@override String availableTime({required Object count}) => '${count} minuten beschikbaar';
+	@override String minutesShort({required Object count}) => '${count} min';
+	@override String minutesLeft({required Object count}) => 'Nog ${count} minuten te gaan';
+	@override String hoursShort({required Object count}) => '${count} u';
+	@override String cinemaName({required Object name}) => 'Bioscoop: ${name}';
+	@override String becauseTitle({required Object name}) => 'Omdat je naar ${name} keek';
+	@override String addCollection({required Object name}) => 'Voeg toe aan ${name}';
+	@override String removeCollection({required Object name}) => 'Verwijderen uit ${name}';
+	@override String travelTitle({required Object count}) => 'Geselecteerde downloaden (${count})';
+	@override String travelQueue({required Object count}) => '${count} stond in de rij';
+	@override String travelMissing({required Object count}) => '${count} niet in wachtrij. Controleer de verbindings-, opslag- en downloadinstellingen.';
+	@override String spaceFree({required Object size}) => '${size} beschikbaar';
+	@override String spaceSelected({required Object size}) => '${size} geselecteerd';
+	@override String checkingTitles({required Object number, required Object total}) => '${number} van ${total} controleren';
+	@override String checkedTitles({required Object count}) => '${count} gecontroleerd';
+	@override String failedTitles({required Object count}) => '${count} niet beschikbaar';
+	@override String cannotOpen({required Object name}) => 'Kon ${name} niet openen.';
+	@override String serverRating({required Object name}) => 'Server: ${name}';
+	@override String parentRating({required Object name}) => 'Ouder: ${name}';
+	@override String contentClues({required Object name}) => 'Cinemeta-aanwijzingen: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count} titels geladen';
+	@override String continueShow({required Object season, required Object episode}) => 'Ga verder met S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Emotionele nood';
+	@override String get labelRooftops => 'Daken';
+	@override String get labelMoonrise => 'Maanopkomst';
+	@override String get labelSunlitCoast => 'Zonnige kust';
+	@override String get labelAfterglow => 'Nagloed';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$nl extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$nl._(TranslationsNl root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsNl {
 			'family.yourPeople' => 'Jouw mensen',
 			'family.manageHint' => 'Beheer mensen, de veiligheid van kinderen en kijkactiviteiten op dit apparaat.',
 			'family.people' => 'Mensen',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} persoon', other: '${n} mensen', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} kind', other: '${n} kinderen', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} persoon', other: '${n} mensen', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} kind', other: '${n} kinderen', ), 
 			'family.you' => 'Jij',
 			'family.adult' => 'Volwassene',
 			'family.child' => 'Kind',
@@ -5653,7 +6003,7 @@ extension on TranslationsNl {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} resterend',
 			'kidsShelf.quietScenery' => 'Rustig nachtlandschap',
 			'kidsShelf.movieShelf' => 'Film tijd',
-			'kidsShelf.showShelf' => 'Vind je volgende show',
+			'kidsShelf.showShelf' => 'Series',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Feesttent',
 			'kidsShelf.electric' => 'Elektrisch',
@@ -5853,7 +6203,7 @@ extension on TranslationsNl {
 			'kids.approvedOnlyHint' => 'Open een film of serie en kies Meer → Goedkeuren voor kinderen. Leeftijds- en bibliotheekregels blijven gelden. Nieuwe titels in lijsten worden niet automatisch goedgekeurd.',
 			'kids.approvedTitles' => 'Goedgekeurde titels',
 			'kids.approveForKids' => 'Goedkeuren voor kinderen',
-			'kids.watchAgain' => 'Kijk opnieuw',
+			'kids.watchAgain' => 'Opnieuw kijken',
 			_ => null,
 		} ?? switch (path) {
 			'kids.myFavorites' => 'Mijn favorieten',
@@ -5928,7 +6278,7 @@ extension on TranslationsNl {
 			'kids.featuredOlder' => 'In de schijnwerpers',
 			'kids.moreInfo' => 'Meer informatie',
 			'kids.movies' => 'Films',
-			'kids.shows' => 'Toont',
+			'kids.shows' => 'Series',
 			'kids.profiles' => 'Profielen',
 			'kids.adultBadge' => 'Volwassenen',
 			'kids.avatar' => 'Kies je karakter',
@@ -6911,7 +7261,7 @@ extension on TranslationsNl {
 			'activityStats.heroDailyAverage' => 'Dagelijks gemiddelde',
 			'activityStats.consistency' => 'Consistentie',
 			'activityStats.currentStreak' => 'Huidige reeks',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} dag', other: '${n} dagen', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} dag', other: '${n} dagen', ), 
 			'activityStats.longestStreak' => 'Langste reeks',
 			'activityStats.bestDay' => 'Beste dag',
 			'activityStats.bestWeek' => 'Beste week',
@@ -7146,9 +7496,9 @@ extension on TranslationsNl {
 			'mediaMenu.deleteAnyway' => 'Toch verwijderen',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '${title} definitief van je server verwijderen?',
 			'mediaMenu.deleteMultipleWarning' => 'Dit omvat alle afleveringen en hun bestanden.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Hiermee wordt de ${n} aflevering erin verwijderd, inclusief het bestand.', other: 'Hiermee worden alle ${n} afleveringen erin verwijderd, inclusief hun bestanden.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Dit item wordt opgeslagen als ${n} bestand, dat wordt verwijderd.', other: 'Dit item wordt opgeslagen over ${n} bestanden, en ze worden allemaal verwijderd.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} andere aflevering staat in hetzelfde bestand en wordt ook verwijderd:', other: '${n} andere afleveringen staan in hetzelfde bestand en worden ook verwijderd:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Hiermee wordt de ${n} aflevering erin verwijderd, inclusief het bestand.', other: 'Hiermee worden alle ${n} afleveringen erin verwijderd, inclusief hun bestanden.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Dit item wordt opgeslagen als ${n} bestand, dat wordt verwijderd.', other: 'Dit item wordt opgeslagen over ${n} bestanden, en ze worden allemaal verwijderd.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} andere aflevering staat in hetzelfde bestand en wordt ook verwijderd:', other: '${n} andere afleveringen staan in hetzelfde bestand en worden ook verwijderd:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka kon niet controleren welke bestanden hiermee worden verwijderd, dus het kan meer verwijderen dan het hierboven genoemde item. Annuleer en probeer het opnieuw, of verwijder toch.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Je server heeft geen bestandsgegevens voor dit item verstrekt, dus Luroka kan niet controleren welke bestanden hiermee worden verwijderd. Het kan meer verwijderen dan het hierboven genoemde item.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media-item succesvol verwijderd',
@@ -7298,7 +7648,7 @@ extension on TranslationsNl {
 			'messages.markedAsWatchedOffline' => 'Gemarkeerd als bekeken (wordt gesynchroniseerd zodra je online bent)',
 			'messages.markedAsUnwatchedOffline' => 'Gemarkeerd als ongekeken (wordt gesynchroniseerd zodra je online bent)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatisch verwijderd: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Automatisch ${n} bekeken download verwijderd', other: 'Automatisch ${n} bekeken downloads verwijderd', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Automatisch ${n} bekeken download verwijderd', other: 'Automatisch ${n} bekeken downloads verwijderd', ), 
 			'messages.removedFromContinueWatching' => 'Verwijderd uit \'Doorgaan met kijken\'',
 			'messages.errorLoading' => ({required Object error}) => 'Fout: ${error}',
 			'messages.searchPartialResults' => 'Sommige mediaservers konden niet worden doorzocht. Beschikbare resultaten worden getoond.',
@@ -7591,7 +7941,7 @@ extension on TranslationsNl {
 			'discover.tvShow' => 'Tv-serie',
 			'discover.minutesLeft' => ({required Object minutes}) => 'nog ${minutes} min',
 			'discover.moreLikeThis' => 'Meer zoals dit',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} titel', other: '${n} titels', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} titel', other: '${n} titels', ), 
 			'discover.person.born' => 'Geboren',
 			'discover.person.died' => 'Overleden',
 			'discover.person.birthplace' => 'Geboorteplaats',
@@ -7855,7 +8205,7 @@ extension on TranslationsNl {
 			'explore.status.ended' => 'Afgelopen',
 			'explore.status.canceled' => 'Geannuleerd',
 			'explore.status.upcoming' => 'Binnenkort',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} aflevering', other: '${n} afleveringen', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} aflevering', other: '${n} afleveringen', ), 
 			'explore.cast' => 'Acteurs',
 			'explore.characters' => 'Personages',
 			'explore.addToWatchlist' => 'Toevoegen aan kijklijst',
@@ -7867,7 +8217,7 @@ extension on TranslationsNl {
 			'explore.notInLibrary' => 'Niet in je bibliotheek',
 			'explore.inTheseLibraries' => 'In deze bibliotheken',
 			'explore.checkingLibrary' => 'Je bibliotheek controleren...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Kon ${n} server niet controleren', other: 'Kon ${n} servers niet controleren', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Kon ${n} server niet controleren', other: 'Kon ${n} servers niet controleren', ), 
 			'explore.emptyTitle' => 'Hier is nog niets',
 			'explore.emptyMessage' => ({required Object source}) => 'Rijen van ${source} verschijnen hier zodra ze inhoud hebben.',
 			'explore.searchHint' => ({required Object source}) => 'Zoeken in ${source}',
@@ -7904,7 +8254,7 @@ extension on TranslationsNl {
 			'explore.stats.planning' => ({required Object n}) => '${n} van plan om te kijken',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favorieten',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} is ermee gestopt',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} reactie', other: '${n} reacties', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} reactie', other: '${n} reacties', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} stemmen',
 			'explore.stats.watching' => ({required Object n}) => '${n} kijken ernaar',
 			'explore.stats.completed' => ({required Object n}) => '${n} afgerond',
@@ -7973,14 +8323,14 @@ extension on TranslationsNl {
 			'explore.detail.crew' => 'Crew',
 			'explore.detail.ratings' => 'Beoordelingen',
 			'explore.detail.schedule' => 'Uitzendschema',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Aanbevolen door ${n} gebruiker', other: 'Aanbevolen door ${n} gebruikers', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: 'Aanbevolen door ${n} gebruiker', other: 'Aanbevolen door ${n} gebruikers', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Aanbevolen door ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favoriet bij ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} nog niet uitgezonden',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Aanbevolen door ${percent} van de kijkers',
 			'explore.detail.relatedTitles' => 'Gerelateerde titels',
 			'explore.detail.background' => 'Achtergrond',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} resultaat', other: '${n} resultaten', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} resultaat', other: '${n} resultaten', ), 
 			'liveTv.title' => 'Live-tv',
 			'liveTv.guide' => 'Gids',
 			'liveTv.noChannels' => 'Geen zenders beschikbaar',
@@ -8127,7 +8477,7 @@ extension on TranslationsNl {
 			'music.playNext' => 'Hierna afspelen',
 			'music.addToQueue' => 'Toevoegen aan wachtrij',
 			'music.discNumber' => ({required Object n}) => 'Schijf ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} nummer', other: '${n} nummers', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} nummer', other: '${n} nummers', ), 
 			'music.nowPlaying' => 'Nu afspelen',
 			'music.playingFrom' => ({required Object title}) => 'Afspelen vanaf ${title}',
 			'music.queue' => 'Wachtrij',
@@ -8223,7 +8573,7 @@ extension on TranslationsNl {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 sec',
 			'watchTogether.participants' => 'Deelnemers',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} deelnemer', other: '${n}-deelnemers', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('nl'))(n, one: '${n} deelnemer', other: '${n}-deelnemers', ), 
 			'watchTogether.hostBadge' => 'HOST',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (jij)',
 			'watchTogether.playerIdle' => 'Inactief',
@@ -9024,6 +9374,346 @@ extension on TranslationsNl {
 			'iconStyles.outline' => 'Material Outline',
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Strakke lijnpictogrammen met Material-alternatieven voor niet-beschikbare symbolen.',
+			'kidsUi.labelMoonlight' => 'Maanlicht',
+			'kidsUi.labelGalaxy' => 'Melkweg',
+			'kidsUi.labelRedCarpet' => 'Rode loper',
+			'kidsUi.labelTreehouse' => 'Boomhut',
+			'kidsUi.labelBeach' => 'Strand',
+			'kidsUi.labelCastle' => 'Kasteel',
+			'kidsUi.labelCamping' => 'Kamperen',
+			'kidsUi.labelWinter' => 'Winter',
+			'kidsUi.labelUnderwater' => 'Onder water',
+			'kidsUi.labelTapYourFavourite' => 'Tik op je favoriet',
+			'kidsUi.labelDecideLater' => 'Beslis later',
+			'kidsUi.labelGettingYourMovieReady' => 'Je film voorbereiden...',
+			'kidsUi.labelSkipIntro' => 'Intro overslaan',
+			'kidsUi.labelWatchLater' => 'Later kijken',
+			'kidsUi.labelSavedToWatchLater' => 'Opgeslagen om later te bekijken',
+			'kidsUi.labelRemovedFromWatchLater' => 'Verwijderd uit Later bekijken',
+			'kidsUi.labelCarousel' => 'Carrousel',
+			'kidsUi.labelBeforeBed' => 'Voor het slapen gaan',
+			'kidsUi.labelNewForYou' => 'Nieuw voor jou',
+			'kidsUi.labelLittleKids' => 'Kleine kinderen',
+			'kidsUi.labelWorlds' => 'Werelden',
+			'kidsUi.labelExploreWorlds' => 'Ontdek werelden',
+			'kidsUi.labelCharacters' => 'Karakters',
+			'kidsUi.labelDinosaurs' => 'Dinosaurussen',
+			'kidsUi.labelDinos' => 'Dino\'s',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Bibliotheeklijst niet beschikbaar. Controleer uw serververbinding.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Lijst met serverbibliotheken is onvolledig. Controleer de beschikbaarheid van de server.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Er zijn geen bibliotheken geretourneerd door de verbonden servers.',
+			'kidsUi.labelTravel' => 'Reizen',
+			'kidsUi.labelWatchAgain' => 'Opnieuw kijken',
+			'kidsUi.labelChooseATitle' => 'Kies een titel',
+			'kidsUi.labelAllTitles' => 'Alle titels',
+			'kidsUi.labelQuickWatch' => 'Kort kijken',
+			'kidsUi.labelAddedToMyFavourites' => 'Toegevoegd aan Mijn favorieten',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Verwijderd uit Mijn favorieten',
+			'kidsUi.labelPickAStory' => 'Kies een verhaal',
+			'kidsUi.labelNotTonight' => 'Niet vanavond',
+			'kidsUi.labelIdWatchIt' => 'Ik zou ernaar kijken',
+			'kidsUi.labelLoveIt' => 'Ik vind het geweldig!',
+			'kidsUi.labelAnything' => 'Wat dan ook',
+			'kidsUi.labelViewer' => 'Kijker',
+			'kidsUi.labelNewToUs' => 'Nieuw voor ons',
+			'kidsUi.labelFavourites' => 'Favorieten',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Geen afnemers deze keer. Probeer de films in willekeurige volgorde af te spelen.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Deze film is niet meer voor iedereen beschikbaar.',
+			'kidsUi.labelOff' => 'Uit',
+			'kidsUi.labelShuffle' => 'Schudden',
+			'kidsUi.labelGuest' => 'Gast',
+			'kidsUi.labelAddSomeone' => 'Voeg iemand toe',
+			'kidsUi.labelMum' => 'Mama',
+			'kidsUi.labelDad' => 'Papa',
+			'kidsUi.labelFriend' => 'Vriend',
+			'kidsUi.labelEnterAName' => 'Voer een naam in',
+			'kidsUi.labelChooseADifferentName' => 'Kies een andere naam.',
+			'kidsUi.labelCancel' => 'Annuleren',
+			'kidsUi.labelAdd' => 'Toevoegen',
+			'kidsUi.labelFamilyNight' => 'Gezinsavond',
+			'kidsUi.labelJustMe' => 'Alleen ik',
+			'kidsUi.labelWatchTogether' => 'Samen kijken',
+			'kidsUi.labelPastNights' => 'Vorige avonden',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Iedereen stemt. Gasten houden zich aan de kijklimieten van de kinderen.',
+			'kidsUi.labelContinue' => 'Ga door',
+			'kidsUi.labelFunny' => 'Grappig',
+			'kidsUi.labelMagic' => 'Magie',
+			'kidsUi.labelAdventure' => 'Avontuur',
+			'kidsUi.labelAnimals' => 'Dieren',
+			'kidsUi.labelSleepy' => 'Slaperig',
+			'kidsUi.labelAnyLength' => 'Elke lengte',
+			'kidsUi.labelUpTo30Min' => 'Tot 30 minuten',
+			'kidsUi.labelUpTo1Hour' => 'Tot 1 uur',
+			'kidsUi.labelFullMovie' => 'Volledige film',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Sla over en verras ons',
+			'kidsUi.labelFindMovies' => 'Zoek films',
+			'kidsUi.labelPickForUs' => 'Kies voor ons',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Alle bijpassende films zijn er al.',
+			'kidsUi.labelChooseAnotherMovie' => 'Kies een andere film',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Nog geen wedstrijden. Probeer een andere stemming of lengte.',
+			'kidsUi.labelStartVoting' => 'Begin met stemmen',
+			'kidsUi.labelPickForMe' => 'Kies voor mij',
+			'kidsUi.labelBrowseAll' => 'Blader door alles',
+			'kidsUi.labelReplaceLast' => 'Als laatste vervangen',
+			'kidsUi.labelAddMovie' => 'Film toevoegen',
+			'kidsUi.labelChooseYourMovie' => 'Kies je film',
+			'kidsUi.label01Or2Points' => '0, 1 of 2 punten',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Nog steeds gebonden! Een willekeurige trekking heeft deze film uitgekozen.',
+			'kidsUi.labelStartMovie' => 'Film starten',
+			'kidsUi.labelHideResults' => 'Resultaten verbergen',
+			'kidsUi.labelSeeResults' => 'Zie resultaten',
+			'kidsUi.labelVoteAgain' => 'Stem opnieuw',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Films die u hier start, verschijnen op deze plank.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Kan je bioscoop niet opslaan.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Vond je het leuk?',
+			'kidsUi.labelLovedIt' => 'Ik vond het geweldig',
+			'kidsUi.labelItWasGood' => 'Het was goed',
+			'kidsUi.labelNotForMe' => 'Niet voor mij',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Kan uw beoordeling niet opslaan.',
+			'kidsUi.labelMovieNight' => 'Filmavond',
+			'kidsUi.labelWhosWatching' => 'Wie kijkt er?',
+			'kidsUi.labelWhatsTheMood' => 'Wat is de stemming?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Kies een stemming en een lengte.',
+			'kidsUi.labelTonightsNominees' => 'De genomineerden van vanavond',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Kies een film of blader door alles.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Kies een poster om deze te vervangen.',
+			'kidsUi.labelYourVotesArePrivate' => 'Uw stemmen zijn privé.',
+			'kidsUi.labelReady' => 'Klaar',
+			'kidsUi.labelItsATie' => 'Het is een gelijkspel!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Beoordeel de finalisten opnieuw. Nog een gelijkspel gaat naar een willekeurige trekking.',
+			'kidsUi.labelFinalVote' => 'Eindstemming',
+			'kidsUi.labelStillTied' => 'Nog steeds gebonden!',
+			'kidsUi.labelLetTheWheelDecide' => 'Laat het wiel beslissen.',
+			'kidsUi.labelTonightsMovie' => 'De film van vanavond',
+			'kidsUi.labelTonightsWinner' => 'De winnaar van vanavond!',
+			'kidsUi.labelChosenByDraw' => 'Gekozen door loting',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Kies een film om deze te beoordelen.',
+			'kidsUi.labelYourCinema' => 'Jouw bioscoop',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Onthoud voor je volgende filmavond.',
+			'kidsUi.labelNoIntro' => 'Geen inleiding',
+			'kidsUi.labelOriginal' => 'Origineel',
+			'kidsUi.labelLagoon' => 'Lagune',
+			'kidsUi.labelPeach' => 'Perzik',
+			'kidsUi.labelLilac' => 'Lila',
+			'kidsUi.labelSailor' => 'Zeeman',
+			'kidsUi.labelExplorer' => 'Ontdekkingsreiziger',
+			'kidsUi.labelBest' => 'Beste',
+			'kidsUi.labelMovies' => 'Films',
+			'kidsUi.labelLibraryUnavailable' => 'Bibliotheek niet beschikbaar',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Er zijn geen toegestane afleveringen meer beschikbaar',
+			'kidsUi.labelWholeSeason' => 'Hele seizoen',
+			'kidsUi.labelSaveSelection' => 'Selectie opslaan',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Kan afleveringen niet laden. Probeer het opnieuw.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Er passen geen films bij deze reis. Probeer meer tijd of vrije ruimte.',
+			'kidsUi.labelSelected' => 'Geselecteerd',
+			'kidsUi.labelDownloaded' => 'Gedownload',
+			'kidsUi.labelSmallest' => 'Kleinste',
+			'kidsUi.labelPackForMyTrip' => 'Inpakken voor mijn reis',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Kies uw reisduur en bestandsvoorkeur. Pack for my trip vervangt de selectie door films die passen. Kwaliteit is afhankelijk van beschikbare versies.',
+			'kidsUi.labelSearchTitles' => 'Zoek titels',
+			'kidsUi.labelJumpToLetter' => 'Ga naar de letter',
+			'kidsUi.labelAll' => 'Allemaal',
+			'kidsUi.labelShows' => 'Series',
+			'kidsUi.labelNoTitlesHereYet' => 'Er zijn hier nog geen titels',
+			'kidsUi.labelCouldNotCancelDownload' => 'Kan het downloaden niet annuleren',
+			'kidsUi.labelShow' => 'Tv-serie',
+			'kidsUi.labelContinueWatching' => 'Blijf kijken',
+			'kidsUi.labelShortAdventures' => 'Korte avonturen',
+			'kidsUi.labelMiniMovies' => 'Mini-films',
+			'kidsUi.labelSomethingNew' => 'Iets nieuws',
+			'kidsUi.labelFindMoreShows' => 'Vind meer shows',
+			'kidsUi.labelResume' => 'Hervatten',
+			'kidsUi.labelPlay' => 'Afspelen',
+			'kidsUi.labelStartWatching' => 'Begin met kijken',
+			'kidsUi.labelPreviousTitle' => 'Vorige titel',
+			'kidsUi.labelNextTitle' => 'Volgende titel',
+			'kidsUi.labelDetails' => 'Details',
+			'kidsUi.labelRemoveFavourite' => 'Favoriet verwijderen',
+			'kidsUi.labelAddFavourite' => 'Favoriet toevoegen',
+			'kidsUi.labelRemoveFromWatchLater' => 'Verwijderen uit Later bekijken',
+			'kidsUi.labelAddToWatchLater' => 'Toevoegen aan Later bekijken',
+			'kidsUi.labelPlayAgain' => 'Speel opnieuw',
+			'kidsUi.labelMoreEpisodes' => 'Meer afleveringen',
+			'kidsUi.labelJustOneEpisode' => 'Slechts één aflevering',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Beëindig een film of aflevering en deze zal hier verschijnen.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Je voltooide verhalen zijn momenteel niet beschikbaar.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Kies je eerste verhaal voor deze collectie.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Deze keer passen geen verhalen. Probeer een langere keuze.',
+			'kidsUi.labelPickAnotherStory' => 'Kies een ander verhaal',
+			'kidsUi.labelAddTitles' => 'Titels toevoegen',
+			'kidsUi.labelKidsRadio' => 'Kinderradio',
+			'kidsUi.labelMyFavourites' => 'Mijn favorieten',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Sommige verhalen zijn niet beschikbaar',
+			'kidsUi.labelSeeAll' => 'Bekijk alles',
+			'kidsUi.labelMyCollections' => 'Mijn collecties',
+			'kidsUi.labelEditCollections' => 'Verzamelingen bewerken',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Bereid u voor op reis · Ouder-PIN',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Wachten op een beschikbaar exemplaar',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Wachten tot de presentator een film kiest',
+			'kidsUi.labelThemeColour' => 'Thema kleur',
+			'kidsUi.labelDefault' => 'Standaard',
+			'kidsUi.labelSaved' => 'Opgeslagen',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Kan dit nummer niet afspelen.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Er zijn momenteel geen goedgekeurde nummers beschikbaar.',
+			'kidsUi.labelSleepTimer' => 'Slaaptimer',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Muziek en verhalen uitgekozen door een ouder',
+			'kidsUi.labelTravelMyDownloads' => 'Reizen • Mijn downloads',
+			'kidsUi.labelWaitingForAParent' => 'Wachten op een ouder',
+			'kidsUi.labelAskAParent' => 'Vraag het aan een ouder',
+			'kidsUi.labelHomeStyle' => 'Huisstijl',
+			'kidsUi.labelAuto' => 'Automatisch',
+			'kidsUi.labelKids' => 'Kinderen',
+			'kidsUi.labelOlderKids' => 'Oudere kinderen',
+			'kidsUi.labelMyCompanion' => 'Mijn metgezel',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Lees gerichte titels hardop',
+			'kidsUi.labelHomeAvatarAccessory' => 'Avatar-accessoire voor thuis',
+			'kidsUi.labelOutfit' => 'Outfit',
+			'kidsUi.labelColour' => 'Kleur',
+			'kidsUi.labelFamilyIntelligence' => 'Familie intelligentie',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Controleer leeftijdsclassificaties, bekijk titels en stel inhoudslimieten in',
+			'kidsUi.labelSensitiveContent' => 'Gevoelige inhoud',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Verbergt overeenkomsten in Engelse beschrijvingen, genres en adviezen. Ontbrekende of onvolledige labels kunnen scènes missen.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Downloadvergoeding voor reizen',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Gebruikt gerapporteerde mediaformaten. Bestaande downloads blijven behouden.',
+			'kidsUi.labelNoLimit' => 'Geen limiet',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Speel de volgende aflevering automatisch af',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Altijd uit in de laatste 30 minuten voor het slapengaan.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Start alleen films die passen voor het slapengaan',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Gebruikt de volledige looptijd. Voor films zonder runtime moet dit uitgeschakeld zijn.',
+			'kidsUi.labelSaturdayAndSunday' => 'Zaterdag en zondag',
+			'kidsUi.labelUseDailyLimit' => 'Gebruik een daglimiet',
+			'kidsUi.labelLearningHours' => 'Leeruren',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Alleen titels die door een ouder in Kids-profielen zijn gemarkeerd, kunnen tijdens deze uren worden afgespeeld. Zonder gemarkeerde titels wordt het afspelen geblokkeerd.',
+			'kidsUi.labelLearningStarts' => 'Het leren begint',
+			'kidsUi.labelLearningEnds' => 'Het leren eindigt',
+			'kidsUi.labelLearning' => 'Leren',
+			'kidsUi.labelReviewOnThisDevice' => 'Recensie op dit apparaat',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Laat één afspeelstart toe',
+			'kidsUi.labelApproveThisEpisode' => 'Keur deze aflevering goed',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Keur altijd goed • leeftijds- en bibliotheekregels zijn nog steeds van toepassing',
+			'kidsUi.labelDeny' => 'Ontkennen',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Geen bibliotheektitels op Home. Open een film of programma en kies Kinderprofielen.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'Een ouderbeoordeling kan een ontbrekende beoordeling aanvullen. Er gelden nog steeds strengere leeftijds- en bibliotheekregels.',
+			'kidsUi.labelParentMinimumAge' => 'Minimumleeftijd ouder',
+			'kidsUi.labelNotSet' => 'Niet ingesteld',
+			'kidsUi.labelNotAssessed' => 'Niet beoordeeld',
+			'kidsUi.labelBlockThisTitle' => 'Blokkeer deze titel',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Conflicterende titel-ID\'s · controleer of uw server overeenkomt',
+			'kidsUi.labelBlocked' => 'Geblokkeerd',
+			'kidsUi.labelFamilyGuide' => 'Familie gids',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Movie Night bioscoopintro',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Laat het theater zien terwijl de film wordt geladen.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Wereldbibliotheekcontrole',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Alle beschikbare bibliotheken zijn geladen.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Controleer Amerikaanse, Britse en Duitse certificeringen via TMDB en zoek naar inhoudsaanwijzingen in Cinemeta-beschrijvingen. Cheques delen titel-ID\'s, geen kindgegevens. Recensies worden op dit apparaat opgeslagen.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Bekijk films en programma\'s op Home',
+			'kidsUi.labelCheckThisTitle' => 'Controleer deze titel',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Alleen geverifieerde titels',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Verberg niet-aangevinkte titels en conflicterende beoordelingen totdat ze zijn beoordeeld. Een bekende leeftijd is vereist.',
+			'kidsUi.labelContentLimits' => 'Inhoudslimieten',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Maximale intensiteit toegestaan',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Gebruikt uw beoordelingen en Engelse metadata-aanwijzingen. Niet-gelabelde scènes kunnen worden gemist.',
+			'kidsUi.labelNeedsReview' => 'Moet worden beoordeeld',
+			'kidsUi.labelCheckedTitles' => 'Titels gecontroleerd',
+			'kidsUi.labelPyjamas' => 'Pyjama\'s',
+			'kidsUi.labelGoodnight' => 'Welterusten',
+			'kidsUi.labelFinishThisEpisode' => 'Maak deze aflevering af',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Verwijderen uit Kinderradio',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Toevoegen aan Kids Radio • classificatie en bibliotheekregels zijn van toepassing',
+			'kidsUi.labelRemoveFromAskAParent' => 'Verwijderen uit Vraag het aan een ouder',
+			'kidsUi.labelShowTitleInAskAParent' => 'Toon titel in Vraag het aan een ouder',
+			'kidsUi.labelRemoveFromLearningHours' => 'Verwijderen uit leeruren',
+			'kidsUi.labelAllowDuringLearningHours' => 'Toestaan tijdens leeruren',
+			'kidsUi.labelRemoveFromParentPicks' => 'Verwijderen uit bovenliggende keuzes',
+			'kidsUi.labelSendToParentPicks' => 'Verzenden naar keuzes van ouders',
+			'kidsUi.labelUnhide' => 'Zichtbaar maken',
+			'kidsUi.labelHide' => 'Verbergen',
+			'kidsUi.labelRemoveApproval' => 'Goedkeuring verwijderen',
+			'kidsUi.labelApprove' => 'Goedkeuren',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Goedkeuren voor alle gekoppelde kinderen',
+			'kidsUi.labelParentPicks' => 'Keuzes van ouders',
+			'kidsUi.labelSpace' => 'Heelal',
+			'kidsUi.labelBecauseYouLove' => 'Omdat je dit leuk vindt…',
+			'kidsUi.labelNewAdventures' => 'Nieuwe avonturen',
+			'kidsUi.labelCosyStories' => 'Gezellige verhalen',
+			'kidsUi.labelMadeForYou' => 'Gemaakt voor jou',
+			'kidsUi.labelFastFun' => 'Snel en leuk',
+			'kidsUi.labelHeroes' => 'Helden',
+			'kidsUi.labelFairyTales' => 'Sprookjes',
+			'kidsUi.labelSingAlong' => 'Zing mee',
+			'kidsUi.labelRobots' => 'Robots',
+			'kidsUi.labelDragons' => 'Draken',
+			'kidsUi.labelMysteries' => 'Mysteries',
+			'kidsUi.labelSports' => 'Sport',
+			'kidsUi.labelPirates' => 'Piraten',
+			'kidsUi.labelBedtime' => 'Bedtijd',
+			'kidsUi.labelTogether' => 'Samen',
+			'kidsUi.labelCrown' => 'Kroon',
+			'kidsUi.labelFlower' => 'Bloem',
+			'kidsUi.labelStar' => 'Ster',
+			'kidsUi.labelHeadphones' => 'Koptelefoon',
+			'kidsUi.labelNone' => 'Geen',
+			'kidsUi.labelFox' => 'Vos',
+			'kidsUi.labelBear' => 'Beer',
+			'kidsUi.labelOwl' => 'Uil',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Kat',
+			'kidsUi.labelDog' => 'Hond',
+			'kidsUi.labelScaryScenes' => 'Enge scènes',
+			'kidsUi.labelViolence' => 'Geweld',
+			'kidsUi.labelStrongLanguage' => 'Sterke taal',
+			'kidsUi.labelMatureThemes' => 'Volwassen thema\'s',
+			'kidsUi.labelFlashingLights' => 'Knipperende lichten',
+			'kidsUi.labelIntenseScenes' => 'Intense scènes',
+			'kidsUi.labelSexualContent' => 'Seksuele inhoud',
+			'kidsUi.labelAlcoholAndDrugs' => 'Alcohol en drugs',
+			'kidsUi.labelMild' => 'Mild',
+			'kidsUi.labelModerate' => 'Matig',
+			'kidsUi.labelStrong' => 'Sterk',
+			'kidsUi.labelWatchRequest' => 'Kijkverzoek',
+			'kidsUi.labelIncludingShortEpisodes' => 'Inclusief korte afleveringen',
+			'kidsUi.labelSpaceUnknown' => 'Ruimte onbekend',
+			'kidsUi.labelUnrated' => 'Niet beoordeeld',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Verbind TMDB in Discover voor certificeringen.',
+			'kidsUi.labelMovie' => 'Film',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Welkom, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name} is aan de beurt',
+			'kidsUi.passName' => ({required Object name}) => 'Ga naar ${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Laat ${name} kiezen',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Stem op ${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} van 8 zetels bezet',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Kiezer ${number} van ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} van ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} punten',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} minuten beschikbaar',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} min',
+			'kidsUi.minutesLeft' => ({required Object count}) => 'Nog ${count} minuten te gaan',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} u',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Bioscoop: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Omdat je naar ${name} keek',
+			'kidsUi.addCollection' => ({required Object name}) => 'Voeg toe aan ${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Verwijderen uit ${name}',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Geselecteerde downloaden (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} stond in de rij',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} niet in wachtrij. Controleer de verbindings-, opslag- en downloadinstellingen.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} beschikbaar',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} geselecteerd',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => '${number} van ${total} controleren',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} gecontroleerd',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} niet beschikbaar',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Kon ${name} niet openen.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Server: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Ouder: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Cinemeta-aanwijzingen: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} titels geladen',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Ga verder met S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Emotionele nood',
+			'kidsUi.labelRooftops' => 'Daken',
+			'kidsUi.labelMoonrise' => 'Maanopkomst',
+			'kidsUi.labelSunlitCoast' => 'Zonnige kust',
+			'kidsUi.labelAfterglow' => 'Nagloed',
 			_ => null,
 		};
 	}

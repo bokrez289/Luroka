@@ -46,11 +46,10 @@ class LiveHomePreview extends StatelessWidget {
     this.focusRowKey,
     this.showSpotlight,
     this.phoneCinematic,
-    this.tabletMarquee,
-    this.tabletTonightPicks,
     this.posterDetails,
     this.episodeThumbnails,
     this.livingSpotlight,
+    this.spotlightStyle,
     this.nextUpLandscape,
     this.focusedSetting,
     this.previewKey,
@@ -59,7 +58,6 @@ class LiveHomePreview extends StatelessWidget {
     this.showEmptyExample = false,
     this.focusPosters = false,
     this.showBrowsePreview = false,
-    this.tvCinematic,
     this.viewportHeight,
   });
 
@@ -69,11 +67,10 @@ class LiveHomePreview extends StatelessWidget {
   final String? focusRowKey;
   final bool? showSpotlight;
   final bool? phoneCinematic;
-  final bool? tabletMarquee;
-  final bool? tabletTonightPicks;
   final bool? posterDetails;
   final bool? episodeThumbnails;
   final bool? livingSpotlight;
+  final TvSpotlightStyle? spotlightStyle;
   final bool? nextUpLandscape;
   final String? focusedSetting;
   final Key? previewKey;
@@ -82,7 +79,6 @@ class LiveHomePreview extends StatelessWidget {
   final bool showEmptyExample;
   final bool focusPosters;
   final bool showBrowsePreview;
-  final bool? tvCinematic;
   final double? viewportHeight;
 
   @override
@@ -206,10 +202,9 @@ class LiveHomePreview extends StatelessWidget {
         SettingsService.homeEpisodeThumbnails,
         SettingsService.tvNextUpLandscape,
         SettingsService.tvLivingSpotlight,
+        SettingsService.tvSpotlightStyle,
         SettingsService.homeHeroSize,
         SettingsService.phoneCinematicSpotlight,
-        SettingsService.tabletMarquee,
-        SettingsService.tabletTonightPicks,
         SettingsService.phoneSpotlightSize,
         SettingsService.homePosterSize,
         SettingsService.gridSpacing,
@@ -261,6 +256,7 @@ class LiveHomePreview extends StatelessWidget {
                   !showBrowsePreview &&
                   (livingSpotlight != null ||
                       focusedSetting == SettingsService.tvLivingSpotlight.key ||
+                      focusedSetting == SettingsService.tvSpotlightStyle.key ||
                       focusedSetting == SettingsService.showHeroSection.key))) {
             for (final id in [
               if (progress && home.splitContinueWatching) homeNextUpId,
@@ -340,9 +336,9 @@ class LiveHomePreview extends StatelessWidget {
                 active: false,
                 previewEpisodeThumbnails: wide,
                 previewLivingSpotlight: livingSpotlight,
+                previewSpotlightStyle: spotlightStyle,
                 previewNextUpLandscape: nextUpLandscape,
                 previewPosterDetails: details,
-                previewTvCinematic: tvCinematic,
                 showFeature: showHero,
                 spotlightSource: home.spotlightSource,
                 trendingItems: trending,
@@ -531,9 +527,6 @@ class LiveHomePreview extends StatelessWidget {
 
   Widget _tabletHero(BuildContext context, List<MediaItem> picks, String? label, Map<String, String> labels) {
     final size = MediaQuery.sizeOf(context);
-    final settings = SettingsService.instance;
-    final marquee = tabletMarquee ?? settings.read<bool>(SettingsService.tabletMarquee);
-    final tonightPicks = tabletTonightPicks ?? settings.read<bool>(SettingsService.tabletTonightPicks);
     final items = picks.isNotEmpty
         ? picks
         : const [
@@ -546,17 +539,8 @@ class LiveHomePreview extends StatelessWidget {
       fit: BoxFit.contain,
       child: SizedBox(
         width: size.width,
-        height: MobileHomeCarousel.heightFor(
-          context,
-          size.width,
-          availableHeight: size.height * .68,
-          marqueeOverride: marquee,
-          picksOverride: tonightPicks,
-        ),
+        height: MobileHomeCarousel.heightFor(context, size.width, availableHeight: size.height * .68),
         child: MobileHomeCarousel(
-          key: ValueKey((marquee, tonightPicks)),
-          marqueeOverride: marquee,
-          picksOverride: tonightPicks,
           items: items,
           label: label ?? t.lurokaWorkspace.spotlight,
           labelFor: (item) => labels[item.globalKey] ?? label ?? t.lurokaWorkspace.spotlight,

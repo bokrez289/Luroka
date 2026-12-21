@@ -214,6 +214,8 @@ extension _VideoPlayerWatchTogetherMethods on VideoPlayerScreenState {
     if (_wtAdapter?.copy == copy) return true;
     final metadata = copy.item ?? await _fetchRoomItem(copy);
     if (metadata == null || !mounted || _shuttingDown) return false;
+    final kids = KidsProfileService.instance;
+    if (kids.isActiveKids && (!kids.allows(metadata) || !kids.fitsBedtime(metadata, DateTime.now()))) return false;
     if (_watchTogetherProvider?.roomCopy?.ref != copy) return false;
     appLogger.d('WatchTogether: opening the room\'s file ${metadata.displayTitle}');
     if (player == null || widget.isLive) {

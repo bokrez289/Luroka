@@ -89,7 +89,12 @@ class FamilyParentAccess with WidgetsBindingObserver {
 Future<String?> requestParentPin(BuildContext context) async {
   String? error;
   while (context.mounted) {
-    final pin = await showPinEntryDialog(context, t.kids.parentPin, errorMessage: error);
+    final pin = await showPinEntryDialog(
+      context,
+      t.kids.parentPin,
+      errorMessage: error,
+      keypad: KidsProfileService.instance.isActiveKids,
+    );
     if (!context.mounted || pin == null) return null;
     if (KidsProfileService.instance.verifyParentPin(pin)) return pin;
     error = t.profiles.incorrectPinTryAgain;

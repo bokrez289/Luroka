@@ -80,16 +80,19 @@ class ThemeProvider extends ChangeNotifier with DisposableChangeNotifierMixin, W
   ThemeChoice _resolve() {
     final kids = KidsProfileService.instance;
     if (!kids.useKidsTheme) return resolve(_storedMode, _customPalette, unlocked: _supporter.isUnlocked);
-    final base = kids.isOlderKids ? MonoPalette.lurokaKidsOlder : MonoPalette.lurokaKids;
+    final base = kids.usesAfterglow ? MonoPalette.lurokaKidsOlder : MonoPalette.lurokaKids;
     final atmosphere = kids.atmosphereFor(kids.activeId!);
-    if (atmosphere == KidsAtmosphere.sunshine) return (mode: settings.ThemeMode.lurokaOcean, palette: base);
+    if (!kids.usesAfterglow && atmosphere == KidsAtmosphere.sunshine) return (mode: settings.ThemeMode.lurokaOcean, palette: base);
+    final scene = kids.sceneFor(kids.activeId!);
+    final bg = atmosphere.backgroundFor(scene);
+    final accent = atmosphere.accentFor(scene);
     return (mode: settings.ThemeMode.lurokaOcean, palette: MonoPalette(
-      bg: atmosphere.background,
-      surface: Color.alphaBlend(atmosphere.accent.withValues(alpha: .07), atmosphere.background),
-      outline: atmosphere.accent.withValues(alpha: .42),
+      bg: bg,
+      surface: Color.alphaBlend(accent.withValues(alpha: .07), bg),
+      outline: accent.withValues(alpha: .42),
       text: base.text,
       textMuted: base.textMuted,
-      accent: atmosphere.accent,
+      accent: accent,
     ));
   }
 
