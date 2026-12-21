@@ -2,6 +2,12 @@
 
 All notable changes to Luroka are documented here.
 
+## 1.4.3
+
+- Use the Luroka launcher icon on all supported devices. The alternate icon picker has been retired.
+- Open Source Code & Licensing in About for upstream credits, an offline GPLv3 copy, third-party notices and source links. On TV, scan links with a phone.
+- Use `luroka://` for playback, Live TV and Watch Together. Recreate shortcuts using the retired scheme.
+
 ## 1.4.2
 
 - Preview the Kids carousel and Afterglow scenes on TV before saving your choice.

@@ -14,7 +14,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 ROOT_FILES = {'pubspec.yaml', 'pubspec.lock', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
               'mpv-build.lock.json', 'analysis_options.yaml', 'l10n.yaml', 'relay_protocol.json'}
-SOURCE_DIRS = {'lib', 'assets', 'android', 'ios', 'tvos', 'packages', 'scripts'}
+SOURCE_DIRS = {'lib', 'assets', 'android', 'ios', 'tvos', 'packages', 'scripts', 'shared'}
 EXCLUDED_PARTS = {'.git', '.gradle', '.dart_tool', 'build', 'Pods', '.symlinks',
                   '__pycache__', 'ephemeral', 'DerivedData', '.idea'}
 EXCLUDED_NAMES = {'key.properties', 'local.properties', 'google-services.json',

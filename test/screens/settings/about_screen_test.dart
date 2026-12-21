@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import '../../test_helpers/cinema_preview.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/focus/input_mode_tracker.dart';
@@ -46,6 +48,67 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+
+  testWidgets('About credits Plezy and distinguishes the release list from verified source', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: monoTheme(MonoPalette.dark), home: const AboutScreen()));
+    await tester.pumpAndSettle();
+    final link = find.text('Source Code & Licensing');
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Edvard Wikhall'), findsOneWidget);
+    expect(find.text(AppIdentity.upstreamUrl), findsOneWidget);
+    await tester.ensureVisible(find.text('View GPLv3 licence'));
+    await tester.tap(find.text('View GPLv3 licence'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Version 3, 29 June 2007'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TV source QR points to the pinned release or the explicitly labelled fallback', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    PlatformDetector.debugSetIsDesktopOSOverride(false);
+    addTearDown(() {
+      TvDetectionService.debugSetAppleTVOverride(null);
+      PlatformDetector.debugSetIsDesktopOSOverride(null);
+    });
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await cinemaFonts(tester);
+    PackageInfo.setMockInitialValues(
+      appName: 'Luroka',
+      packageName: 'com.bokrez.luroka',
+      version: '1.4.3',
+      buildNumber: '2148',
+      buildSignature: '',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        child: InputModeTracker(
+          child: MaterialApp(theme: monoTheme(MonoPalette.dark), home: const AboutScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> open(String title) async {
+      final tile = find.widgetWithText(ListTile, title);
+      await tester.ensureVisible(tile);
+      tester.widget<ListTile>(tile).focusNode!.requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+    }
+
+    await open('Source Code & Licensing');
+    await captureCinema(tester, 'licensing');
+    const revision = String.fromEnvironment('LUROKA_SOURCE_COMMIT');
+    final pinned = RegExp(r'^[0-9a-f]{40}$').hasMatch(revision);
+    await open(pinned ? 'View release-specific source code' : 'Browse release sources');
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('${AppIdentity.sourceUrl}/${pinned ? 'tree/$revision' : 'releases'}'), findsOneWidget);
+    await captureCinema(tester, 'qr');
+  });
 
   testWidgets('privacy policy opens the Luroka policy from About', (tester) async {
     const channel = MethodChannel('plugins.flutter.io/url_launcher');

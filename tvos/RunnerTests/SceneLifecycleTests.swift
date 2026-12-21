@@ -2,9 +2,9 @@ import XCTest
 @testable import Runner
 
 final class SceneLifecycleTests: XCTestCase {
-  func testShelfLinksAcceptCurrentAndLegacySchemes() {
+  func testShelfLinksAcceptOnlyCurrentScheme() {
     XCTAssertEqual(SystemShelfPlugin.contentId(from: URL(string: "luroka://play?content_id=luroka_server_item")!), "luroka_server_item")
-    XCTAssertEqual(SystemShelfPlugin.contentId(from: URL(string: "plezy://play?content_id=plezy_server_item")!), "plezy_server_item")
+    XCTAssertNil(SystemShelfPlugin.contentId(from: URL(string: "plezy://play?content_id=plezy_server_item")!))
     XCTAssertNil(SystemShelfPlugin.contentId(from: URL(string: "luroka://watch?code=K7MQ2X")!))
   }
   func testRunnerDeclaresSingleFlutterSceneLifecycle() throws {

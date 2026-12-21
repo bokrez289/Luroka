@@ -1,6 +1,8 @@
 package com.bokrez.luroka.watchnext
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -38,6 +40,12 @@ class SystemShelfUpdateReceiver private constructor(
       try {
         val provider = WatchNextProvider.forMaintenance(context.applicationContext)
         if (action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+          // Older releases disabled MainActivity when an alternate launcher was selected.
+          val launcher = ComponentName(context, "${context.packageName}.MainActivity")
+          val pm = context.packageManager
+          if (pm.getComponentEnabledSetting(launcher) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+            pm.setComponentEnabledSetting(launcher, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+          }
           cancelLegacyShelfRefreshWork(context.applicationContext)
           provider.migrateShelfSchema()
         } else {

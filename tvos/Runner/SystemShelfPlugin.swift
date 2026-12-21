@@ -344,7 +344,7 @@ import TVServices
     }
 
     static func contentId(from url: URL) -> String? {
-      guard let scheme = url.scheme, ["luroka", "plezy"].contains(scheme), url.host == "play" else { return nil }
+      guard let scheme = url.scheme, scheme == "luroka", url.host == "play" else { return nil }
       return URLComponents(url: url, resolvingAgainstBaseURL: false)?
         .queryItems?.first { $0.name == "content_id" }?.value
     }

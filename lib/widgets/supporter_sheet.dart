@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -18,8 +17,7 @@ import 'tv_surface.dart';
 
 /// Opens the Supporter purchase sheet: perks, price, Buy and Restore Purchases.
 ///
-/// Callers use this from every locked perk (a preset or custom theme, an app
-/// icon) and from the Settings "Support Luroka" tile in purchasable builds.
+/// Callers use this from locked themes and from the Settings "Support Luroka" tile in purchasable builds.
 /// Completes when the sheet closes; read `SupporterService.isUnlocked` after
 /// it to see whether the user unlocked. Shows nothing unless the perks are
 /// purchasable in this build.
@@ -36,11 +34,6 @@ Future<void> showSupporterSheet(BuildContext context) async {
     builder: (_) => SupporterSheet(supporter: supporter),
   );
 }
-
-/// Whether this platform ships the alternate app icons perk: iOS, iPadOS and
-/// tvOS (which reports iOS) and Android.
-bool supporterOffersAppIcons() =>
-    defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
 
 class SupporterSheet extends StatefulWidget {
   const SupporterSheet({super.key, required this.supporter});
@@ -240,8 +233,6 @@ class _SupporterSheetState extends State<SupporterSheet> {
           title: t.supporter.customTheme,
           description: t.supporter.customThemeDescription,
         ),
-        if (supporterOffersAppIcons())
-          _Perk(icon: Symbols.apps_rounded, title: t.supporter.appIcons, description: t.supporter.appIconsDescription),
         const SizedBox(height: 12),
         // One notice at a time: the latest action's error, else why the price
         // is missing, else the pending purchase.

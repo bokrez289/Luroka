@@ -191,6 +191,9 @@ Flutter and Dart · Kotlin and Swift · mpv · Media3 · Provider · Drift
 
 ## Source history and attribution
 
+[Find release source](SOURCE_CODE.md) · [Build instructions](BUILDING.md) ·
+[Attribution](ATTRIBUTION.md) · [Changes from Plezy](MODIFICATIONS.md)
+
 This repository began with a Luroka source snapshot; it does not include
 Plezy’s original commit history. The original authors' work and contributions
 can be explored in the [Plezy repository](https://github.com/edde746/plezy) and

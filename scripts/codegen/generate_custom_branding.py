@@ -170,13 +170,6 @@ def studio_layers(width, height, background):
 
 
 def studio_icons():
-    previews = ROOT / 'assets/app_icons/previews'
-    for name, color in [('ios', '#FFF8F1'), ('ios-dark', '#10182B'), ('tvos', '#FFF8F1')]:
-        layers = studio_layers(1024, 1024, color)
-        tile = Image.alpha_composite(layers['Back'], layers['Middle'])
-        tile.alpha_composite(layers['Front'])
-        tile.resize((216, 216), Image.Resampling.LANCZOS).save(previews / f'default-{name}.webp', quality=95)
-
     # Top Shelf is separate campaign artwork, not a resized launcher banner.
     assets = ROOT / 'tvos/Runner/Assets.xcassets/AppIcon.brandassets'
     for path in assets.glob('*.imagestack/Back.imagestacklayer/Content.imageset/*.png'):
@@ -240,8 +233,6 @@ def android_icons():
         destination.mkdir(parents=True, exist_ok=True)
         size = (width, width * 9 // 16)
         banner.resize(size, Image.Resampling.LANCZOS).save(destination / 'tv_banner.png')
-    previews = ROOT / 'assets/app_icons/previews'
-    banner.crop((280, 0, 1000, 720)).resize((216, 216), Image.Resampling.LANCZOS).save(previews / 'default-androidtv.webp', quality=95)
 
 
 def check_artwork():

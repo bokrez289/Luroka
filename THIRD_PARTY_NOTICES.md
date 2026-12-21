@@ -5,6 +5,7 @@ The list below is an alphabetical index of selected project and bundled notices;
 additional Flutter and Dart package licenses are available in the app under
 **Settings → About → Open-source licenses**. Native and transitive dependency
 review is ongoing; this index is not a complete release inventory.
+See [upstream attribution](ATTRIBUTION.md) and [release source access](SOURCE_CODE.md).
 
 | Project or component | License information |
 | --- | --- |

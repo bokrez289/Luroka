@@ -619,6 +619,7 @@ BuildAppRelease() {
     --sdk-root "$HOST_TOOLS/flutter_patched_sdk" \
     --aot --tfa --target=flutter \
     -Ddart.vm.product=true \
+    "-DLUROKA_SOURCE_COMMIT=${LUROKA_SOURCE_COMMIT:-}" \
     -Ddart.vm.profile=false \
     -DFLUTTER_BUILD_MODE=release \
     -DTARGET_PLATFORM=TVOS \

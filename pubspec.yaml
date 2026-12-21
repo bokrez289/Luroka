@@ -1,7 +1,7 @@
 name: luroka
 description: "Luroka, a cinematic media client for Plex, Jellyfin, and Emby"
 publish_to: "none"
-version: 1.4.2+2138
+version: 1.4.3+2148
 
 environment:
   # Dart floor stays 3.12: freezed 3.x emits `final` constructor parameters,
@@ -186,7 +186,6 @@ flutter:
     - assets/luroka.png
     - assets/luroka-mark.svg
     - assets/disney-plus.png
-    - assets/luroka_adaptive_foreground.svg
     - assets/plex_chevron.svg
     - assets/jellyfin_icon.svg
     - assets/emby_icon.svg
@@ -203,9 +202,6 @@ flutter:
     - assets/shaders/anime4k/
     - assets/player_icons/
     - assets/rating_icons/
-    # App icon picker thumbnails; scripts/codegen/generate_app_icons.py renders them from
-    # assets/app_icons/source, which stays out of the bundle.
-    - assets/app_icons/previews/
     - assets/branding/studio-symbol.svg
     - assets/branding/wall.webp
     - assets/branding/wall-mobile.webp
