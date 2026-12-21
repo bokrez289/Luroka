@@ -3,7 +3,7 @@ import '../../services/kids_profile_service.dart';
 
 const _path = 'assets/branding/worlds';
 final _kids = KidsProfileService.instance;
-String get _edition => switch (_kids.sceneFor(_kids.activeId ?? '')) {
+String _edition(String scene) => switch (scene) {
   'Moonrise' => 'moon',
   'Sunlit Coast' => 'coast',
   _ => 'after',
@@ -19,18 +19,20 @@ Color get cinemaBackground => _kids.isActiveKids
 
 String cinemaAsset(String art) {
   if (!_kids.usesAfterglow) return '$_path/$art.webp';
-  if (art == 'sky') return '$_path/$_edition-i8.webp';
-  if (art == 'projector') return '$_path/$_edition-x6.webp';
-  if (art == 'history') return '$_path/$_edition-x7.webp';
-  return '$_path/$_edition-c${art.replaceFirst('theatre-', '')}.webp';
+  final edition = _edition(_kids.sceneFor(_kids.activeId!));
+  if (art == 'sky') return '$_path/$edition-i8.webp';
+  if (art == 'projector') return '$_path/$edition-x6.webp';
+  if (art == 'history') return '$_path/$edition-x7.webp';
+  return '$_path/$edition-c${art.replaceFirst('theatre-', '')}.webp';
 }
 
-String worldAsset(int number, {String? world}) {
-  if (!_kids.usesAfterglow) {
+String worldAsset(int number, {String? world, String? previewScene}) {
+  if (previewScene == null ? !_kids.usesAfterglow : previewScene == 'Carousel') {
     if (world == '☾ Bedtime') return '$_path/moon-x3.webp';
     if (world == '✿ Learning') return '$_path/after-x4.webp';
     return '$_path/$number.webp';
   }
+  final edition = _edition(previewScene ?? _kids.sceneFor(_kids.activeId!));
   final extra = switch (world) {
     'Because you love…' => 0,
     'New adventures' => 1,
@@ -41,7 +43,7 @@ String worldAsset(int number, {String? world}) {
     'Made for you' => 8,
     _ => null,
   };
-  if (extra != null) return '$_path/$_edition-x$extra.webp';
+  if (extra != null) return '$_path/$edition-x$extra.webp';
   final name = switch (number) {
     >= 4 && <= 11 => 'a${number - 4}',
     >= 16 && <= 23 => 'a${number - 8}',
@@ -58,5 +60,5 @@ String worldAsset(int number, {String? world}) {
     0 => 'a3',
     _ => 'i8',
   };
-  return '$_path/$_edition-$name.webp';
+  return '$_path/$edition-$name.webp';
 }

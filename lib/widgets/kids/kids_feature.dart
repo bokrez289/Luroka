@@ -12,6 +12,7 @@ import '../../utils/content_utils.dart';
 import '../../utils/media_image_helper.dart';
 import '../optimized_media_image.dart';
 import '../tv_poster_title.dart';
+import 'kids_atmosphere_picker.dart' show sceneAsset;
 
 /// A stable, artwork-led feature with two clear actions. No auto-rotation.
 class KidsFeature extends StatelessWidget {
@@ -49,7 +50,7 @@ class KidsFeature extends StatelessWidget {
       Widget fallback() => style.isOlder
           ? ColoredBox(color: style.background)
           : Image.asset(
-              'assets/branding/kids-world-${compact ? 'phone' : 'tv'}.webp',
+              sceneAsset('Carousel'),
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => ColoredBox(color: style.surface),
             );

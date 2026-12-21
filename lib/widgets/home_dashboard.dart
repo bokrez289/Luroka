@@ -303,10 +303,6 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           !(ModalRoute.of(context)?.isCurrent ?? true)) {
         return;
       }
-      if (_useRail && _details.hasFocus) {
-        _scheduleRotation(afterInteraction: true);
-        return;
-      }
       _changeFeature(1, automatic: true);
     });
   }
@@ -499,7 +495,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
         final index = _features.indexWhere((feature) => feature.$1.globalKey == previousKey);
         if (index >= 0) _featureIndex = index;
       }
-      final restoreFeature = _rail.hasFocus || (oldWidget.featureLoading && _details.hasFocus);
+      final restoreFeature = _rail.hasFocus || _details.hasFocus;
       _syncPreview();
       if (restoreFeature && !_browsing && widget.showFeature) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2967,7 +2963,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                     onNavigateLeft: () => _changeFeature(-1),
                     onNavigateRight: () => _changeFeature(1),
                     onNavigateUp: widget.onToolbar,
-                    onNavigateDown: _details.requestFocus,
+                    onNavigateDown: _returnToShelf,
                     onBack: _sidebar,
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(start: offset),
@@ -3357,108 +3353,90 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
                       style: TextStyle(color: colors.onSurface.withValues(alpha: 0.85), fontSize: 14, height: 1.35),
                     ),
                 ],
-                SizedBox(height: tv && !living ? 22 : 14),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FocusableButton(
-                        focusNode: tv ? _details : _play,
-                        borderRadius: tv ? 48 : 8,
-                        onPressed: activate,
-                        autoScroll: false,
-                        onNavigateUp: tv && _useRail ? _rail.requestFocus : widget.onToolbar,
-                        onNavigateDown: _returnToShelf,
-                        onNavigateLeft: tv && _useRail ? _rail.requestFocus : _sidebar,
-                        onNavigateRight: playable
-                            ? _details.requestFocus
-                            : tv && _useRail
-                            ? _rail.requestFocus
-                            : tv && _features.length > 1
-                            ? _previousFeature.requestFocus
-                            : _returnToShelf,
-                        onBack: _sidebar,
-                        child: tv
-                            ? IconButton.filled(
-                                tooltip: t.mediaMenu.viewDetails,
-                                onPressed: activate,
-                                iconSize: 28 * uiScale,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: colors.onSurface,
-                                  foregroundColor: colors.surface,
-                                  padding: EdgeInsets.all(10 * uiScale),
-                                ),
-                                icon: const AppIcon(Symbols.info_rounded),
-                              )
-                            : FilledButton.icon(
-                                onPressed: activate,
-                                style: FilledButton.styleFrom(
-                                  tapTargetSize: tv ? MaterialTapTargetSize.shrinkWrap : null,
-                                  backgroundColor: colors.onSurface,
-                                  foregroundColor: colors.surface,
-                                  textStyle: TextStyle(
-                                    fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
-                                    fontSize: 16 * uiScale,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  padding: EdgeInsets.symmetric(horizontal: smallActions ? 16 : 24, vertical: 12),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
-                                ),
-                                icon: AppIcon(
-                                  playable ? Symbols.play_arrow_rounded : Symbols.info_rounded,
-                                  fill: 1,
-                                  size: 20,
-                                ),
-                                label: Text(primaryLabel),
-                              ),
-                      ),
-                      if (playable) ...[
-                        const SizedBox(width: 12),
+                if (!tv) ...[
+                  const SizedBox(height: 14),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         FocusableButton(
-                          focusNode: _details,
-                          unfocusedOpacity: tv ? .92 : .6,
-                          borderRadius: living ? 32 : 8,
-                          onPressed: () => widget.onDetails(item),
+                          focusNode: _play,
+                          borderRadius: 8,
+                          onPressed: activate,
                           autoScroll: false,
-                          onNavigateUp: tv && _useRail ? _rail.requestFocus : widget.onToolbar,
+                          onNavigateUp: widget.onToolbar,
                           onNavigateDown: _returnToShelf,
-                          onNavigateLeft: _play.requestFocus,
-                          onNavigateRight: tv && _useRail
-                              ? _rail.requestFocus
-                              : tv && _features.length > 1
-                              ? _previousFeature.requestFocus
-                              : _returnToShelf,
+                          onNavigateLeft: _sidebar,
+                          onNavigateRight: playable ? _details.requestFocus : _returnToShelf,
                           onBack: _sidebar,
-                          child: smallActions
-                              ? IconButton.filledTonal(
-                                  onPressed: () => widget.onDetails(item),
-                                  tooltip: t.mediaMenu.viewDetails,
-                                  icon: const AppIcon(Symbols.info_rounded),
-                                )
-                              : OutlinedButton.icon(
-                                  onPressed: () => widget.onDetails(item),
-                                  style: OutlinedButton.styleFrom(
-                                    tapTargetSize: tv ? MaterialTapTargetSize.shrinkWrap : null,
-                                    foregroundColor: colors.onSurface,
-                                    side: tv ? BorderSide(color: colors.onSurface.withValues(alpha: .52)) : null,
-                                    backgroundColor: tv ? colors.surface.withValues(alpha: .42) : null,
-                                    textStyle: TextStyle(
-                                      fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
-                                      fontSize: 16 * uiScale,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
-                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                  ),
-                                  icon: const AppIcon(Symbols.info_rounded, size: 18),
-                                  label: Text(t.mediaMenu.viewDetails),
-                                ),
+                          child: FilledButton.icon(
+                            onPressed: activate,
+                            style: FilledButton.styleFrom(
+                              tapTargetSize: tv ? MaterialTapTargetSize.shrinkWrap : null,
+                              backgroundColor: colors.onSurface,
+                              foregroundColor: colors.surface,
+                              textStyle: TextStyle(
+                                fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+                                fontSize: 16 * uiScale,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              padding: EdgeInsets.symmetric(horizontal: smallActions ? 16 : 24, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(living ? 32 : 8)),
+                            ),
+                            icon: AppIcon(
+                              playable ? Symbols.play_arrow_rounded : Symbols.info_rounded,
+                              fill: 1,
+                              size: 20,
+                            ),
+                            label: Text(primaryLabel),
+                          ),
                         ),
+                        if (playable) ...[
+                          const SizedBox(width: 12),
+                          FocusableButton(
+                            focusNode: _details,
+                            unfocusedOpacity: .6,
+                            borderRadius: 8,
+                            onPressed: () => widget.onDetails(item),
+                            autoScroll: false,
+                            onNavigateUp: widget.onToolbar,
+                            onNavigateDown: _returnToShelf,
+                            onNavigateLeft: _play.requestFocus,
+                            onNavigateRight: _returnToShelf,
+                            onBack: _sidebar,
+                            child: smallActions
+                                ? IconButton.filledTonal(
+                                    onPressed: () => widget.onDetails(item),
+                                    tooltip: t.mediaMenu.viewDetails,
+                                    icon: const AppIcon(Symbols.info_rounded),
+                                  )
+                                : OutlinedButton.icon(
+                                    onPressed: () => widget.onDetails(item),
+                                    style: OutlinedButton.styleFrom(
+                                      tapTargetSize: tv ? MaterialTapTargetSize.shrinkWrap : null,
+                                      foregroundColor: colors.onSurface,
+                                      side: tv ? BorderSide(color: colors.onSurface.withValues(alpha: .52)) : null,
+                                      backgroundColor: tv ? colors.surface.withValues(alpha: .42) : null,
+                                      textStyle: TextStyle(
+                                        fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+                                        fontSize: 16 * uiScale,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(living ? 32 : 8),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    ),
+                                    icon: const AppIcon(Symbols.info_rounded, size: 18),
+                                    label: Text(t.mediaMenu.viewDetails),
+                                  ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -3466,8 +3444,7 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
       ),
     );
     if (!tv) return details;
-    // Keep the live buttons mounted through the transition so their FocusNodes never move.
-    return AnimatedBuilder(
+    final reveal = AnimatedBuilder(
       animation: _reveal,
       child: details,
       builder: (context, child) {
@@ -3477,6 +3454,20 @@ class HomeDashboardState extends State<HomeDashboard> with WidgetsBindingObserve
           child: Opacity(opacity: value, child: child),
         );
       },
+    );
+    final target = GestureDetector(behavior: HitTestBehavior.opaque, onTap: activate, child: reveal);
+    if (_useRail) return target;
+    return FocusableWrapper(
+      focusNode: _details,
+      autoScroll: false,
+      disableScale: true,
+      onSelect: activate,
+      onNavigateUp: widget.onToolbar,
+      onNavigateDown: _returnToShelf,
+      onNavigateLeft: _sidebar,
+      onNavigateRight: _features.length > 1 ? _previousFeature.requestFocus : _returnToShelf,
+      onBack: _sidebar,
+      child: target,
     );
   }
 }

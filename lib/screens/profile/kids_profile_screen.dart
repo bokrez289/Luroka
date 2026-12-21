@@ -631,6 +631,16 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     );
   }
 
+  String get _draftScene => _service.olderLayoutFor(widget.profile?.id ?? '', age: _age) ? _afterglow : 'Carousel';
+
+  Widget _homePreview() => KidsHomePreview(
+    value: _atmosphere,
+    scene: _draftScene,
+    tv: PlatformDetector.isTV(),
+    name: _name.text.trim(),
+    themed: _theme,
+  );
+
   Widget _buildForm(BuildContext context, ThemeData theme, {required bool split}) {
     final selectedNames = _allLibraries
         ? const <String>[]
@@ -638,8 +648,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
             for (final library in _availableLibraries(context))
               if (_libraries.contains(library.globalKey)) library.title,
           ];
-    final older = _service.olderLayoutFor(widget.profile?.id ?? '', age: _age);
-    final scene = older ? _afterglow : 'Carousel';
+    final older = _draftScene != 'Carousel';
     final showPinChoice = !_service.hasKids && !_service.hasParentPin && !_service.parentPinOptedOut;
     final compactTv = split && MediaQuery.sizeOf(context).height < 600;
     final pin = _section(
@@ -667,9 +676,9 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     final avatar = KidsAvatar(avatar: _avatar, size: 36, older: _age >= 12);
     final appearance = <Widget>[
       if (split) ...[
-        Text(kidsLabel(scene), style: theme.textTheme.titleSmall),
+        if (_theme) Text(older ? t.kidsUi.labelAfterglow : kidsLabel(_draftScene), style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
-        KidsHomePreview(value: _atmosphere, scene: scene, tv: true, name: _name.text.trim(), themed: _theme),
+        _homePreview(),
         const SizedBox(height: 8),
       ],
       _section(
@@ -688,7 +697,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       _section(
         'appearance',
         t.kids.appearanceSection,
-        !_theme ? t.common.off : kidsLabel(scene),
+        !_theme ? t.common.off : kidsLabel(_draftScene),
         const Icon(Icons.palette_outlined),
         (_) => [
           SwitchListTile(
@@ -699,7 +708,17 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           ),
           if (_theme) ...[
             if (older)
-              AfterglowPicker(scene: scene, onChanged: _saving ? null : (v) => _updateDraft(() => _afterglow = v)),
+              AfterglowPicker(
+                scene: _draftScene,
+                onChanged: _saving ? null : (v) => _updateDraft(() => _afterglow = v),
+              ),
+            if (!PlatformDetector.isTV() || MediaQuery.sizeOf(context).width < 700) _homePreview(),
+            const SizedBox(height: 12),
+            KidsAtmospherePicker(
+              value: _atmosphere,
+              scene: _draftScene,
+              onChanged: _saving ? null : (value) => _updateDraft(() => _atmosphere = value),
+            ),
             ListTile(
               title: Text(t.homeLayout.rows),
               trailing: _recentRows.length == 2
@@ -724,18 +743,6 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                         }
                       }),
               ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: KidsAtmospherePicker(
-                  value: _atmosphere,
-                  scene: scene,
-                  onChanged: _saving ? null : (value) => _updateDraft(() => _atmosphere = value),
-                ),
-              ),
-            ),
           ],
         ],
       ),
@@ -1163,6 +1170,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   }
 
   Future<void> _openSection(String id, String title, List<Widget> Function(BuildContext) children) async {
+    final preview = (id == 'watch' || id == 'appearance') && MediaQuery.sizeOf(context).width >= 700;
     final deleted = await TvSettingsNavigation.push<bool>(
       context,
       (context) => ListenableBuilder(
@@ -1194,13 +1202,38 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                       sliver: SliverToBoxAdapter(
                         child: Center(
                           child: ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: id == 'character' ? 1000 : 680),
+                            constraints: BoxConstraints(
+                              maxWidth: preview
+                                  ? 1080
+                                  : id == 'character'
+                                  ? 1000
+                                  : 680,
+                            ),
                             child: SettingsSurfaceScope(
                               largeTargets: false,
                               focusOutline: true,
                               child: Builder(
-                                builder: (context) =>
-                                    Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children(context)),
+                                builder: (context) {
+                                  final controls = Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: children(context),
+                                  );
+                                  if (!preview) return controls;
+                                  return Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(flex: 3, child: controls),
+                                      const SizedBox(width: 28),
+                                      Expanded(
+                                        flex: 2,
+                                        child: Padding(
+                                          padding: EdgeInsets.only(top: id == 'appearance' && _theme ? 84 : 0),
+                                          child: _homePreview(),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                           ),

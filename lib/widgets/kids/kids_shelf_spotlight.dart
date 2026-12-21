@@ -62,7 +62,7 @@ class KidsShelfSpotlight extends StatelessWidget {
           )
         : quiet
         ? const ColoredBox(color: Color(0xff1c3143))
-        : Image.asset('assets/branding/kids-world-tv.webp', fit: BoxFit.cover, alignment: Alignment.centerRight);
+        : Image.asset(sceneAsset('Carousel'), fit: BoxFit.cover, alignment: Alignment.centerRight);
     return LayoutBuilder(
       builder: (context, bounds) {
         final textWidth = bounds.maxWidth * .52;
