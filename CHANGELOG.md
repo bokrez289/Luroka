@@ -2,6 +2,12 @@
 
 All notable changes to Luroka are documented here.
 
+## 1.4.2
+
+- Preview the Kids carousel and Afterglow scenes on TV before saving your choice.
+- See the selected Kids scene when switching profiles.
+- Navigate between the featured title and Home shelves with fewer remote presses on TV.
+
 ## 1.4.1
 
 - Explore Kids Worlds with illustrated collections, choose a Home atmosphere and vote together on a movie for family night.

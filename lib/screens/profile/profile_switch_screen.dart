@@ -320,19 +320,12 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (older)
-            Image.asset(
-              sceneAsset(scene),
-              fit: BoxFit.cover,
-              alignment: const Alignment(.55, 0),
-              excludeFromSemantics: true,
-            )
-          else
-            Image.asset(
-              'assets/branding/kids-world-${tv || MediaQuery.sizeOf(context).width >= 600 ? 'tv' : 'phone'}.webp',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
+          Image.asset(
+            sceneAsset(scene),
+            fit: BoxFit.cover,
+            alignment: const Alignment(.55, 0),
+            excludeFromSemantics: true,
+          ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

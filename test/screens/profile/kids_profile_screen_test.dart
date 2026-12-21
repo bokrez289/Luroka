@@ -336,6 +336,57 @@ void main() {
       expect(find.text('${t.kids.libraryCount(count: 1)} · Kids movies'), findsOneWidget);
     });
   }
+  testWidgets('TV previews Carousel and the draft Afterglow scene before saving', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    tester.view.physicalSize = const Size(960, 540);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await kids.initialize();
+    await cinemaFonts(tester);
+    await tester.pumpWidget(MaterialApp(theme: monoTheme(MonoPalette.dark), home: const KidsProfileScreen()));
+    await tester.pumpAndSettle();
+    final preview = find.byType(KidsHomePreview);
+    Future<void> capture(String label) async {
+      final context = tester.element(preview);
+      final images = tester.widgetList<Image>(find.descendant(of: preview, matching: find.byType(Image)));
+      await tester.runAsync(() => Future.wait(images.map((image) => precacheImage(image.image, context))));
+      await tester.pumpAndSettle();
+      await captureCinema(tester, label);
+    }
+
+    Finder art(String file) =>
+        find.descendant(of: preview, matching: find.image(AssetImage('assets/branding/worlds/$file.webp')));
+    expect(art('4'), findsOneWidget);
+    await capture('carousel-setup');
+    await openSection(tester, 'watch');
+    await tester.tap(find.text(t.kids.age7));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.kids.age12).last);
+    await tester.pumpAndSettle();
+    expect(art('after-boy'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await openSection(tester, 'appearance');
+    await tester.tap(find.byKey(const ValueKey('scene-Moonrise')));
+    await tester.pumpAndSettle();
+    expect(art('after-girl'), findsOneWidget);
+    expect(art('moon-a0'), findsOneWidget);
+    final berry = find.byKey(const ValueKey('kids-atmosphere-berry'));
+    await tester.ensureVisible(berry);
+    await tester.pumpAndSettle();
+    await tester.tap(berry);
+    await tester.pumpAndSettle();
+    expect(tester.widget<KidsHomePreview>(preview).value, KidsAtmosphere.berry);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(art('after-girl'), findsOneWidget);
+    await tester.ensureVisible(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await capture('afterglow-setup');
+    expect(kids.hasKids, isFalse);
+  });
+
   testWidgets('TV character opens a full-width grid and keeps the selected draft on Back', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));

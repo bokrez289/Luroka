@@ -6,8 +6,10 @@ import '../../i18n/strings.g.dart';
 import '../../models/kids_atmosphere.dart';
 import '../../services/kids_profile_service.dart';
 import '../../utils/platform_detector.dart';
+import 'kids_artwork.dart';
 
 String sceneAsset(String scene) => switch (scene) {
+  'Carousel' => 'assets/branding/worlds/dayboat.webp',
   'Sunlit Coast' => 'assets/branding/worlds/coast-hero.webp',
   'Moonrise' => 'assets/branding/worlds/after-girl.webp',
   _ => 'assets/branding/worlds/after-boy.webp',
@@ -191,107 +193,139 @@ class KidsHomePreview extends StatelessWidget {
   final bool themed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: kidsLabel(scene),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: AspectRatio(
-        aspectRatio: tv ? 1.65 : 2.4,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: themed ? value.background : Theme.of(context).colorScheme.surfaceContainer),
-            if (themed && scene == 'Carousel')
-              Image.asset(
-                tv ? 'assets/branding/kids-world-tv.webp' : 'assets/branding/kids-world-phone.webp',
-                fit: BoxFit.cover,
-              ),
-            if (themed && scene != 'Carousel') Image.asset(sceneAsset(scene), fit: BoxFit.cover),
-            if (themed) ...[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      value == KidsAtmosphere.sunshine ? Colors.transparent : value.skyTint.withValues(alpha: .38),
-                      Colors.transparent,
-                    ],
-                    stops: const [0, .72],
+  Widget build(BuildContext context) {
+    final carousel = scene == 'Carousel';
+    final background = tv && carousel && value == KidsAtmosphere.sunshine
+        ? const Color(0xff10111d)
+        : value.backgroundFor(scene);
+    final accent = value.accentFor(scene);
+    final welcome = name?.isNotEmpty == true ? t.kids.welcome(name: name!) : t.kids.title;
+    if (!themed) return Text('${t.kids.theme}: ${t.common.off}');
+
+    Widget art(int id, double width, double height, double radius) => ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Image.asset(
+        worldAsset(id, previewScene: scene),
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+      ),
+    );
+
+    return Semantics(
+      label: '$welcome, ${kidsLabel(scene)}, ${kidsAtmosphereLabel(value)}',
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: FittedBox(
+            child: Container(
+              width: 480,
+              height: 270,
+              color: background,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (carousel) ...[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(0, -.4),
+                          radius: .85,
+                          colors: [Color.alphaBlend(accent.withValues(alpha: .32), background), background],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 44,
+                      left: -28,
+                      right: -28,
+                      height: 140,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          art(8, 84, 98, 12),
+                          art(5, 102, 116, 14),
+                          Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(18)),
+                            child: art(4, 128, 132, 15),
+                          ),
+                          art(9, 102, 116, 14),
+                          art(7, 84, 98, 12),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    Image.asset(sceneAsset(scene), fit: BoxFit.cover),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [background, background.withValues(alpha: .68), Colors.transparent],
+                          stops: const [0, .32, .75],
+                        ),
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, background],
+                          stops: const [.44, .82],
+                        ),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      start: 20,
+                      top: 96,
+                      width: 226,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          kidsLabel(scene),
+                          style: TextStyle(color: accent, fontSize: 32, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                  ],
+                  PositionedDirectional(
+                    start: 20,
+                    end: 20,
+                    top: 10,
+                    height: 27,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        welcome,
+                        maxLines: 1,
+                        style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [value.background.withValues(alpha: .72), value.background.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, value.background],
-                    stops: const [.50, 1],
-                  ),
-                ),
-              ),
-            ],
-            PositionedDirectional(
-              start: 14,
-              end: 14,
-              bottom: 12,
-              child: tv
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Positioned(
+                    left: 18,
+                    right: 18,
+                    bottom: 15,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          name?.isNotEmpty == true ? t.kids.welcome(name: name!) : t.kids.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: themed ? Colors.white : null,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          themed ? t.kidsShelf.pickSomething : t.kids.theme,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: themed ? Colors.white70 : null),
-                        ),
-                      ],
-                    )
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            t.kidsShelf.pickSomething,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: value.accentFor(scene),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            child: Text(
-                              t.kids.movies,
-                              style: TextStyle(color: value.background, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
+                        if (carousel)
+                          for (final id in [1, 2, 3, 6, 10, 11, 13, 15]) art(id, 44, 44, 22)
+                        else
+                          for (final id in [4, 5, 6, 7, 8]) art(id, 82, 50, 7),
                       ],
                     ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -75,7 +75,7 @@ void main() {
   setUp(() async {
     resetSharedPreferencesForTest();
     await SettingsService.getInstance();
-    // Classic navigation starts on the info button, not on the thumbnail rail.
+    // Classic navigation starts on the billboard, not on the thumbnail rail.
     await SettingsService.instance.write(SettingsService.tvSpotlightStyle, TvSpotlightStyle.classic);
     DevicePerformance.debugReset();
   });
@@ -838,12 +838,9 @@ void main() {
       expect(text(tester, 'home_preview_title'), 'Film 4');
       await press(LogicalKeyboardKey.select);
       expect(details?.id, 'feature4');
-      details = null;
-      await press(LogicalKeyboardKey.arrowDown);
-      await press(LogicalKeyboardKey.select);
-      expect(details?.id, 'feature4');
       expect(played, isNull);
       await press(LogicalKeyboardKey.arrowDown);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'hub_Movie night');
       await press(LogicalKeyboardKey.arrowUp);
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'spotlight_rail');
       await press(LogicalKeyboardKey.arrowRight);
@@ -888,7 +885,6 @@ void main() {
 
     key.currentState!.requestContentFocus();
     await tester.pumpAndSettle();
-    await press(LogicalKeyboardKey.arrowDown);
     await press(LogicalKeyboardKey.arrowDown);
     await SettingsService.instance.write(SettingsService.tvSpotlightStyle, TvSpotlightStyle.classic);
     await tester.pumpAndSettle();
@@ -1065,7 +1061,7 @@ void main() {
     await mount(tester, trendingItems: [trending], onDetails: (item) => opened = item);
     expect(text(tester, 'home_preview_title'), b.title);
     expect(find.text(t.lurokaDiscovery.weeklyLibrary), findsOneWidget);
-    await tester.tap(find.byTooltip(t.mediaMenu.viewDetails));
+    await tester.tap(find.byKey(const ValueKey('home_preview_title')));
     expect(opened?.id, b.id);
     expect(opened?.serverId, 'real-server');
     expect(opened?.libraryId, 'real-library');
@@ -1076,7 +1072,7 @@ void main() {
     MediaItem? opened;
     final show = b.copyWith(kind: MediaKind.show, serverId: 'real-server', libraryId: 'series');
     await mount(tester, trendingItems: [show], onDetails: (item) => opened = item);
-    await tester.tap(find.byTooltip(t.mediaMenu.viewDetails));
+    await tester.tap(find.byKey(const ValueKey('home_preview_title')));
     expect(opened?.kind, MediaKind.show);
     expect(opened?.serverId, 'real-server');
   });
@@ -1187,7 +1183,7 @@ void main() {
       final summary = find.byKey(const ValueKey('home_preview_summary'));
       expect(find.text(t.common.play), findsNothing);
       expect(find.text(t.mediaMenu.viewDetails), findsNothing);
-      expect(find.byTooltip(t.mediaMenu.viewDetails), findsOneWidget);
+      expect(find.byTooltip(t.mediaMenu.viewDetails), findsNothing);
       final title = find.byKey(const ValueKey('home_preview_title'));
       final paragraph = tester.renderObject<RenderParagraph>(title);
       final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: feature.title!.length));
