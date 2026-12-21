@@ -2910,8 +2910,6 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
   }
 
   Widget _buildSeasonTabsContent(BuildContext context, bool showPosters, {required bool showWatched}) {
-    final showSeasonPosters = showPosters && !PlatformDetector.isTV();
-
     return HorizontalScrollWithArrows(
       controller: _seasonTabsScrollController,
       builder: (scrollController) => SingleChildScrollView(
@@ -2924,7 +2922,7 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
             Offset? tapPosition;
             final posterPath = season.thumbPath;
             Widget? topImage;
-            if (showSeasonPosters && posterPath != null && posterPath.isNotEmpty) {
+            if (showPosters && posterPath != null && posterPath.isNotEmpty) {
               const posterWidth = 72.0;
               const posterHeight = 108.0;
               final localArtwork = _buildOfflineArtworkIfAvailable(
@@ -3813,6 +3811,11 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
     }
 
     _scheduleInitialMobileDetailFocus(metadata);
+    final schedule = isMobile && isShow ? _scheduleItems() : const <MediaItem>[];
+    final tabletSchedule = isMobile && PlatformDetector.isTablet(context);
+    final detailInset = tabletSchedule ? (size.width * .055).clamp(28.0, 64.0) : 16.0;
+    final scheduleHeight = (tabletSchedule ? 188.0 : 156.0) +
+        (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0, 40) * 9;
     final showMobileTitleActions = isMobile && !widget.catalogPreviewOnly;
     final canFavorite =
         showMobileTitleActions &&
@@ -3886,9 +3889,9 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                           // tight under the hero's action row (the hero already
                           // contributes its own bottom inset above this).
                           padding: .fromLTRB(
-                            isTv ? TvLayoutConstants.horizontalInset : 16,
+                            isTv ? TvLayoutConstants.horizontalInset : detailInset,
                             isTv ? 8 : 4,
-                            isTv ? TvLayoutConstants.horizontalInset : 16,
+                            isTv ? TvLayoutConstants.horizontalInset : detailInset,
                             isTv ? 8 : 16,
                           ),
                           child: Column(
@@ -3937,24 +3940,32 @@ class _MediaDetailScreenState extends State<MediaDetailScreen>
                               if (widget.catalogTitle case final title?) SeerrRequestedSeasons(item: title),
 
                               // Seasons / Episodes (for TV shows and seasons)
-                              if (isMobile && isShow && _scheduleItems().isNotEmpty) ...[
+                              if (schedule.isNotEmpty) ...[
                                 Text(t.showSchedule.latestUpcoming, style: sectionTitleStyle),
                                 const SizedBox(height: 12),
                                 SizedBox(
-                                  height: 145,
+                                  height: scheduleHeight,
                                   child: ListView.separated(
                                     key: const ValueKey('mobile_show_schedule'),
                                     scrollDirection: Axis.horizontal,
-                                    itemCount: _scheduleItems().length,
+                                    itemCount: schedule.length,
                                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                                     itemBuilder: (context, index) {
-                                      final item = _scheduleItems()[index];
+                                      final item = schedule[index];
                                       return Material(
                                         color: Colors.transparent,
                                         child: InkWell(
                                           borderRadius: BorderRadius.circular(12),
                                           onTap: () => unawaited(_openScheduleEntry(item)),
-                                          child: ShowScheduleCard(item: item, width: 245, height: 145, scale: 1),
+                                          child: ShowScheduleCard(
+                                            item: item,
+                                            client: _getArtworkMediaClient(context),
+                                            width: tabletSchedule
+                                                ? (size.width * .42).clamp(260.0, 380.0)
+                                                : (size.width * .72).clamp(234.0, 310.0),
+                                            height: scheduleHeight,
+                                            scale: tabletSchedule ? 1.12 : 1,
+                                          ),
                                         ),
                                       );
                                     },

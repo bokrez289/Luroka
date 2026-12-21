@@ -14,6 +14,7 @@ review is ongoing; this index is not a complete release inventory.
 | ArtCNN | [MIT notice](assets/licenses/ArtCNN-MIT.txt) |
 | Chromium / Cronet | [Cronet 143.7445.0 upstream third-party notices](assets/licenses/cronet-143.7445.0-notices.txt); [Chromium BSD notice](assets/licenses/chromium-BSD.txt) |
 | dav1d | [BSD notice](assets/licenses/dav1d-BSD.txt) |
+| DejaVu Serif Bold (Storybook) | [Bitstream Vera font license and DejaVu notices](assets/fonts/DejaVu-LICENSE.txt) |
 | Go Noto Current and Go Noto Current Hangul | SIL Open Font License; see [font attribution in the app](lib/services/app_license_registry.dart) and [OFL text](assets/licenses/Inter-OFL.txt) |
 | Inter | [SIL Open Font License](assets/licenses/Inter-OFL.txt) |
 | iOS Swift packages | [Selected notices](assets/licenses/ios-swift-package-notices.txt) |

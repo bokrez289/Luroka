@@ -37,7 +37,6 @@ import 'package:provider/provider.dart';
 
 import '../test_helpers/cinema_preview.dart';
 import 'package:luroka/widgets/touch_spotlight.dart';
-import 'package:luroka/widgets/hub_section.dart';
 import '../test_helpers/prefs.dart';
 import '../test_helpers/multi_server_fixtures.dart';
 
@@ -250,7 +249,16 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
   );
   final seerr = _FakeCatalogSource(CatalogSourceId.seerr, 'Seerr', 7);
   final cinemeta = _FakeCatalogSource(CatalogSourceId.cinemeta, 'Cinemeta', 8);
-  final sources = _FakeCatalogSourcesProvider([if (phoneSources) cinemeta, trakt, mal, anilist, simkl, mdblist, plex, seerr]);
+  final sources = _FakeCatalogSourcesProvider([
+    if (phoneSources) cinemeta,
+    trakt,
+    mal,
+    anilist,
+    simkl,
+    mdblist,
+    plex,
+    seerr,
+  ]);
   final phoneServer = phoneSources ? testMultiServerProvider(MultiServerManager()) : null;
   final matcher = phoneServer == null ? null : CatalogLibraryMatcher(phoneServer);
   final explore = ExploreProvider(sources, matcher: matcher);
@@ -290,7 +298,7 @@ Future<_FakeCatalogSourcesProvider> _pumpExplore(
         ],
         child: MaterialApp(
           theme: tabletSize == null
-              ? monoTheme(MonoPalette.dark)
+              ? monoTheme(MonoPalette.dark).copyWith(platform: tv == false ? TargetPlatform.linux : null)
               : monoTheme(MonoPalette.dark).copyWith(platform: TargetPlatform.iOS),
           home: MainScreenFocusScope(
             focusSidebar: () => dockKey.currentState?.focusActiveItem(),
@@ -404,10 +412,13 @@ void main() {
 
   for (final width in [320.0, 344.0, 390.0]) {
     testWidgets('phone source name fits alongside Discover actions at $width', (tester) async {
-      await tester.runAsync(() => (FontLoader('Inter')
-            ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
-            ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf')))
-          .load());
+      await tester.runAsync(
+        () =>
+            (FontLoader('Inter')
+                  ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+                  ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf')))
+                .load(),
+      );
       await _pumpExplore(tester, tv: false, tabletSize: Size(width, 800), phoneSources: true);
       final name = find.text('Cinemeta');
       expect(name, findsOneWidget);
@@ -425,12 +436,14 @@ void main() {
   }
 
   for (final tablet in [false, true]) {
-    testWidgets('touch Discover swipes and switches provider categories (tablet: $tablet)', (tester) async {
+    testWidgets('touch Discover swipes and opens shared Search (tablet: $tablet)', (tester) async {
       await cinemaFonts(tester);
+      await tester.runAsync(StorageService.getInstance);
       await _pumpExplore(
         tester,
         tv: false,
         discoverRows: true,
+        globalSearch: true,
         tabletSize: tablet ? const Size(1024, 768) : const Size(390, 844),
       );
       final hero = find.byType(TouchSpotlight).hitTestable();
@@ -439,10 +452,14 @@ void main() {
       await tester.fling(hero, Offset(tablet ? -780 : -300, 0), 900);
       await tester.pumpAndSettle();
       expect(tester.widget<TouchSpotlight>(hero).item.title, '${t.explore.rows.trending} 1');
-      await tester.tap(find.byKey(const ValueKey('discover_shows')));
+      expect(find.byKey(const ValueKey('discover_shows')), findsNothing);
+      expect(find.byType(SearchInputField), findsNothing);
+      if (tablet) {
+        expect(find.byKey(const ValueKey('discover-next-shelf')).hitTestable(), findsOneWidget);
+      }
+      await tester.tap(find.byTooltip(t.common.search));
       await tester.pumpAndSettle();
-      expect(tester.widget<TouchSpotlight>(hero).item.kind, MediaKind.show);
-      expect(find.byType(HubSection), findsOneWidget);
+      expect(tester.widget<SearchScreen>(find.byType(SearchScreen)).seerrOnly, isFalse);
     });
   }
 

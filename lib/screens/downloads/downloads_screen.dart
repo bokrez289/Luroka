@@ -29,6 +29,7 @@ import '../../mixins/tab_navigation_mixin.dart';
 import '../../mixins/refreshable.dart';
 import '../../utils/media_image_helper.dart';
 import '../../utils/platform_detector.dart';
+import '../../focus/key_event_utils.dart';
 import '../../widgets/desktop_app_bar.dart';
 import '../../widgets/focusable_media_card.dart';
 import '../../widgets/focusable_tab_chip.dart';
@@ -59,7 +60,22 @@ class DownloadsScreen extends StatefulWidget {
   /// Profile-menu and notification navigation share the same destination.
   static Route<void> route({String? notificationTarget}) => MaterialPageRoute<void>(
     settings: const RouteSettings(name: '/downloads'),
-    builder: (_) => DownloadsScreen(notificationTarget: notificationTarget),
+    builder: (context) {
+      final screen = DownloadsScreen(notificationTarget: notificationTarget);
+      if (!PlatformDetector.isTV()) return screen;
+      // Pushed Downloads has no sidebar: Back from the tabs returns to its caller.
+      return FocusScope(
+        autofocus: true,
+        onKeyEvent: (_, event) => handleBackKeyNavigation(context, event),
+        child: MainScreenFocusScope(
+          sideNavigationWidth: 0,
+          focusSidebar: () {
+            if (ModalRoute.isCurrentOf(context) == true) Navigator.maybePop(context);
+          },
+          child: screen,
+        ),
+      );
+    },
   );
 
   final String? notificationTarget;

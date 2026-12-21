@@ -3652,8 +3652,8 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('S1E2'), findsOneWidget, reason: 'fallback survives a settled empty on-deck');
-      expect(find.text('S1E1'), findsNothing);
+      expect(find.text('${t.common.play} S1 E2'), findsOneWidget, reason: 'fallback survives a settled empty on-deck');
+      expect(find.text('${t.common.play} S1 E1'), findsNothing);
       expect(client.extrasReads, 1, reason: 'settling on-deck must not duplicate supplemental requests');
     });
 
@@ -3677,7 +3677,7 @@ void main() {
 
       await pumpPhoneDetail(tester, client, show, observer: observer);
 
-      expect(find.text('S1E1'), findsOneWidget, reason: 'play button targets the on-deck episode');
+      expect(find.text('${t.common.play} S1 E1'), findsOneWidget, reason: 'play button targets the on-deck episode');
       expect(find.text('1. Episode S1E1'), findsOneWidget);
       final childrenCallsBeforePlayback = client.childrenPageCalls.length;
       observer.pushedRouteNames.clear();
@@ -3707,7 +3707,7 @@ void main() {
 
       expect(observer.pushedRouteNames, contains(kVideoPlayerRouteName));
       // Watch state did refresh: the play button now targets the next episode.
-      expect(find.text('S1E2'), findsOneWidget);
+      expect(find.text('${t.common.play} S1 E2'), findsOneWidget);
       // The lightweight refresh fetches the item + on-deck only — no season
       // or episode page refetch, no early-paint (both are full-loader work).
       expect(client.childrenPageCalls.length, childrenCallsBeforePlayback);
@@ -3906,7 +3906,7 @@ void main() {
       final movie =
           testMediaItem(
             id: 'chip_movie',
-            backend: MediaBackend.jellyfin,
+            backend: MediaBackend.plex,
             kind: MediaKind.movie,
             title: 'Chip Movie',
             year: 2017,
@@ -3925,7 +3925,7 @@ void main() {
               MediaRatingSource(source: '', value: 6.4),
             ],
           );
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: const {});
+      final client = _RatingClient(movie);
 
       await pumpPhoneDetail(
         tester,
@@ -4000,7 +4000,7 @@ void main() {
       // hero keeps its bottom-left column.
       final movie = testMediaItem(
         id: 'centered_movie',
-        backend: MediaBackend.jellyfin,
+        backend: MediaBackend.plex,
         kind: MediaKind.movie,
         title: 'Centered Movie',
         year: 2017,
@@ -4008,7 +4008,7 @@ void main() {
         serverId: 'server_1',
         serverName: 'Server',
       );
-      final client = _FakeMediaServerClient(show: movie, childrenByParent: const {});
+      final client = _RatingClient(movie);
 
       await pumpPhoneDetail(
         tester,
@@ -5240,6 +5240,15 @@ class _ScheduledShowClient extends _FakeMediaServerClient {
         .toList();
     return fakeLibraryPage(episodes, start: start, size: size);
   }
+}
+
+// The desktop strip tests require a server that exposes the Rate chip.
+class _RatingClient extends _FakeMediaServerClient {
+  _RatingClient(MediaItem movie) : super(show: movie, childrenByParent: const {});
+  @override
+  MediaBackend get backend => MediaBackend.plex;
+  @override
+  ServerCapabilities get capabilities => ServerCapabilities.plex;
 }
 
 class _FakeMediaServerClient implements MediaServerClient {

@@ -20,7 +20,6 @@ import '../../widgets/overlay_sheet.dart';
 import '../../widgets/setting_tile.dart';
 import '../../widgets/appearance_workspace.dart';
 import '../../widgets/settings_builder.dart';
-import '../../widgets/tablet_spotlight_style_selector.dart';
 import '../../widgets/settings_section.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_workspace_scope.dart';
@@ -247,13 +246,12 @@ class AppearanceSettingsScreen extends StatelessWidget {
                 title: t.settings.showEpisodeNumberOnCards,
                 subtitle: t.settings.showEpisodeNumberOnCardsDescription,
               ),
-            if (!PlatformDetector.isTV())
-              SettingSwitchTile(
-                pref: SettingsService.showSeasonPostersOnTabs,
-                icon: Symbols.image_rounded,
-                title: t.settings.showSeasonPostersOnTabs,
-                subtitle: t.settings.showSeasonPostersOnTabsDescription,
-              ),
+            SettingSwitchTile(
+              pref: SettingsService.showSeasonPostersOnTabs,
+              icon: Symbols.image_rounded,
+              title: t.settings.showSeasonPostersOnTabs,
+              subtitle: t.settings.showSeasonPostersOnTabsDescription,
+            ),
             SettingSwitchTile(
               pref: SettingsService.hideSpoilers,
               icon: Symbols.visibility_off_rounded,
@@ -323,12 +321,27 @@ class AppearanceSettingsScreen extends StatelessWidget {
           SettingValueBuilder(
             pref: SettingsService.showHeroSection,
             builder: (_, enabled, _) => enabled
-                ? SettingStepperTile<bool>(
-                    pref: SettingsService.tvLivingSpotlight,
-                    icon: Icons.movie_outlined,
-                    title: t.homeLayout.tvSpotlightStyle,
-                    values: const [false, true],
-                    label: (living) => living ? t.homeLayout.livingSpotlight : t.homeLayout.immersiveCinema,
+                ? Column(
+                    children: [
+                      SettingStepperTile<TvSpotlightStyle>(
+                        pref: SettingsService.tvSpotlightStyle,
+                        icon: Icons.movie_outlined,
+                        title: t.homeLayout.tvSpotlightStyle,
+                        subtitle: '${t.libraries.tabs.recommended}: ${TvSpotlightStyle.cinemaFlow.label}',
+                        values: TvSpotlightStyle.values,
+                        label: (style) => style.label,
+                      ),
+                      SettingValueBuilder(
+                        pref: SettingsService.tvSpotlightStyle,
+                        builder: (_, style, _) => style == TvSpotlightStyle.classic
+                            ? SettingSwitchTile(
+                                pref: SettingsService.tvLivingSpotlight,
+                                icon: Icons.motion_photos_on_outlined,
+                                title: t.homeLayout.livingSpotlight,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   )
                 : const SizedBox.shrink(),
           ),
@@ -344,18 +357,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
               label: (wide) => wide ? t.homeLayout.landscapeCards : t.homeLayout.posterCards,
             ),
         ],
-        if (PlatformDetector.isTV())
-          SettingSelectionTile<bool>(
-            pref: SettingsService.cinematicTvHomePreview,
-            icon: Symbols.view_carousel_rounded,
-            title: t.tvSettingsV2.homePreviewStyle,
-            subtitleBuilder: (cinematic) =>
-                cinematic ? t.showDetailLayout.cinematic : t.profileSetupGuide.spotlightClassic,
-            options: [
-              DialogOption(value: true, title: t.showDetailLayout.cinematic),
-              DialogOption(value: false, title: t.profileSetupGuide.spotlightClassic),
-            ],
-          ),
         if (!mobile || (!categoryWorkspace && !tabletSpotlight)) _homeHeroSizeSelector(),
         if (mobile && !tabletSpotlight)
           SettingSelectionTile<PhoneSpotlightSize>(
@@ -380,7 +381,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
             title: 'Cinematic phone spotlight',
             subtitle: 'Use landscape artwork instead of classic poster cards',
           ),
-        if (tabletSpotlight) const TabletSpotlightStyleSelector(),
         SettingStepperTile<int>(
           pref: SettingsService.homePosterSize,
           icon: Symbols.view_carousel_rounded,

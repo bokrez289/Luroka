@@ -27,6 +27,8 @@ class LurokaMobileNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final kidsTablet =
+        MediaQuery.sizeOf(context).shortestSide >= 600 && tabs.any((tab) => tab.id == NavigationTabId.kidsWorlds);
     return SafeArea(
       top: false,
       child: Padding(
@@ -80,7 +82,7 @@ class LurokaMobileNavigation extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: CustomPaint(
-                                    size: const Size(23, 23),
+                                    size: Size.square(kidsTablet ? 27 : 23),
                                     painter: _DockIcon(
                                       tab.id,
                                       selected == tab.id ? colors.primary : colors.onSurfaceVariant,
@@ -96,7 +98,7 @@ class LurokaMobileNavigation extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: kidsTablet ? 12 : 10,
                                         fontWeight: selected == tab.id ? FontWeight.w800 : FontWeight.w500,
                                         color: selected == tab.id ? colors.primary : colors.onSurfaceVariant,
                                       ),
@@ -157,7 +159,7 @@ class _DockIcon extends CustomPainter {
         canvas.drawCircle(const Offset(10, 10), 7, pen);
         path.moveTo(15, 15);
         path.lineTo(22, 22);
-      case NavigationTabId.explore:
+      case NavigationTabId.kidsWorlds || NavigationTabId.explore:
         canvas.drawCircle(const Offset(12, 12), 9, pen);
         path.moveTo(16, 7);
         path.lineTo(14, 14);

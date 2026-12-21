@@ -306,7 +306,7 @@ void main() {
     await tester.pump();
     await gated.landItems(tester);
     await tester.pump();
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_play');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_details');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'hub_hub_1');
@@ -935,11 +935,8 @@ void main() {
     expect(calls, ['custom-profile']);
     expect(tester.widget<Text>(find.byKey(const ValueKey('home_preview_title'))).data, 'Other Movie');
     expect(FocusManager.instance.primaryFocus, same(focus));
-    for (var i = 0; i < 3; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-    }
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(focus?.debugLabel, 'spotlight_rail');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
     expect(tester.widget<Text>(find.byKey(const ValueKey('home_preview_title'))).data, 'Mystery Match');
     expect(find.text(t.homeLayout.spotlightInspired), findsOneWidget);
@@ -1399,7 +1396,7 @@ void main() {
 
     await gated.landItems(tester);
 
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_play');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_details');
   });
 
   testWidgets('an explicit tab handoff claims the rail while focus still sits on the sidebar', (tester) async {
@@ -1408,7 +1405,7 @@ void main() {
     // is the handoff in flight, not the user navigating away.
     final gated = await _pumpGatedDiscover(tester);
     await gated.landItems(tester);
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_play');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_details');
 
     gated.sidebarItem.requestFocus();
     await tester.pump();
@@ -1416,7 +1413,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_play');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_details');
   });
 
   testWidgets('a handoff made while hubs are still loading claims the rail when they land', (tester) async {
@@ -1432,7 +1429,7 @@ void main() {
 
     await gated.landItems(tester);
 
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_play');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'dashboard_details');
   });
 
   testWidgets('a handoff claim lapses once the user moves to another sidebar item', (tester) async {

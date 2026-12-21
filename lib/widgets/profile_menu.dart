@@ -20,7 +20,7 @@ Future<String?> showTvProfileMenu(
 }) {
   final entries = buildProfileMenuEntries(
     provider: provider,
-    isKids: false,
+    isKids: KidsProfileService.instance.isActiveKids,
     showDownloads: showDownloads,
     showWatchTogether: showWatchTogether,
     showCustomizeHome: showCustomizeHome,

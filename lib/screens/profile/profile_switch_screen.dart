@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../connection/connection.dart';
 import '../../focus/focusable_button.dart';
+import '../../focus/card_focus_scope.dart';
 import '../../focus/focusable_wrapper.dart';
 import '../../focus/input_mode_tracker.dart';
 import '../../i18n/strings.g.dart';
@@ -23,6 +24,9 @@ import '../../services/kids_profile_service.dart';
 import '../../services/settings_service.dart';
 import '../../theme/kids_style.dart';
 import '../../utils/error_dialog.dart';
+import '../../utils/platform_detector.dart';
+import '../../widgets/kids/kids_artwork.dart';
+import '../../widgets/kids/kids_atmosphere_picker.dart' show sceneAsset;
 import '../../widgets/kids/kids_sky.dart';
 import 'kids_profile_screen.dart';
 import 'parent_access.dart';
@@ -98,121 +102,319 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
       },
       child: Stack(
         children: [
-          if (family) const Positioned.fill(child: KidsSky(style: KidsStyle(maxAge: 7))),
-          FocusedScrollScaffold(
-            studio: !family,
-            backgroundColor: family ? Colors.transparent : null,
-            title: Text(family ? t.kids.title : t.screens.switchProfile),
-            automaticallyImplyLeading: !widget.requireSelection,
-            onBackPressed: widget.requireSelection ? () => unawaited(AppExitService.requestExit()) : null,
-            slivers: [
-              if (!loading && profiles.isNotEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
-                  sliver: SliverToBoxAdapter(
-                    child: KidsEntrance(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            t.kids.whoIsWatching,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 36,
-                              fontWeight: FontWeight.w800,
-                              height: 1.15,
+          if (family && !loading && profiles.isNotEmpty)
+            _familyPicker(profiles, activeProvider)
+          else
+            FocusedScrollScaffold(
+              studio: true,
+              centerStudioContent:
+                  !loading &&
+                  profiles.isNotEmpty &&
+                  PlatformDetector.isMobile(context) &&
+                  MediaQuery.sizeOf(context).shortestSide >= 600,
+              title: Text(t.screens.switchProfile),
+              automaticallyImplyLeading: !widget.requireSelection,
+              onBackPressed: widget.requireSelection ? () => unawaited(AppExitService.requestExit()) : null,
+              slivers: [
+                if (!loading && profiles.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
+                    sliver: SliverToBoxAdapter(
+                      child: KidsEntrance(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              t.kids.whoIsWatching,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            t.kids.chooseProfile,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: const Color(0xffc3cde8), fontSize: 17),
-                          ),
+                            const SizedBox(height: 10),
+                            Text(
+                              t.kids.chooseProfile,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: const Color(0xffc3cde8), fontSize: 17),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                if (!loading && profiles.isNotEmpty) ..._buildSections(profiles, activeProvider, activeId),
+                if (canAddProfiles)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    sliver: SliverToBoxAdapter(
+                      child: Wrap(
+                        spacing: 16,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          _profileAction(Symbols.person_add_rounded, t.household.addProfile, _addLocalProfile),
+                          if (!widget.requireSelection && activeId != null)
+                            _profileAction(Icons.child_care_outlined, t.kids.addProfile, _addKidsProfile),
                         ],
                       ),
                     ),
                   ),
-                ),
-              if (!loading && profiles.isNotEmpty) ..._buildSections(profiles, activeProvider, activeId),
-              if (canAddProfiles)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                  sliver: SliverToBoxAdapter(
-                    child: Wrap(
-                      spacing: 16,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        _profileAction(Symbols.person_add_rounded, t.household.addProfile, _addLocalProfile),
-                        if (!widget.requireSelection && activeId != null)
-                          _profileAction(Icons.child_care_outlined, t.kids.addProfile, _addKidsProfile),
-                      ],
-                    ),
+                if (profiles.isEmpty || loading)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : EmptyStateWidget(
+                            message: t.messages.noProfilesAvailable,
+                            subtitle: t.messages.contactAdminForProfiles,
+                            icon: Symbols.person_off_rounded,
+                          ),
                   ),
-                ),
-              if (profiles.isEmpty || loading)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : EmptyStateWidget(
-                          message: t.messages.noProfilesAvailable,
-                          subtitle: t.messages.contactAdminForProfiles,
-                          icon: Symbols.person_off_rounded,
-                        ),
-                ),
-              if (!loading && profiles.isNotEmpty && !KidsProfileService.instance.isActiveKids)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                  sliver: SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        child: SettingSwitchTile(
-                          key: const ValueKey('profile-switch-auto-login'),
-                          pref: SettingsService.autoLoginLastProfile,
-                          icon: Icons.login_rounded,
-                          title: t.profileStartup.autoLogin,
-                          subtitle: t.profileStartup.autoLoginHint,
-                          enabled: !_switching,
+                if (!loading && profiles.isNotEmpty && !KidsProfileService.instance.isActiveKids)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    sliver: SliverToBoxAdapter(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 640),
+                          child: SettingSwitchTile(
+                            key: const ValueKey('profile-switch-auto-login'),
+                            pref: SettingsService.autoLoginLastProfile,
+                            icon: Icons.login_rounded,
+                            title: t.profileStartup.autoLogin,
+                            subtitle: t.profileStartup.autoLoginHint,
+                            enabled: !_switching,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              if (!loading &&
-                  !KidsProfileService.instance.isActiveKids &&
-                  activeProvider.profiles.any((p) => p.isPlexHome))
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  sliver: SliverToBoxAdapter(
-                    child: SwitchListTile.adaptive(
-                      key: const ValueKey('show-other-plex-home-profiles'),
-                      title: Text(t.onboarding.showOtherPlexHome),
-                      subtitle: Text(t.onboarding.showOtherPlexHomeHint),
-                      value: activeProvider.showOtherPlexHomeProfiles,
-                      onChanged: _switching
-                          ? null
-                          : (show) async {
-                              if (!await ensureParentAccess(context) || !mounted) return;
-                              try {
-                                await activeProvider.setShowOtherPlexHomeProfiles(show);
-                              } catch (_) {
-                                if (context.mounted) await showErrorDialog(context, t.household.saveFailed);
-                              }
-                            },
+                if (!loading &&
+                    !KidsProfileService.instance.isActiveKids &&
+                    activeProvider.profiles.any((p) => p.isPlexHome))
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                    sliver: SliverToBoxAdapter(
+                      child: SwitchListTile.adaptive(
+                        key: const ValueKey('show-other-plex-home-profiles'),
+                        title: Text(t.onboarding.showOtherPlexHome),
+                        subtitle: Text(t.onboarding.showOtherPlexHomeHint),
+                        value: activeProvider.showOtherPlexHomeProfiles,
+                        onChanged: _switching
+                            ? null
+                            : (show) async {
+                                if (!await ensureParentAccess(context) || !mounted) return;
+                                try {
+                                  await activeProvider.setShowOtherPlexHomeProfiles(show);
+                                } catch (_) {
+                                  if (context.mounted) await showErrorDialog(context, t.household.saveFailed);
+                                }
+                              },
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
           if (_switching) const ProfileSwitchingOverlay(),
         ],
       ),
     );
     return picker;
+  }
+
+  Widget _familyPicker(List<Profile> profiles, ActiveProfileProvider provider) {
+    final kids = KidsProfileService.instance;
+    final id = kids.activeId!;
+    final scene = kids.sceneFor(id);
+    final older = scene != 'Carousel';
+    final tv = PlatformDetector.isTV();
+    final tablet = PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600;
+    final accent = older ? cinemaAccent : const Color(0xffffd77a);
+    final parentLock =
+        !kids.parentPinOptedOut &&
+        !(SettingsService.instanceOrNull?.read(SettingsService.kidsAllowExitWithoutParentPin) ?? false);
+    Widget avatar(Profile profile, double cell, double diameter) => SizedBox(
+      key: ValueKey(profile.id),
+      width: cell,
+      child: FocusableWrapper(
+        focusNode: _profileFocusNode(profile),
+        autofocus: profile == profiles.first,
+        delegateFocusBorder: true,
+        disableScale: KidsStyle.reduceMotion(context),
+        focusScale: 1.07,
+        onSelect: _switching ? null : () => _switchTo(profile),
+        child: Builder(
+          builder: (context) {
+            final focused = CardFocusScope.maybeOf(context) == true;
+            final active = !widget.requireSelection && provider.activeId == profile.id;
+            final child = kids.isKids(profile.id);
+            final locked = profile.isPinProtected || (!child && parentLock);
+            return Semantics(
+              selected: active,
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _switching ? null : () => _switchTo(profile),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: cinemaBackground,
+                        border: Border.all(width: 4, color: focused ? accent : Colors.white30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: focused ? accent.withValues(alpha: .45) : Colors.black38,
+                            blurRadius: focused ? 26 : 12,
+                          ),
+                        ],
+                      ),
+                      child: ProfileAvatar(
+                        profile: profile,
+                        avatarUrl: provider.avatarUrlFor(profile.id),
+                        size: diameter,
+                        showLockBadge: locked,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      profile.displayName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: focused ? accent : Colors.white,
+                        fontSize: tv ? 22 : 18,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      active
+                          ? t.profiles.active
+                          : child
+                          ? t.kids.kidsBadge
+                          : t.kids.adultBadge,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: active ? accent : Colors.white70,
+                        fontWeight: FontWeight.w600,
+                        fontSize: tv ? 16 : 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: cinemaBackground,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (older)
+            Image.asset(
+              sceneAsset(scene),
+              fit: BoxFit.cover,
+              alignment: const Alignment(.55, 0),
+              excludeFromSemantics: true,
+            )
+          else
+            Image.asset(
+              'assets/branding/kids-world-${tv || MediaQuery.sizeOf(context).width >= 600 ? 'tv' : 'phone'}.webp',
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  cinemaBackground.withValues(alpha: .24),
+                  cinemaBackground.withValues(alpha: .76),
+                  cinemaBackground.withValues(alpha: .96),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                if (!widget.requireSelection && Navigator.canPop(context))
+                  const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: BackButton(color: Colors.white),
+                  ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, bounds) {
+                      final width = bounds.maxWidth * (tv ? .90 : .94);
+                      final portrait = bounds.maxHeight > bounds.maxWidth;
+                      final columns =
+                          (bounds.maxWidth < 600 || (portrait && profiles.length <= 4)
+                                  ? 2
+                                  : (width / (tv ? 166 : 180)).floor().clamp(3, 6))
+                              .clamp(1, profiles.length);
+                      final cell = (width / columns).floorToDouble().clamp(0.0, tv ? 222.0 : 212.0);
+                      final diameter = (cell * .72).clamp(0.0, (bounds.maxHeight * .3).clamp(84.0, 152.0));
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: bounds.maxHeight),
+                          child: Center(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                top: 24,
+                                bottom: tablet && !widget.requireSelection && Navigator.canPop(context) ? 72 : 24,
+                              ),
+                              child: KidsEntrance(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      t.kids.whoIsWatching,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontFamily: older ? 'Inter' : 'Storybook',
+                                        fontSize: (width * .075).clamp(24.0, 44.0),
+                                        fontWeight: FontWeight.w800,
+                                        shadows: const [Shadow(blurRadius: 16, color: Colors.black87)],
+                                      ),
+                                    ),
+                                    SizedBox(height: tv ? 42 : 30),
+                                    SizedBox(
+                                      width: cell * columns,
+                                      child: Wrap(
+                                        alignment: WrapAlignment.center,
+                                        runSpacing: 22,
+                                        children: [for (final profile in profiles) avatar(profile, cell, diameter)],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _profileAction(IconData icon, String label, VoidCallback action) => FocusableButton(
@@ -320,7 +522,6 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
     // key to its new index. Without the lookup the tile is destroyed and
     // re-inflated instead of moved, which keeps primary focus but resets
     // FocusableWrapper's chrome — a focused tile with no highlight.
-    final family = KidsProfileService.instance.useKidsTheme;
     final delegate = SliverChildBuilderDelegate(
       (context, index) {
         final profile = profiles[index];
@@ -357,8 +558,8 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
               final keyboardFocus =
                   InputModeTracker.isKeyboardMode(context) && (profileFocusNode.hasFocus || menuFocusNode.hasFocus);
               final theme = Theme.of(context);
-              final focusColor = family ? const Color(0xffffd77a) : theme.colorScheme.primary;
-              final baseColor = family ? const Color(0xff292d55) : theme.colorScheme.surfaceContainerLow;
+              final focusColor = theme.colorScheme.primary;
+              final baseColor = theme.colorScheme.surfaceContainerLow;
               return Card(
                 color: keyboardFocus ? Color.alphaBlend(focusColor.withValues(alpha: 0.24), baseColor) : baseColor,
                 shape: RoundedRectangleBorder(
@@ -372,10 +573,9 @@ class _ProfileSwitchScreenState extends State<ProfileSwitchScreen> with MountedS
             child: FocusableWrapper(
               autofocus: isFirstSelectable,
               focusNode: profileFocusNode,
-              disableScale: family && KidsStyle.reduceMotion(context),
               focusScale: 1.025,
               useBackgroundFocus: false,
-              focusColor: family ? const Color(0xffffd77a) : Theme.of(context).colorScheme.primary,
+              focusColor: Theme.of(context).colorScheme.primary,
               borderRadii: BorderRadius.circular(24),
               enableLongPress: hasMenu,
               onLongPress: hasMenu ? () => _openProfileMenu(profile) : null,
@@ -657,7 +857,6 @@ class _ProfileTile extends StatelessWidget {
     final hasMenu = onManage != null || onIntegrations != null || onDelete != null || onSignOut != null;
     if (cinematic) {
       final child = KidsProfileService.instance.isKids(profile.id);
-      final family = KidsProfileService.instance.useKidsTheme;
       return InkWell(
         canRequestFocus: false,
         onTap: onTap,
@@ -675,17 +874,13 @@ class _ProfileTile extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: family ? const Color(0xff89ecd3) : theme.colorScheme.primaryContainer,
+                            color: theme.colorScheme.primaryContainer,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.check_circle_rounded,
-                                size: 15,
-                                color: family ? const Color(0xff153a36) : theme.colorScheme.onPrimaryContainer,
-                              ),
+                              Icon(Icons.check_circle_rounded, size: 15, color: theme.colorScheme.onPrimaryContainer),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
@@ -693,7 +888,7 @@ class _ProfileTile extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: family ? const Color(0xff153a36) : theme.colorScheme.onPrimaryContainer,
+                                    color: theme.colorScheme.onPrimaryContainer,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -736,22 +931,13 @@ class _ProfileTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: family ? Colors.white : theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 19,
-                ),
+                style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700, fontSize: 19),
               ),
               const SizedBox(height: 8),
               if (KidsProfileService.instance.hasKids)
                 Text(
                   child ? t.kids.kidsBadge : t.kids.adultBadge,
-                  style: TextStyle(
-                    color: family
-                        ? (child ? const Color(0xff69d8db) : const Color(0xffc3cde8))
-                        : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600),
                 )
               else
                 _ConnectionChips(chips: chips),

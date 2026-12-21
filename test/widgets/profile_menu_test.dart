@@ -5,6 +5,8 @@ import 'package:luroka/focus/input_mode_tracker.dart';
 import 'package:luroka/i18n/strings.g.dart';
 import 'package:luroka/profiles/active_profile_provider.dart';
 import 'package:luroka/profiles/profile.dart';
+import 'package:luroka/services/kids_profile_service.dart';
+import '../test_helpers/prefs.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/widgets/app_menu.dart';
@@ -74,6 +76,45 @@ void main() {
     );
     final actions = offline.whereType<AppMenuItem<String>>().map((item) => item.value);
     expect(actions, ['switch_profile', 'manage_profiles', 'settings', 'logout']);
+  });
+
+  testWidgets('TV child profile offers only switching and child settings by remote', (tester) async {
+    TvDetectionService.debugSetAppleTVOverride(true);
+    addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+    resetSharedPreferencesForTest();
+    final kids = KidsProfileService.instance;
+    addTearDown(kids.resetForTesting);
+    await kids.initialize();
+    await kids.setParentPin('1234');
+    await kids.setChild(alex.id, parentId: sam.id, maxAge: 7);
+    kids.selectProfile(alex.id);
+    await tester.pumpWidget(
+      InputModeTracker(
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.lurokaKids).copyWith(platform: TargetPlatform.android),
+          home: const OverlaySheetHost(child: Scaffold(body: Text('Menu'))),
+        ),
+      ),
+    );
+    final result = showTvProfileMenu(
+      tester.element(find.text('Menu')),
+      anchor: const Rect.fromLTWH(700, 16, 36, 36),
+      provider: _Profiles(alex, [alex, sam]),
+      showDownloads: true,
+      showWatchTogether: true,
+      showCustomizeHome: true,
+      showRefreshHome: true,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widgetList<AppMenuItemTile<String>>(find.byType(AppMenuItemTile<String>)).map((tile) => tile.item.value),
+      ['switch_profile', 'settings'],
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(await result, 'settings');
   });
 
   testWidgets('TV profile menu focuses and scrolls through all actions with the remote', (tester) async {

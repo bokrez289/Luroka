@@ -287,7 +287,11 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
       await tester.tap(find.byKey(const ValueKey('profile-guide-next')));
       await tester.pumpAndSettle();
-      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isTrue);
+      expect(find.text(t.tvSettingsV2.homePreviewStyle), findsNothing);
+      final style = find.byKey(ValueKey(SettingsService.tvSpotlightStyle.key));
+      await focusRow(style);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
       for (final pref in [
         SettingsService.tvLivingSpotlight,
         SettingsService.homeEpisodeThumbnails,
@@ -302,16 +306,8 @@ void main() {
         expect(draft.focusedSetting, pref.key);
         expect(SettingsService.instance.readForProfile('guide-tv', pref), pref != SettingsService.tvLivingSpotlight);
       }
-      final classic = find.byKey(const ValueKey('profile-guide-tv-preview-false'));
-      await tester.ensureVisible(classic);
-      await tester.tap(classic);
-      await tester.pumpAndSettle();
-      final preview = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
-      expect(preview.showBrowsePreview, isTrue);
-      expect(preview.tvCinematic, isFalse);
-      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isTrue);
-      await focusRow(classic);
-      await down();
+      expect(find.byKey(const ValueKey('profile-guide-tv-preview-false')), findsNothing);
+      await focusRow(find.byKey(const ValueKey('profile-guide-progress-false')));
       final progress = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
       expect(progress.showBrowsePreview, isFalse);
       expect(progress.layout!.splitContinueWatching, isFalse);
@@ -323,13 +319,30 @@ void main() {
       final spotlight = tester.widget<LiveHomePreview>(find.byType(LiveHomePreview));
       expect(spotlight.layout!.spotlightSource, HomeSpotlightSource.trending);
       expect(spotlight.focusedSetting, isNull);
+      await focusRow(style);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(tester.widget<LiveHomePreview>(find.byType(LiveHomePreview)).spotlightStyle, TvSpotlightStyle.expand);
+      expect(
+        SettingsService.instance.readForProfile('guide-tv', SettingsService.tvSpotlightStyle),
+        TvSpotlightStyle.cinemaFlow,
+      );
       await tester.ensureVisible(find.byKey(const ValueKey('profile-guide-next')));
       final finish = tester.widget<FilledButton>(find.byKey(const ValueKey('profile-guide-next')));
       await tester.runAsync(() async => await (finish.onPressed as dynamic)());
       await tester.pumpAndSettle();
       expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.showDetailLayout).name, 'compact');
-      expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.cinematicTvHomePreview), isFalse);
       expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.tvLivingSpotlight), isTrue);
+      expect(
+        SettingsService.instance.readForProfile('guide-tv', SettingsService.tvSpotlightStyle),
+        TvSpotlightStyle.expand,
+      );
+      expect(
+        SettingsService.instance.readForProfile('guide-first', SettingsService.tvSpotlightStyle),
+        TvSpotlightStyle.cinemaFlow,
+      );
       expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.homeEpisodeThumbnails), isFalse);
       expect(SettingsService.instance.readForProfile('guide-tv', SettingsService.tvNextUpLandscape), isFalse);
       expect(SettingsService.instance.readForProfile('guide-first', SettingsService.tvLivingSpotlight), isFalse);

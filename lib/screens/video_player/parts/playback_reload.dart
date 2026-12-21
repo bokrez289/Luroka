@@ -455,7 +455,8 @@ extension _VideoPlayerReloadMethods on VideoPlayerScreenState {
     String reason = 'media reload',
   }) async {
     if (_shuttingDown) return MediaReloadOutcome.superseded;
-    if (!KidsProfileService.instance.allows(metadata)) {
+    if (!KidsProfileService.instance.fitsBedtime(metadata, DateTime.now()) ||
+        !KidsProfileService.instance.allows(metadata)) {
       if (mounted && showErrorUi) unawaited(showErrorDialog(context, t.kids.blocked));
       _clearEpisodeLoadingFlags();
       return MediaReloadOutcome.rejected;
@@ -470,6 +471,20 @@ extension _VideoPlayerReloadMethods on VideoPlayerScreenState {
       return MediaReloadOutcome.rejected;
     }
 
+    if (KidsProfileService.instance.isActiveKids &&
+        KidsProfileService.instance.passes(KidsProfileService.instance.activeId!).contains(metadata.globalKey)) {
+      var granted = false;
+      try {
+        granted = await KidsProfileService.instance.claimPlayback(metadata);
+      } catch (error, stack) {
+        appLogger.w('Could not redeem playback pass', error: error, stackTrace: stack);
+      }
+      if (!mounted || _shuttingDown) return MediaReloadOutcome.superseded;
+      if (!granted) {
+        _clearEpisodeLoadingFlags();
+        return MediaReloadOutcome.rejected;
+      }
+    }
     final reloadLease = transitionLease == null
         ? _transitionGate.tryAcquire(PlaybackTransition.reloadingMedia)
         : _transitionGate.advance(

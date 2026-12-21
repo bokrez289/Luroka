@@ -1,3 +1,4 @@
+import '../../widgets/kids/family_choice.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -122,6 +123,36 @@ class _MobileRemoteScreenState extends State<MobileRemoteScreen> {
               return const DiscoveryView();
             }
 
+            final family = provider.familyChoice;
+            if (family != null)
+              return CinemaPage(
+                title: family.title,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final entry in family.options.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
+                            alignment: Alignment.centerLeft,
+                            minimumSize: const Size(0, 62),
+                          ),
+                          icon: CircleAvatar(
+                            radius: 17,
+                            backgroundColor: const Color(0xffffdc65),
+                            child: Text(
+                              '${entry.$1 + 1}',
+                              style: const TextStyle(color: Color(0xff081529), fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          label: Text(entry.$2),
+                          onPressed: () => provider.submitFamilyChoice(family.id, entry.$1),
+                        ),
+                      ),
+                  ],
+                ),
+              );
             final request = provider.mdblistPasteRequest;
             if (request == null) return const _RemoteControlLayout();
             return Column(

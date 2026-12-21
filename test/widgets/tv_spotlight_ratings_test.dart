@@ -16,9 +16,14 @@ import '../test_helpers/prefs.dart';
 /// tab all render through [TvSpotlightBackground]) shows every score the hub
 /// listing already returned. Listings carry the scalar rating pair, so this is
 /// normally one or two entries — never a reason to re-fetch an item.
-Future<void> _pumpSpotlight(WidgetTester tester, MediaItem item, {
-  bool discovery = false, bool inlineStatus = false, Widget? status,
-  Size size = const Size(1920, 1080), double contentBottom = 200,
+Future<void> _pumpSpotlight(
+  WidgetTester tester,
+  MediaItem item, {
+  bool discovery = false,
+  bool inlineStatus = false,
+  Widget? status,
+  Size size = const Size(1920, 1080),
+  double contentBottom = 200,
 }) async {
   await SettingsService.getInstance();
   tester.view.physicalSize = size;
@@ -64,6 +69,33 @@ void main() {
   });
 
   tearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
+
+  testWidgets('Discover reveals the full overflowing runtime and library status in one row', (tester) async {
+    await _pumpSpotlight(
+      tester,
+      const MediaItem.plex(
+        id: 'long',
+        kind: MediaKind.movie,
+        title: 'Preview',
+        year: 2026,
+        genres: ['Documentary'],
+        durationMs: 10500000,
+        contentRating: 'PG-13',
+      ),
+      discovery: true,
+      inlineStatus: true,
+      size: const Size(960, 540),
+      status: const Text('In your library · 4K HDR · Dolby Atmos · English audio'),
+    );
+    final controller = tester
+        .widget<SingleChildScrollView>(find.byKey(const ValueKey('discover-metadata-scroll')))
+        .controller!;
+    expect(controller.offset, 0);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(controller.offset, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('dashboard spotlight badges every rating the listing carried', (tester) async {
     await _pumpSpotlight(
@@ -140,18 +172,36 @@ void main() {
 
   testWidgets('Discover puts library status beside metadata and leaves more room for the synopsis', (tester) async {
     const item = MediaItem.plex(
-      id: 'movie_5', kind: MediaKind.movie, title: 'Preview Movie', year: 2024,
+      id: 'movie_5',
+      kind: MediaKind.movie,
+      title: 'Preview Movie',
+      year: 2024,
       summary: 'A long description of this film, with enough detail to fill several lines of the preview.',
     );
-    await _pumpSpotlight(tester, item, discovery: true, inlineStatus: true, status: const Text('In your library'),
-      size: const Size(960, 540), contentBottom: 260);
+    await _pumpSpotlight(
+      tester,
+      item,
+      discovery: true,
+      inlineStatus: true,
+      status: const Text('In your library'),
+      size: const Size(960, 540),
+      contentBottom: 260,
+    );
     expect(tester.getCenter(find.text('2024')).dy, closeTo(tester.getCenter(find.text('In your library')).dy, 2));
-    expect(tester.getBottomLeft(find.text('In your library')).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.byType(TvSynopsis)).dy));
+    expect(
+      tester.getBottomLeft(find.text('In your library')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(TvSynopsis)).dy),
+    );
     expect(tester.takeException(), isNull);
     final inlineLines = tester.widget<TvSynopsis>(find.byType(TvSynopsis)).title.maxLines!;
-    await _pumpSpotlight(tester, item, discovery: true, status: const Text('In your library'),
-      size: const Size(960, 540), contentBottom: 260);
+    await _pumpSpotlight(
+      tester,
+      item,
+      discovery: true,
+      status: const Text('In your library'),
+      size: const Size(960, 540),
+      contentBottom: 260,
+    );
     final separateLines = tester.widget<TvSynopsis>(find.byType(TvSynopsis)).title.maxLines!;
     expect(inlineLines, greaterThan(separateLines));
   });

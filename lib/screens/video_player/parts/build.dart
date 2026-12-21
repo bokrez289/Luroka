@@ -386,6 +386,7 @@ extension _VideoPlayerBuildMethods on VideoPlayerScreenState {
                 hasFirstFrame: _firstFrame.uiReady,
                 isExiting: _isExiting,
               ),
+              if (_cinemaIntro() case final intro?) Positioned.fill(child: intro),
               // Watch Together overlays (isolated from video surface repaints)
               const VideoPlayerWatchTogetherOverlays(),
               // Black overlay during exit (no spinner - just covers transparency)

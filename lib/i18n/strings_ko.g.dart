@@ -35,7 +35,7 @@ class TranslationsKo extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsKo _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsKo $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsKo(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsKo extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$ko tvEdgeMenu = _Translations$tvEdgeMenu$ko._(_root);
 	@override late final _Translations$showDetailLayout$ko showDetailLayout = _Translations$showDetailLayout$ko._(_root);
 	@override late final _Translations$iconStyles$ko iconStyles = _Translations$iconStyles$ko._(_root);
+	@override late final _Translations$kidsUi$ko kidsUi = _Translations$kidsUi$ko._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$ko extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => '고요한 밤 풍경';
 	@override String get movieShelf => '영화 시간';
-	@override String get showShelf => '다음 공연을 찾아보세요';
+	@override String get showShelf => 'TV 프로그램';
 	@override String get aurora => '오로라';
 	@override String get marquee => 'Marquee';
 	@override String get electric => '일렉트릭';
@@ -902,7 +903,7 @@ class _Translations$kids$ko extends Translations$kids$en {
 	@override String get approvedTitles => '승인된 작품';
 	@override String get approveForKids => '키즈용으로 승인';
 	@override String get watchAgain => '다시 보기';
-	@override String get myFavorites => '내 즐겨찾기';
+	@override String get myFavorites => '즐겨찾기';
 	@override String get newEpisodesOfMyShows => '즐겨찾는 시리즈의 새 에피소드';
 	@override String get parentList => '부모님이 고른 MDBList';
 	@override String get parentListHint => '키즈 홈에 표시할 목록을 선택하세요. 이 프로필에서 허용된 작품만 표시됩니다.';
@@ -974,7 +975,7 @@ class _Translations$kids$ko extends Translations$kids$en {
 	@override String get featuredOlder => '스포트라이트 속에서';
 	@override String get moreInfo => '추가 정보';
 	@override String get movies => '영화';
-	@override String get shows => '쇼';
+	@override String get shows => 'TV 프로그램';
 	@override String get profiles => '프로필';
 	@override String get adultBadge => '어른들';
 	@override String get avatar => '당신의 캐릭터를 선택하세요';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$ko extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$ko extends Translations$kidsUi$en {
+	_Translations$kidsUi$ko._(TranslationsKo root) : this._root = root, super.internal(root);
+
+	final TranslationsKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => '달빛';
+	@override String get labelGalaxy => '갤럭시';
+	@override String get labelRedCarpet => '레드카펫';
+	@override String get labelTreehouse => '트리하우스';
+	@override String get labelBeach => '해변';
+	@override String get labelCastle => '성';
+	@override String get labelCamping => '캠핑';
+	@override String get labelWinter => '겨울';
+	@override String get labelUnderwater => '수중';
+	@override String get labelTapYourFavourite => '마음에 드는 것을 탭하세요.';
+	@override String get labelDecideLater => '나중에 결정';
+	@override String get labelGettingYourMovieReady => '영화를 준비하는 중…';
+	@override String get labelSkipIntro => '소개 건너뛰기';
+	@override String get labelWatchLater => '나중에 보기';
+	@override String get labelSavedToWatchLater => '나중에 볼 동영상에 저장됨';
+	@override String get labelRemovedFromWatchLater => '나중에 볼 동영상에서 삭제됨';
+	@override String get labelCarousel => '회전목마';
+	@override String get labelBeforeBed => '잠들기 전';
+	@override String get labelNewForYou => '당신을 위한 새로운 소식';
+	@override String get labelLittleKids => '어린 아이들';
+	@override String get labelWorlds => '월드';
+	@override String get labelExploreWorlds => '월드 둘러보기';
+	@override String get labelCharacters => '캐릭터';
+	@override String get labelDinosaurs => '공룡';
+	@override String get labelDinos => '다이노스';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => '라이브러리 목록을 사용할 수 없습니다. 서버 연결을 확인하세요.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => '서버 라이브러리 목록이 불완전합니다. 서버 가용성을 확인하세요.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => '연결된 서버에서 반환된 라이브러리가 없습니다.';
+	@override String get labelTravel => '여행';
+	@override String get labelWatchAgain => '다시 보기';
+	@override String get labelChooseATitle => '제목을 선택하세요';
+	@override String get labelAllTitles => '모든 타이틀';
+	@override String get labelQuickWatch => '짧게 보기';
+	@override String get labelAddedToMyFavourites => '내 즐겨찾기에 추가됨';
+	@override String get labelRemovedFromMyFavourites => '내 즐겨찾기에서 삭제됨';
+	@override String get labelPickAStory => '이야기 고르기';
+	@override String get labelNotTonight => '오늘 밤은 안돼';
+	@override String get labelIdWatchIt => '나는 그것을 볼 것이다';
+	@override String get labelLoveIt => '정말 좋아요!';
+	@override String get labelAnything => '무엇이든';
+	@override String get labelViewer => '뷰어';
+	@override String get labelNewToUs => '우리에게 새로운';
+	@override String get labelFavourites => '즐겨찾기';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => '이번에는 테이커가 없습니다. 영화를 셔플해 보세요.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => '이 영화는 더 이상 모든 사람이 볼 수 없습니다.';
+	@override String get labelOff => '꺼짐';
+	@override String get labelShuffle => '셔플';
+	@override String get labelGuest => '손님';
+	@override String get labelAddSomeone => '다른 사람 추가';
+	@override String get labelMum => '엄마';
+	@override String get labelDad => '아빠';
+	@override String get labelFriend => '친구';
+	@override String get labelEnterAName => '이름을 입력하세요';
+	@override String get labelChooseADifferentName => '다른 이름을 선택하세요.';
+	@override String get labelCancel => '취소';
+	@override String get labelAdd => '추가';
+	@override String get labelFamilyNight => '가족의 밤';
+	@override String get labelJustMe => '나 혼자';
+	@override String get labelWatchTogether => '함께 보기';
+	@override String get labelPastNights => '지난 영화의 밤';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => '모두가 투표합니다. 손님은 어린이의 시청 제한을 따릅니다.';
+	@override String get labelContinue => '계속';
+	@override String get labelFunny => '재미있다';
+	@override String get labelMagic => '매직';
+	@override String get labelAdventure => '모험';
+	@override String get labelAnimals => '동물';
+	@override String get labelSleepy => '졸려';
+	@override String get labelAnyLength => '모든 길이';
+	@override String get labelUpTo30Min => '최대 30분';
+	@override String get labelUpTo1Hour => '최대 1시간';
+	@override String get labelFullMovie => '전체 영화';
+	@override String get labelSkipAndSurpriseUs => '건너 뛰고 우리를 놀라게하십시오';
+	@override String get labelFindMovies => '영화 찾기';
+	@override String get labelPickForUs => '우리를 위해 선택';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => '일치하는 모든 영화가 이미 여기에 있습니다.';
+	@override String get labelChooseAnotherMovie => '다른 영화를 선택하세요';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => '아직 일치하는 항목이 없습니다. 다른 기분이나 길이를 시도해 보세요.';
+	@override String get labelStartVoting => '투표 시작';
+	@override String get labelPickForMe => '나한테 골라줘';
+	@override String get labelBrowseAll => '모두 찾아보기';
+	@override String get labelReplaceLast => '마지막 교체';
+	@override String get labelAddMovie => '영화 추가';
+	@override String get labelChooseYourMovie => '영화를 선택하세요';
+	@override String get label01Or2Points => '0, 1, 2점';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => '아직도 묶여 있어요! 무작위 추첨을 통해 이 영화를 선택했습니다.';
+	@override String get labelStartMovie => '영화 시작';
+	@override String get labelHideResults => '결과 숨기기';
+	@override String get labelSeeResults => '결과 보기';
+	@override String get labelVoteAgain => '다시 투표하세요';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => '여기에서 시작한 영화가 이 서가에 표시됩니다.';
+	@override String get labelCouldNotSaveYourCinema => '영화관을 저장할 수 없습니다.';
+	@override String get labelDidYouEnjoyIt => '재미있게 보셨나요?';
+	@override String get labelLovedIt => '정말 좋았어요';
+	@override String get labelItWasGood => '좋았어';
+	@override String get labelNotForMe => '나한테는 안 돼';
+	@override String get labelCouldNotSaveYourRating => '평가를 저장할 수 없습니다.';
+	@override String get labelMovieNight => '영화의 밤';
+	@override String get labelWhosWatching => '누가 보고 있나요?';
+	@override String get labelWhatsTheMood => '기분은 어떤가요?';
+	@override String get labelChooseAMoodAndALength => '기분과 길이를 선택하세요.';
+	@override String get labelTonightsNominees => '오늘밤 후보';
+	@override String get labelChooseAMovieOrBrowseAll => '영화를 선택하거나 모두 찾아보세요.';
+	@override String get labelChooseAPosterToReplaceIt => '교체할 포스터를 선택하세요.';
+	@override String get labelYourVotesArePrivate => '귀하의 투표는 비공개입니다.';
+	@override String get labelReady => '준비';
+	@override String get labelItsATie => '넥타이예요!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => '결선 진출자를 다시 평가해 주세요. 또 다른 동점이 무작위 추첨으로 진행됩니다.';
+	@override String get labelFinalVote => '최종 투표';
+	@override String get labelStillTied => '아직도 묶여 있어요!';
+	@override String get labelLetTheWheelDecide => '바퀴가 결정하게 하세요.';
+	@override String get labelTonightsMovie => '오늘밤의 영화';
+	@override String get labelTonightsWinner => '오늘 밤의 승자!';
+	@override String get labelChosenByDraw => '추첨을 통해 선정';
+	@override String get labelChooseAMovieToRateIt => '평가할 영화를 선택하세요.';
+	@override String get labelYourCinema => '당신의 영화관';
+	@override String get labelRememberedForYourNextMovieNight => '다음 영화의 밤을 기억했습니다.';
+	@override String get labelNoIntro => '소개 없음';
+	@override String get labelOriginal => '원본';
+	@override String get labelLagoon => '라군';
+	@override String get labelPeach => '복숭아';
+	@override String get labelLilac => '라일락';
+	@override String get labelSailor => '선원';
+	@override String get labelExplorer => '탐험가';
+	@override String get labelBest => '최고';
+	@override String get labelMovies => '영화';
+	@override String get labelLibraryUnavailable => '도서관을 이용할 수 없습니다';
+	@override String get labelNoMorePermittedEpisodesAvailable => '더 이상 허용된 에피소드가 없습니다.';
+	@override String get labelWholeSeason => '전체 시즌';
+	@override String get labelSaveSelection => '선택사항 저장';
+	@override String get labelCouldNotLoadEpisodesTryAgain => '에피소드를 로드할 수 없습니다. 다시 시도해 보세요.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => '이번 여행에 맞는 영화는 없습니다. 더 많은 시간을 투자하거나 여유 공간을 확보해 보세요.';
+	@override String get labelSelected => '선택됨';
+	@override String get labelDownloaded => '다운로드됨';
+	@override String get labelSmallest => '가장 작은';
+	@override String get labelPackForMyTrip => '여행을 위해 짐을 꾸리세요';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => '여행 기간과 선호하는 파일을 선택하세요. 내 여행을 위한 짐은 적합한 영화로 선택을 대체합니다. 품질은 사용 가능한 버전에 따라 다릅니다.';
+	@override String get labelSearchTitles => '제목 검색';
+	@override String get labelJumpToLetter => '문자로 이동';
+	@override String get labelAll => '모두';
+	@override String get labelShows => 'TV 프로그램';
+	@override String get labelNoTitlesHereYet => '아직 제목이 없습니다.';
+	@override String get labelCouldNotCancelDownload => '다운로드를 취소할 수 없습니다.';
+	@override String get labelShow => 'TV 시리즈';
+	@override String get labelContinueWatching => '계속 시청';
+	@override String get labelShortAdventures => '짧은 모험';
+	@override String get labelMiniMovies => '미니 영화';
+	@override String get labelSomethingNew => '새로운 것';
+	@override String get labelFindMoreShows => '더 많은 프로그램 찾기';
+	@override String get labelResume => '재개';
+	@override String get labelPlay => '재생';
+	@override String get labelStartWatching => '시청 시작';
+	@override String get labelPreviousTitle => '이전 제목';
+	@override String get labelNextTitle => '다음 제목';
+	@override String get labelDetails => '세부정보';
+	@override String get labelRemoveFavourite => '즐겨찾기 삭제';
+	@override String get labelAddFavourite => '즐겨찾기 추가';
+	@override String get labelRemoveFromWatchLater => '나중에 볼 동영상에서 삭제';
+	@override String get labelAddToWatchLater => '나중에 시청할 동영상에 추가';
+	@override String get labelPlayAgain => '다시 플레이';
+	@override String get labelMoreEpisodes => '더 많은 에피소드';
+	@override String get labelJustOneEpisode => '에피소드 하나만이라도';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => '영화나 에피소드를 완료하면 여기에 표시됩니다.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => '지금은 완성된 스토리를 볼 수 없습니다.';
+	@override String get labelChooseYourFirstStoryForThisCollection => '이 컬렉션의 첫 번째 스토리를 선택하세요.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => '이번에는 맞는 이야기가 없습니다. 더 긴 선택을 시도해 보세요.';
+	@override String get labelPickAnotherStory => '다른 이야기를 골라보세요';
+	@override String get labelAddTitles => '제목 추가';
+	@override String get labelKidsRadio => '어린이 라디오';
+	@override String get labelMyFavourites => '즐겨찾기';
+	@override String get labelSomeStoriesAreUnavailable => '일부 스토리를 볼 수 없습니다';
+	@override String get labelSeeAll => '모두 보기';
+	@override String get labelMyCollections => '내 컬렉션';
+	@override String get labelEditCollections => '컬렉션 편집';
+	@override String get labelPrepareForTravelParentPin => '여행 준비 · 학부모 PIN';
+	@override String get labelWaitingForAnAvailableCopy => '사용 가능한 사본을 기다리는 중';
+	@override String get labelWaitingForTheHostToPickAMovie => '호스트가 영화를 고르기를 기다리는 중';
+	@override String get labelThemeColour => '테마 색상';
+	@override String get labelDefault => '기본값';
+	@override String get labelSaved => '저장됨';
+	@override String get labelCouldNotPlayThisTrack => '이 트랙을 재생할 수 없습니다.';
+	@override String get labelNoApprovedTracksAvailableRightNow => '현재 승인된 트랙이 없습니다.';
+	@override String get labelSleepTimer => '취침 타이머';
+	@override String get labelMusicAndStoriesPickedByAParent => '부모님이 직접 골라주신 음악과 이야기';
+	@override String get labelTravelMyDownloads => '여행 • 내 다운로드';
+	@override String get labelWaitingForAParent => '부모님을 기다리고 있어요';
+	@override String get labelAskAParent => '부모님께 물어보세요';
+	@override String get labelHomeStyle => '홈 스타일';
+	@override String get labelAuto => '자동';
+	@override String get labelKids => '어린이';
+	@override String get labelOlderKids => '나이 많은 아이들';
+	@override String get labelMyCompanion => '나의 동반자';
+	@override String get labelReadFocusedTitlesAloud => '집중된 제목을 소리내어 읽기';
+	@override String get labelHomeAvatarAccessory => '홈 아바타 액세서리';
+	@override String get labelOutfit => '복장';
+	@override String get labelColour => '색상';
+	@override String get labelFamilyIntelligence => '가족 정보';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => '연령 등급 확인, 제목 검토, 콘텐츠 제한 설정';
+	@override String get labelSensitiveContent => '민감한 콘텐츠';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => '영어 설명, 장르 및 권고 사항에서 일치 항목을 숨깁니다. 누락되거나 불완전한 라벨은 장면을 놓칠 수 있습니다.';
+	@override String get labelTravelDownloadAllowance => '여행 다운로드 수당';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => '보고된 미디어 크기를 사용합니다. 기존 다운로드는 유지됩니다.';
+	@override String get labelNoLimit => '제한 없음';
+	@override String get labelPlayTheNextEpisodeAutomatically => '자동으로 다음 에피소드 재생';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => '취침 전 30분 동안은 항상 꺼두세요.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => '자기 전에 딱 맞는 영화만 시작하세요';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => '전체 런타임을 사용합니다. 런타임이 없는 영화는 이 기능을 꺼야 합니다.';
+	@override String get labelSaturdayAndSunday => '토요일과 일요일';
+	@override String get labelUseDailyLimit => '일일 한도 사용';
+	@override String get labelLearningHours => '학습시간';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => '이 시간 동안에는 키즈 프로필에 부모가 표시한 타이틀만 재생할 수 있습니다. 표시된 제목이 없으면 재생이 차단됩니다.';
+	@override String get labelLearningStarts => '학습 시작';
+	@override String get labelLearningEnds => '학습 종료';
+	@override String get labelLearning => '학습';
+	@override String get labelReviewOnThisDevice => '이 기기에서 리뷰하세요';
+	@override String get labelAllowOnePlaybackStart => '한 번의 재생 시작 허용';
+	@override String get labelApproveThisEpisode => '이 에피소드를 승인하세요';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => '항상 승인하세요. • 연령 및 도서관 규칙은 계속 적용됩니다.';
+	@override String get labelDeny => '거부';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => '홈에 라이브러리 제목이 없습니다. 영화나 프로그램을 열고 키즈 프로필을 선택합니다.';
+	@override String get labelAParentRatingCanFillAMissingRating => '상위 등급은 누락된 등급을 채울 수 있습니다. 더 엄격한 연령 및 도서관 규칙이 여전히 적용됩니다.';
+	@override String get labelParentMinimumAge => '부모의 최소 연령';
+	@override String get labelNotSet => '설정되지 않음';
+	@override String get labelNotAssessed => '평가되지 않음';
+	@override String get labelBlockThisTitle => '이 제목을 차단하세요';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => '타이틀 ID 충돌 · 서버 일치를 확인하세요';
+	@override String get labelBlocked => '차단됨';
+	@override String get labelFamilyGuide => '가족 가이드';
+	@override String get labelMovieNightCinemaIntro => '영화의 밤 영화 소개';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => '영화가 로드되는 동안 극장을 보여주세요.';
+	@override String get labelWorldsLibraryCheck => '월드 라이브러리 확인';
+	@override String get labelAllAvailableLibrariesLoaded => '사용 가능한 모든 라이브러리가 로드되었습니다.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'TMDB를 통해 미국, 영국 및 독일 인증을 확인하고 Cinemeta 설명에서 콘텐츠 단서를 찾으세요. 하위 세부정보가 아닌 공유 제목 ID를 확인합니다. 리뷰는 이 기기에 저장됩니다.';
+	@override String get labelCheckMoviesAndShowsOnHome => '집에서 영화와 프로그램을 확인하세요';
+	@override String get labelCheckThisTitle => '이 제목을 확인하세요';
+	@override String get labelOnlyVerifiedTitles => '검증된 제목만';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => '검토될 때까지 확인되지 않은 제목과 충돌하는 평가를 숨깁니다. 알려진 연령이 필요합니다.';
+	@override String get labelContentLimits => '콘텐츠 제한';
+	@override String get labelMaximumIntensityAllowed => '허용되는 최대 강도';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => '평가와 영어 메타데이터 단서를 사용합니다. 라벨이 없는 장면은 놓칠 수 있습니다.';
+	@override String get labelNeedsReview => '검토 필요';
+	@override String get labelCheckedTitles => '확인된 제목';
+	@override String get labelPyjamas => '잠옷';
+	@override String get labelGoodnight => '잘자요';
+	@override String get labelFinishThisEpisode => '이번 에피소드를 마무리하세요';
+	@override String get labelRemoveFromKidsRadio => '어린이 라디오에서 삭제';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => '어린이 라디오에 추가 • 등급 및 라이브러리 규칙이 적용됩니다.';
+	@override String get labelRemoveFromAskAParent => '부모님께 물어보세요에서 삭제';
+	@override String get labelShowTitleInAskAParent => '부모님께 물어보세요에 제목 표시';
+	@override String get labelRemoveFromLearningHours => '학습시간에서 삭제';
+	@override String get labelAllowDuringLearningHours => '학습시간 동안 허용';
+	@override String get labelRemoveFromParentPicks => '상위 선택에서 제거';
+	@override String get labelSendToParentPicks => '상위 추천으로 보내기';
+	@override String get labelUnhide => '숨기기 해제';
+	@override String get labelHide => '숨기기';
+	@override String get labelRemoveApproval => '승인 삭제';
+	@override String get labelApprove => '승인하다';
+	@override String get labelApproveForAllLinkedKids => '연결된 모든 자녀를 승인합니다.';
+	@override String get labelParentPicks => '학부모 추천';
+	@override String get labelSpace => '우주';
+	@override String get labelBecauseYouLove => '좋아하는 작품 기반…';
+	@override String get labelNewAdventures => '새로운 모험';
+	@override String get labelCosyStories => '포근한 이야기';
+	@override String get labelMadeForYou => '당신을 위해 만들어졌습니다';
+	@override String get labelFastFun => '빠르고 재미있다';
+	@override String get labelHeroes => '영웅';
+	@override String get labelFairyTales => '동화';
+	@override String get labelSingAlong => '함께 노래하다';
+	@override String get labelRobots => '로봇';
+	@override String get labelDragons => '용';
+	@override String get labelMysteries => '미스터리';
+	@override String get labelSports => '스포츠';
+	@override String get labelPirates => '해적';
+	@override String get labelBedtime => '취침 시간';
+	@override String get labelTogether => '함께';
+	@override String get labelCrown => '크라운';
+	@override String get labelFlower => '꽃';
+	@override String get labelStar => '스타';
+	@override String get labelHeadphones => '헤드폰';
+	@override String get labelNone => '없음';
+	@override String get labelFox => '여우';
+	@override String get labelBear => '곰';
+	@override String get labelOwl => '올빼미';
+	@override String get labelPanda => '팬더';
+	@override String get labelCat => '고양이';
+	@override String get labelDog => '개';
+	@override String get labelScaryScenes => '무서운 장면';
+	@override String get labelViolence => '폭력';
+	@override String get labelStrongLanguage => '강한 언어';
+	@override String get labelMatureThemes => '성숙한 테마';
+	@override String get labelFlashingLights => '깜박이는 불빛';
+	@override String get labelIntenseScenes => '강렬한 장면';
+	@override String get labelSexualContent => '성적인 콘텐츠';
+	@override String get labelAlcoholAndDrugs => '알코올 및 약물';
+	@override String get labelMild => '약한';
+	@override String get labelModerate => '보통';
+	@override String get labelStrong => '강한';
+	@override String get labelWatchRequest => '시청 요청';
+	@override String get labelIncludingShortEpisodes => '짧은 에피소드 포함';
+	@override String get labelSpaceUnknown => '알 수 없는 공간';
+	@override String get labelUnrated => '등급 없음';
+	@override String get labelConnectTmdbInDiscoverForCertifications => '인증을 위해 Discover에서 TMDB를 연결하세요.';
+	@override String get labelMovie => '영화';
+	@override String welcomeName({required Object name}) => '환영합니다, ${name}';
+	@override String turnName({required Object name}) => '${name}의 차례';
+	@override String passName({required Object name}) => '${name}번으로 이동';
+	@override String chooseDevice({required Object name}) => '${name}이 선택하게 하세요';
+	@override String voteDevice({required Object name}) => '${name}에 투표하세요';
+	@override String seatCount({required Object count}) => '8석 중 ${count}석이 채워졌습니다.';
+	@override String voterCount({required Object total, required Object number}) => '유권자 ${total}명 중 ${number}명';
+	@override String movieCount({required Object total, required Object number}) => '${total}개 중 ${number}개';
+	@override String pointTotal({required Object score}) => '${score}포인트';
+	@override String availableTime({required Object count}) => '${count}분 사용 가능';
+	@override String minutesShort({required Object count}) => '${count}분';
+	@override String minutesLeft({required Object count}) => '${count}분 남음';
+	@override String hoursShort({required Object count}) => '${count}시간';
+	@override String cinemaName({required Object name}) => '영화관: ${name}';
+	@override String becauseTitle({required Object name}) => '${name}을 시청하셨기 때문에';
+	@override String addCollection({required Object name}) => '${name}에 추가';
+	@override String removeCollection({required Object name}) => '${name}에서 제거';
+	@override String travelTitle({required Object count}) => '선택됨 다운로드(${count})';
+	@override String travelQueue({required Object count}) => '${count} 대기 중';
+	@override String travelMissing({required Object count}) => '${count} 대기열에 추가되지 않았습니다. 연결, 저장 공간, 다운로드 설정을 확인하세요.';
+	@override String spaceFree({required Object size}) => '${size} 사용 가능';
+	@override String spaceSelected({required Object size}) => '${size} 선택됨';
+	@override String checkingTitles({required Object total, required Object number}) => '${total}개 중 ${number}개 확인 중';
+	@override String checkedTitles({required Object count}) => '${count} 확인됨';
+	@override String failedTitles({required Object count}) => '${count} 사용할 수 없음';
+	@override String cannotOpen({required Object name}) => '${name}을 열 수 없습니다.';
+	@override String serverRating({required Object name}) => '서버: ${name}';
+	@override String parentRating({required Object name}) => '상위: ${name}';
+	@override String contentClues({required Object name}) => '시네마메타 단서: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count}개의 타이틀이 로드되었습니다.';
+	@override String continueShow({required Object season, required Object episode}) => '계속 S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => '정서적 고통';
+	@override String get labelRooftops => '옥상';
+	@override String get labelMoonrise => '월출';
+	@override String get labelSunlitCoast => '햇살 가득한 해안';
+	@override String get labelAfterglow => '잔광';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$ko extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$ko._(TranslationsKo root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsKo {
 			'family.yourPeople' => '당신의 사람들',
 			'family.manageHint' => '이 기기에서 사람과 어린이의 안전, 시청 활동을 관리하세요.',
 			'family.people' => '사람',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사람', other: '${n} 명', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 자식', other: '${n} 키즈', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사람', other: '${n} 명', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 자식', other: '${n} 키즈', ), 
 			'family.you' => '당신',
 			'family.adult' => '성인',
 			'family.child' => '어린이',
@@ -5653,7 +6003,7 @@ extension on TranslationsKo {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} 남음',
 			'kidsShelf.quietScenery' => '고요한 밤 풍경',
 			'kidsShelf.movieShelf' => '영화 시간',
-			'kidsShelf.showShelf' => '다음 공연을 찾아보세요',
+			'kidsShelf.showShelf' => 'TV 프로그램',
 			'kidsShelf.aurora' => '오로라',
 			'kidsShelf.marquee' => 'Marquee',
 			'kidsShelf.electric' => '일렉트릭',
@@ -5856,7 +6206,7 @@ extension on TranslationsKo {
 			'kids.watchAgain' => '다시 보기',
 			_ => null,
 		} ?? switch (path) {
-			'kids.myFavorites' => '내 즐겨찾기',
+			'kids.myFavorites' => '즐겨찾기',
 			'kids.newEpisodesOfMyShows' => '즐겨찾는 시리즈의 새 에피소드',
 			'kids.parentList' => '부모님이 고른 MDBList',
 			'kids.parentListHint' => '키즈 홈에 표시할 목록을 선택하세요. 이 프로필에서 허용된 작품만 표시됩니다.',
@@ -5928,7 +6278,7 @@ extension on TranslationsKo {
 			'kids.featuredOlder' => '스포트라이트 속에서',
 			'kids.moreInfo' => '추가 정보',
 			'kids.movies' => '영화',
-			'kids.shows' => '쇼',
+			'kids.shows' => 'TV 프로그램',
 			'kids.profiles' => '프로필',
 			'kids.adultBadge' => '어른들',
 			'kids.avatar' => '당신의 캐릭터를 선택하세요',
@@ -6911,7 +7261,7 @@ extension on TranslationsKo {
 			'activityStats.heroDailyAverage' => '일일 평균',
 			'activityStats.consistency' => '일관성',
 			'activityStats.currentStreak' => '현재 연속',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n}​일', other: '${n}일', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n}​일', other: '${n}일', ), 
 			'activityStats.longestStreak' => '최장 연속 행진',
 			'activityStats.bestDay' => '최고의 날',
 			'activityStats.bestWeek' => '최고의 주',
@@ -7146,9 +7496,9 @@ extension on TranslationsKo {
 			'mediaMenu.deleteAnyway' => '그래도 삭제',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '서버에서 ${title}을(를) 영구 삭제할까요?',
 			'mediaMenu.deleteMultipleWarning' => '모든 에피소드와 파일이 포함됩니다.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이렇게 하면 포함된 모든 ${n} 에피소드와 해당 파일이 삭제됩니다.', other: '포함된 에피소드 ${n}개와 해당 파일이 모두 삭제됩니다.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이 항목은 ${n} 파일로 저장되며 삭제됩니다.', other: '이 항목은 파일 ${n}개에 걸쳐 저장되어 있으며, 모든 파일이 삭제됩니다.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 다른 에피소드도 동일한 파일에 저장되며 삭제됩니다.', other: '같은 파일에 저장된 다른 에피소드 ${n}개도 함께 삭제됩니다:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이렇게 하면 포함된 모든 ${n} 에피소드와 해당 파일이 삭제됩니다.', other: '포함된 에피소드 ${n}개와 해당 파일이 모두 삭제됩니다.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '이 항목은 ${n} 파일로 저장되며 삭제됩니다.', other: '이 항목은 파일 ${n}개에 걸쳐 저장되어 있으며, 모든 파일이 삭제됩니다.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 다른 에피소드도 동일한 파일에 저장되며 삭제됩니다.', other: '같은 파일에 저장된 다른 에피소드 ${n}개도 함께 삭제됩니다:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka가 어떤 파일이 삭제될지 확인하지 못해 위 항목보다 더 많은 파일이 삭제될 수 있습니다. 취소하고 다시 시도하거나 그래도 삭제하세요.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '서버가 이 항목의 파일 정보를 제공하지 않아 Luroka가 어떤 파일이 삭제될지 확인할 수 없습니다. 위 항목보다 더 많은 파일이 삭제될 수 있습니다.',
 			'mediaMenu.mediaDeletedSuccessfully' => '미디어 항목이 성공적으로 삭제되었습니다',
@@ -7298,7 +7648,7 @@ extension on TranslationsKo {
 			'messages.markedAsWatchedOffline' => '시청 완료로 표시됨 (연결 시 동기화됨)',
 			'messages.markedAsUnwatchedOffline' => '미시청으로 표시됨 (연결 시 동기화됨)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => '자동 삭제됨: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '자동 제거된 ${n} 시청 다운로드', other: '시청한 다운로드 ${n}개를 자동 삭제했습니다', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '자동 제거된 ${n} 시청 다운로드', other: '시청한 다운로드 ${n}개를 자동 삭제했습니다', ), 
 			'messages.removedFromContinueWatching' => '계속 시청 목록에서 제거됨',
 			'messages.errorLoading' => ({required Object error}) => '오류: ${error}',
 			'messages.searchPartialResults' => '일부 미디어 서버를 검색하지 못했습니다. 사용 가능한 결과만 표시합니다.',
@@ -7591,7 +7941,7 @@ extension on TranslationsKo {
 			'discover.tvShow' => 'TV 시리즈',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes}분 남음',
 			'discover.moreLikeThis' => '비슷한 콘텐츠',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 제목', other: '${n}개 타이틀', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 제목', other: '${n}개 타이틀', ), 
 			'discover.person.born' => '태어난',
 			'discover.person.died' => '사망',
 			'discover.person.birthplace' => '출생지',
@@ -7855,7 +8205,7 @@ extension on TranslationsKo {
 			'explore.status.ended' => '종영',
 			'explore.status.canceled' => '취소됨',
 			'explore.status.upcoming' => '방영 예정',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 에피소드', other: '${n}화', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 에피소드', other: '${n}화', ), 
 			'explore.cast' => '출연진',
 			'explore.characters' => '캐릭터',
 			'explore.addToWatchlist' => '관심 목록에 추가',
@@ -7867,7 +8217,7 @@ extension on TranslationsKo {
 			'explore.notInLibrary' => '라이브러리에 없음',
 			'explore.inTheseLibraries' => '이 라이브러리에 있음',
 			'explore.checkingLibrary' => '라이브러리 확인 중...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 서버를 확인할 수 없습니다.', other: '서버 ${n}개를 확인할 수 없습니다', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 서버를 확인할 수 없습니다.', other: '서버 ${n}개를 확인할 수 없습니다', ), 
 			'explore.emptyTitle' => '아직 아무것도 없습니다',
 			'explore.emptyMessage' => ({required Object source}) => '${source}에 콘텐츠가 추가되면 여기에 표시됩니다.',
 			'explore.searchHint' => ({required Object source}) => '${source}에서 검색',
@@ -7904,7 +8254,7 @@ extension on TranslationsKo {
 			'explore.stats.planning' => ({required Object n}) => '${n}명 볼 예정',
 			'explore.stats.favorited' => ({required Object n}) => '즐겨찾기 ${n}명',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} 하차',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 댓글', other: '댓글 ${n}개', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 댓글', other: '댓글 ${n}개', ), 
 			'explore.stats.votes' => ({required Object n}) => '투표 ${n}개',
 			'explore.stats.watching' => ({required Object n}) => '시청 중 ${n}명',
 			'explore.stats.completed' => ({required Object n}) => '완료 ${n}명',
@@ -7973,14 +8323,14 @@ extension on TranslationsKo {
 			'explore.detail.crew' => '제작진',
 			'explore.detail.ratings' => '평점',
 			'explore.detail.schedule' => '방영 일정',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사용자가 추천함', other: '사용자 ${n}명이 추천', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 사용자가 추천함', other: '사용자 ${n}명이 추천', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => '${who} 추천',
 			'explore.detail.favoritedBy' => ({required Object who}) => '${who} 즐겨찾기',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '미방영 ${n}개',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => '시청자의 ${percent} 추천',
 			'explore.detail.relatedTitles' => '관련 작품',
 			'explore.detail.background' => '배경',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 결과', other: '결과 ${n}개', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 결과', other: '결과 ${n}개', ), 
 			'liveTv.title' => '실시간 TV',
 			'liveTv.guide' => '편성표',
 			'liveTv.noChannels' => '사용 가능한 채널이 없습니다',
@@ -8127,7 +8477,7 @@ extension on TranslationsKo {
 			'music.playNext' => '다음에 재생',
 			'music.addToQueue' => '대기열에 추가',
 			'music.discNumber' => ({required Object n}) => '디스크 ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 트랙', other: '${n}곡', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 트랙', other: '${n}곡', ), 
 			'music.nowPlaying' => '재생 중',
 			'music.playingFrom' => ({required Object title}) => '${title}에서 재생 중',
 			'music.queue' => '재생 대기열',
@@ -8223,7 +8573,7 @@ extension on TranslationsKo {
 			'watchTogether.offsetPlusTenth' => '+100ms',
 			'watchTogether.offsetPlusSecond' => '+1초',
 			'watchTogether.participants' => '참가자',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 참가자', other: '${n} 참가자', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, one: '${n} 참가자', other: '${n} 참가자', ), 
 			'watchTogether.hostBadge' => '호스트',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (당신)',
 			'watchTogether.playerIdle' => '유휴',
@@ -9024,6 +9374,346 @@ extension on TranslationsKo {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => '깔끔한 선 아이콘이며 사용할 수 없는 아이콘은 Material 아이콘으로 대체됩니다.',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => '달빛',
+			'kidsUi.labelGalaxy' => '갤럭시',
+			'kidsUi.labelRedCarpet' => '레드카펫',
+			'kidsUi.labelTreehouse' => '트리하우스',
+			'kidsUi.labelBeach' => '해변',
+			'kidsUi.labelCastle' => '성',
+			'kidsUi.labelCamping' => '캠핑',
+			'kidsUi.labelWinter' => '겨울',
+			'kidsUi.labelUnderwater' => '수중',
+			'kidsUi.labelTapYourFavourite' => '마음에 드는 것을 탭하세요.',
+			'kidsUi.labelDecideLater' => '나중에 결정',
+			'kidsUi.labelGettingYourMovieReady' => '영화를 준비하는 중…',
+			'kidsUi.labelSkipIntro' => '소개 건너뛰기',
+			'kidsUi.labelWatchLater' => '나중에 보기',
+			'kidsUi.labelSavedToWatchLater' => '나중에 볼 동영상에 저장됨',
+			'kidsUi.labelRemovedFromWatchLater' => '나중에 볼 동영상에서 삭제됨',
+			'kidsUi.labelCarousel' => '회전목마',
+			'kidsUi.labelBeforeBed' => '잠들기 전',
+			'kidsUi.labelNewForYou' => '당신을 위한 새로운 소식',
+			'kidsUi.labelLittleKids' => '어린 아이들',
+			'kidsUi.labelWorlds' => '월드',
+			'kidsUi.labelExploreWorlds' => '월드 둘러보기',
+			'kidsUi.labelCharacters' => '캐릭터',
+			'kidsUi.labelDinosaurs' => '공룡',
+			'kidsUi.labelDinos' => '다이노스',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => '라이브러리 목록을 사용할 수 없습니다. 서버 연결을 확인하세요.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => '서버 라이브러리 목록이 불완전합니다. 서버 가용성을 확인하세요.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => '연결된 서버에서 반환된 라이브러리가 없습니다.',
+			'kidsUi.labelTravel' => '여행',
+			'kidsUi.labelWatchAgain' => '다시 보기',
+			'kidsUi.labelChooseATitle' => '제목을 선택하세요',
+			'kidsUi.labelAllTitles' => '모든 타이틀',
+			'kidsUi.labelQuickWatch' => '짧게 보기',
+			'kidsUi.labelAddedToMyFavourites' => '내 즐겨찾기에 추가됨',
+			'kidsUi.labelRemovedFromMyFavourites' => '내 즐겨찾기에서 삭제됨',
+			'kidsUi.labelPickAStory' => '이야기 고르기',
+			'kidsUi.labelNotTonight' => '오늘 밤은 안돼',
+			'kidsUi.labelIdWatchIt' => '나는 그것을 볼 것이다',
+			'kidsUi.labelLoveIt' => '정말 좋아요!',
+			'kidsUi.labelAnything' => '무엇이든',
+			'kidsUi.labelViewer' => '뷰어',
+			'kidsUi.labelNewToUs' => '우리에게 새로운',
+			'kidsUi.labelFavourites' => '즐겨찾기',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => '이번에는 테이커가 없습니다. 영화를 셔플해 보세요.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => '이 영화는 더 이상 모든 사람이 볼 수 없습니다.',
+			'kidsUi.labelOff' => '꺼짐',
+			'kidsUi.labelShuffle' => '셔플',
+			'kidsUi.labelGuest' => '손님',
+			'kidsUi.labelAddSomeone' => '다른 사람 추가',
+			'kidsUi.labelMum' => '엄마',
+			'kidsUi.labelDad' => '아빠',
+			'kidsUi.labelFriend' => '친구',
+			'kidsUi.labelEnterAName' => '이름을 입력하세요',
+			'kidsUi.labelChooseADifferentName' => '다른 이름을 선택하세요.',
+			'kidsUi.labelCancel' => '취소',
+			'kidsUi.labelAdd' => '추가',
+			'kidsUi.labelFamilyNight' => '가족의 밤',
+			'kidsUi.labelJustMe' => '나 혼자',
+			'kidsUi.labelWatchTogether' => '함께 보기',
+			'kidsUi.labelPastNights' => '지난 영화의 밤',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => '모두가 투표합니다. 손님은 어린이의 시청 제한을 따릅니다.',
+			'kidsUi.labelContinue' => '계속',
+			'kidsUi.labelFunny' => '재미있다',
+			'kidsUi.labelMagic' => '매직',
+			'kidsUi.labelAdventure' => '모험',
+			'kidsUi.labelAnimals' => '동물',
+			'kidsUi.labelSleepy' => '졸려',
+			'kidsUi.labelAnyLength' => '모든 길이',
+			'kidsUi.labelUpTo30Min' => '최대 30분',
+			'kidsUi.labelUpTo1Hour' => '최대 1시간',
+			'kidsUi.labelFullMovie' => '전체 영화',
+			'kidsUi.labelSkipAndSurpriseUs' => '건너 뛰고 우리를 놀라게하십시오',
+			'kidsUi.labelFindMovies' => '영화 찾기',
+			'kidsUi.labelPickForUs' => '우리를 위해 선택',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => '일치하는 모든 영화가 이미 여기에 있습니다.',
+			'kidsUi.labelChooseAnotherMovie' => '다른 영화를 선택하세요',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => '아직 일치하는 항목이 없습니다. 다른 기분이나 길이를 시도해 보세요.',
+			'kidsUi.labelStartVoting' => '투표 시작',
+			'kidsUi.labelPickForMe' => '나한테 골라줘',
+			'kidsUi.labelBrowseAll' => '모두 찾아보기',
+			'kidsUi.labelReplaceLast' => '마지막 교체',
+			'kidsUi.labelAddMovie' => '영화 추가',
+			'kidsUi.labelChooseYourMovie' => '영화를 선택하세요',
+			'kidsUi.label01Or2Points' => '0, 1, 2점',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => '아직도 묶여 있어요! 무작위 추첨을 통해 이 영화를 선택했습니다.',
+			'kidsUi.labelStartMovie' => '영화 시작',
+			'kidsUi.labelHideResults' => '결과 숨기기',
+			'kidsUi.labelSeeResults' => '결과 보기',
+			'kidsUi.labelVoteAgain' => '다시 투표하세요',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => '여기에서 시작한 영화가 이 서가에 표시됩니다.',
+			'kidsUi.labelCouldNotSaveYourCinema' => '영화관을 저장할 수 없습니다.',
+			'kidsUi.labelDidYouEnjoyIt' => '재미있게 보셨나요?',
+			'kidsUi.labelLovedIt' => '정말 좋았어요',
+			'kidsUi.labelItWasGood' => '좋았어',
+			'kidsUi.labelNotForMe' => '나한테는 안 돼',
+			'kidsUi.labelCouldNotSaveYourRating' => '평가를 저장할 수 없습니다.',
+			'kidsUi.labelMovieNight' => '영화의 밤',
+			'kidsUi.labelWhosWatching' => '누가 보고 있나요?',
+			'kidsUi.labelWhatsTheMood' => '기분은 어떤가요?',
+			'kidsUi.labelChooseAMoodAndALength' => '기분과 길이를 선택하세요.',
+			'kidsUi.labelTonightsNominees' => '오늘밤 후보',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => '영화를 선택하거나 모두 찾아보세요.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => '교체할 포스터를 선택하세요.',
+			'kidsUi.labelYourVotesArePrivate' => '귀하의 투표는 비공개입니다.',
+			'kidsUi.labelReady' => '준비',
+			'kidsUi.labelItsATie' => '넥타이예요!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => '결선 진출자를 다시 평가해 주세요. 또 다른 동점이 무작위 추첨으로 진행됩니다.',
+			'kidsUi.labelFinalVote' => '최종 투표',
+			'kidsUi.labelStillTied' => '아직도 묶여 있어요!',
+			'kidsUi.labelLetTheWheelDecide' => '바퀴가 결정하게 하세요.',
+			'kidsUi.labelTonightsMovie' => '오늘밤의 영화',
+			'kidsUi.labelTonightsWinner' => '오늘 밤의 승자!',
+			'kidsUi.labelChosenByDraw' => '추첨을 통해 선정',
+			'kidsUi.labelChooseAMovieToRateIt' => '평가할 영화를 선택하세요.',
+			'kidsUi.labelYourCinema' => '당신의 영화관',
+			'kidsUi.labelRememberedForYourNextMovieNight' => '다음 영화의 밤을 기억했습니다.',
+			'kidsUi.labelNoIntro' => '소개 없음',
+			'kidsUi.labelOriginal' => '원본',
+			'kidsUi.labelLagoon' => '라군',
+			'kidsUi.labelPeach' => '복숭아',
+			'kidsUi.labelLilac' => '라일락',
+			'kidsUi.labelSailor' => '선원',
+			'kidsUi.labelExplorer' => '탐험가',
+			'kidsUi.labelBest' => '최고',
+			'kidsUi.labelMovies' => '영화',
+			'kidsUi.labelLibraryUnavailable' => '도서관을 이용할 수 없습니다',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => '더 이상 허용된 에피소드가 없습니다.',
+			'kidsUi.labelWholeSeason' => '전체 시즌',
+			'kidsUi.labelSaveSelection' => '선택사항 저장',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => '에피소드를 로드할 수 없습니다. 다시 시도해 보세요.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => '이번 여행에 맞는 영화는 없습니다. 더 많은 시간을 투자하거나 여유 공간을 확보해 보세요.',
+			'kidsUi.labelSelected' => '선택됨',
+			'kidsUi.labelDownloaded' => '다운로드됨',
+			'kidsUi.labelSmallest' => '가장 작은',
+			'kidsUi.labelPackForMyTrip' => '여행을 위해 짐을 꾸리세요',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => '여행 기간과 선호하는 파일을 선택하세요. 내 여행을 위한 짐은 적합한 영화로 선택을 대체합니다. 품질은 사용 가능한 버전에 따라 다릅니다.',
+			'kidsUi.labelSearchTitles' => '제목 검색',
+			'kidsUi.labelJumpToLetter' => '문자로 이동',
+			'kidsUi.labelAll' => '모두',
+			'kidsUi.labelShows' => 'TV 프로그램',
+			'kidsUi.labelNoTitlesHereYet' => '아직 제목이 없습니다.',
+			'kidsUi.labelCouldNotCancelDownload' => '다운로드를 취소할 수 없습니다.',
+			'kidsUi.labelShow' => 'TV 시리즈',
+			'kidsUi.labelContinueWatching' => '계속 시청',
+			'kidsUi.labelShortAdventures' => '짧은 모험',
+			'kidsUi.labelMiniMovies' => '미니 영화',
+			'kidsUi.labelSomethingNew' => '새로운 것',
+			'kidsUi.labelFindMoreShows' => '더 많은 프로그램 찾기',
+			'kidsUi.labelResume' => '재개',
+			'kidsUi.labelPlay' => '재생',
+			'kidsUi.labelStartWatching' => '시청 시작',
+			'kidsUi.labelPreviousTitle' => '이전 제목',
+			'kidsUi.labelNextTitle' => '다음 제목',
+			'kidsUi.labelDetails' => '세부정보',
+			'kidsUi.labelRemoveFavourite' => '즐겨찾기 삭제',
+			'kidsUi.labelAddFavourite' => '즐겨찾기 추가',
+			'kidsUi.labelRemoveFromWatchLater' => '나중에 볼 동영상에서 삭제',
+			'kidsUi.labelAddToWatchLater' => '나중에 시청할 동영상에 추가',
+			'kidsUi.labelPlayAgain' => '다시 플레이',
+			'kidsUi.labelMoreEpisodes' => '더 많은 에피소드',
+			'kidsUi.labelJustOneEpisode' => '에피소드 하나만이라도',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => '영화나 에피소드를 완료하면 여기에 표시됩니다.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => '지금은 완성된 스토리를 볼 수 없습니다.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => '이 컬렉션의 첫 번째 스토리를 선택하세요.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => '이번에는 맞는 이야기가 없습니다. 더 긴 선택을 시도해 보세요.',
+			'kidsUi.labelPickAnotherStory' => '다른 이야기를 골라보세요',
+			'kidsUi.labelAddTitles' => '제목 추가',
+			'kidsUi.labelKidsRadio' => '어린이 라디오',
+			'kidsUi.labelMyFavourites' => '즐겨찾기',
+			'kidsUi.labelSomeStoriesAreUnavailable' => '일부 스토리를 볼 수 없습니다',
+			'kidsUi.labelSeeAll' => '모두 보기',
+			'kidsUi.labelMyCollections' => '내 컬렉션',
+			'kidsUi.labelEditCollections' => '컬렉션 편집',
+			'kidsUi.labelPrepareForTravelParentPin' => '여행 준비 · 학부모 PIN',
+			'kidsUi.labelWaitingForAnAvailableCopy' => '사용 가능한 사본을 기다리는 중',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => '호스트가 영화를 고르기를 기다리는 중',
+			'kidsUi.labelThemeColour' => '테마 색상',
+			'kidsUi.labelDefault' => '기본값',
+			'kidsUi.labelSaved' => '저장됨',
+			'kidsUi.labelCouldNotPlayThisTrack' => '이 트랙을 재생할 수 없습니다.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => '현재 승인된 트랙이 없습니다.',
+			'kidsUi.labelSleepTimer' => '취침 타이머',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => '부모님이 직접 골라주신 음악과 이야기',
+			'kidsUi.labelTravelMyDownloads' => '여행 • 내 다운로드',
+			'kidsUi.labelWaitingForAParent' => '부모님을 기다리고 있어요',
+			'kidsUi.labelAskAParent' => '부모님께 물어보세요',
+			'kidsUi.labelHomeStyle' => '홈 스타일',
+			'kidsUi.labelAuto' => '자동',
+			'kidsUi.labelKids' => '어린이',
+			'kidsUi.labelOlderKids' => '나이 많은 아이들',
+			'kidsUi.labelMyCompanion' => '나의 동반자',
+			'kidsUi.labelReadFocusedTitlesAloud' => '집중된 제목을 소리내어 읽기',
+			'kidsUi.labelHomeAvatarAccessory' => '홈 아바타 액세서리',
+			'kidsUi.labelOutfit' => '복장',
+			'kidsUi.labelColour' => '색상',
+			'kidsUi.labelFamilyIntelligence' => '가족 정보',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => '연령 등급 확인, 제목 검토, 콘텐츠 제한 설정',
+			'kidsUi.labelSensitiveContent' => '민감한 콘텐츠',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => '영어 설명, 장르 및 권고 사항에서 일치 항목을 숨깁니다. 누락되거나 불완전한 라벨은 장면을 놓칠 수 있습니다.',
+			'kidsUi.labelTravelDownloadAllowance' => '여행 다운로드 수당',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => '보고된 미디어 크기를 사용합니다. 기존 다운로드는 유지됩니다.',
+			'kidsUi.labelNoLimit' => '제한 없음',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => '자동으로 다음 에피소드 재생',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => '취침 전 30분 동안은 항상 꺼두세요.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => '자기 전에 딱 맞는 영화만 시작하세요',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => '전체 런타임을 사용합니다. 런타임이 없는 영화는 이 기능을 꺼야 합니다.',
+			'kidsUi.labelSaturdayAndSunday' => '토요일과 일요일',
+			'kidsUi.labelUseDailyLimit' => '일일 한도 사용',
+			'kidsUi.labelLearningHours' => '학습시간',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => '이 시간 동안에는 키즈 프로필에 부모가 표시한 타이틀만 재생할 수 있습니다. 표시된 제목이 없으면 재생이 차단됩니다.',
+			'kidsUi.labelLearningStarts' => '학습 시작',
+			'kidsUi.labelLearningEnds' => '학습 종료',
+			'kidsUi.labelLearning' => '학습',
+			'kidsUi.labelReviewOnThisDevice' => '이 기기에서 리뷰하세요',
+			'kidsUi.labelAllowOnePlaybackStart' => '한 번의 재생 시작 허용',
+			'kidsUi.labelApproveThisEpisode' => '이 에피소드를 승인하세요',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => '항상 승인하세요. • 연령 및 도서관 규칙은 계속 적용됩니다.',
+			'kidsUi.labelDeny' => '거부',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => '홈에 라이브러리 제목이 없습니다. 영화나 프로그램을 열고 키즈 프로필을 선택합니다.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => '상위 등급은 누락된 등급을 채울 수 있습니다. 더 엄격한 연령 및 도서관 규칙이 여전히 적용됩니다.',
+			'kidsUi.labelParentMinimumAge' => '부모의 최소 연령',
+			'kidsUi.labelNotSet' => '설정되지 않음',
+			'kidsUi.labelNotAssessed' => '평가되지 않음',
+			'kidsUi.labelBlockThisTitle' => '이 제목을 차단하세요',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => '타이틀 ID 충돌 · 서버 일치를 확인하세요',
+			'kidsUi.labelBlocked' => '차단됨',
+			'kidsUi.labelFamilyGuide' => '가족 가이드',
+			'kidsUi.labelMovieNightCinemaIntro' => '영화의 밤 영화 소개',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => '영화가 로드되는 동안 극장을 보여주세요.',
+			'kidsUi.labelWorldsLibraryCheck' => '월드 라이브러리 확인',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => '사용 가능한 모든 라이브러리가 로드되었습니다.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'TMDB를 통해 미국, 영국 및 독일 인증을 확인하고 Cinemeta 설명에서 콘텐츠 단서를 찾으세요. 하위 세부정보가 아닌 공유 제목 ID를 확인합니다. 리뷰는 이 기기에 저장됩니다.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => '집에서 영화와 프로그램을 확인하세요',
+			'kidsUi.labelCheckThisTitle' => '이 제목을 확인하세요',
+			'kidsUi.labelOnlyVerifiedTitles' => '검증된 제목만',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => '검토될 때까지 확인되지 않은 제목과 충돌하는 평가를 숨깁니다. 알려진 연령이 필요합니다.',
+			'kidsUi.labelContentLimits' => '콘텐츠 제한',
+			'kidsUi.labelMaximumIntensityAllowed' => '허용되는 최대 강도',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => '평가와 영어 메타데이터 단서를 사용합니다. 라벨이 없는 장면은 놓칠 수 있습니다.',
+			'kidsUi.labelNeedsReview' => '검토 필요',
+			'kidsUi.labelCheckedTitles' => '확인된 제목',
+			'kidsUi.labelPyjamas' => '잠옷',
+			'kidsUi.labelGoodnight' => '잘자요',
+			'kidsUi.labelFinishThisEpisode' => '이번 에피소드를 마무리하세요',
+			'kidsUi.labelRemoveFromKidsRadio' => '어린이 라디오에서 삭제',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => '어린이 라디오에 추가 • 등급 및 라이브러리 규칙이 적용됩니다.',
+			'kidsUi.labelRemoveFromAskAParent' => '부모님께 물어보세요에서 삭제',
+			'kidsUi.labelShowTitleInAskAParent' => '부모님께 물어보세요에 제목 표시',
+			'kidsUi.labelRemoveFromLearningHours' => '학습시간에서 삭제',
+			'kidsUi.labelAllowDuringLearningHours' => '학습시간 동안 허용',
+			'kidsUi.labelRemoveFromParentPicks' => '상위 선택에서 제거',
+			'kidsUi.labelSendToParentPicks' => '상위 추천으로 보내기',
+			'kidsUi.labelUnhide' => '숨기기 해제',
+			'kidsUi.labelHide' => '숨기기',
+			'kidsUi.labelRemoveApproval' => '승인 삭제',
+			'kidsUi.labelApprove' => '승인하다',
+			'kidsUi.labelApproveForAllLinkedKids' => '연결된 모든 자녀를 승인합니다.',
+			'kidsUi.labelParentPicks' => '학부모 추천',
+			'kidsUi.labelSpace' => '우주',
+			'kidsUi.labelBecauseYouLove' => '좋아하는 작품 기반…',
+			'kidsUi.labelNewAdventures' => '새로운 모험',
+			'kidsUi.labelCosyStories' => '포근한 이야기',
+			'kidsUi.labelMadeForYou' => '당신을 위해 만들어졌습니다',
+			'kidsUi.labelFastFun' => '빠르고 재미있다',
+			'kidsUi.labelHeroes' => '영웅',
+			'kidsUi.labelFairyTales' => '동화',
+			'kidsUi.labelSingAlong' => '함께 노래하다',
+			'kidsUi.labelRobots' => '로봇',
+			'kidsUi.labelDragons' => '용',
+			'kidsUi.labelMysteries' => '미스터리',
+			'kidsUi.labelSports' => '스포츠',
+			'kidsUi.labelPirates' => '해적',
+			'kidsUi.labelBedtime' => '취침 시간',
+			'kidsUi.labelTogether' => '함께',
+			'kidsUi.labelCrown' => '크라운',
+			'kidsUi.labelFlower' => '꽃',
+			'kidsUi.labelStar' => '스타',
+			'kidsUi.labelHeadphones' => '헤드폰',
+			'kidsUi.labelNone' => '없음',
+			'kidsUi.labelFox' => '여우',
+			'kidsUi.labelBear' => '곰',
+			'kidsUi.labelOwl' => '올빼미',
+			'kidsUi.labelPanda' => '팬더',
+			'kidsUi.labelCat' => '고양이',
+			'kidsUi.labelDog' => '개',
+			'kidsUi.labelScaryScenes' => '무서운 장면',
+			'kidsUi.labelViolence' => '폭력',
+			'kidsUi.labelStrongLanguage' => '강한 언어',
+			'kidsUi.labelMatureThemes' => '성숙한 테마',
+			'kidsUi.labelFlashingLights' => '깜박이는 불빛',
+			'kidsUi.labelIntenseScenes' => '강렬한 장면',
+			'kidsUi.labelSexualContent' => '성적인 콘텐츠',
+			'kidsUi.labelAlcoholAndDrugs' => '알코올 및 약물',
+			'kidsUi.labelMild' => '약한',
+			'kidsUi.labelModerate' => '보통',
+			'kidsUi.labelStrong' => '강한',
+			'kidsUi.labelWatchRequest' => '시청 요청',
+			'kidsUi.labelIncludingShortEpisodes' => '짧은 에피소드 포함',
+			'kidsUi.labelSpaceUnknown' => '알 수 없는 공간',
+			'kidsUi.labelUnrated' => '등급 없음',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => '인증을 위해 Discover에서 TMDB를 연결하세요.',
+			'kidsUi.labelMovie' => '영화',
+			'kidsUi.welcomeName' => ({required Object name}) => '환영합니다, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name}의 차례',
+			'kidsUi.passName' => ({required Object name}) => '${name}번으로 이동',
+			'kidsUi.chooseDevice' => ({required Object name}) => '${name}이 선택하게 하세요',
+			'kidsUi.voteDevice' => ({required Object name}) => '${name}에 투표하세요',
+			'kidsUi.seatCount' => ({required Object count}) => '8석 중 ${count}석이 채워졌습니다.',
+			'kidsUi.voterCount' => ({required Object total, required Object number}) => '유권자 ${total}명 중 ${number}명',
+			'kidsUi.movieCount' => ({required Object total, required Object number}) => '${total}개 중 ${number}개',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score}포인트',
+			'kidsUi.availableTime' => ({required Object count}) => '${count}분 사용 가능',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count}분',
+			'kidsUi.minutesLeft' => ({required Object count}) => '${count}분 남음',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count}시간',
+			'kidsUi.cinemaName' => ({required Object name}) => '영화관: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => '${name}을 시청하셨기 때문에',
+			'kidsUi.addCollection' => ({required Object name}) => '${name}에 추가',
+			'kidsUi.removeCollection' => ({required Object name}) => '${name}에서 제거',
+			'kidsUi.travelTitle' => ({required Object count}) => '선택됨 다운로드(${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} 대기 중',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} 대기열에 추가되지 않았습니다. 연결, 저장 공간, 다운로드 설정을 확인하세요.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} 사용 가능',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} 선택됨',
+			'kidsUi.checkingTitles' => ({required Object total, required Object number}) => '${total}개 중 ${number}개 확인 중',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} 확인됨',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} 사용할 수 없음',
+			'kidsUi.cannotOpen' => ({required Object name}) => '${name}을 열 수 없습니다.',
+			'kidsUi.serverRating' => ({required Object name}) => '서버: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => '상위: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => '시네마메타 단서: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count}개의 타이틀이 로드되었습니다.',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => '계속 S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => '정서적 고통',
+			'kidsUi.labelRooftops' => '옥상',
+			'kidsUi.labelMoonrise' => '월출',
+			'kidsUi.labelSunlitCoast' => '햇살 가득한 해안',
+			'kidsUi.labelAfterglow' => '잔광',
 			_ => null,
 		};
 	}

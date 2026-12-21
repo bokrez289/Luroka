@@ -1742,7 +1742,7 @@ class PlexClient
         if (metadata is! Map<String, dynamic>) continue;
 
         final type = metadata['type'] as String?;
-        const allowedTypes = {'movie', 'show', 'artist', 'album', 'track'};
+        const allowedTypes = {'movie', 'show', 'episode', 'artist', 'album', 'track'};
         if (!allowedTypes.contains(type)) continue;
 
         // Library-aware: search rows normally carry `librarySectionID`, but the
@@ -4695,6 +4695,39 @@ class PlexClient
     return results.map((m) => PlexMappers.mediaItem(m)).allowedForProfile();
   }
 
+  /// Mixed library search can omit whole categories even below its result limit.
+  Future<List<MediaItem>> searchTitleHubs(String query, {required int limit, AbortController? abort}) async {
+    final response = await _getWithFailover(
+      '/hubs/search',
+      queryParameters: {'query': query, 'limit': limit},
+      abort: abort,
+      allowEndpointFailover: false,
+    );
+    final hubs = _getMediaContainer(response)?['Hub'];
+    if (hubs is! List) return const [];
+    final titles = <String, MediaItem>{};
+    for (final hub in hubs.whereType<Map<String, dynamic>>()) {
+      final rows = hub['Metadata'];
+      if (rows is! List) continue;
+      for (final row in rows.whereType<Map<String, dynamic>>()) {
+        if (!const {'movie', 'show', 'episode'}.contains(row['type']) || row['ratingKey'] == null) continue;
+        try {
+          final item = PlexMappers.mediaItem(
+            _createTaggedMetadataWithLibrary(
+              row,
+              librarySectionID: _librarySectionIdFromJson(hub),
+              librarySectionTitle: _librarySectionTitleFromJson(hub),
+            ),
+          );
+          if (item.id.isNotEmpty) titles[item.id] = item;
+        } catch (e) {
+          appLogger.w('Failed to parse Plex search hub result', error: e);
+        }
+      }
+    }
+    return titles.values.allowedForProfile();
+  }
+
   /// `/library/search?searchTypes=people` answers actors and directors only,
   /// one row per library section the person has titles in, in Plex score
   /// order; `limit` counts those rows. People share no request with
@@ -4974,7 +5007,7 @@ class PlexClient
     void Function(int count)? onRawCount,
   }) async {
     final effectiveFilters = <String, dynamic>{...?filters};
-    if (KidsProfileService.instance.isActiveKids && !KidsProfileService.instance.allowUnrated) {
+    if (KidsProfileService.instance.isActiveKids && !KidsProfileService.instance.needsLocalRatingFilter) {
       final previous = effectiveFilters['contentRating'];
       effectiveFilters['contentRating'] = [
         if (previous is Iterable) ...previous else ?previous,

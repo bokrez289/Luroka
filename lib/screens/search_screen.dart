@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
@@ -946,21 +947,29 @@ class _SearchScreenState extends State<SearchScreen>
       .firstOrNull
       ?.item;
 
-  /// Chip order: All, the media kinds present, then People.
+  bool get _tvLibrary => PlatformDetector.isTV() && !_searchSeerr;
+
+  static const _tvKinds = [MediaKind.movie, MediaKind.show, MediaKind.episode];
+
   List<_SearchFilter> get _filterOptions => [
     const _AllResults(),
-    for (final kind in _candidateKinds) _KindResults(kind),
-    if (_searchPeople.isNotEmpty) const _PeopleResults(),
+    if (_tvLibrary)
+      for (final kind in _tvKinds) _KindResults(kind),
+    if (_tvLibrary && !KidsProfileService.instance.isActiveKids) const _PeopleResults(),
+    for (final kind in _candidateKinds)
+      if (!_tvLibrary || !_tvKinds.contains(kind)) _KindResults(kind),
+    if (!_tvLibrary && _searchPeople.isNotEmpty) const _PeopleResults(),
   ];
 
-  /// "All" plus a single other option (one kind, or only people) has nothing
-  /// to filter.
-  bool get _showFilterChips => _candidateKinds.length + (_searchPeople.isEmpty ? 0 : 1) > 1;
+  /// Keep the TV library strip stable while each server's matches arrive.
+  bool get _showFilterChips => _tvLibrary
+      ? searchController.text.trim().isNotEmpty
+      : _candidateKinds.length + (_searchPeople.isEmpty ? 0 : 1) > 1;
 
   bool _hasCandidatesFor(_SearchFilter filter) => switch (filter) {
     _AllResults() => true,
     _KindResults(:final kind) => _candidateKinds.contains(kind),
-    _PeopleResults() => _searchPeople.isNotEmpty,
+    _PeopleResults() => !KidsProfileService.instance.isActiveKids && _searchPeople.isNotEmpty,
   };
 
   /// The selected filter's pool re-ranked with the full display budget, or
@@ -1226,6 +1235,27 @@ class _SearchScreenState extends State<SearchScreen>
     // like every other tab-chip strip.
     final filters = _filterOptions;
     final active = _selectedFilter;
+    Widget chip(_SearchFilter filter) {
+      final index = filters.indexOf(filter);
+      return FocusableTabChip(
+        editorial: PlatformDetector.isTV() || PlatformDetector.isMobile(context),
+        label: _filterLabel(filter),
+        isSelected: active == filter,
+        focusNode: _chipFocusNode(filter),
+        onSelect: () => _selectFilter(filter),
+        onNavigateLeft: index <= 0 ? _navigateToSidebar : () => _chipFocusNode(filters[index - 1]).requestFocus(),
+        onNavigateRight: index + 1 < filters.length ? () => _chipFocusNode(filters[index + 1]).requestFocus() : null,
+        onNavigateUp: _focusSearchScopeOrInput,
+        onNavigateDown: active == filter || !PlatformDetector.isTV()
+            ? _focusFirstResult
+            : () {
+                _selectFilter(filter);
+                if (_visibleResults.isNotEmpty) FocusUtils.requestFocusAfterBuild(this, firstResultFocusNode);
+              },
+        onBack: _leaveSearch,
+      );
+    }
+
     return SliverToBoxAdapter(
       child: Padding(
         // The search field's own bottom padding provides the gap above; the
@@ -1239,27 +1269,7 @@ class _SearchScreenState extends State<SearchScreen>
                 children: [
                   for (final (index, filter) in filters.indexed) ...[
                     if (index > 0) const SizedBox(width: 8),
-                    FocusableTabChip(
-                      editorial: PlatformDetector.isTV() || PlatformDetector.isMobile(context),
-                      label: _filterLabel(filter),
-                      isSelected: active == filter,
-                      focusNode: _chipFocusNode(filter),
-                      onSelect: () => _selectFilter(filter),
-                      onNavigateLeft: index == 0
-                          ? _navigateToSidebar
-                          : () => _chipFocusNode(filters[index - 1]).requestFocus(),
-                      onNavigateRight: index < filters.length - 1
-                          ? () => _chipFocusNode(filters[index + 1]).requestFocus()
-                          : null,
-                      onNavigateUp: _focusSearchScopeOrInput,
-                      onNavigateDown: active == filter || !PlatformDetector.isTV()
-                          ? _focusFirstResult
-                          : () {
-                              _selectFilter(filter);
-                              FocusUtils.requestFocusAfterBuild(this, firstResultFocusNode);
-                            },
-                      onBack: _leaveSearch,
-                    ),
+                    chip(filter),
                   ],
                 ],
               ),
@@ -1325,7 +1335,7 @@ class _SearchScreenState extends State<SearchScreen>
 
     final mobile = PlatformDetector.isMobile(context);
     final compact = mobile && (MobileKeyboardScope.isVisibleOf(context) || MediaQuery.viewInsetsOf(context).bottom > 0);
-    if (mobile && !suggestions && !compact && !kids.isActiveKids && visible.isNotEmpty) {
+    if (mobile && !suggestions && !compact && visible.isNotEmpty) {
       final settings = SettingsService.instance;
       final details = settings.read(SettingsService.posterDetails);
       final hideSpoilers = settings.read(SettingsService.hideSpoilers);
@@ -1618,13 +1628,21 @@ class _SearchScreenState extends State<SearchScreen>
       );
     }
 
-    if (_searchSeerr && titles.isNotEmpty && episodes.isEmpty) {
+    // Reserve room for people; suggestions and long title rows share a height.
+    if (titles.isNotEmpty && episodes.isEmpty) {
+      final shared = results != null;
+      final few = titles.length <= 3;
       return SliverLayoutBuilder(
         builder: (context, space) => SliverToBoxAdapter(
           child: SizedBox(
             height: (space.viewportMainAxisExtent - space.precedingScrollExtent - 16).clamp(
               space.crossAxisExtent * .23,
-              space.crossAxisExtent * .37,
+              space.crossAxisExtent *
+                  (shared
+                      ? .27
+                      : few
+                      ? .36
+                      : .315),
             ),
             child: strip(titles, episode: false),
           ),
@@ -1650,6 +1668,12 @@ class _SearchScreenState extends State<SearchScreen>
         ],
       ),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _preview.setActive(TickerMode.valuesOf(context).enabled && ModalRoute.isCurrentOf(context) != false);
   }
 
   @override
@@ -1761,6 +1785,7 @@ class _SearchScreenState extends State<SearchScreen>
         ],
         if (canShowResults && isSearching && searchResults.isNotEmpty)
           const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
+        if (_tvLibrary && _showFilterChips) _buildFilterChips(),
         if (!canShowResults)
           const SliverToBoxAdapter(child: SizedBox.shrink())
         else if (isSearching && searchResults.isEmpty)
@@ -1801,6 +1826,17 @@ class _SearchScreenState extends State<SearchScreen>
               iconSize: 80,
             ),
           )
+        else if (_tvLibrary && _selectedFilter is! _AllResults && _visibleResults.isEmpty)
+          if (isSearching)
+            LoadingIndicatorBox.sliver
+          else
+            SliverFillRemaining(
+              child: StateMessageWidget(
+                message: t.messages.noResultsFound,
+                subtitle: _filterLabel(_selectedFilter),
+                icon: Symbols.search_off_rounded,
+              ),
+            )
         else if (searchResults.isEmpty)
           SliverFillRemaining(
             child: StateMessageWidget(
@@ -1831,7 +1867,7 @@ class _SearchScreenState extends State<SearchScreen>
                 child: Text(t.messages.searchPartialResults),
               ),
             ),
-          if (_showFilterChips) _buildFilterChips(),
+          if (!_tvLibrary && _showFilterChips) _buildFilterChips(),
           _buildResultsShelf(context),
         ],
       ],
@@ -1863,21 +1899,6 @@ class _SearchScreenState extends State<SearchScreen>
                                   icon: const Icon(Icons.arrow_back_rounded),
                                 ),
                               ),
-                              if (width > 710)
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(maxWidth: width * .19),
-                                  child: Padding(
-                                    padding: const EdgeInsetsDirectional.only(end: 18),
-                                    child: Text(
-                                      t.common.search,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w600),
-                                    ),
-                                  ),
-                                ),
                               Expanded(child: input),
                               if (showScope) ...[
                                 const SizedBox(width: 14),

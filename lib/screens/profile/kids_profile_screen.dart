@@ -1,3 +1,4 @@
+import '../../i18n/kids_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +28,7 @@ import '../../widgets/settings_surface.dart';
 import '../../widgets/tv_settings_chrome.dart';
 import 'kids_settings_screen.dart';
 import 'parent_access.dart';
+import 'family_guide.dart';
 import 'pin_entry_dialog.dart';
 import 'profile_name_field.dart';
 import 'profile_detail_screen.dart';
@@ -59,7 +61,8 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   final _service = KidsProfileService.instance;
   int _age = 7;
   bool _theme = true;
-  bool? _quietScenery;
+  String _afterglow = KidsProfileService.afterglow.first;
+  var _recentRows = KidsProfileService.recentRows.toList();
   KidsAtmosphere _atmosphere = KidsAtmosphere.sunshine;
   KidsAvatarKind _avatar = KidsAvatarKind.explorer;
   bool _saving = false;
@@ -70,6 +73,12 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   bool _animationOnly = false;
   bool _allowUnrated = false;
   bool _approvedOnly = false;
+  final _avoid = <String>{};
+  int? _learningStart, _learningEnd;
+  int? _storage;
+  int? _weekend;
+  bool _autoplay = true;
+  bool _fitMovies = false;
   int? _dailyWatchMinutes;
   int? _bedtimeStart;
   int? _bedtimeEnd;
@@ -85,7 +94,8 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     _name.text,
     _age,
     _theme,
-    _quietScenery,
+    _afterglow,
+    _recentRows.join(','),
     _atmosphere,
     _avatar,
     _chooseDifferentConnection,
@@ -95,12 +105,21 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     _animationOnly,
     _allowUnrated,
     _approvedOnly,
+    ...(_avoid.toList()..sort()),
+    _learningStart,
+    _learningEnd,
+    _storage,
+    _weekend,
+    _autoplay,
+    _fitMovies,
     _dailyWatchMinutes,
     _bedtimeStart,
     _bedtimeEnd,
   ];
 
   bool get _dirty => !listEquals(_initialValues, _values);
+  String get _librarySummary =>
+      _allLibraries ? t.tvEdgeMenu.allLibraries : t.kids.libraryCount(count: _libraries.length);
 
   @override
   void initState() {
@@ -110,7 +129,8 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       _name.text = profile.displayName;
       _age = _service.ageFor(profile.id);
       _theme = _service.themeFor(profile.id);
-      _quietScenery = _service.quietSceneryFor(profile.id);
+      _afterglow = _service.afterglowFor(profile.id);
+      _recentRows = _service.recentRowsFor(profile.id).toList();
       _atmosphere = _service.atmosphereFor(profile.id);
       _avatar = _service.avatarFor(profile.id);
       final libraries = _service.librariesFor(profile.id);
@@ -119,6 +139,13 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       _animationOnly = _service.animationOnlyFor(profile.id);
       _allowUnrated = _service.allowUnratedFor(profile.id);
       _approvedOnly = _service.approvedOnlyFor(profile.id);
+      _avoid.addAll(_service.avoidFor(profile.id));
+      _learningStart = _service.learningStartFor(profile.id);
+      _learningEnd = _service.learningEndFor(profile.id);
+      _storage = _service.storageFor(profile.id);
+      _weekend = _service.weekendFor(profile.id);
+      _autoplay = _service.autoplayFor(profile.id);
+      _fitMovies = _service.fitMoviesFor(profile.id);
       _dailyWatchMinutes = _service.dailyWatchMinutesFor(profile.id);
       _bedtimeStart = _service.bedtimeStartFor(profile.id);
       _bedtimeEnd = _service.bedtimeEndFor(profile.id);
@@ -128,7 +155,11 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       _name.text = backup.name;
       _age = backup.maxAge;
       _theme = backup.theme;
-      _quietScenery = backup.quietScenery;
+      _recentRows = (backup.recentRows ?? KidsProfileService.recentRows)
+          .where(KidsProfileService.recentRows.contains)
+          .toSet()
+          .toList();
+      if (KidsProfileService.afterglow.contains(backup.scene)) _afterglow = backup.scene!;
       _atmosphere = backup.atmosphere;
       _avatar = backup.avatar;
       _allLibraries = backup.libraries == null;
@@ -136,6 +167,13 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       _animationOnly = backup.animationOnly;
       _allowUnrated = backup.allowUnrated;
       _approvedOnly = backup.approvedOnly;
+      _avoid.addAll(backup.avoid);
+      _learningStart = backup.learningStart;
+      _learningEnd = backup.learningEnd;
+      _storage = backup.storageGiB;
+      _weekend = backup.weekend;
+      _autoplay = backup.autoplay;
+      _fitMovies = backup.fitMovies;
       _dailyWatchMinutes = backup.dailyWatchMinutes;
       _bedtimeStart = backup.bedtimeStart;
       _bedtimeEnd = backup.bedtimeEnd;
@@ -212,7 +250,8 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           parentId: _service.parentFor(existing.id) ?? parent.id,
           maxAge: _age,
           theme: _theme,
-          quietScenery: _quietScenery,
+          scene: _afterglow,
+          recentRows: _recentRows,
           atmosphere: _atmosphere,
           avatar: _avatar,
           restrictLibraries: !_allLibraries,
@@ -224,6 +263,13 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
               ? _approvedOnly
               : null,
           updateTimeLimits: true,
+          avoid: _avoid.toList(),
+          learningStart: _learningStart,
+          learningEnd: _learningEnd,
+          storageGiB: _storage,
+          weekend: _weekend,
+          autoplay: _autoplay,
+          fitMovies: _fitMovies,
           dailyWatchMinutes: _dailyWatchMinutes,
           bedtimeStart: _bedtimeStart,
           bedtimeEnd: _bedtimeEnd,
@@ -245,7 +291,8 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           parentId: parent.id,
           maxAge: _age,
           theme: _theme,
-          quietScenery: _quietScenery,
+          scene: _afterglow,
+          recentRows: _recentRows,
           atmosphere: _atmosphere,
           avatar: _avatar,
           restrictLibraries: !_allLibraries,
@@ -253,8 +300,19 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           animationOnly: _animationOnly,
           allowUnrated: _allowUnrated,
           approvedOnly: _approvedOnly ? true : null,
+          learning: widget.backup?.learning,
+          hiddenTitles: widget.backup?.hiddenTitles,
+          restoredGuide: widget.backup?.guide,
+          companion: widget.backup?.companion,
           approvedTitles: widget.backup?.approvedTitles.isNotEmpty == true ? widget.backup!.approvedTitles : null,
           updateTimeLimits: true,
+          avoid: _avoid.toList(),
+          learningStart: _learningStart,
+          learningEnd: _learningEnd,
+          storageGiB: _storage,
+          weekend: _weekend,
+          autoplay: _autoplay,
+          fitMovies: _fitMovies,
           dailyWatchMinutes: _dailyWatchMinutes,
           bedtimeStart: _bedtimeStart,
           bedtimeEnd: _bedtimeEnd,
@@ -295,6 +353,9 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
         if (!_service.hasHideKidsPreference(parent.id)) await _service.setHideKids(parent.id, true);
       }
       if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('${widget.profile == null ? t.kids.created : t.kids.updated} · $name')));
       Navigator.of(context).pop(true);
     } catch (error, stack) {
       appLogger.e('Could not save kids profile', error: error, stackTrace: stack);
@@ -525,10 +586,10 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: tv ? 1080 : 680),
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                heightFactor: 1,
-                child: FilledButton.icon(
+              child: _draftFooter(
+                context,
+                tv: tv,
+                action: FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: Size(tv ? 168 : double.infinity, 48)),
                   onPressed: _saving || _name.text.trim().isEmpty ? null : _save,
                   icon: Icon(_chooseDifferentConnection ? Icons.arrow_forward_rounded : Icons.check),
@@ -571,7 +632,14 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   }
 
   Widget _buildForm(BuildContext context, ThemeData theme, {required bool split}) {
-    final quiet = _quietScenery ?? _age >= 12;
+    final selectedNames = _allLibraries
+        ? const <String>[]
+        : [
+            for (final library in _availableLibraries(context))
+              if (_libraries.contains(library.globalKey)) library.title,
+          ];
+    final older = _service.olderLayoutFor(widget.profile?.id ?? '', age: _age);
+    final scene = older ? _afterglow : 'Carousel';
     final showPinChoice = !_service.hasKids && !_service.hasParentPin && !_service.parentPinOptedOut;
     final compactTv = split && MediaQuery.sizeOf(context).height < 600;
     final pin = _section(
@@ -599,9 +667,9 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
     final avatar = KidsAvatar(avatar: _avatar, size: 36, older: _age >= 12);
     final appearance = <Widget>[
       if (split) ...[
-        Text(t.kidsShelf.atmospherePreview, style: theme.textTheme.titleSmall),
+        Text(kidsLabel(scene), style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
-        KidsHomePreview(value: _atmosphere, quiet: quiet, tv: true, name: _name.text.trim(), themed: _theme),
+        KidsHomePreview(value: _atmosphere, scene: scene, tv: true, name: _name.text.trim(), themed: _theme),
         const SizedBox(height: 8),
       ],
       _section(
@@ -620,11 +688,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
       _section(
         'appearance',
         t.kids.appearanceSection,
-        !_theme
-            ? t.common.off
-            : quiet
-            ? t.kidsShelf.quietScenery
-            : kidsAtmosphereLabel(_atmosphere),
+        !_theme ? t.common.off : kidsLabel(scene),
         const Icon(Icons.palette_outlined),
         (_) => [
           SwitchListTile(
@@ -634,11 +698,32 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
             onChanged: _saving ? null : (value) => _updateDraft(() => _theme = value),
           ),
           if (_theme) ...[
-            SwitchListTile(
-              title: Text(t.kidsShelf.quietScenery),
-              value: _quietScenery ?? _age >= 12,
-              onChanged: _saving ? null : (v) => _updateDraft(() => _quietScenery = v),
+            if (older)
+              AfterglowPicker(scene: scene, onChanged: _saving ? null : (v) => _updateDraft(() => _afterglow = v)),
+            ListTile(
+              title: Text(t.homeLayout.rows),
+              trailing: _recentRows.length == 2
+                  ? IconButton(
+                      tooltip: '${t.homeLayout.moveUp}: ${kidsLabel(_recentRows.last)}',
+                      icon: const Icon(Icons.swap_vert_rounded),
+                      onPressed: _saving ? null : () => _updateDraft(() => _recentRows = _recentRows.reversed.toList()),
+                    )
+                  : null,
             ),
+            for (final row in {..._recentRows, ...KidsProfileService.recentRows})
+              SwitchListTile(
+                title: Text(kidsLabel(row)),
+                value: _recentRows.contains(row),
+                onChanged: _saving
+                    ? null
+                    : (enabled) => _updateDraft(() {
+                        if (enabled) {
+                          _recentRows.add(row);
+                        } else {
+                          _recentRows.remove(row);
+                        }
+                      }),
+              ),
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -646,7 +731,7 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: KidsAtmospherePicker(
                   value: _atmosphere,
-                  quiet: _quietScenery ?? _age >= 12,
+                  scene: scene,
                   onChanged: _saving ? null : (value) => _updateDraft(() => _atmosphere = value),
                 ),
               ),
@@ -683,14 +768,12 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           t.kids.watchSection,
           [
             _age == 0 ? t.family.allAges : t.family.upToAge(age: _age),
-            _allLibraries ? t.tvEdgeMenu.allLibraries : t.kids.libraryCount(count: _libraries.length),
             if (_animationOnly) t.kids.animationOnly,
             if (_allowUnrated) t.kids.allowUnrated,
             if (_approvedOnly) t.kids.approvedOnly,
           ].join(' · '),
           const Icon(Icons.movie_outlined),
           (context) {
-            final libraries = _availableLibraries(context);
             return [
               Text(t.kids.ageGroup, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
@@ -732,52 +815,65 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                   onChanged: _saving ? null : (value) => _updateDraft(() => _approvedOnly = value),
                 ),
               const SizedBox(height: 24),
-              if (!_chooseDifferentConnection)
-                Text(t.kids.allowedLibraries, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-
-              if (_chooseDifferentConnection)
-                Text(t.profileStartup.chooseKidsConnectionHint)
-              else
-                SwitchListTile(
-                  key: const ValueKey('kids-all-libraries'),
-                  title: Text(t.kids.allLibraries),
-                  subtitle: Text(t.kids.allLibrariesHint),
-                  value: _allLibraries,
-                  onChanged: _saving ? null : (value) => _updateDraft(() => _allLibraries = value),
-                ),
-              if (!_allLibraries) ...[
-                if (_loadingLibraries) const LinearProgressIndicator(),
-                if (libraries.isEmpty) Text(t.kids.librariesUnavailable),
-                for (final library in libraries)
-                  CheckboxListTile(
-                    key: ValueKey('kids-library-${library.globalKey}'),
-                    title: Text(library.title),
-                    subtitle: library.serverName == null ? null : Text(library.serverName!),
-                    value: _libraries.contains(library.globalKey),
-                    onChanged: _saving
+              if (widget.profile case final profile?)
+                if (_service.activeId != null && _service.parentFor(profile.id) == _service.activeId)
+                  ListTile(
+                    leading: const Icon(Icons.shield_outlined),
+                    title: Text(t.kidsUi.labelFamilyIntelligence),
+                    subtitle: Text(t.kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: _saving
                         ? null
-                        : (value) => _updateDraft(() {
-                            if (value == true) {
-                              _libraries.add(library.globalKey);
-                            } else {
-                              _libraries.remove(library.globalKey);
+                        : () async {
+                            final parent = _service.activeId;
+                            if (parent == null ||
+                                !await ensureParentAccess(context) ||
+                                !context.mounted ||
+                                _service.activeId != parent) {
+                              return;
                             }
-                          }),
+                            await Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => FamilyGuide(child: profile.id, parent: parent),
+                              ),
+                            );
+                          },
                   ),
-                for (final key in _libraries.difference(libraries.map((library) => library.globalKey).toSet()))
-                  CheckboxListTile(
-                    title: Text(t.kids.unavailableLibrary),
-                    subtitle: Text(key),
-                    value: true,
-                    onChanged: _saving ? null : (_) => _updateDraft(() => _libraries.remove(key)),
-                  ),
-                if (_libraries.isEmpty) Text(t.kids.noLibrariesSelected),
-              ],
-              if (!_chooseDifferentConnection) ...[
-                const SizedBox(height: 8),
-                _watchHint(context, t.kids.librariesExplain),
-              ],
+              if (!_chooseDifferentConnection)
+                ExpansionTile(
+                  title: Text(t.kidsUi.labelSensitiveContent),
+                  subtitle: Text(t.kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories),
+                  children: [
+                    for (final label in KidsProfileService.sensitivities.keys)
+                      CheckboxListTile(
+                        title: Text(kidsLabel(label)),
+                        value: _avoid.contains(label),
+                        onChanged: _saving
+                            ? null
+                            : (v) => _updateDraft(() {
+                                if (v == true) {
+                                  _avoid.add(label);
+                                } else {
+                                  _avoid.remove(label);
+                                }
+                              }),
+                      ),
+                  ],
+                ),
+              DropdownButtonFormField<int>(
+                isExpanded: true,
+                initialValue: _storage ?? 0,
+                decoration: InputDecoration(
+                  labelText: t.kidsUi.labelTravelDownloadAllowance,
+                  helperText: t.kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept,
+                  helperMaxLines: 3,
+                ),
+                items: [
+                  for (final size in {0, 1, 2, 5, 10, 20, 50, 100, ?_storage})
+                    DropdownMenuItem(value: size, child: Text(size == 0 ? t.kidsUi.labelNoLimit : '$size GiB')),
+                ],
+                onChanged: _saving ? null : (v) => _updateDraft(() => _storage = v == 0 ? null : v),
+              ),
             ];
           },
         ),
@@ -792,6 +888,33 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           ].join(' · '),
           const Icon(Icons.schedule_rounded),
           (_) => [
+            SwitchListTile(
+              title: Text(t.kidsUi.labelPlayTheNextEpisodeAutomatically),
+              subtitle: Text(t.kidsUi.labelAlwaysOffInTheLast30MinutesBefore),
+              value: _autoplay,
+              onChanged: _saving ? null : (v) => _updateDraft(() => _autoplay = v),
+            ),
+            SwitchListTile(
+              title: Text(t.kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime),
+              subtitle: Text(t.kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime),
+              value: _fitMovies,
+              onChanged: _saving ? null : (v) => _updateDraft(() => _fitMovies = v),
+            ),
+            DropdownButtonFormField<int>(
+              isExpanded: true,
+              initialValue: _weekend ?? 0,
+              decoration: InputDecoration(labelText: t.kidsUi.labelSaturdayAndSunday),
+              items: [
+                DropdownMenuItem(value: 0, child: Text(t.kidsUi.labelUseDailyLimit)),
+                for (final n in {for (int m = 30; m <= 720; m += 30) m, ?_weekend})
+                  DropdownMenuItem(
+                    value: n,
+                    child: Text(t.kids.minutesLimit(minutes: n)),
+                  ),
+              ],
+              onChanged: _saving ? null : (v) => _updateDraft(() => _weekend = v == 0 ? null : v),
+            ),
+            const SizedBox(height: 16),
             Text(t.kids.dailyWatchLimitHint),
             const SizedBox(height: 20),
             DropdownButtonFormField<int>(
@@ -830,6 +953,21 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                       _bedtimeEnd = enabled ? 7 * 60 : null;
                     }),
             ),
+            SwitchListTile(
+              title: Text(t.kidsUi.labelLearningHours),
+              subtitle: Text(t.kidsUi.labelOnlyTitlesMarkedByAParentInKids),
+              value: _learningStart != null,
+              onChanged: _saving
+                  ? null
+                  : (v) => _updateDraft(() {
+                      _learningStart = v ? 540 : null;
+                      _learningEnd = v ? 660 : null;
+                    }),
+            ),
+            if (_learningStart != null) ...[
+              _bedtimePicker('Learning starts', _learningStart!, (v) => _learningStart = v),
+              _bedtimePicker('Learning ends', _learningEnd!, (v) => _learningEnd = v),
+            ],
             if (_bedtimeStart != null) ...[
               const SizedBox(height: 16),
               _bedtimePicker(t.kids.bedtimeStart, _bedtimeStart!, (value) => _bedtimeStart = value),
@@ -840,6 +978,16 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
           ],
         ),
         if (!compactTv) pin,
+        if (!_chooseDifferentConnection)
+          _section(
+            'libraries',
+            t.kids.allowedLibraries,
+            [_librarySummary, ...selectedNames].join(' · '),
+            const Icon(Icons.video_library_outlined),
+            _libraryChoices,
+          )
+        else
+          _watchHint(context, t.profileStartup.chooseKidsConnectionHint),
         if (!split) ...appearance,
         if (widget.profile != null)
           _section(
@@ -881,6 +1029,95 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   }
 
   String _clock(int minutes) => TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
+
+  Widget _draftFooter(BuildContext context, {required bool tv, required Widget action}) {
+    final theme = Theme.of(context);
+    final status = !_dirty
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: EdgeInsets.only(bottom: tv ? 0 : 6),
+            child: Text(
+              [if (!_chooseDifferentConnection) _librarySummary, t.kids.discardMessage].join(tv ? ' · ' : '\n'),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              textAlign: tv ? TextAlign.start : TextAlign.center,
+            ),
+          );
+    if (tv) {
+      return Row(
+        children: [
+          Expanded(child: status),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: action),
+          ),
+        ],
+      );
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: [status, action]);
+  }
+
+  List<Widget> _libraryChoices(BuildContext context) {
+    final libraries = _availableLibraries(context);
+    final colors = Theme.of(context).colorScheme;
+    return [
+      SwitchListTile(
+        key: const ValueKey('kids-all-libraries'),
+        title: Text(t.kids.allLibraries),
+        subtitle: Text(t.kids.allLibrariesHint),
+        value: _allLibraries,
+        onChanged: _saving ? null : (value) => _updateDraft(() => _allLibraries = value),
+      ),
+      if (!_allLibraries) ...[
+        if (_loadingLibraries)
+          const LinearProgressIndicator()
+        else if (libraries.isEmpty)
+          Text(t.kids.librariesUnavailable),
+        if (_libraries.isEmpty) Text(t.kids.noLibrariesSelected, style: TextStyle(color: colors.error)),
+        for (final library in libraries)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: CheckboxListTile(
+              key: ValueKey('kids-library-${library.globalKey}'),
+              selected: _libraries.contains(library.globalKey),
+              selectedTileColor: colors.primaryContainer,
+              activeColor: colors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: _libraries.contains(library.globalKey) ? colors.primary : colors.outlineVariant,
+                ),
+              ),
+              title: Text(library.title),
+              subtitle: Text(
+                [
+                  if (library.serverName != null) library.serverName!,
+                  library.kind == MediaKind.movie ? t.studios.movies : t.studios.shows,
+                ].join(' · '),
+              ),
+              value: _libraries.contains(library.globalKey),
+              onChanged: _saving
+                  ? null
+                  : (value) => _updateDraft(() {
+                      if (value == true) {
+                        _libraries.add(library.globalKey);
+                      } else {
+                        _libraries.remove(library.globalKey);
+                      }
+                    }),
+            ),
+          ),
+        for (final key in _libraries.difference(libraries.map((library) => library.globalKey).toSet()))
+          CheckboxListTile(
+            title: Text(t.kids.unavailableLibrary),
+            subtitle: Text(key),
+            value: true,
+            onChanged: _saving ? null : (_) => _updateDraft(() => _libraries.remove(key)),
+          ),
+      ],
+      const SizedBox(height: 8),
+      _watchHint(context, t.kids.librariesExplain),
+    ];
+  }
 
   Widget _watchHint(BuildContext context, String label) {
     final theme = Theme.of(context);
@@ -937,6 +1174,20 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
                 child: FocusedScrollScaffold(
                   studio: widget.profile == null && widget.backup == null,
                   title: Text(title),
+                  bottomBar: id != 'libraries'
+                      ? null
+                      : SafeArea(
+                          minimum: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                          child: _draftFooter(
+                            context,
+                            tv: true,
+                            action: FilledButton.icon(
+                              icon: const Icon(Icons.arrow_back_rounded),
+                              label: Text(t.family.finished),
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                          ),
+                        ),
                   slivers: [
                     SliverPadding(
                       padding: tvSettingsInsets(MediaQuery.sizeOf(context).width).copyWith(bottom: 24),
@@ -966,8 +1217,14 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
   }
 
   Widget _bedtimePicker(String label, int selected, ValueChanged<int> update) => DropdownButtonFormField<int>(
-    key: ValueKey(label == t.kids.bedtimeStart ? 'kids-bedtime-start' : 'kids-bedtime-end'),
-    decoration: InputDecoration(labelText: label),
+    key: ValueKey(
+      label.startsWith('Learning ')
+          ? '$label:$selected'
+          : label == t.kids.bedtimeStart
+          ? 'kids-bedtime-start'
+          : 'kids-bedtime-end',
+    ),
+    decoration: InputDecoration(labelText: kidsLabel(label)),
     initialValue: selected,
     items: [
       for (var minute = 0; minute < 1440; minute += 30)
@@ -987,6 +1244,16 @@ class _KidsProfileScreenState extends State<KidsProfileScreen> {
             if (value == null) return;
             _updateDraft(() {
               update(value);
+              if (label.startsWith('Learning ')) {
+                if (_learningStart == _learningEnd) {
+                  if (label == 'Learning starts') {
+                    _learningEnd = (value + 30) % 1440;
+                  } else {
+                    _learningStart = (value + 1410) % 1440;
+                  }
+                }
+                return;
+              }
               if (_bedtimeStart == _bedtimeEnd) {
                 if (label == t.kids.bedtimeStart) {
                   _bedtimeEnd = (value + 30) % 1440;

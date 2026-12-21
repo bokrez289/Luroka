@@ -103,7 +103,9 @@ class TvSpotlightScaffold extends StatelessWidget {
         : TvBrowseRailLayout.estimateHeight(
             size: railSize,
             hubs: hubs,
-            density: settings.read(discoveryPresentation ? SettingsService.discoverPosterSize : SettingsService.libraryDensity),
+            density: settings.read(
+              discoveryPresentation ? SettingsService.discoverPosterSize : SettingsService.libraryDensity,
+            ),
             episodePosterMode: settings.read(SettingsService.episodePosterMode),
             fullCardLayout: discoveryPresentation || framedPreview || settings.read(SettingsService.tvFullCardLayout),
             gridSpacing: settings.read(SettingsService.gridSpacing),
@@ -324,6 +326,7 @@ class _CatalogSpotlightBackgroundState extends State<_CatalogSpotlightBackground
     if (!touch && status.isEmpty && item?.raw?['lurokaRequestable'] == true) status.add(t.seerr.request);
     if (status.isNotEmpty) {
       return Row(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start,
         children: [
           Icon(

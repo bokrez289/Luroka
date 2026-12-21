@@ -53,6 +53,7 @@ class FocusedScrollScaffold extends StatefulWidget {
   final Color? backgroundColor;
   final bool allowDirectionalExit;
   final bool studio;
+  final bool centerStudioContent;
 
   const FocusedScrollScaffold({
     super.key,
@@ -67,6 +68,7 @@ class FocusedScrollScaffold extends StatefulWidget {
     this.backgroundColor,
     this.allowDirectionalExit = false,
     this.studio = false,
+    this.centerStudioContent = false,
   });
 
   @override
@@ -108,6 +110,7 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _requestInitialFocus());
     }
 
+    final center = widget.centerStudioContent && widget.studio && !subpage;
     final page = Focus(
       canRequestFocus: false,
       onKeyEvent: (_, event) {
@@ -121,56 +124,76 @@ class _FocusedScrollScaffoldState extends State<FocusedScrollScaffold> {
         child: Scaffold(
           backgroundColor: widget.backgroundColor ?? (subpage || widget.studio ? Colors.transparent : null),
           bottomNavigationBar: widget.bottomBar,
-          body: CustomScrollView(
-            slivers: [
-              if (widget.studio && !subpage)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 16,
-                      runSpacing: 8,
-                      children: [
-                        ExcludeFocus(
-                          child: SizedBox(
-                            width: 184,
-                            child: StudioHeader(
-                              onBack: widget.automaticallyImplyLeading && Navigator.canPop(context)
-                                  ? widget.onBackPressed ?? () => Navigator.maybePop(context)
-                                  : null,
+          body: Builder(
+            builder: (context) {
+              final header = widget.studio && !subpage
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 16,
+                        runSpacing: 8,
+                        children: [
+                          ExcludeFocus(
+                            child: SizedBox(
+                              width: 184,
+                              child: StudioHeader(
+                                onBack: widget.automaticallyImplyLeading && Navigator.canPop(context)
+                                    ? widget.onBackPressed ?? () => Navigator.maybePop(context)
+                                    : null,
+                              ),
                             ),
                           ),
+                          DefaultTextStyle.merge(
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 26, color: Colors.white),
+                            child: widget.title,
+                          ),
+                        ],
+                      ),
+                    )
+                  : null;
+              if (center && header != null) {
+                return Column(
+                  children: [
+                    Align(alignment: AlignmentDirectional.centerStart, child: header),
+                    Expanded(
+                      child: Center(
+                        child: CustomScrollView(
+                          shrinkWrap: true,
+                          slivers: [...widget.slivers, const SliverSystemBottomInset()],
                         ),
-                        DefaultTextStyle.merge(
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 26, color: Colors.white),
-                          child: widget.title,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                )
-              else if (!widget.focusableAppBarActions || !_appBarFocusEnabled)
-                ExcludeFocus(
-                  child: CustomAppBar(
-                    title: widget.title,
-                    pinned: widget.pinned,
-                    actions: widget.actions,
-                    automaticallyImplyLeading: widget.automaticallyImplyLeading,
-                  ),
-                )
-              else
-                CustomAppBar(
-                  title: widget.title,
-                  pinned: widget.pinned,
-                  actions: widget.actions,
-                  automaticallyImplyLeading: widget.automaticallyImplyLeading,
-                ),
-              ...widget.slivers,
-              // Keeps the last row scrollable clear of the Android
-              // navigation bar / iOS home indicator; zero-height elsewhere.
-              const SliverSystemBottomInset(),
-            ],
+                  ],
+                );
+              }
+              return CustomScrollView(
+                slivers: [
+                  if (header != null)
+                    SliverToBoxAdapter(child: header)
+                  else if (!widget.focusableAppBarActions || !_appBarFocusEnabled)
+                    ExcludeFocus(
+                      child: CustomAppBar(
+                        title: widget.title,
+                        pinned: widget.pinned,
+                        actions: widget.actions,
+                        automaticallyImplyLeading: widget.automaticallyImplyLeading,
+                      ),
+                    )
+                  else
+                    CustomAppBar(
+                      title: widget.title,
+                      pinned: widget.pinned,
+                      actions: widget.actions,
+                      automaticallyImplyLeading: widget.automaticallyImplyLeading,
+                    ),
+                  ...widget.slivers,
+                  // Keeps the last row scrollable clear of the Android
+                  // navigation bar / iOS home indicator; zero-height elsewhere.
+                  const SliverSystemBottomInset(),
+                ],
+              );
+            },
           ),
         ),
       ),

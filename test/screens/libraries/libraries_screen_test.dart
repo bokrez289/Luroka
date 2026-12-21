@@ -536,32 +536,117 @@ void main() {
     expect(FocusManager.instance.primaryFocus, edge);
   });
 
-  testWidgets('Kids combined catalog merges permitted copies and excludes other libraries and adult titles', (
-    tester,
-  ) async {
-    final kids = KidsProfileService.instance;
-    kids.resetForTesting();
-    addTearDown(kids.resetForTesting);
-    final client = _KidsMoviesClient();
-    final harness = await _Harness.create(
-      _GatedPreferences({}),
-      clients: [client],
-      libraryOrder: [
-        for (final id in ['movies', 'anime', 'blocked'])
-          MediaLibrary(id: id, title: id, kind: MediaKind.movie, serverId: 'server-c', backend: MediaBackend.jellyfin),
-      ],
-    );
-    addTearDown(harness.dispose);
-    await kids.initialize();
-    await kids.setParentPin('1234');
-    await kids.setChild('child', parentId: 'adult', maxAge: 7, allowedLibraries: {'server-c:movies', 'server-c:anime'});
-    kids.selectProfile('child');
-    await harness.pump(tester, child: const KidsCatalogScreen(kind: MediaKind.movie));
-    final cards = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard));
-    expect(cards.map((c) => (c.item as MediaItem).displayTitle), ['A', 'Shared feature', 'Z']);
-    expect(client.visited, {'movies', 'anime'});
-    await tester.pumpWidget(const SizedBox());
-  });
+  for (final kind in [MediaKind.movie, MediaKind.show]) {
+    testWidgets('Kids combined catalog merges permitted copies and excludes other libraries and adult titles: $kind', (
+      tester,
+    ) async {
+      final kids = KidsProfileService.instance;
+      kids.resetForTesting();
+      addTearDown(kids.resetForTesting);
+      final client = _KidsMoviesClient();
+      final harness = await _Harness.create(
+        _GatedPreferences({}),
+        clients: [client],
+        libraryOrder: [
+          for (final id in ['movies', 'anime', 'blocked'])
+            MediaLibrary(id: id, title: id, kind: kind, serverId: 'server-c', backend: MediaBackend.jellyfin),
+        ],
+      );
+      addTearDown(harness.dispose);
+      await kids.initialize();
+      await kids.setParentPin('1234');
+      await kids.setChild(
+        'child',
+        parentId: 'adult',
+        maxAge: 7,
+        allowedLibraries: {'server-c:movies', 'server-c:anime'},
+      );
+      kids.selectProfile('child');
+      var navigationRequests = 0;
+      await harness.pump(
+        tester,
+        settle: false,
+        child: KidsCatalogScreen(kind: kind),
+        onNavigation: () => navigationRequests++,
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        tester
+            .widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard))
+            .map((c) => (c.item as MediaItem).displayTitle),
+        ['Shared feature', 'Z'],
+      );
+      client.release.complete();
+      await tester.pumpAndSettle();
+      final cards = tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard));
+      expect(cards.map((c) => (c.item as MediaItem).displayTitle), ['A', 'Shared feature', 'Z']);
+      expect(cards.every((card) => card.fullBleedImage && card.posterCaption != null), isTrue);
+      for (final size in [const Size(390, 844), const Size(1024, 768), const Size(1920, 1080)]) {
+        TvDetectionService.debugSetAppleTVOverride(size.width == 1920);
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        final poster = find.byType(FocusableMediaCard).first;
+        final title = find.descendant(of: poster, matching: find.text('A'));
+        expect(tester.getRect(poster).contains(tester.getCenter(title)), isTrue);
+        if (size.width == 1024) {
+          expect(tester.getSize(poster).width, greaterThan(140));
+          expect(tester.widget<Text>(title).maxLines, 2);
+          final initialWidth = tester.getSize(poster).width;
+          await tester.tap(find.text(t.libraries.libraryOptions));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(t.tvSettingsV2.posterSize));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('touch-poster-size-5')));
+          await tester.pumpAndSettle();
+          expect(kids.tabletPosterSizeFor('child'), 5);
+          expect(tester.getSize(poster).width, greaterThan(initialWidth));
+          await tester.tap(find.widgetWithText(ChoiceChip, t.kidsUi.labelMyFavourites));
+          await tester.pumpAndSettle();
+          expect(find.byType(FocusableMediaCard), findsNothing);
+          await tester.tap(find.widgetWithText(ChoiceChip, t.libraries.groupings.all));
+          await tester.pumpAndSettle();
+          expect(find.byType(FocusableMediaCard), findsNWidgets(3));
+        }
+        expect(tester.takeException(), isNull);
+      }
+      final options = tester.widget<TextButton>(find.widgetWithText(TextButton, t.libraries.libraryOptions)).focusNode!;
+      for (final card in tester.widgetList<FocusableMediaCard>(find.byType(FocusableMediaCard)).toList()) {
+        card.focusNode!.requestFocus();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pumpAndSettle();
+        expect(options.hasFocus, isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(card.focusNode!.hasFocus, isTrue);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(options.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(navigationRequests, 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      expect(find.text(t.mobileLibrary.ascending), findsOneWidget);
+      expect(client.visited, {'movies', 'anime'});
+      client.moreTitles = true;
+      tester.view.physicalSize = const Size(960, 472);
+      await tester.tap(find.text(t.common.refresh));
+      await tester.pumpAndSettle();
+      final posters = find.byType(FocusableMediaCard);
+      final first = tester.getRect(posters.first);
+      final secondRow = tester
+          .widgetList<FocusableMediaCard>(posters)
+          .firstWhere((card) => tester.getTopLeft(find.byWidget(card)).dy > first.bottom);
+      secondRow.focusNode!.requestFocus();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byKey(secondRow.key!)).bottom, lessThan(472));
+      expect(tester.getRect(posters.first).top, closeTo(first.top, 1));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('kids TV Movies can switch among permitted movie libraries', (tester) async {
     final kids = KidsProfileService.instance;
@@ -946,7 +1031,10 @@ void main() {
     expect(find.byType(TouchSpotlight), findsOneWidget);
     await tester.drag(find.byType(TouchSpotlight), const Offset(-160, 0));
     await tester.pumpAndSettle();
-    expect(tester.widget<TouchSpotlight>(find.byType(TouchSpotlight)).item.id, initial == 'featured' ? 'next' : 'featured');
+    expect(
+      tester.widget<TouchSpotlight>(find.byType(TouchSpotlight)).item.id,
+      initial == 'featured' ? 'next' : 'featured',
+    );
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(tester.widget<TouchSpotlight>(find.byType(TouchSpotlight)).item.id, initial);
@@ -1456,7 +1544,9 @@ class _PagedClient implements MediaServerClient {
 
 class _KidsMoviesClient extends _PagedClient {
   _KidsMoviesClient() : super('server-c');
+  bool moreTitles = false;
   final visited = <String>{};
+  final release = Completer<void>();
   @override
   Future<LibraryPage<MediaItem>> fetchLibraryPagedContent(
     String libraryId, {
@@ -1465,11 +1555,21 @@ class _KidsMoviesClient extends _PagedClient {
     AbortController? abort,
   }) async {
     visited.add(libraryId);
+    if (libraryId == 'anime') await release.future;
     final items = [
-      for (final title in libraryId == 'anime' ? ['A', 'Mature', 'Shared feature'] : ['Shared feature', 'Z'])
+      for (final title
+          in libraryId == 'anime'
+              ? ['A', 'Mature', 'Shared feature']
+              : [
+                  'Shared feature',
+                  if (moreTitles)
+                    for (var i = 0; i < 20; i++) 'Title $i',
+                  'Z',
+                ])
         testMediaItem(
           id: '$libraryId-$title',
           title: title,
+          kind: libraryKind ?? MediaKind.movie,
           year: 2024,
           serverId: serverId.value,
           backend: backend,

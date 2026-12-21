@@ -18,6 +18,7 @@ enum NavigationTabId {
   settings,
   kidsMovies,
   kidsShows,
+  kidsWorlds,
 }
 
 /// Represents a navigation tab with its configuration

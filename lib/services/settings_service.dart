@@ -161,6 +161,15 @@ enum HomeHeroSize { compact, small, medium, large }
 
 enum PhoneSpotlightSize { compact, standard, large }
 
+enum TvSpotlightStyle {
+  classic('Classic'),
+  cinemaFlow('Cinema Flow'),
+  expand('Expand');
+
+  const TvSpotlightStyle(this.label);
+  final String label;
+}
+
 HomeHeroSize _homeHeroSizeDefault() => PlatformDetector.isTV() ? HomeHeroSize.small : HomeHeroSize.medium;
 
 extension GridSpacingMetrics on GridSpacing {
@@ -809,10 +818,14 @@ class SettingsService extends BaseSharedPreferencesService {
   static const seekTimeLarge = IntPref('seek_time_large', defaultValue: 30);
   static const rewindOnResume = IntPref('rewind_on_resume');
   static const showHeroSection = BoolPref('show_hero_section', defaultValue: true);
-  static const cinematicTvHomePreview = BoolPref('luroka_cinematic_tv_home_preview', defaultValue: true);
 
   /// Continue Watching / Next Up artwork, independently of other episode cards.
   static const tvLivingSpotlight = BoolPref('luroka_tv_living_spotlight');
+  static const tvSpotlightStyle = EnumPref<TvSpotlightStyle>(
+    'luroka_tv_spotlight_style',
+    values: TvSpotlightStyle.values,
+    defaultValue: TvSpotlightStyle.cinemaFlow,
+  );
   static const homeEpisodeThumbnails = BoolPref(
     'luroka_home_episode_thumbnails',
     defaultValueProvider: PlatformDetector.isTV,
@@ -820,6 +833,7 @@ class SettingsService extends BaseSharedPreferencesService {
   static const tvNextUpLandscape = BoolPref('luroka_tv_next_up_landscape', defaultValue: true);
   static const showThemeMusic = BoolPref('show_theme_music', defaultValue: true);
   static const homePosterSize = IntPref('luroka_home_poster_size', defaultValue: 3);
+  static const favoritesPreview = BoolPref('favorites_preview', defaultValue: true);
   static const favoritesPosterSize = IntPref('favorites_poster_size', defaultValue: 3);
   static const discoverPosterSize = IntPref('discover_poster_size', defaultValue: 3);
   static const studioPosterSize = IntPref('studio_poster_size', defaultValue: 3);
@@ -1090,8 +1104,6 @@ class SettingsService extends BaseSharedPreferencesService {
     defaultValue: PhoneSpotlightSize.compact,
   );
   static const phoneCinematicSpotlight = BoolPref('luroka_phone_cinematic_spotlight', defaultValue: true);
-  static const tabletMarquee = BoolPref('luroka_tablet_marquee', defaultValue: false);
-  static const tabletTonightPicks = BoolPref('luroka_tablet_tonight_picks', defaultValue: false);
   static const alwaysKeepSidebarOpen = BoolPref('always_keep_sidebar_open');
 
   /// Sidebar Libraries section expansion. Persisted so a collapsed section
@@ -1365,12 +1377,13 @@ class SettingsService extends BaseSharedPreferencesService {
     showRemainingEpisodes.key,
     showThemeMusic.key,
     showHeroSection.key,
-    cinematicTvHomePreview.key,
     homeEpisodeThumbnails.key,
     tvNextUpLandscape.key,
     tvLivingSpotlight.key,
+    tvSpotlightStyle.key,
     homeHeroSize.key,
     homePosterSize.key,
+    favoritesPreview.key,
     favoritesPosterSize.key,
     discoverPosterSize.key,
     studioPosterSize.key,
@@ -1383,8 +1396,6 @@ class SettingsService extends BaseSharedPreferencesService {
     homeSpotlightInterval.key,
     phoneSpotlightSize.key,
     phoneCinematicSpotlight.key,
-    tabletMarquee.key,
-    tabletTonightPicks.key,
     alwaysKeepSidebarOpen.key,
     librariesSectionExpanded.key,
     showUnwatchedCount.key,
@@ -1600,12 +1611,10 @@ class SettingsService extends BaseSharedPreferencesService {
     bool? playThemeMusic,
     bool? showSpotlight,
     bool? cinematicSpotlight,
-    bool? cinematicHomePreview,
-    bool? marqueeSpotlight,
-    bool? tonightPicks,
     bool? showEpisodeThumbnails,
     bool? nextUpLandscape,
     bool? livingSpotlight,
+    TvSpotlightStyle? spotlightStyle,
     ShowDetailLayout? showLayout,
   }) async {
     if (!_profileSettingsEnabled || _settingsProfileId != profileId) {
@@ -1618,12 +1627,10 @@ class SettingsService extends BaseSharedPreferencesService {
       showThemeMusic.key: ?playThemeMusic,
       showHeroSection.key: ?showSpotlight,
       phoneCinematicSpotlight.key: ?cinematicSpotlight,
-      cinematicTvHomePreview.key: ?cinematicHomePreview,
-      tabletMarquee.key: ?marqueeSpotlight,
-      tabletTonightPicks.key: ?tonightPicks,
       homeEpisodeThumbnails.key: ?showEpisodeThumbnails,
       tvNextUpLandscape.key: ?nextUpLandscape,
       tvLivingSpotlight.key: ?livingSpotlight,
+      if (spotlightStyle != null) tvSpotlightStyle.key: spotlightStyle.name,
       if (showLayout != null) showDetailLayout.key: showLayout.name,
     };
     if (changes.isEmpty) return;
@@ -2050,15 +2057,16 @@ class SettingsService extends BaseSharedPreferencesService {
     seekTimeSmall,
     seekTimeLarge,
     showHeroSection,
-    cinematicTvHomePreview,
     homeEpisodeThumbnails,
     tvNextUpLandscape,
     tvLivingSpotlight,
+    tvSpotlightStyle,
     showThemeMusic,
     catalogEpisodeInfo,
     homeHeroSize,
     backdropBrightness,
     homePosterSize,
+    favoritesPreview,
     favoritesPosterSize,
     discoverPosterSize,
     studioPosterSize,
@@ -2115,8 +2123,6 @@ class SettingsService extends BaseSharedPreferencesService {
     homeSpotlightInterval,
     phoneSpotlightSize,
     phoneCinematicSpotlight,
-    tabletMarquee,
-    tabletTonightPicks,
     alwaysKeepSidebarOpen,
     librariesSectionExpanded,
     showUnwatchedCount,

@@ -383,7 +383,7 @@ class _ProfileSessionScreenState extends State<ProfileSessionScreen> {
                   return WatchTogetherProvider(
                     clientFor: (serverId) => multiServer.getClientForServer(ServerId(serverId)),
                     findCopies: multiServer.aggregationService.findTitleCopiesAcrossServers,
-                    displayName: () => activeProfile.active?.displayName ?? 'Luroka',
+                    displayName: () => KidsProfileService.instance.isActiveKids ? 'Luroka Kids' : activeProfile.active?.displayName ?? 'Luroka',
                     profileId: () => activeProfile.activeId,
                     // Room artwork for participants without their own copy.
                     tmdbPoster: catalogSources == null

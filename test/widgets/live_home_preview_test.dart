@@ -16,6 +16,7 @@ import 'package:luroka/providers/studios_provider.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/widgets/live_home_preview.dart';
+import 'package:luroka/widgets/cycling_media_backdrop.dart';
 import 'package:luroka/widgets/optimized_media_image.dart';
 import 'package:luroka/widgets/mobile_settings_preview.dart';
 import 'package:luroka/widgets/settings_preview_thumbnail.dart';
@@ -96,9 +97,7 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.en);
   });
 
-  testWidgets('TV style preview shows Recently Added and applies the draft without changing the saved style', (
-    tester,
-  ) async {
+  testWidgets('TV browse preview uses recent shows without a spotlight', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
     tester.view.physicalSize = const Size(1280, 900);
@@ -115,28 +114,20 @@ void main() {
       ],
     );
     addTearDown(discover.dispose);
-    Future<void> render(bool cinematic) async {
-      await tester.pumpWidget(
-        ChangeNotifierProvider<DiscoverProvider>.value(
-          value: discover,
-          child: MaterialApp(
-            theme: monoTheme(MonoPalette.dark),
-            home: Scaffold(body: LiveHomePreview(showSpotlight: true, showBrowsePreview: true, tvCinematic: cinematic)),
-          ),
+    await tester.pumpWidget(
+      ChangeNotifierProvider<DiscoverProvider>.value(
+        value: discover,
+        child: MaterialApp(
+          theme: monoTheme(MonoPalette.dark),
+          home: Scaffold(body: LiveHomePreview(showSpotlight: true, showBrowsePreview: true)),
         ),
-      );
-      await tester.pumpAndSettle();
-    }
+      ),
+    );
+    await tester.pumpAndSettle();
 
     final preview = find.byKey(const ValueKey('home_browse_description'));
-    await render(true);
-    final cinematicHeight = tester.getSize(preview).height;
     expect(find.descendant(of: preview, matching: find.text('Recent show')), findsOneWidget);
     expect(find.byKey(const ValueKey('home_feature_billboard')), findsNothing);
-    await render(false);
-    expect(tester.getSize(preview).height, lessThan(cinematicHeight));
-    expect(find.descendant(of: preview, matching: find.text('Recent show')), findsOneWidget);
-    expect(SettingsService.instance.read(SettingsService.cinematicTvHomePreview), isTrue);
   });
 
   testWidgets('live preview follows Home layout, artwork and studio preferences', (tester) async {
@@ -166,8 +157,8 @@ void main() {
     final hero = find.byKey(const ValueKey('live-home-spotlight'));
     expect(
       tester
-          .widgetList<OptimizedMediaImage>(find.descendant(of: hero, matching: find.byType(OptimizedMediaImage)))
-          .any((image) => image.imagePath == 'series-backdrop'),
+          .widgetList<CyclingMediaBackdrop>(find.descendant(of: hero, matching: find.byType(CyclingMediaBackdrop)))
+          .any((image) => image.imagePaths.firstOrNull == 'series-backdrop'),
       isTrue,
     );
     final progress = find.byKey(const ValueKey('live-home-row-continue_watching'));
@@ -202,52 +193,23 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('tablet preview compares the same picks and keeps a guide choice unsaved', (tester) async {
+  testWidgets('tablet preview uses the cinematic spotlight', (tester) async {
     tester.view.physicalSize = const Size(768, 1024);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    Future<void> preview({bool? draft}) async {
+    Future<void> preview() async {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(platform: TargetPlatform.iOS),
-          home: Scaffold(
-            body: SingleChildScrollView(child: LiveHomePreview(tabletMarquee: draft)),
-          ),
+          home: Scaffold(body: const SingleChildScrollView(child: LiveHomePreview())),
         ),
       );
       await tester.pumpAndSettle();
     }
 
     await preview();
-    // Compare visible titles; the carousel also builds a neighboring page off screen.
-    final companion = find.text('Red Country');
+    expect(find.byKey(const ValueKey('live-home-spotlight')), findsOneWidget);
     expect(find.text('Sea of Sand'), findsWidgets);
-    expect(companion, findsNothing);
-    await preview(draft: true);
-    expect(companion, findsWidgets);
-    expect(SettingsService.instance.read(SettingsService.tabletMarquee), isFalse);
-    await preview();
-    expect(companion, findsNothing);
-    await SettingsService.instance.write(SettingsService.tabletMarquee, true);
-    await tester.pumpAndSettle();
-    expect(companion, findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Tonight’s Picks setup preview uses a draft without saving', (tester) async {
-    tester.view.physicalSize = const Size(768, 1024);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(platform: TargetPlatform.iOS),
-        home: const Scaffold(body: SingleChildScrollView(child: LiveHomePreview(tabletTonightPicks: true))),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('tonight_picks')), findsWidgets);
-    expect(find.text('Sea of Sand'), findsWidgets);
-    expect(SettingsService.instance.read(SettingsService.tabletTonightPicks), isFalse);
     expect(tester.takeException(), isNull);
   });
 

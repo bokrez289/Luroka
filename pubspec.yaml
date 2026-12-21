@@ -1,7 +1,7 @@
 name: luroka
 description: "Luroka, a cinematic media client for Plex, Jellyfin, and Emby"
 publish_to: "none"
-version: 1.4.0+2136
+version: 1.4.1+2137
 
 environment:
   # Dart floor stays 3.12: freezed 3.x emits `final` constructor parameters,
@@ -213,9 +213,15 @@ flutter:
     - assets/branding/wall-soft.webp
     - assets/branding/kids-world-phone.webp
     - assets/branding/kids-world-tv.webp
+    - assets/branding/worlds/
+    - assets/fonts/DejaVu-LICENSE.txt
   # Registered as UI font families so the Linux build, whose fontconfig may
   # lack CJK fonts, can fall back to the bundled subtitle fonts (mono_theme).
   fonts:
+    - family: Storybook
+      fonts:
+        - asset: assets/fonts/DejaVuSerif-Bold.ttf
+          weight: 700
     - family: Inter
       fonts:
         # Static faces keep the same weight rendering on every TV platform.

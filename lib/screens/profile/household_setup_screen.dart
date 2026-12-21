@@ -8,6 +8,7 @@ import '../../profiles/profile_avatar.dart';
 import '../../services/kids_profile_service.dart';
 import '../../services/profile_appearance_service.dart';
 import '../../utils/error_dialog.dart';
+import '../../utils/platform_detector.dart';
 import '../../widgets/focused_scroll_scaffold.dart';
 import 'add_local_profile_screen.dart';
 import 'kids_settings_screen.dart';
@@ -62,6 +63,7 @@ class _HouseholdSetupScreenState extends State<HouseholdSetupScreen> {
       },
       child: FocusedScrollScaffold(
         studio: true,
+        centerStudioContent: PlatformDetector.isMobile(context) && MediaQuery.sizeOf(context).shortestSide >= 600,
         automaticallyImplyLeading: !widget.onboarding,
         onBackPressed: widget.onboarding ? _finish : null,
         title: Text(widget.onboarding ? t.household.welcome : t.household.profiles),

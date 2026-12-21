@@ -438,11 +438,12 @@ class DataAggregationService {
         for (final item in fresh) item.globalKey: item,
       }.values.toList(),
     );
-    final deduped = (hasNativeEmbyHomeOrder(combined)
-            ? combined
-            : await _deduplicateContinueWatching(combined, splitRows: splitRows))
-        .where(showHomeProgress)
-        .toList();
+    final deduped =
+        (hasNativeEmbyHomeOrder(combined)
+                ? combined
+                : await _deduplicateContinueWatching(combined, splitRows: splitRows))
+            .where(showHomeProgress)
+            .toList();
     return limitHomeProgressRows(deduped, limit, split: splitRows);
   }
 
@@ -889,18 +890,20 @@ class DataAggregationService {
         if (rows != null) ...rows else ?previews[i],
     ]);
     if (PlatformDetector.isDesktopOS() && !includePlaybackHubs && onPartial != null && client is JellyfinClient) {
-      unawaited(Future.wait([
-        for (final library in visible)
-          library.kind == MediaKind.artist
-              ? Future<MediaHub?>.value()
-              : client.cachedHomeRow(library.id, library.title, limit),
-      ]).then((rows) {
-        if (finished) return;
-        for (final (i, row) in rows.indexed) {
-          if (row != null && results[i] == null) previews[i] = row;
-        }
-        if (previews.isNotEmpty) publish();
-      }));
+      unawaited(
+        Future.wait([
+          for (final library in visible)
+            library.kind == MediaKind.artist
+                ? Future<MediaHub?>.value()
+                : client.cachedHomeRow(library.id, library.title, limit),
+        ]).then((rows) {
+          if (finished) return;
+          for (final (i, row) in rows.indexed) {
+            if (row != null && results[i] == null) previews[i] = row;
+          }
+          if (previews.isNotEmpty) publish();
+        }),
+      );
     }
     // Give the first movie and TV shelves a worker before additional
     // libraries of either kind. Keep the published library order intact.
@@ -1091,27 +1094,58 @@ class DataAggregationService {
           excludedLibraryIds: excludedLibraryIds,
           deadline: onProgress == null ? MediaServerTimeouts.searchServerDeadline : const Duration(seconds: 3),
         );
-        final items = await _withinServerDeadline(
+        final primary = await _withinServerDeadline(
           MediaServerTimeouts.searchServerDeadline,
           operation: 'Search on $serverId',
           parent: abort,
           run: (legAbort) =>
               client.searchItems(query, limit: fetchLimit, abort: legAbort, excludedLibraryIds: excludedLibraryIds),
         );
-        final stamped = List<MediaItem>.of(items);
-        if (selectedSourceLibraries != null) {
-          // Known library matches can paint while missing Plex section ids are
-          // resolved. Bound the detail lookups so a large search doesn't send
-          // hundreds of concurrent requests to one server.
-          final ready = items.where((item) => selectedSourceLibraries.contains(item.libraryGlobalKey)).toList();
+        final items = List<MediaItem>.of(primary);
+        final supplement =
+            client is PlexClient &&
+            [MediaKind.movie, MediaKind.show, MediaKind.episode].any((kind) => !items.any((item) => item.kind == kind));
+        final hubIds = <String>{};
+        final checkEpisodeLibrary = client is PlexClient && excludedLibraryIds.isNotEmpty;
+        bool needsLibrary(MediaItem item) =>
+            item.libraryId == null &&
+            (selectedSourceLibraries != null ||
+                checkEpisodeLibrary && (item.kind == MediaKind.episode || hubIds.contains(item.id)));
+        bool visibleItem(MediaItem item) =>
+            !needsLibrary(item) &&
+            (selectedSourceLibraries == null || selectedSourceLibraries.contains(item.libraryGlobalKey));
+        if (selectedSourceLibraries != null || supplement || checkEpisodeLibrary) {
+          // Show known matches while the search hubs and missing section ids resolve.
+          final ready = items.where(visibleItem).toList();
           if (ready.isNotEmpty) {
             partialTitles[serverId] = ready;
             partialSucceeded.add(serverId);
             publish();
           }
+        }
+        if (supplement) {
+          try {
+            final extra = await _withinServerDeadline(
+              const Duration(seconds: 3),
+              operation: 'Search hubs on $serverId',
+              parent: abort,
+              run: (legAbort) => client.searchTitleHubs(query, limit: fetchLimit, abort: legAbort),
+            );
+            final known = {for (final item in primary) item.id};
+            for (final item in extra) {
+              if (known.contains(item.id)) continue;
+              hubIds.add(item.id);
+              items.add(item);
+            }
+          } catch (e) {
+            abort?.throwIfAborted();
+            appLogger.w('Plex search hubs unavailable; keeping title matches', error: e);
+          }
+        }
+        if (selectedSourceLibraries != null || checkEpisodeLibrary) {
           final missing = [
             for (var i = 0; i < items.length; i++)
-              if (items[i].libraryId == null) i,
+              if (needsLibrary(items[i])) i,
           ];
           var next = 0;
           Future<void> stampWorker() async {
@@ -1119,7 +1153,7 @@ class DataAggregationService {
               abort?.throwIfAborted();
               final index = missing[next++];
               try {
-                stamped[index] = await client.stampLibrary(items[index]);
+                items[index] = await client.stampLibrary(items[index]);
               } catch (_) {
                 abort?.throwIfAborted();
                 // An unresolved library is still filtered out below.
@@ -1129,9 +1163,7 @@ class DataAggregationService {
 
           await Future.wait(List.generate(missing.length.clamp(0, 6), (_) => stampWorker()));
         }
-        final visibleItems = stamped
-            .where((item) => selectedSourceLibraries == null || selectedSourceLibraries.contains(item.libraryGlobalKey))
-            .toList();
+        final visibleItems = items.where(visibleItem).toList();
         partialTitles[serverId] = visibleItems;
         partialSucceeded.add(serverId);
         publish(); // Titles no longer wait for cast verification or another server.

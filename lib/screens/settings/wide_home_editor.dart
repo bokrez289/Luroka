@@ -436,7 +436,7 @@ extension _WideHomeEditor on _HomeLayoutScreenState {
           child: FocusableListTile(
             autofocus: index == 0,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            leading: _ArtworkStack(row: row),
+            leading: ShelfArtworkStack(row: row),
             title: Text(
               row.title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(

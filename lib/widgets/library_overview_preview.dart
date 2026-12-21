@@ -342,7 +342,7 @@ class _LibraryOverviewPreviewState extends State<LibraryOverviewPreview> {
                                     ? item.summary!
                                     : t.dashboard.synopsisUnavailable,
                                 key: ValueKey(item.globalKey),
-                                maxLines: lines.clamp(1, search ? (height < 240 ? 2 : 4) : (favorites ? 4 : 5)),
+                                maxLines: lines.clamp(1, search ? (height < 240 ? 2 : 3) : (favorites ? 4 : 5)),
                                 style: TextStyle(
                                   fontSize: 14 * scale,
                                   height: 1.35,

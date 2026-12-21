@@ -9,6 +9,8 @@ import 'package:luroka/utils/platform_detector.dart';
 import 'package:luroka/watch_together/providers/watch_together_provider.dart';
 import 'package:luroka/watch_together/widgets/join_session_dialog.dart';
 import 'package:luroka/widgets/dialog_action_button.dart';
+import 'package:luroka/widgets/kids/kids_worlds.dart';
+import 'package:luroka/services/kids_profile_service.dart';
 
 import '../test_helpers/prefs.dart';
 import '../test_helpers/watch_room_harness.dart';
@@ -93,6 +95,42 @@ void main() {
     PlatformDetector.debugSetIsDesktopOSOverride(null);
     TvDetectionService.debugSetAppleTVOverride(null);
     BackKeyCoordinator.clear();
+  });
+
+  _dialogTest('Kids Worlds joins a room by code and leaves without host tools', (tester, world) async {
+    final kids = KidsProfileService.instance;
+    kids.resetForTesting();
+    addTearDown(kids.resetForTesting);
+    await tester.runAsync(() async {
+      await kids.initialize();
+      kids.selectProfile('adult');
+      await kids.disableParentPin();
+      await kids.setChild('child', parentId: 'adult', maxAge: 7);
+      kids.selectProfile('child');
+    });
+    final host = world.host();
+    await world.settle(host.createRoom());
+    final guest = world.guest();
+    await tester.pumpWidget(
+      watchTestApp(
+        guest,
+        home: KidsWorlds(groups: const {}, onChoose: (_) {}, travel: false, radio: false, characters: false),
+      ),
+    );
+    await settleWatchFrames(tester);
+    final tile = find.text(t.kidsUi.labelWatchTogether);
+    await tester.ensureVisible(tile);
+    await tester.tapAt(tester.getCenter(tile));
+    await settleWatchFrames(tester);
+    expect(find.text(t.watchTogether.createRoom), findsNothing);
+    await tester.tap(find.text(t.watchTogether.joinRoom));
+    await settleWatchFrames(tester);
+    await _type(tester, host.roomCode!);
+    await _join(tester);
+    await world.until(() => guest.isConnected, 'child joins');
+    await settleWatchFrames(tester);
+    await tester.tap(find.text(t.watchTogether.leaveRoom));
+    await world.until(() => !guest.isInSession, 'child leaves');
   });
 
   _dialogTest('a typed code shows as K7M-Q2X: upper case, separators dropped, six symbols at most', (

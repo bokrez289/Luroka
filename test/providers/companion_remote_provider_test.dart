@@ -33,6 +33,36 @@ void main() {
     expect(remoteQrAddress('luroka://remote/192.168.1.10:48634?redirect=example.com'), isNull);
   });
 
+  test('family choices reject stale, invalid, repeated and dismissed votes', () async {
+    final host = _FakeCompanionRemotePeerService();
+    final harness = await _RemoteHarness.create(
+      _FakePeerFactory([host]).call,
+      discoveryServiceFactory: _FakeLanDiscoveryService.new,
+    );
+    addTearDown(harness.close);
+    await harness.provider.startHostServer();
+    host.emitDeviceConnected(
+      RemoteDevice(id: 'phone', name: 'Phone', platform: 'android', connectedAt: DateTime(2026)),
+    );
+    final votes = <int>[];
+    final close = harness.provider.inviteFamilyChoice('Vote', ['A', 'B'], votes.add);
+    final id = host.sentCommands.last.data!['id'] as int;
+    void submit(int serial, int index) =>
+        host.emitCommand(RemoteCommand(type: RemoteCommandType.familyChoice, data: {'id': serial, 'index': index}));
+    submit(id + 1, 0);
+    submit(id, -1);
+    submit(id, 2);
+    expect(votes, isEmpty);
+    submit(id, 1);
+    submit(id, 0);
+    close();
+    final dismiss = harness.provider.inviteFamilyChoice('Vote', ['A', 'B'], votes.add);
+    final next = host.sentCommands.last.data!['id'] as int;
+    dismiss();
+    submit(next, 0);
+    expect(votes, [1]);
+  });
+
   test('MDBList paste is offered to the paired phone and rejected after the TV closes it', () async {
     final host = _FakeCompanionRemotePeerService();
     final harness = await _RemoteHarness.create(

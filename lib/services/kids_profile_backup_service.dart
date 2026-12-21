@@ -27,6 +27,19 @@ class KidsProfileBackupService {
       libraries: kids.librariesFor(profile.id),
       animationOnly: kids.animationOnlyFor(profile.id),
       allowUnrated: kids.allowUnratedFor(profile.id),
+      avoid: kids.avoidFor(profile.id),
+      guide: Map<String, dynamic>.from(kids.guideFor(profile.id)),
+      scene: kids.sceneFor(profile.id),
+      recentRows: kids.recentRowsFor(profile.id),
+      companion: kids.companionFor(profile.id),
+      hiddenTitles: kids.hiddenKeys(profile.id),
+      learningStart: kids.learningStartFor(profile.id),
+      learningEnd: kids.learningEndFor(profile.id),
+      learning: kids.learningKeys(profile.id),
+      storageGiB: kids.storageFor(profile.id),
+      weekend: kids.weekendFor(profile.id),
+      autoplay: kids.autoplayFor(profile.id),
+      fitMovies: kids.fitMoviesFor(profile.id),
       dailyWatchMinutes: kids.dailyWatchMinutesFor(profile.id),
       bedtimeStart: kids.bedtimeStartFor(profile.id),
       bedtimeEnd: kids.bedtimeEndFor(profile.id),
@@ -39,6 +52,7 @@ class KidsProfileBackupService {
   static Future<String?> save(KidsProfileBackup backup) async {
     if (KidsProfileService.instance.isActiveKids) throw StateError('Parent access required');
     final bytes = Uint8List.fromList(utf8.encode(backup.encode()));
+    if (bytes.length > KidsProfileBackup.maxFileBytes) throw const FormatException('Kids backup is too large');
     final filename = 'luroka-kids-${DateTime.now().millisecondsSinceEpoch}.json';
     if (Platform.isAndroid && PlatformDetector.isTV()) {
       final directory = await getApplicationDocumentsDirectory();

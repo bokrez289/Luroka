@@ -109,23 +109,14 @@ void main() {
     }
   });
 
-  testWidgets('TV Back confirms a server-supplied trailer before leaving the player', (tester) async {
+  testWidgets('TV Back during server trailer startup exits without a dialog', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     addTearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
-    final screen = await _pushHeldPlayer(tester, _TouchExitPlayer(), trailer: true);
+    await _pushHeldPlayer(tester, _TouchExitPlayer(), trailer: true);
     await tester.binding.handlePopRoute();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text(t.detailExtras.exitTrailer), findsOneWidget);
-    await tester.tap(find.text(t.lurokaPlayerDesign.keepWatching));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(screen.key.currentState, isNotNull);
-    await tester.binding.handlePopRoute();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.tap(find.text(t.common.exitApp));
-    await tester.pump();
+    expect(find.text(t.detailExtras.exitTrailer), findsNothing);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(find.text('Browse'), findsOneWidget);

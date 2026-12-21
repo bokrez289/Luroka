@@ -13,6 +13,8 @@ import '../theme/luroka_motion.dart';
 import '../theme/mono_tokens.dart';
 import '../navigation/navigation_tabs.dart';
 import '../services/kids_profile_service.dart';
+import '../theme/kids_style.dart';
+import 'kids/kids_artwork.dart';
 
 /// TV-only horizontal destination dock. Focus movement is independent from
 /// activation. On Home, Down returns to the page and only Select opens a tab.
@@ -29,6 +31,7 @@ class TvNavigationDock extends StatefulWidget {
     required this.onSelected,
     required this.onContent,
     this.onLibraryPicker,
+    this.onWorlds,
     this.onFocusWithin,
     this.trailing,
     this.onNavigateToTrailing,
@@ -38,6 +41,7 @@ class TvNavigationDock extends StatefulWidget {
   final ValueChanged<NavigationTabId> onSelected;
   final VoidCallback onContent;
   final VoidCallback? onLibraryPicker;
+  final VoidCallback? onWorlds;
   final ValueChanged<bool>? onFocusWithin;
   final Widget? trailing;
   final VoidCallback? onNavigateToTrailing;
@@ -47,6 +51,7 @@ class TvNavigationDock extends StatefulWidget {
 
 class TvNavigationDockState extends State<TvNavigationDock> {
   final Map<NavigationTabId, FocusNode> _nodes = {};
+  final _worlds = FocusNode(debugLabel: 'tv_dock_worlds');
   final Map<NavigationTabId, GlobalKey> _itemKeys = {};
   final GlobalKey _rowKey = GlobalKey(debugLabel: 'tv_dock_row');
   NavigationTabId? _focused;
@@ -131,6 +136,7 @@ class TvNavigationDockState extends State<TvNavigationDock> {
 
   @override
   void dispose() {
+    _worlds.dispose();
     for (final node in _nodes.values) {
       node.dispose();
     }
@@ -139,9 +145,22 @@ class TvNavigationDockState extends State<TvNavigationDock> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformDetector.isTV() && KidsProfileService.instance.isActiveKids) {
+      return ListenableBuilder(listenable: KidsProfileService.instance, builder: (context, _) => _dock(context));
+    }
+    return _dock(context);
+  }
+
+  Widget _dock(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final kids = KidsProfileService.instance.isActiveKids;
-    final focusedColor = colors.primary.withValues(alpha: 0.20);
+    final afterglow =
+        PlatformDetector.isTV() &&
+        KidsProfileService.instance.usesAfterglow &&
+        KidsProfileService.instance.useKidsTheme;
+    final accent = afterglow ? cinemaAccent : colors.primary;
+    final focusedColor = accent.withValues(alpha: 0.20);
+    final focusDuration = afterglow ? KidsStyle.motion(context, 180) : LurokaMotion.of(context, LurokaMotion.fast);
     final pill = _pill;
     // The transparent macOS titlebar puts the traffic lights over the dock's
     // leading edge; reserve their space (it collapses in fullscreen, when
@@ -193,18 +212,18 @@ class TvNavigationDockState extends State<TvNavigationDock> {
                           // The selection pill sits behind the tabs and glides
                           // between them; it is inside the scroll content, so
                           // it moves with the row when the destinations scroll.
-                          if (pill != null)
+                          if (pill != null && !kids)
                             AnimatedPositionedDirectional(
-                              start: kids ? pill.start : pill.start + pill.width * .25,
-                              width: kids ? pill.width : pill.width * .5,
+                              start: pill.start + pill.width * .25,
+                              width: pill.width * .5,
                               bottom: 0,
-                              height: kids ? 40 : 3,
+                              height: 3,
                               duration: LurokaMotion.of(context, LurokaMotion.base),
                               curve: LurokaMotion.curve,
                               child: Container(
                                 key: const Key('tv_dock_selection_pill'),
                                 decoration: BoxDecoration(
-                                  color: kids ? colors.primary.withValues(alpha: .22) : colors.primary,
+                                  color: accent,
                                   borderRadius: BorderRadius.circular(MonoTokens.radiusFull),
                                 ),
                               ),
@@ -215,11 +234,44 @@ class TvNavigationDockState extends State<TvNavigationDock> {
                             key: _rowKey,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              for (final (index, tab) in widget.tabs.indexed)
+                              for (final (index, tab) in widget.tabs.indexed) ...[
+                                if (tab.id == NavigationTabId.search && widget.onWorlds != null)
+                                  FocusableWrapper(
+                                    focusNode: _worlds,
+                                    focusColor: accent,
+                                    semanticLabel: t.kidsUi.labelWorlds,
+                                    disableScale: true,
+                                    borderRadius: 20,
+                                    onSelect: widget.onWorlds!,
+                                    onNavigateDown: widget.onContent,
+                                    onNavigateLeft: index > 0 ? _node(widget.tabs[index - 1].id).requestFocus : null,
+                                    onNavigateRight: _node(tab.id).requestFocus,
+                                    child: ListenableBuilder(
+                                      listenable: _worlds,
+                                      builder: (_, _) => AnimatedContainer(
+                                        duration: focusDuration,
+                                        decoration: BoxDecoration(
+                                          color: _worlds.hasFocus ? focusedColor : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(20),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                                        child: Text(
+                                          t.kidsUi.labelWorlds,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            height: 1.35,
+                                            color: colors.onSurface.withValues(alpha: _worlds.hasFocus ? 1 : .62),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 3),
                                   child: FocusableWrapper(
                                     focusNode: _node(tab.id),
+                                    focusColor: afterglow ? accent : null,
                                     semanticLabel: tab.getLabel(),
                                     checked: tab.id == widget.selected,
                                     borderRadius: MonoTokens.radiusFull,
@@ -233,15 +285,21 @@ class TvNavigationDockState extends State<TvNavigationDock> {
                                     enableLongPress:
                                         tab.id == NavigationTabId.libraries && widget.onLibraryPicker != null,
                                     onLongPress: tab.id == NavigationTabId.libraries ? widget.onLibraryPicker : null,
-                                    onNavigateDown: !kids && widget.selected == NavigationTabId.discover
+                                    onNavigateDown:
+                                        tab.id == NavigationTabId.search ||
+                                            (!kids && widget.selected == NavigationTabId.discover)
                                         ? widget.onContent
                                         : () => _activate(tab.id),
                                     onNavigateUp: () {},
-                                    onNavigateLeft: index > 0
+                                    onNavigateLeft: widget.onWorlds != null && tab.id == NavigationTabId.search
+                                        ? _worlds.requestFocus
+                                        : index > 0
                                         ? _node(widget.tabs[index - 1].id).requestFocus
                                         : () => TvEdgeMenuHost.open(context),
                                     onNavigateRight: index < widget.tabs.length - 1
-                                        ? _node(widget.tabs[index + 1].id).requestFocus
+                                        ? widget.onWorlds != null && widget.tabs[index + 1].id == NavigationTabId.search
+                                              ? _worlds.requestFocus
+                                              : _node(widget.tabs[index + 1].id).requestFocus
                                         : widget.onNavigateToTrailing ?? () {},
                                     onFocusChange: (focus) => setState(
                                       () => _focused = focus
@@ -252,7 +310,7 @@ class TvNavigationDockState extends State<TvNavigationDock> {
                                     ),
                                     child: AnimatedContainer(
                                       key: _itemKey(tab.id),
-                                      duration: LurokaMotion.of(context, LurokaMotion.fast),
+                                      duration: focusDuration,
                                       curve: LurokaMotion.curve,
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                       decoration: BoxDecoration(
@@ -294,6 +352,7 @@ class TvNavigationDockState extends State<TvNavigationDock> {
                                     ),
                                   ),
                                 ),
+                              ],
                             ],
                           ),
                         ],

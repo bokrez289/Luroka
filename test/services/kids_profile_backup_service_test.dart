@@ -185,6 +185,27 @@ void main() {
     expect(kids.isBedtime(child.id, DateTime(2026, 1, 1, 12)), isFalse);
   });
 
+  test('family guide backups retain the review queue and reject invalid severity values', () async {
+    final kids = KidsProfileService.instance;
+    final parent = kids.parentFor(child.id)!;
+    kids.selectProfile(parent);
+    await kids.updateGuide(
+      child.id,
+      parent,
+      verifiedOnly: true,
+      limits: {'Violence': 1},
+      key: 'a:1',
+      report: {'title': 'A', 'blocked': true},
+    );
+    final raw = KidsProfileBackupService.snapshot(child).encode();
+    final saved = KidsProfileBackup.decode(raw);
+    expect(saved.guide['verifiedOnly'], isTrue);
+    expect(saved.guide['reports']['a:1']['blocked'], isTrue);
+    final broken = jsonDecode(raw);
+    broken['profile']['guide']['limits']['Violence'] = 9;
+    expect(() => KidsProfileBackup.decode(jsonEncode(broken)), throwsFormatException);
+  });
+
   test('malformed or unsupported backups never silently relax restrictions', () {
     final source = jsonDecode(KidsProfileBackupService.snapshot(child).encode()) as Map<String, dynamic>;
     final profile = source['profile'] as Map<String, dynamic>;

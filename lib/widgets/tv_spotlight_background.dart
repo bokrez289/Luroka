@@ -256,7 +256,24 @@ class TvSpotlightBackground extends StatelessWidget {
       children: [
         _buildLogoOrTitle(context, media, title, width),
         SizedBox(height: _sectionGap(scale)),
-        if (inlineStatus && status != null)
+        if (discovery &&
+            !MediaQuery.disableAnimationsOf(context) &&
+            !MediaQuery.accessibleNavigationOf(context) &&
+            !DevicePerformance.reduceMotion)
+          DelayedRevealScroll(
+            key: ValueKey((media.globalKey, inlineStatus, media.durationMs, media.raw?['lurokaAvailable'], width)),
+            axis: Axis.horizontal,
+            pixelsPerSecond: 38 * scale,
+            scrollKey: const ValueKey('discover-metadata-scroll'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildMetadataLine(context, media),
+                if (inlineStatus && status != null) ...[SizedBox(width: 12 * scale), status!],
+              ],
+            ),
+          )
+        else if (inlineStatus && status != null)
           Row(
             children: [
               Flexible(flex: 3, child: _buildMetadataLine(context, media)),

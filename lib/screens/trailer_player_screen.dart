@@ -19,6 +19,7 @@ import '../widgets/trailer_embed.dart';
 import '../utils/platform_detector.dart';
 import '../utils/app_logger.dart';
 import '../utils/dialogs.dart';
+import '../widgets/back_exit_hint.dart';
 import '../utils/formatters.dart';
 import '../utils/trailer_urls.dart';
 
@@ -120,8 +121,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
   Timer? _controlsTimer;
   bool _controlsVisible = true;
   bool _playing = false;
-  Future<bool>? _exitPrompt;
-  bool _resumeOnCancel = false;
+  final _exitHint = BackExitHint();
   final _embed = GlobalKey<TrailerEmbedState>();
   final _webTime = ValueNotifier((Duration.zero, Duration.zero));
   double? _scrubMs;
@@ -144,7 +144,6 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
         return true;
       },
       pauseForRestriction: () async {
-        _resumeOnCancel = false;
         if (_embeddedOpen || _webOpen) {
           await _stop();
         } else {
@@ -220,10 +219,6 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
           if (_closed || _switchingToEmbedded) return;
           _updateScreenTime(playing);
           if (_playing != playing) setState(() => _playing = playing);
-          if (playing && _exitPrompt != null) {
-            unawaited(_setPlaying(false));
-            return;
-          }
           if (playing) {
             _scheduleControlsHide();
           } else {
@@ -282,7 +277,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
         await player.setProperty('audio-files', audioUrl.replaceAll(':', r'\:'));
       }
       if (!_closed && !_switchingToEmbedded) {
-        await player.open(Media(url, headers: headers), play: _foreground && _exitPrompt == null);
+        await player.open(Media(url, headers: headers), play: _foreground);
       }
     } catch (error) {
       // No URLs or exception messages: extracted URLs contain signed tokens.
@@ -331,7 +326,6 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
           _ready = true;
           _playing = event == 'playing';
         });
-        if (_playing && _exitPrompt != null) unawaited(_setPlaying(false));
         _scheduleControlsHide();
       case 'paused':
         _updateScreenTime(false);
@@ -360,7 +354,6 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
       // The native core must release audio focus and its video surface before
       // the WebView takes ownership. Duplicate errors share this retirement.
       await _retireNative();
-      if (_exitPrompt != null && await _exitPrompt == true) return;
       if (!mounted || _closed || ModalRoute.of(context)?.isCurrent != true) return;
       appLogger.i('Trailer preview switching to embedded playback');
       _embeddedOpen = true;
@@ -377,9 +370,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
         'backLabel': t.videoControls.seekBackwardButton(seconds: 10),
         'forwardLabel': t.videoControls.seekForwardButton(seconds: 10),
         'tv': PlatformDetector.isTV(),
-        'exitQuestion': t.detailExtras.exitTrailer,
-        'keepLabel': t.lurokaPlayerDesign.keepWatching,
-        'exitLabel': t.common.exitApp,
+        'exitHint': t.releaseUpdates.pressBackAgain,
         'accent': Theme.of(context).colorScheme.primary.toARGB32(),
       });
       _embeddedOpen = false;
@@ -415,7 +406,6 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
 
   Future<void> _replace(VoidCallback select) async {
     await _stop();
-    if (_exitPrompt != null && await _exitPrompt == true) return;
     if (mounted && ModalRoute.isCurrentOf(context) == true) select();
   }
 
@@ -461,7 +451,6 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
     if (state != AppLifecycleState.resumed && !_closed && !_switchingToEmbedded) {
-      _resumeOnCancel = false;
       unawaited(_player?.pause());
     }
   }
@@ -472,7 +461,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
     final id = kids.activeId;
     return !(kids.isActiveKids &&
         id != null &&
-        (kids.dailyWatchMinutesFor(id) != null || kids.bedtimeStartFor(id) != null));
+        (kids.budgetFor(id, DateTime.now()) != null || kids.bedtimeStartFor(id) != null));
   }
 
   Future<void> _external() async {
@@ -489,26 +478,19 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
     if (route.isCurrent) Navigator.of(context).pop();
   }
 
-  Future<void> _back() async {
-    if (_exitPrompt != null || ModalRoute.isCurrentOf(context) != true) return;
-    if (!PlatformDetector.isTV() || _failed) {
-      _finish();
-      return;
+  void _back() {
+    if (ModalRoute.isCurrentOf(context) != true) return;
+    if (PlatformDetector.isTV() && !_failed && _ready) {
+      if (_controlsVisible) {
+        _controlsTimer?.cancel();
+        setState(() => _controlsVisible = false);
+        _keyboardFocus.requestFocus();
+        return;
+      }
+      if (!_exitHint.confirm(context, t.releaseUpdates.pressBackAgain)) return;
     }
-    _controlsTimer?.cancel();
-    _resumeOnCancel = _playing || !_ready;
-    final prompt = _exitPrompt = confirmTrailerExit(context, widget.title);
-    if (_playing) unawaited(_setPlaying(false));
-    final exit = await prompt;
-    _exitPrompt = null;
-    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
-    if (exit) {
-      _finish();
-      unawaited(_stop());
-    } else if (!_closed && !_switchingToEmbedded) {
-      if (_resumeOnCancel && _foreground && (_surfaceReady || _webOpen)) unawaited(_setPlaying(true));
-      _showControls(focusPlay: true);
-    }
+    _finish();
+    unawaited(_stop());
   }
 
   Future<void> _setPlaying(bool play) async {
@@ -540,7 +522,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
 
   void _scheduleControlsHide() {
     _controlsTimer?.cancel();
-    if (!_ready || !_playing || _failed || _closed || !_foreground || _exitPrompt != null || _scrubMs != null) return;
+    if (!_ready || !_playing || _failed || _closed || !_foreground || _scrubMs != null) return;
     _controlsTimer = Timer(const Duration(seconds: 4), () {
       if (!mounted || !_playing || _failed || _closed) return;
       setState(() => _controlsVisible = false);
@@ -550,10 +532,11 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
 
   void _showControls({bool focusPlay = false}) {
     if (!mounted || _closed) return;
+    _exitHint.clear();
     if (!_controlsVisible) setState(() => _controlsVisible = true);
     if (focusPlay && _ready && !_failed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _controlsVisible && !_failed && _exitPrompt == null) _playFocus.requestFocus();
+        if (mounted && _controlsVisible && !_failed) _playFocus.requestFocus();
       });
     }
     _scheduleControlsHide();
@@ -645,6 +628,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
     WidgetsBinding.instance.removeObserver(this);
     final retirement = _stop();
     PlaybackCoordinator.instance.unregisterVideoSession(_shutdown, retirement: retirement);
+    _exitHint.clear();
     _playFocus.dispose();
     _keyboardFocus.dispose();
     _firstFrame.dispose();
@@ -748,7 +732,7 @@ class _TrailerAttemptState extends State<_TrailerAttempt> with WidgetsBindingObs
                   child: header
                       ? Row(
                           children: [
-                            _control(Icons.close_rounded, t.common.close, _back),
+                            _control(Icons.close_rounded, t.common.close, _finish),
                             const SizedBox(width: 14),
                             if (_ready || _failed)
                               Expanded(

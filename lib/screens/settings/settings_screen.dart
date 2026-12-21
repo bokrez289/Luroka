@@ -673,17 +673,10 @@ class _SettingsScreenState extends State<SettingsScreen> with FocusableTab, Moun
           ),
         search('home', t.dashboard.showFeatured, settings.SettingsService.showHeroSection.key, 'spotlight hero banner'),
         if (PlatformDetector.isTV()) ...[
-          search('home', t.homeLayout.tvSpotlightStyle, settings.SettingsService.tvLivingSpotlight.key, '${t.homeLayout.immersiveCinema} ${t.homeLayout.livingSpotlight}'),
+          search('home', t.homeLayout.tvSpotlightStyle, settings.SettingsService.tvSpotlightStyle.key, 'Classic Cinema Flow Expand ${t.homeLayout.immersiveCinema} ${t.homeLayout.livingSpotlight}'),
           search('home', t.discover.continueWatching, settings.SettingsService.homeEpisodeThumbnails.key, '${t.homeLayout.landscapeCards} ${t.homeLayout.posterCards}'),
           search('home', t.discover.nextUp, settings.SettingsService.tvNextUpLandscape.key, '${t.homeLayout.landscapeCards} ${t.homeLayout.posterCards}'),
         ],
-        if (PlatformDetector.isTV())
-          search(
-            'home',
-            t.tvSettingsV2.homePreviewStyle,
-            settings.SettingsService.cinematicTvHomePreview.key,
-            'classic cinematic backdrop synopsis',
-          ),
         search(
           'home',
           t.settings.continueWatchingAction,

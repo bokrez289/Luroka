@@ -34,6 +34,7 @@ import '../widgets/app_menu.dart';
 import '../widgets/catalog_source_logo.dart';
 import '../widgets/desktop_app_bar.dart';
 import '../widgets/hub_section.dart';
+import '../theme/luroka_motion.dart';
 import '../widgets/focusable_media_card.dart';
 import '../widgets/focusable_popup_menu_button.dart';
 import '../widgets/loading_indicator_box.dart';
@@ -54,22 +55,15 @@ import 'mdblist_shelves_screen.dart';
 import '../widgets/poster_loading_placeholder.dart';
 import '../widgets/touch_spotlight.dart';
 import '../widgets/touch_poster_options.dart';
-import '../widgets/focusable_tab_chip.dart';
 import '../media/media_item_types.dart';
 import '../models/catalog/catalog_metadata.dart';
 import '../widgets/seerr_request_sheet.dart';
-
-enum _DiscoverSection { trending, movies, shows, upcoming }
 
 /// The Explore tab: watchlist + discover rows from the active external
 /// catalog source (Trakt). Only mounted when a source is connected (the tab
 /// is hidden otherwise, see [NavigationTab.getVisibleTabs]).
 ///
-/// Touch/pointer builds carry an inline search field under the app bar whose
-/// results replace the rows while the query is non-empty. TV keeps the
-/// toolbar's search action instead: a text field cannot share the spotlight
-/// scaffold with the bottom-pinned browse rail and the on-screen keyboard,
-/// so that path pushes [CatalogSearchScreen].
+/// Mobile and TV open the shared Search screen. Desktop keeps inline catalog search.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key, this.dockActions});
 
@@ -112,7 +106,7 @@ class ExploreScreenState extends State<ExploreScreen>
   final _hubFocusMemory = HubFocusMemory();
   final TvSpotlightController _spotlight = TvSpotlightController();
   Timer? _previewTimer;
-  _DiscoverSection _section = _DiscoverSection.trending;
+
   int _page = 0;
   String? _featuredKey;
   bool _choosingCopy = false;
@@ -170,7 +164,7 @@ class ExploreScreenState extends State<ExploreScreen>
     final id = _sources.activeSource?.id;
     if (id == _activeSourceId) return;
     _activeSourceId = id;
-    _section = _DiscoverSection.trending;
+
     _page = 0;
     _featuredKey = null;
     if (!mounted) return;
@@ -372,10 +366,7 @@ class ExploreScreenState extends State<ExploreScreen>
       child: Row(
         mainAxisSize: .min,
         children: [
-          if (!compact) ...[
-            CatalogSourceLogo(active.id, size: 22),
-            const SizedBox(width: 8),
-          ],
+          if (!compact) ...[CatalogSourceLogo(active.id, size: 22), const SizedBox(width: 8)],
           Flexible(
             child: Text(
               active.displayName,
@@ -492,7 +483,7 @@ class ExploreScreenState extends State<ExploreScreen>
     );
   }
 
-  Widget _carousel(List<MediaItem> picks, _DiscoverSection section) {
+  Widget _carousel(List<MediaItem> picks) {
     final page = _page.clamp(0, picks.length - 1);
     final selected = picks[page];
     if (_featuredKey != selected.globalKey && TickerMode.valuesOf(context).enabled) {
@@ -508,7 +499,7 @@ class ExploreScreenState extends State<ExploreScreen>
               (wide ? size.height * .45 : size.width * .80).clamp(265.0, 420.0) +
               (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(0, 24) * 5,
           child: PageView.builder(
-            key: ValueKey((_activeSourceId, section)),
+            key: ValueKey(_activeSourceId),
             itemCount: picks.length,
             onPageChanged: (index) => setState(() => _page = index),
             itemBuilder: (_, i) => _feature(picks[i]),
@@ -540,35 +531,7 @@ class ExploreScreenState extends State<ExploreScreen>
     final sources = context.watch<CatalogSourcesProvider>();
     final requestsConnected = context.select<SeerrRequestsProvider?, bool>((requests) => requests?.connected ?? false);
     final mobile = PlatformDetector.isMobile(context);
-    final all = explore.rowHubs;
-    final sections = {
-      _DiscoverSection.trending: all,
-      if (mobile) ...{
-        _DiscoverSection.movies: all
-            .where(
-              (r) => const {
-                CatalogRowId.trendingMovies,
-                CatalogRowId.popularMovies,
-                CatalogRowId.recommendedMovies,
-              }.contains(r.row),
-            )
-            .toList(),
-        _DiscoverSection.shows: all
-            .where(
-              (r) => const {
-                CatalogRowId.trendingShows,
-                CatalogRowId.popularShows,
-                CatalogRowId.recommendedShows,
-              }.contains(r.row),
-            )
-            .toList(),
-        _DiscoverSection.upcoming: all
-            .where((r) => const {CatalogRowId.upcomingMovies, CatalogRowId.upcomingShows}.contains(r.row))
-            .toList(),
-      },
-    }..removeWhere((_, rows) => rows.isEmpty);
-    final section = sections.containsKey(_section) ? _section : _DiscoverSection.trending;
-    final rowHubs = sections[section] ?? all;
+    final rowHubs = explore.rowHubs;
     _updateHubKeys(rowHubs);
 
     // The TV toolbar must remain mounted for loading, error, and empty
@@ -599,7 +562,11 @@ class ExploreScreenState extends State<ExploreScreen>
     final sharedSeerrSearch = activeSource is SeerrCatalogSource;
     Widget appBar() => DesktopSliverAppBar(
       title: mobile
-          ? Text(t.lurokaDiscovery.title, maxLines: 1, overflow: TextOverflow.ellipsis)
+          ? FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(t.lurokaDiscovery.title, maxLines: 1),
+            )
           : _buildTitle(sources),
       pinned: false,
       floating: true,
@@ -613,7 +580,7 @@ class ExploreScreenState extends State<ExploreScreen>
           ExploreTvActions(
             onLeft: _navigateToSidebar,
             onDown: searchFocusNode.requestFocus,
-            onSearch: sharedSeerrSearch ? () => _openCatalogSearch(activeSource) : null,
+            onSearch: _openGlobalSearch,
             onRefresh: manualRefresh,
           )
         else
@@ -676,11 +643,11 @@ class ExploreScreenState extends State<ExploreScreen>
       // content, killing pull-to-refresh in the loading/empty/error
       // states without this.
       physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [appBar(), if (!mobile || !sharedSeerrSearch) searchField(), ...body],
+      slivers: [appBar(), if (!mobile) searchField(), ...body],
     );
 
     Widget content;
-    if (!sharedSeerrSearch && searchIsActive) {
+    if (!mobile && !sharedSeerrSearch && searchIsActive) {
       content = scroll([_buildSearchResults()]);
     } else if (rowHubs.isEmpty && explore.isLoading) {
       content = scroll([
@@ -713,68 +680,84 @@ class ExploreScreenState extends State<ExploreScreen>
           ? rowHubs.expand((row) => row.hub.items).where((item) => item.isMovie || item.isShow).take(5).toList()
           : <MediaItem>[];
       content = scroll([
-        if (picks.isNotEmpty) SliverToBoxAdapter(child: _carousel(picks, section)),
-        if (sections.length > 1)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: TabChipStrip(
-                children: [
-                  for (final tab in sections.keys)
-                    FocusableTabChip(
-                      key: ValueKey('discover_${tab.name}'),
-                      editorial: true,
-                      label: switch (tab) {
-                        _DiscoverSection.trending => t.explore.rows.trending,
-                        _DiscoverSection.movies => t.studios.movies,
-                        _DiscoverSection.shows => t.downloads.tvShows,
-                        _DiscoverSection.upcoming => t.explore.rows.comingSoon,
-                      },
-                      isSelected: section == tab,
-                      onSelect: () => setState(() {
-                        if (tab != section) _page = 0;
-                        _section = tab;
-                      }),
-                    ),
-                ],
-              ),
-            ),
-          ),
+        if (picks.isNotEmpty) SliverToBoxAdapter(child: _carousel(picks)),
         for (var i = 0; i < rowHubs.length; i++)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: PlatformDetector.isMobile(context) ? const EdgeInsets.fromLTRB(16, 4, 16, 14) : EdgeInsets.zero,
-              child: HubSection(
-                sizePref: SettingsService.discoverPosterSize,
-                key: _orderedHubKeys[i],
-                hub:
-                    PlatformDetector.isMobile(context) &&
-                        sources.activeSource?.id == CatalogSourceId.tmdb &&
-                        (rowHubs[i].row == CatalogRowId.trendingMovies || rowHubs[i].row == CatalogRowId.trendingShows)
-                    ? rowHubs[i].hub.copyWith(title: ExploreProvider.rowTitle(rowHubs[i].row!))
-                    : rowHubs[i].hub,
-                totalResults: rowHubs[i].totalResults,
-                focusMemory: _hubFocusMemory,
-                icon: _rowIcon(rowHubs[i].row),
-                showHeaderIcon: !PlatformDetector.isMobile(context),
-                inset: PlatformDetector.isMobile(context),
-                streamingHome: false,
-                compactHomeHeader: mobile,
-                hideHeading:
-                    mobile &&
-                    i == 0 &&
-                    sections.length > 1 &&
-                    rowHubs[i].row == CatalogRowId.trending &&
-                    rowHubs[i].totalResults == null &&
-                    !rowHubs[i].hub.more,
-                maxPosterHeight: tablet ? MediaQuery.sizeOf(context).height * .34 : null,
-                onItemTap: _explore.libraryOnly ? (item) => unawaited(_openLibraryTitle(item)) : null,
-                loadMoreItems: rowHubs[i].hub.more ? () => _explore.loadAllForHub(rowHubs[i]) : null,
-                onVerticalNavigation: (isUp) => _handleVerticalNavigation(i, isUp),
-                onNavigateUp: i == 0 ? searchFocusNode.requestFocus : null,
-                onNavigateToSidebar: _navigateToSidebar,
-              ),
-            ),
+          SliverLayoutBuilder(
+            builder: (context, space) {
+              final first = tablet && i == 0 && picks.isNotEmpty && rowHubs.length > 1;
+              final remaining = space.viewportMainAxisExtent - space.precedingScrollExtent;
+              final cue = first && remaining >= 210 && MediaQuery.textScalerOf(context).scale(14) <= 18;
+              final shelf = Padding(
+                padding: PlatformDetector.isMobile(context)
+                    ? const EdgeInsets.fromLTRB(16, 4, 16, 14)
+                    : EdgeInsets.zero,
+                child: HubSection(
+                  sizePref: SettingsService.discoverPosterSize,
+                  key: _orderedHubKeys[i],
+                  hub:
+                      PlatformDetector.isMobile(context) &&
+                          sources.activeSource?.id == CatalogSourceId.tmdb &&
+                          (rowHubs[i].row == CatalogRowId.trendingMovies ||
+                              rowHubs[i].row == CatalogRowId.trendingShows)
+                      ? rowHubs[i].hub.copyWith(title: ExploreProvider.rowTitle(rowHubs[i].row!))
+                      : rowHubs[i].hub,
+                  totalResults: rowHubs[i].totalResults,
+                  focusMemory: _hubFocusMemory,
+                  icon: _rowIcon(rowHubs[i].row),
+                  showHeaderIcon: !PlatformDetector.isMobile(context),
+                  inset: PlatformDetector.isMobile(context),
+                  streamingHome: false,
+                  compactHomeHeader: mobile,
+                  hideHeading:
+                      mobile &&
+                      i == 0 &&
+                      rowHubs[i].row == CatalogRowId.trending &&
+                      rowHubs[i].totalResults == null &&
+                      !rowHubs[i].hub.more,
+                  maxPosterHeight: cue
+                      ? remaining - 114
+                      : tablet
+                      ? MediaQuery.sizeOf(context).height * .40
+                      : null,
+                  fillPosterHeight: cue,
+                  onItemTap: _explore.libraryOnly ? (item) => unawaited(_openLibraryTitle(item)) : null,
+                  loadMoreItems: rowHubs[i].hub.more ? () => _explore.loadAllForHub(rowHubs[i]) : null,
+                  onVerticalNavigation: (isUp) => _handleVerticalNavigation(i, isUp),
+                  onNavigateUp: i == 0 ? searchFocusNode.requestFocus : null,
+                  onNavigateToSidebar: _navigateToSidebar,
+                ),
+              );
+              if (!cue) return SliverToBoxAdapter(child: shelf);
+              return SliverToBoxAdapter(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: remaining),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      shelf,
+                      TextButton.icon(
+                        key: const ValueKey('discover-next-shelf'),
+                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                        onPressed: () {
+                          if (!_mobileScroll.hasClients) return;
+                          final target = space.viewportMainAxisExtent.clamp(
+                            0.0,
+                            _mobileScroll.position.maxScrollExtent,
+                          );
+                          final duration = LurokaMotion.of(context, LurokaMotion.base);
+                          if (duration == Duration.zero) {
+                            _mobileScroll.jumpTo(target);
+                          } else {
+                            unawaited(_mobileScroll.animateTo(target, duration: duration, curve: Curves.easeOutCubic));
+                          }
+                        },
+                        label: Text(rowHubs[1].hub.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
       ]);
@@ -846,9 +829,11 @@ class ExploreScreenState extends State<ExploreScreen>
 
   Future<void> _openGlobalSearch() async {
     final previous = FocusManager.instance.primaryFocus;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (context) => SearchScreen(onBack: () => unawaited(Navigator.of(context).maybePop())),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => SearchScreen(onBack: () => unawaited(Navigator.of(context).maybePop())),
+      ),
+    );
     if (!mounted) return;
     if (previous?.context?.mounted == true && previous!.canRequestFocus) previous.requestFocus();
     MainScreenFocusScope.of(context, listen: false)?.onSearchClosed?.call();
@@ -1173,7 +1158,7 @@ class ExploreTvActionsState extends State<ExploreTvActions> {
                 ],
               ),
             ),
-            if (widget.onSearch != null && active != null && !explore.libraryOnly)
+            if (widget.onSearch != null && (touch || active != null && !explore.libraryOnly))
               FocusableAction(icon: Symbols.search_rounded, tooltip: t.common.search, onPressed: widget.onSearch),
           ],
         ),

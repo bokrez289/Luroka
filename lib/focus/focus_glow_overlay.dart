@@ -132,38 +132,45 @@ class _FocusGlowOverlayState extends State<FocusGlowOverlay> {
 
     final duration = FocusTheme.getAnimationDuration(context);
 
-    return OverlayPortal(
-      controller: _controller,
-      overlayChildBuilder: (overlayContext) {
-        final size = widget.glowSize ?? _link.leaderSize;
-        final extent = FocusTheme.focusGlowExtent;
+    // Search animates the width after focus arrives. The leader alone retains
+    // the old poster width until something else rebuilds the portal.
+    return LayoutBuilder(
+      builder: (_, bounds) => OverlayPortal(
+        controller: _controller,
+        overlayChildBuilder: (overlayContext) {
+          // A retained tab can stop ticking halfway through its focus fade.
+          if (!TickerMode.valuesOf(overlayContext).enabled) return const SizedBox.shrink();
+          final size = widget.glowSize ?? (bounds.isTight ? bounds.biggest : _link.leaderSize);
+          final extent = FocusTheme.focusGlowExtent;
 
-        return CompositedTransformFollower(
-          link: _link,
-          targetAnchor: Alignment.topLeft,
-          followerAnchor: Alignment.topLeft,
-          offset: Offset(-extent, -extent),
-          child: IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: _visible ? 1.0 : 0.0,
-              duration: duration,
-              curve: Curves.easeOutCubic,
-              onEnd: _handleFadeEnd,
-              child: size == null
-                  ? const SizedBox.shrink()
-                  : CustomPaint(
-                      size: Size(size.width + extent * 2, size.height + extent * 2),
-                      painter: _FocusGlowPainter(
-                        rect: Offset(extent, extent) & size,
-                        borderRadius: widget.borderRadius,
-                        shadows: FocusTheme.focusGlowShadows(widget.color),
+          return CompositedTransformFollower(
+            link: _link,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topLeft,
+            followerAnchor: Alignment.topLeft,
+            offset: Offset(-extent, -extent),
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _visible ? 1.0 : 0.0,
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                onEnd: _handleFadeEnd,
+                child: size == null
+                    ? const SizedBox.shrink()
+                    : CustomPaint(
+                        size: Size(size.width + extent * 2, size.height + extent * 2),
+                        painter: _FocusGlowPainter(
+                          rect: Offset(extent, extent) & size,
+                          borderRadius: widget.borderRadius,
+                          shadows: FocusTheme.focusGlowShadows(widget.color),
+                        ),
                       ),
-                    ),
+              ),
             ),
-          ),
-        );
-      },
-      child: CompositedTransformTarget(link: _link, child: widget.child),
+          );
+        },
+        child: CompositedTransformTarget(link: _link, child: widget.child),
+      ),
     );
   }
 }

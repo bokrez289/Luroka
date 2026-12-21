@@ -88,11 +88,15 @@ class ScrollingTitle extends StatelessWidget {
     if (focusedPoster) return _scrollingTitle();
     return SettingsBuilder(
       prefs: const [SettingsService.visualEffects, SettingsService.fireStickMode],
-      builder: (context) =>
-          context.settingsRead(SettingsService.visualEffects) == VisualEffectsSetting.reduced ||
-              context.settingsRead(SettingsService.fireStickMode)
-          ? title
-          : _scrollingTitle(),
+      builder: (context) {
+        final effects = context.settingsRead(SettingsService.visualEffects);
+        final fireStick = context.settingsRead(SettingsService.fireStickMode);
+        if (effects == VisualEffectsSetting.reduced ||
+            (fireStick && !(vertical && effects == VisualEffectsSetting.full))) {
+          return title;
+        }
+        return _scrollingTitle();
+      },
     );
   }
 
@@ -122,7 +126,7 @@ class ScrollingTitle extends StatelessWidget {
           painter.dispose();
           return SizedBox(
             height: height,
-            child: _SynopsisScroll(
+            child: DelayedRevealScroll(
               key: ValueKey((text, bounds.maxWidth, height, direction)),
               scrollKey: scrollKey,
               pixelsPerSecond: lineHeight / 1.65,
@@ -239,18 +243,25 @@ class _TitleScrollState extends State<_TitleScroll> {
   }
 }
 
-class _SynopsisScroll extends StatefulWidget {
-  const _SynopsisScroll({super.key, required this.child, required this.scrollKey, required this.pixelsPerSecond});
+class DelayedRevealScroll extends StatefulWidget {
+  const DelayedRevealScroll({
+    super.key,
+    required this.child,
+    required this.scrollKey,
+    required this.pixelsPerSecond,
+    this.axis = Axis.vertical,
+  });
 
-  final Text child;
+  final Widget child;
+  final Axis axis;
   final Key? scrollKey;
   final double pixelsPerSecond;
 
   @override
-  State<_SynopsisScroll> createState() => _SynopsisScrollState();
+  State<DelayedRevealScroll> createState() => _DelayedRevealScrollState();
 }
 
-class _SynopsisScrollState extends State<_SynopsisScroll> {
+class _DelayedRevealScrollState extends State<DelayedRevealScroll> {
   final _controller = ScrollController(keepScrollOffset: false);
   Timer? _dwell;
 
@@ -261,7 +272,9 @@ class _SynopsisScrollState extends State<_SynopsisScroll> {
   }
 
   Future<void> _reveal() async {
-    if (!_controller.hasClients) return;
+    if (!_controller.hasClients || !TickerMode.valuesOf(context).enabled || ModalRoute.isCurrentOf(context) == false) {
+      return;
+    }
     final distance = _controller.position.maxScrollExtent;
     if (distance <= 0) return;
     await _controller.animateTo(
@@ -285,6 +298,7 @@ class _SynopsisScrollState extends State<_SynopsisScroll> {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     key: widget.scrollKey,
+    scrollDirection: widget.axis,
     controller: _controller,
     primary: false,
     physics: const NeverScrollableScrollPhysics(),

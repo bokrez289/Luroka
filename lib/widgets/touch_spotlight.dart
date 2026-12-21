@@ -262,6 +262,7 @@ class TouchSpotlight extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ?status,
+            if (status != null) const SizedBox(height: 10),
             Row(
               mainAxisAlignment: centered && !wide ? MainAxisAlignment.center : MainAxisAlignment.start,
               children: [

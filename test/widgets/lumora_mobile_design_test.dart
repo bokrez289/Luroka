@@ -8,6 +8,7 @@ import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/services/settings_service.dart';
 import 'package:luroka/widgets/luroka_mobile_navigation.dart';
 import 'package:luroka/widgets/luroka_mobile_title_header.dart';
+import 'package:luroka/widgets/show_schedule_card.dart';
 import 'package:luroka/widgets/luroka_catalog_header.dart';
 import 'package:luroka/widgets/options_chips_bar.dart';
 import '../test_helpers/prefs.dart';
@@ -41,6 +42,38 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final size in [const Size(344, 760), const Size(768, 1024), const Size(1024, 768)]) {
+    testWidgets('long title stays inside the hero when the logo fails on $size', (tester) async {
+      const title = 'Entotsumachi no Poupelle - The Promise of the Clock Tower';
+      await mount(
+        tester,
+        const SingleChildScrollView(
+          child: LurokaMobileTitleHeader(
+            item: MediaItem.plex(
+              id: 'p',
+              kind: MediaKind.movie,
+              title: title,
+              clearLogoPath: '/missing-logo',
+              year: 2026,
+            ),
+            client: null,
+            ratings: [],
+          ),
+        ),
+        size: size,
+        scale: 1.6,
+      );
+      final text = tester.getRect(find.text(title));
+      expect(text.top, greaterThanOrEqualTo(80));
+      expect(text.bottom, lessThan(tester.getTopLeft(find.text('2026')).dy));
+      expect(tester.widget<Text>(find.text(title)).maxLines, isNull);
+      expect(tester.takeException(), isNull);
+    });
+  }
+  test('upcoming dates count calendar days rather than full 24-hour intervals', () {
+    final now = DateTime.now();
+    expect(showScheduleDate(DateTime(now.year, now.month, now.day + 6).toIso8601String()), contains('6 days'));
+  });
   for (final width in [320.0, 390.0]) {
     testWidgets('Luroka floating dock selects a destination and retains library long press at $width', (tester) async {
       final selected = ValueNotifier(NavigationTabId.discover);
@@ -199,7 +232,7 @@ void main() {
       ),
       scale: 1.5,
     );
-    await tester.tap(find.text('Filters'));
+    await tester.tap(find.byTooltip('Filters'));
     await tester.tap(find.text('Title A–Z'));
     expect(filtered && sorted, isTrue);
     expect(tester.takeException(), isNull);

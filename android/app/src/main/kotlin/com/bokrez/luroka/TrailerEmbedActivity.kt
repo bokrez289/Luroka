@@ -1,6 +1,7 @@
 package com.bokrez.luroka
 
-import android.app.AlertDialog
+import android.widget.Toast
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import android.content.res.ColorStateList
@@ -38,8 +39,8 @@ import java.util.Locale
 class TrailerEmbedActivity : ComponentActivity() {
   private val tv by lazy { intent.getBooleanExtra("tv", false) }
   private val accent by lazy { intent.getIntExtra("accent", 0xFFFF8066.toInt()) }
-  private var exitPrompt: AlertDialog? = null
-  private var resumeOnCancel = false
+  private var exitAt: Long? = null
+  private var exitToast: Toast? = null
   private lateinit var web: WebView
   private lateinit var play: ImageButton
   private lateinit var seek: SeekBar
@@ -62,7 +63,7 @@ class TrailerEmbedActivity : ComponentActivity() {
   private var suppressTouchSequence = false
   private var suppressKeyUp = false
   private val hideControls = Runnable {
-    if (playing && started && !tracking && !destroyed) {
+    if (started && !tracking && !destroyed) {
       controlsVisible = false
       for (view in listOf(header, transport)) {
         view.animate().alpha(0f).setDuration(250).withEndAction {
@@ -98,7 +99,7 @@ class TrailerEmbedActivity : ComponentActivity() {
       setTextColor(Color.WHITE)
       setPadding(0, 0, 0, 0)
       background = controlBackground()
-      setOnClickListener { requestExit() }
+      setOnClickListener { finish() }
       contentDescription = intent.getStringExtra("closeLabel")
       textSize = if (tv) 30f else 26f
     }, controlSize())
@@ -252,37 +253,21 @@ class TrailerEmbedActivity : ComponentActivity() {
     GradientDrawable(direction, intArrayOf(0xE6000000.toInt(), 0x99000000.toInt(), Color.TRANSPARENT))
 
   private fun requestExit() {
-    if (!tv) { finish(); return }
-    if (destroyed || isFinishing || exitPrompt != null) return
-    handler.removeCallbacks(hideControls)
-    resumeOnCancel = playing || (!started && loading.visibility == View.VISIBLE)
-    if (playing) javascript("player.pauseVideo()")
-    val dialog = AlertDialog.Builder(this)
-      .setTitle(intent.getStringExtra("title"))
-      .setMessage(intent.getStringExtra("exitQuestion"))
-      .setNegativeButton(intent.getStringExtra("keepLabel"), null)
-      .setPositiveButton(intent.getStringExtra("exitLabel")) { _, _ -> finish() }
-      .setOnDismissListener {
-        exitPrompt = null
-        if (!destroyed && !isFinishing) {
-          if (resumeOnCancel) javascript("player.playVideo()")
-          showControls(focus = true)
-        }
-      }.create()
-    exitPrompt = dialog
-    dialog.show()
-    dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
-      cornerRadius = dp(24).toFloat()
-      setColor(0xFF151820.toInt())
-    })
-    for (id in listOf(AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_POSITIVE)) {
-      dialog.getButton(id).apply {
-        isAllCaps = false
-        setTextColor(Color.WHITE)
-        background = controlBackground()
-        if (id == AlertDialog.BUTTON_NEGATIVE) requestFocus()
-      }
+    if (destroyed || isFinishing) return
+    if (!tv || !started) { finish(); return }
+    if (controlsVisible) {
+      handler.removeCallbacks(hideControls)
+      hideControls.run()
+      return
     }
+    val now = SystemClock.elapsedRealtime()
+    val previous = exitAt
+    if (previous != null && now - previous <= 3000) {
+      if (now - previous >= 120) finish()
+      return
+    }
+    exitAt = now
+    exitToast = Toast.makeText(this, intent.getStringExtra("exitHint"), Toast.LENGTH_LONG).apply { show() }
   }
 
   private fun updatePlayIcon() {
@@ -378,10 +363,12 @@ class TrailerEmbedActivity : ComponentActivity() {
   private fun toggle() { javascript(if (playing) "player.pauseVideo()" else "player.playVideo()") }
   private fun scheduleHideControls() {
     handler.removeCallbacks(hideControls)
-    if (playing && started && !tracking && !destroyed && exitPrompt == null) handler.postDelayed(hideControls, 4000)
+    if (playing && started && !tracking && !destroyed) handler.postDelayed(hideControls, 4000)
   }
   private fun showControls(focus: Boolean = false) {
     if (destroyed || loading.visibility == View.VISIBLE) return
+    exitAt = null
+    exitToast?.cancel()
     val wasVisible = controlsVisible
     controlsVisible = true
     for (view in listOf(header, transport)) {
@@ -439,14 +426,13 @@ class TrailerEmbedActivity : ComponentActivity() {
     return super.onKeyDown(keyCode, event)
   }
   override fun onPause() {
-    resumeOnCancel = false
     javascript("player.pauseVideo()")
     super.onPause()
   }
   private fun releaseWeb() {
     if (destroyed) return
     destroyed = true; handler.removeCallbacksAndMessages(null)
-    exitPrompt?.dismiss()
+    exitToast?.cancel()
     if (::web.isInitialized) {
       (web.parent as? FrameLayout)?.removeView(web)
       web.destroy()
@@ -474,7 +460,6 @@ class TrailerEmbedActivity : ComponentActivity() {
       playing = value == 1
       updatePlayIcon()
       if (playing) {
-        if (exitPrompt != null) javascript("player.pauseVideo()")
         if (!started) {
           loading.visibility = View.GONE
           showControls(focus = true)

@@ -644,7 +644,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
       (item) => _animeRules.includesTitle(_copiesFor(item), libraryTitles: libraryTitles),
     );
     final lastFilterIndex = hasAnime ? 3 : 2;
-    final chips = <Widget>[
+    final chips = <FocusableTabChip>[
       for (final (index, (kind, label, anime)) in [
         (null, t.studios.all, false),
         (MediaKind.movie, t.studios.movies, false),
@@ -653,6 +653,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
       ].indexed)
         FocusableTabChip(
           key: ValueKey('favorites_filter_$index'),
+          compactPadding: PlatformDetector.isTV(),
           label: label,
           editorial: true,
           isSelected: _kind == kind && _animeOnly == anime,
@@ -677,6 +678,18 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     ];
     if (PlatformDetector.isTV()) {
       final theme = Theme.of(context);
+      final filterStyle = theme.textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600);
+      var filterWidth = 92.0;
+      for (final chip in chips) {
+        final painter = TextPainter(
+          text: TextSpan(text: chip.label, style: filterStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final width = painter.width.ceilToDouble() + 34;
+        if (width > filterWidth) filterWidth = width;
+        painter.dispose();
+      }
       final actions = [
         (_sortFocus, Symbols.sort_rounded, _sortLabel(_sort), _chooseSort),
         (
@@ -744,12 +757,15 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
             ],
             Expanded(
               child: Theme(
-                data: theme.copyWith(
-                  textTheme: theme.textTheme.copyWith(
-                    labelLarge: theme.textTheme.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
+                data: theme.copyWith(textTheme: theme.textTheme.copyWith(labelLarge: filterStyle)),
+                child: LayoutBuilder(
+                  builder: (_, bounds) {
+                    final slot = (bounds.maxWidth / chips.length).clamp(filterWidth - 24, filterWidth);
+                    return TabChipStrip(
+                      children: [for (final chip in chips) SizedBox(width: slot, child: chip)],
+                    );
+                  },
                 ),
-                child: TabChipStrip(children: chips),
               ),
             ),
             for (final (i, (node, icon, label, action)) in actions.indexed)
@@ -902,7 +918,12 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
     return Provider<PosterClientResolver>.value(
       value: widget.resolveClient,
       child: SettingsBuilder(
-        prefs: const [SettingsService.posterDetails, SettingsService.hideSpoilers, SettingsService.favoritesPosterSize],
+        prefs: const [
+          SettingsService.posterDetails,
+          SettingsService.hideSpoilers,
+          SettingsService.favoritesPosterSize,
+          SettingsService.favoritesPreview,
+        ],
         builder: _buildFavorites,
       ),
     );
@@ -941,7 +962,12 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
 
   Widget _touchGallery(BuildContext context, BoxConstraints viewport, double textScale) {
     final theme = Theme.of(context);
-    final split = PlatformDetector.isLandscapeTablet(context) && viewport.maxHeight > 390 && _visible.isNotEmpty;
+    final previewEnabled = SettingsService.instance.read(SettingsService.favoritesPreview);
+    final split =
+        previewEnabled &&
+        PlatformDetector.isLandscapeTablet(context) &&
+        viewport.maxHeight > 390 &&
+        _visible.isNotEmpty;
     final header = Padding(
       padding: const EdgeInsetsDirectional.only(start: 16, end: 6),
       child: Row(
@@ -1001,7 +1027,7 @@ class FavoritesCatalogViewState extends State<FavoritesCatalogView> with GridFoc
                   textScale,
                   header: Column(
                     children: [
-                      if (_visible.isNotEmpty && viewport.maxHeight >= 390)
+                      if (previewEnabled && _visible.isNotEmpty && viewport.maxHeight >= 390)
                         SizedBox(
                           height:
                               (viewport.maxWidth * .56).clamp(195.0, 340.0) +

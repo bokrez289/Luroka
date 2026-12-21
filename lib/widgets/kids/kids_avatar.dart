@@ -25,22 +25,31 @@ String kidsAvatarLabel(KidsAvatarKind avatar) => switch (avatar) {
 
 /// Resolution-independent original artwork, also used in the tiny user menu.
 class KidsAvatar extends StatelessWidget {
-  const KidsAvatar({super.key, required this.avatar, this.size = 96, this.older = false});
+  const KidsAvatar({
+    super.key,
+    required this.avatar,
+    this.size = 96,
+    this.older = false,
+    this.outfit = 'Original',
+    this.dye = 'Original',
+  });
   final KidsAvatarKind avatar;
   final double size;
+  final String outfit, dye;
   final bool older;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
     child: ClipOval(
-      child: RepaintBoundary(child: CustomPaint(painter: _AvatarPainter(avatar, older))),
+      child: RepaintBoundary(child: CustomPaint(painter: _AvatarPainter(avatar, older, outfit, dye))),
     ),
   );
 }
 
 class _AvatarPainter extends CustomPainter {
-  const _AvatarPainter(this.avatar, this.older);
+  const _AvatarPainter(this.avatar, this.older, this.outfit, this.dye);
+  final String outfit, dye;
   final KidsAvatarKind avatar;
   final bool older;
 
@@ -66,12 +75,18 @@ class _AvatarPainter extends CustomPainter {
       KidsAvatarKind.goldenPerson => const Color(0xffe2b363),
       KidsAvatarKind.indigoPerson => const Color(0xff8e99dd),
     };
+    final cloth = switch (dye) {
+      'Lagoon' => const Color(0xff32cdb3),
+      'Peach' => const Color(0xffff9779),
+      'Lilac' => const Color(0xffb293ef),
+      _ => const Color(0xff5571c9),
+    };
     final paint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          tint.withValues(alpha: older ? 0.45 : 0.85),
+          (dye == 'Original' ? tint : cloth).withValues(alpha: older ? 0.45 : 0.85),
           const Color(0xff303559),
         ],
       ).createShader(const Rect.fromLTWH(0, 0, 100, 100));
@@ -189,13 +204,48 @@ class _AvatarPainter extends CustomPainter {
           shirt: const Color(0xff5799cf),
         );
       case KidsAvatarKind.meadowPerson:
-        _person(canvas, oval, box, path, skin: const Color(0xff77492f), hair: const Color(0xff1c1a20), shirt: const Color(0xff70bb8d), curls: true);
+        _person(
+          canvas,
+          oval,
+          box,
+          path,
+          skin: const Color(0xff77492f),
+          hair: const Color(0xff1c1a20),
+          shirt: const Color(0xff70bb8d),
+          curls: true,
+        );
       case KidsAvatarKind.berryPerson:
-        _person(canvas, oval, box, path, skin: const Color(0xfff0c6a5), hair: const Color(0xff80432e), shirt: const Color(0xffbe7292));
+        _person(
+          canvas,
+          oval,
+          box,
+          path,
+          skin: const Color(0xfff0c6a5),
+          hair: const Color(0xff80432e),
+          shirt: const Color(0xffbe7292),
+        );
       case KidsAvatarKind.goldenPerson:
-        _person(canvas, oval, box, path, skin: const Color(0xffb7744f), hair: const Color(0xff342821), shirt: const Color(0xffd8a44c), cap: true);
+        _person(
+          canvas,
+          oval,
+          box,
+          path,
+          skin: const Color(0xffb7744f),
+          hair: const Color(0xff342821),
+          shirt: const Color(0xffd8a44c),
+          cap: true,
+        );
       case KidsAvatarKind.indigoPerson:
-        _person(canvas, oval, box, path, skin: const Color(0xffd69a6c), hair: const Color(0xff2e2032), shirt: const Color(0xff747bc8), curls: true);
+        _person(
+          canvas,
+          oval,
+          box,
+          path,
+          skin: const Color(0xffd69a6c),
+          hair: const Color(0xff2e2032),
+          shirt: const Color(0xff747bc8),
+          curls: true,
+        );
       case KidsAvatarKind.cat:
         path([const Offset(22, 48), const Offset(26, 14), const Offset(47, 34)], const Color(0xfff1a85f));
         path([const Offset(53, 34), const Offset(75, 14), const Offset(80, 48)], const Color(0xfff1a85f));
@@ -253,6 +303,28 @@ class _AvatarPainter extends CustomPainter {
         oval(const Rect.fromLTWH(63, 47, 8, 10), ink);
         oval(const Rect.fromLTWH(39, 59, 22, 18), const Color(0xffffe0ae));
         oval(const Rect.fromLTWH(45, 61, 10, 7), ink);
+    }
+    if (outfit != 'Original') {
+      oval(const Rect.fromLTWH(8, 78, 84, 54), cloth);
+      if (outfit == 'Sailor') {
+        for (final y in [85.0, 94.0]) box(Rect.fromLTWH(16, y, 68, 4), 2, cream);
+        path(const [Offset(35, 78), Offset(65, 78), Offset(50, 96)], ink);
+      } else if (outfit == 'Explorer') {
+        for (final x in [29.0, 63.0]) box(Rect.fromLTWH(x, 78, 8, 24), 3, ink);
+        box(const Rect.fromLTWH(40, 84, 20, 12), 3, cream);
+      } else {
+        for (final x in [30.0, 50.0, 70.0]) canvas.drawCircle(Offset(x, 88), 2.6, Paint()..color = cream);
+        path(const [
+          Offset(22, 28),
+          Offset(38, 7),
+          Offset(59, 4),
+          Offset(85, 19),
+          Offset(64, 17),
+          Offset(72, 28),
+        ], cloth);
+        box(const Rect.fromLTWH(21, 24, 53, 7), 4, cream);
+        oval(const Rect.fromLTWH(79, 15, 10, 10), cream);
+      }
     }
     if (!older) {
       canvas.drawCircle(const Offset(86, 22), 2, Paint()..color = cream.withValues(alpha: 0.7));
@@ -327,5 +399,6 @@ class _AvatarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AvatarPainter old) => old.avatar != avatar || old.older != older;
+  bool shouldRepaint(_AvatarPainter old) =>
+      old.avatar != avatar || old.older != older || old.outfit != outfit || old.dye != dye;
 }

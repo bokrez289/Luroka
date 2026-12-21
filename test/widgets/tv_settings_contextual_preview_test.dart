@@ -33,7 +33,7 @@ void main() {
   });
   tearDown(() => TvDetectionService.debugSetAppleTVOverride(null));
 
-  testWidgets('TV Home settings save the selected preview style', (tester) async {
+  testWidgets('TV Home keeps Spotlight controls without a preview style selector', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     tester.view.physicalSize = const Size(960, 540);
     tester.view.devicePixelRatio = 1;
@@ -47,21 +47,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final style = find.text(t.tvSettingsV2.homePreviewStyle);
-    await tester.ensureVisible(style);
-    await tester.tap(style);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.sendKeyEvent(LogicalKeyboardKey.select);
-    await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsNothing);
-    expect(SettingsService.instance.read(SettingsService.cinematicTvHomePreview), isFalse);
-    expect(find.text(t.profileSetupGuide.spotlightClassic), findsOneWidget);
+    expect(find.text(t.tvSettingsV2.homePreviewStyle), findsNothing);
+    expect(find.text('Cinema Flow'), findsOneWidget);
     final spotlightStyle = find.text(t.homeLayout.tvSpotlightStyle);
     await tester.ensureVisible(spotlightStyle);
-    await tester.tap(spotlightStyle);
-    await tester.pumpAndSettle();
-    expect(SettingsService.instance.read(SettingsService.tvLivingSpotlight), isTrue);
+    for (final style in [TvSpotlightStyle.expand, TvSpotlightStyle.classic]) {
+      await tester.tap(spotlightStyle);
+      await tester.pumpAndSettle();
+      expect(SettingsService.instance.read(SettingsService.tvSpotlightStyle), style);
+      expect(find.text(style.label), findsOneWidget);
+    }
     expect(find.text(t.homeLayout.livingSpotlight), findsOneWidget);
     await SettingsService.instance.write(SettingsService.showHeroSection, false);
     await tester.pumpAndSettle();

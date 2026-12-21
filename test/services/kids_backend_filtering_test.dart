@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:luroka/database/app_database.dart';
 import 'package:luroka/media/library_query.dart';
+import 'package:luroka/media/media_kind.dart';
 import 'package:luroka/media/media_browser_dialect.dart';
 import 'package:luroka/services/jellyfin_api_cache.dart';
 import 'package:luroka/services/kids_profile_service.dart';
@@ -155,8 +156,18 @@ void main() {
         },
       );
       addTearDown(client.close);
-      expect((await client.fetchLibraryPagedContent('movies', query: const LibraryQuery())).items.map((i) => i.id), ['safe']);
+      expect((await client.fetchLibraryPagedContent('movies', query: const LibraryQuery())).items.map((i) => i.id), [
+        'safe',
+      ]);
       expect(uri!.queryParameters['Fields'], contains('CustomRating'));
+      await client.fetchKidsLibraryPage(
+        'shows',
+        query: const LibraryQuery(kind: MediaKind.show),
+        onRawCount: (_) {},
+      );
+      final fields = uri!.queryParameters['Fields']!.split(',');
+      expect(fields, containsAll(['CustomRating', 'OfficialRating', 'Genres']));
+      expect(fields, isNot(contains('RecursiveItemCount')));
     });
     test('${dialect.name} resolves direct library ownership and combines library, genre and unrated policy', () async {
       await kids.setChild(

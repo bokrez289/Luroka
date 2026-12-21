@@ -112,6 +112,8 @@ TV and DVR servers to browse channels, view the guide and manage recordings.
 
 Create personal profiles with their own connections and preferences. Set up Kids
 spaces with parent authorization, library choices and viewing controls.
+Explore illustrated Worlds with the kids or let everyone vote on a movie for
+family night.
 
 Watch Together lets people with access to the media join a shared room and
 synchronize playback. Optional integrations include AniList, MyAnimeList, SIMKL,

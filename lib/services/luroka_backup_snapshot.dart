@@ -40,6 +40,7 @@ abstract final class LurokaBackupSnapshot {
     'catalog_favorites_v1',
     'catalog_availability_v1',
     'luroka_discovery_shelves_v1',
+    'luroka_discovery_shelves_v2',
     'watch_together_recent_rooms',
     'metadata_recent_tags',
   };

@@ -15,6 +15,7 @@ void main() {
   final tabs = allNavigationTabs.where((tab) => tab.id != NavigationTabId.settings).toList();
 
   testWidgets('landscape tablet rail clears the top status area', (tester) async {
+    NavigationTabId? selected;
     tester.view.physicalSize = const Size(1024, 768);
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(top: 30);
@@ -26,9 +27,9 @@ void main() {
             children: [
               MobileNavigationRail(
                 tabs: tabs,
-                selectedTab: NavigationTabId.discover,
+                selectedTab: NavigationTabId.search,
                 showLabels: true,
-                onDestinationSelected: (_) {},
+                onDestinationSelected: (id) => selected = id,
               ),
               const Expanded(child: SizedBox()),
             ],
@@ -37,6 +38,8 @@ void main() {
       ),
     );
     expect(tester.getTopLeft(find.byType(NavigationRail)).dy, greaterThanOrEqualTo(30));
+    await tester.tap(find.byTooltip(t.common.home));
+    expect(selected, NavigationTabId.discover);
   });
 
   Widget wrap(Widget rail, {TextDirection direction = TextDirection.ltr}) {

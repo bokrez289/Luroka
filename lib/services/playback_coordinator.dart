@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../mpv/mpv.dart';
+import '../media/media_item.dart';
 import '../utils/app_logger.dart';
 
 /// Stops a playing music session before the video player builds its core.
@@ -23,6 +24,10 @@ class PlaybackCoordinator {
   Future<bool> Function()? _exitVideoSession;
   Future<void> Function()? _pauseVideoSession;
   PlayerState? Function()? _videoPlayerState;
+  MediaItem? Function()? _item;
+  MediaItem? get currentItem => _item?.call();
+  Object? Function()? _episode;
+  Object? get currentEpisode => _episode?.call();
   final Set<Future<void>> _videoRetirements = {};
 
   bool get hasVideoSession => _shutdownVideoSession != null || _videoRetirements.isNotEmpty;
@@ -57,11 +62,15 @@ class PlaybackCoordinator {
     Future<bool> Function()? stopAndExit,
     Future<void> Function()? pauseForRestriction,
     PlayerState? Function()? playerState,
+    Object? Function()? episode,
+    MediaItem? Function()? item,
   }) {
     _shutdownVideoSession = shutdown;
     _exitVideoSession = stopAndExit;
     _pauseVideoSession = pauseForRestriction;
     _videoPlayerState = playerState;
+    _item = item;
+    _episode = episode;
   }
 
   /// A replaced screen must not release its successor's registration.
@@ -72,6 +81,8 @@ class PlaybackCoordinator {
       _exitVideoSession = null;
       _pauseVideoSession = null;
       _videoPlayerState = null;
+      _item = null;
+      _episode = null;
     }
     if (retirement == null || !_videoRetirements.add(retirement)) return;
     unawaited(

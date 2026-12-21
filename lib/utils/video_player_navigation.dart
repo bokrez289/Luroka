@@ -332,6 +332,8 @@ Future<bool?> navigateToVideoPlayer(
   bool explicitStartPolicy = false,
   bool restartBriefProgress = false,
   PlaybackLaunchObserver? launchObserver,
+  MovieTicket? movieTicket,
+  bool singleStory = false,
 }) async {
   if (!KidsProfileService.instance.allows(metadata)) {
     showErrorDialog(context, t.kids.blocked);
@@ -531,6 +533,8 @@ Future<bool?> navigateToVideoPlayer(
         strictMediaSelection: strictMediaSelection,
         isLaunchCurrent: isLaunchCurrent,
         launchObserver: launchObserver,
+        movieTicket: movieTicket,
+        singleStory: singleStory,
       ),
     );
 
@@ -672,6 +676,8 @@ Future<bool> navigateToWatchTogetherPlayback(BuildContext context, WatchCopy cop
     metadata = await client.fetchItem(copy.itemId);
     if (metadata == null || !context.mounted) return false;
   }
+  final kids=KidsProfileService.instance;
+  if(kids.isActiveKids && (!kids.allows(metadata) || !kids.fitsBedtime(metadata,DateTime.now()))) return false;
   if (watchTogether.roomCopy?.ref != copy) {
     appLogger.d('WatchTogether: skipping stale navigation to $copy');
     return false;

@@ -143,6 +143,19 @@ void main() {
     expect(hero.hitTestable(), findsNothing);
   });
 
+  testWidgets('tablet preview can be hidden for a full-width Favourites grid', (tester) async {
+    await mount(tester, tv: false, size: const Size(1024, 768));
+    final posters = find.byType(FocusableMediaCard);
+    final left = tester.getRect(posters.first).left;
+    await tester.tap(find.byTooltip(t.titlePage.more).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('favorites-preview-toggle')));
+    await tester.pumpAndSettle();
+    expect(SettingsService.instance.read(SettingsService.favoritesPreview), isFalse);
+    expect(find.byType(TouchSpotlight), findsNothing);
+    expect(tester.getRect(posters.first).left, lessThan(left));
+  });
+
   testWidgets('phone spotlight swipes, rotates within the filter and changes on return', (tester) async {
     final key = await mount(tester, size: const Size(360, 780));
     await tester.tap(find.text(t.studios.shows));
@@ -575,6 +588,7 @@ void main() {
       opened++;
       return true;
     }
+
     TvEdgeMenuHost.attach(navigator, open);
     addTearDown(() => TvEdgeMenuHost.detach(navigator, open));
     key.currentState!.focusContent();
@@ -736,6 +750,8 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'favorites_filter_3');
+    final sizes = {for (var i = 0; i < 4; i++) tester.getSize(find.byKey(ValueKey('favorites_filter_$i')))};
+    expect(sizes, hasLength(1));
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(cards(tester).single.labels, contains('Anime'));

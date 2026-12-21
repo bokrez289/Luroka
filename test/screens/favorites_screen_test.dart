@@ -574,7 +574,11 @@ void main() {
     await _pumpFavorites(tester, client: client, libraries: [_library('movies', 'Movies'), _library('shows', 'Shows')]);
 
     for (final title in ['Alpha Movie', 'Beta Movie', 'Charlie Show']) {
-      expect(find.descendant(of: find.byType(FocusableMediaCard), matching: find.text(title)), findsOneWidget);
+      // A scrolling caption can paint two copies of the title on the same card.
+      expect(
+        find.ancestor(of: find.text(title), matching: find.byType(FocusableMediaCard)).evaluate().toSet(),
+        hasLength(1),
+      );
     }
     expect(client.calls, hasLength(2));
     for (final call in client.calls) {

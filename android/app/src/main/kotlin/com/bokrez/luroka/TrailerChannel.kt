@@ -51,7 +51,7 @@ class TrailerChannel(private val activity: Activity) {
               putExtra("pauseLabel", call.argument<String>("pauseLabel"))
               putExtra("closeLabel", call.argument<String>("closeLabel"))
               putExtra("tv", call.argument<Boolean>("tv") == true)
-              for (label in listOf("backLabel", "forwardLabel", "exitQuestion", "keepLabel", "exitLabel")) {
+              for (label in listOf("backLabel", "forwardLabel", "exitHint")) {
                 putExtra(label, call.argument<String>(label))
               }
               putExtra("accent", call.argument<Number>("accent")?.toInt() ?: 0xFFFF8066.toInt())

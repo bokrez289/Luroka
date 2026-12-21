@@ -36,7 +36,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 
 	late final TranslationsZhHant _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsZhHant $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsZhHant(meta: meta ?? this.$meta);
 
 	// Translations
@@ -151,6 +151,7 @@ class TranslationsZhHant extends TranslationsZh with BaseTranslations<AppLocale,
 	@override late final _Translations$tvEdgeMenu$zh_Hant tvEdgeMenu = _Translations$tvEdgeMenu$zh_Hant._(_root);
 	@override late final _Translations$showDetailLayout$zh_Hant showDetailLayout = _Translations$showDetailLayout$zh_Hant._(_root);
 	@override late final _Translations$iconStyles$zh_Hant iconStyles = _Translations$iconStyles$zh_Hant._(_root);
+	@override late final _Translations$kidsUi$zh_Hant kidsUi = _Translations$kidsUi$zh_Hant._(_root);
 }
 
 // Path: tonight
@@ -639,7 +640,7 @@ class _Translations$kidsShelf$zh_Hant extends Translations$kidsShelf$zh {
 	// Translations
 	@override String get quietScenery => '寧靜夜景';
 	@override String get movieShelf => '電影時間';
-	@override String get showShelf => '尋找您的下一場演出';
+	@override String get showShelf => '影集';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => '天棚';
 	@override String get electric => '電動';
@@ -975,7 +976,7 @@ class _Translations$kids$zh_Hant extends Translations$kids$zh {
 	@override String get featuredOlder => '在聚光燈下';
 	@override String get moreInfo => '更多資訊';
 	@override String get movies => '電影';
-	@override String get shows => '演出';
+	@override String get shows => '影集';
 	@override String get profiles => '型材';
 	@override String get adultBadge => '大人';
 	@override String get avatar => '選擇你的角色';
@@ -4405,6 +4406,355 @@ class _Translations$iconStyles$zh_Hant extends Translations$iconStyles$zh {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$zh_Hant extends Translations$kidsUi$zh {
+	_Translations$kidsUi$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
+
+	final TranslationsZhHant _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => '月光';
+	@override String get labelGalaxy => '銀河';
+	@override String get labelRedCarpet => '紅毯';
+	@override String get labelTreehouse => '樹屋';
+	@override String get labelBeach => '海灘';
+	@override String get labelCastle => '城堡';
+	@override String get labelCamping => '露營';
+	@override String get labelWinter => '冬天';
+	@override String get labelUnderwater => '水下';
+	@override String get labelTapYourFavourite => '點選您最喜歡的';
+	@override String get labelDecideLater => '稍後再決定';
+	@override String get labelGettingYourMovieReady => '準備好你的電影…';
+	@override String get labelSkipIntro => '跳過簡介';
+	@override String get labelWatchLater => '稍後觀看';
+	@override String get labelSavedToWatchLater => '已儲存以供稍後觀看';
+	@override String get labelRemovedFromWatchLater => '稍後從觀看中刪除';
+	@override String get labelCarousel => '輪播';
+	@override String get labelBeforeBed => '睡前';
+	@override String get labelNewForYou => '為您帶來新體驗';
+	@override String get labelLittleKids => '小孩子';
+	@override String get labelWorlds => '世界';
+	@override String get labelExploreWorlds => '探索世界';
+	@override String get labelCharacters => '人物';
+	@override String get labelDinosaurs => '恐龍';
+	@override String get labelDinos => '恐龍';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => '圖書館清單不可用。檢查您的伺服器連線。';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => '伺服器庫列表不完整。檢查伺服器可用性。';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => '連接的伺服器沒有回傳任何庫。';
+	@override String get labelTravel => '旅行';
+	@override String get labelWatchAgain => '再看一次';
+	@override String get labelChooseATitle => '選擇一個標題';
+	@override String get labelAllTitles => '所有標題';
+	@override String get labelQuickWatch => '短片速看';
+	@override String get labelAddedToMyFavourites => '加入我的收藏夾';
+	@override String get labelRemovedFromMyFavourites => '從我的收藏夾中刪除';
+	@override String get labelPickAStory => '選個故事';
+	@override String get labelNotTonight => '今晚不行';
+	@override String get labelIdWatchIt => '我會看的';
+	@override String get labelLoveIt => '喜歡它！';
+	@override String get labelAnything => '任何東西';
+	@override String get labelViewer => '觀眾';
+	@override String get labelNewToUs => '對我們來說是新的';
+	@override String get labelFavourites => '收藏夾';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => '這次沒有人接盤。嘗試隨機播放電影。';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => '這部電影不再適合所有人。';
+	@override String get labelOff => '關閉';
+	@override String get labelShuffle => '隨機播放';
+	@override String get labelGuest => '嘉賓';
+	@override String get labelAddSomeone => '添加某人';
+	@override String get labelMum => '媽媽';
+	@override String get labelDad => '爸爸';
+	@override String get labelFriend => '朋友';
+	@override String get labelEnterAName => '輸入姓名';
+	@override String get labelChooseADifferentName => '選擇不同的名稱。';
+	@override String get labelCancel => '取消';
+	@override String get labelAdd => '添加';
+	@override String get labelFamilyNight => '家庭之夜';
+	@override String get labelJustMe => '自己看';
+	@override String get labelWatchTogether => '一起看';
+	@override String get labelPastNights => '往期回顧';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => '每個人都投票。客人遵守兒童的觀看限制。';
+	@override String get labelContinue => '繼續';
+	@override String get labelFunny => '搞笑';
+	@override String get labelMagic => '魔法';
+	@override String get labelAdventure => '冒險';
+	@override String get labelAnimals => '動物';
+	@override String get labelSleepy => '睏了';
+	@override String get labelAnyLength => '任意長度';
+	@override String get labelUpTo30Min => '最長 30 分鐘';
+	@override String get labelUpTo1Hour => '長達 1 小時';
+	@override String get labelFullMovie => '完整電影';
+	@override String get labelSkipAndSurpriseUs => '跳過並帶給我們驚喜';
+	@override String get labelFindMovies => '尋找電影';
+	@override String get labelPickForUs => '為我們挑選';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => '所有匹配的電影都已在這裡。';
+	@override String get labelChooseAnotherMovie => '選擇另一部電影';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => '還沒有比賽。嘗試另一種心情或長度。';
+	@override String get labelStartVoting => '開始投票';
+	@override String get labelPickForMe => '為我挑選';
+	@override String get labelBrowseAll => '瀏覽全部';
+	@override String get labelReplaceLast => '替換最後一個';
+	@override String get labelAddMovie => '加入電影';
+	@override String get labelChooseYourMovie => '選擇您的電影';
+	@override String get label01Or2Points => '0、1 或 2 分';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => '還是綁著的！隨機抽籤選擇了這部電影。';
+	@override String get labelStartMovie => '開始電影';
+	@override String get labelHideResults => '隱藏結果';
+	@override String get labelSeeResults => '查看結果';
+	@override String get labelVoteAgain => '再次投票';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => '您在此處開始播放的電影將出現在此書架上。';
+	@override String get labelCouldNotSaveYourCinema => '無法保存您的戲院。';
+	@override String get labelDidYouEnjoyIt => '你喜歡嗎？';
+	@override String get labelLovedIt => '喜歡它';
+	@override String get labelItWasGood => '很好';
+	@override String get labelNotForMe => '不適合我';
+	@override String get labelCouldNotSaveYourRating => '無法保存您的評分。';
+	@override String get labelMovieNight => '電影之夜';
+	@override String get labelWhosWatching => '誰在看？';
+	@override String get labelWhatsTheMood => '心情如何？';
+	@override String get labelChooseAMoodAndALength => '選擇心情和長度。';
+	@override String get labelTonightsNominees => '今晚的提名者';
+	@override String get labelChooseAMovieOrBrowseAll => '選擇一部電影或瀏覽全部。';
+	@override String get labelChooseAPosterToReplaceIt => '選擇一張海報來替換它。';
+	@override String get labelYourVotesArePrivate => '您的投票是私人的。';
+	@override String get labelReady => '準備好了';
+	@override String get labelItsATie => '這是平局！';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => '再次對決賽入圍者進行評分。另一場平手則進行隨機抽籤。';
+	@override String get labelFinalVote => '最終投票';
+	@override String get labelStillTied => '還是綁著的！';
+	@override String get labelLetTheWheelDecide => '讓車輪決定。';
+	@override String get labelTonightsMovie => '今晚的電影';
+	@override String get labelTonightsWinner => '今晚的獲勝者！';
+	@override String get labelChosenByDraw => '透過抽籤選出';
+	@override String get labelChooseAMovieToRateIt => '選擇一部電影並對其進行評分。';
+	@override String get labelYourCinema => '你的電影院';
+	@override String get labelRememberedForYourNextMovieNight => '記住你的下一個電影之夜。';
+	@override String get labelNoIntro => '沒有介紹';
+	@override String get labelOriginal => '原創';
+	@override String get labelLagoon => '潟湖';
+	@override String get labelPeach => '桃子';
+	@override String get labelLilac => '丁香花';
+	@override String get labelSailor => '水手';
+	@override String get labelExplorer => '探險家';
+	@override String get labelBest => '最佳';
+	@override String get labelMovies => '電影';
+	@override String get labelLibraryUnavailable => '圖書館不可用';
+	@override String get labelNoMorePermittedEpisodesAvailable => '沒有更多允許的劇集';
+	@override String get labelWholeSeason => '整個賽季';
+	@override String get labelSaveSelection => '儲存選擇';
+	@override String get labelCouldNotLoadEpisodesTryAgain => '無法載入劇集。再試一次。';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => '沒有適合這次旅行的電影。嘗試更多時間或空閒空間。';
+	@override String get labelSelected => '已選擇';
+	@override String get labelDownloaded => '已下載';
+	@override String get labelSmallest => '最小';
+	@override String get labelPackForMyTrip => '為我的旅行收拾行李';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => '選擇您的旅行長度和文件偏好。 Pack for my trip 將所選的內容替換為適合的電影。品質取決於可用版本。';
+	@override String get labelSearchTitles => '搜尋標題';
+	@override String get labelJumpToLetter => '跳到字母';
+	@override String get labelAll => '全部';
+	@override String get labelShows => '影集';
+	@override String get labelNoTitlesHereYet => '這裡還沒有標題';
+	@override String get labelCouldNotCancelDownload => '無法取消下載';
+	@override String get labelShow => '影集';
+	@override String get labelContinueWatching => '繼續觀看';
+	@override String get labelShortAdventures => '短暫的冒險';
+	@override String get labelMiniMovies => '迷你電影';
+	@override String get labelSomethingNew => '新東西';
+	@override String get labelFindMoreShows => '尋找更多節目';
+	@override String get labelResume => '繼續';
+	@override String get labelPlay => '播放';
+	@override String get labelStartWatching => '開始觀看';
+	@override String get labelPreviousTitle => '以前的標題';
+	@override String get labelNextTitle => '下一個標題';
+	@override String get labelDetails => '詳情';
+	@override String get labelRemoveFavourite => '刪除收藏夾';
+	@override String get labelAddFavourite => '新增收藏夾';
+	@override String get labelRemoveFromWatchLater => '稍後從觀看中刪除';
+	@override String get labelAddToWatchLater => '添加到稍後觀看';
+	@override String get labelPlayAgain => '再玩一次';
+	@override String get labelMoreEpisodes => '更多劇集';
+	@override String get labelJustOneEpisode => '僅一集';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => '完成一部電影或劇集，它將出現在此處。';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => '您完成的故事目前無法使用。';
+	@override String get labelChooseYourFirstStoryForThisCollection => '為這個系列選擇您的第一個故事。';
+	@override String get labelNoStoriesFitThisTimeTryALonger => '這次沒有適合的故事。嘗試更長的選擇。';
+	@override String get labelPickAnotherStory => '選擇另一個故事';
+	@override String get labelAddTitles => '新增標題';
+	@override String get labelKidsRadio => '兒童廣播';
+	@override String get labelMyFavourites => '我的最愛';
+	@override String get labelSomeStoriesAreUnavailable => '有些故事無法查看';
+	@override String get labelSeeAll => '看全部';
+	@override String get labelMyCollections => '我的收藏';
+	@override String get labelEditCollections => '編輯收藏集';
+	@override String get labelPrepareForTravelParentPin => '旅遊準備 · 家長 PIN 碼';
+	@override String get labelWaitingForAnAvailableCopy => '等待可用副本';
+	@override String get labelWaitingForTheHostToPickAMovie => '等待主持人選電影';
+	@override String get labelThemeColour => '主題色';
+	@override String get labelDefault => '預設';
+	@override String get labelSaved => '已儲存';
+	@override String get labelCouldNotPlayThisTrack => '無法播放該曲目。';
+	@override String get labelNoApprovedTracksAvailableRightNow => '目前沒有可用的批准曲目。';
+	@override String get labelSleepTimer => '睡眠定時器';
+	@override String get labelMusicAndStoriesPickedByAParent => '家長挑選的音樂和故事';
+	@override String get labelTravelMyDownloads => '旅行 • 我的下載';
+	@override String get labelWaitingForAParent => '等待家長';
+	@override String get labelAskAParent => '詢問家長';
+	@override String get labelHomeStyle => '家居風格';
+	@override String get labelAuto => '汽車';
+	@override String get labelKids => '兒童';
+	@override String get labelOlderKids => '年齡較大的孩子';
+	@override String get labelMyCompanion => '我的同伴';
+	@override String get labelReadFocusedTitlesAloud => '大聲朗讀重點標題';
+	@override String get labelHomeAvatarAccessory => '家庭頭像配件';
+	@override String get labelOutfit => '服裝';
+	@override String get labelColour => '顏色';
+	@override String get labelFamilyIntelligence => '家庭情報';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => '檢查年齡分級、審查標題並設定內容限制';
+	@override String get labelSensitiveContent => '敏感內容';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => '隱藏英文描述、流派和建議中的匹配項。標籤遺失或不完整可能會錯過場景。';
+	@override String get labelTravelDownloadAllowance => '旅遊下載津貼';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => '使用報告的介質尺寸。現有的下載將會保留。';
+	@override String get labelNoLimit => '無限制';
+	@override String get labelPlayTheNextEpisodeAutomatically => '自動播放下一集';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => '睡前最後 30 分鐘務必關機。';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => '只播放適合睡前的電影';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => '使用完整的運行時。沒有運行時間的電影需要關閉此功能。';
+	@override String get labelSaturdayAndSunday => '週六和週日';
+	@override String get labelUseDailyLimit => '使用每日限額';
+	@override String get labelLearningHours => '學習時間';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => '在這些時間內，只有家長在兒童個人資料中標記的遊戲才可以播放。如果沒有任何標記的標題，播放將被阻止。';
+	@override String get labelLearningStarts => '學習開始';
+	@override String get labelLearningEnds => '學習結束';
+	@override String get labelLearning => '學習';
+	@override String get labelReviewOnThisDevice => '對此設備的評論';
+	@override String get labelAllowOnePlaybackStart => '允許開始一次播放';
+	@override String get labelApproveThisEpisode => '批准本集';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => '始終批准 • 年齡和圖書館規則仍然適用';
+	@override String get labelDeny => '否認';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => '主頁上沒有圖書館圖書。打開電影或節目並選擇兒童個人資料。';
+	@override String get labelAParentRatingCanFillAMissingRating => '家長評級可以填補缺失的評級。更嚴格的年齡和圖書館規則仍然適用。';
+	@override String get labelParentMinimumAge => '父母最低年齡';
+	@override String get labelNotSet => '未設定';
+	@override String get labelNotAssessed => '未評估';
+	@override String get labelBlockThisTitle => '屏蔽該標題';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => '標題 ID 衝突 · 檢查您的伺服器匹配';
+	@override String get labelBlocked => '被阻止';
+	@override String get labelFamilyGuide => '家庭指南';
+	@override String get labelMovieNightCinemaIntro => '電影之夜電影簡介';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => '電影加載時在戲院放映。';
+	@override String get labelWorldsLibraryCheck => '世界圖書館檢查';
+	@override String get labelAllAvailableLibrariesLoaded => '載入所有可用的庫。';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => '透過 TMDB 檢查美國、英國和德國的認證，並在 Cinemeta 描述中尋找內容線索。檢查共享標題 ID，而不是子詳細資訊。評論保存在此裝置上。';
+	@override String get labelCheckMoviesAndShowsOnHome => '在主頁上查看電影和節目';
+	@override String get labelCheckThisTitle => '檢查這個標題';
+	@override String get labelOnlyVerifiedTitles => '僅經過驗證的標題';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => '隱藏未經檢查的標題和衝突的評級，直到經過審核。需要已知年齡。';
+	@override String get labelContentLimits => '內容限制';
+	@override String get labelMaximumIntensityAllowed => '允許的最大強度';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => '使用您的評估和英語元數據線索。未標記的場景可能會被錯過。';
+	@override String get labelNeedsReview => '需要審查';
+	@override String get labelCheckedTitles => '已檢查的標題';
+	@override String get labelPyjamas => '睡衣';
+	@override String get labelGoodnight => '晚安';
+	@override String get labelFinishThisEpisode => '看完這一集';
+	@override String get labelRemoveFromKidsRadio => '從兒童廣播中刪除';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => '新增至兒童電台 • 適用評級和圖書館規則';
+	@override String get labelRemoveFromAskAParent => '從詢問家長中刪除';
+	@override String get labelShowTitleInAskAParent => '在詢問家長中顯示標題';
+	@override String get labelRemoveFromLearningHours => '從學習時間中刪除';
+	@override String get labelAllowDuringLearningHours => '允許在學習時間內';
+	@override String get labelRemoveFromParentPicks => '從家長選擇中刪除';
+	@override String get labelSendToParentPicks => '寄給家長精選';
+	@override String get labelUnhide => '取消隱藏';
+	@override String get labelHide => '隱藏';
+	@override String get labelRemoveApproval => '刪除核准';
+	@override String get labelApprove => '核准';
+	@override String get labelApproveForAllLinkedKids => '批准所有關聯的孩子';
+	@override String get labelParentPicks => '家長精選';
+	@override String get labelSpace => '太空';
+	@override String get labelBecauseYouLove => '因為你喜歡…';
+	@override String get labelNewAdventures => '新的冒險';
+	@override String get labelCosyStories => '溫馨的故事';
+	@override String get labelMadeForYou => '為您打造';
+	@override String get labelFastFun => '快速又有趣';
+	@override String get labelHeroes => '英雄';
+	@override String get labelFairyTales => '童話故事';
+	@override String get labelSingAlong => '一起唱';
+	@override String get labelRobots => '機器人';
+	@override String get labelDragons => '龍';
+	@override String get labelMysteries => '謎團';
+	@override String get labelSports => '體育運動';
+	@override String get labelPirates => '海盜';
+	@override String get labelBedtime => '就寢時間';
+	@override String get labelTogether => '一起';
+	@override String get labelCrown => '皇冠';
+	@override String get labelFlower => '花';
+	@override String get labelStar => '明星';
+	@override String get labelHeadphones => '耳機';
+	@override String get labelNone => '無';
+	@override String get labelFox => '福斯';
+	@override String get labelBear => '熊';
+	@override String get labelOwl => '貓頭鷹';
+	@override String get labelPanda => '貓熊';
+	@override String get labelCat => '貓';
+	@override String get labelDog => '狗';
+	@override String get labelScaryScenes => '可怕的場景';
+	@override String get labelViolence => '暴力';
+	@override String get labelStrongLanguage => '強硬的語言';
+	@override String get labelMatureThemes => '成熟主題';
+	@override String get labelFlashingLights => '閃爍的燈光';
+	@override String get labelIntenseScenes => '激烈的場面';
+	@override String get labelSexualContent => '色情內容';
+	@override String get labelAlcoholAndDrugs => '酒精和藥物';
+	@override String get labelMild => '輕度';
+	@override String get labelModerate => '中等';
+	@override String get labelStrong => '強';
+	@override String get labelWatchRequest => '觀看請求';
+	@override String get labelIncludingShortEpisodes => '包括短劇';
+	@override String get labelSpaceUnknown => '太空未知';
+	@override String get labelUnrated => '未評級';
+	@override String get labelConnectTmdbInDiscoverForCertifications => '在 Discover 中連接 TMDB 以獲得認證。';
+	@override String get labelMovie => '電影';
+	@override String welcomeName({required Object name}) => '歡迎您，${name}';
+	@override String turnName({required Object name}) => '輪到${name}了';
+	@override String passName({required Object name}) => '轉${name}';
+	@override String chooseDevice({required Object name}) => '讓${name}選擇';
+	@override String voteDevice({required Object name}) => '投票${name}';
+	@override String seatCount({required Object count}) => '${count} 已滿 8 個席位';
+	@override String voterCount({required Object total, required Object number}) => '${total} 名選民中的 ${number} 名';
+	@override String movieCount({required Object number, required Object total}) => '${number} / ${total}';
+	@override String pointTotal({required Object score}) => '${score} 點';
+	@override String availableTime({required Object count}) => '${count} 分鐘可用';
+	@override String minutesShort({required Object count}) => '${count} 分鐘';
+	@override String minutesLeft({required Object count}) => '還剩 ${count} 分鐘';
+	@override String hoursShort({required Object count}) => '${count}小時';
+	@override String cinemaName({required Object name}) => '電影院：${name}';
+	@override String becauseTitle({required Object name}) => '因為你看了${name}';
+	@override String addCollection({required Object name}) => '添加到${name}';
+	@override String removeCollection({required Object name}) => '從 ${name} 中刪除';
+	@override String travelTitle({required Object count}) => '下載所選內容 (${count})';
+	@override String travelQueue({required Object count}) => '${count} 排隊';
+	@override String travelMissing({required Object count}) => '${count} 未排隊。檢查連線、儲存和下載設定。';
+	@override String spaceFree({required Object size}) => '${size} 可用';
+	@override String spaceSelected({required Object size}) => '${size} 已選';
+	@override String checkingTitles({required Object number, required Object total}) => '檢查 ${number} 項（共 ${total} 項）';
+	@override String checkedTitles({required Object count}) => '${count} 已檢查';
+	@override String failedTitles({required Object count}) => '${count} 不可用';
+	@override String cannotOpen({required Object name}) => '無法開啟 ${name}。';
+	@override String serverRating({required Object name}) => '伺服器：${name}';
+	@override String parentRating({required Object name}) => '家長：${name}';
+	@override String contentClues({required Object name}) => '電影元線索：${name}';
+	@override String titlesLoaded({required Object count}) => '已載入 ${count} 個標題';
+	@override String continueShow({required Object season, required Object episode}) => '繼續 S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => '情緒困擾';
+	@override String get labelRooftops => '屋頂';
+	@override String get labelMoonrise => '月出';
+	@override String get labelSunlitCoast => '陽光海岸';
+	@override String get labelAfterglow => '餘輝';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$zh_Hant extends Translations$appIcon$names$zh {
 	_Translations$appIcon$names$zh_Hant._(TranslationsZhHant root) : this._root = root, super.internal(root);
@@ -5442,8 +5792,8 @@ extension on TranslationsZhHant {
 			'family.yourPeople' => '你的人',
 			'family.manageHint' => '管理此設備上的人員、兒童的安全和觀看活動。',
 			'family.people' => '人們',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​人', other: '${n}人', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​子', other: '${n} 兒童', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​人', other: '${n}人', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}​子', other: '${n} 兒童', ), 
 			'family.you' => '你',
 			'family.adult' => '成人',
 			'family.child' => '孩子',
@@ -5654,7 +6004,7 @@ extension on TranslationsZhHant {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} 剩餘',
 			'kidsShelf.quietScenery' => '寧靜夜景',
 			'kidsShelf.movieShelf' => '電影時間',
-			'kidsShelf.showShelf' => '尋找您的下一場演出',
+			'kidsShelf.showShelf' => '影集',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => '天棚',
 			'kidsShelf.electric' => '電動',
@@ -5929,7 +6279,7 @@ extension on TranslationsZhHant {
 			'kids.featuredOlder' => '在聚光燈下',
 			'kids.moreInfo' => '更多資訊',
 			'kids.movies' => '電影',
-			'kids.shows' => '演出',
+			'kids.shows' => '影集',
 			'kids.profiles' => '型材',
 			'kids.adultBadge' => '大人',
 			'kids.avatar' => '選擇你的角色',
@@ -6912,7 +7262,7 @@ extension on TranslationsZhHant {
 			'activityStats.heroDailyAverage' => '日平均',
 			'activityStats.consistency' => '一致性',
 			'activityStats.currentStreak' => '目前連勝',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 天', other: '${n} 天', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 天', other: '${n} 天', ), 
 			'activityStats.longestStreak' => '最長連續紀錄',
 			'activityStats.bestDay' => '最好的一天',
 			'activityStats.bestWeek' => '最好的一周',
@@ -7147,9 +7497,9 @@ extension on TranslationsZhHant {
 			'mediaMenu.deleteAnyway' => '仍要刪除',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => '確定要從您的伺服器永久刪除「${title}」嗎？',
 			'mediaMenu.deleteMultipleWarning' => '這將會刪除所有單集及其檔案。',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '這將刪除其中的所有 ${n} 劇集及其檔案。', other: '這會刪除其中全部 ${n} 集及其檔案。', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '該專案儲存為 ${n} 文件，該文件將被刪除。', other: '此項目分散儲存於 ${n} 個檔案中，且全部都會被刪除。', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 其他劇集儲存在同一檔案中，也將被刪除：', other: '另有 ${n} 集儲存在同一檔案中，也會一併被刪除：', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '這將刪除其中的所有 ${n} 劇集及其檔案。', other: '這會刪除其中全部 ${n} 集及其檔案。', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '該專案儲存為 ${n} 文件，該文件將被刪除。', other: '此項目分散儲存於 ${n} 個檔案中，且全部都會被刪除。', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 其他劇集儲存在同一檔案中，也將被刪除：', other: '另有 ${n} 集儲存在同一檔案中，也會一併被刪除：', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka 無法確認此操作會刪除哪些檔案，因此刪除範圍可能超出上方所列的項目。請取消後重試，或仍要刪除。',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => '您的伺服器未提供此項目的檔案資訊，因此 Luroka 無法確認此操作會刪除哪些檔案。刪除範圍可能超出上方所列的項目。',
 			'mediaMenu.mediaDeletedSuccessfully' => '媒體已成功刪除',
@@ -7299,7 +7649,7 @@ extension on TranslationsZhHant {
 			'messages.markedAsWatchedOffline' => '已標記為已觀看（將在連線時同步）',
 			'messages.markedAsUnwatchedOffline' => '已標記為未觀看（將在連線時同步）',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => '已自動移除：${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '自動刪除${n}觀看下載', other: '已自動移除 ${n} 個已觀看的下載內容', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '自動刪除${n}觀看下載', other: '已自動移除 ${n} 個已觀看的下載內容', ), 
 			'messages.removedFromContinueWatching' => '已從「繼續觀看」中移除',
 			'messages.errorLoading' => ({required Object error}) => '錯誤：${error}',
 			'messages.searchPartialResults' => '部分媒體伺服器無法搜尋。目前顯示可取得的結果。',
@@ -7592,7 +7942,7 @@ extension on TranslationsZhHant {
 			'discover.tvShow' => '影集',
 			'discover.minutesLeft' => ({required Object minutes}) => '剩餘 ${minutes} 分鐘',
 			'discover.moreLikeThis' => '更多類似內容',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 標題', other: '${n} 部作品', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 標題', other: '${n} 部作品', ), 
 			'discover.person.born' => '出生',
 			'discover.person.died' => '死了',
 			'discover.person.birthplace' => '出生地',
@@ -7856,7 +8206,7 @@ extension on TranslationsZhHant {
 			'explore.status.ended' => '已完結',
 			'explore.status.canceled' => '已取消',
 			'explore.status.upcoming' => '即將上線',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 劇集', other: '${n} 集', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 劇集', other: '${n} 集', ), 
 			'explore.cast' => '演員陣容',
 			'explore.characters' => '角色',
 			'explore.addToWatchlist' => '新增至待看清單',
@@ -7868,7 +8218,7 @@ extension on TranslationsZhHant {
 			'explore.notInLibrary' => '不在您的媒體庫中',
 			'explore.inTheseLibraries' => '在這些媒體庫中',
 			'explore.checkingLibrary' => '正在檢查您的媒體庫…',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '無法檢查 ${n} 伺服器', other: '無法檢查 ${n} 台伺服器', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '無法檢查 ${n} 伺服器', other: '無法檢查 ${n} 台伺服器', ), 
 			'explore.emptyTitle' => '這裡還沒有任何內容',
 			'explore.emptyMessage' => ({required Object source}) => '當 ${source} 有內容時，相關資訊將顯示在此處。',
 			'explore.searchHint' => ({required Object source}) => '搜尋 ${source}',
@@ -7905,7 +8255,7 @@ extension on TranslationsZhHant {
 			'explore.stats.planning' => ({required Object n}) => '${n} 人打算觀看',
 			'explore.stats.favorited' => ({required Object n}) => '${n} 人收藏',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} 的人棄番',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 評論', other: '${n} 則留言', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 評論', other: '${n} 則留言', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} 票',
 			'explore.stats.watching' => ({required Object n}) => '${n} 人正在觀看',
 			'explore.stats.completed' => ({required Object n}) => '${n} 人已看完',
@@ -7974,14 +8324,14 @@ extension on TranslationsZhHant {
 			'explore.detail.crew' => '幕後團隊',
 			'explore.detail.ratings' => '評分',
 			'explore.detail.schedule' => '播出時間',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}用戶推薦', other: '${n} 位使用者推薦', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}用戶推薦', other: '${n} 位使用者推薦', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => '由 ${who} 推薦',
 			'explore.detail.favoritedBy' => ({required Object who}) => '由 ${who} 收藏',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '尚有 ${n} 集未播出',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => '${percent} 的觀眾推薦',
 			'explore.detail.relatedTitles' => '相關作品',
 			'explore.detail.background' => '背景介紹',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 結果', other: '${n} 筆結果', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 結果', other: '${n} 筆結果', ), 
 			'liveTv.title' => '直播電視',
 			'liveTv.guide' => '節目表指南',
 			'liveTv.noChannels' => '沒有可用的頻道',
@@ -8128,7 +8478,7 @@ extension on TranslationsZhHant {
 			'music.playNext' => '下一首播放',
 			'music.addToQueue' => '新增至佇列',
 			'music.discNumber' => ({required Object n}) => 'CD ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}軌道', other: '${n} 首', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n}軌道', other: '${n} 首', ), 
 			'music.nowPlaying' => '正在播放',
 			'music.playingFrom' => ({required Object title}) => '來自 ${title}',
 			'music.queue' => '播放佇列',
@@ -8224,7 +8574,7 @@ extension on TranslationsZhHant {
 			'watchTogether.offsetPlusTenth' => '+100 毫秒',
 			'watchTogether.offsetPlusSecond' => '+1秒',
 			'watchTogether.participants' => '參與者',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 參與者', other: '${n} 參與者', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, one: '${n} 參與者', other: '${n} 參與者', ), 
 			'watchTogether.hostBadge' => '主持人',
 			'watchTogether.nameYou' => ({required Object name}) => '${name}（你）',
 			'watchTogether.playerIdle' => '閒置的',
@@ -9025,6 +9375,346 @@ extension on TranslationsZhHant {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => '簡潔的線條圖示；無法使用的圖示將以 Material 圖示替代。',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => '月光',
+			'kidsUi.labelGalaxy' => '銀河',
+			'kidsUi.labelRedCarpet' => '紅毯',
+			'kidsUi.labelTreehouse' => '樹屋',
+			'kidsUi.labelBeach' => '海灘',
+			'kidsUi.labelCastle' => '城堡',
+			'kidsUi.labelCamping' => '露營',
+			'kidsUi.labelWinter' => '冬天',
+			'kidsUi.labelUnderwater' => '水下',
+			'kidsUi.labelTapYourFavourite' => '點選您最喜歡的',
+			'kidsUi.labelDecideLater' => '稍後再決定',
+			'kidsUi.labelGettingYourMovieReady' => '準備好你的電影…',
+			'kidsUi.labelSkipIntro' => '跳過簡介',
+			'kidsUi.labelWatchLater' => '稍後觀看',
+			'kidsUi.labelSavedToWatchLater' => '已儲存以供稍後觀看',
+			'kidsUi.labelRemovedFromWatchLater' => '稍後從觀看中刪除',
+			'kidsUi.labelCarousel' => '輪播',
+			'kidsUi.labelBeforeBed' => '睡前',
+			'kidsUi.labelNewForYou' => '為您帶來新體驗',
+			'kidsUi.labelLittleKids' => '小孩子',
+			'kidsUi.labelWorlds' => '世界',
+			'kidsUi.labelExploreWorlds' => '探索世界',
+			'kidsUi.labelCharacters' => '人物',
+			'kidsUi.labelDinosaurs' => '恐龍',
+			'kidsUi.labelDinos' => '恐龍',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => '圖書館清單不可用。檢查您的伺服器連線。',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => '伺服器庫列表不完整。檢查伺服器可用性。',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => '連接的伺服器沒有回傳任何庫。',
+			'kidsUi.labelTravel' => '旅行',
+			'kidsUi.labelWatchAgain' => '再看一次',
+			'kidsUi.labelChooseATitle' => '選擇一個標題',
+			'kidsUi.labelAllTitles' => '所有標題',
+			'kidsUi.labelQuickWatch' => '短片速看',
+			'kidsUi.labelAddedToMyFavourites' => '加入我的收藏夾',
+			'kidsUi.labelRemovedFromMyFavourites' => '從我的收藏夾中刪除',
+			'kidsUi.labelPickAStory' => '選個故事',
+			'kidsUi.labelNotTonight' => '今晚不行',
+			'kidsUi.labelIdWatchIt' => '我會看的',
+			'kidsUi.labelLoveIt' => '喜歡它！',
+			'kidsUi.labelAnything' => '任何東西',
+			'kidsUi.labelViewer' => '觀眾',
+			'kidsUi.labelNewToUs' => '對我們來說是新的',
+			'kidsUi.labelFavourites' => '收藏夾',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => '這次沒有人接盤。嘗試隨機播放電影。',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => '這部電影不再適合所有人。',
+			'kidsUi.labelOff' => '關閉',
+			'kidsUi.labelShuffle' => '隨機播放',
+			'kidsUi.labelGuest' => '嘉賓',
+			'kidsUi.labelAddSomeone' => '添加某人',
+			'kidsUi.labelMum' => '媽媽',
+			'kidsUi.labelDad' => '爸爸',
+			'kidsUi.labelFriend' => '朋友',
+			'kidsUi.labelEnterAName' => '輸入姓名',
+			'kidsUi.labelChooseADifferentName' => '選擇不同的名稱。',
+			'kidsUi.labelCancel' => '取消',
+			'kidsUi.labelAdd' => '添加',
+			'kidsUi.labelFamilyNight' => '家庭之夜',
+			'kidsUi.labelJustMe' => '自己看',
+			'kidsUi.labelWatchTogether' => '一起看',
+			'kidsUi.labelPastNights' => '往期回顧',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => '每個人都投票。客人遵守兒童的觀看限制。',
+			'kidsUi.labelContinue' => '繼續',
+			'kidsUi.labelFunny' => '搞笑',
+			'kidsUi.labelMagic' => '魔法',
+			'kidsUi.labelAdventure' => '冒險',
+			'kidsUi.labelAnimals' => '動物',
+			'kidsUi.labelSleepy' => '睏了',
+			'kidsUi.labelAnyLength' => '任意長度',
+			'kidsUi.labelUpTo30Min' => '最長 30 分鐘',
+			'kidsUi.labelUpTo1Hour' => '長達 1 小時',
+			'kidsUi.labelFullMovie' => '完整電影',
+			'kidsUi.labelSkipAndSurpriseUs' => '跳過並帶給我們驚喜',
+			'kidsUi.labelFindMovies' => '尋找電影',
+			'kidsUi.labelPickForUs' => '為我們挑選',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => '所有匹配的電影都已在這裡。',
+			'kidsUi.labelChooseAnotherMovie' => '選擇另一部電影',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => '還沒有比賽。嘗試另一種心情或長度。',
+			'kidsUi.labelStartVoting' => '開始投票',
+			'kidsUi.labelPickForMe' => '為我挑選',
+			'kidsUi.labelBrowseAll' => '瀏覽全部',
+			'kidsUi.labelReplaceLast' => '替換最後一個',
+			'kidsUi.labelAddMovie' => '加入電影',
+			'kidsUi.labelChooseYourMovie' => '選擇您的電影',
+			'kidsUi.label01Or2Points' => '0、1 或 2 分',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => '還是綁著的！隨機抽籤選擇了這部電影。',
+			'kidsUi.labelStartMovie' => '開始電影',
+			'kidsUi.labelHideResults' => '隱藏結果',
+			'kidsUi.labelSeeResults' => '查看結果',
+			'kidsUi.labelVoteAgain' => '再次投票',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => '您在此處開始播放的電影將出現在此書架上。',
+			'kidsUi.labelCouldNotSaveYourCinema' => '無法保存您的戲院。',
+			'kidsUi.labelDidYouEnjoyIt' => '你喜歡嗎？',
+			'kidsUi.labelLovedIt' => '喜歡它',
+			'kidsUi.labelItWasGood' => '很好',
+			'kidsUi.labelNotForMe' => '不適合我',
+			'kidsUi.labelCouldNotSaveYourRating' => '無法保存您的評分。',
+			'kidsUi.labelMovieNight' => '電影之夜',
+			'kidsUi.labelWhosWatching' => '誰在看？',
+			'kidsUi.labelWhatsTheMood' => '心情如何？',
+			'kidsUi.labelChooseAMoodAndALength' => '選擇心情和長度。',
+			'kidsUi.labelTonightsNominees' => '今晚的提名者',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => '選擇一部電影或瀏覽全部。',
+			'kidsUi.labelChooseAPosterToReplaceIt' => '選擇一張海報來替換它。',
+			'kidsUi.labelYourVotesArePrivate' => '您的投票是私人的。',
+			'kidsUi.labelReady' => '準備好了',
+			'kidsUi.labelItsATie' => '這是平局！',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => '再次對決賽入圍者進行評分。另一場平手則進行隨機抽籤。',
+			'kidsUi.labelFinalVote' => '最終投票',
+			'kidsUi.labelStillTied' => '還是綁著的！',
+			'kidsUi.labelLetTheWheelDecide' => '讓車輪決定。',
+			'kidsUi.labelTonightsMovie' => '今晚的電影',
+			'kidsUi.labelTonightsWinner' => '今晚的獲勝者！',
+			'kidsUi.labelChosenByDraw' => '透過抽籤選出',
+			'kidsUi.labelChooseAMovieToRateIt' => '選擇一部電影並對其進行評分。',
+			'kidsUi.labelYourCinema' => '你的電影院',
+			'kidsUi.labelRememberedForYourNextMovieNight' => '記住你的下一個電影之夜。',
+			'kidsUi.labelNoIntro' => '沒有介紹',
+			'kidsUi.labelOriginal' => '原創',
+			'kidsUi.labelLagoon' => '潟湖',
+			'kidsUi.labelPeach' => '桃子',
+			'kidsUi.labelLilac' => '丁香花',
+			'kidsUi.labelSailor' => '水手',
+			'kidsUi.labelExplorer' => '探險家',
+			'kidsUi.labelBest' => '最佳',
+			'kidsUi.labelMovies' => '電影',
+			'kidsUi.labelLibraryUnavailable' => '圖書館不可用',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => '沒有更多允許的劇集',
+			'kidsUi.labelWholeSeason' => '整個賽季',
+			'kidsUi.labelSaveSelection' => '儲存選擇',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => '無法載入劇集。再試一次。',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => '沒有適合這次旅行的電影。嘗試更多時間或空閒空間。',
+			'kidsUi.labelSelected' => '已選擇',
+			'kidsUi.labelDownloaded' => '已下載',
+			'kidsUi.labelSmallest' => '最小',
+			'kidsUi.labelPackForMyTrip' => '為我的旅行收拾行李',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => '選擇您的旅行長度和文件偏好。 Pack for my trip 將所選的內容替換為適合的電影。品質取決於可用版本。',
+			'kidsUi.labelSearchTitles' => '搜尋標題',
+			'kidsUi.labelJumpToLetter' => '跳到字母',
+			'kidsUi.labelAll' => '全部',
+			'kidsUi.labelShows' => '影集',
+			'kidsUi.labelNoTitlesHereYet' => '這裡還沒有標題',
+			'kidsUi.labelCouldNotCancelDownload' => '無法取消下載',
+			'kidsUi.labelShow' => '影集',
+			'kidsUi.labelContinueWatching' => '繼續觀看',
+			'kidsUi.labelShortAdventures' => '短暫的冒險',
+			'kidsUi.labelMiniMovies' => '迷你電影',
+			'kidsUi.labelSomethingNew' => '新東西',
+			'kidsUi.labelFindMoreShows' => '尋找更多節目',
+			'kidsUi.labelResume' => '繼續',
+			'kidsUi.labelPlay' => '播放',
+			'kidsUi.labelStartWatching' => '開始觀看',
+			'kidsUi.labelPreviousTitle' => '以前的標題',
+			'kidsUi.labelNextTitle' => '下一個標題',
+			'kidsUi.labelDetails' => '詳情',
+			'kidsUi.labelRemoveFavourite' => '刪除收藏夾',
+			'kidsUi.labelAddFavourite' => '新增收藏夾',
+			'kidsUi.labelRemoveFromWatchLater' => '稍後從觀看中刪除',
+			'kidsUi.labelAddToWatchLater' => '添加到稍後觀看',
+			'kidsUi.labelPlayAgain' => '再玩一次',
+			'kidsUi.labelMoreEpisodes' => '更多劇集',
+			'kidsUi.labelJustOneEpisode' => '僅一集',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => '完成一部電影或劇集，它將出現在此處。',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => '您完成的故事目前無法使用。',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => '為這個系列選擇您的第一個故事。',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => '這次沒有適合的故事。嘗試更長的選擇。',
+			'kidsUi.labelPickAnotherStory' => '選擇另一個故事',
+			'kidsUi.labelAddTitles' => '新增標題',
+			'kidsUi.labelKidsRadio' => '兒童廣播',
+			'kidsUi.labelMyFavourites' => '我的最愛',
+			'kidsUi.labelSomeStoriesAreUnavailable' => '有些故事無法查看',
+			'kidsUi.labelSeeAll' => '看全部',
+			'kidsUi.labelMyCollections' => '我的收藏',
+			'kidsUi.labelEditCollections' => '編輯收藏集',
+			'kidsUi.labelPrepareForTravelParentPin' => '旅遊準備 · 家長 PIN 碼',
+			'kidsUi.labelWaitingForAnAvailableCopy' => '等待可用副本',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => '等待主持人選電影',
+			'kidsUi.labelThemeColour' => '主題色',
+			'kidsUi.labelDefault' => '預設',
+			'kidsUi.labelSaved' => '已儲存',
+			'kidsUi.labelCouldNotPlayThisTrack' => '無法播放該曲目。',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => '目前沒有可用的批准曲目。',
+			'kidsUi.labelSleepTimer' => '睡眠定時器',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => '家長挑選的音樂和故事',
+			'kidsUi.labelTravelMyDownloads' => '旅行 • 我的下載',
+			'kidsUi.labelWaitingForAParent' => '等待家長',
+			'kidsUi.labelAskAParent' => '詢問家長',
+			'kidsUi.labelHomeStyle' => '家居風格',
+			'kidsUi.labelAuto' => '汽車',
+			'kidsUi.labelKids' => '兒童',
+			'kidsUi.labelOlderKids' => '年齡較大的孩子',
+			'kidsUi.labelMyCompanion' => '我的同伴',
+			'kidsUi.labelReadFocusedTitlesAloud' => '大聲朗讀重點標題',
+			'kidsUi.labelHomeAvatarAccessory' => '家庭頭像配件',
+			'kidsUi.labelOutfit' => '服裝',
+			'kidsUi.labelColour' => '顏色',
+			'kidsUi.labelFamilyIntelligence' => '家庭情報',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => '檢查年齡分級、審查標題並設定內容限制',
+			'kidsUi.labelSensitiveContent' => '敏感內容',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => '隱藏英文描述、流派和建議中的匹配項。標籤遺失或不完整可能會錯過場景。',
+			'kidsUi.labelTravelDownloadAllowance' => '旅遊下載津貼',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => '使用報告的介質尺寸。現有的下載將會保留。',
+			'kidsUi.labelNoLimit' => '無限制',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => '自動播放下一集',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => '睡前最後 30 分鐘務必關機。',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => '只播放適合睡前的電影',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => '使用完整的運行時。沒有運行時間的電影需要關閉此功能。',
+			'kidsUi.labelSaturdayAndSunday' => '週六和週日',
+			'kidsUi.labelUseDailyLimit' => '使用每日限額',
+			'kidsUi.labelLearningHours' => '學習時間',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => '在這些時間內，只有家長在兒童個人資料中標記的遊戲才可以播放。如果沒有任何標記的標題，播放將被阻止。',
+			'kidsUi.labelLearningStarts' => '學習開始',
+			'kidsUi.labelLearningEnds' => '學習結束',
+			'kidsUi.labelLearning' => '學習',
+			'kidsUi.labelReviewOnThisDevice' => '對此設備的評論',
+			'kidsUi.labelAllowOnePlaybackStart' => '允許開始一次播放',
+			'kidsUi.labelApproveThisEpisode' => '批准本集',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => '始終批准 • 年齡和圖書館規則仍然適用',
+			'kidsUi.labelDeny' => '否認',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => '主頁上沒有圖書館圖書。打開電影或節目並選擇兒童個人資料。',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => '家長評級可以填補缺失的評級。更嚴格的年齡和圖書館規則仍然適用。',
+			'kidsUi.labelParentMinimumAge' => '父母最低年齡',
+			'kidsUi.labelNotSet' => '未設定',
+			'kidsUi.labelNotAssessed' => '未評估',
+			'kidsUi.labelBlockThisTitle' => '屏蔽該標題',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => '標題 ID 衝突 · 檢查您的伺服器匹配',
+			'kidsUi.labelBlocked' => '被阻止',
+			'kidsUi.labelFamilyGuide' => '家庭指南',
+			'kidsUi.labelMovieNightCinemaIntro' => '電影之夜電影簡介',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => '電影加載時在戲院放映。',
+			'kidsUi.labelWorldsLibraryCheck' => '世界圖書館檢查',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => '載入所有可用的庫。',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => '透過 TMDB 檢查美國、英國和德國的認證，並在 Cinemeta 描述中尋找內容線索。檢查共享標題 ID，而不是子詳細資訊。評論保存在此裝置上。',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => '在主頁上查看電影和節目',
+			'kidsUi.labelCheckThisTitle' => '檢查這個標題',
+			'kidsUi.labelOnlyVerifiedTitles' => '僅經過驗證的標題',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => '隱藏未經檢查的標題和衝突的評級，直到經過審核。需要已知年齡。',
+			'kidsUi.labelContentLimits' => '內容限制',
+			'kidsUi.labelMaximumIntensityAllowed' => '允許的最大強度',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => '使用您的評估和英語元數據線索。未標記的場景可能會被錯過。',
+			'kidsUi.labelNeedsReview' => '需要審查',
+			'kidsUi.labelCheckedTitles' => '已檢查的標題',
+			'kidsUi.labelPyjamas' => '睡衣',
+			'kidsUi.labelGoodnight' => '晚安',
+			'kidsUi.labelFinishThisEpisode' => '看完這一集',
+			'kidsUi.labelRemoveFromKidsRadio' => '從兒童廣播中刪除',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => '新增至兒童電台 • 適用評級和圖書館規則',
+			'kidsUi.labelRemoveFromAskAParent' => '從詢問家長中刪除',
+			'kidsUi.labelShowTitleInAskAParent' => '在詢問家長中顯示標題',
+			'kidsUi.labelRemoveFromLearningHours' => '從學習時間中刪除',
+			'kidsUi.labelAllowDuringLearningHours' => '允許在學習時間內',
+			'kidsUi.labelRemoveFromParentPicks' => '從家長選擇中刪除',
+			'kidsUi.labelSendToParentPicks' => '寄給家長精選',
+			'kidsUi.labelUnhide' => '取消隱藏',
+			'kidsUi.labelHide' => '隱藏',
+			'kidsUi.labelRemoveApproval' => '刪除核准',
+			'kidsUi.labelApprove' => '核准',
+			'kidsUi.labelApproveForAllLinkedKids' => '批准所有關聯的孩子',
+			'kidsUi.labelParentPicks' => '家長精選',
+			'kidsUi.labelSpace' => '太空',
+			'kidsUi.labelBecauseYouLove' => '因為你喜歡…',
+			'kidsUi.labelNewAdventures' => '新的冒險',
+			'kidsUi.labelCosyStories' => '溫馨的故事',
+			'kidsUi.labelMadeForYou' => '為您打造',
+			'kidsUi.labelFastFun' => '快速又有趣',
+			'kidsUi.labelHeroes' => '英雄',
+			'kidsUi.labelFairyTales' => '童話故事',
+			'kidsUi.labelSingAlong' => '一起唱',
+			'kidsUi.labelRobots' => '機器人',
+			'kidsUi.labelDragons' => '龍',
+			'kidsUi.labelMysteries' => '謎團',
+			'kidsUi.labelSports' => '體育運動',
+			'kidsUi.labelPirates' => '海盜',
+			'kidsUi.labelBedtime' => '就寢時間',
+			'kidsUi.labelTogether' => '一起',
+			'kidsUi.labelCrown' => '皇冠',
+			'kidsUi.labelFlower' => '花',
+			'kidsUi.labelStar' => '明星',
+			'kidsUi.labelHeadphones' => '耳機',
+			'kidsUi.labelNone' => '無',
+			'kidsUi.labelFox' => '福斯',
+			'kidsUi.labelBear' => '熊',
+			'kidsUi.labelOwl' => '貓頭鷹',
+			'kidsUi.labelPanda' => '貓熊',
+			'kidsUi.labelCat' => '貓',
+			'kidsUi.labelDog' => '狗',
+			'kidsUi.labelScaryScenes' => '可怕的場景',
+			'kidsUi.labelViolence' => '暴力',
+			'kidsUi.labelStrongLanguage' => '強硬的語言',
+			'kidsUi.labelMatureThemes' => '成熟主題',
+			'kidsUi.labelFlashingLights' => '閃爍的燈光',
+			'kidsUi.labelIntenseScenes' => '激烈的場面',
+			'kidsUi.labelSexualContent' => '色情內容',
+			'kidsUi.labelAlcoholAndDrugs' => '酒精和藥物',
+			'kidsUi.labelMild' => '輕度',
+			'kidsUi.labelModerate' => '中等',
+			'kidsUi.labelStrong' => '強',
+			'kidsUi.labelWatchRequest' => '觀看請求',
+			'kidsUi.labelIncludingShortEpisodes' => '包括短劇',
+			'kidsUi.labelSpaceUnknown' => '太空未知',
+			'kidsUi.labelUnrated' => '未評級',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => '在 Discover 中連接 TMDB 以獲得認證。',
+			'kidsUi.labelMovie' => '電影',
+			'kidsUi.welcomeName' => ({required Object name}) => '歡迎您，${name}',
+			'kidsUi.turnName' => ({required Object name}) => '輪到${name}了',
+			'kidsUi.passName' => ({required Object name}) => '轉${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => '讓${name}選擇',
+			'kidsUi.voteDevice' => ({required Object name}) => '投票${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} 已滿 8 個席位',
+			'kidsUi.voterCount' => ({required Object total, required Object number}) => '${total} 名選民中的 ${number} 名',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} / ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} 點',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} 分鐘可用',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} 分鐘',
+			'kidsUi.minutesLeft' => ({required Object count}) => '還剩 ${count} 分鐘',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count}小時',
+			'kidsUi.cinemaName' => ({required Object name}) => '電影院：${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => '因為你看了${name}',
+			'kidsUi.addCollection' => ({required Object name}) => '添加到${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => '從 ${name} 中刪除',
+			'kidsUi.travelTitle' => ({required Object count}) => '下載所選內容 (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} 排隊',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} 未排隊。檢查連線、儲存和下載設定。',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} 可用',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} 已選',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => '檢查 ${number} 項（共 ${total} 項）',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} 已檢查',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} 不可用',
+			'kidsUi.cannotOpen' => ({required Object name}) => '無法開啟 ${name}。',
+			'kidsUi.serverRating' => ({required Object name}) => '伺服器：${name}',
+			'kidsUi.parentRating' => ({required Object name}) => '家長：${name}',
+			'kidsUi.contentClues' => ({required Object name}) => '電影元線索：${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '已載入 ${count} 個標題',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => '繼續 S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => '情緒困擾',
+			'kidsUi.labelRooftops' => '屋頂',
+			'kidsUi.labelMoonrise' => '月出',
+			'kidsUi.labelSunlitCoast' => '陽光海岸',
+			'kidsUi.labelAfterglow' => '餘輝',
 			_ => null,
 		};
 	}

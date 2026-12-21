@@ -1303,6 +1303,12 @@ class DiscoverProvider extends ChangeNotifier with DisposableChangeNotifierMixin
   void _replaceHubs(List<MediaHub> hubs) {
     _hubs = hubs;
     ++_commitRevision;
+    final kids = KidsProfileService.instance;
+    final owner = profileId;
+    if (owner != null && kids.isActiveKids && kids.activeId == owner) {
+      unawaited(kids.queueFamilyReview(owner, hubs.expand((hub) => hub.items))
+          .catchError((Object _) => appLogger.w('Could not save Kids review queue')));
+    }
   }
 
   // --- Event reactions -----------------------------------------------------

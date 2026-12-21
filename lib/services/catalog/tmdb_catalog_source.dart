@@ -147,6 +147,30 @@ class TmdbCatalogSource implements CatalogSource, CatalogHubSource, CatalogCommu
     );
   }
 
+  Future<List<String>> familyCertifications(MediaKind kind, CatalogItemIds ids) async {
+    if (kind != MediaKind.movie && kind != MediaKind.show) return [];
+    final movie = kind == MediaKind.movie;
+    var id = ids.tmdb;
+    if (id == null && RegExp(r'^tt\d+$').hasMatch(ids.imdb ?? '')) {
+      final found = await _get('/find/${ids.imdb}', {'external_source': 'imdb_id'});
+      final matches = found[movie ? 'movie_results' : 'tv_results'];
+      if (matches is List && matches.length == 1) id = matches.single['id'] as int?;
+    }
+    if (id == null || id <= 0) return [];
+    final result = await _get(movie ? '/movie/$id/release_dates' : '/tv/$id/content_ratings');
+    if (result['id'] != id) throw const FormatException('Unexpected certification ID');
+    final labels = <String>{};
+    for (final country in result['results'] as List) {
+      final region = country['iso_3166_1'];
+      if (region != 'US' && region != 'GB' && region != 'DE') continue;
+      for (final entry in movie ? country['release_dates'] as List : [country]) {
+        final label = entry[movie ? 'certification' : 'rating'];
+        if (label is String && label.trim().isNotEmpty) labels.add('$region/${label.trim()}');
+      }
+    }
+    return labels.toList();
+  }
+
   /// Uses the same credential-safe public cache as discovery. IDs are resolved
   /// through TMDb's external-ID endpoint, never a fuzzy title search.
   Future<DetailEnrichment> fetchDetailEnrichment(

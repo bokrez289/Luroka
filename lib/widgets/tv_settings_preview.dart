@@ -39,7 +39,6 @@ class TvSettingsPreviewPanel extends StatelessWidget {
         final homeArtwork = categoryId == 'library' && focused?.title == t.homeLayout.episodeThumbnails;
         final library = categoryId == 'library' && !homeArtwork;
         final home = categoryId == 'home' || homeArtwork;
-        final showBrowsePreview = home && focused?.settingId == SettingsService.cinematicTvHomePreview.key;
         final picker = library && focused?.settingId == tvLibraryLayoutSettingId;
         final theme = categoryId == 'appearance';
         final subtitle =
@@ -66,7 +65,6 @@ class TvSettingsPreviewPanel extends StatelessWidget {
                 showNavigation: true,
                 showEmptyExample: theme,
                 focusedSetting: focused?.settingId,
-                showBrowsePreview: showBrowsePreview,
               );
         void open() => showExpandedSettingsPreview(
           context,
@@ -199,7 +197,6 @@ class TvSettingsPreviewPanel extends StatelessWidget {
                     showEmptyExample: theme,
                     focusNode: previewFocus,
                     onReturn: onReturn,
-                    showBrowsePreview: showBrowsePreview,
                   )
                 else if (subtitle)
                   const _SubtitlePreview()
@@ -218,17 +215,9 @@ class TvSettingsPreviewPanel extends StatelessWidget {
 }
 
 class MiniHomePreview extends StatelessWidget {
-  const MiniHomePreview({
-    super.key,
-    this.showEmptyExample = false,
-    this.focusedSetting,
-    this.focusNode,
-    this.onReturn,
-    this.showBrowsePreview = false,
-  });
+  const MiniHomePreview({super.key, this.showEmptyExample = false, this.focusedSetting, this.focusNode, this.onReturn});
   final FocusNode? focusNode;
   final VoidCallback? onReturn;
-  final bool showBrowsePreview;
   final bool showEmptyExample;
   final String? focusedSetting;
   @override
@@ -239,7 +228,6 @@ class MiniHomePreview extends StatelessWidget {
         previewKey: const ValueKey('tv-mini-home-preview'),
         showEmptyExample: showEmptyExample,
         focusedSetting: focusedSetting,
-        showBrowsePreview: showBrowsePreview,
       ),
       focusNode: focusNode,
       onNavigateLeft: onReturn,

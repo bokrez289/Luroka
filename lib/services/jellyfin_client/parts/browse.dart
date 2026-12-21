@@ -359,18 +359,22 @@ mixin _JellyfinBrowseMethods on _JellyfinClientInternals {
     final fields = switch (query.kind) {
       MediaKind.album => _musicAlbumRowFields,
       MediaKind.track => _musicTrackRowFields,
+      // Kids scans can cross many filtered pages. Avoid recursive episode
+      // counts for each series just to display its poster.
+      MediaKind.show when onRawCount != null && KidsProfileService.instance.isActiveKids =>
+        '${_browseFields.replaceFirst('RecursiveItemCount,', '')},Genres,ProviderIds',
       MediaKind.movie when query.includeMovieIdentity => '$_browseFields,Genres,ProviderIds',
       // Studio grids need card metadata and overview, not per-series recursive
       // episode counts. Those counts add a DB query per show on Jellyfin.
       MediaKind.movie || MediaKind.show when query.filters.any((filter) => filter.field == 'studio') =>
         '$_hubRowFields,OriginalTitle,SortName,ProviderIds',
-      MediaKind.show when query.includeMovieIdentity => '$_browseFields,ProviderIds',
+      MediaKind.show when query.includeMovieIdentity => '$_browseFields,Genres,ProviderIds',
       _ => _browseFields,
     };
     final translator = JellyfinLibraryQueryTranslator(userId: connection.userId, parentId: libraryId, fields: fields);
     final params = translator.toQueryParameters(query);
     if (fromSeries) params.addAll(_excludeVirtualItemsQuery);
-    if (!fromSeries && KidsProfileService.instance.isActiveKids && !KidsProfileService.instance.allowUnrated) {
+    if (!fromSeries && KidsProfileService.instance.isActiveKids && !KidsProfileService.instance.needsLocalRatingFilter) {
       final allowed = KidsProfileService.instance.allowedRatingValues;
       final previous = params['OfficialRatings']?.toString();
       final values = previous == null ? allowed : previous.split('|').where(allowed.contains).toList();

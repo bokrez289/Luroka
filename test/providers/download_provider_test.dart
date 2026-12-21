@@ -403,13 +403,17 @@ void main() {
       final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
       await p.ensureInitialized();
       expect(p.hasVisibleDownloads, isFalse);
-      p.debugSeedState(downloads: {
-        'srv:other': const DownloadProgress(globalKey: 'srv:other', status: DownloadStatus.completed),
-      }, ownedDownloadKeys: {});
+      p.debugSeedState(
+        downloads: {'srv:other': const DownloadProgress(globalKey: 'srv:other', status: DownloadStatus.completed)},
+        ownedDownloadKeys: {},
+      );
       expect(p.hasVisibleDownloads, isFalse);
-      p.debugSeedState(downloads: {
-        'srv:cancelled': const DownloadProgress(globalKey: 'srv:cancelled', status: DownloadStatus.cancelled),
-      }, ownedDownloadKeys: {'srv:cancelled'});
+      p.debugSeedState(
+        downloads: {
+          'srv:cancelled': const DownloadProgress(globalKey: 'srv:cancelled', status: DownloadStatus.cancelled),
+        },
+        ownedDownloadKeys: {'srv:cancelled'},
+      );
       expect(p.hasVisibleDownloads, isFalse);
       p.debugSeedState(queueing: {'srv:pending'});
       expect(p.hasVisibleDownloads, isTrue);
@@ -1119,18 +1123,8 @@ void main() {
     test('active downloads show in the active collections while completed getters stay completed-only', () async {
       final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db);
       await p.ensureInitialized();
-      final activeMovie = testMediaItem(
-        id: 'm-active',
-        kind: MediaKind.movie,
-        title: 'Active Movie',
-        serverId: 'srv',
-      );
-      final doneMovie = testMediaItem(
-        id: 'm-done',
-        kind: MediaKind.movie,
-        title: 'Done Movie',
-        serverId: 'srv',
-      );
+      final activeMovie = testMediaItem(id: 'm-active', kind: MediaKind.movie, title: 'Active Movie', serverId: 'srv');
+      final doneMovie = testMediaItem(id: 'm-done', kind: MediaKind.movie, title: 'Done Movie', serverId: 'srv');
       final episode = testMediaItem(
         id: 'e-active',
         kind: MediaKind.episode,
@@ -1148,11 +1142,7 @@ void main() {
           'srv:m-done': const DownloadProgress(globalKey: 'srv:m-done', status: DownloadStatus.completed),
           'srv:e-active': const DownloadProgress(globalKey: 'srv:e-active', status: DownloadStatus.queued),
         },
-        metadata: {
-          'srv:m-active': activeMovie,
-          'srv:m-done': doneMovie,
-          'srv:e-active': episode,
-        },
+        metadata: {'srv:m-active': activeMovie, 'srv:m-done': doneMovie, 'srv:e-active': episode},
       );
 
       expect(p.downloadedMovies.map((m) => m.id), ['m-done']);
@@ -1164,6 +1154,29 @@ void main() {
       expect(p.activeSeasons.map((s) => s.id), ['season-1']);
 
       p.dispose();
+    });
+
+    test('travel allowance rejects oversized shared files before adding an owner', () async {
+      resetSharedPreferencesForTest();
+      final kids = KidsProfileService.instance;
+      kids.resetForTesting();
+      addTearDown(kids.resetForTesting);
+      await kids.initialize();
+      await kids.setParentPin('1234');
+      await kids.setChild('child', parentId: 'adult', maxAge: 7, updateTimeLimits: true, storageGiB: 1);
+      kids.selectProfile('child');
+      final p = DownloadProvider.forTesting(downloadManager: downloadManager, database: db, activeProfileId: 'child');
+      addTearDown(p.dispose);
+      await p.ensureInitialized();
+      p.debugSeedState(
+        downloads: {
+          'srv:1': const DownloadProgress(globalKey: 'srv:1', status: DownloadStatus.completed, totalBytes: 1073741825),
+        },
+        metadata: {'srv:1': movie},
+        ownedDownloadKeys: const {},
+      );
+      await expectLater(p.queueDownload(movie, _ThrowingClient()), throwsStateError);
+      expect(await db.getDownloadOwnerKeysForProfile('child'), isEmpty);
     });
 
     test('queueDownload claims an existing physical download instead of duplicating it', () async {

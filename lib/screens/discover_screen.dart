@@ -1,5 +1,7 @@
+import '../../i18n/kids_labels.dart';
 import 'dart:async';
 import '../services/kids_profile_service.dart';
+import 'profile/kids_settings_screen.dart';
 import '../services/kids_home_shelves.dart';
 import '../theme/kids_style.dart';
 import '../media/ids.dart';
@@ -94,7 +96,8 @@ import 'tonight_picks_screen.dart';
 import 'video_player_screen.dart' show VideoPlayerScreenState;
 
 class DiscoverScreen extends StatefulWidget {
-  const DiscoverScreen({super.key, this.onKidsBrowse});
+  const DiscoverScreen({super.key, this.onKidsBrowse, this.worldsShell});
+  final Widget Function(BuildContext, Widget)? worldsShell;
   final ValueChanged<MediaKind>? onKidsBrowse;
 
   @override
@@ -158,7 +161,8 @@ class DiscoverScreenState extends State<DiscoverScreen>
 
   List<MediaItem> get _onDeck {
     final layout = _homeLayout?.layout ?? _defaultHomeLayout;
-    final items = layout.hiddenProgress.isEmpty ? _discover.onDeck
+    final items = layout.hiddenProgress.isEmpty
+        ? _discover.onDeck
         : _discover.onDeck.where((item) => !layout.isProgressHidden(item)).toList();
     final hideContinue = layout.hidden.contains(homeContinueWatchingKey);
     if (!layout.splitContinueWatching) return hideContinue ? const [] : items;
@@ -242,15 +246,21 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final extras = (_homeCatalogRows, _upcoming);
     if (owner != null && !KidsProfileService.instance.isActiveKids && owner.previewExtras.value != extras) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && identical(owner, _homeLayout) && !owner.isDisposed && !KidsProfileService.instance.isActiveKids) {
+        if (mounted &&
+            identical(owner, _homeLayout) &&
+            !owner.isDisposed &&
+            !KidsProfileService.instance.isActiveKids) {
           owner.previewExtras.value = (_homeCatalogRows, _upcoming);
         }
       });
     }
     final arranged = layout.presented(
       buildHomeRows(
-        hubs: [..._hubs, ..._homeCatalogRows,
-          if (!KidsProfileService.instance.isActiveKids && !binding) ...layout.mixes(_hubs,_discover.onDeck)],
+        hubs: [
+          ..._hubs,
+          ..._homeCatalogRows,
+          if (!KidsProfileService.instance.isActiveKids && !binding) ...layout.mixes(_hubs, _discover.onDeck),
+        ],
         onDeck: _discover.onDeck.where((item) => !layout.isProgressHidden(item)).toList(),
         pins: pins,
         continueWatchingTitle: t.discover.continueWatching,
@@ -304,7 +314,7 @@ class DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _focusContentFromAppBar() {
-    _dashboardKey.currentState?.requestContentFocus();
+    _dashboardKey.currentState?.requestContentFocus(fromDock: true);
   }
 
   // TV only: the dashboard hosts its own content focus. A focus request stays
@@ -353,7 +363,7 @@ class DiscoverScreenState extends State<DiscoverScreen>
           !(ModalRoute.of(context)?.isCurrent ?? false)) {
         return;
       }
-      if (_dashboardKey.currentState?.requestContentFocus() == true) _pendingDashboardContentFocus = false;
+      if (_dashboardKey.currentState?.requestContentFocus(fromDock: true) == true) _pendingDashboardContentFocus = false;
     }
 
     if (immediate) claimDashboard();
@@ -598,32 +608,64 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final kids = KidsProfileService.instance;
     final id = kids.activeId;
     final shelves = _kidsShelves;
-    if (id == null || !kids.isActiveKids || id != _activeProfile?.activeId ||
-        _activeProfile?.isBinding == true || shelves == null) {
+    if (id == null ||
+        !kids.isActiveKids ||
+        id != _activeProfile?.activeId ||
+        _activeProfile?.isBinding == true ||
+        shelves == null) {
       return const [];
     }
     final shared = kids.mdblistFor(id);
     final favorites = kids.favoriteKeys(id).toSet();
     final replay = kids.replayKeys(id).toSet();
     return [
-      MediaHub(
-        id: 'kids.replay', title: t.kids.watchAgain, type: 'mixed',
-        items: shelves.replay.where((item) => replay.contains(item.globalKey)).toList(),
-      ),
-      MediaHub(
-        id: 'kids.favorites', title: t.kids.myFavorites, type: 'mixed',
-        items: shelves.favorites.where((item) => favorites.contains(item.globalKey)).toList(),
-      ),
-      if (shared != null)
-        MediaHub(id: 'kids.parentPicks', title: shared.shelf.name, type: 'mixed', items: shelves.parentPicks),
-      MediaHub(
-        id: 'kids.newEpisodes', title: t.kids.newEpisodesOfMyShows, type: 'episode',
-        items: shelves.episodes.where((item) =>
-          favorites.contains(item.seriesGlobalKey) && !replay.contains(item.globalKey)).toList(),
-      ),
-    ].map((row) => row.copyWith(items: kids.filter(row.items.where((item) =>
-      _multiServer.onlineServerIds.contains(item.serverId) && _hiddenLibraries?.allowsItem(item) != false,
-    )))).where((row) => row.items.isNotEmpty).toList();
+          MediaHub(
+            id: 'kids.replay',
+            title: t.kids.watchAgain,
+            type: 'mixed',
+            items: shelves.replay.where((item) => replay.contains(item.globalKey)).toList(),
+          ),
+          MediaHub(
+            id: 'kids.favorites',
+            title: t.kids.myFavorites,
+            type: 'mixed',
+            items: shelves.favorites.where((item) => favorites.contains(item.globalKey)).toList(),
+          ),
+          for (final entry in shelves.collections.entries)
+            MediaHub(
+              id: 'kids.collection.${entry.key}',
+              title: kidsLabel(entry.key),
+              type: 'mixed',
+              items: entry.value.where((item) => kids.collectionKeys(id, entry.key).contains(item.globalKey)).toList(),
+            ),
+          if (shared != null || kids.sentKeys(id).isNotEmpty || kids.learningKeys(id).isNotEmpty)
+            MediaHub(
+              id: 'kids.parentPicks',
+              title: shared?.shelf.name ?? t.kidsUi.labelParentPicks,
+              type: 'mixed',
+              items: shelves.parentPicks,
+            ),
+          MediaHub(
+            id: 'kids.newEpisodes',
+            title: t.kids.newEpisodesOfMyShows,
+            type: 'episode',
+            items: shelves.episodes
+                .where((item) => favorites.contains(item.seriesGlobalKey) && !replay.contains(item.globalKey))
+                .toList(),
+          ),
+        ]
+        .map(
+          (row) => row.copyWith(
+            items: kids.filter(
+              row.items.where(
+                (item) =>
+                    _multiServer.onlineServerIds.contains(item.serverId) && _hiddenLibraries?.allowsItem(item) != false,
+              ),
+            ),
+          ),
+        )
+        .where((row) => row.items.isNotEmpty)
+        .toList();
   }
 
   void _scheduleKidsShelves({bool refresh = false}) {
@@ -642,7 +684,13 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final identity = (child, generation, shared?.shelf.id, shared?.updatedAt);
     final scope = (
       identity,
-      Object.hashAll(kids.favoriteKeys(child)),
+      Object.hashAll([
+        for (final name in KidsProfileService.collections) Object.hashAll(kids.collectionKeys(child, name)),
+        ...kids.learningKeys(child),
+        ...kids.sentKeys(child),
+        ...kids.hiddenKeys(child),
+        ...kids.favoriteKeys(child),
+      ]),
       Object.hashAll(kids.replayKeys(child)),
       Object.hashAllUnordered(_multiServer.onlineServerIds),
       kids.librariesFor(child) == null ? null : Object.hashAllUnordered(kids.librariesFor(child)!),
@@ -663,18 +711,33 @@ class DiscoverScreenState extends State<DiscoverScreen>
     _kidsShelfAbort?.abort();
     final abort = _kidsShelfAbort = AbortController();
     _kidsShelfLoadedAt = DateTime.now();
-    bool current() => mounted && identical(abort, _kidsShelfAbort) && !abort.isAborted &&
-        active.activeId == child && !active.isBinding && active.identityMutationGeneration == generation;
+    bool current() =>
+        mounted &&
+        identical(abort, _kidsShelfAbort) &&
+        !abort.isAborted &&
+        active.activeId == child &&
+        !active.isBinding &&
+        active.identityMutationGeneration == generation;
     void publish(KidsHomeShelves shelves) {
       if (current()) setState(() => _kidsShelves = shelves);
     }
-    unawaited(loadKidsHomeShelves(
-      child: child, servers: _multiServer, hidden: _hiddenLibraries,
-      matcher: context.read<CatalogLibraryMatcher?>(), abort: abort, current: current,
-      onPartial: _kidsShelves == null ? publish : null,
-    ).then(publish, onError: (Object error, StackTrace stack) {
-      if (current()) appLogger.d('Could not refresh Kids Home shelves', error: error, stackTrace: stack);
-    }));
+
+    unawaited(
+      loadKidsHomeShelves(
+        child: child,
+        servers: _multiServer,
+        hidden: _hiddenLibraries,
+        matcher: context.read<CatalogLibraryMatcher?>(),
+        abort: abort,
+        current: current,
+        onPartial: _kidsShelves == null ? publish : null,
+      ).then(
+        publish,
+        onError: (Object error, StackTrace stack) {
+          if (current()) appLogger.d('Could not refresh Kids Home shelves', error: error, stackTrace: stack);
+        },
+      ),
+    );
   }
 
   Future<void> _refreshParentPicks({bool force = false}) async {
@@ -684,9 +747,15 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final kids = KidsProfileService.instance;
     final generation = active?.identityMutationGeneration;
     if (_refreshingParentPicks || parent == null || source == null || !kids.hasKids) return;
-    bool current() => mounted && _appForeground && _isTabVisible && active?.activeId == parent &&
-        active?.isBinding != true && active?.identityMutationGeneration == generation &&
-        kids.activeId == parent && identical(_catalogSources?.mdblistSource, source);
+    bool current() =>
+        mounted &&
+        _appForeground &&
+        _isTabVisible &&
+        active?.activeId == parent &&
+        active?.isBinding != true &&
+        active?.identityMutationGeneration == generation &&
+        kids.activeId == parent &&
+        identical(_catalogSources?.mdblistSource, source);
     if (!current()) return;
     _refreshingParentPicks = true;
     try {
@@ -698,9 +767,12 @@ class DiscoverScreenState extends State<DiscoverScreen>
         if (!force && age < const Duration(hours: 12)) continue;
         bool unchanged() {
           final latest = kids.mdblistFor(child);
-          return current() && kids.parentFor(child) == parent && latest?.updatedAt == saved.updatedAt &&
+          return current() &&
+              kids.parentFor(child) == parent &&
+              latest?.updatedAt == saved.updatedAt &&
               latest?.shelf.id == saved.shelf.id;
         }
+
         try {
           final items = await source.fetchKidsShelf(saved.shelf, current: unchanged);
           if (unchanged()) await kids.setMdblistShelf(child, parent, saved.shelf, items);
@@ -750,19 +822,30 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final mdblist = _catalogSources?.mdblistSource;
     final layout = _homeLayout?.layout;
     final active = _activeProfile;
-    final allowed = (source != null || mdblist != null) && layout != null && _homeLayout?.profileId != null &&
-        active?.activeId == _homeLayout?.profileId && active?.isBinding != true &&
+    final allowed =
+        (source != null || mdblist != null) &&
+        layout != null &&
+        _homeLayout?.profileId != null &&
+        active?.activeId == _homeLayout?.profileId &&
+        active?.isBinding != true &&
         !KidsProfileService.instance.isActiveKids;
     final identityGeneration = active?.identityMutationGeneration;
-    final scope = (active?.activeId, _homeLayout?.profileId, identityGeneration,
-        allowed ? source : null, allowed ? mdblist : null,
-        allowed ? Object.hashAll(layout.mdblistShelves.where((shelf) => shelf.home).map((shelf) => (shelf.id, shelf.name))) : 0,
-        allowed ? Object.hashAllUnordered(layout.shown) : 0,
-        allowed ? Object.hashAllUnordered(layout.hidden) : 0,
-        Object.hashAllUnordered(_multiServer.onlineServerIds),
-        Object.hashAllUnordered(_hiddenLibraries?.hiddenLibraryKeys ?? const <String>{}),
-        Object.hashAllUnordered(_hiddenLibraries?.selectedSourceLibraries ?? const <String>{}),
-        _hiddenLibraries?.hasSourceSelection);
+    final scope = (
+      active?.activeId,
+      _homeLayout?.profileId,
+      identityGeneration,
+      allowed ? source : null,
+      allowed ? mdblist : null,
+      allowed
+          ? Object.hashAll(layout.mdblistShelves.where((shelf) => shelf.home).map((shelf) => (shelf.id, shelf.name)))
+          : 0,
+      allowed ? Object.hashAllUnordered(layout.shown) : 0,
+      allowed ? Object.hashAllUnordered(layout.hidden) : 0,
+      Object.hashAllUnordered(_multiServer.onlineServerIds),
+      Object.hashAllUnordered(_hiddenLibraries?.hiddenLibraryKeys ?? const <String>{}),
+      Object.hashAllUnordered(_hiddenLibraries?.selectedSourceLibraries ?? const <String>{}),
+      _hiddenLibraries?.hasSourceSelection,
+    );
     if (_homeCatalogScope == scope) return;
     _homeCatalogScope = scope;
     _homeCatalogLoadedAt = null;
@@ -772,17 +855,19 @@ class DiscoverScreenState extends State<DiscoverScreen>
       if (mounted) setState(() {});
     }
     if (!allowed) return;
-    bool current() => mounted && generation == _homeCatalogGeneration &&
-        active?.identityMutationGeneration == identityGeneration;
-    unawaited(loadHomeCatalogRows(source, layout, mdblist: mdblist, current: current).then((rows) async {
-      if (!mounted || !current()) return;
-      _homeCatalogLoadedAt = DateTime.now();
-      setState(() => _homeCatalogRows = rows);
-      final explore = context.read<ExploreProvider?>();
-      if (rows.isEmpty || explore == null || _multiServer.onlineServerIds.isEmpty) return;
-      final matched = await explore.matchHomeCatalogRows(rows, current: current);
-      if (current()) setState(() => _homeCatalogRows = matched);
-    }));
+    bool current() =>
+        mounted && generation == _homeCatalogGeneration && active?.identityMutationGeneration == identityGeneration;
+    unawaited(
+      loadHomeCatalogRows(source, layout, mdblist: mdblist, current: current).then((rows) async {
+        if (!mounted || !current()) return;
+        _homeCatalogLoadedAt = DateTime.now();
+        setState(() => _homeCatalogRows = rows);
+        final explore = context.read<ExploreProvider?>();
+        if (rows.isEmpty || explore == null || _multiServer.onlineServerIds.isEmpty) return;
+        final matched = await explore.matchHomeCatalogRows(rows, current: current);
+        if (current()) setState(() => _homeCatalogRows = matched);
+      }),
+    );
   }
 
   void _refreshMdblistHomeIfStale() {
@@ -804,7 +889,8 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final generation = _homeCatalogGeneration;
     final id = hub.id.substring('home.mdblist:'.length);
     final items = <MediaItem>[];
-    bool current() => mounted && generation == _homeCatalogGeneration && identical(_catalogSources?.mdblistSource, source);
+    bool current() =>
+        mounted && generation == _homeCatalogGeneration && identical(_catalogSources?.mdblistSource, source);
     for (var page = 1; page <= ExploreProvider.viewAllMaxPages && current(); page++) {
       final result = await source.fetchList(id, page: page, limit: ExploreProvider.viewAllPageLimit);
       items.addAll(result.items.map((item) => item.toMediaItem()));
@@ -827,12 +913,15 @@ class DiscoverScreenState extends State<DiscoverScreen>
   void _scheduleUpcoming() {
     final layout = _homeLayout?.layout;
     final active = _activeProfile;
-    final upcomingHidden = layout?.isHidden(const MediaHub(
-      id: homeUpcomingEpisodesId, title: '', type: 'episode', items: [],
-    )) ?? true;
-    if (!mounted || layout?.upcomingEpisodesEnabled != true || KidsProfileService.instance.isActiveKids ||
-         upcomingHidden || _homeLayout?.profileId == null ||
-        active?.activeId != _homeLayout?.profileId || active?.isBinding == true) {
+    final upcomingHidden =
+        layout?.isHidden(const MediaHub(id: homeUpcomingEpisodesId, title: '', type: 'episode', items: [])) ?? true;
+    if (!mounted ||
+        layout?.upcomingEpisodesEnabled != true ||
+        KidsProfileService.instance.isActiveKids ||
+        upcomingHidden ||
+        _homeLayout?.profileId == null ||
+        active?.activeId != _homeLayout?.profileId ||
+        active?.isBinding == true) {
       _upcomingTimer?.cancel();
       _upcomingTimer = null;
       _upcomingExpiry?.cancel();
@@ -910,6 +999,7 @@ class DiscoverScreenState extends State<DiscoverScreen>
           if (identical(_waitingForHomeBeforeUpcoming, homeLoad)) _waitingForHomeBeforeUpcoming = null;
           if (mounted) _scheduleUpcoming();
         }
+
         unawaited(homeLoad.then((_) => resume(), onError: (Object error, StackTrace stack) => resume()));
       }
       return;
@@ -920,16 +1010,21 @@ class DiscoverScreenState extends State<DiscoverScreen>
     _upcomingTimer = Timer(const Duration(milliseconds: 150), () {
       _upcomingTimer = null;
       _upcomingInFlight = true;
-      unawaited(_loadUpcoming().whenComplete(() {
-        _upcomingInFlight = false;
-        if (mounted) _scheduleUpcoming();
-      }));
+      unawaited(
+        _loadUpcoming().whenComplete(() {
+          _upcomingInFlight = false;
+          if (mounted) _scheduleUpcoming();
+        }),
+      );
     });
   }
 
   Future<void> _loadUpcoming() async {
     final layout = _homeLayout?.layout;
-    if (!mounted || layout?.upcomingEpisodesEnabled != true || !_isTabVisible || !_appForeground ||
+    if (!mounted ||
+        layout?.upcomingEpisodesEnabled != true ||
+        !_isTabVisible ||
+        !_appForeground ||
         KidsProfileService.instance.isActiveKids) {
       return;
     }
@@ -941,11 +1036,21 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final choice = layout!.upcomingEpisodesSource;
     final generation = ++_upcomingGeneration;
     final replaceSnapshot = _upcomingLoadedAt != null;
-    bool current() => mounted && generation == _upcomingGeneration && _appForeground &&
-        !KidsProfileService.instance.isActiveKids && _homeLayout?.profileId == owner &&
-        _homeLayout?.layout.upcomingEpisodesEnabled == true && _homeLayout?.layout.upcomingEpisodesSource == choice &&
-        !(_homeLayout?.layout.isHidden(const MediaHub(id: homeUpcomingEpisodesId, title: '', type: 'episode', items: [])) ?? true) &&
-        active?.activeId == owner && active?.identityMutationGeneration == identityGeneration && active?.isBinding != true;
+    bool current() =>
+        mounted &&
+        generation == _upcomingGeneration &&
+        _appForeground &&
+        !KidsProfileService.instance.isActiveKids &&
+        _homeLayout?.profileId == owner &&
+        _homeLayout?.layout.upcomingEpisodesEnabled == true &&
+        _homeLayout?.layout.upcomingEpisodesSource == choice &&
+        !(_homeLayout?.layout.isHidden(
+              const MediaHub(id: homeUpcomingEpisodesId, title: '', type: 'episode', items: []),
+            ) ??
+            true) &&
+        active?.activeId == owner &&
+        active?.identityMutationGeneration == identityGeneration &&
+        active?.isBinding != true;
     final favoriteBatches = <List<MediaItem>>[];
     final watchedBatches = <List<MediaItem>>[];
     final recentWatchedEpisodes = <String, int>{};
@@ -956,21 +1061,23 @@ class DiscoverScreenState extends State<DiscoverScreen>
     if (hidden != null) await hidden.ensureInitialized();
     if (!current()) return;
     if (includeWatched) {
-      bool allowed(MediaItem item) => _multiServer.onlineServerIds.contains(item.serverId) &&
-          (hidden?.allowsItem(item) ?? true);
-      watchedBatches.add(upcomingShowCandidates(
-        source: UpcomingEpisodesSource.previouslyWatched,
-        favorites: const [],
-        watched: [
-          ...?_showSchedules?.watchedShows(_getMediaClientForItem).where(allowed),
-          ..._discover.onDeck.where(allowed),
-          // A caught-up series may disappear from Continue Watching and some
-          // servers omit rolled-up watch history on the series itself.
-          for (final hub in _discover.hubs)
-            for (final item in hub.items.where(allowed))
-              if (item.kind == MediaKind.episode && upcomingHasWatchHistory(_watchState?.apply(item) ?? item)) item,
-        ],
-      ));
+      bool allowed(MediaItem item) =>
+          _multiServer.onlineServerIds.contains(item.serverId) && (hidden?.allowsItem(item) ?? true);
+      watchedBatches.add(
+        upcomingShowCandidates(
+          source: UpcomingEpisodesSource.previouslyWatched,
+          favorites: const [],
+          watched: [
+            ...?_showSchedules?.watchedShows(_getMediaClientForItem).where(allowed),
+            ..._discover.onDeck.where(allowed),
+            // A caught-up series may disappear from Continue Watching and some
+            // servers omit rolled-up watch history on the series itself.
+            for (final hub in _discover.hubs)
+              for (final item in hub.items.where(allowed))
+                if (item.kind == MediaKind.episode && upcomingHasWatchHistory(_watchState?.apply(item) ?? item)) item,
+          ],
+        ),
+      );
     }
     final earlyShows = StreamController<List<MediaItem>>();
     void startSchedules(List<MediaItem> candidates, {required bool favorites}) {
@@ -984,6 +1091,7 @@ class DiscoverScreenState extends State<DiscoverScreen>
           : candidates;
       if (eligible.isNotEmpty) earlyShows.add(eligible);
     }
+
     if (watchedBatches.isNotEmpty) startSchedules(watchedBatches.first, favorites: false);
     Future<List<List<MediaItem>>> fetchCandidateBatches(List<Future<List<MediaItem>> Function()> tasks) async {
       final batches = List<List<MediaItem>>.filled(tasks.length, const []);
@@ -994,6 +1102,7 @@ class DiscoverScreenState extends State<DiscoverScreen>
           batches[index] = await tasks[index]();
         }
       }
+
       await Future.wait(List.generate(tasks.length.clamp(0, 3), (_) => worker()));
       return batches;
     }
@@ -1025,7 +1134,10 @@ class DiscoverScreenState extends State<DiscoverScreen>
         while (current()) {
           final page = await client
               .fetchLibraryPagedContent(
-                library.id, libraryKind: library.kind, abort: abort, query: query.copyWith(offset: offset),
+                library.id,
+                libraryKind: library.kind,
+                abort: abort,
+                query: query.copyWith(offset: offset),
               )
               .timeout(const Duration(seconds: 15));
           if (!current()) return const [];
@@ -1037,13 +1149,19 @@ class DiscoverScreenState extends State<DiscoverScreen>
             if (item.kind != kind ||
                 (item.serverId != null && item.serverId != library.serverId) ||
                 (item.libraryId != null && item.libraryId != library.id) ||
-                (!favorites && _watchState?.patchForItem(item) != null &&
+                (!favorites &&
+                    _watchState?.patchForItem(item) != null &&
                     !upcomingHasWatchHistory(_watchState!.apply(item)))) {
               continue;
             }
-            fromLibrary.add(item.copyWith(
-              serverId: library.serverId, serverName: library.serverName, libraryId: library.id, libraryTitle: library.title,
-            ));
+            fromLibrary.add(
+              item.copyWith(
+                serverId: library.serverId,
+                serverName: library.serverName,
+                libraryId: library.id,
+                libraryTitle: library.title,
+              ),
+            );
             if (kind == MediaKind.episode && item.grandparentId != null) {
               final airDate = DateTime.tryParse(item.originallyAvailableAt ?? '');
               final played = item.lastViewedAt ?? 0;
@@ -1055,10 +1173,15 @@ class DiscoverScreenState extends State<DiscoverScreen>
           }
           final shows = kind == MediaKind.episode
               ? upcomingShowCandidates(
-                  source: UpcomingEpisodesSource.previouslyWatched, favorites: const [], watched: fromLibrary,
+                  source: UpcomingEpisodesSource.previouslyWatched,
+                  favorites: const [],
+                  watched: fromLibrary,
                 )
               : fromLibrary;
-          final newShows = [for (final show in shows) if (!candidates.containsKey(show.globalKey)) show];
+          final newShows = [
+            for (final show in shows)
+              if (!candidates.containsKey(show.globalKey)) show,
+          ];
           for (final show in newShows) {
             candidates[show.globalKey] = show;
           }
@@ -1068,13 +1191,19 @@ class DiscoverScreenState extends State<DiscoverScreen>
           if (byAirDate || offset >= page.totalCount) break;
         }
       } catch (error) {
-        appLogger.w('Upcoming library lookup failed for ${kind.name} (${query.sort?.field ?? 'favorites'})', error: error);
+        appLogger.w(
+          'Upcoming library lookup failed for ${kind.name} (${query.sort?.field ?? 'favorites'})',
+          error: error,
+        );
       } finally {
         abort.abort();
       }
-      appLogger.d('Upcoming library ${kind.name} (${query.sort?.field ?? 'favorites'}): ${candidates.length} candidates');
+      appLogger.d(
+        'Upcoming library ${kind.name} (${query.sort?.field ?? 'favorites'}): ${candidates.length} candidates',
+      );
       return candidates.values.toList();
     }
+
     // Match Watchlist entries back to the profile's visible library copies.
     Future<List<List<MediaItem>>> fetchPlexFavorites() async {
       if (!includeFavorites || !current() || matcher == null) return const [];
@@ -1082,44 +1211,52 @@ class DiscoverScreenState extends State<DiscoverScreen>
       if (plex == null) return const [];
       final batches = <List<MediaItem>>[];
       await for (final entries in upcomingWatchlistPages(plex, isCurrent: current)) {
-        batches.addAll(await fetchCandidateBatches([
-          for (final entry in entries)
-            () async {
-              final ids = ExternalIds(imdb: entry.ids.imdb, tmdb: entry.ids.tmdb, tvdb: entry.ids.tvdb);
-              if (upcomingExternalIdentityKeys(ids).any(_hiddenUpcomingKeys.contains)) return const <MediaItem>[];
-              try {
-                final matches = await matcher.match(entry).timeout(const Duration(seconds: 8));
-                if (!current()) return const <MediaItem>[];
-                final items = matches.items.where(
-                  (item) => item.kind == MediaKind.show &&
-                      _multiServer.onlineServerIds.contains(item.serverId) &&
-                      (hidden?.allowsItem(item) ?? true),
-                ).toList();
-                startSchedules(items, favorites: true);
-                return items;
-              } catch (_) {
-                return const <MediaItem>[];
-              }
-            },
-        ]));
+        batches.addAll(
+          await fetchCandidateBatches([
+            for (final entry in entries)
+              () async {
+                final ids = ExternalIds(imdb: entry.ids.imdb, tmdb: entry.ids.tmdb, tvdb: entry.ids.tvdb);
+                if (upcomingExternalIdentityKeys(ids).any(_hiddenUpcomingKeys.contains)) return const <MediaItem>[];
+                try {
+                  final matches = await matcher.match(entry).timeout(const Duration(seconds: 8));
+                  if (!current()) return const <MediaItem>[];
+                  final items = matches.items
+                      .where(
+                        (item) =>
+                            item.kind == MediaKind.show &&
+                            _multiServer.onlineServerIds.contains(item.serverId) &&
+                            (hidden?.allowsItem(item) ?? true),
+                      )
+                      .toList();
+                  startSchedules(items, favorites: true);
+                  return items;
+                } catch (_) {
+                  return const <MediaItem>[];
+                }
+              },
+          ]),
+        );
       }
       return batches;
     }
+
     Future<List<MediaItem>> collectShows() async {
       Future<void> collectLibraries() async {
         if (librariesProvider.sourceLibraries.isEmpty && _multiServer.onlineServerIds.isNotEmpty) {
           await librariesProvider.loadLibraries();
         }
         if (!current()) return;
-        final libraries = librariesProvider.libraries.where((library) =>
-            (library.kind == MediaKind.show || library.defaultBrowseKinds.contains(MediaKind.show)) &&
-            library.serverId != null &&
-            !(hidden?.hiddenLibraryKeys.contains(library.globalKey) ?? false) &&
-            (!(hidden?.hasSourceSelection ?? false) || hidden!.selectedSourceLibraries!.contains(library.globalKey)) &&
-            _multiServer.onlineServerIds.contains(library.serverId));
-        final lookups = <({
-          MediaLibrary library, MediaServerClient client, bool favorites, MediaKind kind, bool byAirDate,
-        })>[];
+        final libraries = librariesProvider.libraries.where(
+          (library) =>
+              (library.kind == MediaKind.show || library.defaultBrowseKinds.contains(MediaKind.show)) &&
+              library.serverId != null &&
+              !(hidden?.hiddenLibraryKeys.contains(library.globalKey) ?? false) &&
+              (!(hidden?.hasSourceSelection ?? false) ||
+                  hidden!.selectedSourceLibraries!.contains(library.globalKey)) &&
+              _multiServer.onlineServerIds.contains(library.serverId),
+        );
+        final lookups =
+            <({MediaLibrary library, MediaServerClient client, bool favorites, MediaKind kind, bool byAirDate})>[];
         for (final library in libraries) {
           final client = _multiServer.getClientForServer(ServerId(library.serverId!));
           if (client == null) continue;
@@ -1127,7 +1264,13 @@ class DiscoverScreenState extends State<DiscoverScreen>
             lookups.add((library: library, client: client, favorites: true, kind: MediaKind.show, byAirDate: false));
           }
           if (includeWatched) {
-            lookups.add((library: library, client: client, favorites: false, kind: MediaKind.episode, byAirDate: false));
+            lookups.add((
+              library: library,
+              client: client,
+              favorites: false,
+              kind: MediaKind.episode,
+              byAirDate: false,
+            ));
             // A recent episode also matters when its play timestamp is stale or missing.
             lookups.add((library: library, client: client, favorites: false, kind: MediaKind.episode, byAirDate: true));
             lookups.add((library: library, client: client, favorites: false, kind: MediaKind.show, byAirDate: false));
@@ -1160,7 +1303,10 @@ class DiscoverScreenState extends State<DiscoverScreen>
         _upcomingCandidates = (
           at: now,
           favorites: interleaveUpcomingLibraries(favoriteBatches),
-          watched: interleaveUpcomingLibraries(watchedBatches.skip(localHistoryBatches).toList(), recency: recentWatchedEpisodes),
+          watched: interleaveUpcomingLibraries(
+            watchedBatches.skip(localHistoryBatches).toList(),
+            recency: recentWatchedEpisodes,
+          ),
         );
       }
       final favorites = interleaveUpcomingLibraries(favoriteBatches);
@@ -1168,46 +1314,65 @@ class DiscoverScreenState extends State<DiscoverScreen>
       appLogger.d('Upcoming Episodes: ${favorites.length} favorite shows, ${watched.length} watched shows');
       return choice == UpcomingEpisodesSource.watchedFavorites
           ? upcomingShowCandidates(
-              source: choice, favorites: favorites.map((item) => _watchState?.apply(item) ?? item), watched: watched,
+              source: choice,
+              favorites: favorites.map((item) => _watchState?.apply(item) ?? item),
+              watched: watched,
             )
-          : interleaveUpcomingLibraries([
-              if (includeFavorites) favorites,
-              if (includeWatched) watched,
-          ]);
+          : interleaveUpcomingLibraries([if (includeFavorites) favorites, if (includeWatched) watched]);
     }
+
     final remainingShows = collectShows();
     final source = _upcomingSource ??= CinemetaCatalogSource();
     final tmdb = _catalogSources?.tmdbSource;
     final seerr = tmdb == null ? _catalogSources?.seerrSource?.client : null;
-    final loader = _upcomingLoader ??= UpcomingEpisodesLoader(fetchSchedule: (show) async {
-      if (!mounted || _homeLayout?.layout.upcomingEpisodesEnabled != true || show.serverId == null) return null;
-      final client = _multiServer.getClientForServer(ServerId(show.serverId!));
-      if (client == null) return null;
-      final token = _upcomingGeneration;
-      var activeRequest = true;
-      try {
-        final result = await fetchUpcomingShowSchedule(show: show, client: client, source: source, tmdb: tmdb, seerr: seerr,
-          cache: _showSchedules,
-          isHidden: (ids) => _isUpcomingShowHidden(show, ids),
-          isCurrent: () => activeRequest && mounted && token == _upcomingGeneration &&
-              _homeLayout?.layout.upcomingEpisodesEnabled == true &&
-              identical(client, _multiServer.getClientForServer(ServerId(show.serverId!))))
-            .timeout(UpcomingEpisodesLoader.timeout - const Duration(milliseconds: 100));
-        if (debugLoggingEnabled) {
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
-          final upcoming = result?.schedule.episodes.any((episode) => episode.airsOnOrAfter(today)) ?? false;
-          appLogger.d('Upcoming schedule for ${show.displayTitle}: ${result == null ? 'unavailable' : upcoming ? 'dated' : 'no upcoming date'}');
+    final loader = _upcomingLoader ??= UpcomingEpisodesLoader(
+      fetchSchedule: (show) async {
+        if (!mounted || _homeLayout?.layout.upcomingEpisodesEnabled != true || show.serverId == null) return null;
+        final client = _multiServer.getClientForServer(ServerId(show.serverId!));
+        if (client == null) return null;
+        final token = _upcomingGeneration;
+        var activeRequest = true;
+        try {
+          final result = await fetchUpcomingShowSchedule(
+            show: show,
+            client: client,
+            source: source,
+            tmdb: tmdb,
+            seerr: seerr,
+            cache: _showSchedules,
+            isHidden: (ids) => _isUpcomingShowHidden(show, ids),
+            isCurrent: () =>
+                activeRequest &&
+                mounted &&
+                token == _upcomingGeneration &&
+                _homeLayout?.layout.upcomingEpisodesEnabled == true &&
+                identical(client, _multiServer.getClientForServer(ServerId(show.serverId!))),
+          ).timeout(UpcomingEpisodesLoader.timeout - const Duration(milliseconds: 100));
+          if (debugLoggingEnabled) {
+            final now = DateTime.now();
+            final today = DateTime(now.year, now.month, now.day);
+            final upcoming = result?.schedule.episodes.any((episode) => episode.airsOnOrAfter(today)) ?? false;
+            appLogger.d(
+              'Upcoming schedule for ${show.displayTitle}: ${result == null
+                  ? 'unavailable'
+                  : upcoming
+                  ? 'dated'
+                  : 'no upcoming date'}',
+            );
+          }
+          return result;
+        } finally {
+          activeRequest = false;
         }
-        return result;
-      } finally {
-        activeRequest = false;
-      }
-    });
+      },
+    );
     final List<MediaItem> results;
     try {
       results = await loader.load(
-        enabled: true, shows: const [], earlyShows: earlyShows.stream, remainingShows: remainingShows,
+        enabled: true,
+        shows: const [],
+        earlyShows: earlyShows.stream,
+        remainingShows: remainingShows,
         isHidden: _isUpcomingShowHidden,
         readLibraryEpisodes: (show, episodes) {
           final ids = libraryItemExternalIds(show);
@@ -1229,7 +1394,9 @@ class DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Future<List<MediaItem>> _readUpcomingLibraryEpisodes(
-    MediaItem show, List<ScheduledEpisode> episodes, bool Function() current,
+    MediaItem show,
+    List<ScheduledEpisode> episodes,
+    bool Function() current,
   ) async {
     final client = _getMediaClientForItem(show);
     if (client == null) return const [];
@@ -1243,7 +1410,8 @@ class DiscoverScreenState extends State<DiscoverScreen>
         final page = await client.fetchPlayableDescendantsPage(show.id, start: offset, size: 200, abort: abort);
         if (!current() || !identical(client, _getMediaClientForItem(show))) return const [];
         for (final item in page.items) {
-          if (item.kind != MediaKind.episode || item.grandparentId != show.id ||
+          if (item.kind != MediaKind.episode ||
+              item.grandparentId != show.id ||
               (item.serverId != null && item.serverId != show.serverId) ||
               (item.libraryId != null && show.libraryId != null && item.libraryId != show.libraryId)) {
             continue;
@@ -1268,8 +1436,10 @@ class DiscoverScreenState extends State<DiscoverScreen>
 
   void _onUpcomingWatchEvent(WatchStateEvent event) {
     final loader = _upcomingLoader;
-    if (loader == null || _homeLayout?.layout.upcomingEpisodesEnabled != true ||
-        _activeProfile?.activeId != _homeLayout?.profileId || _activeProfile?.isBinding == true ||
+    if (loader == null ||
+        _homeLayout?.layout.upcomingEpisodesEnabled != true ||
+        _activeProfile?.activeId != _homeLayout?.profileId ||
+        _activeProfile?.isBinding == true ||
         KidsProfileService.instance.isActiveKids ||
         (event.changeType != WatchStateChangeType.watched && event.changeType != WatchStateChangeType.unwatched)) {
       return;
@@ -1302,7 +1472,9 @@ class DiscoverScreenState extends State<DiscoverScreen>
   void _flushUpcomingResults({bool holdWhileViewing = true}) {
     final pending = _pendingUpcomingResults;
     if (pending == null || !mounted) return;
-    if (holdWhileViewing && _isTabVisible && _appForeground &&
+    if (holdWhileViewing &&
+        _isTabVisible &&
+        _appForeground &&
         _dashboardKey.currentState?.shouldHoldUpcomingResults == true) {
       return;
     }
@@ -1326,24 +1498,39 @@ class DiscoverScreenState extends State<DiscoverScreen>
       builder: (dialog) => AlertDialog(
         scrollable: true,
         title: Text(t.homeLayout.hideUpcoming),
-        content: Row(children: [
-          if (show.thumbPath != null) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: OptimizedMediaImage(client: client, imagePath: show.thumbPath, width: 64, height: 96, imageType: ImageType.poster),
+        content: Row(
+          children: [
+            if (show.thumbPath != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: OptimizedMediaImage(
+                  client: client,
+                  imagePath: show.thumbPath,
+                  width: 64,
+                  height: 96,
+                  imageType: ImageType.poster,
+                ),
+              ),
+              const SizedBox(width: 16),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title, style: Theme.of(dialog).textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  Text(t.homeLayout.upcomingRestoreHint, style: Theme.of(dialog).textTheme.bodyMedium),
+                ],
+              ),
             ),
-            const SizedBox(width: 16),
           ],
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(title, style: Theme.of(dialog).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(t.homeLayout.upcomingRestoreHint, style: Theme.of(dialog).textTheme.bodyMedium),
-          ])),
-        ]),
+        ),
         actions: [
           DialogActionButton(label: t.common.cancel, onPressed: () => Navigator.pop(dialog, false)),
           DialogActionButton(
-            autofocus: true, isPrimary: true,
+            autofocus: true,
+            isPrimary: true,
             label: t.homeLayout.hideUpcoming,
             icon: const Icon(Symbols.visibility_off_rounded),
             onPressed: () => Navigator.pop(dialog, true),
@@ -1497,6 +1684,7 @@ class DiscoverScreenState extends State<DiscoverScreen>
 
   @override
   void scrollHomeToTop() => _dashboardKey.currentState?.scrollToTop();
+  void openKidsWorlds() => _dashboardKey.currentState?.openKidsWorlds();
 
   bool focusStudio(String key) => _dashboardKey.currentState?.focusStudio(key) ?? false;
 
@@ -1706,6 +1894,11 @@ class DiscoverScreenState extends State<DiscoverScreen>
 
   Widget _buildOverlaidAppBar() {
     if (PlatformDetector.isTV() && !PlatformDetector.isDesktopOS()) return const SizedBox.shrink();
+    final kids = KidsProfileService.instance;
+    if (kids.useKidsTheme && PlatformDetector.isMobile(context)) {
+      if (PlatformDetector.isLandscapeTablet(context)) return const SizedBox.shrink();
+      return const KidsProfileMenu();
+    }
     if (KidsProfileService.instance.isActiveKids) {
       return FocusableActionBar(
         key: _actionBarKey,
@@ -1895,57 +2088,70 @@ class DiscoverScreenState extends State<DiscoverScreen>
   // ignore: unused_element
   void _openTonight() {
     final owner = _homeLayout?.profileId;
-    if (owner == null || _activeProfile?.activeId != owner || _activeProfile?.isBinding == true ||
+    if (owner == null ||
+        _activeProfile?.activeId != owner ||
+        _activeProfile?.isBinding == true ||
         KidsProfileService.instance.isActiveKids) {
       return;
     }
     final libraries = context.read<LibrariesProvider>();
-    bool current() => mounted && _activeProfile?.activeId == owner && _activeProfile?.isBinding != true &&
+    bool current() =>
+        mounted &&
+        _activeProfile?.activeId == owner &&
+        _activeProfile?.isBinding != true &&
         !KidsProfileService.instance.isActiveKids;
-    bool visible(MediaItem item) => current() && _multiServer.onlineServerIds.contains(item.serverId) &&
+    bool visible(MediaItem item) =>
+        current() &&
+        _multiServer.onlineServerIds.contains(item.serverId) &&
         (_hiddenLibraries?.allowsItem(item) ?? true);
     final genresByLibrary = <String, Map<String, ({String title, String value})>>{};
-    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (pickerContext) => TonightPicksScreen(
-        isCurrent: current,
-        visible: visible,
-        resolveClient: (item) => current() ? _getMediaClientForItem(item) : null,
-        onDetails: (item) => navigateToMediaItemDetails(pickerContext, item, onRefresh: _discover.updateItem),
-        onPlay: (item) async {
-          final refresh = await navigateToVideoPlayer(
-            pickerContext,
-            metadata: item,
-            isLaunchCurrent: () => pickerContext.mounted && visible(item),
-          );
-          if (refresh == true && current()) await _discover.updateItem(item);
-        },
-        loadGenres: () async {
-          final sources = await _tonightLibraries(libraries, current);
-          final names = <String, String>{};
-          var failed = false;
-          for (var start = 0; start < sources.length && current(); start += 3) {
-            await Future.wait(sources.skip(start).take(3).map((library) async {
-              final client = _multiServer.getClientForServer(ServerId(library.serverId!));
-              if (client == null || client.isOfflineMode) return;
-              try {
-                final facets = genresByLibrary[library.globalKey] ?? await _tonightGenres(client, library);
-                if (!current()) return;
-                genresByLibrary[library.globalKey] = facets;
-                for (final entry in facets.entries) {
-                  names.putIfAbsent(entry.key, () => entry.value.title);
-                }
-              } catch (e) {
-                failed = true;
-                appLogger.d('Tonight genre lookup failed', error: e);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (pickerContext) => TonightPicksScreen(
+            isCurrent: current,
+            visible: visible,
+            resolveClient: (item) => current() ? _getMediaClientForItem(item) : null,
+            onDetails: (item) => navigateToMediaItemDetails(pickerContext, item, onRefresh: _discover.updateItem),
+            onPlay: (item) async {
+              final refresh = await navigateToVideoPlayer(
+                pickerContext,
+                metadata: item,
+                isLaunchCurrent: () => pickerContext.mounted && visible(item),
+              );
+              if (refresh == true && current()) await _discover.updateItem(item);
+            },
+            loadGenres: () async {
+              final sources = await _tonightLibraries(libraries, current);
+              final names = <String, String>{};
+              var failed = false;
+              for (var start = 0; start < sources.length && current(); start += 3) {
+                await Future.wait(
+                  sources.skip(start).take(3).map((library) async {
+                    final client = _multiServer.getClientForServer(ServerId(library.serverId!));
+                    if (client == null || client.isOfflineMode) return;
+                    try {
+                      final facets = genresByLibrary[library.globalKey] ?? await _tonightGenres(client, library);
+                      if (!current()) return;
+                      genresByLibrary[library.globalKey] = facets;
+                      for (final entry in facets.entries) {
+                        names.putIfAbsent(entry.key, () => entry.value.title);
+                      }
+                    } catch (e) {
+                      failed = true;
+                      appLogger.d('Tonight genre lookup failed', error: e);
+                    }
+                  }),
+                );
               }
-            }));
-          }
-          if (failed && names.isEmpty) throw StateError('Genre lookup failed');
-          return names;
-        },
-        load: (abort, genres) => _loadTonight(libraries, current, abort, genres, genresByLibrary),
+              if (failed && names.isEmpty) throw StateError('Genre lookup failed');
+              return names;
+            },
+            load: (abort, genres) => _loadTonight(libraries, current, abort, genres, genresByLibrary),
+          ),
+        ),
       ),
-    )));
+    );
   }
 
   Future<List<MediaLibrary>> _tonightLibraries(LibrariesProvider libraries, bool Function() current) async {
@@ -1956,18 +2162,32 @@ class DiscoverScreenState extends State<DiscoverScreen>
     final selected = _hiddenLibraries?.selectedSourceLibraries;
     final hidden = _hiddenLibraries?.hiddenLibraryKeys ?? const <String>{};
     final online = _multiServer.onlineServerIds.toSet();
-    return libraries.sourceLibraries.where((library) =>
-        !library.hidden && !library.isShared && online.contains(library.serverId) &&
-        !hidden.contains(library.globalKey) && (selected?.contains(library.globalKey) ?? true) &&
-        (library.kind == MediaKind.movie || library.defaultBrowseKinds.contains(MediaKind.movie) ||
-            (library.kind == MediaKind.unknown && library.defaultBrowseKinds.isEmpty))).toList();
+    return libraries.sourceLibraries
+        .where(
+          (library) =>
+              !library.hidden &&
+              !library.isShared &&
+              online.contains(library.serverId) &&
+              !hidden.contains(library.globalKey) &&
+              (selected?.contains(library.globalKey) ?? true) &&
+              (library.kind == MediaKind.movie ||
+                  library.defaultBrowseKinds.contains(MediaKind.movie) ||
+                  (library.kind == MediaKind.unknown && library.defaultBrowseKinds.isEmpty)),
+        )
+        .toList();
   }
 
-  Future<Map<String, ({String title, String value})>> _tonightGenres(MediaServerClient client, MediaLibrary library) async {
+  Future<Map<String, ({String title, String value})>> _tonightGenres(
+    MediaServerClient client,
+    MediaLibrary library,
+  ) async {
     final values = client is PlexClient
         ? await client.getFilterValues('/library/sections/${Uri.encodeComponent(library.id)}/genre?type=1')
-        : (await client.fetchLibraryFiltersWithValues(library.id, libraryKind: MediaKind.movie))
-              .cachedValues[MediaFilterField.genre] ?? const <MediaFilterValue>[];
+        : (await client.fetchLibraryFiltersWithValues(
+                library.id,
+                libraryKind: MediaKind.movie,
+              )).cachedValues[MediaFilterField.genre] ??
+              const <MediaFilterValue>[];
     return {
       for (final option in values)
         if (option.title.trim().isNotEmpty && option.key.isNotEmpty)
@@ -1994,51 +2214,67 @@ class DiscoverScreenState extends State<DiscoverScreen>
       kind: MediaKind.movie,
       includeMovieIdentity: true,
       sort: LibrarySort(field: 'random', direction: LibrarySortDirection.ascending),
-      filters: [LibraryFilter(field: MediaFilterField.unwatched, values: ['1'])],
+      filters: [
+        LibraryFilter(field: MediaFilterField.unwatched, values: ['1']),
+      ],
       limit: 100,
     );
     for (var start = 0; start < sources.length && current() && !abort.isAborted; start += 3) {
-      await Future.wait(sources.skip(start).take(3).map((library) async {
-        final client = _multiServer.getClientForServer(ServerId(library.serverId!));
-        if (client == null || client.isOfflineMode) {
-          incomplete = true;
-          return;
-        }
-        try {
-          var facets = genresByLibrary[library.globalKey];
-          if (genres.isNotEmpty && facets == null) {
-            try {
-              facets = await _tonightGenres(client, library);
-              if (!current() || abort.isAborted) return;
-              genresByLibrary[library.globalKey] = facets;
-            } catch (e) {
-              if (!current() || abort.isAborted) return;
-              // Try an unfiltered page and verify its genres locally.
-              appLogger.d('Tonight genre lookup failed', error: e);
+      await Future.wait(
+        sources.skip(start).take(3).map((library) async {
+          final client = _multiServer.getClientForServer(ServerId(library.serverId!));
+          if (client == null || client.isOfflineMode) {
+            incomplete = true;
+            return;
+          }
+          try {
+            var facets = genresByLibrary[library.globalKey];
+            if (genres.isNotEmpty && facets == null) {
+              try {
+                facets = await _tonightGenres(client, library);
+                if (!current() || abort.isAborted) return;
+                genresByLibrary[library.globalKey] = facets;
+              } catch (e) {
+                if (!current() || abort.isAborted) return;
+                // Try an unfiltered page and verify its genres locally.
+                appLogger.d('Tonight genre lookup failed', error: e);
+              }
+            }
+            final genreValues = {for (final genre in genres) ?facets?[genre]?.value};
+            if (genres.isNotEmpty && facets != null && genreValues.isEmpty) return;
+            final page = await client.fetchLibraryPagedContent(
+              library.id,
+              query: genreValues.isEmpty
+                  ? query
+                  : query.copyWith(
+                      filters: [
+                        ...query.filters,
+                        LibraryFilter(field: MediaFilterField.genre, values: genreValues.toList()),
+                      ],
+                    ),
+              abort: abort,
+            );
+            if (!current() || abort.isAborted) return;
+            incomplete |= page.totalCount > page.items.length;
+            items.addAll(
+              page.items
+                  .where((item) => item.kind == MediaKind.movie)
+                  .map(
+                    (item) => item.copyWith(
+                      serverId: library.serverId,
+                      serverName: library.serverName,
+                      libraryId: item.libraryId ?? library.id,
+                    ),
+                  ),
+            );
+          } catch (e) {
+            if (!abort.isAborted) {
+              incomplete = true;
+              appLogger.d('Tonight movie lookup failed', error: e);
             }
           }
-          final genreValues = {for (final genre in genres) ?facets?[genre]?.value};
-          if (genres.isNotEmpty && facets != null && genreValues.isEmpty) return;
-          final page = await client.fetchLibraryPagedContent(
-            library.id,
-            query: genreValues.isEmpty ? query : query.copyWith(filters: [
-              ...query.filters,
-              LibraryFilter(field: MediaFilterField.genre, values: genreValues.toList()),
-            ]),
-            abort: abort,
-          );
-          if (!current() || abort.isAborted) return;
-          incomplete |= page.totalCount > page.items.length;
-          items.addAll(page.items.where((item) => item.kind == MediaKind.movie).map((item) => item.copyWith(
-            serverId: library.serverId, serverName: library.serverName, libraryId: item.libraryId ?? library.id,
-          )));
-        } catch (e) {
-          if (!abort.isAborted) {
-            incomplete = true;
-            appLogger.d('Tonight movie lookup failed', error: e);
-          }
-        }
-      }));
+        }),
+      );
     }
     return (items: items..shuffle(), incomplete: incomplete);
   }
@@ -2053,7 +2289,9 @@ class DiscoverScreenState extends State<DiscoverScreen>
               : null,
           kidsName: context.read<ActiveProfileProvider>().active?.displayName,
           onKidsBrowse: widget.onKidsBrowse,
-          onReadyRequests: context.select<SeerrRequestsProvider?, bool>((requests) => requests?.ready.isNotEmpty ?? false)
+          worldsShell: widget.worldsShell,
+          onReadyRequests:
+              context.select<SeerrRequestsProvider?, bool>((requests) => requests?.ready.isNotEmpty ?? false)
               ? () => openSeerrRequests(context, readyOnly: true)
               : null,
           newReadyRequests: context.select<SeerrRequestsProvider?, int>((requests) => requests?.unopenedCount ?? 0),
@@ -2063,14 +2301,25 @@ class DiscoverScreenState extends State<DiscoverScreen>
             final kids = KidsProfileService.instance;
             final owner = kids.activeId;
             final generation = _activeProfile?.identityMutationGeneration;
-            bool current() => mounted && kids.isActiveKids && kids.activeId == owner &&
-                _activeProfile?.activeId == owner && _activeProfile?.identityMutationGeneration == generation &&
-                _activeProfile?.isBinding != true && kids.allows(item);
+            bool current() =>
+                mounted &&
+                kids.isActiveKids &&
+                kids.activeId == owner &&
+                _activeProfile?.activeId == owner &&
+                _activeProfile?.identityMutationGeneration == generation &&
+                _activeProfile?.isBinding != true &&
+                kids.allows(item);
             if (!current()) return;
-            unawaited(navigateToVideoPlayer(
-              context, metadata: item.copyWith(viewOffsetMs: 0), initialPosition: Duration.zero,
-              resolveWatchState: false, explicitStartPolicy: true, isLaunchCurrent: current,
-            ));
+            unawaited(
+              navigateToVideoPlayer(
+                context,
+                metadata: item.copyWith(viewOffsetMs: 0),
+                initialPosition: Duration.zero,
+                resolveWatchState: false,
+                explicitStartPolicy: true,
+                isLaunchCurrent: current,
+              ),
+            );
           },
           onStudioTap: _openStudio,
           lookupStudio: (key, abort) => _studios?.previewStudio(key, abort) ?? Future.value(const []),
@@ -2120,7 +2369,11 @@ class DiscoverScreenState extends State<DiscoverScreen>
             }
           },
           onDetails: (item) => item.raw?['upcomingShow'] is MediaItem
-              ? navigateToMediaItemDetails(context, item.raw!['upcomingShow'] as MediaItem, onRefresh: _discover.updateItem)
+              ? navigateToMediaItemDetails(
+                  context,
+                  item.raw!['upcomingShow'] as MediaItem,
+                  onRefresh: _discover.updateItem,
+                )
               : item.kind == MediaKind.collection || item.kind.isMusic
               ? navigateToMediaItem(context, item, onRefresh: _discover.updateItem)
               : navigateToMediaItemDetails(context, item, onRefresh: _discover.updateItem),
@@ -2144,8 +2397,9 @@ class DiscoverScreenState extends State<DiscoverScreen>
                       : visible.toList();
                 }
               : hub.id == homeNextUpId
-              ? () async => (await _discover.loadAllContinueWatching()).where((item) => isHomeNextUp(item) &&
-                  !(_homeLayout?.layout.isProgressHidden(item) ?? false)).toList()
+              ? () async => (await _discover.loadAllContinueWatching())
+                    .where((item) => isHomeNextUp(item) && !(_homeLayout?.layout.isProgressHidden(item) ?? false))
+                    .toList()
               : hub.id == homePinnedCollectionsId
               ? () async => hub.items
               : hub.id.startsWith('home.mdblist:')

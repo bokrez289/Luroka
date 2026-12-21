@@ -277,45 +277,65 @@ void main() {
   });
 
   test('Emby retains both progress roles for a series with or without explicit source selection', () async {
-    final client = testEmbyClient(handler: (request) async {
-      if (request.url.path.endsWith('/Views')) {
-        return _json({'Items': [{'Id': 'tv', 'Name': 'TV', 'CollectionType': 'tvshows'}]});
-      }
-      if (request.url.queryParameters['Filters'] == 'IsPlayed') return _json({'Items': []});
-      return _json({
-        'Items': [
-          for (final (id, position) in [('resume', 600000000), ('next', 0)])
-            {
-              'Id': id,
-              'Name': id,
-              'Type': 'Episode',
-              'SeriesId': 'same-series',
-              'SeriesName': 'Same Show',
-              'UserData': {'PlaybackPositionTicks': position},
-            },
-        ],
-      });
-    });
+    final client = testEmbyClient(
+      handler: (request) async {
+        if (request.url.path.endsWith('/Views')) {
+          return _json({
+            'Items': [
+              {'Id': 'tv', 'Name': 'TV', 'CollectionType': 'tvshows'},
+            ],
+          });
+        }
+        if (request.url.queryParameters['Filters'] == 'IsPlayed') return _json({'Items': []});
+        return _json({
+          'Items': [
+            for (final (id, position) in [('resume', 600000000), ('next', 0)])
+              {
+                'Id': id,
+                'Name': id,
+                'Type': 'Episode',
+                'SeriesId': 'same-series',
+                'SeriesName': 'Same Show',
+                'UserData': {'PlaybackPositionTicks': position},
+              },
+          ],
+        });
+      },
+    );
     manager.debugRegisterClientForTesting(client);
-    for (final selection in [null, {'srv-1:tv'}]) {
-      final result = await service.getOnDeckFromAllServers(limit: 1, splitRows: true, selectedSourceLibraryKeys: selection);
+    for (final selection in [
+      null,
+      {'srv-1:tv'},
+    ]) {
+      final result = await service.getOnDeckFromAllServers(
+        limit: 1,
+        splitRows: true,
+        selectedSourceLibraryKeys: selection,
+      );
       expect(result.items.where(isHomeNextUp).single.id, 'next');
       expect(result.items.where((item) => !isHomeNextUp(item)).single.id, 'resume');
     }
   });
 
   test('Emby native shelf refills after hidden entries consume the first preview', () async {
-    final client = testEmbyClient(handler: (request) async {
-      final limit = int.parse(request.url.queryParameters['Limit']!);
-      final start = int.parse(request.url.queryParameters['StartIndex'] ?? '0');
-      return _json({
-        'Items': [
-          for (var i = start; i < 20 && i < start + limit; i++)
-            {'Id': '$i', 'Name': 'Movie $i', 'Type': 'Movie', 'UserData': {'PlaybackPositionTicks': 600000000}},
-        ],
-        'TotalRecordCount': 20,
-      });
-    });
+    final client = testEmbyClient(
+      handler: (request) async {
+        final limit = int.parse(request.url.queryParameters['Limit']!);
+        final start = int.parse(request.url.queryParameters['StartIndex'] ?? '0');
+        return _json({
+          'Items': [
+            for (var i = start; i < 20 && i < start + limit; i++)
+              {
+                'Id': '$i',
+                'Name': 'Movie $i',
+                'Type': 'Movie',
+                'UserData': {'PlaybackPositionTicks': 600000000},
+              },
+          ],
+          'TotalRecordCount': 20,
+        });
+      },
+    );
     manager.debugRegisterClientForTesting(client);
     final result = await service.getOnDeckFromAllServers(
       limit: 3,
@@ -326,13 +346,20 @@ void main() {
   });
 
   test('Emby native repeated page is marked failed rather than authoritative', () async {
-    final client = testEmbyClient(handler: (_) async => _json({
-      'Items': [
-        for (var i = 0; i < 12; i++)
-          {'Id': '$i', 'Name': 'Movie $i', 'Type': 'Movie', 'UserData': {'PlaybackPositionTicks': 600000000}},
-      ],
-      'TotalRecordCount': 24,
-    }));
+    final client = testEmbyClient(
+      handler: (_) async => _json({
+        'Items': [
+          for (var i = 0; i < 12; i++)
+            {
+              'Id': '$i',
+              'Name': 'Movie $i',
+              'Type': 'Movie',
+              'UserData': {'PlaybackPositionTicks': 600000000},
+            },
+        ],
+        'TotalRecordCount': 24,
+      }),
+    );
     manager.debugRegisterClientForTesting(client);
     final result = await service.getOnDeckFromAllServers(limit: 3, splitRows: true);
     expect(result.succeededServerIds, isEmpty);
@@ -619,7 +646,7 @@ void main() {
         ids: const ExternalIds(tmdb: 34523),
         titles: const <String>[],
         plexGuid: null,
-        succeeded: {'plex'},
+        succeeded: {'plex', 'emby'},
         plexPaths: ['/library/all'],
         mediaBrowserPaths: <String>[],
       ),
@@ -664,6 +691,7 @@ void main() {
           connection: testEmbyConnection(machineId: 'emby'),
           handler: (request) async {
             requests['emby']!.add(request.url.path);
+            expect(request.url.queryParameters['AnyProviderIdEquals'], 'Tmdb.34523');
             return _json({'Items': <Object>[]});
           },
         );
@@ -686,7 +714,7 @@ void main() {
         expect(result.cancelledServerIds, isEmpty);
         expect(requests['plex'], query.plexPaths);
         expect(requests['jellyfin'], query.mediaBrowserPaths);
-        expect(requests['emby'], query.mediaBrowserPaths);
+        expect(requests['emby'], query.ids.tmdb == null ? <String>[] : ['/Items']);
       });
     }
 
@@ -1050,6 +1078,64 @@ void main() {
       expect(result.succeededServerIds, {'a'});
     });
 
+    test('Plex fills missing title categories from hubs, deduplicates and respects hidden sections', () async {
+      var hubCalls = 0;
+      final episode = {
+        'ratingKey': 'ep',
+        'type': 'episode',
+        'title': 'Bug',
+        'librarySectionID': 7,
+        'grandparentRatingKey': 'show',
+      };
+      final client = testPlexClient(
+        serverId: ServerId('plex-1'),
+        serverName: 'Plex',
+        handler: (request) async {
+          if (request.url.path == '/hubs/search') {
+            hubCalls++;
+            return _json({
+              'MediaContainer': {
+                'Hub': [
+                  {
+                    'type': 'movie',
+                    'Metadata': [
+                      {'type': 'movie', 'ratingKey': 'movie', 'title': 'Bug', 'librarySectionID': 7},
+                      {'type': 'movie', 'ratingKey': 'private', 'title': 'Bug', 'librarySectionID': 8},
+                    ],
+                  },
+                  {
+                    'type': 'episode',
+                    'Metadata': [
+                      episode,
+                      episode,
+                      {...episode, 'ratingKey': 'hidden', 'librarySectionID': 8},
+                    ],
+                  },
+                ],
+              },
+            });
+          }
+          return _json({
+            'MediaContainer': {
+              'SearchResult': [
+                if (request.url.queryParameters['searchTypes'] != 'people' &&
+                    request.url.queryParameters['query'] == 'Bug')
+                  {'Metadata': episode},
+              ],
+            },
+          });
+        },
+      );
+      addTearDown(client.close);
+      manager.debugRegisterClientForTesting(client);
+      for (final query in ['Bug', 'Bu']) {
+        final result = await service.searchAcrossServers(query, hiddenLibraryKeys: {'plex-1:8'});
+        expect(_hitIds(result), unorderedEquals(['ep', 'movie']));
+        expect(result.candidates.singleWhere((item) => item.kind == MediaKind.episode).grandparentId, 'show');
+      }
+      expect(hubCalls, 2);
+    });
+
     test('Plex search retains an unstamped hit when its resolved library is selected', () async {
       final client = testPlexClient(
         serverId: ServerId('plex-1'),
@@ -1331,7 +1417,9 @@ void main() {
       final winner = (results.hits.single as MediaSearchHit).item;
       expect(winner.libraryId, 'shows');
       expect(winner.libraryTitle, 'Shows');
-      final plexTitleRequest = plexRequests.singleWhere((url) => url.queryParameters['searchTypes'] != 'people');
+      final plexTitleRequest = plexRequests.singleWhere(
+        (url) => url.path == '/library/search' && url.queryParameters['searchTypes'] != 'people',
+      );
       expect(plexTitleRequest.queryParameters['query'], 'Spider Man');
       expect(plexTitleRequest.queryParameters['limit'], '100');
       expect(plexTitleRequest.queryParameters['searchTypes'], 'movies,tv,music,otherVideos');

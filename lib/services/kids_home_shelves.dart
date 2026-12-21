@@ -15,7 +15,36 @@ typedef KidsHomeShelves = ({
   List<MediaItem> favorites,
   List<MediaItem> episodes,
   List<MediaItem> parentPicks,
+  Map<String, List<MediaItem>> collections,
 });
+
+Future<MediaItem?> resolveKidsSavedItem(
+  String key, {
+  required MultiServerProvider servers,
+  required HiddenLibrariesProvider? hidden,
+  required AbortController abort,
+  required bool Function() current,
+}) async {
+  final ids = parseGlobalKey(key);
+  if (ids == null || !current() || abort.isAborted || !servers.onlineServerIds.contains(ids.serverId.value))
+    return null;
+  final client = servers.getClientForServer(ids.serverId);
+  if (client == null || client.isOfflineMode) return null;
+  final item = client is PreviewMetadataClient
+      ? await (client as PreviewMetadataClient).fetchPreviewItem(ids.ratingKey, abort: abort)
+      : await client.fetchItem(ids.ratingKey);
+  if (item == null ||
+      item.globalKey != key ||
+      item.serverId != client.serverId.value ||
+      item.isCatalogItem ||
+      !current() ||
+      abort.isAborted)
+    return null;
+  final copy = item.libraryId == null ? await client.stampLibrary(item) : item;
+  if (!current() || abort.isAborted || copy.libraryId == null || hidden?.allowsItem(copy) == false) return null;
+  final kids = KidsProfileService.instance;
+  return kids.allowedItem(kids.withContext(copy));
+}
 
 Future<KidsHomeShelves> loadKidsHomeShelves({
   required String child,
@@ -76,16 +105,18 @@ Future<KidsHomeShelves> loadKidsHomeShelves({
       : client.fetchItem(id);
 
   Future<List<MediaItem>> resolveKeys(Iterable<String> keys) => load(keys, (key) async {
-    final ids = parseGlobalKey(key);
-    final client = clientFor(ids?.serverId.value);
-    if (ids == null || client == null) return const <MediaItem>[];
-    final item = await fetch(client, ids.ratingKey);
-    if (item == null || item.globalKey != key) return const <MediaItem>[];
-    return [?(await allowedCopy(item, client))];
+    return [?(await resolveKidsSavedItem(key, servers: servers, hidden: hidden, abort: abort, current: active))];
   });
 
   List<MediaItem> replay = const [], favorites = const [], episodes = const [], parentPicks = const [];
-  KidsHomeShelves snapshot() => (replay: replay, favorites: favorites, episodes: episodes, parentPicks: parentPicks);
+  final collections = <String, List<MediaItem>>{};
+  KidsHomeShelves snapshot() => (
+    collections: Map.unmodifiable(collections),
+    replay: replay,
+    favorites: favorites,
+    episodes: episodes,
+    parentPicks: parentPicks,
+  );
   void publish() {
     if (active()) onPartial?.call(snapshot());
   }
@@ -96,6 +127,11 @@ Future<KidsHomeShelves> loadKidsHomeShelves({
   }
 
   Future<void> readParentPicks() async {
+    final sent = {...kids.sentKeys(child), ...kids.learningKeys(child)}.toList();
+    if (sent.isNotEmpty) {
+      parentPicks = unique(await resolveKeys(sent.reversed.take(16)));
+      publish();
+    }
     if (shared == null || matcher == null || !active()) return;
     final picks = await load(shared.items, (entry) async {
       if (!active() || !entry.ids.toExternalIds().hasCatalogIds) return const <MediaItem>[];
@@ -114,7 +150,7 @@ Future<KidsHomeShelves> loadKidsHomeShelves({
       }
       return const <MediaItem>[];
     }, limit: 24);
-    parentPicks = unique(picks);
+    parentPicks = unique([...parentPicks, ...picks]);
     publish();
   }
 
@@ -152,6 +188,12 @@ Future<KidsHomeShelves> loadKidsHomeShelves({
     }),
     readFavorites(),
     readParentPicks(),
+    for (final name in KidsProfileService.collections)
+      if (kids.collectionKeys(child, name).isNotEmpty)
+        resolveKeys(kids.collectionKeys(child, name).reversed.take(16)).then((items) {
+          collections[name] = items;
+          publish();
+        }),
   ]);
   return snapshot();
 }

@@ -169,7 +169,10 @@ class NavigationRailItem extends StatelessWidget {
   Color? _indicatorColorForLayout(MonoTokens t, {required bool focused, required bool collapsedLayout}) {
     // The collapsed TV rail is a transparent overlay strip; a persistent
     // active pill over artwork is noise there, so it shows focus only.
-    final showSelected = isSelected && !suppressSelectedBackground && !(collapsedLayout && PlatformDetector.isTV() && !PlatformDetector.isDesktopOS());
+    final showSelected =
+        isSelected &&
+        !suppressSelectedBackground &&
+        !(collapsedLayout && PlatformDetector.isTV() && !PlatformDetector.isDesktopOS());
     if (focused) return t.text.withValues(alpha: showSelected ? selectedFocusAlpha : focusAlpha);
     if (showSelected) return t.text.withValues(alpha: 0.1);
     return null;
@@ -458,7 +461,8 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
   static Duration get expandDuration => DevicePerformance.reducedDuration(const Duration(milliseconds: 250));
   static const Curve expandCurve = Curves.easeInOutCubicEmphasized;
 
-  static double collapsedWidthForContext(BuildContext _) => PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() ? tvCollapsedWidth : collapsedWidth;
+  static double collapsedWidthForContext(BuildContext _) =>
+      PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() ? tvCollapsedWidth : collapsedWidth;
 
   /// Edge padding around the item column; collapsed rails center their items
   /// (72px in the 80px desktop strip, 40px in the 48px TV strip).
@@ -652,6 +656,8 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
         return 'kidsMovies';
       case NavigationTabId.kidsShows:
         return 'kidsShows';
+      case NavigationTabId.kidsWorlds:
+        return 'kidsWorlds';
     }
   }
 
@@ -902,7 +908,9 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
     // way back into the now-playing screen there; desktop already has the
     // mini-player for that.
     final musicService = context.watch<MusicPlaybackService?>();
-    final nowPlayingTrack = widget.isOfflineMode || !PlatformDetector.isTV() || PlatformDetector.isDesktopOS() ? null : musicService?.currentTrack;
+    final nowPlayingTrack = widget.isOfflineMode || !PlatformDetector.isTV() || PlatformDetector.isDesktopOS()
+        ? null
+        : musicService?.currentTrack;
 
     // Listen to fullscreen + the groupLibrariesByServer / showExploreTab
     // settings so the rail rebuilds when they are toggled in Appearance, and to
@@ -983,7 +991,9 @@ class SideNavigationRailState extends State<SideNavigationRail> with MountedSetS
                     // platform.
                     Positioned.fill(
                       child: AnimatedOpacity(
-                        opacity: PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() && !_isFloatingPanel ? 0.0 : 1.0,
+                        opacity: PlatformDetector.isTV() && !PlatformDetector.isDesktopOS() && !_isFloatingPanel
+                            ? 0.0
+                            : 1.0,
                         // Shares the width morph's duration/curve: a shorter
                         // fade strands a fully grown, fully transparent panel
                         // over the content part-way through the collapse.

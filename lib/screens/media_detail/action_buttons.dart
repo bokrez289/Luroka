@@ -232,7 +232,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
     // signals multiple versions; handhelds also use it for streaming quality.
     final itemServerId = serverIdOrNull(metadata.serverId);
     final target = _playbackTargetItem(metadata);
-    final episodeLabel = isTv && target?.isEpisode == true
+    final episodeLabel = (isTv || metadata.isShow || metadata.isSeason) && target?.isEpisode == true
         ? formatSeasonEpisodeLabel(target!.parentIndex, target.index)
         : null;
     final versionMetadata = target == null ? metadata : _playbackSources[target.globalKey]?.item ?? target;
@@ -907,8 +907,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MobilePlaybackActions(
-            label: playActionLabel,
-            contextLabel: metadata.isShow ? playButtonLabel : null,
+            label: episodeLabel == null ? playActionLabel : '$playActionLabel $episodeLabel',
             icon: playButtonIcon,
             onPlay: () => unawaited(onPlayPressed()),
             onRestart: target?.hasMeaningfulProgress == true ? () => unawaited(restart()) : null,
@@ -988,7 +987,7 @@ extension _MediaDetailActionButtons on _MediaDetailScreenState {
                 child: playback,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             utilities,
           ],
           if (metadata.isEpisode) ...[

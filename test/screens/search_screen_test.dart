@@ -40,6 +40,7 @@ import 'package:luroka/models/seerr/seerr_request.dart';
 import 'package:luroka/services/seerr/seerr_client.dart';
 import 'package:luroka/services/storage_service.dart';
 import 'package:luroka/services/settings_service.dart';
+import 'package:luroka/focus/focus_theme.dart';
 import 'package:luroka/services/kids_profile_service.dart';
 import 'package:luroka/theme/mono_theme.dart';
 import 'package:luroka/utils/platform_detector.dart';
@@ -287,6 +288,9 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchKindChipAll');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchScopeLibrary');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
@@ -330,6 +334,7 @@ void main() {
     (key.currentState! as SearchInputFocusable).submitSearchQuery('Dune');
     await tester.pumpAndSettle();
     for (final direction in [
+      LogicalKeyboardKey.arrowUp,
       LogicalKeyboardKey.arrowUp,
       LogicalKeyboardKey.arrowRight,
       LogicalKeyboardKey.select,
@@ -694,6 +699,12 @@ void main() {
           await tester.pumpAndSettle();
           final cards = find.byType(FocusableMediaCard);
           expect(cards, findsOneWidget);
+          if (tv) {
+            expect(tester.getSize(find.byType(LibraryOverviewPreview)).width, greaterThan(1100));
+          } else {
+            expect(find.text(t.search.bestMatch), findsOneWidget);
+            expect(find.byType(LibraryOverviewPreview), findsOneWidget);
+          }
           final count = kidsProfile ? 2 : 3;
           final card = tester.widget<FocusableMediaCard>(cards);
           expect((card.item as MediaItem).raw?['lurokaCopyCount'], count);
@@ -736,6 +747,61 @@ void main() {
     expect(score, findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('TV Library fills the height for many titles without episodes or people', (tester) async {
+    await cinemaFonts(tester);
+    // The persistent TV navigation dock occupies 64 of the 540 logical pixels.
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      size: const Size(960, 476),
+      items: [
+        for (var i = 0; i < 99; i++)
+          testMediaItem(
+            id: 'movie-$i',
+            title: 'Bug $i',
+            kind: i.isEven ? MediaKind.movie : MediaKind.show,
+            serverId: 'server_1',
+          ),
+      ],
+    );
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('bu');
+    await tester.pumpAndSettle();
+    final cards = find.byType(FocusableMediaCard);
+    expect(tester.getSize(cards.at(1)).height, inInclusiveRange(280, 310));
+    expect(tester.getTopRight(cards.at(3)).dx, lessThanOrEqualTo(960));
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    await captureCinema(tester, 'full-search');
+    for (var i = 0; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(tester.getTopRight(find.byType(LibraryOverviewPreview)).dx, lessThanOrEqualTo(960));
+    }
+  });
+
+  testWidgets('two TV Library matches fill the row as focus moves', (tester) async {
+    await cinemaFonts(tester);
+    final (_, key) = await _pumpTvSearchScreen(
+      tester,
+      size: const Size(960, 540),
+      items: [
+        for (final id in ['1', '2'])
+          testMediaItem(id: id, title: 'Journey $id', kind: MediaKind.movie, serverId: 'server_1'),
+      ],
+    );
+    (key.currentState! as SearchInputFocusable).submitSearchQuery('Journey');
+    await tester.pumpAndSettle();
+    final cards = find.byType(FocusableMediaCard);
+    expect(cards, findsNWidgets(2));
+    final expanded = tester.getSize(cards.first).width;
+    expect(expanded, greaterThan(960 * .65));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(cards.last).width, closeTo(expanded, 1));
+    final glow = find.descendant(of: find.byType(CompositedTransformFollower), matching: find.byType(CustomPaint));
+    expect(tester.widget<CustomPaint>(glow).size.width, closeTo(expanded + 2 * FocusTheme.focusGlowExtent, 1));
+    expect(tester.getTopRight(cards.last).dx, inInclusiveRange(900, 960));
+    await captureCinema(tester, 'library-pair');
   });
 
   testWidgets('TV Search separates wide episode stills and returns to the expanded title', (tester) async {
@@ -793,6 +859,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump();
     expect(client.queries, ['movie']);
+    expect(find.byType(FocusableTabChip), findsNWidgets(5));
     expect(find.byType(FocusableMediaCard), findsOneWidget);
     expect(find.byWidget(LoadingIndicatorBox.sliver), findsNothing);
     client.peopleGate!.complete();
@@ -1345,7 +1412,7 @@ void main() {
     expect(client.queries, ['movie']);
     // The source line always carries the full provenance: backend icon,
     // server name, then library name.
-    expect(find.text('Movies'), findsOneWidget);
+    expect(find.widgetWithText(FocusableMediaCard, 'Movies'), findsOneWidget);
     expect(find.text('Anime'), findsOneWidget);
     expect(find.byType(BackendBadge), findsNWidgets(2));
   });
@@ -1363,7 +1430,7 @@ void main() {
     (key.currentState! as SearchInputFocusable).submitSearchQuery('movie');
     await tester.pumpAndSettle();
 
-    expect(find.text('Movies'), findsOneWidget);
+    expect(find.widgetWithText(FocusableMediaCard, 'Movies'), findsOneWidget);
     expect(find.text('Anime'), findsOneWidget);
   });
 
@@ -1414,7 +1481,7 @@ void main() {
 
     (key.currentState! as SearchInputFocusable).submitSearchQuery('movie');
     await tester.pumpAndSettle();
-    expect(find.text('Movies'), findsOneWidget);
+    expect(find.widgetWithText(FocusableMediaCard, 'Movies'), findsOneWidget);
 
     // A fresh fetchItem carries no library context (a Jellyfin /Items/{id}
     // response has none); the merge must keep the stamp search applied.
@@ -1435,21 +1502,33 @@ void main() {
       tester.widget<LibraryOverviewPreview>(find.byType(LibraryOverviewPreview)).item.title,
       'Movie 1 (Refreshed)',
     );
-    expect(find.text('Movies'), findsOneWidget);
+    expect(find.widgetWithText(FocusableMediaCard, 'Movies'), findsOneWidget);
     final refreshed = tester.widget<FocusableMediaCard>(cardFinder).item as MediaItem;
     expect(refreshed.libraryId, '1');
     expect(refreshed.libraryTitle, 'Movies');
   });
 
-  testWidgets('kind chips appear only when results span multiple kinds', (tester) async {
+  testWidgets('TV library keeps core filters for one kind and adds other matching kinds', (tester) async {
     final (client, key) = await _pumpTvSearchScreen(tester);
     await tester.pumpAndSettle();
 
     (key.currentState! as SearchInputFocusable).submitSearchQuery('movie');
     await tester.pumpAndSettle();
 
-    // Single-kind results have nothing to filter.
-    expect(find.byType(FocusableTabChip), findsNothing);
+    expect(find.byType(FocusableTabChip), findsNWidgets(5));
+    expect(
+      tester
+          .widget<FocusableTabChip>(find.widgetWithText(FocusableTabChip, t.search.people))
+          .focusNode!
+          .canRequestFocus,
+      isTrue,
+    );
+    await tester.tap(find.widgetWithText(FocusableTabChip, t.libraries.groupings.episodes));
+    await tester.pumpAndSettle();
+    expect(find.text(t.messages.noResultsFound), findsOneWidget);
+    await tester.tap(find.widgetWithText(FocusableTabChip, t.libraries.groupings.all));
+    await tester.pumpAndSettle();
+    expect(find.byType(FocusableMediaCard), findsOneWidget);
 
     client.items
       ..clear()
@@ -1544,6 +1623,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchKindChipAll');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchInput');
@@ -1709,8 +1791,11 @@ void main() {
     (key.currentState! as SearchInputFocusable).submitSearchQuery('paw patrol');
     await tester.pumpAndSettle();
 
-    // Episodes are gone: the chip disappears and every remaining row shows.
-    expect(find.widgetWithText(FocusableTabChip, t.libraries.groupings.episodes), findsNothing);
+    final episodes = tester.widget<FocusableTabChip>(
+      find.widgetWithText(FocusableTabChip, t.libraries.groupings.episodes),
+    );
+    expect(episodes.isSelected, isFalse);
+    expect(episodes.focusNode!.canRequestFocus, isTrue);
     expect(find.byType(FocusableMediaCard), findsNWidgets(2));
   });
 
@@ -1809,16 +1894,15 @@ void main() {
     expect(screen.serverId, 'server_1');
   });
 
-  testWidgets('the People chip needs another filter option beside it and shows only people', (tester) async {
+  testWidgets('the People chip stays visible and shows only people', (tester) async {
     final (client, key) = await _pumpTvSearchScreen(tester, items: [], people: [_christophWaltz()]);
     await tester.pumpAndSettle();
     final searchInput = key.currentState! as SearchInputFocusable;
 
-    // People alone have nothing to filter.
     searchInput.submitSearchQuery('waltz');
     await tester.pumpAndSettle();
     expect(find.byType(PersonSearchRow), findsOneWidget);
-    expect(find.byType(FocusableTabChip), findsNothing);
+    expect(find.byType(FocusableTabChip), findsNWidgets(5));
 
     client.items.add(
       testMediaItem(
@@ -1838,15 +1922,15 @@ void main() {
     expect(find.byType(FocusableMediaCard), findsOneWidget);
     expect(find.byType(PersonSearchRow), findsOneWidget);
 
-    // D-pad: up from the first result to All, then right past Movies to People.
+    // Every category stays reachable even when Plex only supplies a few kinds.
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchFirstResult');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchKindChipAll');
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+    }
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'SearchPeopleChip');
 
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
@@ -1872,7 +1956,7 @@ void main() {
     client.people = [];
     searchInput.submitSearchQuery('waltz with bashir');
     await tester.pumpAndSettle();
-    expect(find.byType(FocusableTabChip), findsNothing);
+    expect(find.byType(FocusableTabChip), findsNWidgets(5));
     expect(find.byType(PersonSearchRow), findsNothing);
     expect(find.widgetWithText(FocusableMediaCard, 'Waltz with Bashir'), findsOneWidget);
   });

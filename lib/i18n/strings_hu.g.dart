@@ -35,7 +35,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsHu _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsHu $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsHu(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsHu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$hu tvEdgeMenu = _Translations$tvEdgeMenu$hu._(_root);
 	@override late final _Translations$showDetailLayout$hu showDetailLayout = _Translations$showDetailLayout$hu._(_root);
 	@override late final _Translations$iconStyles$hu iconStyles = _Translations$iconStyles$hu._(_root);
+	@override late final _Translations$kidsUi$hu kidsUi = _Translations$kidsUi$hu._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$hu extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Nyugodt éjszakai táj';
 	@override String get movieShelf => 'Filmidő';
-	@override String get showShelf => 'Találja meg a következő műsorát';
+	@override String get showShelf => 'TV-sorozatok';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Marquee';
 	@override String get electric => 'Elektromos';
@@ -901,7 +902,7 @@ class _Translations$kids$hu extends Translations$kids$en {
 	@override String get approvedOnlyHint => 'Nyiss meg egy filmet vagy sorozatot, majd válaszd a Továbbiak → Jóváhagyás gyerekeknek lehetőséget. Az életkori és könyvtári szabályok továbbra is érvényesek. Az új listaelemek nem kapnak automatikus jóváhagyást.';
 	@override String get approvedTitles => 'Jóváhagyott címek';
 	@override String get approveForKids => 'Jóváhagyás gyerekeknek';
-	@override String get watchAgain => 'Nézd újra';
+	@override String get watchAgain => 'Újranézés';
 	@override String get myFavorites => 'Kedvenceim';
 	@override String get newEpisodesOfMyShows => 'Sorozataim új epizódjai';
 	@override String get parentList => 'Szülő által választott MDBList';
@@ -974,7 +975,7 @@ class _Translations$kids$hu extends Translations$kids$en {
 	@override String get featuredOlder => 'A reflektorfényben';
 	@override String get moreInfo => 'További információ';
 	@override String get movies => 'Filmek';
-	@override String get shows => 'Műsorok';
+	@override String get shows => 'TV-sorozatok';
 	@override String get profiles => 'Profilok';
 	@override String get adultBadge => 'Felnőttek';
 	@override String get avatar => 'Válaszd ki a karaktered';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$hu extends Translations$iconStyles$en {
 	@override String get outline => 'Material Outline';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$hu extends Translations$kidsUi$en {
+	_Translations$kidsUi$hu._(TranslationsHu root) : this._root = root, super.internal(root);
+
+	final TranslationsHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Holdfény';
+	@override String get labelGalaxy => 'Galaxy';
+	@override String get labelRedCarpet => 'Vörös szőnyeg';
+	@override String get labelTreehouse => 'Faház';
+	@override String get labelBeach => 'Beach';
+	@override String get labelCastle => 'Kastély';
+	@override String get labelCamping => 'Kempingezés';
+	@override String get labelWinter => 'Tél';
+	@override String get labelUnderwater => 'Víz alatt';
+	@override String get labelTapYourFavourite => 'Koppintson a kedvencére';
+	@override String get labelDecideLater => 'Döntse el később';
+	@override String get labelGettingYourMovieReady => 'A film előkészítése…';
+	@override String get labelSkipIntro => 'Intro kihagyása';
+	@override String get labelWatchLater => 'Megnézem később';
+	@override String get labelSavedToWatchLater => 'Mentve a későbbi megtekintéshez';
+	@override String get labelRemovedFromWatchLater => 'Később eltávolítva a Megtekintésből';
+	@override String get labelCarousel => 'Körhinta';
+	@override String get labelBeforeBed => 'Lefekvés előtt';
+	@override String get labelNewForYou => 'Új neked';
+	@override String get labelLittleKids => 'Kisgyerekek';
+	@override String get labelWorlds => 'Világok';
+	@override String get labelExploreWorlds => 'Fedezd fel a világokat';
+	@override String get labelCharacters => 'Karakterek';
+	@override String get labelDinosaurs => 'Dinoszauruszok';
+	@override String get labelDinos => 'Dinók';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'A könyvtárlista nem érhető el. Ellenőrizze a szerverkapcsolatot.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'A szerverkönyvtárlista hiányos. Ellenőrizze a szerver elérhetőségét.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'A csatlakoztatott szerverek nem adtak vissza könyvtárakat.';
+	@override String get labelTravel => 'Utazás';
+	@override String get labelWatchAgain => 'Újranézés';
+	@override String get labelChooseATitle => 'Válasszon egy címet';
+	@override String get labelAllTitles => 'Minden cím';
+	@override String get labelQuickWatch => 'Rövid műsorok';
+	@override String get labelAddedToMyFavourites => 'Hozzáadva a kedvenceimhez';
+	@override String get labelRemovedFromMyFavourites => 'Eltávolítva a kedvenceim közül';
+	@override String get labelPickAStory => 'Válassz történetet';
+	@override String get labelNotTonight => 'Ma este nem';
+	@override String get labelIdWatchIt => 'Megnézném';
+	@override String get labelLoveIt => 'Imádom!';
+	@override String get labelAnything => 'Bármit';
+	@override String get labelViewer => 'Néző';
+	@override String get labelNewToUs => 'Új nekünk';
+	@override String get labelFavourites => 'Kedvencek';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Ezúttal nincs fogadó. Próbálja meg keverni a filmeket.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Ez a film már nem mindenki számára elérhető.';
+	@override String get labelOff => 'Ki';
+	@override String get labelShuffle => 'Keverés';
+	@override String get labelGuest => 'Vendég';
+	@override String get labelAddSomeone => 'Adjon hozzá valakit';
+	@override String get labelMum => 'Anya';
+	@override String get labelDad => 'Apa';
+	@override String get labelFriend => 'Barát';
+	@override String get labelEnterAName => 'Adjon meg egy nevet';
+	@override String get labelChooseADifferentName => 'Válasszon másik nevet.';
+	@override String get labelCancel => 'Mégse';
+	@override String get labelAdd => 'Hozzáadás';
+	@override String get labelFamilyNight => 'Családi est';
+	@override String get labelJustMe => 'Csak én';
+	@override String get labelWatchTogether => 'Közös filmnézés';
+	@override String get labelPastNights => 'Korábbi esték';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Mindenki szavaz. A vendégek betartják a gyerekek megtekintési korlátait.';
+	@override String get labelContinue => 'Folytatás';
+	@override String get labelFunny => 'Vicces';
+	@override String get labelMagic => 'Varázslat';
+	@override String get labelAdventure => 'Kaland';
+	@override String get labelAnimals => 'Állatok';
+	@override String get labelSleepy => 'Álmos';
+	@override String get labelAnyLength => 'Bármilyen hosszúságú';
+	@override String get labelUpTo30Min => 'Akár 30 perc';
+	@override String get labelUpTo1Hour => 'Akár 1 óra';
+	@override String get labelFullMovie => 'Teljes film';
+	@override String get labelSkipAndSurpriseUs => 'Hagyd ki és lepj meg minket';
+	@override String get labelFindMovies => 'Keressen filmeket';
+	@override String get labelPickForUs => 'Válasszon nekünk';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Az összes megfelelő film már itt van.';
+	@override String get labelChooseAnotherMovie => 'Válassz másik filmet';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Még nincsenek mérkőzések. Próbáljon más hangulatot vagy hosszúságot.';
+	@override String get labelStartVoting => 'Kezdj el szavazni';
+	@override String get labelPickForMe => 'Válassz nekem';
+	@override String get labelBrowseAll => 'Az összes böngészése';
+	@override String get labelReplaceLast => 'Cserélje ki az utolsót';
+	@override String get labelAddMovie => 'Film hozzáadása';
+	@override String get labelChooseYourMovie => 'Válassza ki a filmet';
+	@override String get label01Or2Points => '0, 1 vagy 2 pont';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Még mindig döntetlen! Véletlenszerű sorsolás választotta ki ezt a filmet.';
+	@override String get labelStartMovie => 'Indítsa el a filmet';
+	@override String get labelHideResults => 'Eredmények elrejtése';
+	@override String get labelSeeResults => 'Lásd az eredményeket';
+	@override String get labelVoteAgain => 'Szavazz újra';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Az itt elindított filmek ezen a polcon jelennek meg.';
+	@override String get labelCouldNotSaveYourCinema => 'Nem sikerült menteni a mozit.';
+	@override String get labelDidYouEnjoyIt => 'Élvezted?';
+	@override String get labelLovedIt => 'Nagyon tetszett';
+	@override String get labelItWasGood => 'Jó volt';
+	@override String get labelNotForMe => 'Nekem nem';
+	@override String get labelCouldNotSaveYourRating => 'Nem sikerült menteni az értékelést.';
+	@override String get labelMovieNight => 'Filmest';
+	@override String get labelWhosWatching => 'Ki figyel?';
+	@override String get labelWhatsTheMood => 'Milyen a hangulat?';
+	@override String get labelChooseAMoodAndALength => 'Válasszon hangulatot és hosszt.';
+	@override String get labelTonightsNominees => 'A ma esti jelöltek';
+	@override String get labelChooseAMovieOrBrowseAll => 'Válasszon egy filmet, vagy böngésszen az összes között.';
+	@override String get labelChooseAPosterToReplaceIt => 'Válasszon egy posztert a helyére.';
+	@override String get labelYourVotesArePrivate => 'A szavazatai privátak.';
+	@override String get labelReady => 'Kész';
+	@override String get labelItsATie => 'Ez egy döntetlen!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Értékelje újra a döntősöket. Egy másik döntetlen véletlenszerű sorsolásra kerül.';
+	@override String get labelFinalVote => 'Végső szavazás';
+	@override String get labelStillTied => 'Még mindig döntetlen!';
+	@override String get labelLetTheWheelDecide => 'Hagyja, hogy a kerék döntsön.';
+	@override String get labelTonightsMovie => 'A ma esti film';
+	@override String get labelTonightsWinner => 'A ma esti nyertes!';
+	@override String get labelChosenByDraw => 'Sorsolással választották ki';
+	@override String get labelChooseAMovieToRateIt => 'Válasszon ki egy filmet az értékeléshez.';
+	@override String get labelYourCinema => 'A mozi';
+	@override String get labelRememberedForYourNextMovieNight => 'Emlékeztek a következő filmes estére.';
+	@override String get labelNoIntro => 'Nincs bevezető';
+	@override String get labelOriginal => 'Eredeti';
+	@override String get labelLagoon => 'Lagúna';
+	@override String get labelPeach => 'Őszibarack';
+	@override String get labelLilac => 'Lila';
+	@override String get labelSailor => 'Tengerész';
+	@override String get labelExplorer => 'Explorer';
+	@override String get labelBest => 'Legjobb';
+	@override String get labelMovies => 'Filmek';
+	@override String get labelLibraryUnavailable => 'A könyvtár nem érhető el';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Nincs több engedélyezett epizód';
+	@override String get labelWholeSeason => 'Az egész szezont';
+	@override String get labelSaveSelection => 'Kiválasztás mentése';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Nem sikerült betölteni az epizódokat. Próbáld újra.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Egyetlen film sem illik ehhez az utazáshoz. Próbáljon ki több időt vagy szabad helyet.';
+	@override String get labelSelected => 'Kiválasztva';
+	@override String get labelDownloaded => 'Letöltve';
+	@override String get labelSmallest => 'A legkisebb';
+	@override String get labelPackForMyTrip => 'Csomagolj az utazásomra';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Válassza ki az utazás hosszát és a fájlpreferenciát. A Pack for my trip felváltja a választékot a megfelelő filmekre. A minőség az elérhető verzióktól függ.';
+	@override String get labelSearchTitles => 'Címek keresése';
+	@override String get labelJumpToLetter => 'Ugrás a betűre';
+	@override String get labelAll => 'Mind';
+	@override String get labelShows => 'TV-sorozatok';
+	@override String get labelNoTitlesHereYet => 'Itt még nincsenek címek';
+	@override String get labelCouldNotCancelDownload => 'Nem sikerült megszakítani a letöltést';
+	@override String get labelShow => 'TV-sorozat';
+	@override String get labelContinueWatching => 'Folytassa a figyelést';
+	@override String get labelShortAdventures => 'Rövid kalandok';
+	@override String get labelMiniMovies => 'Mini filmek';
+	@override String get labelSomethingNew => 'Valami újat';
+	@override String get labelFindMoreShows => 'További műsorok keresése';
+	@override String get labelResume => 'Folytatás';
+	@override String get labelPlay => 'Lejátszás';
+	@override String get labelStartWatching => 'Kezdje el nézni';
+	@override String get labelPreviousTitle => 'Előző cím';
+	@override String get labelNextTitle => 'Következő cím';
+	@override String get labelDetails => 'Részletek';
+	@override String get labelRemoveFavourite => 'Kedvenc eltávolítása';
+	@override String get labelAddFavourite => 'Kedvenc hozzáadása';
+	@override String get labelRemoveFromWatchLater => 'Eltávolítás a Megtekintésből később';
+	@override String get labelAddToWatchLater => 'Hozzáadás a későbbi megtekintéshez';
+	@override String get labelPlayAgain => 'Játssz újra';
+	@override String get labelMoreEpisodes => 'Még több epizód';
+	@override String get labelJustOneEpisode => 'Csak egy epizód';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Fejezze be a filmet vagy epizódot, és itt megjelenik.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Az elkészült történeteid jelenleg nem érhetők el.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Válaszd ki az első történetedet ehhez a gyűjteményhez.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Ezúttal egyetlen történet sem illik hozzá. Próbálkozzon hosszabb választással.';
+	@override String get labelPickAnotherStory => 'Válassz egy másik történetet';
+	@override String get labelAddTitles => 'Címek hozzáadása';
+	@override String get labelKidsRadio => 'Gyerekrádió';
+	@override String get labelMyFavourites => 'Kedvenceim';
+	@override String get labelSomeStoriesAreUnavailable => 'Néhány történet nem érhető el';
+	@override String get labelSeeAll => 'Összes';
+	@override String get labelMyCollections => 'A gyűjteményeim';
+	@override String get labelEditCollections => 'Gyűjtemények szerkesztése';
+	@override String get labelPrepareForTravelParentPin => 'Felkészülés az utazásra · Szülői PIN-kód';
+	@override String get labelWaitingForAnAvailableCopy => 'Várakozás a rendelkezésre álló példányra';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Várja, hogy a műsorvezető válasszon egy filmet';
+	@override String get labelThemeColour => 'Téma színe';
+	@override String get labelDefault => 'Alapértelmezett';
+	@override String get labelSaved => 'Mentve';
+	@override String get labelCouldNotPlayThisTrack => 'Nem sikerült lejátszani ezt a számot.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Jelenleg nem állnak rendelkezésre jóváhagyott számok.';
+	@override String get labelSleepTimer => 'Elalváskapcsoló';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Szülő által kiválasztott zene és történetek';
+	@override String get labelTravelMyDownloads => 'Utazás • Saját letöltések';
+	@override String get labelWaitingForAParent => 'Szülőre várva';
+	@override String get labelAskAParent => 'Kérdezz meg egy szülőt';
+	@override String get labelHomeStyle => 'Otthoni stílus';
+	@override String get labelAuto => 'Auto';
+	@override String get labelKids => 'Gyerekek';
+	@override String get labelOlderKids => 'Idősebb gyerekek';
+	@override String get labelMyCompanion => 'A társam';
+	@override String get labelReadFocusedTitlesAloud => 'Olvassa fel hangosan a fókuszált címeket';
+	@override String get labelHomeAvatarAccessory => 'Otthoni avatar kiegészítő';
+	@override String get labelOutfit => 'Felszerelés';
+	@override String get labelColour => 'Szín';
+	@override String get labelFamilyIntelligence => 'Családi intelligencia';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Ellenőrizze a korhatár-besorolást, tekintse át a címeket és állítson be tartalmi korlátokat';
+	@override String get labelSensitiveContent => 'Érzékeny tartalom';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Elrejti az egyezéseket az angol leírásokban, műfajokban és tanácsokban. A hiányzó vagy hiányos címkék kihagyhatnak jeleneteket.';
+	@override String get labelTravelDownloadAllowance => 'Utazási letöltési támogatás';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'A bejelentett médiaméreteket használja. A meglévő letöltések megmaradnak.';
+	@override String get labelNoLimit => 'Nincs korlátozás';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'A következő epizód automatikus lejátszása';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Mindig kapcsolja ki a lefekvés előtti utolsó 30 percben.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Csak lefekvés előtti filmeket indítson el';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'A teljes futásidőt használja. A futásidő nélküli filmeknél ezt ki kell kapcsolni.';
+	@override String get labelSaturdayAndSunday => 'Szombat és vasárnap';
+	@override String get labelUseDailyLimit => 'Használja a napi limitet';
+	@override String get labelLearningHours => 'Tanulási órák';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Csak a szülő által a Kids-profilokban megjelölt címek játszhatók le ezekben az órákban. A megjelölt címek nélkül a lejátszás le van tiltva.';
+	@override String get labelLearningStarts => 'Kezdődik a tanulás';
+	@override String get labelLearningEnds => 'A tanulás véget ér';
+	@override String get labelLearning => 'Tanulás';
+	@override String get labelReviewOnThisDevice => 'Vélemény erről az eszközről';
+	@override String get labelAllowOnePlaybackStart => 'Lejátszás egyszeri indításának engedélyezése';
+	@override String get labelApproveThisEpisode => 'Jóváhagyni ezt az epizódot';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Mindig hagyja jóvá • az életkor és a könyvtári szabályok továbbra is érvényesek';
+	@override String get labelDeny => 'Megtagadás';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Nincsenek könyvtárcímek a Kezdőlapon. Nyisson meg egy filmet vagy műsort, és válassza a Gyermekprofilok lehetőséget.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'A szülő minősítés kitöltheti a hiányzó minősítést. Továbbra is szigorúbb életkori és könyvtári szabályok érvényesek.';
+	@override String get labelParentMinimumAge => 'Szülő minimális életkora';
+	@override String get labelNotSet => 'Nincs beállítva';
+	@override String get labelNotAssessed => 'Nincs értékelve';
+	@override String get labelBlockThisTitle => 'Blokkolja ezt a címet';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'Ütköző címazonosítók · ellenőrizze a szerver egyezését';
+	@override String get labelBlocked => 'Blokkolt';
+	@override String get labelFamilyGuide => 'Családi útmutató';
+	@override String get labelMovieNightCinemaIntro => 'Movie Night mozi intro';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'A film betöltése közben mutasd meg a mozit.';
+	@override String get labelWorldsLibraryCheck => 'A világ könyvtárának ellenőrzése';
+	@override String get labelAllAvailableLibrariesLoaded => 'Az összes elérhető könyvtár betöltve.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Ellenőrizze az egyesült államokbeli, egyesült királyságbeli és német tanúsítványokat a TMDB-n keresztül, és keressen tartalmi nyomokat a Cinemeta leírásában. A megosztási cím azonosítóit ellenőrzi, nem a gyermekadatokat. Az értékeléseket a rendszer ezen az eszközön menti.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Nézze meg a filmeket és a műsorokat a Kezdőlapon';
+	@override String get labelCheckThisTitle => 'Ellenőrizze ezt a címet';
+	@override String get labelOnlyVerifiedTitles => 'Csak ellenőrzött címek';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'A nem bejelölt címek és az ütköző értékelések elrejtése az ellenőrzésig. Ismert életkor szükséges.';
+	@override String get labelContentLimits => 'Tartalmi korlátok';
+	@override String get labelMaximumIntensityAllowed => 'Maximális megengedett intenzitás';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Felhasználja az Ön értékeléseit és angol metaadatai nyomait. A címkézetlen jelenetek kimaradhatnak.';
+	@override String get labelNeedsReview => 'Felülvizsgálatra szorul';
+	@override String get labelCheckedTitles => 'Ellenőrzött címek';
+	@override String get labelPyjamas => 'Pizsama';
+	@override String get labelGoodnight => 'Jó éjt';
+	@override String get labelFinishThisEpisode => 'Fejezd be ezt az epizódot';
+	@override String get labelRemoveFromKidsRadio => 'Eltávolítás a Kids Radio-ból';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Hozzáadás a Kids Radiohoz • A minősítési és könyvtári szabályok érvényesek';
+	@override String get labelRemoveFromAskAParent => 'Eltávolítás a Kérdezd meg egy szülőtől';
+	@override String get labelShowTitleInAskAParent => 'Cím megjelenítése a Kérdezd meg egy szülőt';
+	@override String get labelRemoveFromLearningHours => 'Távolítsa el a tanulási órákról';
+	@override String get labelAllowDuringLearningHours => 'Tanulási órákban engedélyezni';
+	@override String get labelRemoveFromParentPicks => 'Eltávolítás a szülői választások közül';
+	@override String get labelSendToParentPicks => 'Küldje el a kiválasztott szülőknek';
+	@override String get labelUnhide => 'Felfed';
+	@override String get labelHide => 'Elrejtés';
+	@override String get labelRemoveApproval => 'Távolítsa el a jóváhagyást';
+	@override String get labelApprove => 'Jóváhagyni';
+	@override String get labelApproveForAllLinkedKids => 'Jóváhagyás minden kapcsolt gyereknél';
+	@override String get labelParentPicks => 'Szülő választ';
+	@override String get labelSpace => 'Világűr';
+	@override String get labelBecauseYouLove => 'Mert szereted…';
+	@override String get labelNewAdventures => 'Új kalandok';
+	@override String get labelCosyStories => 'Hangulatos történetek';
+	@override String get labelMadeForYou => 'Neked készült';
+	@override String get labelFastFun => 'Gyors és szórakoztató';
+	@override String get labelHeroes => 'Hősök';
+	@override String get labelFairyTales => 'Tündérmesék';
+	@override String get labelSingAlong => 'Énekelj együtt';
+	@override String get labelRobots => 'Robotok';
+	@override String get labelDragons => 'Sárkányok';
+	@override String get labelMysteries => 'Rejtélyek';
+	@override String get labelSports => 'Sport';
+	@override String get labelPirates => 'Kalózok';
+	@override String get labelBedtime => 'Lefekvés';
+	@override String get labelTogether => 'Együtt';
+	@override String get labelCrown => 'Koronát';
+	@override String get labelFlower => 'Virág';
+	@override String get labelStar => 'Csillag';
+	@override String get labelHeadphones => 'Fejhallgató';
+	@override String get labelNone => 'Egyik sem';
+	@override String get labelFox => 'Fox';
+	@override String get labelBear => 'Medve';
+	@override String get labelOwl => 'Bagoly';
+	@override String get labelPanda => 'Panda';
+	@override String get labelCat => 'Kat';
+	@override String get labelDog => 'Kutya';
+	@override String get labelScaryScenes => 'Ijesztő jelenetek';
+	@override String get labelViolence => 'Erőszak';
+	@override String get labelStrongLanguage => 'Erős nyelv';
+	@override String get labelMatureThemes => 'Felnőtt témák';
+	@override String get labelFlashingLights => 'Villogó fények';
+	@override String get labelIntenseScenes => 'Intenzív jelenetek';
+	@override String get labelSexualContent => 'Szexuális tartalom';
+	@override String get labelAlcoholAndDrugs => 'Alkohol és drogok';
+	@override String get labelMild => 'Enyhe';
+	@override String get labelModerate => 'Mérsékelt';
+	@override String get labelStrong => 'Erős';
+	@override String get labelWatchRequest => 'Megtekintési kérelem';
+	@override String get labelIncludingShortEpisodes => 'Beleértve a rövid epizódokat is';
+	@override String get labelSpaceUnknown => 'Ismeretlen tér';
+	@override String get labelUnrated => 'Nem minősített';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Csatlakoztassa a TMDB-t a Discoverben a tanúsítványok megszerzéséhez.';
+	@override String get labelMovie => 'Film';
+	@override String welcomeName({required Object name}) => 'Üdvözöljük, ${name}';
+	@override String turnName({required Object name}) => '${name}-en a sor';
+	@override String passName({required Object name}) => 'Tovább a ${name}-re';
+	@override String chooseDevice({required Object name}) => 'Hagyja, hogy a ${name} válasszon';
+	@override String voteDevice({required Object name}) => 'Szavazz a ${name}-re';
+	@override String seatCount({required Object count}) => '8 helyből ${count} betöltött';
+	@override String voterCount({required Object number, required Object total}) => 'Szavazó ${number}/${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number}/${total}';
+	@override String pointTotal({required Object score}) => '${score} pont';
+	@override String availableTime({required Object count}) => '${count} perc áll rendelkezésre';
+	@override String minutesShort({required Object count}) => '${count} perc';
+	@override String minutesLeft({required Object count}) => '${count} perc van hátra';
+	@override String hoursShort({required Object count}) => '${count} óra';
+	@override String cinemaName({required Object name}) => 'Mozi: ${name}';
+	@override String becauseTitle({required Object name}) => 'Mert a ${name}-et nézted';
+	@override String addCollection({required Object name}) => 'Add hozzá a ${name}-hez';
+	@override String removeCollection({required Object name}) => 'Távolítsa el a ${name}-ről';
+	@override String travelTitle({required Object count}) => 'Letöltés kiválasztva (${count})';
+	@override String travelQueue({required Object count}) => '${count} sorban áll';
+	@override String travelMissing({required Object count}) => '${count} nincs sorban. Ellenőrizze a csatlakozási, tárolási és letöltési beállításokat.';
+	@override String spaceFree({required Object size}) => '${size} elérhető';
+	@override String spaceSelected({required Object size}) => '${size} kiválasztva';
+	@override String checkingTitles({required Object total, required Object number}) => '${total}/${number} ellenőrzése';
+	@override String checkedTitles({required Object count}) => '${count} ellenőrizve';
+	@override String failedTitles({required Object count}) => '${count} nem elérhető';
+	@override String cannotOpen({required Object name}) => 'Nem sikerült megnyitni a ${name}-et.';
+	@override String serverRating({required Object name}) => 'Szerver: ${name}';
+	@override String parentRating({required Object name}) => 'Szülő: ${name}';
+	@override String contentClues({required Object name}) => 'Cinemeta nyomok: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count} cím betöltve';
+	@override String continueShow({required Object season, required Object episode}) => 'Haladjon tovább: S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Érzelmi szorongás';
+	@override String get labelRooftops => 'Tetők';
+	@override String get labelMoonrise => 'Holdkelte';
+	@override String get labelSunlitCoast => 'Napsütötte part';
+	@override String get labelAfterglow => 'Utófény';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$hu extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$hu._(TranslationsHu root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsHu {
 			'family.yourPeople' => 'A te néped',
 			'family.manageHint' => 'Kezelheti az embereket, a gyerekek biztonságát és a megtekintési tevékenységet ezen az eszközön.',
 			'family.people' => 'Emberek',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} személy', other: '${n} emberek', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} gyerek', other: '${n} gyerekek', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} személy', other: '${n} emberek', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} gyerek', other: '${n} gyerekek', ), 
 			'family.you' => 'Te',
 			'family.adult' => 'Felnőtt',
 			'family.child' => 'Gyermek',
@@ -5653,7 +6003,7 @@ extension on TranslationsHu {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} maradt',
 			'kidsShelf.quietScenery' => 'Nyugodt éjszakai táj',
 			'kidsShelf.movieShelf' => 'Filmidő',
-			'kidsShelf.showShelf' => 'Találja meg a következő műsorát',
+			'kidsShelf.showShelf' => 'TV-sorozatok',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Marquee',
 			'kidsShelf.electric' => 'Elektromos',
@@ -5853,7 +6203,7 @@ extension on TranslationsHu {
 			'kids.approvedOnlyHint' => 'Nyiss meg egy filmet vagy sorozatot, majd válaszd a Továbbiak → Jóváhagyás gyerekeknek lehetőséget. Az életkori és könyvtári szabályok továbbra is érvényesek. Az új listaelemek nem kapnak automatikus jóváhagyást.',
 			'kids.approvedTitles' => 'Jóváhagyott címek',
 			'kids.approveForKids' => 'Jóváhagyás gyerekeknek',
-			'kids.watchAgain' => 'Nézd újra',
+			'kids.watchAgain' => 'Újranézés',
 			_ => null,
 		} ?? switch (path) {
 			'kids.myFavorites' => 'Kedvenceim',
@@ -5928,7 +6278,7 @@ extension on TranslationsHu {
 			'kids.featuredOlder' => 'A reflektorfényben',
 			'kids.moreInfo' => 'További információ',
 			'kids.movies' => 'Filmek',
-			'kids.shows' => 'Műsorok',
+			'kids.shows' => 'TV-sorozatok',
 			'kids.profiles' => 'Profilok',
 			'kids.adultBadge' => 'Felnőttek',
 			'kids.avatar' => 'Válaszd ki a karaktered',
@@ -6911,7 +7261,7 @@ extension on TranslationsHu {
 			'activityStats.heroDailyAverage' => 'Napi átlag',
 			'activityStats.consistency' => 'Következetesség',
 			'activityStats.currentStreak' => 'Aktuális sorozat',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} nap', other: '${n} nap', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} nap', other: '${n} nap', ), 
 			'activityStats.longestStreak' => 'Leghosszabb sorozat',
 			'activityStats.bestDay' => 'A legjobb nap',
 			'activityStats.bestWeek' => 'A legjobb hét',
@@ -7146,9 +7496,9 @@ extension on TranslationsHu {
 			'mediaMenu.deleteAnyway' => 'Törlés mindenképp',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Véglegesen töröljük a(z) ${title} elemet a szerverről?',
 			'mediaMenu.deleteMultipleWarning' => 'Ez magában foglalja az összes epizódot és azok fájljait.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez törli az összes (${n}) epizódot benne és a hozzá tartozó fájlt.', other: 'Ez törli az összes (${n}) epizódot benne és a fájljaikat.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez az elem ${n} fájlban van tárolva, amely törlésre kerül.', other: 'Ez az elem ${n} fájlban van tárolva, és mindegyik törlésre kerül.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', other: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez törli az összes (${n}) epizódot benne és a hozzá tartozó fájlt.', other: 'Ez törli az összes (${n}) epizódot benne és a fájljaikat.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Ez az elem ${n} fájlban van tárolva, amely törlésre kerül.', other: 'Ez az elem ${n} fájlban van tárolva, és mindegyik törlésre kerül.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', other: 'További ${n} epizód is ugyanabban a fájlban van, és szintén törlésre kerül:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'A Luroka nem tudta ellenőrizni, mely fájlokat távolítja el ez, ezért a fent nevezett elemnél többet is törölhet. Szakítsa meg és próbálja újra, vagy töröljön mindenképp.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'A szerver nem szolgáltatott fájladatokat ehhez az elemhez, ezért a Luroka nem tudja ellenőrizni, mely fájlokat távolít el. A fent nevezett elemnél többet is törölhet.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Médiaelem sikeresen törölve',
@@ -7298,7 +7648,7 @@ extension on TranslationsHu {
 			'messages.markedAsWatchedOffline' => 'Megjelölve megtekintettként (szinkronizálás online állapotban)',
 			'messages.markedAsUnwatchedOffline' => 'Megjelölve nem megtekintettként (szinkronizálás online állapotban)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Automatikusan eltávolítva: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} megtekintett letöltés automatikusan eltávolítva', other: '${n} megtekintett letöltés automatikusan eltávolítva', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} megtekintett letöltés automatikusan eltávolítva', other: '${n} megtekintett letöltés automatikusan eltávolítva', ), 
 			'messages.removedFromContinueWatching' => 'Eltávolítva a folytatásból',
 			'messages.errorLoading' => ({required Object error}) => 'Hiba: ${error}',
 			'messages.searchPartialResults' => 'Néhány médiaszervert nem sikerült keresni. Az elérhető találatok megjelenítése.',
@@ -7591,7 +7941,7 @@ extension on TranslationsHu {
 			'discover.tvShow' => 'TV-sorozat',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} perc van hátra',
 			'discover.moreLikeThis' => 'Hasonló tartalmak',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} cím', other: '${n} cím', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} cím', other: '${n} cím', ), 
 			'discover.person.born' => 'Született',
 			'discover.person.died' => 'Meghalt',
 			'discover.person.birthplace' => 'Születési hely',
@@ -7855,7 +8205,7 @@ extension on TranslationsHu {
 			'explore.status.ended' => 'Befejeződött',
 			'explore.status.canceled' => 'Törölve',
 			'explore.status.upcoming' => 'Közelgő',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} epizód', other: '${n} epizód', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} epizód', other: '${n} epizód', ), 
 			'explore.cast' => 'Szereplők',
 			'explore.characters' => 'Karakterek',
 			'explore.addToWatchlist' => 'Hozzáadás a Néznivalókhoz',
@@ -7867,7 +8217,7 @@ extension on TranslationsHu {
 			'explore.notInLibrary' => 'Nincs a könyvtáradban',
 			'explore.inTheseLibraries' => 'Ezekben a könyvtárakban',
 			'explore.checkingLibrary' => 'Könyvtár ellenőrzése...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Nem sikerült ${n} szervert ellenőrizni', other: 'Nem sikerült ${n} szervert ellenőrizni', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: 'Nem sikerült ${n} szervert ellenőrizni', other: 'Nem sikerült ${n} szervert ellenőrizni', ), 
 			'explore.emptyTitle' => 'Még nincs itt semmi',
 			'explore.emptyMessage' => ({required Object source}) => 'A(z) ${source} forrásból származó sorok itt fognak megjelenni, amint van tartalmuk.',
 			'explore.searchHint' => ({required Object source}) => 'Keresés itt: ${source}',
@@ -7904,7 +8254,7 @@ extension on TranslationsHu {
 			'explore.stats.planning' => ({required Object n}) => '${n} tervezi megnézni',
 			'explore.stats.favorited' => ({required Object n}) => '${n} kedvenc',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} felhagyott vele',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} hozzászólás', other: '${n} hozzászólás', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} hozzászólás', other: '${n} hozzászólás', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} szavazat',
 			'explore.stats.watching' => ({required Object n}) => '${n} nézi',
 			'explore.stats.completed' => ({required Object n}) => '${n} befejezte',
@@ -7973,14 +8323,14 @@ extension on TranslationsHu {
 			'explore.detail.crew' => 'Stáb',
 			'explore.detail.ratings' => 'Értékelések',
 			'explore.detail.schedule' => 'Műsorrend',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} felhasználó ajánlja', other: '${n} felhasználó ajánlja', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} felhasználó ajánlja', other: '${n} felhasználó ajánlja', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Ajánlotta: ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Kedvencek közt: ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} még nem került adásba',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'A nézők ${percent}-a ajánlja',
 			'explore.detail.relatedTitles' => 'Kapcsolódó címek',
 			'explore.detail.background' => 'Háttér',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} találat', other: '${n} találat', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} találat', other: '${n} találat', ), 
 			'liveTv.title' => 'Élő TV',
 			'liveTv.guide' => 'Műsorújság',
 			'liveTv.noChannels' => 'Nincsenek elérhető csatornák',
@@ -8127,7 +8477,7 @@ extension on TranslationsHu {
 			'music.playNext' => 'Következő lejátszása',
 			'music.addToQueue' => 'Hozzáadás a lejátszási sorhoz',
 			'music.discNumber' => ({required Object n}) => '${n}. lemez',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} zeneszám', other: '${n} zeneszám', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} zeneszám', other: '${n} zeneszám', ), 
 			'music.nowPlaying' => 'Most szól',
 			'music.playingFrom' => ({required Object title}) => 'Lejátszás innen: ${title}',
 			'music.queue' => 'Lejátszási sor',
@@ -8223,7 +8573,7 @@ extension on TranslationsHu {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Résztvevők',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} résztvevő', other: '${n} résztvevők', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('hu'))(n, one: '${n} résztvevő', other: '${n} résztvevők', ), 
 			'watchTogether.hostBadge' => 'HÁZIGAZDA',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Ön)',
 			'watchTogether.playerIdle' => 'Tétlen',
@@ -9024,6 +9374,346 @@ extension on TranslationsHu {
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Letisztult vonalas ikonok, a hiányzó ikonok helyett Material ikonokkal.',
 			'iconStyles.outline' => 'Material Outline',
+			'kidsUi.labelMoonlight' => 'Holdfény',
+			'kidsUi.labelGalaxy' => 'Galaxy',
+			'kidsUi.labelRedCarpet' => 'Vörös szőnyeg',
+			'kidsUi.labelTreehouse' => 'Faház',
+			'kidsUi.labelBeach' => 'Beach',
+			'kidsUi.labelCastle' => 'Kastély',
+			'kidsUi.labelCamping' => 'Kempingezés',
+			'kidsUi.labelWinter' => 'Tél',
+			'kidsUi.labelUnderwater' => 'Víz alatt',
+			'kidsUi.labelTapYourFavourite' => 'Koppintson a kedvencére',
+			'kidsUi.labelDecideLater' => 'Döntse el később',
+			'kidsUi.labelGettingYourMovieReady' => 'A film előkészítése…',
+			'kidsUi.labelSkipIntro' => 'Intro kihagyása',
+			'kidsUi.labelWatchLater' => 'Megnézem később',
+			'kidsUi.labelSavedToWatchLater' => 'Mentve a későbbi megtekintéshez',
+			'kidsUi.labelRemovedFromWatchLater' => 'Később eltávolítva a Megtekintésből',
+			'kidsUi.labelCarousel' => 'Körhinta',
+			'kidsUi.labelBeforeBed' => 'Lefekvés előtt',
+			'kidsUi.labelNewForYou' => 'Új neked',
+			'kidsUi.labelLittleKids' => 'Kisgyerekek',
+			'kidsUi.labelWorlds' => 'Világok',
+			'kidsUi.labelExploreWorlds' => 'Fedezd fel a világokat',
+			'kidsUi.labelCharacters' => 'Karakterek',
+			'kidsUi.labelDinosaurs' => 'Dinoszauruszok',
+			'kidsUi.labelDinos' => 'Dinók',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'A könyvtárlista nem érhető el. Ellenőrizze a szerverkapcsolatot.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'A szerverkönyvtárlista hiányos. Ellenőrizze a szerver elérhetőségét.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'A csatlakoztatott szerverek nem adtak vissza könyvtárakat.',
+			'kidsUi.labelTravel' => 'Utazás',
+			'kidsUi.labelWatchAgain' => 'Újranézés',
+			'kidsUi.labelChooseATitle' => 'Válasszon egy címet',
+			'kidsUi.labelAllTitles' => 'Minden cím',
+			'kidsUi.labelQuickWatch' => 'Rövid műsorok',
+			'kidsUi.labelAddedToMyFavourites' => 'Hozzáadva a kedvenceimhez',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Eltávolítva a kedvenceim közül',
+			'kidsUi.labelPickAStory' => 'Válassz történetet',
+			'kidsUi.labelNotTonight' => 'Ma este nem',
+			'kidsUi.labelIdWatchIt' => 'Megnézném',
+			'kidsUi.labelLoveIt' => 'Imádom!',
+			'kidsUi.labelAnything' => 'Bármit',
+			'kidsUi.labelViewer' => 'Néző',
+			'kidsUi.labelNewToUs' => 'Új nekünk',
+			'kidsUi.labelFavourites' => 'Kedvencek',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Ezúttal nincs fogadó. Próbálja meg keverni a filmeket.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Ez a film már nem mindenki számára elérhető.',
+			'kidsUi.labelOff' => 'Ki',
+			'kidsUi.labelShuffle' => 'Keverés',
+			'kidsUi.labelGuest' => 'Vendég',
+			'kidsUi.labelAddSomeone' => 'Adjon hozzá valakit',
+			'kidsUi.labelMum' => 'Anya',
+			'kidsUi.labelDad' => 'Apa',
+			'kidsUi.labelFriend' => 'Barát',
+			'kidsUi.labelEnterAName' => 'Adjon meg egy nevet',
+			'kidsUi.labelChooseADifferentName' => 'Válasszon másik nevet.',
+			'kidsUi.labelCancel' => 'Mégse',
+			'kidsUi.labelAdd' => 'Hozzáadás',
+			'kidsUi.labelFamilyNight' => 'Családi est',
+			'kidsUi.labelJustMe' => 'Csak én',
+			'kidsUi.labelWatchTogether' => 'Közös filmnézés',
+			'kidsUi.labelPastNights' => 'Korábbi esték',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Mindenki szavaz. A vendégek betartják a gyerekek megtekintési korlátait.',
+			'kidsUi.labelContinue' => 'Folytatás',
+			'kidsUi.labelFunny' => 'Vicces',
+			'kidsUi.labelMagic' => 'Varázslat',
+			'kidsUi.labelAdventure' => 'Kaland',
+			'kidsUi.labelAnimals' => 'Állatok',
+			'kidsUi.labelSleepy' => 'Álmos',
+			'kidsUi.labelAnyLength' => 'Bármilyen hosszúságú',
+			'kidsUi.labelUpTo30Min' => 'Akár 30 perc',
+			'kidsUi.labelUpTo1Hour' => 'Akár 1 óra',
+			'kidsUi.labelFullMovie' => 'Teljes film',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Hagyd ki és lepj meg minket',
+			'kidsUi.labelFindMovies' => 'Keressen filmeket',
+			'kidsUi.labelPickForUs' => 'Válasszon nekünk',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Az összes megfelelő film már itt van.',
+			'kidsUi.labelChooseAnotherMovie' => 'Válassz másik filmet',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Még nincsenek mérkőzések. Próbáljon más hangulatot vagy hosszúságot.',
+			'kidsUi.labelStartVoting' => 'Kezdj el szavazni',
+			'kidsUi.labelPickForMe' => 'Válassz nekem',
+			'kidsUi.labelBrowseAll' => 'Az összes böngészése',
+			'kidsUi.labelReplaceLast' => 'Cserélje ki az utolsót',
+			'kidsUi.labelAddMovie' => 'Film hozzáadása',
+			'kidsUi.labelChooseYourMovie' => 'Válassza ki a filmet',
+			'kidsUi.label01Or2Points' => '0, 1 vagy 2 pont',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Még mindig döntetlen! Véletlenszerű sorsolás választotta ki ezt a filmet.',
+			'kidsUi.labelStartMovie' => 'Indítsa el a filmet',
+			'kidsUi.labelHideResults' => 'Eredmények elrejtése',
+			'kidsUi.labelSeeResults' => 'Lásd az eredményeket',
+			'kidsUi.labelVoteAgain' => 'Szavazz újra',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Az itt elindított filmek ezen a polcon jelennek meg.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Nem sikerült menteni a mozit.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Élvezted?',
+			'kidsUi.labelLovedIt' => 'Nagyon tetszett',
+			'kidsUi.labelItWasGood' => 'Jó volt',
+			'kidsUi.labelNotForMe' => 'Nekem nem',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Nem sikerült menteni az értékelést.',
+			'kidsUi.labelMovieNight' => 'Filmest',
+			'kidsUi.labelWhosWatching' => 'Ki figyel?',
+			'kidsUi.labelWhatsTheMood' => 'Milyen a hangulat?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Válasszon hangulatot és hosszt.',
+			'kidsUi.labelTonightsNominees' => 'A ma esti jelöltek',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Válasszon egy filmet, vagy böngésszen az összes között.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Válasszon egy posztert a helyére.',
+			'kidsUi.labelYourVotesArePrivate' => 'A szavazatai privátak.',
+			'kidsUi.labelReady' => 'Kész',
+			'kidsUi.labelItsATie' => 'Ez egy döntetlen!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Értékelje újra a döntősöket. Egy másik döntetlen véletlenszerű sorsolásra kerül.',
+			'kidsUi.labelFinalVote' => 'Végső szavazás',
+			'kidsUi.labelStillTied' => 'Még mindig döntetlen!',
+			'kidsUi.labelLetTheWheelDecide' => 'Hagyja, hogy a kerék döntsön.',
+			'kidsUi.labelTonightsMovie' => 'A ma esti film',
+			'kidsUi.labelTonightsWinner' => 'A ma esti nyertes!',
+			'kidsUi.labelChosenByDraw' => 'Sorsolással választották ki',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Válasszon ki egy filmet az értékeléshez.',
+			'kidsUi.labelYourCinema' => 'A mozi',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Emlékeztek a következő filmes estére.',
+			'kidsUi.labelNoIntro' => 'Nincs bevezető',
+			'kidsUi.labelOriginal' => 'Eredeti',
+			'kidsUi.labelLagoon' => 'Lagúna',
+			'kidsUi.labelPeach' => 'Őszibarack',
+			'kidsUi.labelLilac' => 'Lila',
+			'kidsUi.labelSailor' => 'Tengerész',
+			'kidsUi.labelExplorer' => 'Explorer',
+			'kidsUi.labelBest' => 'Legjobb',
+			'kidsUi.labelMovies' => 'Filmek',
+			'kidsUi.labelLibraryUnavailable' => 'A könyvtár nem érhető el',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Nincs több engedélyezett epizód',
+			'kidsUi.labelWholeSeason' => 'Az egész szezont',
+			'kidsUi.labelSaveSelection' => 'Kiválasztás mentése',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Nem sikerült betölteni az epizódokat. Próbáld újra.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Egyetlen film sem illik ehhez az utazáshoz. Próbáljon ki több időt vagy szabad helyet.',
+			'kidsUi.labelSelected' => 'Kiválasztva',
+			'kidsUi.labelDownloaded' => 'Letöltve',
+			'kidsUi.labelSmallest' => 'A legkisebb',
+			'kidsUi.labelPackForMyTrip' => 'Csomagolj az utazásomra',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Válassza ki az utazás hosszát és a fájlpreferenciát. A Pack for my trip felváltja a választékot a megfelelő filmekre. A minőség az elérhető verzióktól függ.',
+			'kidsUi.labelSearchTitles' => 'Címek keresése',
+			'kidsUi.labelJumpToLetter' => 'Ugrás a betűre',
+			'kidsUi.labelAll' => 'Mind',
+			'kidsUi.labelShows' => 'TV-sorozatok',
+			'kidsUi.labelNoTitlesHereYet' => 'Itt még nincsenek címek',
+			'kidsUi.labelCouldNotCancelDownload' => 'Nem sikerült megszakítani a letöltést',
+			'kidsUi.labelShow' => 'TV-sorozat',
+			'kidsUi.labelContinueWatching' => 'Folytassa a figyelést',
+			'kidsUi.labelShortAdventures' => 'Rövid kalandok',
+			'kidsUi.labelMiniMovies' => 'Mini filmek',
+			'kidsUi.labelSomethingNew' => 'Valami újat',
+			'kidsUi.labelFindMoreShows' => 'További műsorok keresése',
+			'kidsUi.labelResume' => 'Folytatás',
+			'kidsUi.labelPlay' => 'Lejátszás',
+			'kidsUi.labelStartWatching' => 'Kezdje el nézni',
+			'kidsUi.labelPreviousTitle' => 'Előző cím',
+			'kidsUi.labelNextTitle' => 'Következő cím',
+			'kidsUi.labelDetails' => 'Részletek',
+			'kidsUi.labelRemoveFavourite' => 'Kedvenc eltávolítása',
+			'kidsUi.labelAddFavourite' => 'Kedvenc hozzáadása',
+			'kidsUi.labelRemoveFromWatchLater' => 'Eltávolítás a Megtekintésből később',
+			'kidsUi.labelAddToWatchLater' => 'Hozzáadás a későbbi megtekintéshez',
+			'kidsUi.labelPlayAgain' => 'Játssz újra',
+			'kidsUi.labelMoreEpisodes' => 'Még több epizód',
+			'kidsUi.labelJustOneEpisode' => 'Csak egy epizód',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Fejezze be a filmet vagy epizódot, és itt megjelenik.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Az elkészült történeteid jelenleg nem érhetők el.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Válaszd ki az első történetedet ehhez a gyűjteményhez.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Ezúttal egyetlen történet sem illik hozzá. Próbálkozzon hosszabb választással.',
+			'kidsUi.labelPickAnotherStory' => 'Válassz egy másik történetet',
+			'kidsUi.labelAddTitles' => 'Címek hozzáadása',
+			'kidsUi.labelKidsRadio' => 'Gyerekrádió',
+			'kidsUi.labelMyFavourites' => 'Kedvenceim',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Néhány történet nem érhető el',
+			'kidsUi.labelSeeAll' => 'Összes',
+			'kidsUi.labelMyCollections' => 'A gyűjteményeim',
+			'kidsUi.labelEditCollections' => 'Gyűjtemények szerkesztése',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Felkészülés az utazásra · Szülői PIN-kód',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Várakozás a rendelkezésre álló példányra',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Várja, hogy a műsorvezető válasszon egy filmet',
+			'kidsUi.labelThemeColour' => 'Téma színe',
+			'kidsUi.labelDefault' => 'Alapértelmezett',
+			'kidsUi.labelSaved' => 'Mentve',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Nem sikerült lejátszani ezt a számot.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Jelenleg nem állnak rendelkezésre jóváhagyott számok.',
+			'kidsUi.labelSleepTimer' => 'Elalváskapcsoló',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Szülő által kiválasztott zene és történetek',
+			'kidsUi.labelTravelMyDownloads' => 'Utazás • Saját letöltések',
+			'kidsUi.labelWaitingForAParent' => 'Szülőre várva',
+			'kidsUi.labelAskAParent' => 'Kérdezz meg egy szülőt',
+			'kidsUi.labelHomeStyle' => 'Otthoni stílus',
+			'kidsUi.labelAuto' => 'Auto',
+			'kidsUi.labelKids' => 'Gyerekek',
+			'kidsUi.labelOlderKids' => 'Idősebb gyerekek',
+			'kidsUi.labelMyCompanion' => 'A társam',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Olvassa fel hangosan a fókuszált címeket',
+			'kidsUi.labelHomeAvatarAccessory' => 'Otthoni avatar kiegészítő',
+			'kidsUi.labelOutfit' => 'Felszerelés',
+			'kidsUi.labelColour' => 'Szín',
+			'kidsUi.labelFamilyIntelligence' => 'Családi intelligencia',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Ellenőrizze a korhatár-besorolást, tekintse át a címeket és állítson be tartalmi korlátokat',
+			'kidsUi.labelSensitiveContent' => 'Érzékeny tartalom',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Elrejti az egyezéseket az angol leírásokban, műfajokban és tanácsokban. A hiányzó vagy hiányos címkék kihagyhatnak jeleneteket.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Utazási letöltési támogatás',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'A bejelentett médiaméreteket használja. A meglévő letöltések megmaradnak.',
+			'kidsUi.labelNoLimit' => 'Nincs korlátozás',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'A következő epizód automatikus lejátszása',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Mindig kapcsolja ki a lefekvés előtti utolsó 30 percben.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Csak lefekvés előtti filmeket indítson el',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'A teljes futásidőt használja. A futásidő nélküli filmeknél ezt ki kell kapcsolni.',
+			'kidsUi.labelSaturdayAndSunday' => 'Szombat és vasárnap',
+			'kidsUi.labelUseDailyLimit' => 'Használja a napi limitet',
+			'kidsUi.labelLearningHours' => 'Tanulási órák',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Csak a szülő által a Kids-profilokban megjelölt címek játszhatók le ezekben az órákban. A megjelölt címek nélkül a lejátszás le van tiltva.',
+			'kidsUi.labelLearningStarts' => 'Kezdődik a tanulás',
+			'kidsUi.labelLearningEnds' => 'A tanulás véget ér',
+			'kidsUi.labelLearning' => 'Tanulás',
+			'kidsUi.labelReviewOnThisDevice' => 'Vélemény erről az eszközről',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Lejátszás egyszeri indításának engedélyezése',
+			'kidsUi.labelApproveThisEpisode' => 'Jóváhagyni ezt az epizódot',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Mindig hagyja jóvá • az életkor és a könyvtári szabályok továbbra is érvényesek',
+			'kidsUi.labelDeny' => 'Megtagadás',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Nincsenek könyvtárcímek a Kezdőlapon. Nyisson meg egy filmet vagy műsort, és válassza a Gyermekprofilok lehetőséget.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'A szülő minősítés kitöltheti a hiányzó minősítést. Továbbra is szigorúbb életkori és könyvtári szabályok érvényesek.',
+			'kidsUi.labelParentMinimumAge' => 'Szülő minimális életkora',
+			'kidsUi.labelNotSet' => 'Nincs beállítva',
+			'kidsUi.labelNotAssessed' => 'Nincs értékelve',
+			'kidsUi.labelBlockThisTitle' => 'Blokkolja ezt a címet',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Ütköző címazonosítók · ellenőrizze a szerver egyezését',
+			'kidsUi.labelBlocked' => 'Blokkolt',
+			'kidsUi.labelFamilyGuide' => 'Családi útmutató',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Movie Night mozi intro',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'A film betöltése közben mutasd meg a mozit.',
+			'kidsUi.labelWorldsLibraryCheck' => 'A világ könyvtárának ellenőrzése',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Az összes elérhető könyvtár betöltve.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Ellenőrizze az egyesült államokbeli, egyesült királyságbeli és német tanúsítványokat a TMDB-n keresztül, és keressen tartalmi nyomokat a Cinemeta leírásában. A megosztási cím azonosítóit ellenőrzi, nem a gyermekadatokat. Az értékeléseket a rendszer ezen az eszközön menti.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Nézze meg a filmeket és a műsorokat a Kezdőlapon',
+			'kidsUi.labelCheckThisTitle' => 'Ellenőrizze ezt a címet',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Csak ellenőrzött címek',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'A nem bejelölt címek és az ütköző értékelések elrejtése az ellenőrzésig. Ismert életkor szükséges.',
+			'kidsUi.labelContentLimits' => 'Tartalmi korlátok',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Maximális megengedett intenzitás',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Felhasználja az Ön értékeléseit és angol metaadatai nyomait. A címkézetlen jelenetek kimaradhatnak.',
+			'kidsUi.labelNeedsReview' => 'Felülvizsgálatra szorul',
+			'kidsUi.labelCheckedTitles' => 'Ellenőrzött címek',
+			'kidsUi.labelPyjamas' => 'Pizsama',
+			'kidsUi.labelGoodnight' => 'Jó éjt',
+			'kidsUi.labelFinishThisEpisode' => 'Fejezd be ezt az epizódot',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Eltávolítás a Kids Radio-ból',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Hozzáadás a Kids Radiohoz • A minősítési és könyvtári szabályok érvényesek',
+			'kidsUi.labelRemoveFromAskAParent' => 'Eltávolítás a Kérdezd meg egy szülőtől',
+			'kidsUi.labelShowTitleInAskAParent' => 'Cím megjelenítése a Kérdezd meg egy szülőt',
+			'kidsUi.labelRemoveFromLearningHours' => 'Távolítsa el a tanulási órákról',
+			'kidsUi.labelAllowDuringLearningHours' => 'Tanulási órákban engedélyezni',
+			'kidsUi.labelRemoveFromParentPicks' => 'Eltávolítás a szülői választások közül',
+			'kidsUi.labelSendToParentPicks' => 'Küldje el a kiválasztott szülőknek',
+			'kidsUi.labelUnhide' => 'Felfed',
+			'kidsUi.labelHide' => 'Elrejtés',
+			'kidsUi.labelRemoveApproval' => 'Távolítsa el a jóváhagyást',
+			'kidsUi.labelApprove' => 'Jóváhagyni',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Jóváhagyás minden kapcsolt gyereknél',
+			'kidsUi.labelParentPicks' => 'Szülő választ',
+			'kidsUi.labelSpace' => 'Világűr',
+			'kidsUi.labelBecauseYouLove' => 'Mert szereted…',
+			'kidsUi.labelNewAdventures' => 'Új kalandok',
+			'kidsUi.labelCosyStories' => 'Hangulatos történetek',
+			'kidsUi.labelMadeForYou' => 'Neked készült',
+			'kidsUi.labelFastFun' => 'Gyors és szórakoztató',
+			'kidsUi.labelHeroes' => 'Hősök',
+			'kidsUi.labelFairyTales' => 'Tündérmesék',
+			'kidsUi.labelSingAlong' => 'Énekelj együtt',
+			'kidsUi.labelRobots' => 'Robotok',
+			'kidsUi.labelDragons' => 'Sárkányok',
+			'kidsUi.labelMysteries' => 'Rejtélyek',
+			'kidsUi.labelSports' => 'Sport',
+			'kidsUi.labelPirates' => 'Kalózok',
+			'kidsUi.labelBedtime' => 'Lefekvés',
+			'kidsUi.labelTogether' => 'Együtt',
+			'kidsUi.labelCrown' => 'Koronát',
+			'kidsUi.labelFlower' => 'Virág',
+			'kidsUi.labelStar' => 'Csillag',
+			'kidsUi.labelHeadphones' => 'Fejhallgató',
+			'kidsUi.labelNone' => 'Egyik sem',
+			'kidsUi.labelFox' => 'Fox',
+			'kidsUi.labelBear' => 'Medve',
+			'kidsUi.labelOwl' => 'Bagoly',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Kat',
+			'kidsUi.labelDog' => 'Kutya',
+			'kidsUi.labelScaryScenes' => 'Ijesztő jelenetek',
+			'kidsUi.labelViolence' => 'Erőszak',
+			'kidsUi.labelStrongLanguage' => 'Erős nyelv',
+			'kidsUi.labelMatureThemes' => 'Felnőtt témák',
+			'kidsUi.labelFlashingLights' => 'Villogó fények',
+			'kidsUi.labelIntenseScenes' => 'Intenzív jelenetek',
+			'kidsUi.labelSexualContent' => 'Szexuális tartalom',
+			'kidsUi.labelAlcoholAndDrugs' => 'Alkohol és drogok',
+			'kidsUi.labelMild' => 'Enyhe',
+			'kidsUi.labelModerate' => 'Mérsékelt',
+			'kidsUi.labelStrong' => 'Erős',
+			'kidsUi.labelWatchRequest' => 'Megtekintési kérelem',
+			'kidsUi.labelIncludingShortEpisodes' => 'Beleértve a rövid epizódokat is',
+			'kidsUi.labelSpaceUnknown' => 'Ismeretlen tér',
+			'kidsUi.labelUnrated' => 'Nem minősített',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Csatlakoztassa a TMDB-t a Discoverben a tanúsítványok megszerzéséhez.',
+			'kidsUi.labelMovie' => 'Film',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Üdvözöljük, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name}-en a sor',
+			'kidsUi.passName' => ({required Object name}) => 'Tovább a ${name}-re',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Hagyja, hogy a ${name} válasszon',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Szavazz a ${name}-re',
+			'kidsUi.seatCount' => ({required Object count}) => '8 helyből ${count} betöltött',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Szavazó ${number}/${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number}/${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} pont',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} perc áll rendelkezésre',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} perc',
+			'kidsUi.minutesLeft' => ({required Object count}) => '${count} perc van hátra',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} óra',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Mozi: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Mert a ${name}-et nézted',
+			'kidsUi.addCollection' => ({required Object name}) => 'Add hozzá a ${name}-hez',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Távolítsa el a ${name}-ről',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Letöltés kiválasztva (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} sorban áll',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} nincs sorban. Ellenőrizze a csatlakozási, tárolási és letöltési beállításokat.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} elérhető',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} kiválasztva',
+			'kidsUi.checkingTitles' => ({required Object total, required Object number}) => '${total}/${number} ellenőrzése',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} ellenőrizve',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} nem elérhető',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Nem sikerült megnyitni a ${name}-et.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Szerver: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Szülő: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Cinemeta nyomok: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} cím betöltve',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Haladjon tovább: S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Érzelmi szorongás',
+			'kidsUi.labelRooftops' => 'Tetők',
+			'kidsUi.labelMoonrise' => 'Holdkelte',
+			'kidsUi.labelSunlitCoast' => 'Napsütötte part',
+			'kidsUi.labelAfterglow' => 'Utófény',
 			_ => null,
 		};
 	}

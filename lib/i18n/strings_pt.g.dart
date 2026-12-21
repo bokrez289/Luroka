@@ -35,7 +35,7 @@ class TranslationsPt extends Translations with BaseTranslations<AppLocale, Trans
 
 	late final TranslationsPt _root = this; // ignore: unused_field
 
-	@override
+	@override 
 	TranslationsPt $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsPt(meta: meta ?? this.$meta);
 
 	// Translations
@@ -150,6 +150,7 @@ class TranslationsPt extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$tvEdgeMenu$pt tvEdgeMenu = _Translations$tvEdgeMenu$pt._(_root);
 	@override late final _Translations$showDetailLayout$pt showDetailLayout = _Translations$showDetailLayout$pt._(_root);
 	@override late final _Translations$iconStyles$pt iconStyles = _Translations$iconStyles$pt._(_root);
+	@override late final _Translations$kidsUi$pt kidsUi = _Translations$kidsUi$pt._(_root);
 }
 
 // Path: tonight
@@ -638,7 +639,7 @@ class _Translations$kidsShelf$pt extends Translations$kidsShelf$en {
 	// Translations
 	@override String get quietScenery => 'Paisagem noturna tranquila';
 	@override String get movieShelf => 'Hora do filme';
-	@override String get showShelf => 'Encontre seu próximo programa';
+	@override String get showShelf => 'Séries de TV';
 	@override String get aurora => 'Aurora';
 	@override String get marquee => 'Tenda';
 	@override String get electric => 'Elétrico';
@@ -901,7 +902,7 @@ class _Translations$kids$pt extends Translations$kids$en {
 	@override String get approvedOnlyHint => 'Abra um filme ou série e escolha Mais → Aprovar para crianças. As regras de idade e biblioteca continuam valendo. Novos títulos nas listas não são aprovados automaticamente.';
 	@override String get approvedTitles => 'Títulos aprovados';
 	@override String get approveForKids => 'Aprovar para crianças';
-	@override String get watchAgain => 'Ver novamente';
+	@override String get watchAgain => 'Assistir de novo';
 	@override String get myFavorites => 'Meus favoritos';
 	@override String get newEpisodesOfMyShows => 'Novos episódios das minhas séries';
 	@override String get parentList => 'Lista do MDBList escolhida pelos pais';
@@ -974,7 +975,7 @@ class _Translations$kids$pt extends Translations$kids$en {
 	@override String get featuredOlder => 'No centro das atenções';
 	@override String get moreInfo => 'Mais informações';
 	@override String get movies => 'Filmes';
-	@override String get shows => 'Programas';
+	@override String get shows => 'Séries de TV';
 	@override String get profiles => 'Perfis';
 	@override String get adultBadge => 'Adultos';
 	@override String get avatar => 'Escolha seu personagem';
@@ -4404,6 +4405,355 @@ class _Translations$iconStyles$pt extends Translations$iconStyles$en {
 	@override String get lucideDescription => 'Ícones de linhas limpas com alternativas do Material para símbolos indisponíveis.';
 }
 
+// Path: kidsUi
+class _Translations$kidsUi$pt extends Translations$kidsUi$en {
+	_Translations$kidsUi$pt._(TranslationsPt root) : this._root = root, super.internal(root);
+
+	final TranslationsPt _root; // ignore: unused_field
+
+	// Translations
+	@override String get labelMoonlight => 'Luar';
+	@override String get labelGalaxy => 'Galáxia';
+	@override String get labelRedCarpet => 'Tapete vermelho';
+	@override String get labelTreehouse => 'Casa na árvore';
+	@override String get labelBeach => 'Praia';
+	@override String get labelCastle => 'Castelo';
+	@override String get labelCamping => 'Acampar';
+	@override String get labelWinter => 'Inverno';
+	@override String get labelUnderwater => 'Subaquático';
+	@override String get labelTapYourFavourite => 'Toque no seu favorito';
+	@override String get labelDecideLater => 'Decida mais tarde';
+	@override String get labelGettingYourMovieReady => 'Preparando seu filme…';
+	@override String get labelSkipIntro => 'Pular introdução';
+	@override String get labelWatchLater => 'Assistir mais tarde';
+	@override String get labelSavedToWatchLater => 'Salvo para assistir mais tarde';
+	@override String get labelRemovedFromWatchLater => 'Removido de Assistir mais tarde';
+	@override String get labelCarousel => 'Carrossel';
+	@override String get labelBeforeBed => 'Antes de dormir';
+	@override String get labelNewForYou => 'Novidade para você';
+	@override String get labelLittleKids => 'Filhinhos';
+	@override String get labelWorlds => 'Mundos';
+	@override String get labelExploreWorlds => 'Explorar mundos';
+	@override String get labelCharacters => 'Personagens';
+	@override String get labelDinosaurs => 'Dinossauros';
+	@override String get labelDinos => 'Dinossauros';
+	@override String get labelLibraryListUnavailableCheckYourServerConnection => 'Lista de bibliotecas indisponível. Verifique a conexão do seu servidor.';
+	@override String get labelServerLibraryListIncompleteCheckServerAvailability => 'Lista da biblioteca do servidor incompleta. Verifique a disponibilidade do servidor.';
+	@override String get labelNoLibrariesReturnedByTheConnectedServers => 'Nenhuma biblioteca retornada pelos servidores conectados.';
+	@override String get labelTravel => 'Viajar';
+	@override String get labelWatchAgain => 'Assistir de novo';
+	@override String get labelChooseATitle => 'Escolha um título';
+	@override String get labelAllTitles => 'Todos os títulos';
+	@override String get labelQuickWatch => 'Para ver rapidinho';
+	@override String get labelAddedToMyFavourites => 'Adicionado aos meus favoritos';
+	@override String get labelRemovedFromMyFavourites => 'Removido de Meus favoritos';
+	@override String get labelPickAStory => 'Escolher uma história';
+	@override String get labelNotTonight => 'Não esta noite';
+	@override String get labelIdWatchIt => 'Eu assistiria';
+	@override String get labelLoveIt => 'Adorei!';
+	@override String get labelAnything => 'Qualquer coisa';
+	@override String get labelViewer => 'Visualizador';
+	@override String get labelNewToUs => 'Novo para nós';
+	@override String get labelFavourites => 'Favoritos';
+	@override String get labelNoTakersThisTimeTryShufflingTheMovies => 'Não há compradores desta vez. Tente embaralhar os filmes.';
+	@override String get labelThisMovieIsNoLongerAvailableForEveryone => 'Este filme não está mais disponível para todos.';
+	@override String get labelOff => 'Desativado';
+	@override String get labelShuffle => 'Embaralhar';
+	@override String get labelGuest => 'Convidado';
+	@override String get labelAddSomeone => 'Adicionar alguém';
+	@override String get labelMum => 'Mãe';
+	@override String get labelDad => 'Papai';
+	@override String get labelFriend => 'Amigo';
+	@override String get labelEnterAName => 'Digite um nome';
+	@override String get labelChooseADifferentName => 'Escolha um nome diferente.';
+	@override String get labelCancel => 'Cancelar';
+	@override String get labelAdd => 'Adicionar';
+	@override String get labelFamilyNight => 'Noite em família';
+	@override String get labelJustMe => 'Só eu';
+	@override String get labelWatchTogether => 'Assistir juntos';
+	@override String get labelPastNights => 'Noites anteriores';
+	@override String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Todo mundo vota. Os convidados seguem os limites de visualização das crianças.';
+	@override String get labelContinue => 'Continuar';
+	@override String get labelFunny => 'Engraçado';
+	@override String get labelMagic => 'Magia';
+	@override String get labelAdventure => 'Aventura';
+	@override String get labelAnimals => 'Animais';
+	@override String get labelSleepy => 'Com sono';
+	@override String get labelAnyLength => 'Qualquer comprimento';
+	@override String get labelUpTo30Min => 'Até 30 minutos';
+	@override String get labelUpTo1Hour => 'Até 1 hora';
+	@override String get labelFullMovie => 'Filme completo';
+	@override String get labelSkipAndSurpriseUs => 'Pule e nos surpreenda';
+	@override String get labelFindMovies => 'Encontre filmes';
+	@override String get labelPickForUs => 'Escolha para nós';
+	@override String get labelAllMatchingMoviesAreAlreadyHere => 'Todos os filmes correspondentes já estão aqui.';
+	@override String get labelChooseAnotherMovie => 'Escolha outro filme';
+	@override String get labelNoMatchesYetTryAnotherMoodOrLength => 'Nenhuma correspondência ainda. Experimente outro clima ou duração.';
+	@override String get labelStartVoting => 'Comece a votar';
+	@override String get labelPickForMe => 'Escolha para mim';
+	@override String get labelBrowseAll => 'Navegar por tudo';
+	@override String get labelReplaceLast => 'Substitua por último';
+	@override String get labelAddMovie => 'Adicionar filme';
+	@override String get labelChooseYourMovie => 'Escolha seu filme';
+	@override String get label01Or2Points => '0, 1 ou 2 pontos';
+	@override String get labelStillTiedARandomDrawPickedThisMovie => 'Ainda empatado! Um sorteio aleatório escolheu este filme.';
+	@override String get labelStartMovie => 'Iniciar filme';
+	@override String get labelHideResults => 'Ocultar resultados';
+	@override String get labelSeeResults => 'Ver resultados';
+	@override String get labelVoteAgain => 'Vote novamente';
+	@override String get labelMoviesYouStartHereWillAppearOnThis => 'Os filmes que você começar aqui aparecerão nesta estante.';
+	@override String get labelCouldNotSaveYourCinema => 'Não foi possível salvar seu cinema.';
+	@override String get labelDidYouEnjoyIt => 'Você gostou?';
+	@override String get labelLovedIt => 'Adorei';
+	@override String get labelItWasGood => 'Foi bom';
+	@override String get labelNotForMe => 'Não para mim';
+	@override String get labelCouldNotSaveYourRating => 'Não foi possível salvar sua classificação.';
+	@override String get labelMovieNight => 'Noite de cinema';
+	@override String get labelWhosWatching => 'Quem está assistindo?';
+	@override String get labelWhatsTheMood => 'Qual é o clima?';
+	@override String get labelChooseAMoodAndALength => 'Escolha um clima e uma duração.';
+	@override String get labelTonightsNominees => 'Os indicados desta noite';
+	@override String get labelChooseAMovieOrBrowseAll => 'Escolha um filme ou navegue por todos.';
+	@override String get labelChooseAPosterToReplaceIt => 'Escolha um pôster para substituí-lo.';
+	@override String get labelYourVotesArePrivate => 'Seus votos são privados.';
+	@override String get labelReady => 'Pronto';
+	@override String get labelItsATie => 'É um empate!';
+	@override String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Avalie os finalistas novamente. Outro empate vai para um sorteio aleatório.';
+	@override String get labelFinalVote => 'Votação final';
+	@override String get labelStillTied => 'Ainda empatado!';
+	@override String get labelLetTheWheelDecide => 'Deixe a roda decidir.';
+	@override String get labelTonightsMovie => 'O filme desta noite';
+	@override String get labelTonightsWinner => 'O vencedor desta noite!';
+	@override String get labelChosenByDraw => 'Escolhido por sorteio';
+	@override String get labelChooseAMovieToRateIt => 'Escolha um filme para avaliá-lo.';
+	@override String get labelYourCinema => 'Seu cinema';
+	@override String get labelRememberedForYourNextMovieNight => 'Lembrado em sua próxima noite de cinema.';
+	@override String get labelNoIntro => 'Sem introdução';
+	@override String get labelOriginal => 'Originais';
+	@override String get labelLagoon => 'Lagoa';
+	@override String get labelPeach => 'Pêssego';
+	@override String get labelLilac => 'Lilás';
+	@override String get labelSailor => 'Marinheiro';
+	@override String get labelExplorer => 'Explorador';
+	@override String get labelBest => 'Melhor';
+	@override String get labelMovies => 'Filmes';
+	@override String get labelLibraryUnavailable => 'Biblioteca indisponível';
+	@override String get labelNoMorePermittedEpisodesAvailable => 'Não há mais episódios permitidos disponíveis';
+	@override String get labelWholeSeason => 'Temporada inteira';
+	@override String get labelSaveSelection => 'Salvar seleção';
+	@override String get labelCouldNotLoadEpisodesTryAgain => 'Não foi possível carregar os episódios. Tente novamente.';
+	@override String get labelNoMoviesFitThisTripTryMoreTime => 'Nenhum filme se encaixa nesta viagem. Experimente mais tempo ou espaço livre.';
+	@override String get labelSelected => 'Selecionado';
+	@override String get labelDownloaded => 'Baixado';
+	@override String get labelSmallest => 'Menor';
+	@override String get labelPackForMyTrip => 'Faça as malas para minha viagem';
+	@override String get labelPickYourTripLengthAndFilePreferencePack => 'Escolha a duração da viagem e a preferência de arquivo. O Pack para minha viagem substitui a seleção por filmes adequados. A qualidade depende das versões disponíveis.';
+	@override String get labelSearchTitles => 'Pesquisar títulos';
+	@override String get labelJumpToLetter => 'Ir para a letra';
+	@override String get labelAll => 'Todos';
+	@override String get labelShows => 'Séries de TV';
+	@override String get labelNoTitlesHereYet => 'Nenhum título aqui ainda';
+	@override String get labelCouldNotCancelDownload => 'Não foi possível cancelar o download';
+	@override String get labelShow => 'Série de TV';
+	@override String get labelContinueWatching => 'Continuar assistindo';
+	@override String get labelShortAdventures => 'Aventuras curtas';
+	@override String get labelMiniMovies => 'Minifilmes';
+	@override String get labelSomethingNew => 'Algo novo';
+	@override String get labelFindMoreShows => 'Encontre mais programas';
+	@override String get labelResume => 'Retomar';
+	@override String get labelPlay => 'Reproduzir';
+	@override String get labelStartWatching => 'Comece a assistir';
+	@override String get labelPreviousTitle => 'Título anterior';
+	@override String get labelNextTitle => 'Próximo título';
+	@override String get labelDetails => 'Detalhes';
+	@override String get labelRemoveFavourite => 'Remover favorito';
+	@override String get labelAddFavourite => 'Adicionar favorito';
+	@override String get labelRemoveFromWatchLater => 'Remover de Assistir mais tarde';
+	@override String get labelAddToWatchLater => 'Adicionar para assistir mais tarde';
+	@override String get labelPlayAgain => 'Jogue novamente';
+	@override String get labelMoreEpisodes => 'Mais episódios';
+	@override String get labelJustOneEpisode => 'Apenas um episódio';
+	@override String get labelFinishAMovieOrEpisodeAndItWill => 'Termine um filme ou episódio e ele aparecerá aqui.';
+	@override String get labelYourFinishedStoriesArentAvailableRightNow => 'Suas histórias finalizadas não estão disponíveis no momento.';
+	@override String get labelChooseYourFirstStoryForThisCollection => 'Escolha sua primeira história para esta coleção.';
+	@override String get labelNoStoriesFitThisTimeTryALonger => 'Nenhuma história cabe desta vez. Experimente uma escolha mais longa.';
+	@override String get labelPickAnotherStory => 'Escolha outra história';
+	@override String get labelAddTitles => 'Adicionar títulos';
+	@override String get labelKidsRadio => 'Rádio infantil';
+	@override String get labelMyFavourites => 'Meus favoritos';
+	@override String get labelSomeStoriesAreUnavailable => 'Algumas histórias estão indisponíveis';
+	@override String get labelSeeAll => 'Ver tudo';
+	@override String get labelMyCollections => 'Minhas coleções';
+	@override String get labelEditCollections => 'Editar coleções';
+	@override String get labelPrepareForTravelParentPin => 'Prepare-se para viajar · PIN dos pais';
+	@override String get labelWaitingForAnAvailableCopy => 'Aguardando uma cópia disponível';
+	@override String get labelWaitingForTheHostToPickAMovie => 'Esperando o apresentador escolher um filme';
+	@override String get labelThemeColour => 'Cor do tema';
+	@override String get labelDefault => 'Padrão';
+	@override String get labelSaved => 'Salvo';
+	@override String get labelCouldNotPlayThisTrack => 'Não foi possível reproduzir esta faixa.';
+	@override String get labelNoApprovedTracksAvailableRightNow => 'Nenhuma faixa aprovada disponível no momento.';
+	@override String get labelSleepTimer => 'Temporizador';
+	@override String get labelMusicAndStoriesPickedByAParent => 'Música e histórias escolhidas pelos pais';
+	@override String get labelTravelMyDownloads => 'Viagens • Meus downloads';
+	@override String get labelWaitingForAParent => 'Esperando por um pai';
+	@override String get labelAskAParent => 'Pergunte a um pai';
+	@override String get labelHomeStyle => 'Estilo caseiro';
+	@override String get labelAuto => 'Automático';
+	@override String get labelKids => 'Crianças';
+	@override String get labelOlderKids => 'Crianças mais velhas';
+	@override String get labelMyCompanion => 'Meu companheiro';
+	@override String get labelReadFocusedTitlesAloud => 'Leia títulos focados em voz alta';
+	@override String get labelHomeAvatarAccessory => 'Acessório de avatar doméstico';
+	@override String get labelOutfit => 'Roupa';
+	@override String get labelColour => 'Cor';
+	@override String get labelFamilyIntelligence => 'Inteligência Familiar';
+	@override String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Verifique classificações etárias, revise títulos e defina limites de conteúdo';
+	@override String get labelSensitiveContent => 'Conteúdo sensível';
+	@override String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Oculta correspondências em descrições, gêneros e avisos em inglês. Etiquetas ausentes ou incompletas podem perder cenas.';
+	@override String get labelTravelDownloadAllowance => 'Subsídio de download de viagens';
+	@override String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Usa tamanhos de mídia relatados. Os downloads existentes são mantidos.';
+	@override String get labelNoLimit => 'Sem limite';
+	@override String get labelPlayTheNextEpisodeAutomatically => 'Reproduza o próximo episódio automaticamente';
+	@override String get labelAlwaysOffInTheLast30MinutesBefore => 'Sempre desligado nos últimos 30 minutos antes de dormir.';
+	@override String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Comece apenas filmes que caibam antes de dormir';
+	@override String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Usa o tempo de execução completo. Filmes sem tempo de execução precisam estar desativados.';
+	@override String get labelSaturdayAndSunday => 'Sábado e domingo';
+	@override String get labelUseDailyLimit => 'Usar limite diário';
+	@override String get labelLearningHours => 'Horas de aprendizagem';
+	@override String get labelOnlyTitlesMarkedByAParentInKids => 'Somente títulos marcados por um dos pais nos perfis infantis podem ser reproduzidos durante esse horário. Sem títulos marcados, a reprodução é bloqueada.';
+	@override String get labelLearningStarts => 'A aprendizagem começa';
+	@override String get labelLearningEnds => 'A aprendizagem termina';
+	@override String get labelLearning => 'Aprendizagem';
+	@override String get labelReviewOnThisDevice => 'Comentário neste dispositivo';
+	@override String get labelAllowOnePlaybackStart => 'Permitir um início de reprodução';
+	@override String get labelApproveThisEpisode => 'Aprovar este episódio';
+	@override String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Sempre aprove • as regras de idade e biblioteca ainda se aplicam';
+	@override String get labelDeny => 'Negar';
+	@override String get labelNoLibraryTitlesOnHomeOpenAMovie => 'Nenhum título de biblioteca na página inicial. Abra um filme ou programa e escolha Perfis infantis.';
+	@override String get labelAParentRatingCanFillAMissingRating => 'Uma classificação dos pais pode preencher uma classificação ausente. Ainda se aplicam regras mais rígidas de idade e biblioteca.';
+	@override String get labelParentMinimumAge => 'Idade mínima dos pais';
+	@override String get labelNotSet => 'Não definido';
+	@override String get labelNotAssessed => 'Não avaliado';
+	@override String get labelBlockThisTitle => 'Bloquear este título';
+	@override String get labelConflictingTitleIdsCheckYourServerMatch => 'IDs de título conflitantes · verifique a correspondência do seu servidor';
+	@override String get labelBlocked => 'Bloqueado';
+	@override String get labelFamilyGuide => 'Guia familiar';
+	@override String get labelMovieNightCinemaIntro => 'Introdução ao cinema da noite de cinema';
+	@override String get labelShowTheTheatreWhileTheMovieLoads => 'Mostre o cinema enquanto o filme carrega.';
+	@override String get labelWorldsLibraryCheck => 'Verificação da biblioteca mundial';
+	@override String get labelAllAvailableLibrariesLoaded => 'Todas as bibliotecas disponíveis carregadas.';
+	@override String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Verifique as certificações dos EUA, Reino Unido e Alemanha através do TMDB e procure dicas de conteúdo nas descrições do Cinemeta. As verificações compartilham IDs de títulos, não detalhes de filhos. As avaliações são salvas neste dispositivo.';
+	@override String get labelCheckMoviesAndShowsOnHome => 'Verifique filmes e programas na página inicial';
+	@override String get labelCheckThisTitle => 'Verifique este título';
+	@override String get labelOnlyVerifiedTitles => 'Apenas títulos verificados';
+	@override String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Oculte títulos não verificados e classificações conflitantes até serem revisados. É necessária uma idade conhecida.';
+	@override String get labelContentLimits => 'Limites de conteúdo';
+	@override String get labelMaximumIntensityAllowed => 'Intensidade máxima permitida';
+	@override String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Usa suas avaliações e dicas de metadados em inglês. Cenas não rotuladas podem ser perdidas.';
+	@override String get labelNeedsReview => 'Precisa de revisão';
+	@override String get labelCheckedTitles => 'Títulos verificados';
+	@override String get labelPyjamas => 'Pijama';
+	@override String get labelGoodnight => 'Boa noite';
+	@override String get labelFinishThisEpisode => 'Terminar este episódio';
+	@override String get labelRemoveFromKidsRadio => 'Remover da Rádio Infantil';
+	@override String get labelAddToKidsRadioRatingAndLibraryRules => 'Adicionar à Rádio Infantil • aplicam-se regras de classificação e biblioteca';
+	@override String get labelRemoveFromAskAParent => 'Remover de Pergunte aos pais';
+	@override String get labelShowTitleInAskAParent => 'Mostrar título em Pergunte aos pais';
+	@override String get labelRemoveFromLearningHours => 'Remover do horário de aprendizagem';
+	@override String get labelAllowDuringLearningHours => 'Permitir durante o horário de aprendizagem';
+	@override String get labelRemoveFromParentPicks => 'Remover das escolhas dos pais';
+	@override String get labelSendToParentPicks => 'Enviar para escolhas dos pais';
+	@override String get labelUnhide => 'Mostrar';
+	@override String get labelHide => 'Esconder';
+	@override String get labelRemoveApproval => 'Remover aprovação';
+	@override String get labelApprove => 'Aprovar';
+	@override String get labelApproveForAllLinkedKids => 'Aprovar para todas as crianças vinculadas';
+	@override String get labelParentPicks => 'Escolhas dos pais';
+	@override String get labelSpace => 'Espaço';
+	@override String get labelBecauseYouLove => 'Porque você gosta…';
+	@override String get labelNewAdventures => 'Novas aventuras';
+	@override String get labelCosyStories => 'Histórias aconchegantes';
+	@override String get labelMadeForYou => 'Feito para você';
+	@override String get labelFastFun => 'Rápido e divertido';
+	@override String get labelHeroes => 'Heróis';
+	@override String get labelFairyTales => 'Contos de fadas';
+	@override String get labelSingAlong => 'Cante junto';
+	@override String get labelRobots => 'Robôs';
+	@override String get labelDragons => 'Dragões';
+	@override String get labelMysteries => 'Mistérios';
+	@override String get labelSports => 'Esportes';
+	@override String get labelPirates => 'Piratas';
+	@override String get labelBedtime => 'Hora de dormir';
+	@override String get labelTogether => 'Juntos';
+	@override String get labelCrown => 'Coroa';
+	@override String get labelFlower => 'Flor';
+	@override String get labelStar => 'Estrela';
+	@override String get labelHeadphones => 'Fones de ouvido';
+	@override String get labelNone => 'Nenhum';
+	@override String get labelFox => 'Raposa';
+	@override String get labelBear => 'Urso';
+	@override String get labelOwl => 'Coruja';
+	@override String get labelPanda => 'Panda';
+	@override String get labelCat => 'Gato';
+	@override String get labelDog => 'Cachorro';
+	@override String get labelScaryScenes => 'Cenas assustadoras';
+	@override String get labelViolence => 'Violência';
+	@override String get labelStrongLanguage => 'Linguagem forte';
+	@override String get labelMatureThemes => 'Temas maduros';
+	@override String get labelFlashingLights => 'Luzes piscando';
+	@override String get labelIntenseScenes => 'Cenas intensas';
+	@override String get labelSexualContent => 'Conteúdo sexual';
+	@override String get labelAlcoholAndDrugs => 'Álcool e drogas';
+	@override String get labelMild => 'Suave';
+	@override String get labelModerate => 'Moderado';
+	@override String get labelStrong => 'Forte';
+	@override String get labelWatchRequest => 'Pedido para assistir';
+	@override String get labelIncludingShortEpisodes => 'Incluindo episódios curtos';
+	@override String get labelSpaceUnknown => 'Espaço desconhecido';
+	@override String get labelUnrated => 'Sem classificação';
+	@override String get labelConnectTmdbInDiscoverForCertifications => 'Conecte o TMDB no Discover para certificações.';
+	@override String get labelMovie => 'Filme';
+	@override String welcomeName({required Object name}) => 'Bem-vindo, ${name}';
+	@override String turnName({required Object name}) => 'A vez de ${name}';
+	@override String passName({required Object name}) => 'Passe para ${name}';
+	@override String chooseDevice({required Object name}) => 'Deixe ${name} escolher';
+	@override String voteDevice({required Object name}) => 'Vote em ${name}';
+	@override String seatCount({required Object count}) => '${count} de 8 vagas ocupadas';
+	@override String voterCount({required Object number, required Object total}) => 'Eleitor ${number} de ${total}';
+	@override String movieCount({required Object number, required Object total}) => '${number} de ${total}';
+	@override String pointTotal({required Object score}) => '${score} pontos';
+	@override String availableTime({required Object count}) => '${count} minutos disponíveis';
+	@override String minutesShort({required Object count}) => '${count} minutos';
+	@override String hoursShort({required Object count}) => '${count} horas';
+	@override String cinemaName({required Object name}) => 'Cinema: ${name}';
+	@override String becauseTitle({required Object name}) => 'Porque você assistiu ${name}';
+	@override String addCollection({required Object name}) => 'Adicionar a ${name}';
+	@override String removeCollection({required Object name}) => 'Remover de ${name}';
+	@override String travelTitle({required Object count}) => 'Download selecionado (${count})';
+	@override String travelQueue({required Object count}) => '${count} na fila';
+	@override String travelMissing({required Object count}) => '${count} não está na fila. Verifique as configurações de conexão, armazenamento e download.';
+	@override String spaceFree({required Object size}) => '${size} disponível';
+	@override String spaceSelected({required Object size}) => '${size} selecionados';
+	@override String checkingTitles({required Object number, required Object total}) => 'Verificando ${number} de ${total}';
+	@override String checkedTitles({required Object count}) => '${count} verificado';
+	@override String failedTitles({required Object count}) => '${count} indisponível';
+	@override String cannotOpen({required Object name}) => 'Não foi possível abrir ${name}.';
+	@override String serverRating({required Object name}) => 'Servidor: ${name}';
+	@override String parentRating({required Object name}) => 'Pai: ${name}';
+	@override String contentClues({required Object name}) => 'Pistas do Cinemameta: ${name}';
+	@override String titlesLoaded({required Object count}) => '${count} títulos carregados';
+	@override String continueShow({required Object season, required Object episode}) => 'Continuar S${season} E${episode}';
+	@override String episodeNumber({required Object episode}) => 'E${episode}';
+	@override String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+	@override String get labelEmotionalDistress => 'Sofrimento emocional';
+	@override String get labelRooftops => 'Telhados';
+	@override String get labelMoonrise => 'Nascer da lua';
+	@override String get labelSunlitCoast => 'Costa ensolarada';
+	@override String get labelAfterglow => 'Brilho';
+	@override String minutesLeft({required Object count}) => 'Faltam ${count} min';
+}
+
 // Path: appIcon.names
 class _Translations$appIcon$names$pt extends Translations$appIcon$names$en {
 	_Translations$appIcon$names$pt._(TranslationsPt root) : this._root = root, super.internal(root);
@@ -5441,8 +5791,8 @@ extension on TranslationsPt {
 			'family.yourPeople' => 'Seu povo',
 			'family.manageHint' => 'Gerencie pessoas, a segurança das crianças e as atividades de visualização neste dispositivo.',
 			'family.people' => 'Pessoas',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} pessoa', other: '${n} pessoas', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} filho', other: '${n} crianças', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} pessoa', other: '${n} pessoas', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} filho', other: '${n} crianças', ), 
 			'family.you' => 'Você',
 			'family.adult' => 'Adulto',
 			'family.child' => 'Criança',
@@ -5653,7 +6003,7 @@ extension on TranslationsPt {
 			'downloadsRedesign.notificationProgress' => '{progress} · {networkSpeed} · {timeRemaining} restante',
 			'kidsShelf.quietScenery' => 'Paisagem noturna tranquila',
 			'kidsShelf.movieShelf' => 'Hora do filme',
-			'kidsShelf.showShelf' => 'Encontre seu próximo programa',
+			'kidsShelf.showShelf' => 'Séries de TV',
 			'kidsShelf.aurora' => 'Aurora',
 			'kidsShelf.marquee' => 'Tenda',
 			'kidsShelf.electric' => 'Elétrico',
@@ -5853,7 +6203,7 @@ extension on TranslationsPt {
 			'kids.approvedOnlyHint' => 'Abra um filme ou série e escolha Mais → Aprovar para crianças. As regras de idade e biblioteca continuam valendo. Novos títulos nas listas não são aprovados automaticamente.',
 			'kids.approvedTitles' => 'Títulos aprovados',
 			'kids.approveForKids' => 'Aprovar para crianças',
-			'kids.watchAgain' => 'Ver novamente',
+			'kids.watchAgain' => 'Assistir de novo',
 			_ => null,
 		} ?? switch (path) {
 			'kids.myFavorites' => 'Meus favoritos',
@@ -5928,7 +6278,7 @@ extension on TranslationsPt {
 			'kids.featuredOlder' => 'No centro das atenções',
 			'kids.moreInfo' => 'Mais informações',
 			'kids.movies' => 'Filmes',
-			'kids.shows' => 'Programas',
+			'kids.shows' => 'Séries de TV',
 			'kids.profiles' => 'Perfis',
 			'kids.adultBadge' => 'Adultos',
 			'kids.avatar' => 'Escolha seu personagem',
@@ -6911,7 +7261,7 @@ extension on TranslationsPt {
 			'activityStats.heroDailyAverage' => 'Média diária',
 			'activityStats.consistency' => 'Consistência',
 			'activityStats.currentStreak' => 'Sequência atual',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} dia', other: '${n} dias', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} dia', other: '${n} dias', ), 
 			'activityStats.longestStreak' => 'Sequência mais longa',
 			'activityStats.bestDay' => 'Melhor dia',
 			'activityStats.bestWeek' => 'Melhor semana',
@@ -7146,9 +7496,9 @@ extension on TranslationsPt {
 			'mediaMenu.deleteAnyway' => 'Excluir mesmo assim',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Excluir permanentemente ${title} do seu servidor?',
 			'mediaMenu.deleteMultipleWarning' => 'Isso inclui todos os episódios e seus arquivos.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Isso exclui o ${n} episódio e o arquivo dele.', other: 'Isso exclui todos os ${n} episódios e os arquivos deles.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Este item está armazenado como ${n} arquivo, que será excluído.', other: 'Este item está armazenado em ${n} arquivos, e todos eles serão excluídos.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Mais ${n} episódio está armazenado no mesmo arquivo e também será excluído:', other: 'Mais ${n} episódios estão armazenados no mesmo arquivo e também serão excluídos:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Isso exclui o ${n} episódio e o arquivo dele.', other: 'Isso exclui todos os ${n} episódios e os arquivos deles.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Este item está armazenado como ${n} arquivo, que será excluído.', other: 'Este item está armazenado em ${n} arquivos, e todos eles serão excluídos.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Mais ${n} episódio está armazenado no mesmo arquivo e também será excluído:', other: 'Mais ${n} episódios estão armazenados no mesmo arquivo e também serão excluídos:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'O Luroka não conseguiu verificar quais arquivos serão removidos, então pode excluir mais do que o item acima. Cancele e tente novamente, ou exclua mesmo assim.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Seu servidor não forneceu detalhes do arquivo para este item, então o Luroka não pode verificar quais arquivos serão removidos. Pode excluir mais do que o item acima.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Item de mídia excluído com sucesso',
@@ -7298,7 +7648,7 @@ extension on TranslationsPt {
 			'messages.markedAsWatchedOffline' => 'Marcado como assistido (será sincronizado quando online)',
 			'messages.markedAsUnwatchedOffline' => 'Marcado como não assistido (será sincronizado quando online)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Removido automaticamente: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Removido automaticamente ${n} download assistido', other: 'Removidos automaticamente ${n} downloads assistidos', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Removido automaticamente ${n} download assistido', other: 'Removidos automaticamente ${n} downloads assistidos', ), 
 			'messages.removedFromContinueWatching' => 'Removido de Continuar assistindo',
 			'messages.errorLoading' => ({required Object error}) => 'Erro: ${error}',
 			'messages.searchPartialResults' => 'Alguns servidores de mídia não puderam ser pesquisados. Exibindo os resultados disponíveis.',
@@ -7591,7 +7941,7 @@ extension on TranslationsPt {
 			'discover.tvShow' => 'Série de TV',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} min restantes',
 			'discover.moreLikeThis' => 'Títulos semelhantes',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} título', other: '${n} títulos', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} título', other: '${n} títulos', ), 
 			'discover.person.born' => 'Nascido',
 			'discover.person.died' => 'Morreu',
 			'discover.person.birthplace' => 'Local de nascimento',
@@ -7855,7 +8205,7 @@ extension on TranslationsPt {
 			'explore.status.ended' => 'Finalizada',
 			'explore.status.canceled' => 'Cancelada',
 			'explore.status.upcoming' => 'Em breve',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} episódio', other: '${n} episódios', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} episódio', other: '${n} episódios', ), 
 			'explore.cast' => 'Elenco',
 			'explore.characters' => 'Personagens',
 			'explore.addToWatchlist' => 'Adicionar à lista para assistir',
@@ -7867,7 +8217,7 @@ extension on TranslationsPt {
 			'explore.notInLibrary' => 'Não está na sua biblioteca',
 			'explore.inTheseLibraries' => 'Nestas bibliotecas',
 			'explore.checkingLibrary' => 'Verificando sua biblioteca...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Não foi possível verificar ${n} servidor', other: 'Não foi possível verificar ${n} servidores', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Não foi possível verificar ${n} servidor', other: 'Não foi possível verificar ${n} servidores', ), 
 			'explore.emptyTitle' => 'Ainda não há nada aqui',
 			'explore.emptyMessage' => ({required Object source}) => 'As linhas de ${source} aparecerão aqui quando tiverem conteúdo.',
 			'explore.searchHint' => ({required Object source}) => 'Buscar em ${source}',
@@ -7904,7 +8254,7 @@ extension on TranslationsPt {
 			'explore.stats.planning' => ({required Object n}) => '${n} pretendem assistir',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favoritos',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} abandonaram',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} comentário', other: '${n} comentários', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} comentário', other: '${n} comentários', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} votos',
 			'explore.stats.watching' => ({required Object n}) => '${n} assistindo',
 			'explore.stats.completed' => ({required Object n}) => '${n} concluíram',
@@ -7973,14 +8323,14 @@ extension on TranslationsPt {
 			'explore.detail.crew' => 'Equipe',
 			'explore.detail.ratings' => 'Avaliações',
 			'explore.detail.schedule' => 'Programação',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Recomendado por ${n} usuário', other: 'Recomendado por ${n} usuários', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Recomendado por ${n} usuário', other: 'Recomendado por ${n} usuários', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Recomendado por ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favoritado por ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} ainda não exibidos',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Recomendado por ${percent} dos espectadores',
 			'explore.detail.relatedTitles' => 'Títulos relacionados',
 			'explore.detail.background' => 'Contexto',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} resultado', other: '${n} resultados', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} resultado', other: '${n} resultados', ), 
 			'liveTv.title' => 'TV ao Vivo',
 			'liveTv.guide' => 'Guia',
 			'liveTv.noChannels' => 'Nenhum canal disponível',
@@ -8127,7 +8477,7 @@ extension on TranslationsPt {
 			'music.playNext' => 'Reproduzir a seguir',
 			'music.addToQueue' => 'Adicionar à fila',
 			'music.discNumber' => ({required Object n}) => 'Disco ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} faixa', other: '${n} faixas', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: '${n} faixa', other: '${n} faixas', ), 
 			'music.nowPlaying' => 'Reproduzindo agora',
 			'music.playingFrom' => ({required Object title}) => 'Reproduzindo de ${title}',
 			'music.queue' => 'Fila',
@@ -8223,7 +8573,7 @@ extension on TranslationsPt {
 			'watchTogether.offsetPlusTenth' => '+100ms',
 			'watchTogether.offsetPlusSecond' => '+1s',
 			'watchTogether.participants' => 'Participantes',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Participante ${n}', other: 'Participantes ${n}', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n, one: 'Participante ${n}', other: 'Participantes ${n}', ), 
 			'watchTogether.hostBadge' => 'ANFITRIÃO',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (Você)',
 			'watchTogether.playerIdle' => 'Inativo',
@@ -9024,6 +9374,346 @@ extension on TranslationsPt {
 			'iconStyles.outline' => 'Contorno Material',
 			'iconStyles.lucide' => 'Lucide',
 			'iconStyles.lucideDescription' => 'Ícones de linhas limpas com alternativas do Material para símbolos indisponíveis.',
+			'kidsUi.labelMoonlight' => 'Luar',
+			'kidsUi.labelGalaxy' => 'Galáxia',
+			'kidsUi.labelRedCarpet' => 'Tapete vermelho',
+			'kidsUi.labelTreehouse' => 'Casa na árvore',
+			'kidsUi.labelBeach' => 'Praia',
+			'kidsUi.labelCastle' => 'Castelo',
+			'kidsUi.labelCamping' => 'Acampar',
+			'kidsUi.labelWinter' => 'Inverno',
+			'kidsUi.labelUnderwater' => 'Subaquático',
+			'kidsUi.labelTapYourFavourite' => 'Toque no seu favorito',
+			'kidsUi.labelDecideLater' => 'Decida mais tarde',
+			'kidsUi.labelGettingYourMovieReady' => 'Preparando seu filme…',
+			'kidsUi.labelSkipIntro' => 'Pular introdução',
+			'kidsUi.labelWatchLater' => 'Assistir mais tarde',
+			'kidsUi.labelSavedToWatchLater' => 'Salvo para assistir mais tarde',
+			'kidsUi.labelRemovedFromWatchLater' => 'Removido de Assistir mais tarde',
+			'kidsUi.labelCarousel' => 'Carrossel',
+			'kidsUi.labelBeforeBed' => 'Antes de dormir',
+			'kidsUi.labelNewForYou' => 'Novidade para você',
+			'kidsUi.labelLittleKids' => 'Filhinhos',
+			'kidsUi.labelWorlds' => 'Mundos',
+			'kidsUi.labelExploreWorlds' => 'Explorar mundos',
+			'kidsUi.labelCharacters' => 'Personagens',
+			'kidsUi.labelDinosaurs' => 'Dinossauros',
+			'kidsUi.labelDinos' => 'Dinossauros',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Lista de bibliotecas indisponível. Verifique a conexão do seu servidor.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Lista da biblioteca do servidor incompleta. Verifique a disponibilidade do servidor.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'Nenhuma biblioteca retornada pelos servidores conectados.',
+			'kidsUi.labelTravel' => 'Viajar',
+			'kidsUi.labelWatchAgain' => 'Assistir de novo',
+			'kidsUi.labelChooseATitle' => 'Escolha um título',
+			'kidsUi.labelAllTitles' => 'Todos os títulos',
+			'kidsUi.labelQuickWatch' => 'Para ver rapidinho',
+			'kidsUi.labelAddedToMyFavourites' => 'Adicionado aos meus favoritos',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Removido de Meus favoritos',
+			'kidsUi.labelPickAStory' => 'Escolher uma história',
+			'kidsUi.labelNotTonight' => 'Não esta noite',
+			'kidsUi.labelIdWatchIt' => 'Eu assistiria',
+			'kidsUi.labelLoveIt' => 'Adorei!',
+			'kidsUi.labelAnything' => 'Qualquer coisa',
+			'kidsUi.labelViewer' => 'Visualizador',
+			'kidsUi.labelNewToUs' => 'Novo para nós',
+			'kidsUi.labelFavourites' => 'Favoritos',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'Não há compradores desta vez. Tente embaralhar os filmes.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'Este filme não está mais disponível para todos.',
+			'kidsUi.labelOff' => 'Desativado',
+			'kidsUi.labelShuffle' => 'Embaralhar',
+			'kidsUi.labelGuest' => 'Convidado',
+			'kidsUi.labelAddSomeone' => 'Adicionar alguém',
+			'kidsUi.labelMum' => 'Mãe',
+			'kidsUi.labelDad' => 'Papai',
+			'kidsUi.labelFriend' => 'Amigo',
+			'kidsUi.labelEnterAName' => 'Digite um nome',
+			'kidsUi.labelChooseADifferentName' => 'Escolha um nome diferente.',
+			'kidsUi.labelCancel' => 'Cancelar',
+			'kidsUi.labelAdd' => 'Adicionar',
+			'kidsUi.labelFamilyNight' => 'Noite em família',
+			'kidsUi.labelJustMe' => 'Só eu',
+			'kidsUi.labelWatchTogether' => 'Assistir juntos',
+			'kidsUi.labelPastNights' => 'Noites anteriores',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Todo mundo vota. Os convidados seguem os limites de visualização das crianças.',
+			'kidsUi.labelContinue' => 'Continuar',
+			'kidsUi.labelFunny' => 'Engraçado',
+			'kidsUi.labelMagic' => 'Magia',
+			'kidsUi.labelAdventure' => 'Aventura',
+			'kidsUi.labelAnimals' => 'Animais',
+			'kidsUi.labelSleepy' => 'Com sono',
+			'kidsUi.labelAnyLength' => 'Qualquer comprimento',
+			'kidsUi.labelUpTo30Min' => 'Até 30 minutos',
+			'kidsUi.labelUpTo1Hour' => 'Até 1 hora',
+			'kidsUi.labelFullMovie' => 'Filme completo',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Pule e nos surpreenda',
+			'kidsUi.labelFindMovies' => 'Encontre filmes',
+			'kidsUi.labelPickForUs' => 'Escolha para nós',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'Todos os filmes correspondentes já estão aqui.',
+			'kidsUi.labelChooseAnotherMovie' => 'Escolha outro filme',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'Nenhuma correspondência ainda. Experimente outro clima ou duração.',
+			'kidsUi.labelStartVoting' => 'Comece a votar',
+			'kidsUi.labelPickForMe' => 'Escolha para mim',
+			'kidsUi.labelBrowseAll' => 'Navegar por tudo',
+			'kidsUi.labelReplaceLast' => 'Substitua por último',
+			'kidsUi.labelAddMovie' => 'Adicionar filme',
+			'kidsUi.labelChooseYourMovie' => 'Escolha seu filme',
+			'kidsUi.label01Or2Points' => '0, 1 ou 2 pontos',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Ainda empatado! Um sorteio aleatório escolheu este filme.',
+			'kidsUi.labelStartMovie' => 'Iniciar filme',
+			'kidsUi.labelHideResults' => 'Ocultar resultados',
+			'kidsUi.labelSeeResults' => 'Ver resultados',
+			'kidsUi.labelVoteAgain' => 'Vote novamente',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Os filmes que você começar aqui aparecerão nesta estante.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Não foi possível salvar seu cinema.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Você gostou?',
+			'kidsUi.labelLovedIt' => 'Adorei',
+			'kidsUi.labelItWasGood' => 'Foi bom',
+			'kidsUi.labelNotForMe' => 'Não para mim',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Não foi possível salvar sua classificação.',
+			'kidsUi.labelMovieNight' => 'Noite de cinema',
+			'kidsUi.labelWhosWatching' => 'Quem está assistindo?',
+			'kidsUi.labelWhatsTheMood' => 'Qual é o clima?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Escolha um clima e uma duração.',
+			'kidsUi.labelTonightsNominees' => 'Os indicados desta noite',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Escolha um filme ou navegue por todos.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Escolha um pôster para substituí-lo.',
+			'kidsUi.labelYourVotesArePrivate' => 'Seus votos são privados.',
+			'kidsUi.labelReady' => 'Pronto',
+			'kidsUi.labelItsATie' => 'É um empate!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Avalie os finalistas novamente. Outro empate vai para um sorteio aleatório.',
+			'kidsUi.labelFinalVote' => 'Votação final',
+			'kidsUi.labelStillTied' => 'Ainda empatado!',
+			'kidsUi.labelLetTheWheelDecide' => 'Deixe a roda decidir.',
+			'kidsUi.labelTonightsMovie' => 'O filme desta noite',
+			'kidsUi.labelTonightsWinner' => 'O vencedor desta noite!',
+			'kidsUi.labelChosenByDraw' => 'Escolhido por sorteio',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Escolha um filme para avaliá-lo.',
+			'kidsUi.labelYourCinema' => 'Seu cinema',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Lembrado em sua próxima noite de cinema.',
+			'kidsUi.labelNoIntro' => 'Sem introdução',
+			'kidsUi.labelOriginal' => 'Originais',
+			'kidsUi.labelLagoon' => 'Lagoa',
+			'kidsUi.labelPeach' => 'Pêssego',
+			'kidsUi.labelLilac' => 'Lilás',
+			'kidsUi.labelSailor' => 'Marinheiro',
+			'kidsUi.labelExplorer' => 'Explorador',
+			'kidsUi.labelBest' => 'Melhor',
+			'kidsUi.labelMovies' => 'Filmes',
+			'kidsUi.labelLibraryUnavailable' => 'Biblioteca indisponível',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'Não há mais episódios permitidos disponíveis',
+			'kidsUi.labelWholeSeason' => 'Temporada inteira',
+			'kidsUi.labelSaveSelection' => 'Salvar seleção',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Não foi possível carregar os episódios. Tente novamente.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'Nenhum filme se encaixa nesta viagem. Experimente mais tempo ou espaço livre.',
+			'kidsUi.labelSelected' => 'Selecionado',
+			'kidsUi.labelDownloaded' => 'Baixado',
+			'kidsUi.labelSmallest' => 'Menor',
+			'kidsUi.labelPackForMyTrip' => 'Faça as malas para minha viagem',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Escolha a duração da viagem e a preferência de arquivo. O Pack para minha viagem substitui a seleção por filmes adequados. A qualidade depende das versões disponíveis.',
+			'kidsUi.labelSearchTitles' => 'Pesquisar títulos',
+			'kidsUi.labelJumpToLetter' => 'Ir para a letra',
+			'kidsUi.labelAll' => 'Todos',
+			'kidsUi.labelShows' => 'Séries de TV',
+			'kidsUi.labelNoTitlesHereYet' => 'Nenhum título aqui ainda',
+			'kidsUi.labelCouldNotCancelDownload' => 'Não foi possível cancelar o download',
+			'kidsUi.labelShow' => 'Série de TV',
+			'kidsUi.labelContinueWatching' => 'Continuar assistindo',
+			'kidsUi.labelShortAdventures' => 'Aventuras curtas',
+			'kidsUi.labelMiniMovies' => 'Minifilmes',
+			'kidsUi.labelSomethingNew' => 'Algo novo',
+			'kidsUi.labelFindMoreShows' => 'Encontre mais programas',
+			'kidsUi.labelResume' => 'Retomar',
+			'kidsUi.labelPlay' => 'Reproduzir',
+			'kidsUi.labelStartWatching' => 'Comece a assistir',
+			'kidsUi.labelPreviousTitle' => 'Título anterior',
+			'kidsUi.labelNextTitle' => 'Próximo título',
+			'kidsUi.labelDetails' => 'Detalhes',
+			'kidsUi.labelRemoveFavourite' => 'Remover favorito',
+			'kidsUi.labelAddFavourite' => 'Adicionar favorito',
+			'kidsUi.labelRemoveFromWatchLater' => 'Remover de Assistir mais tarde',
+			'kidsUi.labelAddToWatchLater' => 'Adicionar para assistir mais tarde',
+			'kidsUi.labelPlayAgain' => 'Jogue novamente',
+			'kidsUi.labelMoreEpisodes' => 'Mais episódios',
+			'kidsUi.labelJustOneEpisode' => 'Apenas um episódio',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Termine um filme ou episódio e ele aparecerá aqui.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Suas histórias finalizadas não estão disponíveis no momento.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Escolha sua primeira história para esta coleção.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'Nenhuma história cabe desta vez. Experimente uma escolha mais longa.',
+			'kidsUi.labelPickAnotherStory' => 'Escolha outra história',
+			'kidsUi.labelAddTitles' => 'Adicionar títulos',
+			'kidsUi.labelKidsRadio' => 'Rádio infantil',
+			'kidsUi.labelMyFavourites' => 'Meus favoritos',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Algumas histórias estão indisponíveis',
+			'kidsUi.labelSeeAll' => 'Ver tudo',
+			'kidsUi.labelMyCollections' => 'Minhas coleções',
+			'kidsUi.labelEditCollections' => 'Editar coleções',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Prepare-se para viajar · PIN dos pais',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Aguardando uma cópia disponível',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Esperando o apresentador escolher um filme',
+			'kidsUi.labelThemeColour' => 'Cor do tema',
+			'kidsUi.labelDefault' => 'Padrão',
+			'kidsUi.labelSaved' => 'Salvo',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Não foi possível reproduzir esta faixa.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'Nenhuma faixa aprovada disponível no momento.',
+			'kidsUi.labelSleepTimer' => 'Temporizador',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Música e histórias escolhidas pelos pais',
+			'kidsUi.labelTravelMyDownloads' => 'Viagens • Meus downloads',
+			'kidsUi.labelWaitingForAParent' => 'Esperando por um pai',
+			'kidsUi.labelAskAParent' => 'Pergunte a um pai',
+			'kidsUi.labelHomeStyle' => 'Estilo caseiro',
+			'kidsUi.labelAuto' => 'Automático',
+			'kidsUi.labelKids' => 'Crianças',
+			'kidsUi.labelOlderKids' => 'Crianças mais velhas',
+			'kidsUi.labelMyCompanion' => 'Meu companheiro',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Leia títulos focados em voz alta',
+			'kidsUi.labelHomeAvatarAccessory' => 'Acessório de avatar doméstico',
+			'kidsUi.labelOutfit' => 'Roupa',
+			'kidsUi.labelColour' => 'Cor',
+			'kidsUi.labelFamilyIntelligence' => 'Inteligência Familiar',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Verifique classificações etárias, revise títulos e defina limites de conteúdo',
+			'kidsUi.labelSensitiveContent' => 'Conteúdo sensível',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Oculta correspondências em descrições, gêneros e avisos em inglês. Etiquetas ausentes ou incompletas podem perder cenas.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Subsídio de download de viagens',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Usa tamanhos de mídia relatados. Os downloads existentes são mantidos.',
+			'kidsUi.labelNoLimit' => 'Sem limite',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Reproduza o próximo episódio automaticamente',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Sempre desligado nos últimos 30 minutos antes de dormir.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Comece apenas filmes que caibam antes de dormir',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Usa o tempo de execução completo. Filmes sem tempo de execução precisam estar desativados.',
+			'kidsUi.labelSaturdayAndSunday' => 'Sábado e domingo',
+			'kidsUi.labelUseDailyLimit' => 'Usar limite diário',
+			'kidsUi.labelLearningHours' => 'Horas de aprendizagem',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Somente títulos marcados por um dos pais nos perfis infantis podem ser reproduzidos durante esse horário. Sem títulos marcados, a reprodução é bloqueada.',
+			'kidsUi.labelLearningStarts' => 'A aprendizagem começa',
+			'kidsUi.labelLearningEnds' => 'A aprendizagem termina',
+			'kidsUi.labelLearning' => 'Aprendizagem',
+			'kidsUi.labelReviewOnThisDevice' => 'Comentário neste dispositivo',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Permitir um início de reprodução',
+			'kidsUi.labelApproveThisEpisode' => 'Aprovar este episódio',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Sempre aprove • as regras de idade e biblioteca ainda se aplicam',
+			'kidsUi.labelDeny' => 'Negar',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'Nenhum título de biblioteca na página inicial. Abra um filme ou programa e escolha Perfis infantis.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'Uma classificação dos pais pode preencher uma classificação ausente. Ainda se aplicam regras mais rígidas de idade e biblioteca.',
+			'kidsUi.labelParentMinimumAge' => 'Idade mínima dos pais',
+			'kidsUi.labelNotSet' => 'Não definido',
+			'kidsUi.labelNotAssessed' => 'Não avaliado',
+			'kidsUi.labelBlockThisTitle' => 'Bloquear este título',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'IDs de título conflitantes · verifique a correspondência do seu servidor',
+			'kidsUi.labelBlocked' => 'Bloqueado',
+			'kidsUi.labelFamilyGuide' => 'Guia familiar',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Introdução ao cinema da noite de cinema',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Mostre o cinema enquanto o filme carrega.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Verificação da biblioteca mundial',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'Todas as bibliotecas disponíveis carregadas.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Verifique as certificações dos EUA, Reino Unido e Alemanha através do TMDB e procure dicas de conteúdo nas descrições do Cinemeta. As verificações compartilham IDs de títulos, não detalhes de filhos. As avaliações são salvas neste dispositivo.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Verifique filmes e programas na página inicial',
+			'kidsUi.labelCheckThisTitle' => 'Verifique este título',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Apenas títulos verificados',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Oculte títulos não verificados e classificações conflitantes até serem revisados. É necessária uma idade conhecida.',
+			'kidsUi.labelContentLimits' => 'Limites de conteúdo',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Intensidade máxima permitida',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Usa suas avaliações e dicas de metadados em inglês. Cenas não rotuladas podem ser perdidas.',
+			'kidsUi.labelNeedsReview' => 'Precisa de revisão',
+			'kidsUi.labelCheckedTitles' => 'Títulos verificados',
+			'kidsUi.labelPyjamas' => 'Pijama',
+			'kidsUi.labelGoodnight' => 'Boa noite',
+			'kidsUi.labelFinishThisEpisode' => 'Terminar este episódio',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Remover da Rádio Infantil',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Adicionar à Rádio Infantil • aplicam-se regras de classificação e biblioteca',
+			'kidsUi.labelRemoveFromAskAParent' => 'Remover de Pergunte aos pais',
+			'kidsUi.labelShowTitleInAskAParent' => 'Mostrar título em Pergunte aos pais',
+			'kidsUi.labelRemoveFromLearningHours' => 'Remover do horário de aprendizagem',
+			'kidsUi.labelAllowDuringLearningHours' => 'Permitir durante o horário de aprendizagem',
+			'kidsUi.labelRemoveFromParentPicks' => 'Remover das escolhas dos pais',
+			'kidsUi.labelSendToParentPicks' => 'Enviar para escolhas dos pais',
+			'kidsUi.labelUnhide' => 'Mostrar',
+			'kidsUi.labelHide' => 'Esconder',
+			'kidsUi.labelRemoveApproval' => 'Remover aprovação',
+			'kidsUi.labelApprove' => 'Aprovar',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Aprovar para todas as crianças vinculadas',
+			'kidsUi.labelParentPicks' => 'Escolhas dos pais',
+			'kidsUi.labelSpace' => 'Espaço',
+			'kidsUi.labelBecauseYouLove' => 'Porque você gosta…',
+			'kidsUi.labelNewAdventures' => 'Novas aventuras',
+			'kidsUi.labelCosyStories' => 'Histórias aconchegantes',
+			'kidsUi.labelMadeForYou' => 'Feito para você',
+			'kidsUi.labelFastFun' => 'Rápido e divertido',
+			'kidsUi.labelHeroes' => 'Heróis',
+			'kidsUi.labelFairyTales' => 'Contos de fadas',
+			'kidsUi.labelSingAlong' => 'Cante junto',
+			'kidsUi.labelRobots' => 'Robôs',
+			'kidsUi.labelDragons' => 'Dragões',
+			'kidsUi.labelMysteries' => 'Mistérios',
+			'kidsUi.labelSports' => 'Esportes',
+			'kidsUi.labelPirates' => 'Piratas',
+			'kidsUi.labelBedtime' => 'Hora de dormir',
+			'kidsUi.labelTogether' => 'Juntos',
+			'kidsUi.labelCrown' => 'Coroa',
+			'kidsUi.labelFlower' => 'Flor',
+			'kidsUi.labelStar' => 'Estrela',
+			'kidsUi.labelHeadphones' => 'Fones de ouvido',
+			'kidsUi.labelNone' => 'Nenhum',
+			'kidsUi.labelFox' => 'Raposa',
+			'kidsUi.labelBear' => 'Urso',
+			'kidsUi.labelOwl' => 'Coruja',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Gato',
+			'kidsUi.labelDog' => 'Cachorro',
+			'kidsUi.labelScaryScenes' => 'Cenas assustadoras',
+			'kidsUi.labelViolence' => 'Violência',
+			'kidsUi.labelStrongLanguage' => 'Linguagem forte',
+			'kidsUi.labelMatureThemes' => 'Temas maduros',
+			'kidsUi.labelFlashingLights' => 'Luzes piscando',
+			'kidsUi.labelIntenseScenes' => 'Cenas intensas',
+			'kidsUi.labelSexualContent' => 'Conteúdo sexual',
+			'kidsUi.labelAlcoholAndDrugs' => 'Álcool e drogas',
+			'kidsUi.labelMild' => 'Suave',
+			'kidsUi.labelModerate' => 'Moderado',
+			'kidsUi.labelStrong' => 'Forte',
+			'kidsUi.labelWatchRequest' => 'Pedido para assistir',
+			'kidsUi.labelIncludingShortEpisodes' => 'Incluindo episódios curtos',
+			'kidsUi.labelSpaceUnknown' => 'Espaço desconhecido',
+			'kidsUi.labelUnrated' => 'Sem classificação',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Conecte o TMDB no Discover para certificações.',
+			'kidsUi.labelMovie' => 'Filme',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Bem-vindo, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => 'A vez de ${name}',
+			'kidsUi.passName' => ({required Object name}) => 'Passe para ${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Deixe ${name} escolher',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Vote em ${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} de 8 vagas ocupadas',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Eleitor ${number} de ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} de ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} pontos',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} minutos disponíveis',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} minutos',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} horas',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Cinema: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Porque você assistiu ${name}',
+			'kidsUi.addCollection' => ({required Object name}) => 'Adicionar a ${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Remover de ${name}',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Download selecionado (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} na fila',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} não está na fila. Verifique as configurações de conexão, armazenamento e download.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} disponível',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} selecionados',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => 'Verificando ${number} de ${total}',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} verificado',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} indisponível',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Não foi possível abrir ${name}.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Servidor: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Pai: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Pistas do Cinemameta: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} títulos carregados',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Continuar S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Sofrimento emocional',
+			'kidsUi.labelRooftops' => 'Telhados',
+			'kidsUi.labelMoonrise' => 'Nascer da lua',
+			'kidsUi.labelSunlitCoast' => 'Costa ensolarada',
+			'kidsUi.labelAfterglow' => 'Brilho',
+			'kidsUi.minutesLeft' => ({required Object count}) => 'Faltam ${count} min',
 			_ => null,
 		};
 	}

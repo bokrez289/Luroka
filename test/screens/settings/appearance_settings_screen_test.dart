@@ -253,7 +253,7 @@ void main() {
     expect(find.text(t.settingsRedesign.livePreview), findsOneWidget);
     await tester.tap(find.text(t.settings.homeScreen).first);
     await tester.pumpAndSettle();
-    expect(find.text(t.profileSetupGuide.tabletSpotlightStyle), findsOneWidget);
+    expect(find.text(t.profileSetupGuide.tabletSpotlightStyle), findsNothing);
     expect(find.text(t.settings.homeHeroSize), findsNothing);
     await tester.tap(find.text(t.settings.navigation).first);
     await tester.pumpAndSettle();

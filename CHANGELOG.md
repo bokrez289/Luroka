@@ -2,6 +2,13 @@
 
 All notable changes to Luroka are documented here.
 
+## 1.4.1
+
+- Explore Kids Worlds with illustrated collections, choose a Home atmosphere and vote together on a movie for family night.
+- Pick a profile from the new illustrated Kids profile screen. Parents can review age ratings and open family guides from Kids settings.
+- Preview Home layouts and customize the spotlight on tablets. On TV, browse shelves with clearer focus and more predictable remote navigation.
+- Switch between library and Seerr search without retyping your query. Improved browsing in Discover and Favorites and updated translations.
+
 ## 1.4.0
 
 - Personalize Home shelves, choose from eight free themes and set poster sizes independently for Home, Libraries, Favorites, Discover and Studios.

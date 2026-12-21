@@ -11,7 +11,23 @@ enum KidsAtmosphere {
   final Color background;
   final Color accent;
   final Color skyTint;
+  Color backgroundFor(String scene) => this != sunshine
+      ? background
+      : switch (scene) {
+          'Moonrise' => const Color(0xff140f23),
+          'Sunlit Coast' => const Color(0xff103f53),
+          'Rooftops' => const Color(0xff0a0e19),
+          _ => background,
+        };
 
-  static KidsAtmosphere fromId(String? id) =>
-      values.where((value) => value.name == id).firstOrNull ?? sunshine;
+  Color accentFor(String scene) => this != sunshine
+      ? accent
+      : switch (scene) {
+          'Rooftops' => const Color(0xffff897d),
+          'Moonrise' => const Color(0xffffa4d5),
+          'Sunlit Coast' => const Color(0xffffd66b),
+          _ => const Color(0xff76ffe1),
+        };
+
+  static KidsAtmosphere fromId(String? id) => values.where((value) => value.name == id).firstOrNull ?? sunshine;
 }

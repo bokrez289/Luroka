@@ -151,6 +151,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$profileSetupGuide$en profileSetupGuide = Translations$profileSetupGuide$en.internal(_root);
 	late final Translations$animeFavorites$en animeFavorites = Translations$animeFavorites$en.internal(_root);
 	late final Translations$addServer$en addServer = Translations$addServer$en.internal(_root);
+	late final Translations$kidsUi$en kidsUi = Translations$kidsUi$en.internal(_root);
 }
 
 // Path: tonight
@@ -1976,11 +1977,11 @@ class Translations$kids$en {
 	/// en: 'Approve for Kids'
 	String get approveForKids => 'Approve for Kids';
 
-	/// en: 'Watch Again'
-	String get watchAgain => 'Watch Again';
+	/// en: 'Watch again'
+	String get watchAgain => 'Watch again';
 
-	/// en: 'My Favorites'
-	String get myFavorites => 'My Favorites';
+	/// en: 'My favourites'
+	String get myFavorites => 'My favourites';
 
 	/// en: 'New Episodes of My Shows'
 	String get newEpisodesOfMyShows => 'New Episodes of My Shows';
@@ -3013,6 +3014,9 @@ class Translations$common$en {
 
 	/// en: 'Exit'
 	String get exitApp => 'Exit';
+
+	/// en: 'Press Back again to exit Luroka'
+	String get exitHint => 'Press Back again to exit Luroka';
 
 	/// en: 'Are you sure you want to exit Luroka?'
 	String get exitAppBody => 'Are you sure you want to exit Luroka?';
@@ -10765,6 +10769,1035 @@ class Translations$addServer$en {
 	String redirectUnsupportedEnterFinal({required Object product}) => 'The server redirected to an unsupported URL. Enter the final ${product} URL directly.';
 }
 
+// Path: kidsUi
+class Translations$kidsUi$en {
+	Translations$kidsUi$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Moonlight'
+	String get labelMoonlight => 'Moonlight';
+
+	/// en: 'Galaxy'
+	String get labelGalaxy => 'Galaxy';
+
+	/// en: 'Red carpet'
+	String get labelRedCarpet => 'Red carpet';
+
+	/// en: 'Treehouse'
+	String get labelTreehouse => 'Treehouse';
+
+	/// en: 'Beach'
+	String get labelBeach => 'Beach';
+
+	/// en: 'Castle'
+	String get labelCastle => 'Castle';
+
+	/// en: 'Camping'
+	String get labelCamping => 'Camping';
+
+	/// en: 'Winter'
+	String get labelWinter => 'Winter';
+
+	/// en: 'Underwater'
+	String get labelUnderwater => 'Underwater';
+
+	/// en: 'Tap your favourite'
+	String get labelTapYourFavourite => 'Tap your favourite';
+
+	/// en: 'Decide later'
+	String get labelDecideLater => 'Decide later';
+
+	/// en: 'Getting your movie ready…'
+	String get labelGettingYourMovieReady => 'Getting your movie ready…';
+
+	/// en: 'Skip intro'
+	String get labelSkipIntro => 'Skip intro';
+
+	/// en: 'Watch later'
+	String get labelWatchLater => 'Watch later';
+
+	/// en: 'Saved to Watch later'
+	String get labelSavedToWatchLater => 'Saved to Watch later';
+
+	/// en: 'Removed from Watch later'
+	String get labelRemovedFromWatchLater => 'Removed from Watch later';
+
+	/// en: 'Carousel'
+	String get labelCarousel => 'Carousel';
+
+	/// en: 'Before bed'
+	String get labelBeforeBed => 'Before bed';
+
+	/// en: 'New for you'
+	String get labelNewForYou => 'New for you';
+
+	/// en: 'Little kids'
+	String get labelLittleKids => 'Little kids';
+
+	/// en: 'Worlds'
+	String get labelWorlds => 'Worlds';
+
+	/// en: 'Explore worlds'
+	String get labelExploreWorlds => 'Explore worlds';
+
+	/// en: 'Characters'
+	String get labelCharacters => 'Characters';
+
+	/// en: 'Dinosaurs'
+	String get labelDinosaurs => 'Dinosaurs';
+
+	/// en: 'Dinos'
+	String get labelDinos => 'Dinos';
+
+	/// en: 'Library list unavailable. Check your server connection.'
+	String get labelLibraryListUnavailableCheckYourServerConnection => 'Library list unavailable. Check your server connection.';
+
+	/// en: 'Server library list incomplete. Check server availability.'
+	String get labelServerLibraryListIncompleteCheckServerAvailability => 'Server library list incomplete. Check server availability.';
+
+	/// en: 'No libraries returned by the connected servers.'
+	String get labelNoLibrariesReturnedByTheConnectedServers => 'No libraries returned by the connected servers.';
+
+	/// en: 'Travel'
+	String get labelTravel => 'Travel';
+
+	/// en: 'Watch again'
+	String get labelWatchAgain => 'Watch again';
+
+	/// en: 'Choose a title'
+	String get labelChooseATitle => 'Choose a title';
+
+	/// en: 'All titles'
+	String get labelAllTitles => 'All titles';
+
+	/// en: 'Quick Watch'
+	String get labelQuickWatch => 'Quick Watch';
+
+	/// en: 'Added to My favourites'
+	String get labelAddedToMyFavourites => 'Added to My favourites';
+
+	/// en: 'Removed from My favourites'
+	String get labelRemovedFromMyFavourites => 'Removed from My favourites';
+
+	/// en: 'Pick a story'
+	String get labelPickAStory => 'Pick a story';
+
+	/// en: 'Not tonight'
+	String get labelNotTonight => 'Not tonight';
+
+	/// en: 'I’d watch it'
+	String get labelIdWatchIt => 'I’d watch it';
+
+	/// en: 'Love it!'
+	String get labelLoveIt => 'Love it!';
+
+	/// en: 'Anything'
+	String get labelAnything => 'Anything';
+
+	/// en: 'Viewer'
+	String get labelViewer => 'Viewer';
+
+	/// en: 'New to us'
+	String get labelNewToUs => 'New to us';
+
+	/// en: 'Favourites'
+	String get labelFavourites => 'Favourites';
+
+	/// en: 'No takers this time. Try shuffling the movies.'
+	String get labelNoTakersThisTimeTryShufflingTheMovies => 'No takers this time. Try shuffling the movies.';
+
+	/// en: 'This movie is no longer available for everyone.'
+	String get labelThisMovieIsNoLongerAvailableForEveryone => 'This movie is no longer available for everyone.';
+
+	/// en: 'Off'
+	String get labelOff => 'Off';
+
+	/// en: 'Shuffle'
+	String get labelShuffle => 'Shuffle';
+
+	/// en: 'Guest'
+	String get labelGuest => 'Guest';
+
+	/// en: 'Add someone'
+	String get labelAddSomeone => 'Add someone';
+
+	/// en: 'Mum'
+	String get labelMum => 'Mum';
+
+	/// en: 'Dad'
+	String get labelDad => 'Dad';
+
+	/// en: 'Friend'
+	String get labelFriend => 'Friend';
+
+	/// en: 'Enter a name'
+	String get labelEnterAName => 'Enter a name';
+
+	/// en: 'Choose a different name.'
+	String get labelChooseADifferentName => 'Choose a different name.';
+
+	/// en: 'Cancel'
+	String get labelCancel => 'Cancel';
+
+	/// en: 'Add'
+	String get labelAdd => 'Add';
+
+	/// en: 'Family night'
+	String get labelFamilyNight => 'Family night';
+
+	/// en: 'Just me'
+	String get labelJustMe => 'Just me';
+
+	/// en: 'Watch Together'
+	String get labelWatchTogether => 'Watch Together';
+
+	/// en: 'Past nights'
+	String get labelPastNights => 'Past nights';
+
+	/// en: 'Everyone votes. Guests follow the children’s viewing limits.'
+	String get labelEveryoneVotesGuestsFollowTheChildrensViewingLimits => 'Everyone votes. Guests follow the children’s viewing limits.';
+
+	/// en: 'Continue'
+	String get labelContinue => 'Continue';
+
+	/// en: 'Funny'
+	String get labelFunny => 'Funny';
+
+	/// en: 'Magic'
+	String get labelMagic => 'Magic';
+
+	/// en: 'Adventure'
+	String get labelAdventure => 'Adventure';
+
+	/// en: 'Animals'
+	String get labelAnimals => 'Animals';
+
+	/// en: 'Sleepy'
+	String get labelSleepy => 'Sleepy';
+
+	/// en: 'Any length'
+	String get labelAnyLength => 'Any length';
+
+	/// en: 'Up to 30 min'
+	String get labelUpTo30Min => 'Up to 30 min';
+
+	/// en: 'Up to 1 hour'
+	String get labelUpTo1Hour => 'Up to 1 hour';
+
+	/// en: 'Full movie'
+	String get labelFullMovie => 'Full movie';
+
+	/// en: 'Skip and surprise us'
+	String get labelSkipAndSurpriseUs => 'Skip and surprise us';
+
+	/// en: 'Find movies'
+	String get labelFindMovies => 'Find movies';
+
+	/// en: 'Pick for us'
+	String get labelPickForUs => 'Pick for us';
+
+	/// en: 'All matching movies are already here.'
+	String get labelAllMatchingMoviesAreAlreadyHere => 'All matching movies are already here.';
+
+	/// en: 'Choose another movie'
+	String get labelChooseAnotherMovie => 'Choose another movie';
+
+	/// en: 'No matches yet. Try another mood or length.'
+	String get labelNoMatchesYetTryAnotherMoodOrLength => 'No matches yet. Try another mood or length.';
+
+	/// en: 'Start voting'
+	String get labelStartVoting => 'Start voting';
+
+	/// en: 'Pick for me'
+	String get labelPickForMe => 'Pick for me';
+
+	/// en: 'Browse all'
+	String get labelBrowseAll => 'Browse all';
+
+	/// en: 'Replace last'
+	String get labelReplaceLast => 'Replace last';
+
+	/// en: 'Add movie'
+	String get labelAddMovie => 'Add movie';
+
+	/// en: 'Choose your movie'
+	String get labelChooseYourMovie => 'Choose your movie';
+
+	/// en: '0, 1 or 2 points'
+	String get label01Or2Points => '0, 1 or 2 points';
+
+	/// en: 'Still tied! A random draw picked this movie.'
+	String get labelStillTiedARandomDrawPickedThisMovie => 'Still tied! A random draw picked this movie.';
+
+	/// en: 'Start movie'
+	String get labelStartMovie => 'Start movie';
+
+	/// en: 'Hide results'
+	String get labelHideResults => 'Hide results';
+
+	/// en: 'See results'
+	String get labelSeeResults => 'See results';
+
+	/// en: 'Vote again'
+	String get labelVoteAgain => 'Vote again';
+
+	/// en: 'Movies you start here will appear on this shelf.'
+	String get labelMoviesYouStartHereWillAppearOnThis => 'Movies you start here will appear on this shelf.';
+
+	/// en: 'Could not save your cinema.'
+	String get labelCouldNotSaveYourCinema => 'Could not save your cinema.';
+
+	/// en: 'Did you enjoy it?'
+	String get labelDidYouEnjoyIt => 'Did you enjoy it?';
+
+	/// en: 'Loved it'
+	String get labelLovedIt => 'Loved it';
+
+	/// en: 'It was good'
+	String get labelItWasGood => 'It was good';
+
+	/// en: 'Not for me'
+	String get labelNotForMe => 'Not for me';
+
+	/// en: 'Could not save your rating.'
+	String get labelCouldNotSaveYourRating => 'Could not save your rating.';
+
+	/// en: 'Movie Night'
+	String get labelMovieNight => 'Movie Night';
+
+	/// en: 'Who’s watching?'
+	String get labelWhosWatching => 'Who’s watching?';
+
+	/// en: 'What’s the mood?'
+	String get labelWhatsTheMood => 'What’s the mood?';
+
+	/// en: 'Choose a mood and a length.'
+	String get labelChooseAMoodAndALength => 'Choose a mood and a length.';
+
+	/// en: 'Tonight’s nominees'
+	String get labelTonightsNominees => 'Tonight’s nominees';
+
+	/// en: 'Choose a movie or browse all.'
+	String get labelChooseAMovieOrBrowseAll => 'Choose a movie or browse all.';
+
+	/// en: 'Choose a poster to replace it.'
+	String get labelChooseAPosterToReplaceIt => 'Choose a poster to replace it.';
+
+	/// en: 'Your votes are private.'
+	String get labelYourVotesArePrivate => 'Your votes are private.';
+
+	/// en: 'Ready'
+	String get labelReady => 'Ready';
+
+	/// en: 'It’s a tie!'
+	String get labelItsATie => 'It’s a tie!';
+
+	/// en: 'Rate the finalists again. Another tie goes to a random draw.'
+	String get labelRateTheFinalistsAgainAnotherTieGoesTo => 'Rate the finalists again. Another tie goes to a random draw.';
+
+	/// en: 'Final vote'
+	String get labelFinalVote => 'Final vote';
+
+	/// en: 'Still tied!'
+	String get labelStillTied => 'Still tied!';
+
+	/// en: 'Let the wheel decide.'
+	String get labelLetTheWheelDecide => 'Let the wheel decide.';
+
+	/// en: 'Tonight’s movie'
+	String get labelTonightsMovie => 'Tonight’s movie';
+
+	/// en: 'Tonight’s winner!'
+	String get labelTonightsWinner => 'Tonight’s winner!';
+
+	/// en: 'Chosen by draw'
+	String get labelChosenByDraw => 'Chosen by draw';
+
+	/// en: 'Choose a movie to rate it.'
+	String get labelChooseAMovieToRateIt => 'Choose a movie to rate it.';
+
+	/// en: 'Your cinema'
+	String get labelYourCinema => 'Your cinema';
+
+	/// en: 'Remembered for your next movie night.'
+	String get labelRememberedForYourNextMovieNight => 'Remembered for your next movie night.';
+
+	/// en: 'No intro'
+	String get labelNoIntro => 'No intro';
+
+	/// en: 'Original'
+	String get labelOriginal => 'Original';
+
+	/// en: 'Lagoon'
+	String get labelLagoon => 'Lagoon';
+
+	/// en: 'Peach'
+	String get labelPeach => 'Peach';
+
+	/// en: 'Lilac'
+	String get labelLilac => 'Lilac';
+
+	/// en: 'Sailor'
+	String get labelSailor => 'Sailor';
+
+	/// en: 'Explorer'
+	String get labelExplorer => 'Explorer';
+
+	/// en: 'Best'
+	String get labelBest => 'Best';
+
+	/// en: 'Movies'
+	String get labelMovies => 'Movies';
+
+	/// en: 'Library unavailable'
+	String get labelLibraryUnavailable => 'Library unavailable';
+
+	/// en: 'No more permitted episodes available'
+	String get labelNoMorePermittedEpisodesAvailable => 'No more permitted episodes available';
+
+	/// en: 'Whole season'
+	String get labelWholeSeason => 'Whole season';
+
+	/// en: 'Save selection'
+	String get labelSaveSelection => 'Save selection';
+
+	/// en: 'Could not load episodes. Try again.'
+	String get labelCouldNotLoadEpisodesTryAgain => 'Could not load episodes. Try again.';
+
+	/// en: 'No movies fit this trip. Try more time or free space.'
+	String get labelNoMoviesFitThisTripTryMoreTime => 'No movies fit this trip. Try more time or free space.';
+
+	/// en: 'Selected'
+	String get labelSelected => 'Selected';
+
+	/// en: 'Downloaded'
+	String get labelDownloaded => 'Downloaded';
+
+	/// en: 'Smallest'
+	String get labelSmallest => 'Smallest';
+
+	/// en: 'Pack for my trip'
+	String get labelPackForMyTrip => 'Pack for my trip';
+
+	/// en: 'Pick your trip length and file preference. Pack for my trip replaces the selection with movies that fit. Quality depends on available versions.'
+	String get labelPickYourTripLengthAndFilePreferencePack => 'Pick your trip length and file preference. Pack for my trip replaces the selection with movies that fit. Quality depends on available versions.';
+
+	/// en: 'Search titles'
+	String get labelSearchTitles => 'Search titles';
+
+	/// en: 'Jump to letter'
+	String get labelJumpToLetter => 'Jump to letter';
+
+	/// en: 'All'
+	String get labelAll => 'All';
+
+	/// en: 'Shows'
+	String get labelShows => 'Shows';
+
+	/// en: 'No titles here yet'
+	String get labelNoTitlesHereYet => 'No titles here yet';
+
+	/// en: 'Could not cancel download'
+	String get labelCouldNotCancelDownload => 'Could not cancel download';
+
+	/// en: 'Show'
+	String get labelShow => 'Show';
+
+	/// en: 'Continue watching'
+	String get labelContinueWatching => 'Continue watching';
+
+	/// en: 'Short adventures'
+	String get labelShortAdventures => 'Short adventures';
+
+	/// en: 'Mini movies'
+	String get labelMiniMovies => 'Mini movies';
+
+	/// en: 'Something new'
+	String get labelSomethingNew => 'Something new';
+
+	/// en: 'Find more shows'
+	String get labelFindMoreShows => 'Find more shows';
+
+	/// en: 'Resume'
+	String get labelResume => 'Resume';
+
+	/// en: 'Play'
+	String get labelPlay => 'Play';
+
+	/// en: 'Start watching'
+	String get labelStartWatching => 'Start watching';
+
+	/// en: 'Previous title'
+	String get labelPreviousTitle => 'Previous title';
+
+	/// en: 'Next title'
+	String get labelNextTitle => 'Next title';
+
+	/// en: 'Details'
+	String get labelDetails => 'Details';
+
+	/// en: 'Remove favourite'
+	String get labelRemoveFavourite => 'Remove favourite';
+
+	/// en: 'Add favourite'
+	String get labelAddFavourite => 'Add favourite';
+
+	/// en: 'Remove from Watch later'
+	String get labelRemoveFromWatchLater => 'Remove from Watch later';
+
+	/// en: 'Add to Watch later'
+	String get labelAddToWatchLater => 'Add to Watch later';
+
+	/// en: 'Play again'
+	String get labelPlayAgain => 'Play again';
+
+	/// en: 'More episodes'
+	String get labelMoreEpisodes => 'More episodes';
+
+	/// en: 'Just one episode'
+	String get labelJustOneEpisode => 'Just one episode';
+
+	/// en: 'Finish a movie or episode and it will appear here.'
+	String get labelFinishAMovieOrEpisodeAndItWill => 'Finish a movie or episode and it will appear here.';
+
+	/// en: 'Your finished stories aren’t available right now.'
+	String get labelYourFinishedStoriesArentAvailableRightNow => 'Your finished stories aren’t available right now.';
+
+	/// en: 'Choose your first story for this collection.'
+	String get labelChooseYourFirstStoryForThisCollection => 'Choose your first story for this collection.';
+
+	/// en: 'No stories fit this time. Try a longer choice.'
+	String get labelNoStoriesFitThisTimeTryALonger => 'No stories fit this time. Try a longer choice.';
+
+	/// en: 'Pick another story'
+	String get labelPickAnotherStory => 'Pick another story';
+
+	/// en: 'Add titles'
+	String get labelAddTitles => 'Add titles';
+
+	/// en: 'Kids Radio'
+	String get labelKidsRadio => 'Kids Radio';
+
+	/// en: 'My favourites'
+	String get labelMyFavourites => 'My favourites';
+
+	/// en: 'Some stories are unavailable'
+	String get labelSomeStoriesAreUnavailable => 'Some stories are unavailable';
+
+	/// en: 'See all'
+	String get labelSeeAll => 'See all';
+
+	/// en: 'My collections'
+	String get labelMyCollections => 'My collections';
+
+	/// en: 'Edit collections'
+	String get labelEditCollections => 'Edit collections';
+
+	/// en: 'Prepare for travel · Parent PIN'
+	String get labelPrepareForTravelParentPin => 'Prepare for travel  ·  Parent PIN';
+
+	/// en: 'Waiting for an available copy'
+	String get labelWaitingForAnAvailableCopy => 'Waiting for an available copy';
+
+	/// en: 'Waiting for the host to pick a movie'
+	String get labelWaitingForTheHostToPickAMovie => 'Waiting for the host to pick a movie';
+
+	/// en: 'Theme colour'
+	String get labelThemeColour => 'Theme colour';
+
+	/// en: 'Default'
+	String get labelDefault => 'Default';
+
+	/// en: 'Saved'
+	String get labelSaved => 'Saved';
+
+	/// en: 'Could not play this track.'
+	String get labelCouldNotPlayThisTrack => 'Could not play this track.';
+
+	/// en: 'No approved tracks available right now.'
+	String get labelNoApprovedTracksAvailableRightNow => 'No approved tracks available right now.';
+
+	/// en: 'Sleep timer'
+	String get labelSleepTimer => 'Sleep timer';
+
+	/// en: 'Music and stories picked by a parent'
+	String get labelMusicAndStoriesPickedByAParent => 'Music and stories picked by a parent';
+
+	/// en: 'Travel • My downloads'
+	String get labelTravelMyDownloads => 'Travel • My downloads';
+
+	/// en: 'Waiting for a parent'
+	String get labelWaitingForAParent => 'Waiting for a parent';
+
+	/// en: 'Ask a parent'
+	String get labelAskAParent => 'Ask a parent';
+
+	/// en: 'Home style'
+	String get labelHomeStyle => 'Home style';
+
+	/// en: 'Auto'
+	String get labelAuto => 'Auto';
+
+	/// en: 'Kids'
+	String get labelKids => 'Kids';
+
+	/// en: 'Older kids'
+	String get labelOlderKids => 'Older kids';
+
+	/// en: 'My companion'
+	String get labelMyCompanion => 'My companion';
+
+	/// en: 'Read focused titles aloud'
+	String get labelReadFocusedTitlesAloud => 'Read focused titles aloud';
+
+	/// en: 'Home avatar accessory'
+	String get labelHomeAvatarAccessory => 'Home avatar accessory';
+
+	/// en: 'Outfit'
+	String get labelOutfit => 'Outfit';
+
+	/// en: 'Colour'
+	String get labelColour => 'Colour';
+
+	/// en: 'Family Intelligence'
+	String get labelFamilyIntelligence => 'Family Intelligence';
+
+	/// en: 'Check age ratings, review titles and set content limits'
+	String get labelCheckAgeRatingsReviewTitlesAndSetContent => 'Check age ratings, review titles and set content limits';
+
+	/// en: 'Sensitive content'
+	String get labelSensitiveContent => 'Sensitive content';
+
+	/// en: 'Hides matches in English descriptions, genres and advisories. Missing or incomplete labels can miss scenes.'
+	String get labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories => 'Hides matches in English descriptions, genres and advisories. Missing or incomplete labels can miss scenes.';
+
+	/// en: 'Travel download allowance'
+	String get labelTravelDownloadAllowance => 'Travel download allowance';
+
+	/// en: 'Uses reported media sizes. Existing downloads are kept.'
+	String get labelUsesReportedMediaSizesExistingDownloadsAreKept => 'Uses reported media sizes. Existing downloads are kept.';
+
+	/// en: 'No limit'
+	String get labelNoLimit => 'No limit';
+
+	/// en: 'Play the next episode automatically'
+	String get labelPlayTheNextEpisodeAutomatically => 'Play the next episode automatically';
+
+	/// en: 'Always off in the last 30 minutes before bedtime.'
+	String get labelAlwaysOffInTheLast30MinutesBefore => 'Always off in the last 30 minutes before bedtime.';
+
+	/// en: 'Only start movies that fit before bedtime'
+	String get labelOnlyStartMoviesThatFitBeforeBedtime => 'Only start movies that fit before bedtime';
+
+	/// en: 'Uses the full runtime. Movies without a runtime need this turned off.'
+	String get labelUsesTheFullRuntimeMoviesWithoutARuntime => 'Uses the full runtime. Movies without a runtime need this turned off.';
+
+	/// en: 'Saturday and Sunday'
+	String get labelSaturdayAndSunday => 'Saturday and Sunday';
+
+	/// en: 'Use daily limit'
+	String get labelUseDailyLimit => 'Use daily limit';
+
+	/// en: 'Learning hours'
+	String get labelLearningHours => 'Learning hours';
+
+	/// en: 'Only titles marked by a parent in Kids profiles can play during these hours. Without any marked titles, playback is blocked.'
+	String get labelOnlyTitlesMarkedByAParentInKids => 'Only titles marked by a parent in Kids profiles can play during these hours. Without any marked titles, playback is blocked.';
+
+	/// en: 'Learning starts'
+	String get labelLearningStarts => 'Learning starts';
+
+	/// en: 'Learning ends'
+	String get labelLearningEnds => 'Learning ends';
+
+	/// en: 'Learning'
+	String get labelLearning => 'Learning';
+
+	/// en: 'Review on this device'
+	String get labelReviewOnThisDevice => 'Review on this device';
+
+	/// en: 'Allow one playback start'
+	String get labelAllowOnePlaybackStart => 'Allow one playback start';
+
+	/// en: 'Approve this episode'
+	String get labelApproveThisEpisode => 'Approve this episode';
+
+	/// en: 'Always approve • age and library rules still apply'
+	String get labelAlwaysApproveAgeAndLibraryRulesStillApply => 'Always approve • age and library rules still apply';
+
+	/// en: 'Deny'
+	String get labelDeny => 'Deny';
+
+	/// en: 'No library titles on Home. Open a movie or show and choose Kids profiles.'
+	String get labelNoLibraryTitlesOnHomeOpenAMovie => 'No library titles on Home. Open a movie or show and choose Kids profiles.';
+
+	/// en: 'A parent rating can fill a missing rating. Stricter age and library rules still apply.'
+	String get labelAParentRatingCanFillAMissingRating => 'A parent rating can fill a missing rating. Stricter age and library rules still apply.';
+
+	/// en: 'Parent minimum age'
+	String get labelParentMinimumAge => 'Parent minimum age';
+
+	/// en: 'Not set'
+	String get labelNotSet => 'Not set';
+
+	/// en: 'Not assessed'
+	String get labelNotAssessed => 'Not assessed';
+
+	/// en: 'Block this title'
+	String get labelBlockThisTitle => 'Block this title';
+
+	/// en: 'Conflicting title IDs · check your server match'
+	String get labelConflictingTitleIdsCheckYourServerMatch => 'Conflicting title IDs · check your server match';
+
+	/// en: 'Blocked'
+	String get labelBlocked => 'Blocked';
+
+	/// en: 'Family guide'
+	String get labelFamilyGuide => 'Family guide';
+
+	/// en: 'Movie Night cinema intro'
+	String get labelMovieNightCinemaIntro => 'Movie Night cinema intro';
+
+	/// en: 'Show the theatre while the movie loads.'
+	String get labelShowTheTheatreWhileTheMovieLoads => 'Show the theatre while the movie loads.';
+
+	/// en: 'Worlds library check'
+	String get labelWorldsLibraryCheck => 'Worlds library check';
+
+	/// en: 'All available libraries loaded.'
+	String get labelAllAvailableLibrariesLoaded => 'All available libraries loaded.';
+
+	/// en: 'Check US, UK and German certifications through TMDB and look for content clues in Cinemeta descriptions. Checks share title IDs, not child details. Reviews are saved on this device.'
+	String get labelCheckUsUkAndGermanCertificationsThroughTmdb => 'Check US, UK and German certifications through TMDB and look for content clues in Cinemeta descriptions. Checks share title IDs, not child details. Reviews are saved on this device.';
+
+	/// en: 'Check movies and shows on Home'
+	String get labelCheckMoviesAndShowsOnHome => 'Check movies and shows on Home';
+
+	/// en: 'Check this title'
+	String get labelCheckThisTitle => 'Check this title';
+
+	/// en: 'Only verified titles'
+	String get labelOnlyVerifiedTitles => 'Only verified titles';
+
+	/// en: 'Hide unchecked titles and conflicting ratings until reviewed. A known age is required.'
+	String get labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed => 'Hide unchecked titles and conflicting ratings until reviewed. A known age is required.';
+
+	/// en: 'Content limits'
+	String get labelContentLimits => 'Content limits';
+
+	/// en: 'Maximum intensity allowed'
+	String get labelMaximumIntensityAllowed => 'Maximum intensity allowed';
+
+	/// en: 'Uses your assessments and English metadata clues. Unlabelled scenes can be missed.'
+	String get labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled => 'Uses your assessments and English metadata clues. Unlabelled scenes can be missed.';
+
+	/// en: 'Needs review'
+	String get labelNeedsReview => 'Needs review';
+
+	/// en: 'Checked titles'
+	String get labelCheckedTitles => 'Checked titles';
+
+	/// en: 'Pyjamas'
+	String get labelPyjamas => 'Pyjamas';
+
+	/// en: 'Goodnight'
+	String get labelGoodnight => 'Goodnight';
+
+	/// en: 'Finish this episode'
+	String get labelFinishThisEpisode => 'Finish this episode';
+
+	/// en: 'Remove from Kids Radio'
+	String get labelRemoveFromKidsRadio => 'Remove from Kids Radio';
+
+	/// en: 'Add to Kids Radio • rating and library rules apply'
+	String get labelAddToKidsRadioRatingAndLibraryRules => 'Add to Kids Radio • rating and library rules apply';
+
+	/// en: 'Remove from Ask a parent'
+	String get labelRemoveFromAskAParent => 'Remove from Ask a parent';
+
+	/// en: 'Show title in Ask a parent'
+	String get labelShowTitleInAskAParent => 'Show title in Ask a parent';
+
+	/// en: 'Remove from learning hours'
+	String get labelRemoveFromLearningHours => 'Remove from learning hours';
+
+	/// en: 'Allow during learning hours'
+	String get labelAllowDuringLearningHours => 'Allow during learning hours';
+
+	/// en: 'Remove from parent picks'
+	String get labelRemoveFromParentPicks => 'Remove from parent picks';
+
+	/// en: 'Send to parent picks'
+	String get labelSendToParentPicks => 'Send to parent picks';
+
+	/// en: 'Unhide'
+	String get labelUnhide => 'Unhide';
+
+	/// en: 'Hide'
+	String get labelHide => 'Hide';
+
+	/// en: 'Remove approval'
+	String get labelRemoveApproval => 'Remove approval';
+
+	/// en: 'Approve'
+	String get labelApprove => 'Approve';
+
+	/// en: 'Approve for all linked kids'
+	String get labelApproveForAllLinkedKids => 'Approve for all linked kids';
+
+	/// en: 'Parent picks'
+	String get labelParentPicks => 'Parent picks';
+
+	/// en: 'Space'
+	String get labelSpace => 'Space';
+
+	/// en: 'Because you love…'
+	String get labelBecauseYouLove => 'Because you love…';
+
+	/// en: 'New adventures'
+	String get labelNewAdventures => 'New adventures';
+
+	/// en: 'Cosy stories'
+	String get labelCosyStories => 'Cosy stories';
+
+	/// en: 'Made for you'
+	String get labelMadeForYou => 'Made for you';
+
+	/// en: 'Fast & Fun'
+	String get labelFastFun => 'Fast & Fun';
+
+	/// en: 'Heroes'
+	String get labelHeroes => 'Heroes';
+
+	/// en: 'Fairy Tales'
+	String get labelFairyTales => 'Fairy Tales';
+
+	/// en: 'Sing Along'
+	String get labelSingAlong => 'Sing Along';
+
+	/// en: 'Robots'
+	String get labelRobots => 'Robots';
+
+	/// en: 'Dragons'
+	String get labelDragons => 'Dragons';
+
+	/// en: 'Mysteries'
+	String get labelMysteries => 'Mysteries';
+
+	/// en: 'Sports'
+	String get labelSports => 'Sports';
+
+	/// en: 'Pirates'
+	String get labelPirates => 'Pirates';
+
+	/// en: 'Bedtime'
+	String get labelBedtime => 'Bedtime';
+
+	/// en: 'Together'
+	String get labelTogether => 'Together';
+
+	/// en: 'Crown'
+	String get labelCrown => 'Crown';
+
+	/// en: 'Flower'
+	String get labelFlower => 'Flower';
+
+	/// en: 'Star'
+	String get labelStar => 'Star';
+
+	/// en: 'Headphones'
+	String get labelHeadphones => 'Headphones';
+
+	/// en: 'None'
+	String get labelNone => 'None';
+
+	/// en: 'Fox'
+	String get labelFox => 'Fox';
+
+	/// en: 'Bear'
+	String get labelBear => 'Bear';
+
+	/// en: 'Owl'
+	String get labelOwl => 'Owl';
+
+	/// en: 'Panda'
+	String get labelPanda => 'Panda';
+
+	/// en: 'Cat'
+	String get labelCat => 'Cat';
+
+	/// en: 'Dog'
+	String get labelDog => 'Dog';
+
+	/// en: 'Scary scenes'
+	String get labelScaryScenes => 'Scary scenes';
+
+	/// en: 'Violence'
+	String get labelViolence => 'Violence';
+
+	/// en: 'Strong language'
+	String get labelStrongLanguage => 'Strong language';
+
+	/// en: 'Mature themes'
+	String get labelMatureThemes => 'Mature themes';
+
+	/// en: 'Flashing lights'
+	String get labelFlashingLights => 'Flashing lights';
+
+	/// en: 'Intense scenes'
+	String get labelIntenseScenes => 'Intense scenes';
+
+	/// en: 'Sexual content'
+	String get labelSexualContent => 'Sexual content';
+
+	/// en: 'Alcohol and drugs'
+	String get labelAlcoholAndDrugs => 'Alcohol and drugs';
+
+	/// en: 'Mild'
+	String get labelMild => 'Mild';
+
+	/// en: 'Moderate'
+	String get labelModerate => 'Moderate';
+
+	/// en: 'Strong'
+	String get labelStrong => 'Strong';
+
+	/// en: 'Watch request'
+	String get labelWatchRequest => 'Watch request';
+
+	/// en: 'Including short episodes'
+	String get labelIncludingShortEpisodes => 'Including short episodes';
+
+	/// en: 'Space unknown'
+	String get labelSpaceUnknown => 'Space unknown';
+
+	/// en: 'Unrated'
+	String get labelUnrated => 'Unrated';
+
+	/// en: 'Connect TMDB in Discover for certifications.'
+	String get labelConnectTmdbInDiscoverForCertifications => 'Connect TMDB in Discover for certifications.';
+
+	/// en: 'Movie'
+	String get labelMovie => 'Movie';
+
+	/// en: 'Welcome, $name'
+	String welcomeName({required Object name}) => 'Welcome, ${name}';
+
+	/// en: '$name’s turn'
+	String turnName({required Object name}) => '${name}’s turn';
+
+	/// en: 'Pass to $name'
+	String passName({required Object name}) => 'Pass to ${name}';
+
+	/// en: 'Let $name choose'
+	String chooseDevice({required Object name}) => 'Let ${name} choose';
+
+	/// en: 'Vote on $name'
+	String voteDevice({required Object name}) => 'Vote on ${name}';
+
+	/// en: '$count of 8 seats filled'
+	String seatCount({required Object count}) => '${count} of 8 seats filled';
+
+	/// en: 'Voter $number of $total'
+	String voterCount({required Object number, required Object total}) => 'Voter ${number} of ${total}';
+
+	/// en: '$number of $total'
+	String movieCount({required Object number, required Object total}) => '${number} of ${total}';
+
+	/// en: '$score points'
+	String pointTotal({required Object score}) => '${score} points';
+
+	/// en: '$count minutes available'
+	String availableTime({required Object count}) => '${count} minutes available';
+
+	/// en: '$count min'
+	String minutesShort({required Object count}) => '${count} min';
+
+	/// en: '$count min left'
+	String minutesLeft({required Object count}) => '${count} min left';
+
+	/// en: '$count h'
+	String hoursShort({required Object count}) => '${count} h';
+
+	/// en: 'Cinema: $name'
+	String cinemaName({required Object name}) => 'Cinema: ${name}';
+
+	/// en: 'Because you watched $name'
+	String becauseTitle({required Object name}) => 'Because you watched ${name}';
+
+	/// en: 'Add to $name'
+	String addCollection({required Object name}) => 'Add to ${name}';
+
+	/// en: 'Remove from $name'
+	String removeCollection({required Object name}) => 'Remove from ${name}';
+
+	/// en: 'Download selected ($count)'
+	String travelTitle({required Object count}) => 'Download selected (${count})';
+
+	/// en: '$count queued'
+	String travelQueue({required Object count}) => '${count} queued';
+
+	/// en: '$count not queued. Check connection, storage and download settings.'
+	String travelMissing({required Object count}) => '${count} not queued. Check connection, storage and download settings.';
+
+	/// en: '$size available'
+	String spaceFree({required Object size}) => '${size} available';
+
+	/// en: '$size selected'
+	String spaceSelected({required Object size}) => '${size} selected';
+
+	/// en: 'Checking $number of $total'
+	String checkingTitles({required Object number, required Object total}) => 'Checking ${number} of ${total}';
+
+	/// en: '$count checked'
+	String checkedTitles({required Object count}) => '${count} checked';
+
+	/// en: '$count unavailable'
+	String failedTitles({required Object count}) => '${count} unavailable';
+
+	/// en: 'Could not open $name.'
+	String cannotOpen({required Object name}) => 'Could not open ${name}.';
+
+	/// en: 'Server: $name'
+	String serverRating({required Object name}) => 'Server: ${name}';
+
+	/// en: 'Parent: $name'
+	String parentRating({required Object name}) => 'Parent: ${name}';
+
+	/// en: 'Cinemeta clues: $name'
+	String contentClues({required Object name}) => 'Cinemeta clues: ${name}';
+
+	/// en: '$count titles loaded'
+	String titlesLoaded({required Object count}) => '${count} titles loaded';
+
+	/// en: 'Continue S$season E$episode'
+	String continueShow({required Object season, required Object episode}) => 'Continue S${season} E${episode}';
+
+	/// en: 'E$episode'
+	String episodeNumber({required Object episode}) => 'E${episode}';
+
+	/// en: 'S$season E$episode'
+	String seasonEpisode({required Object season, required Object episode}) => 'S${season} E${episode}';
+
+	/// en: 'Emotional distress'
+	String get labelEmotionalDistress => 'Emotional distress';
+
+	/// en: 'Rooftops'
+	String get labelRooftops => 'Rooftops';
+
+	/// en: 'Moonrise'
+	String get labelMoonrise => 'Moonrise';
+
+	/// en: 'Sunlit Coast'
+	String get labelSunlitCoast => 'Sunlit Coast';
+
+	/// en: 'Afterglow'
+	String get labelAfterglow => 'Afterglow';
+}
+
 // Path: appIcon.names
 class Translations$appIcon$names$en {
 	Translations$appIcon$names$en.internal(this._root);
@@ -12815,8 +13848,8 @@ extension on Translations {
 			'family.yourPeople' => 'Your people',
 			'family.manageHint' => 'Manage people, kids’ safety and viewing activity on this device.',
 			'family.people' => 'People',
-			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} person', other: '${n} people', ),
-			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} child', other: '${n} kids', ),
+			'family.peopleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} person', other: '${n} people', ), 
+			'family.kidsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} child', other: '${n} kids', ), 
 			'family.you' => 'You',
 			'family.adult' => 'Adult',
 			'family.child' => 'Child',
@@ -13229,8 +14262,8 @@ extension on Translations {
 			'kids.approvedOnlyHint' => 'Open a movie or show and choose More → Approve for Kids. Age and library rules still apply. New list entries aren’t approved automatically.',
 			'kids.approvedTitles' => 'Approved titles',
 			'kids.approveForKids' => 'Approve for Kids',
-			'kids.watchAgain' => 'Watch Again',
-			'kids.myFavorites' => 'My Favorites',
+			'kids.watchAgain' => 'Watch again',
+			'kids.myFavorites' => 'My favourites',
 			'kids.newEpisodesOfMyShows' => 'New Episodes of My Shows',
 			'kids.parentList' => 'Parent-picked MDBList',
 			'kids.parentListHint' => 'Choose a list for Kids Home. Only titles allowed by this profile can appear.',
@@ -13606,6 +14639,7 @@ extension on Translations {
 			'common.mediaKind.folder' => 'Folder',
 			'common.stay' => 'Stay',
 			'common.exitApp' => 'Exit',
+			'common.exitHint' => 'Press Back again to exit Luroka',
 			'common.exitAppBody' => 'Are you sure you want to exit Luroka?',
 			'tvHints.select' => 'Select',
 			'tvHints.browse' => 'Browse',
@@ -13730,9 +14764,9 @@ extension on Translations {
 			'settings.hideSpoilersDescription' => 'Blur thumbnails and descriptions for unwatched episodes',
 			'settings.playerBackend' => 'Player Backend',
 			'settings.playerBackendDescription' => 'mpv plays more formats and enables more features — recommended. ExoPlayer helps if playback fails or stutters on this device.',
-			'settings.exoPlayer' => 'ExoPlayer',
 			_ => null,
 		} ?? switch (path) {
+			'settings.exoPlayer' => 'ExoPlayer',
 			'settings.mpv' => 'mpv',
 			'settings.hardwareDecoding' => 'Hardware Decoding',
 			'settings.hardwareDecodingDescription' => 'Use hardware acceleration when available',
@@ -14244,9 +15278,9 @@ extension on Translations {
 			'homeLayout.hideRow' => 'Hide row',
 			'homeLayout.moveUp' => 'Move up',
 			'homeLayout.moveRow' => 'Move row',
-			'homeLayout.moveToTop' => 'Move to top',
 			_ => null,
 		} ?? switch (path) {
+			'homeLayout.moveToTop' => 'Move to top',
 			'homeLayout.moveToBottom' => 'Move to bottom',
 			'homeLayout.undo' => 'Undo',
 			'homeLayout.serverArt' => 'Prefer server artwork',
@@ -14285,7 +15319,7 @@ extension on Translations {
 			'activityStats.heroDailyAverage' => 'Daily average',
 			'activityStats.consistency' => 'Consistency',
 			'activityStats.currentStreak' => 'Current streak',
-			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day', other: '${n} days', ),
+			'activityStats.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day', other: '${n} days', ), 
 			'activityStats.longestStreak' => 'Longest streak',
 			'activityStats.bestDay' => 'Best day',
 			'activityStats.bestWeek' => 'Best week',
@@ -14521,9 +15555,9 @@ extension on Translations {
 			'mediaMenu.deleteAnyway' => 'Delete anyway',
 			'mediaMenu.confirmDeleteTarget' => ({required Object title}) => 'Permanently delete ${title} from your server?',
 			'mediaMenu.deleteMultipleWarning' => 'This includes all episodes and their files.',
-			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This deletes all ${n} episode in it, and its file.', other: 'This deletes all ${n} episodes in it, and their files.', ),
-			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This item is stored as ${n} file, which will be deleted.', other: 'This item is stored across ${n} files, and all of them will be deleted.', ),
-			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} other episode is stored in the same file and will be deleted too:', other: '${n} other episodes are stored in the same file and will be deleted too:', ),
+			'mediaMenu.deleteEpisodeCountWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This deletes all ${n} episode in it, and its file.', other: 'This deletes all ${n} episodes in it, and their files.', ), 
+			'mediaMenu.deleteMultiPartWarning' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This item is stored as ${n} file, which will be deleted.', other: 'This item is stored across ${n} files, and all of them will be deleted.', ), 
+			'mediaMenu.deleteSharedFileHeading' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} other episode is stored in the same file and will be deleted too:', other: '${n} other episodes are stored in the same file and will be deleted too:', ), 
 			'mediaMenu.deleteScopeUnverifiedProbeFailed' => 'Luroka could not check which files this will remove, so it may delete more than the item named above. Cancel and try again, or delete anyway.',
 			'mediaMenu.deleteScopeUnverifiedNoFileInfo' => 'Your server did not provide file details for this item, so Luroka cannot check which files this will remove. It may delete more than the item named above.',
 			'mediaMenu.mediaDeletedSuccessfully' => 'Media item deleted successfully',
@@ -14672,7 +15706,7 @@ extension on Translations {
 			'messages.markedAsWatchedOffline' => 'Marked as watched (will sync when online)',
 			'messages.markedAsUnwatchedOffline' => 'Marked as unwatched (will sync when online)',
 			'messages.autoRemovedWatchedDownload' => ({required Object title}) => 'Auto-removed: ${title}',
-			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Auto-removed ${n} watched download', other: 'Auto-removed ${n} watched downloads', ),
+			'messages.autoRemovedWatchedDownloads' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Auto-removed ${n} watched download', other: 'Auto-removed ${n} watched downloads', ), 
 			'messages.removedFromContinueWatching' => 'Removed from Continue Watching',
 			'messages.errorLoading' => ({required Object error}) => 'Error: ${error}',
 			'messages.searchPartialResults' => 'Some media servers could not be searched. Showing available results.',
@@ -14758,9 +15792,9 @@ extension on Translations {
 			'subtitlingStyling.backgroundOpacity' => 'Background Opacity',
 			'subtitlingStyling.backgroundColor' => 'Background Color',
 			'subtitlingStyling.position' => 'Position',
-			'subtitlingStyling.assOverride' => 'ASS Override',
 			_ => null,
 		} ?? switch (path) {
+			'subtitlingStyling.assOverride' => 'ASS Override',
 			'subtitlingStyling.overrideScale' => 'Scale',
 			'subtitlingStyling.overrideForce' => 'Force',
 			'subtitlingStyling.overrideStrip' => 'Remove styling',
@@ -14965,7 +15999,7 @@ extension on Translations {
 			'discover.tvShow' => 'TV Show',
 			'discover.minutesLeft' => ({required Object minutes}) => '${minutes} min left',
 			'discover.moreLikeThis' => 'More Like This',
-			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} title', other: '${n} titles', ),
+			'discover.titleCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} title', other: '${n} titles', ), 
 			'discover.person.born' => 'Born',
 			'discover.person.died' => 'Died',
 			'discover.person.birthplace' => 'Birthplace',
@@ -15229,7 +16263,7 @@ extension on Translations {
 			'explore.status.ended' => 'Ended',
 			'explore.status.canceled' => 'Canceled',
 			'explore.status.upcoming' => 'Upcoming',
-			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} episode', other: '${n} episodes', ),
+			'explore.episodeCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} episode', other: '${n} episodes', ), 
 			'explore.cast' => 'Cast',
 			'explore.characters' => 'Characters',
 			'explore.addToWatchlist' => 'Add to Watchlist',
@@ -15241,7 +16275,7 @@ extension on Translations {
 			'explore.notInLibrary' => 'Not in your library',
 			'explore.inTheseLibraries' => 'In these libraries',
 			'explore.checkingLibrary' => 'Checking your library...',
-			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Couldn\'t check ${n} server', other: 'Couldn\'t check ${n} servers', ),
+			'explore.libraryCheckFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Couldn\'t check ${n} server', other: 'Couldn\'t check ${n} servers', ), 
 			'explore.emptyTitle' => 'Nothing here yet',
 			'explore.emptyMessage' => ({required Object source}) => 'Rows from ${source} will appear here once they have content.',
 			'explore.searchHint' => ({required Object source}) => 'Search ${source}',
@@ -15272,15 +16306,15 @@ extension on Translations {
 			'explore.stats.listed' => ({required Object n}) => '${n} listed',
 			'explore.stats.viewersDay' => ({required Object n}) => '${n} watched today',
 			'explore.stats.viewersWeek' => ({required Object n}) => '${n} watched this week',
-			'explore.stats.viewersMonth' => ({required Object n}) => '${n} watched this month',
 			_ => null,
 		} ?? switch (path) {
+			'explore.stats.viewersMonth' => ({required Object n}) => '${n} watched this month',
 			'explore.stats.viewersYear' => ({required Object n}) => '${n} watched this year',
 			'explore.stats.viewersAllTime' => ({required Object n}) => '${n} viewers',
 			'explore.stats.planning' => ({required Object n}) => '${n} planning to watch',
 			'explore.stats.favorited' => ({required Object n}) => '${n} favorites',
 			'explore.stats.dropRate' => ({required Object percent}) => '${percent} dropped it',
-			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} comment', other: '${n} comments', ),
+			'explore.stats.comments' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} comment', other: '${n} comments', ), 
 			'explore.stats.votes' => ({required Object n}) => '${n} votes',
 			'explore.stats.watching' => ({required Object n}) => '${n} watching it',
 			'explore.stats.completed' => ({required Object n}) => '${n} completed',
@@ -15347,14 +16381,14 @@ extension on Translations {
 			'explore.detail.crew' => 'Crew',
 			'explore.detail.ratings' => 'Ratings',
 			'explore.detail.schedule' => 'Schedule',
-			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Recommended by ${n} user', other: 'Recommended by ${n} users', ),
+			'explore.detail.recommendedByUsers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Recommended by ${n} user', other: 'Recommended by ${n} users', ), 
 			'explore.detail.recommendedBy' => ({required Object who}) => 'Recommended by ${who}',
 			'explore.detail.favoritedBy' => ({required Object who}) => 'Favorited by ${who}',
 			'explore.detail.unairedEpisodes' => ({required Object n}) => '${n} not aired yet',
 			'explore.detail.recommendedByPercent' => ({required Object percent}) => 'Recommended by ${percent} of viewers',
 			'explore.detail.relatedTitles' => 'Related titles',
 			'explore.detail.background' => 'Background',
-			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} result', other: '${n} results', ),
+			'explore.totalResults' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} result', other: '${n} results', ), 
 			'liveTv.title' => 'Live TV',
 			'liveTv.guide' => 'Guide',
 			'liveTv.noChannels' => 'No channels available',
@@ -15501,7 +16535,7 @@ extension on Translations {
 			'music.playNext' => 'Play next',
 			'music.addToQueue' => 'Add to queue',
 			'music.discNumber' => ({required Object n}) => 'Disc ${n}',
-			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} track', other: '${n} tracks', ),
+			'music.trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} track', other: '${n} tracks', ), 
 			'music.nowPlaying' => 'Now Playing',
 			'music.playingFrom' => ({required Object title}) => 'Playing from ${title}',
 			'music.queue' => 'Queue',
@@ -15597,7 +16631,7 @@ extension on Translations {
 			'watchTogether.offsetPlusTenth' => '+100 ms',
 			'watchTogether.offsetPlusSecond' => '+1 s',
 			'watchTogether.participants' => 'Participants',
-			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} participant', other: '${n} participants', ),
+			'watchTogether.participantCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} participant', other: '${n} participants', ), 
 			'watchTogether.hostBadge' => 'HOST',
 			'watchTogether.nameYou' => ({required Object name}) => '${name} (You)',
 			'watchTogether.playerIdle' => 'Idle',
@@ -15786,9 +16820,9 @@ extension on Translations {
 			'downloads.options' => 'Downloads options',
 			'downloads.groupings.library' => 'Library',
 			'downloads.groupings.collections' => 'Collections',
-			'downloads.unknownLibrary' => 'Unknown library',
 			_ => null,
 		} ?? switch (path) {
+			'downloads.unknownLibrary' => 'Unknown library',
 			'downloads.unknownShow' => 'Unknown Show',
 			'downloads.unknownSeason' => 'Unknown Season',
 			'downloads.unknownAlbum' => 'Unknown Album',
@@ -16300,9 +17334,9 @@ extension on Translations {
 			'profileSetupGuide.phoneSpotlightClassic' => 'Classic poster card',
 			'profileSetupGuide.title' => 'Profile setup',
 			'profileSetupGuide.description' => 'Choose how Luroka looks and feels for this profile on this device. You can change everything later in Settings.',
-			'profileSetupGuide.appearanceStep' => 'Look and feel',
 			_ => null,
 		} ?? switch (path) {
+			'profileSetupGuide.appearanceStep' => 'Look and feel',
 			'profileSetupGuide.homeStep' => 'Your Home screen',
 			'profileSetupGuide.preview' => 'Preview',
 			'profileSetupGuide.previewTitle' => 'Your Home',
@@ -16387,6 +17421,346 @@ extension on Translations {
 			'addServer.redirectDifferentHost' => ({required Object product}) => 'The server redirected to a different host. Enter the final ${product} URL directly.',
 			'addServer.redirectInsecure' => 'The server redirected from HTTPS to an insecure URL',
 			'addServer.redirectUnsupportedEnterFinal' => ({required Object product}) => 'The server redirected to an unsupported URL. Enter the final ${product} URL directly.',
+			'kidsUi.labelMoonlight' => 'Moonlight',
+			'kidsUi.labelGalaxy' => 'Galaxy',
+			'kidsUi.labelRedCarpet' => 'Red carpet',
+			'kidsUi.labelTreehouse' => 'Treehouse',
+			'kidsUi.labelBeach' => 'Beach',
+			'kidsUi.labelCastle' => 'Castle',
+			'kidsUi.labelCamping' => 'Camping',
+			'kidsUi.labelWinter' => 'Winter',
+			'kidsUi.labelUnderwater' => 'Underwater',
+			'kidsUi.labelTapYourFavourite' => 'Tap your favourite',
+			'kidsUi.labelDecideLater' => 'Decide later',
+			'kidsUi.labelGettingYourMovieReady' => 'Getting your movie ready…',
+			'kidsUi.labelSkipIntro' => 'Skip intro',
+			'kidsUi.labelWatchLater' => 'Watch later',
+			'kidsUi.labelSavedToWatchLater' => 'Saved to Watch later',
+			'kidsUi.labelRemovedFromWatchLater' => 'Removed from Watch later',
+			'kidsUi.labelCarousel' => 'Carousel',
+			'kidsUi.labelBeforeBed' => 'Before bed',
+			'kidsUi.labelNewForYou' => 'New for you',
+			'kidsUi.labelLittleKids' => 'Little kids',
+			'kidsUi.labelWorlds' => 'Worlds',
+			'kidsUi.labelExploreWorlds' => 'Explore worlds',
+			'kidsUi.labelCharacters' => 'Characters',
+			'kidsUi.labelDinosaurs' => 'Dinosaurs',
+			'kidsUi.labelDinos' => 'Dinos',
+			'kidsUi.labelLibraryListUnavailableCheckYourServerConnection' => 'Library list unavailable. Check your server connection.',
+			'kidsUi.labelServerLibraryListIncompleteCheckServerAvailability' => 'Server library list incomplete. Check server availability.',
+			'kidsUi.labelNoLibrariesReturnedByTheConnectedServers' => 'No libraries returned by the connected servers.',
+			'kidsUi.labelTravel' => 'Travel',
+			'kidsUi.labelWatchAgain' => 'Watch again',
+			'kidsUi.labelChooseATitle' => 'Choose a title',
+			'kidsUi.labelAllTitles' => 'All titles',
+			'kidsUi.labelQuickWatch' => 'Quick Watch',
+			'kidsUi.labelAddedToMyFavourites' => 'Added to My favourites',
+			'kidsUi.labelRemovedFromMyFavourites' => 'Removed from My favourites',
+			'kidsUi.labelPickAStory' => 'Pick a story',
+			'kidsUi.labelNotTonight' => 'Not tonight',
+			'kidsUi.labelIdWatchIt' => 'I’d watch it',
+			'kidsUi.labelLoveIt' => 'Love it!',
+			'kidsUi.labelAnything' => 'Anything',
+			'kidsUi.labelViewer' => 'Viewer',
+			'kidsUi.labelNewToUs' => 'New to us',
+			'kidsUi.labelFavourites' => 'Favourites',
+			'kidsUi.labelNoTakersThisTimeTryShufflingTheMovies' => 'No takers this time. Try shuffling the movies.',
+			'kidsUi.labelThisMovieIsNoLongerAvailableForEveryone' => 'This movie is no longer available for everyone.',
+			'kidsUi.labelOff' => 'Off',
+			'kidsUi.labelShuffle' => 'Shuffle',
+			'kidsUi.labelGuest' => 'Guest',
+			'kidsUi.labelAddSomeone' => 'Add someone',
+			'kidsUi.labelMum' => 'Mum',
+			'kidsUi.labelDad' => 'Dad',
+			'kidsUi.labelFriend' => 'Friend',
+			'kidsUi.labelEnterAName' => 'Enter a name',
+			'kidsUi.labelChooseADifferentName' => 'Choose a different name.',
+			'kidsUi.labelCancel' => 'Cancel',
+			'kidsUi.labelAdd' => 'Add',
+			'kidsUi.labelFamilyNight' => 'Family night',
+			'kidsUi.labelJustMe' => 'Just me',
+			'kidsUi.labelWatchTogether' => 'Watch Together',
+			'kidsUi.labelPastNights' => 'Past nights',
+			'kidsUi.labelEveryoneVotesGuestsFollowTheChildrensViewingLimits' => 'Everyone votes. Guests follow the children’s viewing limits.',
+			'kidsUi.labelContinue' => 'Continue',
+			'kidsUi.labelFunny' => 'Funny',
+			'kidsUi.labelMagic' => 'Magic',
+			'kidsUi.labelAdventure' => 'Adventure',
+			'kidsUi.labelAnimals' => 'Animals',
+			'kidsUi.labelSleepy' => 'Sleepy',
+			'kidsUi.labelAnyLength' => 'Any length',
+			'kidsUi.labelUpTo30Min' => 'Up to 30 min',
+			'kidsUi.labelUpTo1Hour' => 'Up to 1 hour',
+			'kidsUi.labelFullMovie' => 'Full movie',
+			'kidsUi.labelSkipAndSurpriseUs' => 'Skip and surprise us',
+			'kidsUi.labelFindMovies' => 'Find movies',
+			'kidsUi.labelPickForUs' => 'Pick for us',
+			'kidsUi.labelAllMatchingMoviesAreAlreadyHere' => 'All matching movies are already here.',
+			'kidsUi.labelChooseAnotherMovie' => 'Choose another movie',
+			'kidsUi.labelNoMatchesYetTryAnotherMoodOrLength' => 'No matches yet. Try another mood or length.',
+			'kidsUi.labelStartVoting' => 'Start voting',
+			'kidsUi.labelPickForMe' => 'Pick for me',
+			'kidsUi.labelBrowseAll' => 'Browse all',
+			'kidsUi.labelReplaceLast' => 'Replace last',
+			'kidsUi.labelAddMovie' => 'Add movie',
+			'kidsUi.labelChooseYourMovie' => 'Choose your movie',
+			'kidsUi.label01Or2Points' => '0, 1 or 2 points',
+			'kidsUi.labelStillTiedARandomDrawPickedThisMovie' => 'Still tied! A random draw picked this movie.',
+			'kidsUi.labelStartMovie' => 'Start movie',
+			'kidsUi.labelHideResults' => 'Hide results',
+			'kidsUi.labelSeeResults' => 'See results',
+			'kidsUi.labelVoteAgain' => 'Vote again',
+			'kidsUi.labelMoviesYouStartHereWillAppearOnThis' => 'Movies you start here will appear on this shelf.',
+			'kidsUi.labelCouldNotSaveYourCinema' => 'Could not save your cinema.',
+			'kidsUi.labelDidYouEnjoyIt' => 'Did you enjoy it?',
+			'kidsUi.labelLovedIt' => 'Loved it',
+			'kidsUi.labelItWasGood' => 'It was good',
+			'kidsUi.labelNotForMe' => 'Not for me',
+			'kidsUi.labelCouldNotSaveYourRating' => 'Could not save your rating.',
+			'kidsUi.labelMovieNight' => 'Movie Night',
+			'kidsUi.labelWhosWatching' => 'Who’s watching?',
+			'kidsUi.labelWhatsTheMood' => 'What’s the mood?',
+			'kidsUi.labelChooseAMoodAndALength' => 'Choose a mood and a length.',
+			'kidsUi.labelTonightsNominees' => 'Tonight’s nominees',
+			'kidsUi.labelChooseAMovieOrBrowseAll' => 'Choose a movie or browse all.',
+			'kidsUi.labelChooseAPosterToReplaceIt' => 'Choose a poster to replace it.',
+			'kidsUi.labelYourVotesArePrivate' => 'Your votes are private.',
+			'kidsUi.labelReady' => 'Ready',
+			'kidsUi.labelItsATie' => 'It’s a tie!',
+			'kidsUi.labelRateTheFinalistsAgainAnotherTieGoesTo' => 'Rate the finalists again. Another tie goes to a random draw.',
+			'kidsUi.labelFinalVote' => 'Final vote',
+			'kidsUi.labelStillTied' => 'Still tied!',
+			'kidsUi.labelLetTheWheelDecide' => 'Let the wheel decide.',
+			'kidsUi.labelTonightsMovie' => 'Tonight’s movie',
+			'kidsUi.labelTonightsWinner' => 'Tonight’s winner!',
+			'kidsUi.labelChosenByDraw' => 'Chosen by draw',
+			'kidsUi.labelChooseAMovieToRateIt' => 'Choose a movie to rate it.',
+			'kidsUi.labelYourCinema' => 'Your cinema',
+			'kidsUi.labelRememberedForYourNextMovieNight' => 'Remembered for your next movie night.',
+			'kidsUi.labelNoIntro' => 'No intro',
+			'kidsUi.labelOriginal' => 'Original',
+			'kidsUi.labelLagoon' => 'Lagoon',
+			'kidsUi.labelPeach' => 'Peach',
+			'kidsUi.labelLilac' => 'Lilac',
+			'kidsUi.labelSailor' => 'Sailor',
+			'kidsUi.labelExplorer' => 'Explorer',
+			'kidsUi.labelBest' => 'Best',
+			'kidsUi.labelMovies' => 'Movies',
+			'kidsUi.labelLibraryUnavailable' => 'Library unavailable',
+			'kidsUi.labelNoMorePermittedEpisodesAvailable' => 'No more permitted episodes available',
+			'kidsUi.labelWholeSeason' => 'Whole season',
+			'kidsUi.labelSaveSelection' => 'Save selection',
+			'kidsUi.labelCouldNotLoadEpisodesTryAgain' => 'Could not load episodes. Try again.',
+			'kidsUi.labelNoMoviesFitThisTripTryMoreTime' => 'No movies fit this trip. Try more time or free space.',
+			'kidsUi.labelSelected' => 'Selected',
+			'kidsUi.labelDownloaded' => 'Downloaded',
+			'kidsUi.labelSmallest' => 'Smallest',
+			'kidsUi.labelPackForMyTrip' => 'Pack for my trip',
+			'kidsUi.labelPickYourTripLengthAndFilePreferencePack' => 'Pick your trip length and file preference. Pack for my trip replaces the selection with movies that fit. Quality depends on available versions.',
+			'kidsUi.labelSearchTitles' => 'Search titles',
+			'kidsUi.labelJumpToLetter' => 'Jump to letter',
+			'kidsUi.labelAll' => 'All',
+			'kidsUi.labelShows' => 'Shows',
+			'kidsUi.labelNoTitlesHereYet' => 'No titles here yet',
+			'kidsUi.labelCouldNotCancelDownload' => 'Could not cancel download',
+			'kidsUi.labelShow' => 'Show',
+			'kidsUi.labelContinueWatching' => 'Continue watching',
+			'kidsUi.labelShortAdventures' => 'Short adventures',
+			'kidsUi.labelMiniMovies' => 'Mini movies',
+			'kidsUi.labelSomethingNew' => 'Something new',
+			'kidsUi.labelFindMoreShows' => 'Find more shows',
+			'kidsUi.labelResume' => 'Resume',
+			'kidsUi.labelPlay' => 'Play',
+			'kidsUi.labelStartWatching' => 'Start watching',
+			'kidsUi.labelPreviousTitle' => 'Previous title',
+			'kidsUi.labelNextTitle' => 'Next title',
+			'kidsUi.labelDetails' => 'Details',
+			'kidsUi.labelRemoveFavourite' => 'Remove favourite',
+			'kidsUi.labelAddFavourite' => 'Add favourite',
+			'kidsUi.labelRemoveFromWatchLater' => 'Remove from Watch later',
+			'kidsUi.labelAddToWatchLater' => 'Add to Watch later',
+			'kidsUi.labelPlayAgain' => 'Play again',
+			'kidsUi.labelMoreEpisodes' => 'More episodes',
+			'kidsUi.labelJustOneEpisode' => 'Just one episode',
+			'kidsUi.labelFinishAMovieOrEpisodeAndItWill' => 'Finish a movie or episode and it will appear here.',
+			'kidsUi.labelYourFinishedStoriesArentAvailableRightNow' => 'Your finished stories aren’t available right now.',
+			'kidsUi.labelChooseYourFirstStoryForThisCollection' => 'Choose your first story for this collection.',
+			'kidsUi.labelNoStoriesFitThisTimeTryALonger' => 'No stories fit this time. Try a longer choice.',
+			'kidsUi.labelPickAnotherStory' => 'Pick another story',
+			'kidsUi.labelAddTitles' => 'Add titles',
+			'kidsUi.labelKidsRadio' => 'Kids Radio',
+			'kidsUi.labelMyFavourites' => 'My favourites',
+			'kidsUi.labelSomeStoriesAreUnavailable' => 'Some stories are unavailable',
+			'kidsUi.labelSeeAll' => 'See all',
+			'kidsUi.labelMyCollections' => 'My collections',
+			'kidsUi.labelEditCollections' => 'Edit collections',
+			'kidsUi.labelPrepareForTravelParentPin' => 'Prepare for travel  ·  Parent PIN',
+			'kidsUi.labelWaitingForAnAvailableCopy' => 'Waiting for an available copy',
+			'kidsUi.labelWaitingForTheHostToPickAMovie' => 'Waiting for the host to pick a movie',
+			'kidsUi.labelThemeColour' => 'Theme colour',
+			'kidsUi.labelDefault' => 'Default',
+			'kidsUi.labelSaved' => 'Saved',
+			'kidsUi.labelCouldNotPlayThisTrack' => 'Could not play this track.',
+			'kidsUi.labelNoApprovedTracksAvailableRightNow' => 'No approved tracks available right now.',
+			'kidsUi.labelSleepTimer' => 'Sleep timer',
+			'kidsUi.labelMusicAndStoriesPickedByAParent' => 'Music and stories picked by a parent',
+			'kidsUi.labelTravelMyDownloads' => 'Travel • My downloads',
+			'kidsUi.labelWaitingForAParent' => 'Waiting for a parent',
+			'kidsUi.labelAskAParent' => 'Ask a parent',
+			'kidsUi.labelHomeStyle' => 'Home style',
+			'kidsUi.labelAuto' => 'Auto',
+			'kidsUi.labelKids' => 'Kids',
+			'kidsUi.labelOlderKids' => 'Older kids',
+			'kidsUi.labelMyCompanion' => 'My companion',
+			'kidsUi.labelReadFocusedTitlesAloud' => 'Read focused titles aloud',
+			'kidsUi.labelHomeAvatarAccessory' => 'Home avatar accessory',
+			'kidsUi.labelOutfit' => 'Outfit',
+			'kidsUi.labelColour' => 'Colour',
+			'kidsUi.labelFamilyIntelligence' => 'Family Intelligence',
+			'kidsUi.labelCheckAgeRatingsReviewTitlesAndSetContent' => 'Check age ratings, review titles and set content limits',
+			'kidsUi.labelSensitiveContent' => 'Sensitive content',
+			'kidsUi.labelHidesMatchesInEnglishDescriptionsGenresAndAdvisories' => 'Hides matches in English descriptions, genres and advisories. Missing or incomplete labels can miss scenes.',
+			'kidsUi.labelTravelDownloadAllowance' => 'Travel download allowance',
+			'kidsUi.labelUsesReportedMediaSizesExistingDownloadsAreKept' => 'Uses reported media sizes. Existing downloads are kept.',
+			'kidsUi.labelNoLimit' => 'No limit',
+			'kidsUi.labelPlayTheNextEpisodeAutomatically' => 'Play the next episode automatically',
+			'kidsUi.labelAlwaysOffInTheLast30MinutesBefore' => 'Always off in the last 30 minutes before bedtime.',
+			'kidsUi.labelOnlyStartMoviesThatFitBeforeBedtime' => 'Only start movies that fit before bedtime',
+			'kidsUi.labelUsesTheFullRuntimeMoviesWithoutARuntime' => 'Uses the full runtime. Movies without a runtime need this turned off.',
+			'kidsUi.labelSaturdayAndSunday' => 'Saturday and Sunday',
+			'kidsUi.labelUseDailyLimit' => 'Use daily limit',
+			'kidsUi.labelLearningHours' => 'Learning hours',
+			'kidsUi.labelOnlyTitlesMarkedByAParentInKids' => 'Only titles marked by a parent in Kids profiles can play during these hours. Without any marked titles, playback is blocked.',
+			'kidsUi.labelLearningStarts' => 'Learning starts',
+			'kidsUi.labelLearningEnds' => 'Learning ends',
+			'kidsUi.labelLearning' => 'Learning',
+			'kidsUi.labelReviewOnThisDevice' => 'Review on this device',
+			'kidsUi.labelAllowOnePlaybackStart' => 'Allow one playback start',
+			'kidsUi.labelApproveThisEpisode' => 'Approve this episode',
+			'kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply' => 'Always approve • age and library rules still apply',
+			'kidsUi.labelDeny' => 'Deny',
+			'kidsUi.labelNoLibraryTitlesOnHomeOpenAMovie' => 'No library titles on Home. Open a movie or show and choose Kids profiles.',
+			'kidsUi.labelAParentRatingCanFillAMissingRating' => 'A parent rating can fill a missing rating. Stricter age and library rules still apply.',
+			'kidsUi.labelParentMinimumAge' => 'Parent minimum age',
+			'kidsUi.labelNotSet' => 'Not set',
+			'kidsUi.labelNotAssessed' => 'Not assessed',
+			'kidsUi.labelBlockThisTitle' => 'Block this title',
+			'kidsUi.labelConflictingTitleIdsCheckYourServerMatch' => 'Conflicting title IDs · check your server match',
+			'kidsUi.labelBlocked' => 'Blocked',
+			'kidsUi.labelFamilyGuide' => 'Family guide',
+			'kidsUi.labelMovieNightCinemaIntro' => 'Movie Night cinema intro',
+			'kidsUi.labelShowTheTheatreWhileTheMovieLoads' => 'Show the theatre while the movie loads.',
+			'kidsUi.labelWorldsLibraryCheck' => 'Worlds library check',
+			'kidsUi.labelAllAvailableLibrariesLoaded' => 'All available libraries loaded.',
+			'kidsUi.labelCheckUsUkAndGermanCertificationsThroughTmdb' => 'Check US, UK and German certifications through TMDB and look for content clues in Cinemeta descriptions. Checks share title IDs, not child details. Reviews are saved on this device.',
+			'kidsUi.labelCheckMoviesAndShowsOnHome' => 'Check movies and shows on Home',
+			'kidsUi.labelCheckThisTitle' => 'Check this title',
+			'kidsUi.labelOnlyVerifiedTitles' => 'Only verified titles',
+			'kidsUi.labelHideUncheckedTitlesAndConflictingRatingsUntilReviewed' => 'Hide unchecked titles and conflicting ratings until reviewed. A known age is required.',
+			'kidsUi.labelContentLimits' => 'Content limits',
+			'kidsUi.labelMaximumIntensityAllowed' => 'Maximum intensity allowed',
+			'kidsUi.labelUsesYourAssessmentsAndEnglishMetadataCluesUnlabelled' => 'Uses your assessments and English metadata clues. Unlabelled scenes can be missed.',
+			'kidsUi.labelNeedsReview' => 'Needs review',
+			'kidsUi.labelCheckedTitles' => 'Checked titles',
+			'kidsUi.labelPyjamas' => 'Pyjamas',
+			'kidsUi.labelGoodnight' => 'Goodnight',
+			'kidsUi.labelFinishThisEpisode' => 'Finish this episode',
+			'kidsUi.labelRemoveFromKidsRadio' => 'Remove from Kids Radio',
+			'kidsUi.labelAddToKidsRadioRatingAndLibraryRules' => 'Add to Kids Radio • rating and library rules apply',
+			'kidsUi.labelRemoveFromAskAParent' => 'Remove from Ask a parent',
+			'kidsUi.labelShowTitleInAskAParent' => 'Show title in Ask a parent',
+			'kidsUi.labelRemoveFromLearningHours' => 'Remove from learning hours',
+			'kidsUi.labelAllowDuringLearningHours' => 'Allow during learning hours',
+			'kidsUi.labelRemoveFromParentPicks' => 'Remove from parent picks',
+			'kidsUi.labelSendToParentPicks' => 'Send to parent picks',
+			'kidsUi.labelUnhide' => 'Unhide',
+			'kidsUi.labelHide' => 'Hide',
+			'kidsUi.labelRemoveApproval' => 'Remove approval',
+			'kidsUi.labelApprove' => 'Approve',
+			'kidsUi.labelApproveForAllLinkedKids' => 'Approve for all linked kids',
+			'kidsUi.labelParentPicks' => 'Parent picks',
+			'kidsUi.labelSpace' => 'Space',
+			'kidsUi.labelBecauseYouLove' => 'Because you love…',
+			'kidsUi.labelNewAdventures' => 'New adventures',
+			'kidsUi.labelCosyStories' => 'Cosy stories',
+			'kidsUi.labelMadeForYou' => 'Made for you',
+			'kidsUi.labelFastFun' => 'Fast & Fun',
+			'kidsUi.labelHeroes' => 'Heroes',
+			'kidsUi.labelFairyTales' => 'Fairy Tales',
+			'kidsUi.labelSingAlong' => 'Sing Along',
+			'kidsUi.labelRobots' => 'Robots',
+			'kidsUi.labelDragons' => 'Dragons',
+			'kidsUi.labelMysteries' => 'Mysteries',
+			'kidsUi.labelSports' => 'Sports',
+			'kidsUi.labelPirates' => 'Pirates',
+			'kidsUi.labelBedtime' => 'Bedtime',
+			'kidsUi.labelTogether' => 'Together',
+			'kidsUi.labelCrown' => 'Crown',
+			'kidsUi.labelFlower' => 'Flower',
+			'kidsUi.labelStar' => 'Star',
+			'kidsUi.labelHeadphones' => 'Headphones',
+			'kidsUi.labelNone' => 'None',
+			'kidsUi.labelFox' => 'Fox',
+			'kidsUi.labelBear' => 'Bear',
+			'kidsUi.labelOwl' => 'Owl',
+			'kidsUi.labelPanda' => 'Panda',
+			'kidsUi.labelCat' => 'Cat',
+			'kidsUi.labelDog' => 'Dog',
+			'kidsUi.labelScaryScenes' => 'Scary scenes',
+			'kidsUi.labelViolence' => 'Violence',
+			'kidsUi.labelStrongLanguage' => 'Strong language',
+			'kidsUi.labelMatureThemes' => 'Mature themes',
+			'kidsUi.labelFlashingLights' => 'Flashing lights',
+			'kidsUi.labelIntenseScenes' => 'Intense scenes',
+			'kidsUi.labelSexualContent' => 'Sexual content',
+			'kidsUi.labelAlcoholAndDrugs' => 'Alcohol and drugs',
+			'kidsUi.labelMild' => 'Mild',
+			'kidsUi.labelModerate' => 'Moderate',
+			'kidsUi.labelStrong' => 'Strong',
+			'kidsUi.labelWatchRequest' => 'Watch request',
+			'kidsUi.labelIncludingShortEpisodes' => 'Including short episodes',
+			'kidsUi.labelSpaceUnknown' => 'Space unknown',
+			'kidsUi.labelUnrated' => 'Unrated',
+			'kidsUi.labelConnectTmdbInDiscoverForCertifications' => 'Connect TMDB in Discover for certifications.',
+			'kidsUi.labelMovie' => 'Movie',
+			'kidsUi.welcomeName' => ({required Object name}) => 'Welcome, ${name}',
+			'kidsUi.turnName' => ({required Object name}) => '${name}’s turn',
+			'kidsUi.passName' => ({required Object name}) => 'Pass to ${name}',
+			'kidsUi.chooseDevice' => ({required Object name}) => 'Let ${name} choose',
+			'kidsUi.voteDevice' => ({required Object name}) => 'Vote on ${name}',
+			'kidsUi.seatCount' => ({required Object count}) => '${count} of 8 seats filled',
+			'kidsUi.voterCount' => ({required Object number, required Object total}) => 'Voter ${number} of ${total}',
+			'kidsUi.movieCount' => ({required Object number, required Object total}) => '${number} of ${total}',
+			'kidsUi.pointTotal' => ({required Object score}) => '${score} points',
+			'kidsUi.availableTime' => ({required Object count}) => '${count} minutes available',
+			'kidsUi.minutesShort' => ({required Object count}) => '${count} min',
+			'kidsUi.minutesLeft' => ({required Object count}) => '${count} min left',
+			'kidsUi.hoursShort' => ({required Object count}) => '${count} h',
+			'kidsUi.cinemaName' => ({required Object name}) => 'Cinema: ${name}',
+			'kidsUi.becauseTitle' => ({required Object name}) => 'Because you watched ${name}',
+			'kidsUi.addCollection' => ({required Object name}) => 'Add to ${name}',
+			'kidsUi.removeCollection' => ({required Object name}) => 'Remove from ${name}',
+			'kidsUi.travelTitle' => ({required Object count}) => 'Download selected (${count})',
+			'kidsUi.travelQueue' => ({required Object count}) => '${count} queued',
+			'kidsUi.travelMissing' => ({required Object count}) => '${count} not queued. Check connection, storage and download settings.',
+			'kidsUi.spaceFree' => ({required Object size}) => '${size} available',
+			'kidsUi.spaceSelected' => ({required Object size}) => '${size} selected',
+			'kidsUi.checkingTitles' => ({required Object number, required Object total}) => 'Checking ${number} of ${total}',
+			'kidsUi.checkedTitles' => ({required Object count}) => '${count} checked',
+			'kidsUi.failedTitles' => ({required Object count}) => '${count} unavailable',
+			'kidsUi.cannotOpen' => ({required Object name}) => 'Could not open ${name}.',
+			'kidsUi.serverRating' => ({required Object name}) => 'Server: ${name}',
+			'kidsUi.parentRating' => ({required Object name}) => 'Parent: ${name}',
+			'kidsUi.contentClues' => ({required Object name}) => 'Cinemeta clues: ${name}',
+			'kidsUi.titlesLoaded' => ({required Object count}) => '${count} titles loaded',
+			'kidsUi.continueShow' => ({required Object season, required Object episode}) => 'Continue S${season} E${episode}',
+			'kidsUi.episodeNumber' => ({required Object episode}) => 'E${episode}',
+			'kidsUi.seasonEpisode' => ({required Object season, required Object episode}) => 'S${season} E${episode}',
+			'kidsUi.labelEmotionalDistress' => 'Emotional distress',
+			'kidsUi.labelRooftops' => 'Rooftops',
+			'kidsUi.labelMoonrise' => 'Moonrise',
+			'kidsUi.labelSunlitCoast' => 'Sunlit Coast',
+			'kidsUi.labelAfterglow' => 'Afterglow',
 			_ => null,
 		};
 	}

@@ -103,6 +103,15 @@ extension _VideoPlayerPlaybackServiceMethods on VideoPlayerScreenState {
     if (stale()) return;
 
     _firstFrame.markReady();
+    final ticket = widget.movieTicket;
+    if (ticket != null && !ticket.started && ticket.key == _currentMetadata.globalKey) {
+      ticket.started = true;
+      unawaited(
+        KidsProfileService.instance.rememberNight(ticket.owner, _currentMetadata, ticket.seats).catchError((Object error, StackTrace stack) {
+          appLogger.w('Could not save movie night', error: error, stackTrace: stack);
+        }),
+      );
+    }
     unawaited(
       KidsProfileService.instance.recordPlayback(_currentMetadata).catchError((Object error, StackTrace stack) {
         appLogger.w('Could not record kids viewing exclusion', error: error, stackTrace: stack);
@@ -490,7 +499,11 @@ extension _VideoPlayerPlaybackServiceMethods on VideoPlayerScreenState {
 
     final kids = KidsProfileService.instance;
     final child = kids.isActiveKids ? kids.activeId : null;
-    final onCompleted = child == null ? null : () => kids.recordCompleted(metadata, child);
+    final ticket = widget.movieTicket;
+    final onCompleted = child == null ? null : () async {
+      if (ticket != null && ticket.started && ticket.key == metadata.globalKey) ticket.completed = true;
+      await kids.recordCompleted(metadata, child);
+    };
 
     // Local media still reports live when its server is online; only queue
     // locally when no reporting client is reachable.

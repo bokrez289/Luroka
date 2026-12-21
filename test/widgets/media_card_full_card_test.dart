@@ -185,33 +185,71 @@ void main() {
 
   for (final tv in [false, true]) {
     for (final nextUp in [false, true]) {
-      testWidgets('${tv ? 'TV' : 'phone'} ${nextUp ? 'Next Up' : 'Continue Watching'} show posters identify the episode', (tester) async {
-        TvDetectionService.debugSetAppleTVOverride(tv);
-        final item = testMediaItem(kind: MediaKind.episode, title: 'Episode title', grandparentTitle: 'Show title',
-          parentIndex: 2, index: 4, durationMs: 3600000, viewOffsetMs: 300000);
-        await tester.pumpWidget(_TestApp(child: SizedBox(width: 200, height: 300, child: MediaCard(
-          item: item, viewModeOverride: ViewMode.grid, cinemaArtwork: true, isOffline: true,
-          isInContinueWatching: !nextUp, usesContinueWatchingAction: true,
-          episodePosterModeOverride: EpisodePosterMode.seriesPoster,
-        ))));
-        expect(find.text('S2 E4'), findsOneWidget);
-        expect(find.text('Show title'), findsNothing);
-        expect(tester.takeException(), isNull);
-      });
+      testWidgets(
+        '${tv ? 'TV' : 'phone'} ${nextUp ? 'Next Up' : 'Continue Watching'} show posters identify the episode',
+        (tester) async {
+          TvDetectionService.debugSetAppleTVOverride(tv);
+          final item = testMediaItem(
+            kind: MediaKind.episode,
+            title: 'Episode title',
+            grandparentTitle: 'Show title',
+            parentIndex: 2,
+            index: 4,
+            durationMs: 3600000,
+            viewOffsetMs: 300000,
+          );
+          await tester.pumpWidget(
+            _TestApp(
+              child: SizedBox(
+                width: 200,
+                height: 300,
+                child: MediaCard(
+                  item: item,
+                  viewModeOverride: ViewMode.grid,
+                  cinemaArtwork: true,
+                  isOffline: true,
+                  isInContinueWatching: !nextUp,
+                  usesContinueWatchingAction: true,
+                  episodePosterModeOverride: EpisodePosterMode.seriesPoster,
+                ),
+              ),
+            ),
+          );
+          expect(find.text('S2 E4'), findsOneWidget);
+          expect(find.text('Show title'), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   }
 
   testWidgets('mobile landscape scrolls a clipped episode title but keeps its season fixed', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(false);
     final item = testMediaItem(
-      kind: MediaKind.episode, title: 'The very long episode name that cannot fit on a landscape card',
-      grandparentTitle: 'Show', parentIndex: 2, index: 4, viewOffsetMs: 300000, durationMs: 3600000,
+      kind: MediaKind.episode,
+      title: 'The very long episode name that cannot fit on a landscape card',
+      grandparentTitle: 'Show',
+      parentIndex: 2,
+      index: 4,
+      viewOffsetMs: 300000,
+      durationMs: 3600000,
     );
     await SettingsService.instance.write(SettingsService.hideSpoilers, false);
-    await tester.pumpWidget(_TestApp(child: SizedBox(width: 210, height: 168, child: MediaCard(
-      item: item, viewModeOverride: ViewMode.grid, isOffline: true, isInContinueWatching: true,
-      episodePosterModeOverride: EpisodePosterMode.episodeThumbnail,
-    ))));
+    await tester.pumpWidget(
+      _TestApp(
+        child: SizedBox(
+          width: 210,
+          height: 168,
+          child: MediaCard(
+            item: item,
+            viewModeOverride: ViewMode.grid,
+            isOffline: true,
+            isInContinueWatching: true,
+            episodePosterModeOverride: EpisodePosterMode.episodeThumbnail,
+          ),
+        ),
+      ),
+    );
     final season = tester.getTopLeft(find.text('S2'));
     final moving = find.byKey(ValueKey('episode-scroll-${item.globalKey}'));
     expect(moving, findsNothing);
@@ -224,12 +262,28 @@ void main() {
   });
 
   testWidgets('progress episode caption remains visible with poster details enabled', (tester) async {
-    final item = testMediaItem(kind: MediaKind.episode, title: 'Episode title', grandparentTitle: 'Show title',
-      parentIndex: 2, index: 4);
-    await tester.pumpWidget(_TestApp(child: SizedBox(width: 200, height: 330, child: MediaCard(
-      item: item, viewModeOverride: ViewMode.grid, isOffline: true, usesContinueWatchingAction: true,
-      episodePosterModeOverride: EpisodePosterMode.seriesPoster,
-    ))));
+    final item = testMediaItem(
+      kind: MediaKind.episode,
+      title: 'Episode title',
+      grandparentTitle: 'Show title',
+      parentIndex: 2,
+      index: 4,
+    );
+    await tester.pumpWidget(
+      _TestApp(
+        child: SizedBox(
+          width: 200,
+          height: 330,
+          child: MediaCard(
+            item: item,
+            viewModeOverride: ViewMode.grid,
+            isOffline: true,
+            usesContinueWatchingAction: true,
+            episodePosterModeOverride: EpisodePosterMode.seriesPoster,
+          ),
+        ),
+      ),
+    );
     expect(find.text('S2 E4'), findsOneWidget);
     expect(find.text('Show title'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -238,20 +292,40 @@ void main() {
   testWidgets('TV progress details sit below the artwork with the show name', (tester) async {
     TvDetectionService.debugSetAppleTVOverride(true);
     final item = testMediaItem(
-      kind: MediaKind.episode, title: 'Episode title', grandparentTitle: 'Show title',
-      parentIndex: 2, index: 4, durationMs: 3600000, viewOffsetMs: 300000,
+      kind: MediaKind.episode,
+      title: 'Episode title',
+      grandparentTitle: 'Show title',
+      parentIndex: 2,
+      index: 4,
+      durationMs: 3600000,
+      viewOffsetMs: 300000,
     );
     final longTitle = item.copyWith(id: 'long', grandparentTitle: 'A series title that needs two lines of text to fit');
     final narrow = item.copyWith(id: 'narrow', grandparentTitle: 'Narrow card', parentIndex: 12, index: 24);
-    await tester.pumpWidget(_TestApp(child: SizedBox(height: 360, child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final (episode, width) in [(item, 200.0), (longTitle, 200.0), (narrow, 100.0)])
-        MediaCard(
-          item: episode, width: width, height: 290, viewModeOverride: ViewMode.grid,
-          isOffline: true, isInContinueWatching: true, usesContinueWatchingAction: true,
-          episodePosterModeOverride: EpisodePosterMode.seriesPoster,
-          tvHomeDetails: true,
+    await tester.pumpWidget(
+      _TestApp(
+        child: SizedBox(
+          height: 360,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (episode, width) in [(item, 200.0), (longTitle, 200.0), (narrow, 100.0)])
+                MediaCard(
+                  item: episode,
+                  width: width,
+                  height: 290,
+                  viewModeOverride: ViewMode.grid,
+                  isOffline: true,
+                  isInContinueWatching: true,
+                  usesContinueWatchingAction: true,
+                  episodePosterModeOverride: EpisodePosterMode.seriesPoster,
+                  tvHomeDetails: true,
+                ),
+            ],
+          ),
         ),
-    ]))));
+      ),
+    );
     expect(find.text('Show title'), findsOneWidget);
     expect(find.text('S2E4 · 55 min'), findsNWidgets(2));
     expect(find.text('S12E24\n55 min'), findsOneWidget);
@@ -507,21 +581,31 @@ void main() {
       serverState: state,
     ).toMediaItem();
 
-    await tester.pumpWidget(_catalogGridHarness(card(const CatalogServerState(request: CatalogRequestState.processing))));
+    await tester.pumpWidget(
+      _catalogGridHarness(card(const CatalogServerState(request: CatalogRequestState.processing))),
+    );
     expect(find.text(t.explore.badge.processing), findsNothing);
     expect(find.byKey(const Key('catalog-badges')), findsNothing);
 
-    await tester.pumpWidget(_catalogGridHarness(card(const CatalogServerState(
-      availability: CatalogAvailability.available,
-      request: CatalogRequestState.pending,
-      request4k: CatalogRequestState.processing,
-    ))));
+    await tester.pumpWidget(
+      _catalogGridHarness(
+        card(
+          const CatalogServerState(
+            availability: CatalogAvailability.available,
+            request: CatalogRequestState.pending,
+            request4k: CatalogRequestState.processing,
+          ),
+        ),
+      ),
+    );
     expect(find.text(t.explore.badge.processing), findsNothing);
     expect(find.text(t.explore.badge.available), findsOneWidget);
     expect(find.text(t.explore.badge.pendingApproval), findsOneWidget);
   });
 
-  testWidgets('Discover Seerr posters prioritize verified library availability without duplicating badges', (tester) async {
+  testWidgets('Discover Seerr posters prioritize verified library availability without duplicating badges', (
+    tester,
+  ) async {
     final title = const CatalogItem(
       source: CatalogSourceId.seerr,
       kind: MediaKind.show,
@@ -711,6 +795,35 @@ void main() {
     expect(metadata.data, startsWith('PG-13 • 2024 • 2h 5m'));
     expect(metadata.data, contains('8.6★ (12.3K)'));
     expect(metadata.data, contains('Drama, Mystery'));
+  });
+
+  testWidgets('a retained search tab drops its glow immediately when hidden mid-fade', (tester) async {
+    Widget tabs(bool search) => MaterialApp(
+      home: IndexedStack(
+        index: search ? 0 : 1,
+        children: [
+          TickerMode(
+            enabled: search,
+            child: FocusGlowOverlay(
+              isFocused: search,
+              borderRadius: 10,
+              color: Colors.amber,
+              child: const SizedBox(width: 440, height: 260),
+            ),
+          ),
+          const Text('Home'),
+        ],
+      ),
+    );
+    await tester.pumpWidget(tabs(true));
+    await tester.pumpAndSettle();
+    final glow = find.byType(CompositedTransformFollower);
+    expect(tester.widget<CompositedTransformFollower>(glow).showWhenUnlinked, isFalse);
+    await tester.pumpWidget(tabs(false));
+    expect(glow, findsNothing);
+    await tester.pumpWidget(tabs(true));
+    await tester.pumpAndSettle();
+    expect(glow, findsOneWidget);
   });
 
   testWidgets('full bleed focusable media card lifts the glow into an overlay above siblings', (tester) async {

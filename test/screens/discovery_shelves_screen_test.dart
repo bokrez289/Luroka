@@ -42,6 +42,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'Discover toolbar layout');
+      await tester.tap(find.byTooltip(t.titlePage.more).first);
+      await tester.pumpAndSettle();
       expect(find.text(t.awardsCatalog.awards), findsOneWidget);
       await tester.tap(find.text(t.awardsCatalog.awards));
       await tester.pumpAndSettle();
@@ -97,9 +99,16 @@ void main() {
     expect(tester.widget<FocusableSwitchListTile>(popular).value, isTrue);
     await tester.tap(popular);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Reorder Discover rows'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.homeLayout.moveDown));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(t.common.save));
     await tester.pumpAndSettle();
     expect(sources.discoveryShelfIds, isNot(contains('popularMovies')));
+    expect(sources.discoveryShelfIds.take(2), ['trendingMovies', 'popularShows']);
     expect(find.text('Open chooser'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

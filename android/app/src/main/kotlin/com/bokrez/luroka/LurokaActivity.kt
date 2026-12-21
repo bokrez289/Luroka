@@ -50,6 +50,7 @@ import io.flutter.embedding.android.TransparencyMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterShellArgs
 import io.flutter.plugin.common.MethodChannel
+import android.speech.tts.TextToSpeech
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -665,7 +666,29 @@ class LurokaActivity : FlutterActivity() {
     }
   }
 
+  private var narrator: TextToSpeech? = null
+  private var narratorReady = false
+  private var pendingTitle: String? = null
+
+  private fun readTitle(title: String?) {
+    pendingTitle = title
+    if (title == null) {
+      narrator?.stop()
+    } else if (narrator == null) {
+      narrator = TextToSpeech(applicationContext) { status ->
+        runOnUiThread {
+          narratorReady = status == TextToSpeech.SUCCESS
+          if (narratorReady && narrator != null) readTitle(pendingTitle)
+        }
+      }
+    } else if (narratorReady) {
+      narrator?.speak(title.take(512), TextToSpeech.QUEUE_FLUSH, null, "kids-title")
+    }
+  }
+
   override fun onDestroy() {
+    narrator?.shutdown()
+    narrator = null
     voiceResult?.success(null)
     voiceResult = null
     trailerChannel.dispose()
@@ -948,6 +971,15 @@ class LurokaActivity : FlutterActivity() {
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.luroka/travel").setMethodCallHandler { call, result ->
+      if (call.method == "freeBytes") result.success(filesDir.usableSpace) else result.notImplemented()
+    }
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.luroka/kids_voice").setMethodCallHandler { call, result ->
+      if (call.method == "read") {
+        readTitle(call.arguments as? String)
+        result.success(null)
+      } else result.notImplemented()
+    }
     readyNotifications.register(flutterEngine)
     pairingLinkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.luroka/pairing_links")
     pairingLinkChannel?.setMethodCallHandler { call, result ->

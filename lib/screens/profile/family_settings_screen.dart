@@ -1,3 +1,5 @@
+import '../../widgets/kids/family_choice.dart';
+import '../../utils/error_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -423,6 +425,49 @@ class _FamilySettingsScreenState extends State<FamilySettingsScreen> {
                               },
                             ),
                           ),
+                          for (final child in ordered)
+                            if (kids.activeId != null &&
+                                !kids.isActiveKids &&
+                                kids.parentFor(child.id) == kids.activeId)
+                              for (final key in kids.requests(child.id))
+                                FocusableListTile(
+                                  leading: const Icon(Icons.question_answer_outlined),
+                                  title: Text('${child.displayName} • ${t.kidsUi.labelWatchRequest}'),
+                                  subtitle: Text(t.kidsUi.labelReviewOnThisDevice),
+                                  onTap: () async {
+                                    final parent = kids.activeId;
+                                    if (parent == null ||
+                                        !await ensureParentAccess(context) ||
+                                        !context.mounted ||
+                                        kids.activeId != parent)
+                                      return;
+                                    final answer = await familyChoice(
+                                      context,
+                                      '${child.displayName} • ${kids.offers(child.id)[key] ?? ''}',
+                                      {
+                                        if (const ['movie', 'episode'].contains(kids.offerKind(child.id, key)))
+                                          'once': t.kidsUi.labelAllowOnePlaybackStart,
+                                        'always': kids.offerKind(child.id, key) == 'episode'
+                                            ? t.kidsUi.labelApproveThisEpisode
+                                            : t.kidsUi.labelAlwaysApproveAgeAndLibraryRulesStillApply,
+                                        'deny': t.kidsUi.labelDeny,
+                                      },
+                                    );
+                                    if (answer == null || !context.mounted) return;
+                                    try {
+                                      await kids.review(
+                                        parent,
+                                        child.id,
+                                        key,
+                                        answer != 'deny',
+                                        once: answer == 'once',
+                                      );
+                                      if (mounted) setState(() {});
+                                    } catch (_) {
+                                      if (context.mounted) await showErrorDialog(context, t.kids.saveFailed);
+                                    }
+                                  },
+                                ),
                           // Only children linked to the active parent.
                           for (final profile in ordered)
                             if (profile.id != active?.activeId &&

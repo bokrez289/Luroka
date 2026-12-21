@@ -1,3 +1,4 @@
+import 'kids/kids_avatar.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -31,6 +32,9 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
   bool _blocked = false;
   bool _bedtime = false;
   bool _override = false;
+  DateTime? _bonusUntil;
+  Object? _finishEpisode;
+  int? _warning;
   bool _pinOpen = false;
   final _unlockFocus = FocusNode(debugLabel: 'KidsTimeLimitUnlock');
 
@@ -54,6 +58,36 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
     if (!mounted || _checking) return;
     final id = widget.profileId;
     final kids = KidsProfileService.instance;
+    if (id != null && kids.isKids(id) && kids.activeId == id && kids.learningNow(id, DateTime.now())) {
+      final music = context.read<MusicPlaybackService?>();
+      if (music != null && music.isPlaying)
+        unawaited(
+          music.pause().catchError((Object error, StackTrace stack) {
+            appLogger.w('Could not pause radio', error: error, stackTrace: stack);
+          }),
+        );
+      final playback = PlaybackCoordinator.instance;
+      final item = playback.currentItem;
+      if (item != null && !kids.learningAllows(id, item, DateTime.now())) {
+        _checking = true;
+        try {
+          await playback.pauseVideoForRestriction();
+          if (mounted && identical(item, playback.currentItem)) await playback.stopVideoAndExit();
+        } catch (error, stack) {
+          appLogger.w('Could not end video during learning hours', error: error, stackTrace: stack);
+        } finally {
+          _checking = false;
+        }
+        if (!mounted) return;
+      }
+    }
+    if (_bonusUntil?.isAfter(DateTime.now()) == true) {
+      if (_finishEpisode == null ||
+          (_finishEpisode == PlaybackCoordinator.instance.currentEpisode &&
+              PlaybackCoordinator.instance.videoPlayerState?.completed == false))
+        return;
+      _bonusUntil = null;
+    }
     if (id == null || !kids.isKids(id) || _override) {
       if (_loading || _blocked) {
         setState(() {
@@ -66,7 +100,9 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
     _checking = true;
     try {
       final bedtime = kids.isBedtime(id, DateTime.now());
-      final limit = kids.dailyWatchMinutesFor(id);
+      final limit = kids.budgetFor(id, DateTime.now());
+      var left = kids.minutesToBed(id, DateTime.now());
+      int? remainingMs = left == null ? null : left * 60000 - DateTime.now().second * 1000;
       var exceeded = false;
       if (limit != null) {
         final service = context.read<ScreenTimeService>();
@@ -74,12 +110,18 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
         await service.flush();
         final date = localDateKey(DateTime.now());
         final rows = await database.getScreenTimeRange(profileId: id, startLocalDate: date, endLocalDate: date);
-        exceeded =
-            rows.fold<int>(service.pendingDurationMsForDate(date), (total, row) => total + row.durationMs) >=
-            limit * 60000;
+        final used = rows.fold<int>(service.pendingDurationMsForDate(date), (total, row) => total + row.durationMs);
+        exceeded = used >= limit * 60000;
+        final budget = limit * 60000 - used;
+        if (remainingMs == null || budget < remainingMs) remainingMs = budget;
+        final remaining = ((limit * 60000 - used) / 60000).ceil();
+        if (left == null || remaining < left) left = remaining;
       }
       if (!mounted || _override) return;
+      if (kids.activeId == id) kids.remainingMs = remainingMs;
       final blocked = bedtime || exceeded;
+      final warning = left != null && left > 0 && left <= 5 ? left : null;
+      if (_warning != warning) setState(() => _warning = warning);
       final newlyBlocked = blocked && !_blocked;
       if (_loading || _blocked != blocked || _bedtime != bedtime) {
         setState(() {
@@ -129,14 +171,24 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
     }
   }
 
-  Future<void> _unlock() async {
+  Future<void> _unlock([int? minutes]) async {
     if (_pinOpen) return;
     _pinOpen = true;
     try {
+      final episode = minutes == 0 ? PlaybackCoordinator.instance.currentEpisode : null;
       final pin = await requestParentPin(context);
       if (!mounted || pin == null || !KidsProfileService.instance.verifyParentPin(pin)) return;
+      if (minutes == 0 && (episode == null || episode != PlaybackCoordinator.instance.currentEpisode)) return;
+      final state = PlaybackCoordinator.instance.videoPlayerState;
+      if (minutes == 0 && (state == null || state.duration <= state.position)) return;
       setState(() {
-        _override = true;
+        _finishEpisode = episode;
+        _override = minutes == null;
+        _bonusUntil = minutes == null
+            ? null
+            : DateTime.now().add(minutes == 0 ? state!.duration - state.position : Duration(minutes: minutes));
+        KidsProfileService.instance.remainingMs = minutes == null ? null : minutes * 60000;
+        _warning = null;
         _blocked = false;
         _loading = false;
       });
@@ -164,6 +216,29 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
           excluding: covered,
           child: ExcludeFocus(excluding: covered, child: widget.child),
         ),
+        if (limited && !covered && _warning != null)
+          Positioned(
+            top: 12,
+            right: 12,
+            child: IgnorePointer(
+              child: SafeArea(
+                child: Material(
+                  color: const Color(0xff10233b),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        '☾  ${t.kidsUi.minutesLeft(count: _warning!)}',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (covered)
           Positioned.fill(
             child: PopScope(
@@ -178,41 +253,79 @@ class _KidsTimeLimitGateState extends State<KidsTimeLimitGate> with WidgetsBindi
                         padding: const EdgeInsets.all(24),
                         child: _loading
                             ? const CircularProgressIndicator()
-                            : Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.bedtime_rounded, size: 56),
-                                  const SizedBox(height: 20),
-                                  Text(
-                                    _bedtime ? t.kids.bedtimeReached : t.kids.timeLimitReached,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.headlineSmall,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    KidsProfileService.instance.parentPinOptedOut
-                                        ? t.kids.timeLimitNoPinHint
-                                        : t.kids.timeLimitParentHint,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  if (!KidsProfileService.instance.parentPinOptedOut) ...[
-                                    FilledButton(
-                                      focusNode: _unlockFocus,
-                                      onPressed: _unlock,
-                                      child: Text(t.kids.parentUnlock),
+                            : SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TweenAnimationBuilder<double>(
+                                      duration: MediaQuery.disableAnimationsOf(context)
+                                          ? Duration.zero
+                                          : const Duration(milliseconds: 700),
+                                      tween: Tween(begin: 0.0, end: 1.0),
+                                      builder: (context, value, child) => Transform.translate(
+                                        offset: Offset(0, 12 * (1 - value)),
+                                        child: Opacity(opacity: value, child: child),
+                                      ),
+                                      child: KidsAvatar(
+                                        avatar: KidsProfileService.instance.avatarFor(widget.profileId!),
+                                        size: 86,
+                                        outfit: _bedtime
+                                            ? 'Pyjamas'
+                                            : KidsProfileService.instance.outfitFor(widget.profileId!),
+                                        dye: KidsProfileService.instance.dyeFor(widget.profileId!),
+                                      ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    if (_bedtime)
+                                      Text(
+                                        '${t.kidsUi.labelGoodnight} ☾',
+                                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                                      ),
+                                    const SizedBox(height: 20),
+                                    Text(
+                                      _bedtime ? t.kids.bedtimeReached : t.kids.timeLimitReached,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context).textTheme.headlineSmall,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      KidsProfileService.instance.parentPinOptedOut
+                                          ? t.kids.timeLimitNoPinHint
+                                          : t.kids.timeLimitParentHint,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 24),
+                                    if (!KidsProfileService.instance.parentPinOptedOut) ...[
+                                      FilledButton(
+                                        focusNode: _unlockFocus,
+                                        onPressed: _unlock,
+                                        child: Text(t.kids.parentUnlock),
+                                      ),
+                                      if (PlaybackCoordinator.instance.currentEpisode != null)
+                                        TextButton(
+                                          onPressed: () => _unlock(0),
+                                          child: Text(t.kidsUi.labelFinishThisEpisode),
+                                        ),
+                                      Wrap(
+                                        children: [
+                                          for (final minutes in [10, 15, 30])
+                                            TextButton(
+                                              onPressed: () => _unlock(minutes),
+                                              child: Text('+ ${t.kidsUi.minutesShort(count: minutes)}'),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                    TextButton(
+                                      focusNode: KidsProfileService.instance.parentPinOptedOut ? _unlockFocus : null,
+                                      onPressed: () => Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).push(MaterialPageRoute<void>(builder: (_) => const ProfileSwitchScreen())),
+                                      child: Text(t.kids.switchProfile),
+                                    ),
                                   ],
-                                  TextButton(
-                                    focusNode: KidsProfileService.instance.parentPinOptedOut ? _unlockFocus : null,
-                                    onPressed: () => Navigator.of(
-                                      context,
-                                      rootNavigator: true,
-                                    ).push(MaterialPageRoute<void>(builder: (_) => const ProfileSwitchScreen())),
-                                    child: Text(t.kids.switchProfile),
-                                  ),
-                                ],
+                                ),
                               ),
                       ),
                     ),

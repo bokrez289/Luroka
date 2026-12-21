@@ -114,26 +114,28 @@ extension _ShowSchedulePresentation on _MediaDetailScreenState {
       for (final e in [..._showLibraryEpisodes, ..._episodes]) '${e.parentIndex}:${e.index}': _fresh(e),
     };
     final hidden = SettingsService.instance.read(SettingsService.hideSpoilers);
-    return [
-      for (final entry in _showSchedule.latestAndUpcoming(now))
-        MediaItem(
-          id: 'schedule:${_metadata.id}:${entry.key}',
-          backend: _metadata.backend,
-          kind: MediaKind.episode,
-          title: hidden && (entry.released.isAfter(now) || library[entry.key]?.isWatched != true)
-              ? t.showSchedule.episode(number: entry.number)
-              : entry.title ?? t.showSchedule.episode(number: entry.number),
-          index: entry.number,
-          thumbPath: hidden ? null : entry.thumbnail,
-          summary: hidden ? null : entry.summary,
-          raw: {
-            'showSchedule': true,
-            'scheduleFuture': entry.released.isAfter(now),
-            'scheduleAvailable': library.containsKey(entry.key) && !entry.released.isAfter(now),
-            if (library.containsKey(entry.key)) 'scheduleLibraryItem': library[entry.key],
-          },
-        ).copyWith(parentIndex: entry.season, originallyAvailableAt: entry.released.toLocal().toIso8601String()),
-    ];
+    return _showSchedule.latestAndUpcoming(now).map((entry) {
+      final episode = library[entry.key];
+      final obscure = hidden && (entry.released.isAfter(now) || episode?.isWatched != true);
+      return MediaItem(
+        id: 'schedule:${_metadata.id}:${entry.key}',
+        backend: _metadata.backend,
+        kind: MediaKind.episode,
+        title: obscure
+            ? t.showSchedule.episode(number: entry.number)
+            : entry.title ?? t.showSchedule.episode(number: entry.number),
+        index: entry.number,
+        thumbPath: obscure ? null : entry.thumbnail ?? episode?.thumbPath,
+        artPath: _metadata.artPath ?? _metadata.thumbPath,
+        summary: obscure ? null : entry.summary,
+        raw: {
+          'showSchedule': true,
+          'scheduleFuture': entry.released.isAfter(now),
+          'scheduleAvailable': library.containsKey(entry.key) && !entry.released.isAfter(now),
+          if (library.containsKey(entry.key)) 'scheduleLibraryItem': library[entry.key],
+        },
+      ).copyWith(parentIndex: entry.season, originallyAvailableAt: entry.released.toLocal().toIso8601String());
+    }).toList();
   }
 
   Future<void> _openScheduleEntry(MediaItem item) async {
