@@ -34,10 +34,10 @@ class WatchNextPlugin() :
      */
     fun handleIntent(intent: Intent?): String? {
       val data = intent?.data ?: return null
-      if (data.scheme !in setOf("plezy", "lumora", "luroka")) return null
+      if (data.scheme !in setOf("lumora", "luroka")) return null
       return when (data.authority) {
-        "play" -> if (data.scheme == "plezy" || data.scheme == "luroka") data.getQueryParameter("content_id") else null
-        "live" -> if (data.scheme == "plezy" || data.scheme == "luroka") data.toString() else null
+        "play" -> if (data.scheme == "luroka") data.getQueryParameter("content_id") else null
+        "live" -> if (data.scheme == "luroka") data.toString() else null
         "watch" -> data.toString()
         else -> null
       }

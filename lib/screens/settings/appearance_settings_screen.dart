@@ -24,7 +24,6 @@ import '../../widgets/settings_section.dart';
 import '../../widgets/settings_page.dart';
 import '../../widgets/settings_workspace_scope.dart';
 import '../../widgets/tv_library_dropdown.dart';
-import 'app_icon_setting.dart';
 import 'settings_utils.dart';
 import 'theme_settings_screen.dart';
 import 'home_layout_screen.dart';
@@ -45,7 +44,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Hosts the App icon picker and the Supporter sheet it opens. Content
+    // Hosts the Supporter sheet for locked themes. Content
     // builds below the host so they find it instead of falling back to a
     // modal route, which keeps its drag handle and gives no D-pad focus on TV.
     return OverlaySheetHost(canPop: true, child: Builder(builder: _buildContent));
@@ -89,7 +88,6 @@ class AppearanceSettingsScreen extends StatelessWidget {
       title: t.settings.display,
       children: [
         _themeSelector(),
-        if (AppIconSetting.isShown(context)) const AppIconSetting(),
         _backdropBrightnessSlider(),
         if (PlatformDetector.isTV() && !tvWorkspace) detailLayout,
         if (tvWorkspace && advanced) focusGlow,

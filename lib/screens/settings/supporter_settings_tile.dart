@@ -23,8 +23,6 @@ class SupporterSettingsTile extends StatelessWidget {
       title: unlocked ? t.supporter.title : t.settings.supportDeveloper,
       subtitle: unlocked
           ? t.supporter.tileUnlocked
-          : supporterOffersAppIcons()
-          ? t.supporter.tileSubtitle
           : t.supporter.tileSubtitleThemesOnly,
       onTap: () => showSupporterSheet(context),
     );

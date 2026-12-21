@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import zipfile
 
 
@@ -19,6 +20,7 @@ def main():
     group.add_argument('--tcl-universal', action='store_true', help='Build a TCL TV APK containing ARM32 and ARM64')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
+    subprocess.run([sys.executable, str(root / 'scripts/checks/release_source.py'), '--production'], check=True)
     if not (root / "android/key.properties").is_file():
         raise SystemExit("Run python3 scripts/release/setup_custom_signing.py first, or restore the existing signing files.")
     local = root / "android/local.properties"
@@ -40,6 +42,7 @@ def main():
     if args.tcl_universal:
         env['LUROKA_TCL_UNIVERSAL'] = '1'
     command = [flutter, "build", "apk", "--release"]
+    command += ['--dart-define=LUROKA_SOURCE_COMMIT=' + env['LUROKA_SOURCE_COMMIT']]
     command += ['--dart-define=LUROKA_DISTRIBUTION=sideload']
     command += ['--dart-define=LUROKA_ANDROID_VARIANT=' + ('tcl-universal' if args.tcl_universal else 'split')]
     defines_file = os.environ.get('LUROKA_DART_DEFINES_FILE')

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../i18n/strings.g.dart';
 import '../../media/media_backend.dart';
@@ -81,15 +82,15 @@ class _AboutScreenState extends State<AboutScreen> {
   Future<void> _showUpdate(Map<String, dynamic> update) =>
       showUpdateAvailableDialog(context, update, title: t.update.available, dismissLabel: t.common.later);
 
-  Future<void> _openPrivacyPolicy() async {
+  Future<void> _openLink(String url) async {
     var opened = false;
     try {
-      opened = await launchUrl(Uri.parse(AppIdentity.privacyUrl), mode: LaunchMode.externalApplication);
+      opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (_) {
       // Some TV devices do not have a browser installed.
     }
     if (!opened && mounted) {
-      await showErrorDialog(context, '${t.about.linkOpenFailed}\n${AppIdentity.privacyUrl}');
+      await showErrorDialog(context, '${t.about.linkOpenFailed}\n$url');
     }
   }
 
@@ -291,13 +292,114 @@ class _AboutScreenState extends State<AboutScreen> {
       ),
   ];
 
+  Widget _sourcePage(BuildContext context) {
+    final info = _packageInfo;
+    final build = info == null ? 'this build' : '${info.version} (${info.buildNumber})';
+    // Supply only a published, verified corresponding-source revision at release time.
+    const revision = String.fromEnvironment('LUROKA_SOURCE_COMMIT');
+    final pinned = RegExp(r'^[0-9a-f]{40}$').hasMatch(revision);
+    Widget link(String title, String url, {String? subtitle}) => SettingNavigationTile(
+      icon: Icons.open_in_new,
+      title: title,
+      subtitle: subtitle ?? url,
+      onTap: () {
+        if (!PlatformDetector.isTV()) {
+          _openLink(url);
+          return;
+        }
+        showDialog<void>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(title),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: 180,
+                    child: QrImageView(data: url, backgroundColor: Colors.white),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(url),
+                ],
+              ),
+            ),
+            actions: [DialogActionButton(autofocus: true, onPressed: () => Navigator.pop(dialog), label: t.common.back)],
+          ),
+        );
+      },
+    );
+
+    return SettingsPage(
+      title: const Text('Source Code & Licensing'),
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'Luroka is based on Plezy, originally developed by Edvard Wikhall (edde746) and contributors. '
+            'Luroka contributors have made modifications and added features.\n\n'
+            'Licensed under the GNU General Public License v3.',
+          ),
+        ),
+        SettingsGroup(
+          children: [
+            SettingNavigationTile(
+              icon: Icons.info_outline,
+              title: 'Upstream attribution',
+              subtitle: pinned ? 'Luroka $build · $revision' : 'Luroka $build · Development build',
+              destinationBuilder: (_) => SettingsPage(
+                title: const Text('Upstream attribution'),
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'Plezy © 2024–2026 edde746 and contributors.\\n'
+                      'Original developer: Edvard Wikhall.\\n\\n'
+                      'Luroka © 2026 Luroka contributors. Modifications include Home layouts, '
+                      'Kids experiences and title presentation. Both projects use GNU GPL v3.',
+                    ),
+                  ),
+                  link('View original Plezy project', AppIdentity.upstreamUrl),
+                ],
+              ),
+            ),
+            link('View source code', AppIdentity.sourceUrl),
+            link('View original Plezy project', AppIdentity.upstreamUrl),
+            SettingNavigationTile(
+              icon: Icons.description_outlined,
+              title: 'View GPLv3 licence',
+              subtitle: 'Available offline',
+              destinationBuilder: (_) => const PrivacyPolicyScreen.license(),
+            ),
+            SettingNavigationTile(
+              icon: Icons.description_outlined,
+              title: 'View third-party licences',
+              destinationBuilder: (_) => const LicensesScreen(),
+            ),
+            link(
+              pinned ? 'View release-specific source code' : 'Browse release sources',
+              pinned ? '${AppIdentity.sourceUrl}/tree/$revision' : '${AppIdentity.sourceUrl}/releases',
+              subtitle: pinned ? 'Luroka $build' : 'No verified source link for $build. Opens the releases list.',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   List<Widget> _legalTiles() => [
+    SettingNavigationTile(
+      icon: Icons.code,
+      title: 'Source Code & Licensing',
+      subtitle: 'Luroka, Plezy and GPLv3',
+      destinationBuilder: _sourcePage,
+    ),
     SettingNavigationTile(
       key: const ValueKey('about-privacy-policy'),
       icon: Icons.privacy_tip_outlined,
       title: t.about.privacyPolicy,
       subtitle: t.about.privacyPolicyDescription,
-      onTap: PlatformDetector.isTV() ? null : _openPrivacyPolicy,
+      onTap: PlatformDetector.isTV() ? null : () => _openLink(AppIdentity.privacyUrl),
       destinationBuilder: PlatformDetector.isTV() ? (_) => const PrivacyPolicyScreen() : null,
     ),
     SettingNavigationTile(

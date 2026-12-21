@@ -11,7 +11,9 @@ import 'privacy_policy_content.g.dart';
 
 /// Bundled policy remains readable on TVs without a browser or network.
 class PrivacyPolicyScreen extends StatefulWidget {
-  const PrivacyPolicyScreen({super.key});
+  const PrivacyPolicyScreen({super.key}) : license = false;
+  const PrivacyPolicyScreen.license({super.key}) : license = true;
+  final bool license;
 
   @override
   State<PrivacyPolicyScreen> createState() => _PrivacyPolicyScreenState();
@@ -19,6 +21,7 @@ class PrivacyPolicyScreen extends StatefulWidget {
 
 class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
   final _scroll = ScrollController();
+  late final _license = rootBundle.loadString('LICENSE');
 
   @override
   void dispose() {
@@ -48,7 +51,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             ? null
             : AppBar(
                 automaticallyImplyLeading: false,
-                title: Text(t.about.privacyPolicy),
+                title: Text(widget.license ? 'GNU GPL v3' : t.about.privacyPolicy),
                 leading: Padding(
                   padding: const EdgeInsets.all(6),
                   child: FocusableButton(
@@ -84,13 +87,27 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
               children: [
-                for (final text in privacyPolicyIntroduction) _paragraph(context, text),
-                for (final section in privacyPolicySections) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, bottom: 12),
-                    child: Text(section.heading, style: theme.textTheme.titleLarge),
-                  ),
-                  for (final text in section.paragraphs) _paragraph(context, text),
+                if (widget.license)
+                  FutureBuilder<String>(
+                    future: _license,
+                    builder: (context, result) {
+                      if (result.hasError) return const Text('Could not load the bundled licence.');
+                      if (!result.hasData) return const LinearProgressIndicator();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [for (final text in result.data!.split('\n\n')) _paragraph(context, text)],
+                      );
+                    },
+                  )
+                else ...[
+                  for (final text in privacyPolicyIntroduction) _paragraph(context, text),
+                  for (final section in privacyPolicySections) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 12),
+                      child: Text(section.heading, style: theme.textTheme.titleLarge),
+                    ),
+                    for (final text in section.paragraphs) _paragraph(context, text),
+                  ],
                 ],
               ],
             ),

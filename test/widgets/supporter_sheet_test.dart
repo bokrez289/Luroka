@@ -93,7 +93,7 @@ void main() {
     expect(find.text(t.supporter.title), findsOneWidget);
     expect(find.text(t.supporter.presetThemes), findsOneWidget);
     expect(find.text(t.supporter.customTheme), findsOneWidget);
-    expect(find.text(t.supporter.appIcons), findsOneWidget);
+    expect(find.text(t.supporter.appIcons), findsNothing);
     expect(_enabled(tester, t.supporter.loadingPrice), isFalse);
     expect(_enabled(tester, t.supporter.restore), isTrue);
 
@@ -311,10 +311,10 @@ void main() {
       expect(find.byType(SupporterSheet), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    testWidgets('on a 1080p TV (960x540) the intro stays in view whenever focus reaches the top button', (
+    testWidgets('on a short TV viewport (960x470) the intro stays in view whenever focus reaches the top button', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(960, 540);
+      tester.view.physicalSize = const Size(960, 470);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final harness = _Harness();
@@ -372,7 +372,7 @@ void main() {
       addTearDown(harness.dispose);
       await harness.pump(tester, body: const SupporterSettingsTile());
 
-      expect(find.text(t.supporter.tileSubtitle), findsOneWidget);
+      expect(find.text(t.supporter.tileSubtitleThemesOnly), findsOneWidget);
       await tester.tap(find.text(t.settings.supportDeveloper));
       await tester.pumpAndSettle();
       expect(find.byType(SupporterSheet), findsOneWidget);
@@ -385,7 +385,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.supporter.tileUnlocked), findsOneWidget);
-      expect(find.text(t.supporter.tileSubtitle), findsNothing);
+      expect(find.text(t.supporter.tileSubtitleThemesOnly), findsNothing);
     });
   });
 }

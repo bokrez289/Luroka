@@ -69,9 +69,6 @@ import UserNotifications
       registerDeviceAdjustmentChannel(messenger: registrar.messenger())
     }
 
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AppIconPlugin") {
-      AppIconPlugin.register(with: registrar)
-    }
 
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PairingLinkPlugin") {
       PairingLinkPlugin.register(with: registrar)
