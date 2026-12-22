@@ -5,6 +5,9 @@ sources. It does not certify store upload history, reproducibility or reinstatem
 
 ## Android release register
 
+As of 22 December 2026, the maintainer reports that Google Play 1.4.3 is live
+and Amazon DRM is disabled for Amazon Appstore build 5148.
+
 | Artifact | Version and code | Source tag | SHA-256 |
 |---|---|---|---|
 | Google Play AAB | `1.4.3+2148` | `v1.4.3` | `3fbaf4ac9776b575f5ede35b21ee5c6e122d32beae98bfe8f27cd1a7be6fb021` |
@@ -22,9 +25,9 @@ to the base code. The recovered tree has not been proven byte-identical by rebui
 
 ## Native source
 
-The source archive links below target the planned
+The source archive links below target the published
 [December source release](https://github.com/bokrez289/Luroka/releases/tag/source-202612).
-They become available when the maintainer publishes the assets. Download all three
+Download all three
 archives and [SHA256SUMS.txt](https://github.com/bokrez289/Luroka/releases/download/source-202612/SHA256SUMS.txt)
 into one directory and run `sha256sum -c SHA256SUMS.txt`.
 
@@ -58,6 +61,6 @@ excluded to avoid redistributing third-party images. Builds may require replacem
 
 ## Apple distribution
 
-The maintainer confirms that Apple App Store and TestFlight distribution of
-the Luroka 1.x codebase has permanently ceased. This is a maintainer statement,
+The maintainer confirms that App Store removal and TestFlight build expiration
+are complete. Apple distribution of Luroka 1.x has permanently ceased. This is a maintainer statement,
 not an independent verification of App Store Connect records.
