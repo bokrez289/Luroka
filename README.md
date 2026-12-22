@@ -69,7 +69,7 @@ collection easier to explore and more enjoyable to watch.
   <img src="https://luroka.app/assets/studio/kids.webp" alt="Kids home screen and movie shelf on Apple TV" width="49%" />
 </p>
 
-<p align="center"><sub>Captured on iPhone, iPad and Apple TV simulators. Media shown is not included with Luroka.</sub></p>
+<p align="center"><sub>Luroka on mobile, tablet and TV. Features vary by platform and build. Media shown is not included.</sub></p>
 
 ## Your libraries, beautifully together
 
