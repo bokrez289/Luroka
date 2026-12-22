@@ -20,7 +20,7 @@
   <a href="https://discord.gg/YerMrFBM5T">Community</a>
 </p>
 
-<p align="center"><sub>Android · Android TV · Fire TV · Fire tablets · iPhone · iPad · Apple TV</sub></p>
+<p align="center"><sub>Android · Android TV · Fire TV · Fire tablets</sub></p>
 
 ---
 
@@ -134,10 +134,13 @@ subscription.
 
 ## Platforms
 
+Luroka 1.x is distributed on Android through Google Play and GitHub APK archives,
+and on Fire OS through the Amazon Appstore. Apple App Store and TestFlight
+distribution of Luroka 1.x has been discontinued.
+
 | Devices | Download |
 | :--- | :--- |
 | Android phones, tablets and Android TV | [Google Play](https://play.google.com/store/apps/details?id=com.bokrez.luroka) |
-| iPhone, iPad and Apple TV | [App Store](https://apps.apple.com/app/luroka/id6831179586) |
 | Fire TV and Fire tablets | [Amazon Appstore](https://www.amazon.com/dp/B0HPMXJ8BL) |
 
 ### GitHub downloads
@@ -145,8 +148,7 @@ subscription.
 Open the [latest release](https://github.com/bokrez289/Luroka/releases/latest) and expand **Assets**.
 
 - **Android:** Choose `arm64` for 64-bit ARM Android or `arm32` for 32-bit ARM Android. Extract the `.tar.gz` and install the signed APK inside.
-- **iPhone and iPad:** Download the `ios` IPA. **Apple TV:** Download the `tvos` IPA. Both are unsigned and require self-signing and provisioning before installation.
-- **Verification:** Download `SHA256SUMS.txt` and compare the SHA-256 hash of your download with its entry before extracting or signing it.
+- **Verification:** Download `SHA256SUMS.txt` and compare the SHA-256 hash of your archive with its entry before extracting it.
 
 For Android updates, use the same distribution channel as your current installation.
 Store and GitHub builds may use different [signing certificates](docs/update-distribution.md).
