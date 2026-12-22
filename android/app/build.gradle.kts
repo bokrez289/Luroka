@@ -23,7 +23,8 @@ val lurokaDistribution = (project.findProperty("dart-defines") as? String)
   ?.lastOrNull { it.startsWith("LUROKA_DISTRIBUTION=") }
   ?.substringAfter("=")
 val isPlayDistribution = lurokaDistribution == "play" || lurokaDistribution == "store"
-val releaseCastEnabled = lurokaDistribution == "play"
+val isAmazonDistribution = System.getenv("AMAZON") != null
+val releaseCastEnabled = lurokaDistribution == "play" && !isAmazonDistribution
 
 @Suppress("UNCHECKED_CAST")
 val verifySha256 = extra["verifySha256"] as (File, String, String) -> Unit
@@ -454,7 +455,9 @@ android {
         res.srcDir("src/cast/res")
       }
     }
-    if (releaseCastEnabled) {
+    if (System.getenv("AMAZON") != null) {
+      getByName("release").manifest.srcFile("src/amazon/AndroidManifest.xml")
+    } else if (releaseCastEnabled) {
       // A higher-priority release overlay removes even a permission added by a
       // dependency. Ordinary sideload builds retain the main manifest entry.
       getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")

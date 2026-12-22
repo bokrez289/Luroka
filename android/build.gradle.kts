@@ -1,4 +1,5 @@
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
+import org.gradle.kotlin.dsl.withGroovyBuilder
 
 allprojects {
     repositories {
@@ -20,6 +21,28 @@ subprojects {
 
 subprojects {
     plugins.withId("com.android.library") {
+        if (name == "in_app_purchase_android" && System.getenv("AMAZON") != null) {
+            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+                enabled = false
+            }
+            afterEvaluate {
+                extensions.getByName("android").withGroovyBuilder {
+                    val sourceSets = getProperty("sourceSets")
+                    sourceSets.withGroovyBuilder {
+                        val main = checkNotNull("getByName"("main"))
+                        main.withGroovyBuilder {
+                            val java = getProperty("java")
+                            java.withGroovyBuilder {
+                                "setSrcDirs"(listOf(rootProject.file("amazon-billing-stub")))
+                            }
+                        }
+                    }
+                }
+                configurations.getByName("implementation").dependencies.removeIf {
+                    it.group == "com.android.billingclient"
+                }
+            }
+        }
         // This project still runs Flutter's legacy KGP mode. AGP 9-aware
         // plugins such as file_picker may otherwise assume built-in Kotlin
         // and leave their src/main/kotlin entry points uncompiled.
