@@ -20,7 +20,7 @@ See [upstream attribution](ATTRIBUTION.md) and [release source access](SOURCE_CO
 | Inter | [SIL Open Font License](assets/licenses/Inter-OFL.txt) |
 | iOS Swift packages | [Selected notices](assets/licenses/ios-swift-package-notices.txt) |
 | libass | [ISC notice](assets/licenses/libass-ISC.txt); [Android archive notices](assets/licenses/libass-android-0.18.3-notices.txt) |
-| libdovi | [MIT notice](assets/licenses/libdovi-MIT.txt); [candidate Rust dependency notices](assets/licenses/libdovi-rust-candidate-notices.txt), not an established prebuilt dependency inventory |
+| libdovi | [MIT notice](assets/licenses/libdovi-MIT.txt); [candidate Rust dependency notices](assets/licenses/libdovi-rust-candidate-notices.txt); see [prebuilt evidence limits](docs/gplv3-cure-summary-202612.md#native-source) |
 | Lua 5.2.4 | [MIT notice](assets/licenses/lua-5.2.4-MIT.txt) |
 | Luroka | [GPLv3 and project attribution](LICENSE) |
 | mpv / FFmpeg / libplacebo / OpenSSL | [Selected Android source notices](assets/licenses/mpv-native-source-notices.txt); [selected Apple source notices](assets/licenses/apple-media-source-notices.txt) |
@@ -30,5 +30,5 @@ See [upstream attribution](ATTRIBUTION.md) and [release source access](SOURCE_CO
 | SpatialAudioBridge | [Bundled notices](assets/licenses/SpatialAudioBridge.txt) |
 | ZXing / ZXing Android Embedded | [Android scanner notices](assets/licenses/zxing-scanner-notices.txt); [pinned scanner source inputs](docs/scanner-source-inputs-20261112.json). The qr_code_scanner_plus wrapper's BSD notice is included in Flutter package licenses. |
 
-For artifact-specific evidence and unresolved source and notice requirements,
-see [the release preservation and license audit](docs/release-preservation-license-audit-20261105.md).
+See the [December 2026 source register](docs/gplv3-cure-summary-202612.md) for release hashes and source archives.
+Earlier evidence is preserved in [the release preservation and license audit](docs/release-preservation-license-audit-20261105.md).

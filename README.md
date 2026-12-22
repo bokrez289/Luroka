@@ -207,8 +207,8 @@ Licensed under [GPL-3.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES
 for component licenses and credits. A price for an official build does not
 remove the GPL rights to use, study, modify and redistribute the covered code
 under its terms. Distributors must also meet the applicable source, notice and
-other license obligations. Native-component provenance, corresponding source,
-notices and store distribution terms remain under review; see the
-[license review](docs/license-review.md).
+other license obligations. For release hashes, native source and retired
+build snapshots, see the [December 2026 source register](docs/gplv3-cure-summary-202612.md).
+The [historical license review](docs/license-review.md) records earlier findings.
 
 <p align="center"><sub>Made for the stories you already love.</sub></p>
